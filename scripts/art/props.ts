@@ -1,0 +1,666 @@
+import { Canvas, type Frame } from "./canvas.ts"
+import { P } from "./palette.ts"
+import { withOutline } from "./people.ts"
+
+const make = (
+  w: number,
+  h: number,
+  draw: (c: Canvas) => void,
+  outlined = true,
+) => {
+  const c = new Canvas(w, h)
+  draw(c)
+  return outlined ? withOutline(c) : c
+}
+
+const log = (c: Canvas, x: number, y: number) => {
+  c.rect(x, y, 6, 3, P.deckDark)
+  c.hline(x, y, 6, P.deck)
+  c.rect(x + 5, y, 2, 3, P.deckLight)
+  c.set(x + 6, y + 1, P.deckDark)
+}
+
+const logs = make(12, 7, (c) => {
+  log(c, 0, 4)
+  log(c, 5, 4)
+  log(c, 2, 1)
+})
+
+const softGlow = (w: number, h: number, color: string, power = 1.6) => {
+  const c = new Canvas(w, h)
+  const cx = (w - 1) / 2
+  const cy = (h - 1) / 2
+  const [r, g, b] = [1, 3, 5].map((i) =>
+    Number.parseInt(color.slice(i, i + 2), 16),
+  )
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const d = Math.hypot((x - cx) / (w / 2), (y - cy) / (h / 2))
+      if (d >= 1) continue
+      const a = Math.round((1 - d) ** power * 255)
+      const i = (y * w + x) * 4
+      c.data[i] = r ?? 0
+      c.data[i + 1] = g ?? 0
+      c.data[i + 2] = b ?? 0
+      c.data[i + 3] = a
+    }
+  return c
+}
+
+const cloud = (w: number, h: number, seed: number) =>
+  make(
+    w,
+    h,
+    (c) => {
+      const blobs = [
+        [0.3, 0.6, 0.3],
+        [0.55, 0.45, 0.35],
+        [0.75, 0.62, 0.25],
+        [0.45, 0.7, 0.28],
+      ]
+      for (const [bx, by, br] of blobs) {
+        const r = (br ?? 0.3) * w * (0.9 + (seed % 3) * 0.05)
+        c.ellipse(
+          Math.round((bx ?? 0) * w),
+          Math.round((by ?? 0) * h),
+          Math.round(r),
+          Math.round(r * 0.75),
+          "#f4f1e8",
+        )
+      }
+      for (let x = 0; x < w; x++)
+        for (let y = Math.floor(h * 0.65); y < h; y++)
+          if (c.get(x, y) > 0) c.set(x, y, "#d8d4cc")
+    },
+    false,
+  )
+
+const fireFrame = (frame: number) =>
+  make(
+    10,
+    6,
+    (c) => {
+      c.rect(0, 0, 10, 6, "#3a1a10")
+      const tips =
+        [
+          [1, 3, 5, 7, 8],
+          [2, 4, 5, 6, 8],
+          [1, 2, 4, 6, 8],
+        ][frame] ?? []
+      for (const x of tips) {
+        c.vline(x, 1, 5, P.fireRed)
+        c.vline(x, 2, 4, P.fire)
+        c.vline(x, 4, 2, P.fireHot)
+      }
+      c.hline(0, 5, 10, P.fire)
+    },
+    false,
+  )
+
+const tell = (frame: number) =>
+  make(7, 13, (c) => {
+    const body = frame === 0 ? "#ff4a3a" : "#ffd23a"
+    c.rect(2, 0, 3, 8, body)
+    c.rect(1, 1, 5, 5, body)
+    c.rect(2, 10, 3, 3, body)
+    c.vline(2, 1, 5, "#ffffff")
+  })
+
+const star = make(9, 9, (c) => {
+  c.vline(4, 0, 9, "#ffd23a")
+  c.hline(0, 4, 9, "#ffd23a")
+  c.rect(2, 2, 5, 5, "#ffd23a")
+  c.set(4, 4, "#ffffff")
+  c.set(3, 3, "#fff3b0")
+})
+
+const heart = make(7, 6, (c) => {
+  c.map(
+    0,
+    0,
+    [".aa.aa.", "abbaaaa", "aaaaaaa", ".aaaaa.", "..aaa..", "...a..."],
+    {
+      a: "#ff6f91",
+      b: "#ffd0dc",
+    },
+  )
+})
+
+const note = make(5, 7, (c) => {
+  c.map(0, 0, ["..aaa", "..a.a", "..a.a", "..a..", "aaa..", "aaa..", ".a..."], {
+    a: P.amberGlow,
+  })
+})
+
+const drop = make(5, 7, (c) => {
+  c.map(0, 0, ["..a..", ".aab.", ".aab.", "aaaab", "acaab", "aaaab", ".bbb."], {
+    a: "#8fd0ff",
+    b: "#4f97d8",
+    c: "#ffffff",
+  })
+})
+
+const ladle = make(11, 5, (c) => {
+  c.hline(0, 1, 7, P.interiorDeep)
+  c.rect(7, 0, 4, 4, P.steelLight)
+  c.hline(7, 3, 4, P.steel)
+})
+
+const splash = (frame: number) =>
+  make(
+    20,
+    14,
+    (c) => {
+      const water = "#bfe4ff"
+      const foam = "#ffffff"
+      const spreads =
+        [
+          [
+            [9, 10],
+            [10, 8],
+            [8, 9],
+            [11, 11],
+          ],
+          [
+            [6, 6],
+            [9, 3],
+            [12, 5],
+            [14, 8],
+            [4, 9],
+            [10, 9],
+          ],
+          [
+            [3, 4],
+            [8, 1],
+            [13, 2],
+            [16, 6],
+            [1, 8],
+            [18, 10],
+          ],
+          [
+            [1, 9],
+            [5, 7],
+            [14, 7],
+            [18, 11],
+          ],
+        ][frame] ?? []
+      for (const [x, y] of spreads) {
+        c.rect(x ?? 0, y ?? 0, 2, 2, water)
+        c.set(x ?? 0, y ?? 0, foam)
+      }
+      c.hline(4 - frame, 12, 12 + frame * 2, foam)
+      c.hline(5 - frame, 13, 10 + frame * 2, water)
+    },
+    false,
+  )
+
+const ripple = (frame: number) =>
+  make(
+    16,
+    3,
+    (c) => {
+      const w = 10 + frame * 4
+      const x = Math.floor((16 - w) / 2)
+      c.hline(x, 1, w, "#9fc8f0")
+      c.hline(x + 2, 0, w - 4, "#6f9ad0")
+      c.set(x, 2, "#6f9ad0")
+      c.set(x + w - 1, 2, "#6f9ad0")
+    },
+    false,
+  )
+
+const gramophone = (frame: number) =>
+  make(13, 15, (c) => {
+    c.rect(1, 10, 9, 4, P.interiorDark)
+    c.hline(1, 10, 9, P.interiorLight)
+    c.rect(2, 9, 7, 1, P.outline)
+    c.vline(6, 4, 5, P.brassDark)
+    const top = frame === 0 ? 0 : 1
+    c.map(
+      5,
+      top,
+      ["....aaa", "..abbba", ".abbbba", "abbbcba", ".abbba.", "..aaa.."],
+      {
+        a: P.brassDark,
+        b: P.brass,
+        c: P.outline,
+      },
+    )
+    c.rect(9, 12, 2, 1, P.brass)
+  })
+
+const sausage = make(10, 5, (c) => {
+  c.rect(1, 1, 8, 3, "#b8562e")
+  c.hline(1, 1, 8, "#d8774a")
+  c.set(0, 2, "#8a3a1e")
+  c.set(9, 2, "#8a3a1e")
+  c.set(3, 2, "#5a2210")
+  c.set(6, 2, "#5a2210")
+})
+
+const stink = (frame: number) =>
+  make(
+    12,
+    10,
+    (c) => {
+      const color = "#9bbf5a99"
+      const offset = frame
+      c.ellipse(4, 6 - offset, 3, 2, color)
+      c.ellipse(7, 4 - offset, 3, 2, color)
+      c.set(3, 5 - offset, "#c8e08a99")
+    },
+    false,
+  )
+
+const bottle = make(3, 8, (c) => {
+  c.rect(0, 3, 3, 5, P.beerGlass)
+  c.rect(1, 0, 1, 3, P.beerBrown)
+  c.set(0, 4, "#e0a050")
+  c.hline(0, 5, 3, "#e8d8a0")
+})
+
+const woodpile = (count: number) =>
+  make(24, 20, (c) => {
+    c.rect(0, 2, 24, 2, P.mintDark)
+    c.hline(0, 1, 24, P.mint)
+    c.vline(1, 4, 16, P.deckDeep)
+    c.vline(22, 4, 16, P.deckDeep)
+    const slots = [
+      [2, 16],
+      [8, 16],
+      [14, 16],
+      [5, 13],
+      [11, 13],
+      [17, 13],
+      [2, 10],
+      [8, 10],
+      [14, 10],
+      [5, 7],
+      [11, 7],
+      [17, 7],
+    ]
+    const shown = Math.ceil((count / 4) * slots.length)
+    slots.slice(0, shown).forEach(([x, y]) => log(c, x ?? 0, y ?? 0))
+  })
+
+const basket = (count: number) =>
+  make(14, 9, (c) => {
+    const shown = Math.min(8, count)
+    const slots = [
+      [1, 2],
+      [6, 2],
+      [3, 0],
+      [8, 0],
+      [1, -1],
+      [5, -2],
+      [8, -2],
+      [3, -3],
+    ]
+    slots
+      .slice(0, shown)
+      .forEach(([x, y]) => log(c, (x ?? 0) + 1, (y ?? 0) + 3))
+    c.rect(0, 4, 14, 5, "#8a6a3a")
+    for (let x = 0; x < 14; x += 2) c.vline(x, 4, 5, "#6a4e28")
+    c.hline(0, 4, 14, "#a8844a")
+  })
+
+const crate = (count: number) =>
+  make(16, 12, (c) => {
+    for (let i = 0; i < Math.min(6, count); i++) {
+      const x = 1 + (i % 3) * 5
+      c.rect(x, 0, 3, 5, P.beerGlass)
+      c.set(x + 1, 0, P.beerBrown)
+      c.set(x, 1, "#e0a050")
+    }
+    c.rect(0, 4, 16, 8, "#c8a030")
+    c.hline(0, 4, 16, "#e8c050")
+    c.rect(2, 7, 12, 2, "#a07a20")
+    c.rect(6, 6, 4, 1, "#3a6fb0")
+  })
+
+const bucket = (full: boolean) =>
+  make(10, 9, (c) => {
+    c.rect(1, 2, 8, 7, P.interiorDeep)
+    c.vline(1, 2, 7, "#4e2e18")
+    c.hline(1, 4, 8, P.steelLight)
+    c.hline(1, 7, 8, P.steelLight)
+    if (full) c.hline(2, 2, 6, "#6fb0e0")
+    c.hline(1, 2, 8, full ? "#8fd0ff" : P.interiorDeep)
+    c.rect(6, 0, 4, 1, P.interiorDark)
+    c.vline(9, 0, 3, P.interiorDark)
+  })
+
+const ice = (frame: number) =>
+  make(
+    28,
+    5,
+    (c) => {
+      c.rect(0, 0, 28, 4, P.ice)
+      c.hline(0, 3, 28, P.iceShade)
+      c.hline(0, 4, 28, "#6f97ad")
+      if (frame === 0) {
+        c.line(6, 0, 10, 3, P.iceShade)
+        c.line(18, 0, 15, 3, P.iceShade)
+      }
+      c.hline(3, 1, 4, "#ffffff")
+      c.hline(17, 1, 5, "#ffffff")
+    },
+    false,
+  )
+
+const door = (open: boolean) =>
+  make(
+    10,
+    34,
+    (c) => {
+      if (open) {
+        c.rect(0, 0, 3, 34, P.interiorDark)
+        c.vline(0, 0, 34, P.interiorDeep)
+        c.rect(1, 16, 1, 3, P.brass)
+        return
+      }
+      c.rect(0, 0, 10, 34, P.interior)
+      c.vline(0, 0, 34, P.interiorDark)
+      c.rect(2, 3, 6, 10, P.interiorLight)
+      c.rect(2, 17, 6, 13, P.interiorLight)
+      c.rect(3, 5, 4, 6, "#ffe0a0")
+      c.rect(1, 15, 2, 2, P.brass)
+    },
+    false,
+  )
+
+const benchFront = make(
+  96,
+  14,
+  (c) => {
+    c.rect(0, 0, 96, 3, P.interiorLight)
+    c.hline(0, 2, 96, P.interior)
+    c.rect(0, 3, 96, 11, P.interiorDark)
+    for (let x = 0; x < 96; x += 6) c.vline(x, 3, 11, P.interiorDeep)
+    c.hline(0, 3, 96, P.interiorDeep)
+  },
+  false,
+)
+
+const stoneGlow = softGlow(48, 36, "#ff8a3a", 1.4)
+const lampGlow = softGlow(32, 32, "#ffcf7a", 1.8)
+const smallGlow = softGlow(9, 9, "#ffcf7a", 1.3)
+const redGlow = softGlow(7, 7, "#ff4b4b", 1.2)
+const pixel = make(1, 1, (c) => c.set(0, 0, "#ffffff"), false)
+
+const dinghy = make(34, 10, (c) => {
+  c.rect(2, 3, 28, 5, "#5a5f66")
+  c.rect(0, 4, 2, 3, "#5a5f66")
+  c.hline(2, 3, 28, "#7a8088")
+  c.rect(4, 4, 24, 2, "#2e3136")
+  c.rect(30, 1, 3, 7, "#2a2a2e")
+  c.vline(32, 8, 2, "#2a2a2e")
+  c.hline(2, 7, 28, "#43474e")
+})
+
+const uboat = make(80, 26, (c) => {
+  c.rect(4, 16, 72, 8, P.steel)
+  c.hline(4, 16, 72, P.steelLight)
+  c.rect(0, 18, 4, 5, P.steel)
+  c.rect(76, 18, 4, 4, P.steel)
+  c.rect(28, 6, 18, 10, P.steel)
+  c.hline(28, 6, 18, P.steelLight)
+  c.rect(30, 2, 3, 4, P.steelDark)
+  c.vline(38, 0, 6, P.steelDark)
+  c.hline(36, 0, 3, P.steelDark)
+  c.rect(31, 9, 2, 2, "#ffd36b")
+  for (let x = 8; x < 72; x += 8) c.set(x, 19, P.steelDark)
+  c.hline(4, 23, 72, P.steelDark)
+  c.rect(50, 13, 5, 3, P.steelDark)
+  c.hline(46, 14, 16, P.steelDark)
+})
+
+const parachute = make(
+  30,
+  22,
+  (c) => {
+    for (let x = 0; x < 30; x++) {
+      const d = Math.abs(x - 14.5) / 15
+      const top = Math.round(d * d * 7)
+      for (let y = top; y < 8; y++)
+        c.set(x, y, Math.floor(x / 5) % 2 === 0 ? P.olive : "#e8e0c8")
+    }
+    c.hline(0, 7, 30, P.oliveDark)
+    for (const x of [1, 8, 15, 22, 28]) c.line(x, 8, 15, 21, "#c9c3b5")
+  },
+  true,
+)
+
+const zeppelin = make(110, 36, (c) => {
+  c.ellipse(52, 13, 50, 12, "#9da3ad")
+  for (let x = 4; x < 102; x++)
+    for (let y = 1; y < 26; y++) {
+      if (c.get(x, y) === 0) continue
+      if (y > 16) c.set(x, y, "#7c828c")
+      if (y < 7) c.set(x, y, "#b9bec6")
+    }
+  for (let x = 12; x < 96; x += 10) c.vline(x, 3, 20, "#8a909a")
+  c.map(
+    0,
+    4,
+    [
+      "aa......",
+      "aaaa....",
+      "aaaaaa..",
+      "aaaaaaaa",
+      "aaaaaa..",
+      "aaaa....",
+      "aa......",
+    ],
+    {
+      a: "#6c727c",
+    },
+  )
+  c.map(0, 16, ["aa......", "aaaa....", "aaaaaa.."], { a: "#6c727c" })
+  c.rect(44, 25, 18, 6, "#4a4e58")
+  c.rect(46, 26, 3, 2, "#ffd36b")
+  c.rect(51, 26, 3, 2, "#ffd36b")
+  c.rect(56, 26, 3, 2, "#ffd36b")
+  c.hline(44, 31, 18, "#2a2e36")
+})
+
+const moose = (frame: number) =>
+  make(40, 34, (c) => {
+    const body = P.moose
+    c.ellipse(18, 18, 12, 7, body)
+    c.rect(8, 16, 22, 6, body)
+    c.hline(9, 12, 18, P.mooseLight)
+    c.rect(10, 22, 3, 10, P.mooseDark)
+    c.rect(15, 22, 3, 10, body)
+    c.rect(22, 22, 3, 10, P.mooseDark)
+    c.rect(27, 22, 3, 10, body)
+    for (const x of [10, 15, 22, 27]) c.hline(x, 31, 3, "#2a1a10")
+    const lift = frame === 0 ? 0 : 1
+    c.rect(28, 10 - lift, 4, 8, body)
+    c.rect(30, 8 - lift, 8, 6, body)
+    c.rect(35, 10 - lift, 4, 5, P.mooseLight)
+    c.set(32, 10 - lift, P.outline)
+    c.set(38, 12 - lift, P.outline)
+    c.rect(31, 14 - lift, 3, 3, P.mooseDark)
+    c.map(
+      24,
+      0 - lift,
+      ["a.a..a.a", "aaa..aaa", ".aaaaaa.", "..aaaa..", "...aa..."],
+      {
+        a: "#d8c49a",
+      },
+    )
+    c.rect(6, 15, 3, 4, P.mooseDark)
+  })
+
+const swan = (frame: number) =>
+  make(18, 16, (c) => {
+    c.ellipse(7, 11, 6, 3, P.swan)
+    c.hline(2, 13, 10, P.swanShade)
+    if (frame === 1) {
+      c.map(1, 3, ["aaa.....", ".aaaa...", "..aaaaa.", "...aaaa."], {
+        a: P.swan,
+      })
+    }
+    c.vline(12, 4, 6, P.swan)
+    c.vline(13, 3, 3, P.swan)
+    c.rect(13, 2, 3, 2, P.swan)
+    c.set(13, 3, P.outline)
+    c.rect(16, 3, 2, 1, "#f08a2a")
+    c.set(15, 2, P.outline)
+  })
+
+const zzz = make(7, 7, (c) => {
+  c.map(
+    0,
+    0,
+    [
+      "aaa....",
+      "..a....",
+      ".a.....",
+      "aaa.aaa",
+      "......a",
+      ".....a.",
+      "....aaa",
+    ],
+    {
+      a: "#dfe8ff",
+    },
+  )
+})
+
+const sweat = make(
+  3,
+  4,
+  (c) => {
+    c.map(0, 0, [".a.", "aab", "aab", ".b."], { a: "#bfe4ff", b: "#6fa8d8" })
+  },
+  false,
+)
+
+const spark = make(
+  7,
+  7,
+  (c) => {
+    c.map(
+      0,
+      0,
+      [
+        "a..a..a",
+        ".a.a.a.",
+        "..aaa..",
+        "aaabaaa",
+        "..aaa..",
+        ".a.a.a.",
+        "a..a..a",
+      ],
+      {
+        a: "#fff3b0",
+        b: "#ffffff",
+      },
+    )
+  },
+  false,
+)
+
+const towelFlying = make(9, 6, (c) => {
+  c.map(
+    0,
+    0,
+    [
+      "aaa......",
+      "abbaa....",
+      ".abbbaa..",
+      "..aabbba.",
+      "....aabba",
+      "......aaa",
+    ],
+    {
+      a: "#c9c3b5",
+      b: "#f4f1e8",
+    },
+  )
+})
+
+const boombox = make(14, 9, (c) => {
+  c.rect(0, 2, 14, 7, "#3a3e4a")
+  c.hline(0, 2, 14, "#5a5e6a")
+  c.ellipse(3, 5, 2, 2, "#1a1c22")
+  c.ellipse(10, 5, 2, 2, "#1a1c22")
+  c.rect(5, 4, 4, 2, "#8fd0ff")
+  c.hline(3, 0, 8, "#5a5e6a")
+  c.vline(3, 0, 2, "#5a5e6a")
+  c.vline(10, 0, 2, "#5a5e6a")
+})
+
+export const propFrames = (): Frame[] => [
+  { canvas: basket(0), name: "basket_0" },
+  { canvas: basket(2), name: "basket_1" },
+  { canvas: basket(4), name: "basket_2" },
+  { canvas: basket(6), name: "basket_3" },
+  { canvas: basket(8), name: "basket_4" },
+  { canvas: benchFront, name: "bench_front" },
+  { canvas: bottle, name: "bottle" },
+  { canvas: boombox, name: "boombox" },
+  { canvas: bucket(false), name: "bucket_empty" },
+  { canvas: bucket(true), name: "bucket_full" },
+  { canvas: cloud(14, 10, 0), name: "steam_0" },
+  { canvas: cloud(20, 14, 1), name: "steam_1" },
+  { canvas: cloud(28, 18, 2), name: "steam_2" },
+  { canvas: crate(0), name: "crate_0" },
+  { canvas: crate(2), name: "crate_1" },
+  { canvas: crate(4), name: "crate_2" },
+  { canvas: crate(6), name: "crate_3" },
+  { canvas: dinghy, name: "dinghy" },
+  { canvas: door(false), name: "door_closed" },
+  { canvas: door(true), name: "door_open" },
+  { canvas: drop, name: "fx_drop" },
+  { canvas: heart, name: "fx_heart" },
+  { canvas: note, name: "fx_note" },
+  { canvas: spark, name: "fx_spark" },
+  { canvas: star, name: "fx_star" },
+  { canvas: sweat, name: "fx_sweat" },
+  { canvas: tell(0), name: "fx_tell_0" },
+  { canvas: tell(1), name: "fx_tell_1" },
+  { canvas: zzz, name: "fx_zzz" },
+  ...[0, 1, 2].map((frame) => ({
+    canvas: fireFrame(frame),
+    name: `fire_${frame}`,
+  })),
+  { canvas: lampGlow, name: "glow_lamp" },
+  { canvas: redGlow, name: "glow_red" },
+  { canvas: smallGlow, name: "glow_small" },
+  { canvas: stoneGlow, name: "glow_stones" },
+  { canvas: gramophone(0), name: "gramophone_0" },
+  { canvas: gramophone(1), name: "gramophone_1" },
+  { canvas: ice(0), name: "ice_0" },
+  { canvas: ice(1), name: "ice_1" },
+  { canvas: ladle, name: "ladle" },
+  { canvas: logs, name: "logs" },
+  { canvas: moose(0), name: "moose_0" },
+  { canvas: moose(1), name: "moose_1" },
+  { canvas: parachute, name: "parachute" },
+  { canvas: pixel, name: "pixel" },
+  ...[0, 1, 2].map((frame) => ({
+    canvas: ripple(frame),
+    name: `ripple_${frame}`,
+  })),
+  { canvas: sausage, name: "sausage" },
+  ...[0, 1, 2, 3].map((frame) => ({
+    canvas: splash(frame),
+    name: `splash_${frame}`,
+  })),
+  ...[0, 1, 2].map((frame) => ({
+    canvas: stink(frame),
+    name: `stink_${frame}`,
+  })),
+  { canvas: swan(0), name: "swan_0" },
+  { canvas: swan(1), name: "swan_1" },
+  { canvas: towelFlying, name: "towel" },
+  { canvas: uboat, name: "uboat" },
+  ...[0, 1, 2, 3, 4].map((count) => ({
+    canvas: woodpile(count),
+    name: `woodpile_${count}`,
+  })),
+  { canvas: zeppelin, name: "zeppelin" },
+]

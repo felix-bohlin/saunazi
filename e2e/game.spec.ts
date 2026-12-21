@@ -1,0 +1,56 @@
+import { expect, test } from "@playwright/test"
+import { snapshot, tapGame } from "./helpers.ts"
+
+test("starts night 1 from the title and feeds the stove", async ({ page }) => {
+  await page.goto("/")
+  const play = page.getByRole("button", { name: /Play night 1|Spela kväll 1/ })
+  await expect(play).toBeVisible()
+  await play.click()
+  await expect.poll(async () => (await snapshot(page)).mode).toBe("playing")
+  await tapGame(page, 60, 135)
+  await expect
+    .poll(async () => (await snapshot(page)).logs, { timeout: 8000 })
+    .toBeGreaterThan(0)
+  await tapGame(page, 80, 140)
+  await expect
+    .poll(async () => (await snapshot(page)).throws, { timeout: 8000 })
+    .toBeGreaterThan(0)
+})
+
+test("a tap during the tell stops the towel snap", async ({ page }) => {
+  await page.goto("/?night=4&seed=3&speed=3")
+  await expect
+    .poll(async () => (await snapshot(page)).windup, {
+      intervals: [100],
+      timeout: 40_000,
+    })
+    .not.toBeNull()
+  const { windup } = await snapshot(page)
+  if (!windup) throw new Error("no windup")
+  await tapGame(page, windup.x, windup.seated ? 130 : 140)
+  await expect
+    .poll(async () => (await snapshot(page)).anticsStopped, { timeout: 8000 })
+    .toBeGreaterThan(0)
+})
+
+test("shows the results when the night ends", async ({ page }) => {
+  await page.goto("/?night=1&seed=2&auto&speed=8")
+  const dialog = page.getByRole("dialog")
+  await expect(dialog).toBeVisible({ timeout: 45_000 })
+  await expect(dialog.getByRole("meter")).toBeVisible()
+  await expect(
+    dialog.getByRole("button", { name: /Try again|Försök igen/ }),
+  ).toBeVisible()
+})
+
+test("asks portrait phones to rotate", async ({ browser }) => {
+  const context = await browser.newContext({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { height: 844, width: 390 },
+  })
+  const page = await context.newPage()
+  await page.goto("/")
+  await expect(page.locator(".rotate")).toBeVisible()
+  await context.close()
+})

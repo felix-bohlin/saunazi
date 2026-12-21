@@ -100,7 +100,7 @@ const TOLERANCE: Record<NaziKind, number> = {
   soldier: 100,
 }
 
-const ARRIVAL_TIME: Record<ArrivalKind, number> = {
+export const ARRIVAL_TIME: Record<ArrivalKind, number> = {
   dinghy: 4,
   parachute: 4,
   uboat: 5,

@@ -1,24 +1,27 @@
 import "@fontsource/pixelify-sans/400.css"
+import "@fontsource/pixelify-sans/700.css"
 import "opui-css/css/imports.css"
-import Phaser from "phaser"
+import "./styles/theme.css"
+import "./styles/game.css"
+import { App } from "./app.ts"
+import { initLanguage } from "./i18n/index.ts"
 
-const app = document.querySelector<HTMLDivElement>("#app")!
-app.innerHTML = `<div id="stage"></div>`
+const params = new URLSearchParams(location.search)
+const number = (name: string) => {
+  const value = params.get(name)
+  return value === null || value === "" || Number.isNaN(Number(value))
+    ? null
+    : Number(value)
+}
 
-export const game = new Phaser.Game({
-  backgroundColor: "#1b2740",
-  parent: "stage",
-  pixelArt: true,
-  scale: {
-    autoCenter: Phaser.Scale.CENTER_BOTH,
-    height: 216,
-    mode: Phaser.Scale.FIT,
-    width: 384,
-  },
-  scene: {
-    create() {
-      this.add.rectangle(192, 108, 120, 40, 0x6fc7a8)
-    },
-  },
-  type: Phaser.AUTO,
-})
+initLanguage()
+const root = document.getElementById("app")
+if (root) {
+  const app = new App(root, {
+    auto: params.has("auto"),
+    night: number("night"),
+    seed: number("seed"),
+    speed: Math.min(8, Math.max(0.25, number("speed") ?? 1)),
+  })
+  Object.assign(window, { saunazi: app })
+}

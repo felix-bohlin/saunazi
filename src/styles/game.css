@@ -1,0 +1,329 @@
+:root {
+  --stage-bg: #0d1222;
+  --ink: #f4f1e8;
+  --amber: #ffcf7a;
+  font-size: clamp(9px, calc(min(100dvh, 56.25vw) / 34), 24px);
+}
+
+html,
+body {
+  background: var(--stage-bg);
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  user-select: none;
+}
+
+#app {
+  box-sizing: border-box;
+  container-type: size;
+  display: grid;
+  inset: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  place-items: center;
+  position: fixed;
+}
+
+.stage {
+  aspect-ratio: 16 / 9;
+  container-name: stage;
+  container-type: size;
+  overflow: hidden;
+  position: relative;
+  width: min(100cqw, 100cqh * 16 / 9);
+}
+
+.stage > * {
+  inset: 0;
+  position: absolute;
+}
+
+#game canvas {
+  display: block;
+  height: 100% !important;
+  image-rendering: pixelated;
+  width: 100% !important;
+}
+
+.layer {
+  pointer-events: none;
+}
+
+.layer :is(button, a, input, [role="button"], meter, dialog) {
+  pointer-events: auto;
+}
+
+.hud {
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.2cqh 1.4cqw;
+  text-shadow: 0 0.1rem 0 #0008;
+}
+
+.hud[hidden] {
+  display: none;
+}
+
+.hud-row {
+  align-items: center;
+  display: flex;
+  gap: 1.6cqw;
+}
+
+.hud-row .ui-stat {
+  --_value-font-size: 1.1rem;
+  min-inline-size: 4.5rem;
+}
+
+.hud-row .ui-stat .ui-label {
+  color: #c9d0ec;
+  font-size: 0.62rem;
+  text-transform: uppercase;
+}
+
+.hud-row .ui-stat .ui-value {
+  color: var(--ink);
+}
+
+.hud-gauge {
+  display: grid;
+  gap: 0.15rem;
+  inline-size: 26cqw;
+}
+
+.hud-gauge .hud-label {
+  display: flex;
+  font-size: 0.7rem;
+  justify-content: space-between;
+  text-transform: uppercase;
+}
+
+.hud-gauge meter {
+  --_block-size: 0.55rem;
+  inline-size: 100%;
+}
+
+.hud-gauge.is-small {
+  inline-size: 18cqw;
+}
+
+.hud-spacer {
+  flex: 1;
+}
+
+.hud-temp.is-cold .ui-value {
+  color: #8fd0ff;
+}
+
+.hud-temp.is-hot .ui-value {
+  color: #ff8a6a;
+}
+
+.hud-supplies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.hud-supplies .ui-chip {
+  font-size: 0.65rem;
+}
+
+.hud-supplies .ui-chip.is-empty {
+  outline: 0.1rem solid #ff6a5a;
+}
+
+.bubbles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bubbles > .ui-message {
+  inline-size: max-content;
+  max-inline-size: 26cqw;
+  position: absolute;
+  transform: translate(-50%, -100%);
+  transition: opacity 0.2s;
+}
+
+.bubbles > .ui-message .ui-content {
+  font-size: 0.62rem;
+  line-height: 1.15;
+  padding: 0.2rem 0.45rem;
+}
+
+.bubbles > .ui-message.is-nazi .ui-content {
+  background: #f2e6c8;
+  color: #3a1d10;
+  font-weight: 700;
+}
+
+.bubbles > .ui-message.is-host .ui-content {
+  background: #ffcf7a;
+  color: #2a1a08;
+}
+
+.bubbles > .ui-message.is-leaving {
+  opacity: 0;
+}
+
+.popups > span {
+  animation: rise 1s ease-out forwards;
+  color: var(--amber);
+  font-size: 0.7rem;
+  font-weight: 700;
+  position: absolute;
+  text-shadow: 0 0.1rem 0 #000a;
+  transform: translate(-50%, -100%);
+}
+
+.popups > span.is-bad {
+  color: #ff7a6a;
+}
+
+@keyframes rise {
+  to {
+    opacity: 0;
+    translate: 0 -2.2rem;
+  }
+}
+
+.screen {
+  align-content: center;
+  background: linear-gradient(#0d1222cc, #0d1222ee);
+  color: var(--ink);
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  padding: 4cqh 4cqw;
+  pointer-events: auto;
+  text-align: center;
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+.screen h1 {
+  color: var(--amber);
+  font-size: 3.2rem;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  margin: 0;
+  text-shadow: 0 0.25rem 0 #7a3a10;
+}
+
+.screen p {
+  margin: 0;
+}
+
+.screen .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
+.banner {
+  align-content: center;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.banner > div {
+  animation: banner 2.6s ease-in-out forwards;
+  background: #0d1222cc;
+  border-block: 0.15rem solid var(--amber);
+  color: var(--ink);
+  padding: 0.6rem 2rem;
+  text-align: center;
+}
+
+.banner strong {
+  color: var(--amber);
+  display: block;
+  font-size: 1.6rem;
+}
+
+@keyframes banner {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.results-stats {
+  display: grid;
+  gap: 0.6rem 1.2rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.rotate {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 700px) {
+  .rotate {
+    align-content: center;
+    background: var(--stage-bg);
+    color: var(--ink);
+    display: grid;
+    font-family: "Pixelify Sans", system-ui, sans-serif;
+    font-size: 18px;
+    inset: 0;
+    justify-items: center;
+    padding: 2rem;
+    position: fixed;
+    text-align: center;
+    z-index: 10;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popups > span,
+  .banner > div {
+    animation-duration: 0.01s;
+  }
+}
+
+#tips {
+  --ui-toast-font-size: 0.68rem;
+  --ui-toast-max-inline-size: 22rem;
+  --ui-toast-padding-block: 0.35rem;
+  --ui-toast-padding-inline: 0.6rem;
+}
+
+#tips > ol,
+#tips > ol > li {
+  pointer-events: none;
+}
+
+#tips > ol .ui-button {
+  pointer-events: auto;
+}
+
+.hud [hidden] {
+  display: none !important;
+}

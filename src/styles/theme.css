@@ -1,0 +1,13 @@
+@layer theme.custom {
+  :where(html) {
+    --ui-palette-chroma: 0.35;
+    --ui-palette-hue: 262;
+  }
+
+  :where(html, .ui-scope, .ui-contrast-more) {
+    --ui-font-family-body: "Pixelify Sans", system-ui, sans-serif;
+    --ui-font-family-heading: "Pixelify Sans", system-ui, sans-serif;
+    --ui-primary: oklch(0.82 0.13 78);
+    --ui-radius: 0.1875rem;
+  }
+}

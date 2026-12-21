@@ -279,6 +279,7 @@ export const updateGuests = (s: NightState) => {
         if (guest.x === guest.targetX) {
           guest.state = "sauna"
           guest.stateTime = 0
+          if (guest.cycles === 0) say(s, "guest", guest.id, "guest.ahh")
         }
         break
       case "sauna":
