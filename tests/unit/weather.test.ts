@@ -125,12 +125,11 @@ describe("weather gameplay", () => {
     expect(dry.supplies.bucket).toBe(0)
   })
 
-  it("freezes the swim hole faster and chills the stove in snow", () => {
+  it("chills the stove in snow", () => {
     const snowy = under("snow", quiet(5))
     const grey = under("cloudy", quiet(5))
     run(snowy, 300)
     run(grey, 300)
-    expect(snowy.supplies.ice).toBeGreaterThan(grey.supplies.ice)
     expect(snowy.sauna.air).toBeLessThan(grey.sauna.air)
   })
 

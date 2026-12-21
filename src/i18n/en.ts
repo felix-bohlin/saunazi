@@ -115,7 +115,7 @@ export const en = {
   "weather.tip.rain":
     "Rain! The deck cools you fast and fills the bucket, but beer drinkers get soaked and vibe-killers head inside.",
   "weather.tip.snow":
-    "Snow! Guests roll in it for extra chill, but the stove cools and the swim hole freezes faster.",
+    "Snow! Guests roll in it for extra chill and you cool off fast, but the stove loses heat.",
   "weather.tip.sun":
     "Sunshine! A beer on the bench feels extra good, but cooling off takes longer.",
 } as const

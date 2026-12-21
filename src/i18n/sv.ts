@@ -121,7 +121,7 @@ export const sv: Record<MessageKey, string> = {
   "weather.tip.rain":
     "Regn! Däcket kyler snabbt och fyller hinken, men ölen blir blöt och stämningsdödarna söker sig in.",
   "weather.tip.snow":
-    "Snö! Gästerna rullar sig i snön för extra chill, men kaminen kyls och vaken fryser fortare.",
+    "Snö! Gästerna rullar sig i snön för extra chill och du svalkar dig fort, men kaminen tappar värme.",
   "weather.tip.sun":
     "Sol! Ölen på bänken smakar extra gott, men det tar längre tid att svalka sig.",
 }

@@ -19,7 +19,7 @@ export type Forecast = { from: number; kind: WeatherKind }[]
 
 export type Notable = "fog" | "rain" | "snow" | "sun"
 
-const CHANCES: Record<Season, [WeatherKind, number][]> = {
+export const CHANCES: Record<Season, [WeatherKind, number][]> = {
   autumn: [
     ["clear", 0.3],
     ["cloudy", 0.3],
@@ -76,7 +76,6 @@ const roll = (season: Season, value: number, not: WeatherKind | null) => {
 
 export const RAIN_FILL_SECONDS = 8
 export const SNOW_COLD = 6
-export const SNOW_ICE = 0.008
 
 export const forecast = (season: Season, seed: number): Forecast => {
   const rng = createRng((seed ^ 0x9e3779b9) >>> 0)
@@ -138,11 +137,6 @@ export const updateWeather = (s: NightState) => {
   const at = seconds(s)
   s.weather = weatherAt(s.forecast, at)
   s.sun = sunshine(s.night, s.weather, at)
-  if (s.night.iceRate > 0)
-    s.supplies.ice = Math.min(
-      1,
-      s.supplies.ice + SNOW_ICE * s.weather.snow * DT,
-    )
   const full = s.night.bucket
   if (
     full === null ||
