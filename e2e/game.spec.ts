@@ -108,3 +108,24 @@ test("sound starts on the first tap and the switches are remembered", async ({
     page.getByRole("switch", { name: /Sound effects|Ljudeffekter/ }),
   ).toBeChecked()
 })
+
+test("posts a score after logging in on the results screen", async ({
+  page,
+}) => {
+  test.setTimeout(90_000)
+  const name = `e2e_${Math.random().toString(36).slice(2, 10)}`
+  await page.goto("/?night=1&speed=8")
+  const results = page.getByRole("dialog", { name: "Shift 1 is over" })
+  await expect(results).toBeVisible({ timeout: 60_000 })
+  await expect(results.getByText("Log in to post this score.")).toBeVisible()
+  await results.getByRole("button", { name: "Log in" }).click()
+  const auth = page.getByRole("dialog", { name: "Bastu account" })
+  await auth.locator("label", { hasText: "New player" }).click()
+  await auth.getByLabel("Username").fill(name)
+  await auth.getByLabel("PIN", { exact: true }).fill("4821")
+  await auth.getByRole("button", { name: "Create account" }).click()
+  await expect(auth).toBeHidden()
+  await expect(results.getByText(/on the leaderboard!/)).toBeVisible()
+  await results.getByRole("button", { name: "Leaderboard" }).click()
+  await expect(page.getByRole("row", { name: new RegExp(name) })).toBeVisible()
+})

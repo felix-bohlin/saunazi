@@ -1,4 +1,4 @@
-import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin"
+import { cloudflareTest } from "@cloudflare/vitest-plugin"
 import { defineConfig } from "vitest/config"
 
 export default defineConfig({
@@ -13,15 +13,10 @@ export default defineConfig({
       },
       {
         plugins: [
-          cloudflareTest(async () => ({
-            miniflare: {
-              bindings: {
-                PIN_PEPPER: "test-pepper",
-                TEST_MIGRATIONS: await readD1Migrations("migrations"),
-              },
-            },
+          cloudflareTest({
             config: true,
-          })),
+            miniflare: { bindings: { PIN_PEPPER: "test-pepper" } },
+          }),
         ],
         test: {
           include: ["tests/worker/**/*.test.ts"],

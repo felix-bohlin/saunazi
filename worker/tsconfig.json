@@ -4,5 +4,5 @@
     "lib": ["ES2023"],
     "types": ["@cloudflare/workers-types", "@cloudflare/vitest-plugin/types"]
   },
-  "include": [".", "../shared", "../tests/worker"]
+  "include": [".", "../shared", "../src/sim", "../tests/worker"]
 }

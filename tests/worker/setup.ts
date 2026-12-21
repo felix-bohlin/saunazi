@@ -1,4 +1,4 @@
-import { applyD1Migrations } from "cloudflare:test"
 import { env } from "cloudflare:workers"
+import { ensureSchema } from "../../worker/schema.ts"
 
-await applyD1Migrations(env.DB, env.TEST_MIGRATIONS)
+await ensureSchema(env.DB)

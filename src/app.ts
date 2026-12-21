@@ -1,5 +1,6 @@
 import Phaser from "phaser"
 import { toast } from "opui-css/elements/toaster.js"
+import type { Account, Placement } from "../shared/api.ts"
 import {
   ENDLESS,
   nightById,
@@ -7,6 +8,7 @@ import {
   type AnticKind,
   type NightDef,
 } from "../shared/nights.ts"
+import { boardFor, modeFor } from "../shared/score.ts"
 import { AudioSystem } from "./audio/audio.ts"
 import type { AudioSettings } from "./audio/settings.ts"
 import { BootScene } from "./game/boot-scene.ts"
@@ -28,6 +30,7 @@ import { formatClock } from "./sim/daylight.ts"
 import { starsFor } from "./sim/night.ts"
 import type { NightState, SimEvent, TraditionPhase } from "./sim/types.ts"
 import { notable, type Notable } from "./sim/weather.ts"
+import * as api from "./net/api.ts"
 import {
   isUnlocked,
   loadProgress,
@@ -36,11 +39,34 @@ import {
   type Progress,
 } from "./save.ts"
 import { Bubbles } from "./ui/bubbles.ts"
+import { AuthDialog } from "./ui/auth.ts"
 import { $, html } from "./ui/dom.ts"
 import { formatTime, Hud } from "./ui/hud.ts"
+import { LeaderboardScreen } from "./ui/leaderboard.ts"
 import { allyPortrait } from "./ui/portraits.ts"
 
 type Mode = "attract" | "paused" | "playing" | "results"
+
+type Post =
+  | { kind: "anonymous" }
+  | { kind: "error"; message: MessageKey; retry: boolean }
+  | { kind: "offline" }
+  | { kind: "placed"; placement: Placement }
+  | { kind: "posting" }
+
+type Run = { id: string | null; post: Post | null; session: Session }
+
+const postError = (failure: api.Failure): Post => {
+  if (failure.error === "expired")
+    return { kind: "error", message: "post.expired", retry: false }
+  if (
+    failure.error === "busy" ||
+    failure.error === "network" ||
+    failure.error === "server"
+  )
+    return { kind: "error", message: "post.failed", retry: true }
+  return { kind: "error", message: "post.rejected", retry: false }
+}
 
 const LOCK_ICON =
   '<svg aria-hidden="true" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M2 1h4v1H2zM1 2h1v2H1zM6 2h1v2H6zM1 4h6v4H1z"/></svg>'
@@ -83,6 +109,12 @@ export type AppOptions = {
 
 export class App {
   readonly audio = new AudioSystem()
+  private account: Account | null = null
+  private readonly auth = new AuthDialog()
+  private readonly board: LeaderboardScreen
+  private run: Run | null = null
+  private starting = 0
+  private launching = false
   private readonly bubbles = new Bubbles()
   private readonly game: Phaser.Game
   private readonly hud: Hud
@@ -112,6 +144,12 @@ export class App {
     })
     this.title = this.buildTitle()
     this.nights = this.buildNights()
+    this.board = new LeaderboardScreen({
+      account: () => this.account,
+      onBack: () => this.closeBoard(),
+      onLogin: () => void this.login(),
+      onLogout: () => void this.logout(),
+    })
     this.banner = html('<div class="banner layer" aria-live="polite"></div>')
     this.pauseDialog = this.buildPause()
     this.resultsDialog = this.buildResults()
@@ -122,11 +160,13 @@ export class App {
       this.banner,
       this.title,
       this.nights,
+      this.board.root,
     )
     root.append(
       this.stage,
       this.pauseDialog,
       this.resultsDialog,
+      this.auth.root,
       html(`<opui-toaster id="tips" class="ui-toaster ui-align-center ui-block-start" role="region" aria-label="Tips" duration="5000" limit="1">
         <ol popover="manual"></ol>
         <div class="ui-sr-only" role="status"></div>
@@ -151,9 +191,10 @@ export class App {
     })
     this.game.events.once("assets-ready", () => {
       if (options.night !== null)
-        this.start(options.night, options.seed ?? undefined)
+        void this.start(options.night, options.seed ?? undefined)
       else this.showTitle()
     })
+    void this.loadAccount()
 
     onLanguageChange(() => this.translate())
     this.translate()
@@ -172,16 +213,19 @@ export class App {
         <div class="actions">
           <button class="ui-button ui-filled ui-primary ui-large" type="button" data-play></button>
           <button class="ui-button ui-outlined ui-large" type="button" data-nights data-label="menu.nights"></button>
+          <button class="ui-button ui-outlined ui-large" type="button" data-board data-label="menu.leaderboard"></button>
         </div>
         <div class="actions" role="group" data-language></div>
       </section>`)
     element.append(this.audioSwitches())
-    $(element, "[data-play]").addEventListener("click", () =>
-      this.start(nextNight(this.progress)),
+    $(element, "[data-play]").addEventListener(
+      "click",
+      () => void this.start(nextNight(this.progress)),
     )
     $(element, "[data-nights]").addEventListener("click", () =>
       this.showNights(),
     )
+    $(element, "[data-board]").addEventListener("click", () => this.showBoard())
     const group = $(element, "[data-language]")
     for (const code of LANGUAGES) {
       const button = html(
@@ -212,7 +256,7 @@ export class App {
       )
       if (button && !button.disabled) {
         this.nights.hidden = true
-        this.start(Number(button.dataset["night"]))
+        void this.start(Number(button.dataset["night"]))
       }
     })
     return element
@@ -283,6 +327,40 @@ export class App {
     this.nights.hidden = true
     this.title.hidden = false
     $(this.title, "[data-nights]").focus()
+  }
+
+  private showBoard(board?: string) {
+    this.title.hidden = true
+    this.nights.hidden = true
+    this.board.show(board)
+  }
+
+  private closeBoard() {
+    this.board.hide()
+    this.title.hidden = false
+    $(this.title, "[data-board]").focus()
+  }
+
+  private async loadAccount() {
+    const result = await api.me()
+    if (result.ok) this.setAccount(result.value.user)
+  }
+
+  private setAccount(account: Account | null) {
+    this.account = account
+    this.board.renderAccount()
+    this.board.refresh()
+  }
+
+  private async login() {
+    const account = await this.auth.open()
+    if (account) this.setAccount(account)
+    return account
+  }
+
+  private async logout() {
+    const result = await api.logout()
+    if (result.ok) this.setAccount(null)
   }
 
   private buildPause() {
@@ -360,6 +438,11 @@ export class App {
         <div class="ui-content">
           <meter class="ui-rating ui-large" min="0" max="3" value="0" style="--_max: 3" data-stars></meter>
           <div class="results-stats" data-stats></div>
+          <div class="results-post" data-post hidden>
+            <p role="status" data-post-text></p>
+            <button class="ui-button ui-small ui-outlined" type="button" data-post-action></button>
+            <button class="ui-button ui-small ui-outlined" type="button" data-post-board data-label="menu.leaderboard"></button>
+          </div>
         </div>
         <div class="ui-footer">
           <div class="ui-actions">
@@ -371,11 +454,21 @@ export class App {
       </dialog>`) as HTMLDialogElement
     $(dialog, "[data-retry]").addEventListener("click", () => {
       dialog.close()
-      if (this.session) this.start(this.session.night.id)
+      if (this.session) void this.start(this.session.night.id)
     })
     $(dialog, "[data-next]").addEventListener("click", () => {
       dialog.close()
-      this.start(nextNight(this.progress))
+      void this.start(nextNight(this.progress))
+    })
+    $(dialog, "[data-post-action]").addEventListener(
+      "click",
+      () => void this.postAction(),
+    )
+    $(dialog, "[data-post-board]").addEventListener("click", () => {
+      const night = this.session?.night.id ?? 1
+      dialog.close()
+      this.showTitle()
+      this.showBoard(boardFor(modeFor(night), night))
     })
     $(dialog, "[data-menu]").addEventListener("click", () => {
       dialog.close()
@@ -412,6 +505,8 @@ export class App {
         t(group.dataset["labelAria"] as MessageKey),
       )
     this.hud.translate()
+    this.auth.translate()
+    this.board.translate()
     if (!this.nights.hidden) this.fillNights()
     document.title = `${t("app.title")} · ${t("app.subtitle")}`
     if (this.mode === "results") this.fillResults()
@@ -433,8 +528,12 @@ export class App {
   }
 
   showTitle() {
+    this.starting += 1
+    this.launching = false
+    this.run = null
     this.hud.show(false)
     this.nights.hidden = true
+    this.board.hide()
     this.title.hidden = false
     this.translate()
     const session = new Session(ATTRACT_NIGHT, Math.floor(Math.random() * 1e9))
@@ -443,12 +542,27 @@ export class App {
     this.mode = "attract"
   }
 
-  start(night: number, seed = Math.floor(Math.random() * 2 ** 31)) {
+  async start(night: number, fixedSeed?: number) {
     const def = nightById(night) ?? NIGHTS[0]
     if (!def) return
+    const token = ++this.starting
     this.title.hidden = true
     this.nights.hidden = true
+    this.board.hide()
+    let seed = fixedSeed ?? Math.floor(Math.random() * 2 ** 31)
+    let run: { id: string | null; post: Post | null } | null = null
+    if (fixedSeed === undefined && !this.options.auto) {
+      this.launching = true
+      const result = await api.startRun(def.id)
+      if (token !== this.starting) return
+      this.launching = false
+      if (result.ok) {
+        seed = result.value.seed
+        run = { id: result.value.runId, post: null }
+      } else run = { id: null, post: { kind: "offline" } }
+    }
     const session = new Session(def.id, seed)
+    this.run = run && { ...run, session }
     session.speed = this.options.speed
     if (this.options.auto) session.autopilot = GOOD_BOT
     this.runScene(session)
@@ -548,7 +662,7 @@ export class App {
     this.bubbles.frame(scene, seconds)
     this.audio.update(session.state, this.mode)
     if (this.mode === "attract") {
-      if (session.state.ended) this.showTitle()
+      if (session.state.ended && !this.launching) this.showTitle()
       return
     }
     this.hud.update(session.state)
@@ -582,6 +696,8 @@ export class App {
       this.progress = recorded.progress
       this.newBest = recorded.newBest && score > 0
     }
+    if (this.run?.session === session && this.run.id && !session.autopilot)
+      void this.post(this.run)
     this.fillResults()
     this.audio.results(stars, session.state.ended)
     this.resultsDialog.showModal()
@@ -645,14 +761,102 @@ export class App {
     const next = $<HTMLButtonElement>(this.resultsDialog, "[data-next]")
     next.hidden =
       stars < 1 || session.night.id === 0 || session.night.id >= NIGHTS.length
+    this.fillPost()
+  }
+
+  private fillPost() {
+    const run = this.run?.session === this.session ? this.run : null
+    const post = run?.post ?? null
+    const element = $(this.resultsDialog, "[data-post]")
+    element.hidden = post === null
+    if (!post) return
+    const text = $(element, "[data-post-text]")
+    const action = $<HTMLButtonElement>(element, "[data-post-action]")
+    action.hidden = true
+    $(element, "[data-post-board]").hidden = post.kind !== "placed"
+    if (post.kind === "placed")
+      text.textContent = post.placement.improved
+        ? t("post.placed", { rank: post.placement.rank })
+        : t("post.kept", {
+            best: post.placement.best,
+            rank: post.placement.rank,
+          })
+    else if (post.kind === "anonymous") {
+      text.textContent = t("post.signIn")
+      action.hidden = false
+      action.textContent = t("account.login")
+    } else if (post.kind === "error") {
+      text.textContent = t(post.message)
+      action.hidden = !post.retry
+      action.textContent = t("post.retry")
+    } else text.textContent = t(`post.${post.kind}`)
+  }
+
+  private setPost(run: Run, post: Post) {
+    run.post = post
+    if (this.run === run) this.fillPost()
+  }
+
+  private async post(run: Run) {
+    if (!run.id) return
+    this.setPost(run, { kind: "posting" })
+    const s = run.session.state
+    const result = await api.finishRun(run.id, {
+      commands: run.session.commands,
+      score: s.score,
+      ticks: s.tick,
+    })
+    if (result.ok)
+      this.setPost(
+        run,
+        result.value.placement
+          ? { kind: "placed", placement: result.value.placement }
+          : { kind: "anonymous" },
+      )
+    else if (result.error === "finished") await this.claim(run)
+    else this.setPost(run, postError(result))
+  }
+
+  private async claim(run: Run) {
+    if (!run.id) return
+    if (!this.account) {
+      this.setPost(run, { kind: "anonymous" })
+      return
+    }
+    this.setPost(run, { kind: "posting" })
+    const result = await api.claimRun(run.id)
+    if (result.ok)
+      this.setPost(run, { kind: "placed", placement: result.value.placement })
+    else if (result.error === "unauthorized") {
+      this.setAccount(null)
+      this.setPost(run, { kind: "anonymous" })
+    } else this.setPost(run, postError(result))
+  }
+
+  private async postAction() {
+    const run = this.run
+    if (!run?.post) return
+    if (run.post.kind === "anonymous") {
+      if (await this.login()) await this.claim(run)
+    } else if (run.post.kind === "error" && run.post.retry) await this.post(run)
   }
 
   private bindKeys() {
     window.addEventListener("keydown", (event) => {
       if (event.repeat) return
+      if (
+        event.target instanceof Element &&
+        event.target.closest("dialog, input, select, textarea")
+      )
+        return
       if (event.code === "Escape" && !this.nights.hidden) {
         event.preventDefault()
         this.closeNights()
+        return
+      }
+      if (event.code === "Escape" && !this.board.hidden) {
+        event.preventDefault()
+        this.closeBoard()
         return
       }
       if (event.code === "Escape" || event.code === "KeyP") {

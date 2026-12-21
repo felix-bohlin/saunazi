@@ -16,6 +16,7 @@ body {
 
 body {
   -webkit-tap-highlight-color: transparent;
+  font-variant-ligatures: none;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   touch-action: none;
@@ -543,4 +544,87 @@ body {
 
 .ui-dialog .audio-switches {
   justify-content: flex-start;
+}
+
+.board-account {
+  align-items: center;
+  display: flex;
+  font-size: 0.75rem;
+  gap: 0.5rem;
+  justify-self: end;
+}
+
+.board-body {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-rows: auto minmax(0, 1fr);
+  inline-size: min(100%, 34rem);
+  min-block-size: 0;
+  text-align: start;
+}
+
+.board-scroll {
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block-end: 4cqh;
+  touch-action: pan-y;
+}
+
+.board-scroll .ui-table {
+  inline-size: 100%;
+}
+
+.board-scroll :is(th, td):not(:nth-child(2)) {
+  inline-size: 1%;
+  white-space: nowrap;
+}
+
+.board .is-me {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.board .is-gap td {
+  border-block-start: 0.15rem dashed currentColor;
+}
+
+.board-status {
+  padding-block: 1rem;
+  text-align: center;
+}
+
+.board-status:empty {
+  display: none;
+}
+
+.results-post {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  justify-content: center;
+  margin-block-start: 0.75rem;
+}
+
+.results-post[hidden],
+.results-post [hidden] {
+  display: none;
+}
+
+.results-post p {
+  margin: 0;
+}
+
+.auth-dialog .ui-form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.auth-dialog .ui-toggle-group {
+  justify-self: start;
+}
+
+.auth-dialog [data-mode="signup"] [data-hint="pin"]:not([data-error]) {
+  color: var(--amber);
 }

@@ -1,7 +1,9 @@
 export type Env = {
   AUTH_LIMITER: RateLimit
   DB: D1Database
+  MIN_PLAY_RATIO: string
   PIN_PEPPER: string
+  RUN_LIMITER: RateLimit
 }
 
 declare global {
@@ -9,8 +11,9 @@ declare global {
     interface Env {
       AUTH_LIMITER: RateLimit
       DB: D1Database
+      MIN_PLAY_RATIO: string
       PIN_PEPPER: string
-      TEST_MIGRATIONS: import("cloudflare:test").D1Migration[]
+      RUN_LIMITER: RateLimit
     }
     interface GlobalProps {
       mainModule: typeof import("./index.ts")

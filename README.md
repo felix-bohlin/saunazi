@@ -26,6 +26,18 @@ pnpm dev
 | `pnpm opui:update` | Re-vendors opui from its branch (pass another branch as an argument) |
 | `pnpm test`        | Unit tests (Node) and Worker tests (workerd)                         |
 
+## Leaderboard
+
+Anyone can play without an account. An account (a username and a 4–8 digit PIN) is only needed to post scores.
+
+- Each shift starts with `POST /api/runs`, which hands out the seed. When the shift ends, the game sends its taps, and the Worker replays the whole shift with the same simulation to check the score. In production a run that ends faster than real time is refused (`MIN_PLAY_RATIO`). Without a connection the game falls back to a local seed and the shift just isn't posted.
+- A guest can log in on the results screen and claim the shift within 30 minutes.
+- Boards: one per shift, the endless shift, and the campaign total (your best scores per shift, added up). The top 50 are cached for 30 seconds.
+- PINs are hashed with PBKDF2-SHA256 (100,000 iterations) plus an HMAC pepper. Five wrong PINs lock a name for 15 minutes, doubling each time, and logins and runs are rate limited per IP. The session cookie is `HttpOnly` and `SameSite=Strict`.
+- Names are 3–16 characters of `a–z`, `0–9` and `_`, checked against the blocklist in `shared/accounts.ts`.
+
+Hashing a PIN takes about 20 ms of CPU, and replaying a shift 10–40 ms. That is more than the 10 ms the Workers Free plan allows per request, so run it on Workers Paid.
+
 ## opui
 
 `vendor/opui-css.tgz` is packed from the branch named in `vendor/opui-css.version`. `pnpm opui:update` clones the branch again, packs it and reinstalls. Problems found in opui while building the game are listed in [docs/opui-issues.md](docs/opui-issues.md).
