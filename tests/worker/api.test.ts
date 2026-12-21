@@ -140,6 +140,21 @@ describe("accounts", () => {
       )
     expect(statuses).toContain(429)
   })
+
+  it("refuses accounts without a proper pepper", async () => {
+    const ctx = createExecutionContext()
+    const res = await app.fetch(
+      new Request("http://x/api/auth/signup", {
+        body: JSON.stringify({ pin: "1234", username: "nopepper" }),
+        headers: { "content-type": "application/json" },
+        method: "POST",
+      }),
+      { ...env, PIN_PEPPER: "short" },
+      ctx,
+    )
+    await waitOnExecutionContext(ctx)
+    expect(res.status).toBe(503)
+  })
 })
 
 describe("runs", () => {

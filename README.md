@@ -44,22 +44,18 @@ Hashing a PIN takes about 20 ms of CPU, and replaying a shift 10–40 ms. That i
 
 ## Deploy
 
-The build writes Cloudflare's build output to `.cloudflare/output`, and `cf deploy` uploads it. The D1 database is created on the first deploy, and the Worker creates its tables itself.
+Every push to `main` deploys to Cloudflare once the checks pass (the `deploy` job in `.github/workflows/ci.yml`). It needs three repository secrets, under Settings → Secrets and variables → Actions:
 
-Sign in once:
+| Secret                  | Value                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------ |
+| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account ID                                                                       |
+| `CLOUDFLARE_API_TOKEN`  | An API token from the "Edit Cloudflare Workers" template, plus Account → D1 → Edit               |
+| `PIN_PEPPER`            | A long random string, e.g. from `openssl rand -hex 32`. Never change it: every PIN depends on it |
 
-```bash
-npx cf auth login
-```
+The D1 database is created on the first deploy, and the Worker creates its tables itself. The Worker refuses logins if `PIN_PEPPER` is missing or shorter than 16 characters.
 
-The first deploy also uploads the PIN pepper. Put a long random `PIN_PEPPER="..."` in `.prod.vars` (git ignores it), then:
+To deploy from your own computer instead, sign in once with `npx cf auth login`, put the same `PIN_PEPPER="..."` in `.prod.vars` (git ignores it), then:
 
 ```bash
 pnpm build && npx cf deploy --prebuilt --secrets-file .prod.vars
-```
-
-Later deploys:
-
-```bash
-pnpm deploy
 ```

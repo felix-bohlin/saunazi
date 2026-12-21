@@ -22,6 +22,7 @@ const SESSION_DAYS = 30
 const DAY = 86_400_000
 const MAX_FAILURES = 5
 const LOCK_MINUTES = 15
+const MIN_PEPPER = 16
 
 const isSecure = (c: AppContext) => new URL(c.req.url).protocol === "https:"
 
@@ -67,6 +68,8 @@ const startSession = async (c: AppContext, user: User) => {
 export const auth = new Hono<AppEnv>()
 
 auth.use(async (c, next) => {
+  if ((c.env.PIN_PEPPER?.length ?? 0) < MIN_PEPPER)
+    return fail(c, 503, "server")
   if (await limited(c.env.AUTH_LIMITER, c)) return fail(c, 429, "busy", 60)
   await next()
 })

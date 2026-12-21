@@ -15,7 +15,7 @@ export default defineConfig({
         plugins: [
           cloudflareTest({
             config: true,
-            miniflare: { bindings: { PIN_PEPPER: "test-pepper" } },
+            miniflare: { bindings: { PIN_PEPPER: "test-pepper-for-vitest" } },
           }),
         ],
         test: {
