@@ -83,3 +83,28 @@ test("asks portrait phones to rotate", async ({ browser }) => {
   await expect(page.locator(".rotate")).toBeVisible()
   await context.close()
 })
+
+test("sound starts on the first tap and the switches are remembered", async ({
+  page,
+}) => {
+  const audioState = () =>
+    page.evaluate(
+      () =>
+        (window as unknown as { saunazi: { audio: { state: string } } }).saunazi
+          .audio.state,
+    )
+  await page.goto("/")
+  const music = page.getByRole("switch", { name: /^(Music|Musik)$/ })
+  await expect(music).toBeChecked()
+  expect(await audioState()).toBe("locked")
+  await music.click()
+  await expect(music).not.toBeChecked()
+  await expect.poll(audioState).toBe("running")
+  await page.reload()
+  await expect(
+    page.getByRole("switch", { name: /^(Music|Musik)$/ }),
+  ).not.toBeChecked()
+  await expect(
+    page.getByRole("switch", { name: /Sound effects|Ljudeffekter/ }),
+  ).toBeChecked()
+})

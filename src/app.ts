@@ -7,6 +7,8 @@ import {
   type AnticKind,
   type NightDef,
 } from "../shared/nights.ts"
+import { AudioSystem } from "./audio/audio.ts"
+import type { AudioSettings } from "./audio/settings.ts"
 import { BootScene } from "./game/boot-scene.ts"
 import { ALLY_KEYS, KEYS, urgentNazi } from "./game/input.ts"
 import { NightScene } from "./game/night-scene.ts"
@@ -80,6 +82,7 @@ export type AppOptions = {
 }
 
 export class App {
+  readonly audio = new AudioSystem()
   private readonly bubbles = new Bubbles()
   private readonly game: Phaser.Game
   private readonly hud: Hud
@@ -133,6 +136,7 @@ export class App {
     )
 
     this.game = new Phaser.Game({
+      audio: { noAudio: true },
       backgroundColor: "#0d1222",
       banner: false,
       disableContextMenu: true,
@@ -171,6 +175,7 @@ export class App {
         </div>
         <div class="actions" role="group" data-language></div>
       </section>`)
+    element.append(this.audioSwitches())
     $(element, "[data-play]").addEventListener("click", () =>
       this.start(nextNight(this.progress)),
     )
@@ -292,6 +297,7 @@ export class App {
           </div>
         </div>
       </dialog>`) as HTMLDialogElement
+    $(dialog, ".ui-content").append(this.audioSwitches())
     $(dialog, "[data-resume]").addEventListener("click", () => dialog.close())
     $(dialog, "[data-quit]").addEventListener("click", () => {
       dialog.close()
@@ -311,6 +317,37 @@ export class App {
       group.append(button)
     }
     return dialog
+  }
+
+  private audioSwitches() {
+    const group = html(
+      '<div class="audio-switches" role="group" data-label-aria="menu.audio"></div>',
+    )
+    const kinds: [keyof AudioSettings, MessageKey][] = [
+      ["music", "menu.music"],
+      ["sounds", "menu.sounds"],
+    ]
+    for (const [kind, label] of kinds) {
+      const toggle = html(
+        `<label class="ui-switch"><input type="checkbox" role="switch" data-audio="${kind}"><span class="ui-label" data-label="${label}"></span></label>`,
+      )
+      const input = $<HTMLInputElement>(toggle, "input")
+      input.checked = this.audio.settings[kind]
+      input.addEventListener("change", () => {
+        this.audio.set(kind, input.checked)
+        this.syncAudioSwitches()
+      })
+      group.append(toggle)
+    }
+    return group
+  }
+
+  private syncAudioSwitches() {
+    for (const input of document.querySelectorAll<HTMLInputElement>(
+      "[data-audio]",
+    ))
+      input.checked =
+        this.audio.settings[input.dataset["audio"] as keyof AudioSettings]
   }
 
   private buildResults() {
@@ -367,6 +404,13 @@ export class App {
       )
     for (const group of document.querySelectorAll("[data-language]"))
       group.setAttribute("aria-label", t("menu.language"))
+    for (const group of document.querySelectorAll<HTMLElement>(
+      "[data-label-aria]",
+    ))
+      group.setAttribute(
+        "aria-label",
+        t(group.dataset["labelAria"] as MessageKey),
+      )
     this.hud.translate()
     if (!this.nights.hidden) this.fillNights()
     document.title = `${t("app.title")} · ${t("app.subtitle")}`
@@ -474,6 +518,7 @@ export class App {
     if (this.mode !== "playing" || !this.session) return
     this.mode = "paused"
     this.session.paused = true
+    this.syncAudioSwitches()
     if (!this.pauseDialog.open) this.pauseDialog.showModal()
   }
 
@@ -485,6 +530,7 @@ export class App {
 
   private onEvents(events: SimEvent[]) {
     if (this.mode === "attract") return
+    if (this.session) this.audio.events(events, this.session.state)
     for (const event of events) {
       this.triggerTips(event)
       if (event.type === "speech") this.bubbles.say(event)
@@ -500,6 +546,7 @@ export class App {
     const session = this.session
     if (!session) return
     this.bubbles.frame(scene, seconds)
+    this.audio.update(session.state, this.mode)
     if (this.mode === "attract") {
       if (session.state.ended) this.showTitle()
       return
@@ -536,6 +583,7 @@ export class App {
       this.newBest = recorded.newBest && score > 0
     }
     this.fillResults()
+    this.audio.results(stars, session.state.ended)
     this.resultsDialog.showModal()
     const next = $<HTMLButtonElement>(this.resultsDialog, "[data-next]")
     ;(next.hidden ? $(this.resultsDialog, "[data-retry]") : next).focus()

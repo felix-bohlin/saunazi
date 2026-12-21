@@ -532,3 +532,15 @@ body {
 .hud [hidden] {
   display: none !important;
 }
+
+.audio-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  justify-content: center;
+  margin-block-start: 0.75rem;
+}
+
+.ui-dialog .audio-switches {
+  justify-content: flex-start;
+}
