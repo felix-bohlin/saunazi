@@ -1,8 +1,8 @@
 import Phaser from "phaser"
 import { toast } from "opui-css/elements/toaster.js"
-import { nightById, NIGHTS, type AnticKind } from "../shared/nights.ts"
+import { ENDLESS, nightById, NIGHTS, type AnticKind } from "../shared/nights.ts"
 import { BootScene } from "./game/boot-scene.ts"
-import { KEYS, urgentNazi } from "./game/input.ts"
+import { ALLY_KEYS, KEYS, urgentNazi } from "./game/input.ts"
 import { NightScene } from "./game/night-scene.ts"
 import { Session } from "./game/session.ts"
 import {
@@ -18,12 +18,22 @@ import { GOOD_BOT } from "./sim/bot.ts"
 import { HEIGHT, WIDTH } from "./sim/layout.ts"
 import { starsFor } from "./sim/night.ts"
 import type { SimEvent } from "./sim/types.ts"
-import { loadProgress, nextNight, recordNight, type Progress } from "./save.ts"
+import {
+  isUnlocked,
+  loadProgress,
+  nextNight,
+  recordNight,
+  type Progress,
+} from "./save.ts"
 import { Bubbles } from "./ui/bubbles.ts"
 import { $, html } from "./ui/dom.ts"
-import { Hud } from "./ui/hud.ts"
+import { formatTime, Hud } from "./ui/hud.ts"
+import { allyPortrait } from "./ui/portraits.ts"
 
 type Mode = "attract" | "paused" | "playing" | "results"
+
+const LOCK_ICON =
+  '<svg aria-hidden="true" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges"><path fill="currentColor" d="M2 1h4v1H2zM1 2h1v2H1zM6 2h1v2H6zM1 4h6v4H1z"/></svg>'
 
 const LANGUAGE_NAMES: Record<Language, string> = {
   en: "English",
@@ -59,8 +69,10 @@ export class App {
   private readonly resultsDialog: HTMLDialogElement
   private readonly stage: HTMLElement
   private readonly title: HTMLElement
+  private readonly nights: HTMLElement
   private readonly banner: HTMLElement
   private endedAt: number | null = null
+  private newBest = false
   private lastFrame = performance.now()
   private mode: Mode = "attract"
   private readonly options: AppOptions
@@ -71,8 +83,13 @@ export class App {
   constructor(root: HTMLElement, options: AppOptions) {
     this.options = options
     this.stage = html('<main class="stage"><div id="game"></div></main>')
-    this.hud = new Hud(() => this.pause())
+    this.hud = new Hud({
+      onAlly: (ally) => this.session?.queue({ ally, type: "ally" }),
+      onPause: () => this.pause(),
+      portrait: (kind) => allyPortrait(this.game.textures, kind),
+    })
     this.title = this.buildTitle()
+    this.nights = this.buildNights()
     this.banner = html('<div class="banner layer" aria-live="polite"></div>')
     this.pauseDialog = this.buildPause()
     this.resultsDialog = this.buildResults()
@@ -82,12 +99,13 @@ export class App {
       this.hud.root,
       this.banner,
       this.title,
+      this.nights,
     )
     root.append(
       this.stage,
       this.pauseDialog,
       this.resultsDialog,
-      html(`<opui-toaster id="tips" class="ui-toaster ui-align-center" role="region" aria-label="Tips" duration="5000" limit="1">
+      html(`<opui-toaster id="tips" class="ui-toaster ui-align-center ui-block-start" role="region" aria-label="Tips" duration="5000" limit="1">
         <ol popover="manual"></ol>
         <div class="ui-sr-only" role="status"></div>
         <div class="ui-sr-only" role="alert"></div>
@@ -130,11 +148,15 @@ export class App {
         <p data-label="app.subtitle"></p>
         <div class="actions">
           <button class="ui-button ui-filled ui-primary ui-large" type="button" data-play></button>
+          <button class="ui-button ui-outlined ui-large" type="button" data-nights data-label="menu.nights"></button>
         </div>
         <div class="actions" role="group" data-language></div>
       </section>`)
     $(element, "[data-play]").addEventListener("click", () =>
       this.start(nextNight(this.progress)),
+    )
+    $(element, "[data-nights]").addEventListener("click", () =>
+      this.showNights(),
     )
     const group = $(element, "[data-language]")
     for (const code of LANGUAGES) {
@@ -146,6 +168,94 @@ export class App {
       group.append(button)
     }
     return element
+  }
+
+  private buildNights() {
+    const element = html(`
+      <section class="screen nights layer" hidden aria-labelledby="nights-title">
+        <header class="nights-header">
+          <button class="ui-button ui-outlined ui-small" type="button" data-back data-label="menu.back"></button>
+          <h2 id="nights-title" data-label="nights.title"></h2>
+        </header>
+        <ol class="nights-grid" data-grid></ol>
+      </section>`)
+    $(element, "[data-back]").addEventListener("click", () =>
+      this.closeNights(),
+    )
+    $(element, "[data-grid]").addEventListener("click", (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>(
+        "[data-night]",
+      )
+      if (button && !button.disabled) {
+        this.nights.hidden = true
+        this.start(Number(button.dataset["night"]))
+      }
+    })
+    return element
+  }
+
+  private fillNights() {
+    const ids = [...NIGHTS.map((night) => night.id), ENDLESS.id]
+    const next = nextNight(this.progress)
+    $(this.nights, "[data-grid]").replaceChildren(
+      ...ids.map((id) => {
+        const key = String(id)
+        const unlocked = isUnlocked(this.progress, id)
+        const stars = this.progress.stars[key] ?? 0
+        const best = this.progress.best[key]
+        const card = html(`
+          <li class="ui-card ui-tonal ui-dense night-card">
+            <hgroup class="ui-header">
+              <h3><button class="ui-card-link" type="button" data-night="${id}"></button></h3>
+              <p></p>
+            </hgroup>
+            <div class="ui-content"></div>
+          </li>`)
+        const button = $<HTMLButtonElement>(card, "[data-night]")
+        button.textContent =
+          id === ENDLESS.id ? "∞" : t("night.label", { night: id })
+        button.disabled = !unlocked
+        if (id === next) card.classList.add("is-next")
+        $(card, "p").textContent = t(`night.name.${id}` as MessageKey)
+        const content = $(card, ".ui-content")
+        if (!unlocked) {
+          card.classList.add("is-locked")
+          content.innerHTML = `${LOCK_ICON}<span></span>`
+          $(content, "span").textContent = t("nights.locked", {
+            night: id === ENDLESS.id ? NIGHTS.length : id - 1,
+          })
+          return card
+        }
+        const meter = html(
+          '<meter class="ui-rating ui-small" min="0" max="3" style="--_max: 3"></meter>',
+        ) as HTMLMeterElement
+        meter.value = stars
+        meter.setAttribute("aria-label", t("results.stars", { stars }))
+        content.append(meter)
+        if (best !== undefined)
+          content.append(
+            html(
+              `<span class="night-best">${t("nights.best", { score: best })}</span>`,
+            ),
+          )
+        return card
+      }),
+    )
+  }
+
+  private showNights() {
+    this.title.hidden = true
+    this.nights.hidden = false
+    this.fillNights()
+    const next = this.nights.querySelector<HTMLElement>(".is-next [data-night]")
+    next?.scrollIntoView({ block: "nearest" })
+    next?.focus()
+  }
+
+  private closeNights() {
+    this.nights.hidden = true
+    this.title.hidden = false
+    $(this.title, "[data-nights]").focus()
   }
 
   private buildPause() {
@@ -218,6 +328,7 @@ export class App {
   private translate() {
     for (const root of [
       this.title,
+      this.nights,
       this.pauseDialog,
       this.resultsDialog,
       document.body,
@@ -235,6 +346,7 @@ export class App {
     for (const group of document.querySelectorAll("[data-language]"))
       group.setAttribute("aria-label", t("menu.language"))
     this.hud.translate()
+    if (!this.nights.hidden) this.fillNights()
     document.title = `${t("app.title")} · ${t("app.subtitle")}`
     if (this.mode === "results") this.fillResults()
   }
@@ -255,6 +367,7 @@ export class App {
 
   showTitle() {
     this.hud.show(false)
+    this.nights.hidden = true
     this.title.hidden = false
     this.translate()
     const session = new Session(ATTRACT_NIGHT, Math.floor(Math.random() * 1e9))
@@ -267,6 +380,7 @@ export class App {
     const def = nightById(night) ?? NIGHTS[0]
     if (!def) return
     this.title.hidden = true
+    this.nights.hidden = true
     const session = new Session(def.id, seed)
     session.speed = this.options.speed
     if (this.options.auto) session.autopilot = GOOD_BOT
@@ -371,13 +485,17 @@ export class App {
     this.mode = "results"
     const score = Math.round(session.state.score)
     const stars = starsFor(session.night, score)
-    if (!session.autopilot)
-      this.progress = recordNight(
+    this.newBest = false
+    if (!session.autopilot) {
+      const recorded = recordNight(
         this.progress,
         session.night.id,
         score,
         stars,
-      ).progress
+      )
+      this.progress = recorded.progress
+      this.newBest = recorded.newBest && score > 0
+    }
     this.fillResults()
     this.resultsDialog.showModal()
     const next = $<HTMLButtonElement>(this.resultsDialog, "[data-next]")
@@ -390,17 +508,29 @@ export class App {
     const s = session.state
     const score = Math.round(s.score)
     const stars = starsFor(session.night, score)
-    $(this.resultsDialog, "#results-title").textContent = t("results.title", {
-      night: session.night.id,
-    })
-    $(this.resultsDialog, "[data-reason]").textContent = t(
-      s.ended === "vibe" ? "end.vibe" : "end.time",
-    )
+    const endless = session.night.id === ENDLESS.id
+    $(this.resultsDialog, "#results-title").textContent = endless
+      ? t("results.endless")
+      : t("results.title", { night: session.night.id })
+    $(this.resultsDialog, "[data-reason]").textContent = [
+      t(s.ended === "vibe" ? "end.vibe" : "end.time"),
+      this.newBest ? t("results.newBest") : "",
+    ]
+      .filter(Boolean)
+      .join(" ")
     const meter = $<HTMLMeterElement>(this.resultsDialog, "[data-stars]")
     meter.value = stars
     meter.setAttribute("aria-label", t("results.stars", { stars }))
-    const stats: [MessageKey, number][] = [
+    const stats: [MessageKey, number | string][] = [
       ["results.score", score],
+      ...(endless
+        ? [
+            ["results.survived", formatTime(s.tick / 10)] as [
+              MessageKey,
+              string,
+            ],
+          ]
+        : []),
       ["results.guestsHappy", s.stats.guestsHappy],
       ["results.requestsMet", s.stats.requestsMet],
       ["results.anticsStopped", s.stats.anticsStopped],
@@ -412,7 +542,8 @@ export class App {
           ([key, value]) =>
             key === "results.score" ||
             key === "results.guestsHappy" ||
-            value > 0 ||
+            key === "results.survived" ||
+            Number(value) > 0 ||
             session.night.waves.length > 0,
         )
         .map(([key, value]) => {
@@ -432,6 +563,11 @@ export class App {
   private bindKeys() {
     window.addEventListener("keydown", (event) => {
       if (event.repeat) return
+      if (event.code === "Escape" && !this.nights.hidden) {
+        event.preventDefault()
+        this.closeNights()
+        return
+      }
       if (event.code === "Escape" || event.code === "KeyP") {
         if (this.mode === "playing") {
           event.preventDefault()
@@ -440,6 +576,15 @@ export class App {
         return
       }
       if (this.mode !== "playing" || !this.session) return
+      const allyIndex = ALLY_KEYS.indexOf(
+        event.code as (typeof ALLY_KEYS)[number],
+      )
+      const ally = this.session.state.allies[allyIndex]
+      if (ally) {
+        this.session.queue({ ally: ally.kind, type: "ally" })
+        event.preventDefault()
+        return
+      }
       const type = KEYS[event.code]
       if (
         type === "stove" ||

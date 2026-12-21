@@ -563,6 +563,15 @@ const spark = make(
   false,
 )
 
+const clipboard = make(7, 9, (c) => {
+  c.rect(0, 1, 7, 8, P.deckDark)
+  c.rect(1, 2, 5, 6, P.white)
+  c.hline(2, 3, 3, P.steel)
+  c.hline(2, 5, 3, P.steel)
+  c.hline(2, 7, 2, P.steel)
+  c.rect(2, 0, 3, 2, P.steel)
+})
+
 const towelFlying = make(9, 6, (c) => {
   c.map(
     0,
@@ -602,6 +611,7 @@ export const propFrames = (): Frame[] => [
   { canvas: benchFront, name: "bench_front" },
   { canvas: bottle, name: "bottle" },
   { canvas: boombox, name: "boombox" },
+  { canvas: clipboard, name: "clipboard" },
   { canvas: bucket(false), name: "bucket_empty" },
   { canvas: bucket(true), name: "bucket_full" },
   { canvas: cloud(14, 10, 0), name: "steam_0" },

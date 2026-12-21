@@ -108,3 +108,5 @@ export const KEYS: Record<string, Command["type"]> = {
   Digit4: "plunge",
   Digit5: "bench",
 }
+
+export const ALLY_KEYS = ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT"] as const

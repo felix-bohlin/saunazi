@@ -33,6 +33,35 @@ test("a tap during the tell stops the towel snap", async ({ page }) => {
     .toBeGreaterThan(0)
 })
 
+test("an ally button calls in Pertti", async ({ page }) => {
+  await page.goto("/?night=5&seed=3&speed=4")
+  const pertti = page.getByRole("button", { name: /Pertti/ })
+  await expect(pertti).toBeDisabled()
+  await expect(pertti).toBeEnabled({ timeout: 15_000 })
+  await pertti.click()
+  await expect
+    .poll(async () => (await snapshot(page)).allies[0]?.cooldown ?? 0)
+    .toBeGreaterThan(0)
+  await expect(pertti).toBeDisabled()
+})
+
+test("the night list starts unlocked nights only", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "saunazi.progress",
+      JSON.stringify({ best: { 1: 1500 }, stars: { 1: 2 } }),
+    ),
+  )
+  await page.goto("/")
+  await page.getByRole("button", { name: /^(Nights|Kvällar)$/ }).click()
+  await expect(
+    page.getByRole("button", { name: /^(Night|Kväll) 3$/ }),
+  ).toBeDisabled()
+  await page.getByRole("button", { name: /^(Night|Kväll) 2$/ }).click()
+  await expect.poll(async () => (await snapshot(page)).night).toBe(2)
+  expect((await snapshot(page)).mode).toBe("playing")
+})
+
 test("shows the results when the night ends", async ({ page }) => {
   await page.goto("/?night=1&seed=2&auto&speed=8")
   const dialog = page.getByRole("dialog")
