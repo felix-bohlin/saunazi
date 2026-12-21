@@ -1,0 +1,54 @@
+{
+  "name": "saunazi",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "pnpm build:sprites && vite build",
+    "build:sprites": "node --experimental-strip-types scripts/build-sprites.ts",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "deploy": "pnpm build && cf deploy --prebuilt",
+    "dev": "pnpm build:sprites && vite dev",
+    "e2e": "playwright test --trace off",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "oxlint --deny-warnings src worker shared scripts tests e2e",
+    "opui:update": "scripts/update-opui.sh",
+    "preview": "pnpm build && vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p worker/tsconfig.json"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "workerd"
+    ]
+  },
+  "dependencies": {
+    "@fontsource/pixelify-sans": "^5.3.1",
+    "hono": "^4.13.27",
+    "opui-css": "file:vendor/opui-css.tgz",
+    "phaser": "^4.3.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
+    "@cloudflare/vitest-plugin": "^1.13.1",
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
+    "cf": "^1.2.0",
+    "oxlint": "^1.98.0",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.1"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "packageManager": "pnpm@10.28.0"
+}

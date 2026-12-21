@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.cloudflare/
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env*
+!.env.example
+playwright-report/
+test-results/
+e2e/screenshots/
+public/assets/sprites.png
+public/assets/sprites.json
+*.log
+.DS_Store
+.prod.vars
