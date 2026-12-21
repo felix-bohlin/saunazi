@@ -103,6 +103,15 @@ export class Hud {
     this.last.clear()
   }
 
+  setLayout(layout: "landscape" | "portrait") {
+    const heat = $(this.root, "[data-heat-wrap]")
+    const [top, bottom] = this.root.querySelectorAll(".hud-row")
+    if (layout === "portrait" && heat.parentElement !== top)
+      top?.insertBefore(heat, top.children[1] ?? null)
+    if (layout === "landscape" && heat.parentElement !== bottom)
+      bottom?.prepend(heat)
+  }
+
   show(visible: boolean) {
     this.root.hidden = !visible
   }

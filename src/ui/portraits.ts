@@ -2,12 +2,9 @@ import type Phaser from "phaser"
 import type { AllyKind } from "../../shared/nights.ts"
 import { ATLAS } from "../game/night-scene.ts"
 
-const SIZE = 18
+type Crop = { frame: string; h: number; w: number; x: number; y: number }
 
-const CROPS: Record<
-  AllyKind,
-  { frame: string; h: number; w: number; x: number; y: number }
-> = {
+const ALLY_CROPS: Record<AllyKind, Crop> = {
   birgitta: { frame: "birgitta_stand", h: 18, w: 18, x: 1, y: 2 },
   moose: { frame: "moose_0", h: 18, w: 18, x: 22, y: 0 },
   pertti: { frame: "pertti_stand", h: 18, w: 18, x: 1, y: 2 },
@@ -15,20 +12,19 @@ const CROPS: Record<
   swan: { frame: "swan_0", h: 16, w: 18, x: 0, y: 0 },
 }
 
-const cache = new Map<AllyKind, string>()
+const cache = new Map<string, string>()
 
-export const allyPortrait = (
+export const spriteIcon = (
   textures: Phaser.Textures.TextureManager,
-  kind: AllyKind,
+  frameName: string,
+  crop?: Partial<Omit<Crop, "frame">>,
 ) => {
-  const cached = cache.get(kind)
+  const key = `${frameName}:${JSON.stringify(crop ?? {})}`
+  const cached = cache.get(key)
   if (cached) return cached
-  const crop = CROPS[kind]
-  const frame = textures.getFrame(ATLAS, crop.frame)
+  const frame = textures.getFrame(ATLAS, frameName)
   const source = textures.get(ATLAS).getSourceImage()
   const canvas = document.createElement("canvas")
-  canvas.width = SIZE
-  canvas.height = SIZE
   const context = canvas.getContext("2d")
   if (
     !frame ||
@@ -36,18 +32,33 @@ export const allyPortrait = (
     !(source instanceof HTMLImageElement || source instanceof HTMLCanvasElement)
   )
     return ""
+  const x = crop?.x ?? 0
+  const y = crop?.y ?? 0
+  const w = crop?.w ?? frame.cutWidth
+  const h = crop?.h ?? frame.cutHeight
+  const size = Math.max(w, h)
+  canvas.width = size
+  canvas.height = size
   context.drawImage(
     source,
-    frame.cutX + crop.x,
-    frame.cutY + crop.y,
-    crop.w,
-    crop.h,
-    Math.floor((SIZE - crop.w) / 2),
-    Math.floor((SIZE - crop.h) / 2),
-    crop.w,
-    crop.h,
+    frame.cutX + x,
+    frame.cutY + y,
+    w,
+    h,
+    Math.floor((size - w) / 2),
+    Math.floor((size - h) / 2),
+    w,
+    h,
   )
   const url = canvas.toDataURL()
-  cache.set(kind, url)
+  cache.set(key, url)
   return url
+}
+
+export const allyPortrait = (
+  textures: Phaser.Textures.TextureManager,
+  kind: AllyKind,
+) => {
+  const { frame, ...crop } = ALLY_CROPS[kind]
+  return spriteIcon(textures, frame, crop)
 }

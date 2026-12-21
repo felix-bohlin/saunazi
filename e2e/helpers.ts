@@ -56,9 +56,37 @@ export const snapshot = (page: Page) =>
 export const tapGame = async (page: Page, x: number, y: number) => {
   const box = await page.locator("#game canvas").boundingBox()
   if (!box) throw new Error("no canvas")
+  const view = await page.evaluate(() => {
+    const camera = (
+      window as unknown as {
+        saunazi: {
+          game: {
+            scene: {
+              getScene: (key: string) => {
+                cameras: {
+                  main: {
+                    height: number
+                    scrollX: number
+                    scrollY: number
+                    width: number
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ).saunazi.game.scene.getScene("night").cameras.main
+    return {
+      height: camera.height,
+      left: camera.scrollX,
+      top: camera.scrollY,
+      width: camera.width,
+    }
+  })
   const point = {
-    x: box.x + (x / 384) * box.width,
-    y: box.y + (y / 216) * box.height,
+    x: box.x + ((x - view.left) / view.width) * box.width,
+    y: box.y + ((y - view.top) / view.height) * box.height,
   }
   const touch = await page.evaluate(
     () => matchMedia("(pointer: coarse)").matches,

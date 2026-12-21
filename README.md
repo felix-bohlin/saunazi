@@ -1,8 +1,8 @@
 # Saunazi
 
-A chill, absurd pixel-art sauna game set at the floating bastu at Hornstull, Stockholm. Keep the löyly perfect and the vibe chill, while WW2 Nazis show up to snap towels at your guests' butts. Steam them out.
+A chill, absurd pixel-art sauna game set at the floating bastu at Hornstull, Stockholm. Keep the steam perfect and the vibe chill, while WW2 Nazis show up to snap towels at your guests' butts. Steam them out.
 
-Plays the same with a mouse, on tablets and on phones.
+Plays the same with a mouse, on tablets and on phones. Held upright, a phone gets its own layout: a camera that follows the host and swings to trouble, arrows for vibe-killers off-screen, and a thumb dock of big action buttons.
 
 ## Stack
 

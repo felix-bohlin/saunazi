@@ -72,15 +72,68 @@ test("shows the results when the shift ends", async ({ page }) => {
   ).toBeVisible()
 })
 
-test("asks portrait phones to rotate", async ({ browser }) => {
+test("plays in portrait with the dock and a camera that follows trouble", async ({
+  browser,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "phone", "one portrait run is enough")
   const context = await browser.newContext({
     hasTouch: true,
     isMobile: true,
     viewport: { height: 844, width: 390 },
   })
   const page = await context.newPage()
-  await page.goto("/")
-  await expect(page.locator(".rotate")).toBeVisible()
+  await page.goto("/?night=4&seed=3&speed=2")
+  const dock = page.getByRole("group", { name: "Actions" })
+  await expect(dock).toBeVisible()
+  await dock.getByRole("button", { name: "Add log" }).tap()
+  await expect
+    .poll(async () => (await snapshot(page)).logs, { timeout: 8000 })
+    .toBeGreaterThan(0)
+  await tapGame(page, 60, 135)
+  await expect
+    .poll(async () => (await snapshot(page)).logs, { timeout: 8000 })
+    .toBeGreaterThan(1)
+  await expect
+    .poll(async () => (await snapshot(page)).windup, {
+      intervals: [100],
+      timeout: 40_000,
+    })
+    .not.toBeNull()
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const app = (
+            window as unknown as {
+              saunazi: {
+                game: {
+                  scene: {
+                    getScene: (key: string) => {
+                      cameras: { main: { scrollX: number; width: number } }
+                    }
+                  }
+                }
+                session: { state: { nazis: { state: string; x: number }[] } }
+              }
+            }
+          ).saunazi
+          const camera = app.game.scene.getScene("night").cameras.main
+          const nazi = app.session.state.nazis.find(
+            (candidate) => candidate.state === "windup",
+          )
+          return (
+            !nazi ||
+            (nazi.x >= camera.scrollX &&
+              nazi.x <= camera.scrollX + camera.width)
+          )
+        }),
+      { intervals: [100], timeout: 3000 },
+    )
+    .toBe(true)
+  await page.getByRole("button", { name: "Stop him!" }).tap({ force: true })
+  await expect
+    .poll(async () => (await snapshot(page)).anticsStopped, { timeout: 8000 })
+    .toBeGreaterThan(0)
   await context.close()
 })
 

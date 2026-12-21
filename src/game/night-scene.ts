@@ -22,6 +22,7 @@ import type {
   Speaker,
 } from "../sim/types.ts"
 import { AllyFx } from "./ally-fx.ts"
+import { focusX, scrollFor, scrollTop, settle } from "./camera.ts"
 import { Sky } from "./sky.ts"
 import { TraditionFx } from "./tradition-fx.ts"
 import { pick } from "./input.ts"
@@ -193,6 +194,10 @@ export class NightScene extends Phaser.Scene {
       },
       this.session.state,
     )
+    const camera = this.cameras.main
+    camera.setBounds(0, 0, WIDTH, HEIGHT)
+    camera.scrollX = scrollFor(focusX(this.session.state), camera.width)
+    camera.scrollY = scrollTop(camera.height)
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       const command = pick(this.session.state, pointer.worldX, pointer.worldY)
       if (command) this.session.queue(command)
@@ -313,7 +318,33 @@ export class NightScene extends Phaser.Scene {
     this.traditionFx.update(s)
     this.updateVehicles(s, seconds)
     this.light()
+    this.updateCamera(s, seconds)
     this.hooks.onFrame(this)
+  }
+
+  private updateCamera(s: NightState, seconds: number) {
+    const camera = this.cameras.main
+    const target = scrollFor(focusX(s), camera.width)
+    camera.scrollX = settle(camera.scrollX, target, seconds)
+    camera.scrollY = scrollTop(camera.height)
+  }
+
+  get view() {
+    const camera = this.cameras.main
+    return {
+      height: camera.height,
+      scroll: camera.scrollX,
+      top: camera.scrollY,
+      width: camera.width,
+    }
+  }
+
+  project(x: number, y: number) {
+    const view = this.view
+    return {
+      left: `${((x - view.scroll) / view.width) * 100}%`,
+      top: `${((y - view.top) / view.height) * 100}%`,
+    }
   }
 
   anchor(actor: Speaker, id: number): Anchor | null {

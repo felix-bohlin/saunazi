@@ -12,6 +12,7 @@ import { boardFor, modeFor } from "../shared/score.ts"
 import { AudioSystem } from "./audio/audio.ts"
 import type { AudioSettings } from "./audio/settings.ts"
 import { BootScene } from "./game/boot-scene.ts"
+import { PORTRAIT_HEIGHT, viewWidth } from "./game/camera.ts"
 import { ALLY_KEYS, KEYS, urgentNazi } from "./game/input.ts"
 import { NightScene } from "./game/night-scene.ts"
 import { Session } from "./game/session.ts"
@@ -40,12 +41,16 @@ import {
 } from "./save.ts"
 import { Bubbles } from "./ui/bubbles.ts"
 import { AuthDialog } from "./ui/auth.ts"
+import { Dock } from "./ui/dock.ts"
 import { $, html } from "./ui/dom.ts"
+import { Edges } from "./ui/edges.ts"
 import { formatTime, Hud } from "./ui/hud.ts"
 import { LeaderboardScreen } from "./ui/leaderboard.ts"
 import { allyPortrait } from "./ui/portraits.ts"
 
 type Mode = "attract" | "paused" | "playing" | "results"
+
+type Layout = "landscape" | "portrait"
 
 type Post =
   | { kind: "anonymous" }
@@ -116,6 +121,11 @@ export class App {
   private starting = 0
   private launching = false
   private readonly bubbles = new Bubbles()
+  private readonly dock: Dock
+  private readonly edges: Edges
+  private layout: Layout = "landscape"
+  private readonly view: HTMLElement
+  private readonly frame: HTMLElement
   private readonly game: Phaser.Game
   private readonly hud: Hud
   private readonly pauseDialog: HTMLDialogElement
@@ -136,7 +146,12 @@ export class App {
 
   constructor(root: HTMLElement, options: AppOptions) {
     this.options = options
-    this.stage = html('<main class="stage"><div id="game"></div></main>')
+    this.stage = html(
+      '<main class="stage"><div class="view"><div id="game"></div><div class="frame"></div></div></main>',
+    )
+    this.view = $(this.stage, ".view")
+    this.frame = $(this.stage, ".frame")
+    this.setLayout(root)
     this.hud = new Hud({
       onAlly: (ally) => this.session?.queue({ ally, type: "ally" }),
       onPause: () => this.pause(),
@@ -144,6 +159,13 @@ export class App {
     })
     this.title = this.buildTitle()
     this.nights = this.buildNights()
+    this.dock = new Dock({
+      onCommand: (command) => this.session?.queue(command),
+      textures: () => this.game.textures,
+    })
+    this.edges = new Edges((naziId) =>
+      this.session?.queue({ naziId, type: "intervene" }),
+    )
     this.board = new LeaderboardScreen({
       account: () => this.account,
       onBack: () => this.closeBoard(),
@@ -153,10 +175,10 @@ export class App {
     this.banner = html('<div class="banner layer" aria-live="polite"></div>')
     this.pauseDialog = this.buildPause()
     this.resultsDialog = this.buildResults()
+    this.frame.append(this.bubbles.root, this.bubbles.popups, this.edges.root)
     this.stage.append(
-      this.bubbles.root,
-      this.bubbles.popups,
       this.hud.root,
+      this.dock.root,
       this.banner,
       this.title,
       this.nights,
@@ -172,7 +194,6 @@ export class App {
         <div class="ui-sr-only" role="status"></div>
         <div class="ui-sr-only" role="alert"></div>
       </opui-toaster>`),
-      html('<div class="rotate" data-label="app.rotate"></div>'),
     )
 
     this.game = new Phaser.Game({
@@ -189,6 +210,11 @@ export class App {
       type: Phaser.AUTO,
       width: WIDTH,
     })
+    this.game.scale.on("resize", () => this.placeFrame())
+    new ResizeObserver(() => this.syncView()).observe($(this.stage, "#game"))
+    new ResizeObserver(() => {
+      if (this.setLayout(root)) this.syncView()
+    }).observe(root)
     this.game.events.once("assets-ready", () => {
       if (options.night !== null)
         void this.start(options.night, options.seed ?? undefined)
@@ -203,6 +229,45 @@ export class App {
       if (document.hidden) this.pause()
     })
     window.addEventListener("blur", () => this.pause())
+  }
+
+  private setLayout(root: HTMLElement) {
+    const layout: Layout =
+      root.clientWidth < root.clientHeight ? "portrait" : "landscape"
+    if (layout === this.layout && document.documentElement.dataset["layout"])
+      return false
+    this.layout = layout
+    document.documentElement.dataset["layout"] = layout
+    return true
+  }
+
+  private syncView() {
+    const box = $(this.stage, "#game").getBoundingClientRect()
+    if (!this.game || box.width === 0 || box.height === 0) return
+    const portrait = this.layout === "portrait"
+    const height = portrait ? PORTRAIT_HEIGHT : HEIGHT
+    const width = portrait
+      ? viewWidth(box.width, box.height, PORTRAIT_HEIGHT)
+      : WIDTH
+    const size = this.game.scale.gameSize
+    if (size.width === width && size.height === height)
+      this.game.scale.refresh()
+    else this.game.scale.setGameSize(width, height)
+    this.hud.setLayout(this.layout)
+    this.placeFrame()
+  }
+
+  private placeFrame() {
+    const canvas = this.game.canvas
+    if (!canvas) return
+    const inner = canvas.getBoundingClientRect()
+    const outer = this.view.getBoundingClientRect()
+    Object.assign(this.frame.style, {
+      height: `${inner.height}px`,
+      left: `${inner.left - outer.left}px`,
+      top: `${inner.top - outer.top}px`,
+      width: `${inner.width}px`,
+    })
   }
 
   private buildTitle() {
@@ -505,6 +570,7 @@ export class App {
         t(group.dataset["labelAria"] as MessageKey),
       )
     this.hud.translate()
+    this.dock.translate()
     this.auth.translate()
     this.board.translate()
     if (!this.nights.hidden) this.fillNights()
@@ -517,6 +583,7 @@ export class App {
     this.endedAt = null
     this.weatherTips = new Set()
     this.bubbles.clear()
+    this.edges.clear()
     this.game.scene.stop("night")
     this.game.scene.start("night", {
       hooks: {
@@ -532,6 +599,7 @@ export class App {
     this.launching = false
     this.run = null
     this.hud.show(false)
+    this.dock.show(false)
     this.nights.hidden = true
     this.board.hide()
     this.title.hidden = false
@@ -568,6 +636,7 @@ export class App {
     this.runScene(session)
     this.mode = "playing"
     this.hud.show(true)
+    this.dock.show(true)
     this.showBanner(def.id)
     this.pendingTips = def.tips.filter((tip) => tip in TIP_TRIGGERS)
     def.tips
@@ -666,6 +735,8 @@ export class App {
       return
     }
     this.hud.update(session.state)
+    this.dock.update(session.state)
+    this.edges.frame(scene, session.state)
     const lighting = scene.sky.lighting
     this.hud.sky({
       clock: formatClock(lighting.hour),
