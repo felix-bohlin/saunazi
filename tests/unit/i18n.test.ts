@@ -70,8 +70,8 @@ describe("i18n", () => {
   })
 
   it("fills in variables", () => {
-    expect(translate("sv", "night.label", { night: 7 })).toBe("Kväll 7")
-    expect(translate("en", "menu.play", { night: 3 })).toBe("Play night 3")
+    expect(translate("sv", "night.label", { night: 7 })).toBe("Pass 7")
+    expect(translate("en", "menu.play", { night: 3 })).toBe("Play shift 3")
   })
 
   it("detects the language from storage first, then the browser", () => {

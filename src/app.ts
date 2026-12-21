@@ -1,6 +1,12 @@
 import Phaser from "phaser"
 import { toast } from "opui-css/elements/toaster.js"
-import { ENDLESS, nightById, NIGHTS, type AnticKind } from "../shared/nights.ts"
+import {
+  ENDLESS,
+  nightById,
+  NIGHTS,
+  type AnticKind,
+  type NightDef,
+} from "../shared/nights.ts"
 import { BootScene } from "./game/boot-scene.ts"
 import { ALLY_KEYS, KEYS, urgentNazi } from "./game/input.ts"
 import { NightScene } from "./game/night-scene.ts"
@@ -16,6 +22,7 @@ import {
 } from "./i18n/index.ts"
 import { GOOD_BOT } from "./sim/bot.ts"
 import { HEIGHT, WIDTH } from "./sim/layout.ts"
+import { formatClock } from "./sim/daylight.ts"
 import { starsFor } from "./sim/night.ts"
 import type { SimEvent } from "./sim/types.ts"
 import {
@@ -53,6 +60,11 @@ const TIP_TRIGGERS: Record<string, AnticKind | "arrival" | "boss" | "windup"> =
     "tip.ordnung": "ordnung",
     "tip.pushups": "pushups",
   }
+
+const openingHours = (def: NightDef) =>
+  Number.isFinite(def.duration)
+    ? `${formatClock(def.hours[0])}–${formatClock(def.hours[1])}`
+    : `${formatClock(def.hours[0])} →`
 
 export type AppOptions = {
   auto: boolean
@@ -208,6 +220,7 @@ export class App {
             <hgroup class="ui-header">
               <h3><button class="ui-card-link" type="button" data-night="${id}"></button></h3>
               <p></p>
+              <p class="night-hours"></p>
             </hgroup>
             <div class="ui-content"></div>
           </li>`)
@@ -217,6 +230,8 @@ export class App {
         button.disabled = !unlocked
         if (id === next) card.classList.add("is-next")
         $(card, "p").textContent = t(`night.name.${id}` as MessageKey)
+        const def = nightById(id)
+        if (def) $(card, ".night-hours").textContent = openingHours(def)
         const content = $(card, ".ui-content")
         if (!unlocked) {
           card.classList.add("is-locked")
@@ -434,7 +449,7 @@ export class App {
     if (label) label.textContent = t("night.label", { night })
     if (name) name.textContent = t(`night.name.${night}` as MessageKey)
     if (season)
-      season.textContent = ` · ${t(`season.${def.season}` as MessageKey)}`
+      season.textContent = `${t(`season.${def.season}` as MessageKey)} · ${openingHours(def)}`
     this.banner.replaceChildren(card)
   }
 
@@ -473,6 +488,12 @@ export class App {
       return
     }
     this.hud.update(session.state)
+    const lighting = scene.sky.lighting
+    this.hud.sky({
+      clock: formatClock(lighting.hour),
+      day: lighting.daylight.elevation > -0.04,
+      weather: lighting.weather.kind,
+    })
     if (session.state.ended && this.mode === "playing") {
       this.endedAt ??= now
       if (now - this.endedAt > 1400) this.finish()

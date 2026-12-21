@@ -2,6 +2,7 @@ import type { AllyKind } from "../../shared/nights.ts"
 import { ALLY_KEYS } from "../game/input.ts"
 import { ALLY_COOLDOWN, allyReady } from "../sim/allies.ts"
 import { presentGuests } from "../sim/guests.ts"
+import type { WeatherKind } from "../sim/weather.ts"
 import { felt } from "../sim/sauna.ts"
 import { TICK_RATE } from "../sim/layout.ts"
 import { timeLeft } from "../sim/night.ts"
@@ -26,6 +27,22 @@ export type HudOptions = {
 
 const keyLabel = (code: string) => code.replace("Key", "")
 
+const WEATHER_ICONS = {
+  clear:
+    "M3 0h2v1H3zM3 7h2v1H3zM0 3h1v2H0zM7 3h1v2H7zM1 1h1v1H1zM6 1h1v1H6zM1 6h1v1H1zM6 6h1v1H6zM2 2h4v4H2z",
+  cloudy: "M3 1h2v1H3zM2 2h4v1H2zM1 3h6v1H1zM0 4h8v2H0z",
+  fog: "M0 1h6v1H0zM2 3h6v1H2zM0 5h6v1H0zM2 7h5v1H2z",
+  moon: "M3 0h3v1H3zM2 1h2v1H2zM1 2h2v4H1zM2 6h2v1H2zM3 7h3v1H3z",
+  rain: "M3 0h2v1H3zM2 1h4v1H2zM0 2h8v2H0zM1 5h1v2H1zM4 5h1v2H4zM6 5h1v2H6z",
+  snow: "M3 0h2v1H3zM2 1h4v1H2zM0 2h8v2H0zM1 5h1v1H1zM4 6h1v1H4zM6 5h1v1H6zM2 7h1v1H2z",
+}
+
+export type SkyReport = {
+  clock: string
+  day: boolean
+  weather: WeatherKind
+}
+
 export class Hud {
   readonly root: HTMLElement
   private allies: AllyKind[] = []
@@ -43,6 +60,7 @@ export class Hud {
           </div>
           <dl class="ui-stat ui-small"><dt class="ui-label" data-label="hud.time" data-time-label></dt><dd class="ui-value" data-time></dd></dl>
           <dl class="ui-stat ui-small hud-temp"><dt class="ui-label" data-label="hud.temp"></dt><dd class="ui-value" data-temp></dd></dl>
+          <dl class="ui-stat ui-small hud-clock"><dt class="ui-label" data-label="hud.clock"></dt><dd class="ui-value"><svg role="img" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" data-weather><title></title><path fill="currentColor" d=""/></svg><span data-clock></span></dd></dl>
           <span class="hud-spacer"></span>
           <dl class="ui-stat ui-small"><dt class="ui-label" data-label="hud.score"></dt><dd class="ui-value" data-score></dd></dl>
           <button class="ui-button ui-round ui-tonal ui-small" type="button" data-pause>${PAUSE_ICON}</button>
@@ -93,6 +111,20 @@ export class Hud {
     if (this.last.get(key) === value) return
     this.last.set(key, value)
     apply()
+  }
+
+  sky(report: SkyReport) {
+    this.write("clock", report.clock, () =>
+      setText($(this.root, "[data-clock]"), report.clock),
+    )
+    const icon =
+      report.weather === "clear" && !report.day ? "moon" : report.weather
+    this.write("weather", icon, () => {
+      const svg = $(this.root, "[data-weather]")
+      $(svg, "path").setAttribute("d", WEATHER_ICONS[icon])
+      svg.dataset["kind"] = icon
+      $(svg, "title").textContent = t(`weather.${report.weather}`)
+    })
   }
 
   private buildAllies(allies: AllyKind[]) {

@@ -16,7 +16,16 @@ import {
   STRING_LIGHTS,
 } from "../../src/game/scenery.ts"
 import { Canvas } from "./canvas.ts"
-import { P } from "./palette.ts"
+import { DAY, P, SKIES, type Palette } from "./palette.ts"
+
+let p: Palette = P
+let lit = true
+let lights = new Canvas(WIDTH, HEIGHT)
+
+const glow = (c: Canvas, x: number, y: number, color: string) => {
+  c.set(x, y, color)
+  lights.set(x, y, color)
+}
 
 const FONT: Record<string, string[]> = {
   A: [".a.", "a.a", "aaa", "a.a", "a.a"],
@@ -43,23 +52,38 @@ const rng = (seed: number) => () => {
   return seed / 4294967296
 }
 
-const sky = (c: Canvas) => {
-  c.gradient(0, 0, WIDTH, HORIZON_Y, [
-    P.sky0,
-    P.sky1,
-    P.sky2,
-    P.sky3,
-    P.sky4,
-    P.sky5,
-  ])
+export const skyFrame = (stops: readonly string[]) => {
+  const c = new Canvas(WIDTH, HORIZON_Y)
+  c.gradient(0, 0, WIDTH, HORIZON_Y, [...stops])
+  return c
+}
+
+export const starsFrame = () => {
+  const c = new Canvas(WIDTH, 60)
   const random = rng(7)
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 56; i++) {
     const x = Math.floor(random() * WIDTH)
-    const y = Math.floor(random() * 40)
+    const y = Math.floor(random() * 58)
     c.set(x, y, random() > 0.7 ? "#e8ecff" : "#8f9cc8")
   }
-  c.ellipse(232, 30, 5, 5, "#f2ecd8")
-  c.ellipse(234, 29, 4, 4, P.sky2)
+  return c
+}
+
+export const moonFrame = () => {
+  const c = new Canvas(11, 11)
+  c.ellipse(5, 5, 5, 5, "#f2ecd8")
+  for (let y = -4; y <= 4; y++)
+    for (let x = -4; x <= 4; x++)
+      if (x * x + y * y <= 16.01) c.erase(7 + x, 4 + y)
+  return c
+}
+
+export const sunFrame = () => {
+  const c = new Canvas(13, 13)
+  c.ellipse(6, 6, 6, 6, "#ffd27a")
+  c.ellipse(6, 6, 5, 5, "#fff0c0")
+  c.ellipse(5, 5, 2, 2, "#fffbe8")
+  return c
 }
 
 const building = (
@@ -73,7 +97,11 @@ const building = (
   c.rect(x, top, w, HORIZON_Y - top, color)
   for (let y = top + 3; y < HORIZON_Y - 2; y += 4)
     for (let wx = x + 2; wx < x + w - 2; wx += 3)
-      if (random() > 0.62) c.set(wx, y, random() > 0.3 ? "#e8b865" : "#f6dca0")
+      if (random() > 0.62) {
+        const pane = random() > 0.3 ? "#e8b865" : "#f6dca0"
+        if (lit) glow(c, wx, y, pane)
+        else c.set(wx, y, "#6f7c98")
+      }
 }
 
 const crane = (
@@ -84,17 +112,17 @@ const crane = (
   jibRight: number,
 ) => {
   for (let y = top; y < HORIZON_Y; y++) {
-    c.set(base, y, P.crane)
-    c.set(base + 2, y, P.crane)
-    if (y % 3 === 0) c.set(base + 1, y, P.craneDark)
+    c.set(base, y, p.crane)
+    c.set(base + 2, y, p.crane)
+    if (y % 3 === 0) c.set(base + 1, y, p.craneDark)
   }
-  c.hline(jibLeft, top + 2, jibRight - jibLeft, P.crane)
-  c.hline(jibLeft, top + 4, jibRight - jibLeft, P.craneDark)
-  for (let x = jibLeft; x < jibRight; x += 3) c.set(x, top + 3, P.crane)
-  c.rect(jibLeft, top + 2, 4, 4, P.craneDark)
-  c.line(base + 1, top - 4, jibLeft + 2, top + 2, P.craneDark)
-  c.line(base + 1, top - 4, jibRight - 1, top + 2, P.craneDark)
-  c.vline(jibRight - 6, top + 5, 12, "#5a6388")
+  c.hline(jibLeft, top + 2, jibRight - jibLeft, p.crane)
+  c.hline(jibLeft, top + 4, jibRight - jibLeft, p.craneDark)
+  for (let x = jibLeft; x < jibRight; x += 3) c.set(x, top + 3, p.crane)
+  c.rect(jibLeft, top + 2, 4, 4, p.craneDark)
+  c.line(base + 1, top - 4, jibLeft + 2, top + 2, p.craneDark)
+  c.line(base + 1, top - 4, jibRight - 1, top + 2, p.craneDark)
+  c.vline(jibRight - 6, top + 5, 12, lit ? "#5a6388" : "#8a8a90")
 }
 
 const skyline = (c: Canvas) => {
@@ -110,49 +138,55 @@ const skyline = (c: Canvas) => {
     const top =
       HORIZON_Y -
       (tall ? 28 + Math.floor(random() * 14) : 10 + Math.floor(random() * 16))
-    building(c, x, w, top, random() > 0.5 ? P.skyline : P.skylineLight, random)
+    building(c, x, w, top, random() > 0.5 ? p.skyline : p.skylineLight, random)
     x += w - 1
   }
-  c.rect(0, HORIZON_Y - 6, WIDTH, 6, P.skylineDark)
+  c.rect(0, HORIZON_Y - 6, WIDTH, 6, p.skylineDark)
 }
 
 const bridge = (c: Canvas) => {
   for (let px = 30; px < WIDTH; px += 92) {
-    c.rect(px, BRIDGE_Y + 4, 6, HORIZON_Y - BRIDGE_Y - 4, P.bridgeDark)
-    c.vline(px, BRIDGE_Y + 4, HORIZON_Y - BRIDGE_Y - 4, P.bridgeLight)
+    c.rect(px, BRIDGE_Y + 4, 6, HORIZON_Y - BRIDGE_Y - 4, p.bridgeDark)
+    c.vline(px, BRIDGE_Y + 4, HORIZON_Y - BRIDGE_Y - 4, p.bridgeLight)
   }
   for (let x = 0; x < WIDTH; x++) {
     const phase = ((x - 30) % 92) / 92
     const sag = Math.round(Math.sin(phase * Math.PI) * 6)
-    c.vline(x, BRIDGE_Y + 4, 2 + sag, P.bridgeDark)
+    c.vline(x, BRIDGE_Y + 4, 2 + sag, p.bridgeDark)
   }
-  c.rect(0, BRIDGE_Y, WIDTH, 4, P.bridge)
-  c.hline(0, BRIDGE_Y, WIDTH, P.bridgeLight)
-  c.hline(0, BRIDGE_Y - 2, WIDTH, P.bridgeDark)
-  for (let x = 0; x < WIDTH; x += 4) c.set(x, BRIDGE_Y - 1, P.bridgeDark)
+  c.rect(0, BRIDGE_Y, WIDTH, 4, p.bridge)
+  c.hline(0, BRIDGE_Y, WIDTH, p.bridgeLight)
+  c.hline(0, BRIDGE_Y - 2, WIDTH, p.bridgeDark)
+  for (let x = 0; x < WIDTH; x += 4) c.set(x, BRIDGE_Y - 1, p.bridgeDark)
   for (const lamp of BRIDGE_LAMPS) {
-    c.vline(lamp.x, lamp.y, BRIDGE_Y - lamp.y, P.bridgeDark)
-    c.set(lamp.x + 1, lamp.y, P.amber)
+    c.vline(lamp.x, lamp.y, BRIDGE_Y - lamp.y, p.bridgeDark)
+    if (lit) glow(c, lamp.x + 1, lamp.y, p.amber)
+    else c.set(lamp.x + 1, lamp.y, p.bridgeLight)
   }
 }
 
 const farWater = (c: Canvas) => {
   c.gradient(0, HORIZON_Y, WIDTH, FLOOR_Y - HORIZON_Y + 12, [
-    P.water2,
-    P.water1,
-    P.water1,
+    p.water2,
+    p.water1,
+    p.water1,
   ])
   const random = rng(5)
   for (let i = 0; i < 260; i++) {
     const x = Math.floor(random() * WIDTH)
     const y = HORIZON_Y + 1 + Math.floor(random() * 38)
     const w = 2 + Math.floor(random() * 6)
-    c.hline(x, y, w, random() > 0.8 ? "#c9a060" : P.water3)
+    const glint = random() > 0.8
+    if (glint && lit)
+      for (let dx = 0; dx < w; dx++) glow(c, x + dx, y, "#c9a060")
+    else c.hline(x, y, w, glint ? "#cfe2ee" : p.water3)
   }
   for (const lamp of BRIDGE_LAMPS)
     for (let y = HORIZON_Y + 1; y < HORIZON_Y + 30; y += 2)
-      if (random() > 0.3)
-        c.hline(lamp.x - 1 + Math.floor(random() * 3), y, 2, "#d8a85a")
+      if (random() > 0.3) {
+        const x = lamp.x - 1 + Math.floor(random() * 3)
+        if (lit) for (let dx = 0; dx < 2; dx++) glow(c, x + dx, y, "#d8a85a")
+      }
 }
 
 const roof = (c: Canvas) => {
@@ -165,104 +199,102 @@ const roof = (c: Canvas) => {
     const t =
       x < ridge ? (x - left) / (ridge - left) : (right - x) / (right - ridge)
     const y = Math.round(eave - t * (eave - top))
-    const color = x % 3 === 0 ? P.mintShade : P.mint
+    const color = x % 3 === 0 ? p.mintShade : p.mint
     c.vline(x, y, 6, color)
-    c.set(x, y, "#c8eedd")
-    c.set(x, y + 5, P.mintDark)
+    c.set(x, y, lit ? "#c8eedd" : "#e2f6ec")
+    c.set(x, y + 5, p.mintDark)
   }
   for (let x = left + 8; x <= right - 8; x++) {
     const t =
       x < ridge ? (x - left) / (ridge - left) : (right - x) / (right - ridge)
     const y = Math.round(eave - t * (eave - top)) + 6
-    if (y < eave) c.vline(x, y, eave - y, x % 4 === 0 ? P.sageDark : P.sage)
+    if (y < eave) c.vline(x, y, eave - y, x % 4 === 0 ? p.sageDark : p.sage)
   }
-  c.rect(98, 64, 33, 9, P.outline)
+  c.rect(98, 64, 33, 9, p.outline)
   c.rect(99, 65, 31, 7, "#1e2a2a")
   text(c, 105, 66, "BASTU", "#f4f1e8")
 }
 
 const walls = (c: Canvas) => {
-  c.rect(30, 76, 10, FLOOR_Y - 76, P.sage)
-  for (let x = 30; x < 40; x += 3) c.vline(x, 76, FLOOR_Y - 76, P.sageDark)
-  c.vline(39, 80, FLOOR_Y - 80, P.sageDeep)
-  c.rect(30, 76, DOOR_X + 4 - 30, 5, P.sage)
-  c.hline(30, 80, DOOR_X + 4 - 30, P.sageDeep)
-  c.hline(30, 76, DOOR_X + 4 - 30, P.sageLight)
-  c.rect(DOOR_X - 4, 76, 8, 40, P.sage)
-  c.vline(DOOR_X - 4, 80, 36, P.sageDeep)
-  c.vline(DOOR_X + 3, 76, FLOOR_Y - 76, P.sageDark)
-  c.rect(DOOR_X - 5, FLOOR_Y - 36, 10, 2, P.sageDeep)
+  c.rect(30, 76, 10, FLOOR_Y - 76, p.sage)
+  for (let x = 30; x < 40; x += 3) c.vline(x, 76, FLOOR_Y - 76, p.sageDark)
+  c.vline(39, 80, FLOOR_Y - 80, p.sageDeep)
+  c.rect(30, 76, DOOR_X + 4 - 30, 5, p.sage)
+  c.hline(30, 80, DOOR_X + 4 - 30, p.sageDeep)
+  c.hline(30, 76, DOOR_X + 4 - 30, p.sageLight)
+  c.rect(DOOR_X - 4, 76, 8, 40, p.sage)
+  c.vline(DOOR_X - 4, 80, 36, p.sageDeep)
+  c.vline(DOOR_X + 3, 76, FLOOR_Y - 76, p.sageDark)
+  c.rect(DOOR_X - 5, FLOOR_Y - 36, 10, 2, p.sageDeep)
 }
 
 const interior = (c: Canvas) => {
   const x0 = 40
   const x1 = DOOR_X - 4
-  c.rect(x0, 81, x1 - x0, FLOOR_Y - 81, P.interior)
-  c.rect(x0, 81, x1 - x0, 6, P.interiorDark)
-  c.dither(x0, 87, x1 - x0, 3, P.interiorDark, P.interior, 0.5)
+  c.rect(x0, 81, x1 - x0, FLOOR_Y - 81, p.interior)
+  c.rect(x0, 81, x1 - x0, 6, p.interiorDark)
+  c.dither(x0, 87, x1 - x0, 3, p.interiorDark, p.interior, 0.5)
   for (let x = x0; x < x1; x += 7) {
-    c.vline(x, 81, FLOOR_Y - 81, P.interiorDark)
-    c.vline(x + 1, 87, FLOOR_Y - 87, P.interiorLight)
+    c.vline(x, 81, FLOOR_Y - 81, p.interiorDark)
+    c.vline(x + 1, 87, FLOOR_Y - 87, p.interiorLight)
   }
-  c.dither(x0, 81, 14, FLOOR_Y - 81, P.interior, P.interiorDark, 0.35)
-  c.rect(150, 90, 22, 16, P.interiorDeep)
-  c.gradient(151, 91, 20, 14, [P.sky2, P.sky3, P.sky4])
-  c.vline(161, 91, 14, P.interiorDeep)
-  c.hline(151, 97, 20, P.interiorDeep)
-  c.hline(150, 106, 22, P.interiorLight)
-  c.set(155, 93, "#e8ecff")
-  c.set(166, 94, P.amber)
-  c.rect(INTERIOR_LAMP.x - 3, INTERIOR_LAMP.y - 2, 7, 5, P.interiorDeep)
-  c.rect(INTERIOR_LAMP.x - 2, INTERIOR_LAMP.y - 1, 5, 3, P.amber)
-  c.hline(INTERIOR_LAMP.x - 1, INTERIOR_LAMP.y - 1, 3, P.amberGlow)
-  c.rect(100, 98, 6, 10, P.interiorLight)
+  c.dither(x0, 81, 14, FLOOR_Y - 81, p.interior, p.interiorDark, 0.35)
+  c.rect(150, 90, 22, 16, p.interiorDeep)
+  for (let y = 91; y < 105; y++) for (let x = 151; x < 171; x++) c.erase(x, y)
+  c.vline(161, 91, 14, p.interiorDeep)
+  c.hline(151, 97, 20, p.interiorDeep)
+  c.hline(150, 106, 22, p.interiorLight)
+  c.rect(INTERIOR_LAMP.x - 3, INTERIOR_LAMP.y - 2, 7, 5, p.interiorDeep)
+  c.rect(INTERIOR_LAMP.x - 2, INTERIOR_LAMP.y - 1, 5, 3, p.amber)
+  c.hline(INTERIOR_LAMP.x - 1, INTERIOR_LAMP.y - 1, 3, p.amberGlow)
+  c.rect(100, 98, 6, 10, p.interiorLight)
   c.rect(101, 99, 4, 7, "#f0e8d8")
-  c.vline(103, 100, 5, P.red)
-  c.rect(x0, FLOOR_Y - 4, x1 - x0, 4, P.interiorDark)
-  for (let x = x0; x < x1; x += 3) c.set(x, FLOOR_Y - 3, P.interiorDeep)
-  c.hline(x0, FLOOR_Y - 4, x1 - x0, P.interiorLight)
+  c.vline(103, 100, 5, p.red)
+  c.rect(x0, FLOOR_Y - 4, x1 - x0, 4, p.interiorDark)
+  for (let x = x0; x < x1; x += 3) c.set(x, FLOOR_Y - 3, p.interiorDeep)
+  c.hline(x0, FLOOR_Y - 4, x1 - x0, p.interiorLight)
 }
 
 const stove = (c: Canvas) => {
   const { left, top, width } = STOVE
   const chimneyX = left + 6
-  c.rect(chimneyX, 81, 4, top - 81, P.steelDark)
-  c.vline(chimneyX + 3, 81, top - 81, P.steel)
-  c.rect(left - 2, top, width + 4, 10, P.steelDark)
-  const stones = [P.stone, P.stoneDark, P.stoneLight]
+  c.rect(chimneyX, 81, 4, top - 81, p.steelDark)
+  c.vline(chimneyX + 3, 81, top - 81, p.steel)
+  c.rect(left - 2, top, width + 4, 10, p.steelDark)
+  const stones = [p.stone, p.stoneDark, p.stoneLight]
   for (let y = top - 3; y < top + 8; y += 2)
     for (let x = left - 1; x < left + width + 1; x += 3) {
       if (y < top && (x < left + 2 || x > left + width - 3)) continue
-      const color = stones[(x * 3 + y) % 3] ?? P.stone
+      const color = stones[(x * 3 + y) % 3] ?? p.stone
       c.rect(x, y, 3, 2, color)
-      c.set(x, y, P.stoneLight)
+      c.set(x, y, p.stoneLight)
     }
-  c.rect(left, top + 10, width, FLOOR_Y - top - 10, P.steelDark)
-  c.vline(left + width - 1, top + 10, FLOOR_Y - top - 10, P.steel)
-  c.hline(left, top + 10, width, P.steelLight)
-  c.rect(left + 2, 133, 12, 10, P.outline)
-  c.rect(left + 1, 145, 14, 2, P.steel)
-  c.hline(left - 1, FLOOR_Y - 1, width + 2, P.outline)
+  c.rect(left, top + 10, width, FLOOR_Y - top - 10, p.steelDark)
+  c.vline(left + width - 1, top + 10, FLOOR_Y - top - 10, p.steel)
+  c.hline(left, top + 10, width, p.steelLight)
+  c.rect(left + 2, 133, 12, 10, p.outline)
+  c.rect(left + 1, 145, 14, 2, p.steel)
+  c.hline(left - 1, FLOOR_Y - 1, width + 2, p.outline)
 }
 
 const benches = (c: Canvas) => {
   const upper = SEAT_Y[1]
-  c.rect(84, upper, 100, 3, P.interiorLight)
-  c.hline(84, upper + 2, 100, P.interior)
-  c.rect(84, upper + 3, 100, FLOOR_Y - upper - 3, P.interiorDark)
+  c.rect(84, upper, 100, 3, p.interiorLight)
+  c.hline(84, upper + 2, 100, p.interior)
+  c.rect(84, upper + 3, 100, FLOOR_Y - upper - 3, p.interiorDark)
   for (let x = 84; x < 184; x += 6)
-    c.vline(x, upper + 3, FLOOR_Y - upper - 3, P.interiorDeep)
-  c.hline(84, upper + 3, 100, P.interiorDeep)
-  c.rect(86, upper - 14, 96, 3, P.interiorDark)
-  c.hline(86, upper - 14, 96, P.interiorLight)
+    c.vline(x, upper + 3, FLOOR_Y - upper - 3, p.interiorDeep)
+  c.hline(84, upper + 3, 100, p.interiorDeep)
+  c.rect(86, upper - 14, 96, 3, p.interiorDark)
+  c.hline(86, upper - 14, 96, p.interiorLight)
 }
 
 const platform = (c: Canvas) => {
-  c.rect(26, FLOOR_Y, WIDTH - 26, 4, P.deck)
-  for (let x = 26; x < WIDTH; x += 5) c.vline(x, FLOOR_Y, 4, P.deckDark)
-  c.hline(26, FLOOR_Y, WIDTH - 26, P.deckLight)
-  c.rect(26, FLOOR_Y + 4, WIDTH - 26, 6, P.deckDeep)
-  c.hline(26, FLOOR_Y + 4, WIDTH - 26, P.outline)
+  c.rect(26, FLOOR_Y, WIDTH - 26, 4, p.deck)
+  for (let x = 26; x < WIDTH; x += 5) c.vline(x, FLOOR_Y, 4, p.deckDark)
+  c.hline(26, FLOOR_Y, WIDTH - 26, p.deckLight)
+  c.rect(26, FLOOR_Y + 4, WIDTH - 26, 6, p.deckDeep)
+  c.hline(26, FLOOR_Y + 4, WIDTH - 26, p.outline)
   c.hline(26, FLOOR_Y + 9, WIDTH - 26, "#2a1c12")
   for (let x = 40; x < WIDTH; x += 40) c.rect(x, FLOOR_Y + 5, 3, 4, "#3a2818")
 }
@@ -277,9 +309,9 @@ const railing = (c: Canvas) => {
     gaps.some(([a, b]) => x >= (a ?? 0) && x < (b ?? 0))
   for (let x = from; x < WIDTH; x++) {
     if (open(x)) continue
-    c.set(x, 132, P.black)
-    c.set(x, 141, P.black)
-    if ((x - from) % 14 === 0) c.vline(x, 132, FLOOR_Y - 132, P.black)
+    c.set(x, 132, p.black)
+    c.set(x, 141, p.black)
+    if ((x - from) % 14 === 0) c.vline(x, 132, FLOOR_Y - 132, p.black)
   }
 }
 
@@ -297,36 +329,37 @@ const ladder = (c: Canvas) => {
 const pergola = (c: Canvas) => {
   const posts = [282, 354]
   for (const x of posts) {
-    c.rect(x, 98, 3, FLOOR_Y - 98, P.deckDark)
-    c.vline(x, 98, FLOOR_Y - 98, P.deckLight)
+    c.rect(x, 98, 3, FLOOR_Y - 98, p.deckDark)
+    c.vline(x, 98, FLOOR_Y - 98, p.deckLight)
   }
-  c.rect(276, 96, 86, 3, P.deck)
-  c.hline(276, 96, 86, P.deckLight)
-  for (let x = 278; x < 360; x += 6) c.rect(x, 93, 2, 3, P.deckDark)
+  c.rect(276, 96, 86, 3, p.deck)
+  c.hline(276, 96, 86, p.deckLight)
+  for (let x = 278; x < 360; x += 6) c.rect(x, 93, 2, 3, p.deckDark)
   for (const light of STRING_LIGHTS) {
-    c.set(light.x, light.y - 1, P.outline)
-    c.set(light.x, light.y, P.amberGlow)
+    c.set(light.x, light.y - 1, p.outline)
+    if (lit) glow(c, light.x, light.y, p.amberGlow)
+    else c.set(light.x, light.y, "#d8d0c0")
   }
   for (let i = 0; i < STRING_LIGHTS.length - 1; i++) {
     const a = STRING_LIGHTS[i]
     const b = STRING_LIGHTS[i + 1]
     if (a && b) c.line(a.x, a.y - 1, b.x, b.y - 1, "#2a2420")
   }
-  c.rect(290, 138, 60, 3, P.deckLight)
-  c.hline(290, 140, 60, P.deck)
-  for (const x of [292, 346]) c.rect(x, 141, 2, FLOOR_Y - 141, P.deckDark)
-  c.rect(290, 124, 60, 2, P.deck)
-  for (const x of [292, 320, 346]) c.vline(x, 126, 12, P.deckDark)
+  c.rect(290, 138, 60, 3, p.deckLight)
+  c.hline(290, 140, 60, p.deck)
+  for (const x of [292, 346]) c.rect(x, 141, 2, FLOOR_Y - 141, p.deckDark)
+  c.rect(290, 124, 60, 2, p.deck)
+  for (const x of [292, 320, 346]) c.vline(x, 126, 12, p.deckDark)
 }
 
 const gangway = (c: Canvas) => {
   for (let x = 364; x < WIDTH; x++) {
     const y = FLOOR_Y - Math.floor((x - 364) / 5)
-    c.vline(x, y, 3, P.deckLight)
-    c.set(x, y + 3, P.deckDark)
-    c.set(x, y - 12, P.black)
+    c.vline(x, y, 3, p.deckLight)
+    c.set(x, y + 3, p.deckDark)
+    c.set(x, y - 12, p.black)
   }
-  c.vline(364, 134, 16, P.black)
+  c.vline(364, 134, 16, p.black)
 }
 
 const buoys = (c: Canvas) => {
@@ -336,9 +369,9 @@ const buoys = (c: Canvas) => {
     [262, 178],
     [372, 172],
   ]) {
-    c.ellipse(x ?? 0, y ?? 0, 3, 2, P.buoy)
+    c.ellipse(x ?? 0, y ?? 0, 3, 2, p.buoy)
     c.hline((x ?? 0) - 2, (y ?? 0) - 1, 3, "#ff7a6a")
-    c.hline((x ?? 0) - 3, (y ?? 0) + 2, 7, P.buoyDark)
+    c.hline((x ?? 0) - 3, (y ?? 0) + 2, 7, p.buoyDark)
   }
   for (let x = 0; x < 26; x += 3) c.set(x, 167 + (x % 2), "#c8c0b0")
 }
@@ -346,12 +379,12 @@ const buoys = (c: Canvas) => {
 const nearWater = (c: Canvas) => {
   const top = FLOOR_Y + 10
   c.gradient(0, top, WIDTH, HEIGHT - top, [
-    P.water2,
-    P.water1,
-    P.water0,
-    P.water0,
+    p.water2,
+    p.water1,
+    p.water0,
+    p.water0,
   ])
-  c.rect(0, FLOOR_Y - 4, 26, 14, P.water1)
+  c.rect(0, FLOOR_Y - 4, 26, 14, p.water1)
   const random = rng(3)
   for (let i = 0; i < 220; i++) {
     const x = Math.floor(random() * WIDTH)
@@ -360,24 +393,91 @@ const nearWater = (c: Canvas) => {
       x,
       y,
       2 + Math.floor(random() * 8),
-      random() > 0.5 ? P.water3 : P.water2,
+      random() > 0.5 ? p.water3 : p.water2,
     )
   }
   for (let x = 42; x < DOOR_X - 4; x += 2) {
     const depth = 10 + Math.floor(random() * 20)
     for (let y = top + 1; y < top + depth; y += 2)
-      if (random() > 0.35) c.set(x, y, "#b07a48")
+      if (random() > 0.35) {
+        if (lit) glow(c, x, y, "#b07a48")
+        else c.set(x, y, p.sageDeep)
+      }
   }
   for (let x = 30; x < 40; x += 2)
-    for (let y = top + 1; y < top + 12; y += 3) c.set(x, y, P.sageDeep)
+    for (let y = top + 1; y < top + 12; y += 3) c.set(x, y, p.sageDeep)
   for (const light of STRING_LIGHTS)
     for (let y = top + 2; y < top + 26; y += 3)
-      if (random() > 0.4) c.set(light.x + (y % 2), y, "#d8a85a")
+      if (random() > 0.4 && lit) glow(c, light.x + (y % 2), y, "#d8a85a")
 }
 
-export const drawScene = () => {
+const cloudFrame = (w: number, h: number, seed: number) => {
+  const c = new Canvas(w, h)
+  const random = rng(seed)
+  const base = h - 4
+  const puffs = Math.max(3, Math.round(w / 11))
+  for (let i = 0; i < puffs; i++) {
+    const t = (i + 0.5) / puffs
+    const r = Math.max(
+      3,
+      Math.round(
+        (base - 1) *
+          (0.3 + Math.sin(t * Math.PI) * 0.7) *
+          (0.75 + random() * 0.3),
+      ),
+    )
+    c.ellipse(Math.round(5 + t * (w - 10)), base, r, r, "#f4f6fa")
+  }
+  c.rect(3, base, w - 6, 3, "#f4f6fa")
+  for (let y = base + 3; y < h; y++) for (let x = 0; x < w; x++) c.erase(x, y)
+  for (let x = 0; x < w; x++)
+    for (let y = base - 1; y < base + 3; y++)
+      if ((c.data[(y * w + x) * 4 + 3] ?? 0) > 0)
+        c.set(x, y, y === base + 2 ? "#b8c0d0" : "#d8dee8")
+  return c
+}
+
+const fogFrame = () => {
+  const c = new Canvas(192, 18)
+  for (let y = 0; y < 18; y++) {
+    const edge = 1 - Math.abs(y - 8.5) / 9
+    c.dither(0, y, 192, 1, "#00000000", "#e8ecf4", edge * 0.85)
+  }
+  return c
+}
+
+export const weatherFrames = () => [
+  { canvas: cloudFrame(40, 14, 3), name: "cloud_0" },
+  { canvas: cloudFrame(60, 18, 9), name: "cloud_1" },
+  { canvas: cloudFrame(84, 22, 17), name: "cloud_2" },
+  { canvas: fogFrame(), name: "fog" },
+  {
+    canvas: (() => {
+      const c = new Canvas(1, 4)
+      c.vline(0, 0, 4, "#c8dcf4")
+      c.set(0, 0, "#8fa8cc")
+      return c
+    })(),
+    name: "raindrop",
+  },
+  {
+    canvas: (() => {
+      const c = new Canvas(2, 2)
+      c.rect(0, 0, 2, 2, "#f4f6fa")
+      c.set(1, 1, "#c8d0e0")
+      return c
+    })(),
+    name: "snowflake",
+  },
+]
+
+export const INTERIOR = { h: FLOOR_Y - 81, w: DOOR_X - 44, x: 40, y: 81 }
+
+export const drawScene = (time: "day" | "dusk") => {
+  p = time === "day" ? DAY : P
+  lit = time === "dusk"
+  lights = new Canvas(WIDTH, HEIGHT)
   const c = new Canvas(WIDTH, HEIGHT)
-  sky(c)
   skyline(c)
   bridge(c)
   farWater(c)
@@ -394,5 +494,35 @@ export const drawScene = () => {
   gangway(c)
   buoys(c)
   for (const light of CRANE_LIGHTS) c.set(light.x, light.y, "#ff6b6b")
-  return c
+  for (let i = 0; i < lights.data.length; i += 4)
+    if (
+      lights.data[i] !== c.data[i] ||
+      lights.data[i + 1] !== c.data[i + 1] ||
+      lights.data[i + 2] !== c.data[i + 2]
+    )
+      lights.data.fill(0, i, i + 4)
+  return {
+    interior: c.crop(INTERIOR.x, INTERIOR.y, INTERIOR.w, INTERIOR.h),
+    land: c,
+    lights,
+  }
+}
+
+export const sceneFrames = () => {
+  const dusk = drawScene("dusk")
+  const day = drawScene("day")
+  return [
+    { canvas: day.land, name: "land_day" },
+    { canvas: dusk.land, name: "land_dusk" },
+    { canvas: dusk.lights, name: "lights" },
+    { canvas: dusk.interior, name: "interior" },
+    { canvas: starsFrame(), name: "stars" },
+    { canvas: moonFrame(), name: "moon" },
+    { canvas: sunFrame(), name: "sun" },
+    ...weatherFrames(),
+    ...Object.entries(SKIES).map(([name, stops]) => ({
+      canvas: skyFrame(stops),
+      name: `sky_${name}`,
+    })),
+  ]
 }

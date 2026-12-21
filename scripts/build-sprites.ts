@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url"
 import { pack } from "./art/canvas.ts"
 import { peopleFrames } from "./art/people.ts"
 import { propFrames } from "./art/props.ts"
-import { drawScene } from "./art/scene.ts"
+import { sceneFrames } from "./art/scene.ts"
 
 const out = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -14,11 +14,7 @@ const out = join(
 )
 mkdirSync(out, { recursive: true })
 
-const frames = [
-  { canvas: drawScene(), name: "scene" },
-  ...peopleFrames(),
-  ...propFrames(),
-]
+const frames = [...sceneFrames(), ...peopleFrames(), ...propFrames()]
 const { atlas, json } = pack(frames)
 writeFileSync(join(out, "sprites.png"), atlas.png())
 writeFileSync(join(out, "sprites.json"), JSON.stringify(json))

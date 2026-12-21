@@ -15,6 +15,7 @@ import {
 import { ARRIVAL_TIME } from "../sim/nazis.ts"
 import type { Guest, Nazi, NightState, SimEvent } from "../sim/types.ts"
 import { AllyFx } from "./ally-fx.ts"
+import { Sky } from "./sky.ts"
 import { pick } from "./input.ts"
 import {
   BASKET,
@@ -104,6 +105,9 @@ export class NightScene extends Phaser.Scene {
   session!: Session
   private actors = new Map<string, Actor>()
   private allyFx!: AllyFx
+  private bridgeLamps: Phaser.GameObjects.Image[] = []
+  sky!: Sky
+  private unlit = new WeakSet<Phaser.GameObjects.GameObject>()
   private basket!: Phaser.GameObjects.Image
   private bucket!: Phaser.GameObjects.Image
   private cars: { image: Phaser.GameObjects.Image; speed: number }[] = []
@@ -144,6 +148,8 @@ export class NightScene extends Phaser.Scene {
     this.cars = []
     this.craneLights = []
     this.stringLights = []
+    this.bridgeLamps = []
+    this.unlit = new WeakSet()
     this.clock = 0
     this.nextNote = 0
     this.nextSteam = 0
@@ -151,7 +157,7 @@ export class NightScene extends Phaser.Scene {
   }
 
   create() {
-    this.add.image(0, 0, ATLAS, "scene").setOrigin(0, 0)
+    this.sky = new Sky(this, ATLAS, this.session.state)
     this.createScenery()
     this.allyFx = new AllyFx(this, {
       atlas: ATLAS,
@@ -178,10 +184,12 @@ export class NightScene extends Phaser.Scene {
           .setBlendMode(Phaser.BlendModes.ADD),
       )
     for (const lamp of BRIDGE_LAMPS)
-      this.add
-        .image(lamp.x + 1, lamp.y, ATLAS, "glow_small")
-        .setBlendMode(Phaser.BlendModes.ADD)
-        .setAlpha(0.7)
+      this.bridgeLamps.push(
+        this.add
+          .image(lamp.x + 1, lamp.y, ATLAS, "glow_small")
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setAlpha(0.7),
+      )
     for (let index = 0; index < 6; index++) {
       const forward = index % 2 === 0
       const image = this.add
@@ -193,6 +201,7 @@ export class NightScene extends Phaser.Scene {
         )
         .setDisplaySize(3, 1)
         .setTint(forward ? 0xfff2c0 : 0xff5a4a)
+      this.unlit.add(image)
       this.cars.push({ image, speed: (forward ? 1 : -1) * (18 + index * 4) })
     }
     for (const light of STRING_LIGHTS)
@@ -276,6 +285,7 @@ export class NightScene extends Phaser.Scene {
     this.updateNazis(s)
     this.allyFx.update(s, seconds)
     this.updateVehicles(s, seconds)
+    this.light()
     this.hooks.onFrame(this)
   }
 
@@ -291,12 +301,17 @@ export class NightScene extends Phaser.Scene {
 
   private updateScenery(s: NightState, seconds: number) {
     const t = this.clock
+    this.sky.update(s, seconds)
+    const lamps = this.sky.lighting.lamps
     this.craneLights.forEach((light, index) =>
-      light.setAlpha(Math.sin(t * 2 + index * 1.7) > 0.2 ? 1 : 0.1),
+      light.setAlpha(
+        (Math.sin(t * 2 + index * 1.7) > 0.2 ? 1 : 0.1) * (0.35 + lamps * 0.65),
+      ),
     )
     this.stringLights.forEach((light, index) =>
-      light.setAlpha(0.65 + Math.sin(t * 5 + index * 2.3) * 0.12),
+      light.setAlpha((0.65 + Math.sin(t * 5 + index * 2.3) * 0.12) * lamps),
     )
+    for (const lamp of this.bridgeLamps) lamp.setAlpha(0.7 * lamps)
     for (const car of this.cars) {
       car.image.x += car.speed * seconds
       if (car.image.x > WIDTH + 10) car.image.x = -10
@@ -626,6 +641,7 @@ export class NightScene extends Phaser.Scene {
     let image = this.requests.get(guest.id)
     if (!image) {
       image = this.add.image(0, 0, ATLAS, "fx_drop").setDepth(DEPTH.fx)
+      this.unlit.add(image)
       this.requests.set(guest.id, image)
       this.pop(image)
     }
@@ -868,6 +884,7 @@ export class NightScene extends Phaser.Scene {
         .image(0, 0, ATLAS, "fx_tell_0")
         .setOrigin(0.5, 1)
         .setDepth(DEPTH.fx + 1)
+    this.unlit.add(actor.tell)
     const tell = actor.tell
     if (!tell.visible) {
       tell.setVisible(true).setScale(0.2)
@@ -1089,6 +1106,16 @@ export class NightScene extends Phaser.Scene {
     }
   }
 
+  private light() {
+    const outdoor = this.sky.lighting.outdoor
+    for (const child of this.children.list) {
+      if (!(child instanceof Phaser.GameObjects.Image)) continue
+      if (this.unlit.has(child) || this.sky.unlit.has(child)) continue
+      if (child.blendMode === Phaser.BlendModes.ADD) continue
+      child.setTint(this.sky.isInside(child.x, child.y) ? 0xffffff : outdoor)
+    }
+  }
+
   private ping(x: number, y: number) {
     const ring = this.add
       .circle(x, y, 3)
@@ -1117,6 +1144,7 @@ export class NightScene extends Phaser.Scene {
     const image = this.add
       .image(Math.round(x), Math.round(y), ATLAS, frame)
       .setDepth(DEPTH.fx + 1)
+    this.unlit.add(image)
     this.pop(image)
     this.tweens.add({
       alpha: 0,
@@ -1139,6 +1167,7 @@ export class NightScene extends Phaser.Scene {
       .image(Math.round(x), Math.round(y), ATLAS, frame)
       .setDepth(DEPTH.fx)
       .setTint(tint)
+    this.unlit.add(image)
     this.tweens.add({
       alpha: 0,
       duration: 1100,

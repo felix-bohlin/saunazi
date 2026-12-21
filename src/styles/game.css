@@ -122,6 +122,30 @@ body {
   flex: 1;
 }
 
+.hud-clock .ui-value {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.hud-clock svg {
+  block-size: 0.9rem;
+  color: #c9d0ec;
+  inline-size: 0.9rem;
+}
+
+.hud-clock svg[data-kind="clear"] {
+  color: var(--amber);
+}
+
+.hud-clock svg[data-kind="moon"] {
+  color: #f2ecd8;
+}
+
+.hud-clock svg[data-kind="rain"] {
+  color: #8fc0f0;
+}
+
 .hud-temp.is-cold .ui-value {
   color: #8fd0ff;
 }
@@ -404,6 +428,11 @@ body {
 
 .night-card.is-locked svg {
   flex: none;
+}
+
+.night-card .ui-header .night-hours {
+  color: #c9d0ec;
+  font-size: 0.62rem;
 }
 
 .night-best {

@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test"
 import { snapshot, tapGame } from "./helpers.ts"
 
-test("starts night 1 from the title and feeds the stove", async ({ page }) => {
+test("starts shift 1 from the title and feeds the stove", async ({ page }) => {
   await page.goto("/")
-  const play = page.getByRole("button", { name: /Play night 1|Spela kväll 1/ })
+  const play = page.getByRole("button", { name: /Play shift 1|Spela pass 1/ })
   await expect(play).toBeVisible()
   await play.click()
   await expect.poll(async () => (await snapshot(page)).mode).toBe("playing")
@@ -45,7 +45,7 @@ test("an ally button calls in Pertti", async ({ page }) => {
   await expect(pertti).toBeDisabled()
 })
 
-test("the night list starts unlocked nights only", async ({ page }) => {
+test("the shift list starts unlocked shifts only", async ({ page }) => {
   await page.addInitScript(() =>
     localStorage.setItem(
       "saunazi.progress",
@@ -53,16 +53,16 @@ test("the night list starts unlocked nights only", async ({ page }) => {
     ),
   )
   await page.goto("/")
-  await page.getByRole("button", { name: /^(Nights|Kvällar)$/ }).click()
+  await page.getByRole("button", { name: /^(Shifts|Pass)$/ }).click()
   await expect(
-    page.getByRole("button", { name: /^(Night|Kväll) 3$/ }),
+    page.getByRole("button", { name: /^(Shift|Pass) 3$/ }),
   ).toBeDisabled()
-  await page.getByRole("button", { name: /^(Night|Kväll) 2$/ }).click()
+  await page.getByRole("button", { name: /^(Shift|Pass) 2$/ }).click()
   await expect.poll(async () => (await snapshot(page)).night).toBe(2)
   expect((await snapshot(page)).mode).toBe("playing")
 })
 
-test("shows the results when the night ends", async ({ page }) => {
+test("shows the results when the shift ends", async ({ page }) => {
   await page.goto("/?night=1&seed=2&auto&speed=8")
   const dialog = page.getByRole("dialog")
   await expect(dialog).toBeVisible({ timeout: 45_000 })
