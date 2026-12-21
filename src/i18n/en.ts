@@ -13,9 +13,14 @@ export const en = {
   "guest.aj": "AJ!|Ow, my butt!|Hey!!",
   "guest.bye": "Thanks, see ya!|Hej då!|Best bastu in town.",
   "guest.cold": "Bit chilly…|More logs?|Brr…",
+  "guest.frog": "♪ Small frogs! ♪|Kou-ack-ack-ack!|No ears! No tails!",
   "guest.hot": "Too hot!|I'm melting!|Easy on the heat!",
   "guest.loyly": "Kasta på!|Löyly, please!|More steam!",
+  "guest.lucia":
+    "♪ Santa Lucia… ♪|♪ The night walks heavy… ♪|Saffron buns, anyone?",
   "guest.noSeat": "Full? I'll wait.|No seat?",
+  "guest.skal": "Skål!|♪ Helan går! ♪|Pass the dill!",
+  "guest.spring": "Spring is here!|♪ Winter has raged… ♪|Bye bye, winter!",
   "guest.thanks": "Ahh, perfect!|Nice löyly!|Mmm.",
   "guest.ugh": "I'm out.|Vibe: dead.|Ugh, forget it.",
   "guest.wet": "Soaked!|My beer is wet!|Rain, really?",
@@ -87,6 +92,8 @@ export const en = {
   "tip.bratwurst": "A sausage on the stove blocks it. Tap it to remove it.",
   "tip.bucket": "Tap the bucket to throw water on the stones.",
   "tip.cannonball": "Cannonballs soak everyone on the deck.",
+  "tip.crayfish":
+    "Crayfish party! Two on the bench start a drinking song that lifts the chill.",
   "tip.endless": "This shift never ends. How long can you keep the chill?",
   "tip.gramophone": "Gramophones drain the chill. Tap one to switch it off.",
   "tip.hostHeat": "You get hot too. Cool off before you faint.",
@@ -94,7 +101,10 @@ export const en = {
   "tip.intervene": "When a ❗ pops up, tap that guy to stop the antic.",
   "tip.logs": "Tap the stove to add a log. Guests want it warm.",
   "tip.loyly": "When a guest asks for löyly, throw water fast.",
-  "tip.lucia": "The Lucia choir is coming. Make room!",
+  "tip.lucia":
+    "The Lucia choir is coming! Candles hate heat, so let the sauna cool before they come in.",
+  "tip.midsummer":
+    "When the maypole glows, tap it for the small frogs dance. Vibe-killers on the deck can't stand it.",
   "tip.moose": "The moose blocks the door. Nobody new gets inside.",
   "tip.nazi": "Vibe-killers arrive. They hate real heat.",
   "tip.ordnung": "Ordnung inspections nag everyone inside.",
@@ -103,8 +113,19 @@ export const en = {
   "tip.plunge": "Tap the ladder to jump in. It refills your bucket.",
   "tip.pushups": "Sauna push-ups. Sweat everywhere. Gross.",
   "tip.swan": "The swan bites. Point it at a vibe-killer.",
+  "tip.tomte":
+    "The tomte is here! Keep the vibe up for better gifts. Vibe-killers get coal.",
+  "tip.valborg": "Valborg! The bonfire across the bay warms everyone outside.",
   "tip.woodpile": "Tap the woodpile to carry logs to the basket.",
   "title.tap": "Tap to start",
+  "tomte.gift":
+    "Logs and beer for a fine bastu!|God jul, good folk!|Ho ho, here you go!",
+  "tomte.knock":
+    "Knock knock! Any nice folk here?|Ho ho! Knock knock!|Anyone been good this year?",
+  "tomte.sauna":
+    "Now the tomte needs a bastu!|Ho ho… my beard is frozen!|Make room for the tomte!",
+  "tomte.small":
+    "Hmm. Not much vibe here.|Almost the naughty list.|Just a little something.",
   "weather.clear": "Clear",
   "weather.cloudy": "Cloudy",
   "weather.fog": "Fog",

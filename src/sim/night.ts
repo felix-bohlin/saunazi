@@ -11,6 +11,7 @@ import { DT, TICK_RATE } from "./layout.ts"
 import { spawnWaves, updateNazis } from "./nazis.ts"
 import { createRng } from "./rng.ts"
 import { createSauna, updateSauna } from "./sauna.ts"
+import { createTradition, startDance, updateTraditions } from "./traditions.ts"
 import type { Command, NightState } from "./types.ts"
 import {
   forecast,
@@ -31,7 +32,6 @@ export const createNight = (night: NightDef, seed: number): NightState => {
       cooldown: ALLY_COOLDOWN[kind] / 3,
       kind,
     })),
-    choirSpawned: false,
     effects: { mooseLeft: 0, nagLeft: 0, playlistLeft: 0 },
     endlessNextWaveAt: 35,
     ended: null,
@@ -69,6 +69,7 @@ export const createNight = (night: NightDef, seed: number): NightState => {
       woodpile: night.woodpile,
     },
     tick: 0,
+    tradition: createTradition(night),
     vibe: START_VIBE,
     wavesSpawned: 0,
     weather,
@@ -78,6 +79,7 @@ export const createNight = (night: NightDef, seed: number): NightState => {
 export const applyCommand = (s: NightState, command: Command) => {
   if (s.ended) return
   if (command.type === "ally") useAlly(s, command.ally)
+  else if (command.type === "pole") startDance(s)
   else commandHost(s, command)
 }
 
@@ -117,6 +119,7 @@ export const step = (s: NightState, commands: Command[] = []) => {
   s.supplies.ice = Math.min(1, s.supplies.ice + s.night.iceRate * DT)
   spawnGuests(s)
   spawnWaves(s)
+  updateTraditions(s)
   updateAllies(s)
   updateHost(s)
   updateGuests(s)

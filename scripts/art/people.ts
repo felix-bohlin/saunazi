@@ -1,6 +1,10 @@
 import { Canvas, type Frame } from "./canvas.ts"
 import { P, SKIN } from "./palette.ts"
 
+const TOMTE_RED = "#c8323a"
+const TOMTE_SHADE = "#8e1f27"
+const FUR = "#f2efe8"
+
 export const PERSON_W = 20
 export const PERSON_H = 28
 
@@ -36,6 +40,7 @@ type Hat =
   | "sailor"
   | "swept"
   | "swimCap"
+  | "tomte"
 
 type Top =
   "coat" | "none" | "robe" | "camo" | "stripes" | "swimsuit" | "tank" | "vest"
@@ -44,15 +49,23 @@ type Look = {
   belly?: boolean
   feet: "bare" | "boots" | "socks"
   face?: (
-    "beard" | "brows" | "glasses" | "handlebar" | "monocle" | "mustache" | "pod"
+    | "beard"
+    | "brows"
+    | "glasses"
+    | "handlebar"
+    | "monocle"
+    | "mustache"
+    | "pod"
+    | "whiteBeard"
   )[]
   hat: Hat
-  hold?: "candle"
+  hold?: "candle" | "sack"
   skin: readonly [string, string]
   top: Top
   topColors?: readonly [string, string]
   towel: readonly [string, string]
   towelStripe?: string
+  trim?: string
 }
 
 export const LOOKS = {
@@ -146,6 +159,18 @@ export const LOOKS = {
     top: "vest",
     topColors: ["#2b3550", "#1c2238"],
     towel: ["#2a2a30", "#1a1a20"],
+  },
+  tomte: {
+    belly: true,
+    face: ["whiteBeard"],
+    feet: "boots",
+    hat: "tomte",
+    hold: "sack",
+    skin: SKIN.rosy,
+    top: "robe",
+    topColors: [TOMTE_RED, TOMTE_SHADE],
+    towel: [TOMTE_RED, TOMTE_SHADE],
+    trim: FUR,
   },
 } satisfies Record<string, Look>
 
@@ -397,6 +422,13 @@ const face = (c: Canvas, look: Look, rig: Rig) => {
       case "pod":
         c.set(hx + 1, hy + 4, P.white)
         break
+      case "whiteBeard":
+        c.rect(hx + 1, hy + 4, 7, 3, FUR)
+        c.rect(hx + 2, hy + 7, 5, 2, FUR)
+        c.set(hx + 4, hy + 9, FUR)
+        c.hline(hx + 3, hy + 4, 4, "#d8d2c6")
+        c.set(hx + 1, hy + 3, FUR)
+        break
     }
   }
 }
@@ -469,6 +501,13 @@ const hat = (c: Canvas, look: Look, rig: Rig) => {
       c.set(hx + 7, hy - 1, "#e3c35a")
       c.hline(hx + 2, hy, 4, P.outline)
       c.vline(hx, hy + 1, 2, "#e3c35a")
+      return
+    case "tomte":
+      c.rect(hx - 1, hy, 9, 2, FUR)
+      c.rect(hx, hy - 3, 7, 3, TOMTE_RED)
+      c.rect(hx - 2, hy - 4, 6, 2, TOMTE_RED)
+      c.rect(hx - 4, hy - 3, 3, 2, TOMTE_SHADE)
+      c.rect(hx - 5, hy - 1, 2, 2, FUR)
       return
     case "swimCap":
       c.rect(hx, hy - 1, 7, 3, "#e87aa8")
@@ -576,7 +615,7 @@ const body = (c: Canvas, look: Look, rig: Rig) => {
     c.rect(14, towelTop + 1, 2, 2, robe ? wrap : skin)
     if (look.towelStripe && !robe && !swimsuit)
       c.hline(7, towelTop + 1, 7, look.towelStripe)
-    if (robe) c.hline(7, towelTop, 7, P.red)
+    if (robe) c.hline(7, towelTop, 7, look.trim ?? P.red)
     const shin = robe ? wrap : look.feet === "boots" ? P.black : skin
     c.rect(15, towelTop + 3, 2, 2, shin)
     c.rect(15, towelTop + 5, 3, 1, look.feet === "bare" ? shade : P.black)
@@ -593,17 +632,18 @@ const body = (c: Canvas, look: Look, rig: Rig) => {
     const [robeColor, robeShade] = look.topColors ?? [P.white, P.whiteShade]
     c.rect(7, towelTop, 7, feetY - towelTop, robeColor)
     c.vline(7, towelTop, feetY - towelTop, robeShade)
-    c.hline(7, towelTop, 7, P.red)
+    c.hline(7, towelTop, 7, look.trim ?? P.red)
     const hem =
       rig.legs === "walk0" ? [6, 14] : rig.legs === "walk1" ? [7, 13] : [6, 14]
     c.hline(
       hem[0] ?? 6,
       feetY - 1,
       (hem[1] ?? 14) - (hem[0] ?? 6) + 1,
-      robeColor,
+      look.trim ?? robeColor,
     )
-    c.hline(8, feetY, 2, shade)
-    c.hline(11, feetY, 2, shade)
+    const foot = look.feet === "boots" ? P.black : shade
+    c.hline(8, feetY, 2, foot)
+    c.hline(11, feetY, 2, foot)
     return
   }
 
@@ -755,6 +795,12 @@ const arms = (c: Canvas, look: Look, rig: Rig, frame: Pose) => {
     c.hline(front + 4, y, 2, t)
     c.hline(front + 5, y - 1, 2, ts)
     c.set(19, y - 2, P.white)
+  }
+  if (look.hold === "sack" && (rig.arms === "down" || rig.arms === "swing")) {
+    c.rect(1, torsoTop - 3, 6, 7, "#8a5a33")
+    c.vline(1, torsoTop - 3, 7, "#6b4426")
+    c.hline(2, torsoTop + 3, 5, "#6b4426")
+    c.rect(3, torsoTop - 5, 2, 2, "#a8743f")
   }
   if (look.hold === "candle" && (rig.arms === "down" || rig.arms === "swing")) {
     c.rect(front, torsoTop + 2, 1, 3, P.white)

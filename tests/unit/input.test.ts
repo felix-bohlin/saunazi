@@ -4,6 +4,7 @@ import { pick, ZONES } from "../../src/game/input.ts"
 import { FLOOR_Y, PLUNGE_X, STOVE_X, WOODPILE_X } from "../../src/sim/layout.ts"
 import { createNight } from "../../src/sim/night.ts"
 import { spawnNazi } from "../../src/sim/nazis.ts"
+import { POLE_X } from "../../src/sim/traditions.ts"
 
 const night = (id: number) => {
   const def = nightById(id)
@@ -26,6 +27,12 @@ describe("pick", () => {
     expect(pick(s, PLUNGE_X, 170)).toEqual({ type: "plunge" })
     expect(pick(s, 320, 140)).toEqual({ type: "bench" })
     expect(pick(s, 130, 30)).toBeNull()
+  })
+
+  it("taps the maypole only at midsummer", () => {
+    expect(pick(night(12), POLE_X, FLOOR_Y - 30)).toEqual({ type: "pole" })
+    expect(pick(night(11), POLE_X, FLOOR_Y - 30)).toBeNull()
+    expect(pick(night(12), PLUNGE_X, 170)).toEqual({ type: "plunge" })
   })
 
   it("prefers a winding-up nazi over the scenery behind him", () => {

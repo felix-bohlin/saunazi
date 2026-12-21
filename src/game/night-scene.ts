@@ -13,9 +13,17 @@ import {
   WIDTH,
 } from "../sim/layout.ts"
 import { ARRIVAL_TIME } from "../sim/nazis.ts"
-import type { Guest, Nazi, NightState, SimEvent } from "../sim/types.ts"
+import { dancing, POLE_X } from "../sim/traditions.ts"
+import type {
+  Guest,
+  Nazi,
+  NightState,
+  SimEvent,
+  Speaker,
+} from "../sim/types.ts"
 import { AllyFx } from "./ally-fx.ts"
 import { Sky } from "./sky.ts"
+import { TraditionFx } from "./tradition-fx.ts"
 import { pick } from "./input.ts"
 import {
   BASKET,
@@ -97,6 +105,8 @@ export type SceneHooks = {
   onFrame: (scene: NightScene) => void
 }
 
+const DANCERS = new Set<Guest["state"]>(["beer", "rest", "sing", "wait"])
+
 const swimBob = (time: number, id: number) =>
   Math.round(Math.sin(time * 3 + id) * 0.8)
 
@@ -125,6 +135,7 @@ export class NightScene extends Phaser.Scene {
   private requests = new Map<number, Phaser.GameObjects.Image>()
   private stones!: Phaser.GameObjects.Image
   private stringLights: Phaser.GameObjects.Image[] = []
+  private traditionFx!: TraditionFx
   private vehicles: Vehicle[] = []
   private clipboards = new Map<number, Phaser.GameObjects.Image>()
   private woodpile!: Phaser.GameObjects.Image
@@ -168,6 +179,20 @@ export class NightScene extends Phaser.Scene {
       nazi: (id) => this.actors.get(`n${id}`)?.image,
       puff: (x, y, size) => this.puff(x, y, size),
     })
+    this.traditionFx = new TraditionFx(
+      this,
+      {
+        atlas: ATLAS,
+        burst: (frame, x, y) => this.burst(frame, x, y),
+        clock: () => this.clock,
+        depth: DEPTH,
+        floatUp: (frame, x, y, tint) => this.floatUp(frame, x, y, tint),
+        image: (key) => this.actors.get(key)?.image,
+        lamps: () => this.sky.lighting.lamps,
+        unlit: (image) => this.unlit.add(image),
+      },
+      this.session.state,
+    )
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       const command = pick(this.session.state, pointer.worldX, pointer.worldY)
       if (command) this.session.queue(command)
@@ -282,16 +307,20 @@ export class NightScene extends Phaser.Scene {
     this.updateObjects(s)
     this.updateHost(s)
     this.updateGuests(s)
+    this.updateVisitor(s)
     this.updateNazis(s)
     this.allyFx.update(s, seconds)
+    this.traditionFx.update(s)
     this.updateVehicles(s, seconds)
     this.light()
     this.hooks.onFrame(this)
   }
 
-  anchor(actor: "guest" | "host" | "nazi", id: number): Anchor | null {
+  anchor(actor: Speaker, id: number): Anchor | null {
     const key =
-      actor === "host" ? "host" : `${actor === "guest" ? "g" : "n"}${id}`
+      actor === "host" || actor === "visitor"
+        ? actor
+        : `${actor === "guest" ? "g" : "n"}${id}`
     const found = this.actors.get(key)
     if (!found || !found.image.visible) return null
     const image = found.image
@@ -615,17 +644,50 @@ export class NightScene extends Phaser.Scene {
     }
   }
 
+  private dancePose(guest: Guest, pose: Pose, slot: number, count: number) {
+    const phase = this.clock * 1.4 + (slot / count) * Math.PI * 2
+    const behind = Math.sin(phase) < 0
+    const hop = Math.abs(Math.sin(this.clock * 7 + slot)) * 3
+    return {
+      depth: behind ? DEPTH.back - 0.2 : DEPTH.people,
+      pose: {
+        ...pose,
+        angle: 0,
+        flip: !behind,
+        frame: this.walkFrame(guest.kind),
+        origin: STAND_ORIGIN,
+        x: POLE_X + Math.cos(phase) * 20,
+        y: FLOOR_Y - (behind ? 2 : 0) - hop,
+      },
+    }
+  }
+
   private updateGuests(s: NightState) {
     const alive = new Set<string>()
+    const dancers = dancing(s)
+      ? s.guests.filter((guest) => DANCERS.has(guest.state))
+      : []
     for (const guest of s.guests) {
       const key = `g${guest.id}`
       alive.add(key)
       const x = this.session.lerp(key, guest.x)
       const actor = this.actor(key, `${guest.kind}_stand`, x)
-      const pose = this.guestPose(guest, actor, x)
       const upper =
         guest.state === "sauna" && guest.seat !== null && guest.seat < 5
-      this.place(actor, pose, upper ? DEPTH.upper : DEPTH.people)
+      const slot = dancers.indexOf(guest)
+      const { depth, pose } =
+        slot >= 0
+          ? this.dancePose(
+              guest,
+              this.guestPose(guest, actor, x),
+              slot,
+              dancers.length,
+            )
+          : {
+              depth: upper ? DEPTH.upper : DEPTH.people,
+              pose: this.guestPose(guest, actor, x),
+            }
+      this.place(actor, pose, depth)
       this.updateRequest(guest, pose)
     }
     for (const [id, image] of this.requests)
@@ -652,6 +714,39 @@ export class NightScene extends Phaser.Scene {
     )
   }
 
+  private updateVisitor(s: NightState) {
+    const tomte = s.tradition.tomte
+    if (!tomte) {
+      this.prune("visitor", new Set())
+      return
+    }
+    const x = this.session.lerp("visitor", tomte.x)
+    const actor = this.actor("visitor", "tomte_stand", x)
+    const walking = this.moving(actor, x)
+    const knock = Math.floor(this.clock * 5) % 2 === 0
+    const frame =
+      tomte.state === "arrive"
+        ? walking
+          ? this.walkFrame("tomte")
+          : "tomte_stand"
+        : tomte.state === "knock"
+          ? knock
+            ? "tomte_work"
+            : "tomte_stand"
+          : "tomte_work"
+    this.place(
+      actor,
+      {
+        flip: tomte.state === "knock" || actor.facing,
+        frame,
+        origin: STAND_ORIGIN,
+        x,
+        y: FLOOR_Y,
+      },
+      DEPTH.people + 0.05,
+    )
+  }
+
   private nazisPose(nazi: Nazi, actor: Actor, x: number): Pose {
     const kind: NaziKind = nazi.kind
     const walking = this.moving(actor, x)
@@ -663,6 +758,15 @@ export class NightScene extends Phaser.Scene {
       y: FLOOR_Y,
     }
     if (actor.snapUntil > this.clock) return { ...base, frame: `${kind}_snap` }
+    if (
+      nazi.state === "idle" &&
+      areaOf(nazi.x) === "deck" &&
+      dancing(this.session.state)
+    )
+      return {
+        ...base,
+        frame: Math.floor(this.clock * 4) % 2 ? `${kind}_hit` : `${kind}_stand`,
+      }
     switch (nazi.state) {
       case "arrive":
         return this.arrivalPose(nazi, actor, base)
@@ -1093,6 +1197,9 @@ export class NightScene extends Phaser.Scene {
           break
         case "chop":
           this.burst("fx_spark", PLUNGE_X, FLOOR_Y + 12)
+          break
+        case "tradition":
+          this.traditionFx.handle(s, event.phase)
           break
         case "rainFill":
           this.floatUp("fx_drop", BUCKET.x + 4, BUCKET.y - 12, 0x9fd0ff)

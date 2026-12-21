@@ -24,7 +24,7 @@ import { GOOD_BOT } from "./sim/bot.ts"
 import { HEIGHT, WIDTH } from "./sim/layout.ts"
 import { formatClock } from "./sim/daylight.ts"
 import { starsFor } from "./sim/night.ts"
-import type { NightState, SimEvent } from "./sim/types.ts"
+import type { NightState, SimEvent, TraditionPhase } from "./sim/types.ts"
 import { notable, type Notable } from "./sim/weather.ts"
 import {
   isUnlocked,
@@ -49,18 +49,23 @@ const LANGUAGE_NAMES: Record<Language, string> = {
 }
 const ATTRACT_NIGHT = 6
 
-const TIP_TRIGGERS: Record<string, AnticKind | "arrival" | "boss" | "windup"> =
-  {
-    "tip.achtung": "achtung",
-    "tip.boss": "boss",
-    "tip.bratwurst": "bratwurst",
-    "tip.cannonball": "cannonball",
-    "tip.gramophone": "gramophone",
-    "tip.intervene": "windup",
-    "tip.nazi": "arrival",
-    "tip.ordnung": "ordnung",
-    "tip.pushups": "pushups",
-  }
+const TIP_TRIGGERS: Record<
+  string,
+  AnticKind | "arrival" | "boss" | "windup" | `tradition.${TraditionPhase}`
+> = {
+  "tip.achtung": "achtung",
+  "tip.boss": "boss",
+  "tip.bratwurst": "bratwurst",
+  "tip.cannonball": "cannonball",
+  "tip.gramophone": "gramophone",
+  "tip.intervene": "windup",
+  "tip.lucia": "tradition.coming",
+  "tip.nazi": "arrival",
+  "tip.ordnung": "ordnung",
+  "tip.pushups": "pushups",
+  "tip.tomte": "tradition.arrive",
+  "tip.valborg": "tradition.light",
+}
 
 const openingHours = (def: NightDef) =>
   Number.isFinite(def.duration)
@@ -435,6 +440,8 @@ export class App {
         )
       if (event.type === "windup")
         return trigger === "windup" || trigger === event.antic
+      if (event.type === "tradition")
+        return trigger === `tradition.${event.phase}`
       return false
     })
     if (ready.length === 0) return
@@ -623,7 +630,8 @@ export class App {
         type === "bucket" ||
         type === "woodpile" ||
         type === "plunge" ||
-        type === "bench"
+        type === "bench" ||
+        type === "pole"
       ) {
         this.session.queue({ type })
         event.preventDefault()

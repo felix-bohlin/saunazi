@@ -13,7 +13,7 @@ type Bubble = {
 }
 
 const MAX = 4
-const DURATION = { guest: 2.4, host: 2, nazi: 3.2 }
+const DURATION = { guest: 2.4, host: 2, nazi: 3.2, visitor: 3 }
 
 export class Bubbles {
   readonly root: HTMLOListElement

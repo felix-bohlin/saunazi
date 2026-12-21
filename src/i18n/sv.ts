@@ -15,9 +15,14 @@ export const sv: Record<MessageKey, string> = {
   "guest.aj": "AJ!|Aj, rumpan!|Hallå?!",
   "guest.bye": "Tack, hej då!|Vi ses!|Bästa bastun i stan.",
   "guest.cold": "Lite kyligt…|Mer ved?|Brr…",
+  "guest.frog": "♪ Små grodorna! ♪|Kou-ack-ack-ack!|Ej öron, ej svansar!",
   "guest.hot": "För varmt!|Jag smälter!|Ta det lugnt med värmen!",
   "guest.loyly": "Kasta på!|Mer ånga!|Lite löyly?",
+  "guest.lucia":
+    "♪ Sankta Lucia… ♪|♪ Natten går tunga fjät… ♪|Lussekatter, någon?",
   "guest.noSeat": "Fullt? Jag väntar.|Ingen plats?",
+  "guest.skal": "Skål!|♪ Helan går! ♪|Skicka dillen!",
+  "guest.spring": "Våren är här!|♪ Vintern rasat… ♪|Hej då, vintern!",
   "guest.thanks": "Ahh, perfekt!|Skön ånga!|Mmm.",
   "guest.ugh": "Jag drar.|Stämningen: död.|Nej, glöm det.",
   "guest.wet": "Dyblöt!|Ölen är blöt!|Regn, seriöst?",
@@ -90,6 +95,8 @@ export const sv: Record<MessageKey, string> = {
     "En korv på aggregatet blockerar det. Tryck på den för att ta bort den.",
   "tip.bucket": "Tryck på hinken för att kasta vatten på stenarna.",
   "tip.cannonball": "Kanonkulor blöter ner alla på däck.",
+  "tip.crayfish":
+    "Kräftskiva! Två på bänken drar igång en snapsvisa som lyfter chillet.",
   "tip.endless": "Det här passet tar aldrig slut. Hur länge håller du chillet?",
   "tip.gramophone":
     "Grammofoner dränerar chillet. Tryck på en för att stänga av den.",
@@ -100,7 +107,10 @@ export const sv: Record<MessageKey, string> = {
   "tip.logs":
     "Tryck på aggregatet för att lägga in ved. Gästerna vill ha varmt.",
   "tip.loyly": "När en gäst vill ha löyly, kasta vatten snabbt.",
-  "tip.lucia": "Luciatåget kommer. Gör plats!",
+  "tip.lucia":
+    "Luciatåget kommer! Ljusen tål ingen värme, så låt bastun svalna innan de går in.",
+  "tip.midsummer":
+    "När midsommarstången lyser, tryck på den för små grodorna. Stämningsdödarna på däck står inte ut.",
   "tip.moose": "Älgen blockerar dörren. Ingen ny kommer in.",
   "tip.nazi": "Stämningsdödare anländer. De tål inte riktig värme.",
   "tip.ordnung": "Ordnung-inspektioner tjatar på alla inne.",
@@ -109,8 +119,18 @@ export const sv: Record<MessageKey, string> = {
   "tip.plunge": "Tryck på stegen för att hoppa i. Det fyller hinken.",
   "tip.pushups": "Bastuarmhävningar. Svett överallt. Äckligt.",
   "tip.swan": "Svanen biter. Rikta den mot en stämningsdödare.",
+  "tip.tomte":
+    "Tomten är här! Håll stämningen uppe för finare klappar. Stämningsdödarna får kol.",
+  "tip.valborg": "Valborg! Brasan på andra sidan viken värmer alla utomhus.",
   "tip.woodpile": "Tryck på vedtraven för att bära ved till korgen.",
   "title.tap": "Tryck för att börja",
+  "tomte.gift":
+    "Ved och öl till en fin bastu!|God jul på er!|Hohoho, varsågoda!",
+  "tomte.knock":
+    "Knack knack! Finns det några snälla barn här?|Hohoho! Knack knack!|Har ni varit snälla i år?",
+  "tomte.sauna": "Nu ska tomten basta!|Hohoho… skägget har frusit!|Maka på er!",
+  "tomte.small":
+    "Hmm. Inte mycket stämning här.|Nästan stygga listan.|Bara en liten sak.",
   "weather.clear": "Klart",
   "weather.cloudy": "Molnigt",
   "weather.fog": "Dimma",

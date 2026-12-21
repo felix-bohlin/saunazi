@@ -13,11 +13,17 @@ export type AllyKind = "birgitta" | "moose" | "pertti" | "playlist" | "swan"
 
 export type ArrivalKind = "dinghy" | "parachute" | "uboat" | "zeppelin"
 
-export type GuestKind = "birgitta" | "hipster" | "lucia" | "pertti" | "techbro"
+export type GuestKind =
+  "birgitta" | "hipster" | "lucia" | "pertti" | "techbro" | "tomte"
 
 export type NaziKind = "boss" | "paratrooper" | "sailor" | "soldier"
 
 export type Season = "autumn" | "lucia" | "midsummer" | "spring" | "winter"
+
+export type TraditionKind =
+  "christmas" | "crayfish" | "lucia" | "midsummer" | "valborg"
+
+export type Tradition = { at: number; kind: TraditionKind }
 
 export type Wave = {
   at: number
@@ -32,7 +38,6 @@ export type NightDef = {
   basket: number
   beer: number
   bucket: number | null
-  choirAt: number | null
   comfortWidth: number
   duration: number
   guestInterval: [number, number]
@@ -49,6 +54,7 @@ export type NightDef = {
   stoveLoss: number
   tellSeconds: number
   tips: string[]
+  tradition: Tradition | null
   waves: Wave[]
   woodpile: number
 }
@@ -81,7 +87,6 @@ const base = {
   basket: 6,
   beer: 12,
   bucket: null,
-  choirAt: null,
   hostHeat: true,
   iceRate: 0,
   naziTolerance: 1,
@@ -90,6 +95,7 @@ const base = {
   stoveLoss: 1,
   tellSeconds: 3,
   tips: [],
+  tradition: null,
   waves: [],
   woodpile: 40,
 } satisfies Partial<NightDef>
@@ -133,7 +139,8 @@ export const NIGHTS: NightDef[] = [
     maxGuests: 5,
     stars: [700, 1200, 1750],
     stoveLoss: 0.9,
-    tips: ["tip.beer", "tip.woodpile"],
+    tips: ["tip.beer", "tip.woodpile", "tip.crayfish"],
+    tradition: { at: 20, kind: "crayfish" },
   },
   {
     ...base,
@@ -208,7 +215,6 @@ export const NIGHTS: NightDef[] = [
     allies: ["pertti", "birgitta"],
     antics: [...actOneAntics, "gramophone", "cannonball", "doorFlap"],
     basket: 5,
-    choirAt: 40,
     comfortWidth: 0.95,
     duration: 200,
     guestInterval: [9, 13],
@@ -224,6 +230,7 @@ export const NIGHTS: NightDef[] = [
     stoveLoss: 1.15,
     tellSeconds: 2.3,
     tips: ["tip.lucia", "tip.birgitta"],
+    tradition: { at: 45, kind: "lucia" },
     waves: [
       { at: 50, kinds: ["sailor", "sailor", "sailor"], via: "uboat" },
       { at: 140, kinds: ["soldier"], via: "dinghy" },
@@ -247,10 +254,11 @@ export const NIGHTS: NightDef[] = [
     naziTolerance: 1.05,
     outsideTemp: -18,
     season: "winter",
-    stars: [1300, 2200, 3150],
+    stars: [1400, 2400, 3450],
     stoveLoss: 1.25,
     tellSeconds: 2.1,
-    tips: ["tip.bucket", "tip.achtung"],
+    tips: ["tip.bucket", "tip.achtung", "tip.tomte"],
+    tradition: { at: 60, kind: "christmas" },
     waves: [
       { at: 20, kinds: ["sailor", "sailor"], via: "uboat" },
       { at: 90, kinds: ["soldier"], via: "dinghy" },
@@ -305,7 +313,8 @@ export const NIGHTS: NightDef[] = [
     stars: [1500, 2600, 3650],
     stoveLoss: 1.3,
     tellSeconds: 1.7,
-    tips: ["tip.ordnung", "tip.moose"],
+    tips: ["tip.ordnung", "tip.moose", "tip.valborg"],
+    tradition: { at: 130, kind: "valborg" },
     waves: [
       {
         at: 25,
@@ -363,10 +372,11 @@ export const NIGHTS: NightDef[] = [
     naziTolerance: 1.25,
     outsideTemp: 16,
     season: "midsummer",
-    stars: [1400, 2350, 3350],
+    stars: [1500, 2550, 3650],
     stoveLoss: 1.4,
     tellSeconds: MIN_TELL_SECONDS + 0.1,
-    tips: ["tip.boss"],
+    tips: ["tip.midsummer", "tip.boss"],
+    tradition: { at: 15, kind: "midsummer" },
     waves: [
       { at: 20, kinds: ["paratrooper", "paratrooper"], via: "parachute" },
       { at: 60, kinds: ["sailor", "sailor"], via: "uboat" },

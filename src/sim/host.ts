@@ -102,6 +102,7 @@ const taskFor = (
       ]
     }
     case "ally":
+    case "pole":
       return null
   }
 }

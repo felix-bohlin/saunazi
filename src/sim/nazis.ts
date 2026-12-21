@@ -42,7 +42,8 @@ type Antic = {
 const nearestGuest = (s: NightState, x: number, maxDistance: number) => {
   let best: { distance: number; id: number } | null = null
   for (const guest of s.guests) {
-    if (!["rest", "sauna", "beer", "wait"].includes(guest.state)) continue
+    if (!["beer", "rest", "sauna", "sing", "wait"].includes(guest.state))
+      continue
     if (areaOf(guest.x) !== areaOf(x)) continue
     const distance = Math.abs(guest.x - x)
     if (distance > maxDistance) continue
@@ -323,6 +324,10 @@ const land = (s: NightState, nazi: Nazi) => {
   returnHome(s, nazi)
 }
 
+export const interrupt = (s: NightState, nazi: Nazi) => {
+  if (nazi.state === "windup" || nazi.state === "goTo") returnHome(s, nazi)
+}
+
 export const isActive = (nazi: Nazi) =>
   !["arrive", "flee", "splash", "swimAway"].includes(nazi.state)
 
@@ -392,7 +397,7 @@ export const updateNazis = (s: NightState) => {
         if (nazi.x === nazi.targetX) nazi.state = "idle"
         break
       case "idle":
-        nazi.cooldown -= DT
+        if (s.tradition.dance <= 0 || area !== "deck") nazi.cooldown -= DT
         if (nazi.cooldown <= 0) startAntic(s, nazi)
         break
       case "goTo":
