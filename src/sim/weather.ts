@@ -1,5 +1,9 @@
-import type { Season } from "../../shared/nights.ts"
+import type { NightDef, Season } from "../../shared/nights.ts"
+import { clockHour, daylight } from "./daylight.ts"
+import { DT } from "./layout.ts"
 import { createRng, next, range } from "./rng.ts"
+import type { NightState } from "./types.ts"
+import { clamp, emit, seconds } from "./world.ts"
 
 export type WeatherKind = "clear" | "cloudy" | "fog" | "rain" | "snow"
 
@@ -11,7 +15,9 @@ export type Weather = {
   snow: number
 }
 
-type Segment = { from: number; kind: WeatherKind }
+export type Forecast = { from: number; kind: WeatherKind }[]
+
+export type Notable = "fog" | "rain" | "snow" | "sun"
 
 const CHANCES: Record<Season, [WeatherKind, number][]> = {
   autumn: [
@@ -68,9 +74,13 @@ const roll = (season: Season, value: number, not: WeatherKind | null) => {
   return options.at(-1)?.[0] ?? "clear"
 }
 
-export const forecast = (season: Season, seed: number): Segment[] => {
+export const RAIN_FILL_SECONDS = 8
+export const SNOW_COLD = 6
+export const SNOW_ICE = 0.008
+
+export const forecast = (season: Season, seed: number): Forecast => {
   const rng = createRng((seed ^ 0x9e3779b9) >>> 0)
-  const segments: Segment[] = []
+  const segments: Forecast = []
   let from = 0
   let kind: WeatherKind | null = null
   while (from < HORIZON) {
@@ -83,8 +93,8 @@ export const forecast = (season: Season, seed: number): Segment[] => {
 
 const smooth = (t: number) => t * t * (3 - 2 * t)
 
-export const weatherAt = (segments: Segment[], seconds: number): Weather => {
-  const time = seconds % HORIZON
+export const weatherAt = (segments: Forecast, at: number): Weather => {
+  const time = at % HORIZON
   let index = 0
   while ((segments[index + 1]?.from ?? Infinity) <= time) index++
   const current = segments[index] ?? { from: 0, kind: "clear" as const }
@@ -102,4 +112,49 @@ export const weatherAt = (segments: Segment[], seconds: number): Weather => {
     rain: mix("rain"),
     snow: mix("snow"),
   }
+}
+
+export const sunshine = (night: NightDef, weather: Weather, at: number) =>
+  clamp(daylight(night.season, clockHour(night, at)).elevation / 0.3, 0, 1) *
+  (1 - weather.cloud)
+
+export const outdoorCooling = (s: NightState) =>
+  1 + s.weather.rain * 0.5 + s.weather.snow * 0.6 - s.sun * 0.35
+
+export const outdoorMood = (s: NightState) =>
+  s.sun * 0.4 + s.weather.snow * 0.3 - s.weather.rain * 0.6
+
+export const foggy = (s: NightState) => s.weather.fog > 0.5
+
+export const notable = (s: NightState): Notable | null => {
+  if (s.weather.rain > 0.6) return "rain"
+  if (s.weather.snow > 0.6) return "snow"
+  if (s.weather.fog > 0.6) return "fog"
+  if (s.sun > 0.5) return "sun"
+  return null
+}
+
+export const updateWeather = (s: NightState) => {
+  const at = seconds(s)
+  s.weather = weatherAt(s.forecast, at)
+  s.sun = sunshine(s.night, s.weather, at)
+  if (s.night.iceRate > 0)
+    s.supplies.ice = Math.min(
+      1,
+      s.supplies.ice + SNOW_ICE * s.weather.snow * DT,
+    )
+  const full = s.night.bucket
+  if (
+    full === null ||
+    s.supplies.bucket === null ||
+    s.supplies.bucket >= full
+  ) {
+    s.rainFill = 0
+    return
+  }
+  s.rainFill += s.weather.rain * DT
+  if (s.rainFill < RAIN_FILL_SECONDS) return
+  s.rainFill -= RAIN_FILL_SECONDS
+  s.supplies.bucket++
+  emit(s, { type: "rainFill" })
 }

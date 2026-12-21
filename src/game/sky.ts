@@ -3,7 +3,7 @@ import type { NightDef } from "../../shared/nights.ts"
 import { clockHour, daylight, type Daylight } from "../sim/daylight.ts"
 import { DOOR_X, FLOOR_Y, TICK_RATE, WIDTH } from "../sim/layout.ts"
 import type { NightState } from "../sim/types.ts"
-import { forecast, weatherAt, type Weather } from "../sim/weather.ts"
+import type { Weather } from "../sim/weather.ts"
 import { HORIZON_Y } from "./scenery.ts"
 
 const WHITE = 0xffffff
@@ -46,7 +46,6 @@ export class Sky {
   readonly unlit = new Set<Phaser.GameObjects.GameObject>()
   private readonly clouds: Cloud[] = []
   private readonly fog: Fog[] = []
-  private readonly forecast: ReturnType<typeof forecast>
   private readonly landDay: Phaser.GameObjects.Image
   private readonly landDusk: Phaser.GameObjects.Image
   private readonly lights: Phaser.GameObjects.Image
@@ -63,7 +62,6 @@ export class Sky {
 
   constructor(scene: Phaser.Scene, atlas: string, s: NightState) {
     this.night = s.night
-    this.forecast = forecast(s.night.season, s.seed)
     const image = (x: number, y: number, frame: string, depth: number) => {
       const created = scene.add
         .image(x, y, atlas, frame)
@@ -155,7 +153,7 @@ export class Sky {
   private compute(s: NightState): Lighting {
     const hour = clockHour(this.night, s.tick / TICK_RATE)
     const light = daylight(this.night.season, hour)
-    const weather = weatherAt(this.forecast, s.tick / TICK_RATE)
+    const weather = s.weather
     const e = light.elevation
     const night = ramp(-0.12, -0.5, e)
     const day = ramp(-0.02, 0.18, e)

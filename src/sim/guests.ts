@@ -12,6 +12,7 @@ import { isActive } from "./nazis.ts"
 import { chance, next, pick, range } from "./rng.ts"
 import { felt } from "./sauna.ts"
 import type { Guest, GuestMood, NightState } from "./types.ts"
+import { outdoorMood } from "./weather.ts"
 import {
   addScore,
   addVibe,
@@ -187,6 +188,13 @@ const stormOff = (s: NightState, guest: Guest) => {
   addVibe(s, -8)
 }
 
+const outdoors = (s: NightState, guest: Guest, cooling: number) => {
+  guest.heat = Math.max(0, guest.heat - cooling * DT)
+  guest.chill += outdoorMood(s) * DT
+  if (s.weather.rain > 0.5 && chance(s.rng, 0.008))
+    say(s, "guest", guest.id, "guest.wet")
+}
+
 const naziPressure = (s: NightState, x: number) => {
   const area = areaOf(x)
   return s.nazis.filter((nazi) => isActive(nazi) && areaOf(nazi.x) === area)
@@ -321,13 +329,13 @@ export const updateGuests = (s: NightState) => {
         }
         break
       case "beer":
-        guest.heat = Math.max(0, guest.heat - 5 * DT)
+        outdoors(s, guest, 5)
         guest.chill += 0.3 * DT
         if (guest.heat <= 25) finishCycle(s, guest)
         break
       case "rest":
         guest.x = moveToward(guest.x, guest.targetX, WALK_SPEED * DT)
-        guest.heat = Math.max(0, guest.heat - 3 * DT)
+        outdoors(s, guest, 3)
         guest.chill += 0.5 * DT
         if (guest.stateTime > 5 && guest.heat < 60) finishCycle(s, guest)
         break

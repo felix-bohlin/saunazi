@@ -24,7 +24,8 @@ import { GOOD_BOT } from "./sim/bot.ts"
 import { HEIGHT, WIDTH } from "./sim/layout.ts"
 import { formatClock } from "./sim/daylight.ts"
 import { starsFor } from "./sim/night.ts"
-import type { SimEvent } from "./sim/types.ts"
+import type { NightState, SimEvent } from "./sim/types.ts"
+import { notable, type Notable } from "./sim/weather.ts"
 import {
   isUnlocked,
   loadProgress,
@@ -90,6 +91,7 @@ export class App {
   private readonly options: AppOptions
   private progress: Progress = loadProgress()
   private pendingTips: string[] = []
+  private weatherTips = new Set<Notable>()
   private session: Session | null = null
 
   constructor(root: HTMLElement, options: AppOptions) {
@@ -369,6 +371,7 @@ export class App {
   private runScene(session: Session) {
     this.session = session
     this.endedAt = null
+    this.weatherTips = new Set()
     this.bubbles.clear()
     this.game.scene.stop("night")
     this.game.scene.start("night", {
@@ -441,6 +444,13 @@ export class App {
     )
   }
 
+  private weatherTip(s: NightState) {
+    const kind = notable(s)
+    if (!kind || this.weatherTips.has(kind) || s.tick < 30) return
+    this.weatherTips.add(kind)
+    this.tip(`weather.tip.${kind}`)
+  }
+
   private showBanner(night: number) {
     const def = nightById(night)
     if (!def) return
@@ -494,6 +504,7 @@ export class App {
       day: lighting.daylight.elevation > -0.04,
       weather: lighting.weather.kind,
     })
+    this.weatherTip(session.state)
     if (session.state.ended && this.mode === "playing") {
       this.endedAt ??= now
       if (now - this.endedAt > 1400) this.finish()

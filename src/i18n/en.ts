@@ -18,6 +18,7 @@ export const en = {
   "guest.noSeat": "Full? I'll wait.|No seat?",
   "guest.thanks": "Ahh, perfect!|Nice löyly!|Mmm.",
   "guest.ugh": "I'm out.|Vibe: dead.|Ugh, forget it.",
+  "guest.wet": "Soaked!|My beer is wet!|Rain, really?",
   "host.basketEmpty": "Basket's empty. Fetch wood!",
   "host.blocked": "There's a sausage on my stove!",
   "host.bucketEmpty": "Bucket's empty. Time for a dip.",
@@ -109,6 +110,14 @@ export const en = {
   "weather.fog": "Fog",
   "weather.rain": "Rain",
   "weather.snow": "Snow",
+  "weather.tip.fog":
+    "Fog! Vibe-killers sneak up fast, but they can't find the ladder or the beer crate.",
+  "weather.tip.rain":
+    "Rain! The deck cools you fast and fills the bucket, but beer drinkers get soaked and vibe-killers head inside.",
+  "weather.tip.snow":
+    "Snow! Guests roll in it for extra chill, but the stove cools and the swim hole freezes faster.",
+  "weather.tip.sun":
+    "Sunshine! A beer on the bench feels extra good, but cooling off takes longer.",
 } as const
 
 export type MessageKey = keyof typeof en

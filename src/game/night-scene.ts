@@ -1094,6 +1094,9 @@ export class NightScene extends Phaser.Scene {
         case "chop":
           this.burst("fx_spark", PLUNGE_X, FLOOR_Y + 12)
           break
+        case "rainFill":
+          this.floatUp("fx_drop", BUCKET.x + 4, BUCKET.y - 12, 0x9fd0ff)
+          break
         case "objectRemoved":
           this.burst("fx_spark", s.host.x, FLOOR_Y - 10)
           break

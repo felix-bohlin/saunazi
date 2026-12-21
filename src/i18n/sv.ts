@@ -20,6 +20,7 @@ export const sv: Record<MessageKey, string> = {
   "guest.noSeat": "Fullt? Jag väntar.|Ingen plats?",
   "guest.thanks": "Ahh, perfekt!|Skön ånga!|Mmm.",
   "guest.ugh": "Jag drar.|Stämningen: död.|Nej, glöm det.",
+  "guest.wet": "Dyblöt!|Ölen är blöt!|Regn, seriöst?",
   "host.basketEmpty": "Korgen är tom. Hämta ved!",
   "host.blocked": "Det ligger en korv på aggregatet!",
   "host.bucketEmpty": "Hinken är tom. Dags för ett dopp.",
@@ -115,4 +116,12 @@ export const sv: Record<MessageKey, string> = {
   "weather.fog": "Dimma",
   "weather.rain": "Regn",
   "weather.snow": "Snö",
+  "weather.tip.fog":
+    "Dimma! Stämningsdödarna smyger på snabbt, men hittar varken stegen eller ölbacken.",
+  "weather.tip.rain":
+    "Regn! Däcket kyler snabbt och fyller hinken, men ölen blir blöt och stämningsdödarna söker sig in.",
+  "weather.tip.snow":
+    "Snö! Gästerna rullar sig i snön för extra chill, men kaminen kyls och vaken fryser fortare.",
+  "weather.tip.sun":
+    "Sol! Ölen på bänken smakar extra gott, men det tar längre tid att svalka sig.",
 }

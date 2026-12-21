@@ -7,6 +7,7 @@ import type {
   NightDef,
 } from "../../shared/nights.ts"
 import type { Rng } from "./rng.ts"
+import type { Forecast, Weather } from "./weather.ts"
 
 export type Area = "away" | "deck" | "inside" | "water"
 
@@ -20,6 +21,7 @@ export type SpeechKey =
   | "guest.noSeat"
   | "guest.thanks"
   | "guest.ugh"
+  | "guest.wet"
   | "host.basketEmpty"
   | "host.blocked"
   | "host.bucketEmpty"
@@ -192,6 +194,7 @@ export type SimEvent =
   | { type: "landed"; antic: AnticKind; naziId: number; x: number }
   | { type: "log" }
   | { type: "objectRemoved"; objectId: number }
+  | { type: "rainFill" }
   | { type: "requestMet"; guestId: number }
   | { type: "score"; amount: number; x: number }
   | {
@@ -215,6 +218,7 @@ export type NightState = {
   ended: EndReason | null
   endlessNextWaveAt: number
   events: SimEvent[]
+  forecast: Forecast
   guests: Guest[]
   host: Host
   nazis: Nazi[]
@@ -222,15 +226,18 @@ export type NightState = {
   nextId: number
   night: NightDef
   objects: WorldObject[]
+  rainFill: number
   rng: Rng
   sauna: Sauna
   score: number
   seed: number
   stats: Stats
+  sun: number
   supplies: Supplies
   tick: number
   vibe: number
   wavesSpawned: number
+  weather: Weather
 }
 
 export type Stats = {
