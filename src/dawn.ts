@@ -495,10 +495,10 @@ export const epilogue = async (ctx: Ctx) => {
       "Jag är sjuttiotvå år, konstapeln. Jag ser ingenting när det är mörkt.",
     )
     await story.narrate(
-      "Olsson nickar och skriver ”ingenting” i sitt block. Agda fortsätter att sticka.",
+      "Olsson nickar och skriver ”72 år, såg ingenting” i sitt block. Agda fortsätter att sticka.",
     )
     await story.thought(
-      "Du har låtit bli att se saker förut. Men den här gången vet du varför.",
+      "Åttioett, sextioåtta och nu sjuttiotvå. Du har låtit bli att säga saker förut, men den här gången vet du varför.",
     )
   } else {
     await story.say(

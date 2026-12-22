@@ -67,7 +67,7 @@ The game is written in Swedish first. English comes later, once the story works 
 
 ### Agda Wallin, "Schwalbe"
 
-- **Who she seems to be:** 81, a sea captain's widow who swims every day of the year and breaks the ice with her elbow. Between rounds she knits on the deck in a towel and a fur hat. She's warm, nosy, funny and the best company on the pontoon. From the first hour she helps you investigate. She is our Miss Marple, and that's the trap.
+- **Who she seems to be:** a sea captain's widow of about eighty who swims every day of the year and breaks the ice with her elbow. Between rounds she knits on the deck in a towel and a fur hat. She's warm, nosy, funny and the best company on the pontoon. From the first hour she helps you investigate. She is our Miss Marple, and that's the trap.
 - **The truth:** she runs a British-backed network that moves people the Nazis are hunting out of the city. German intelligence doesn't know who runs it. They call the unknown spymaster _die Schwalbe_ (the Swallow), because the people keep flying away before winter. Tonight is the last crossing before the bay freezes: a rowing boat carrying eleven Norwegians from Långholmen to a truck waiting at Liljeholmen, timed for the darkness of the drill.
 - **Andreas was her decoy:**
   - Years ago she built her network's recognition sign on Andreas's habit. The sign is "Får jag kasta på?" and the countersign is "Tre skopor, inte fler."
@@ -82,6 +82,7 @@ The game is written in Swedish first. English comes later, once the story works 
   - rope burns on her palms (she rows too)
   - her scarf, knitted in knit and purl that spell Morse code
   - she watches the ice all night
+- **Her age:** she gives everyone a different one, so nobody can let slip a true detail about her. She tells you 81, Kullberg 68 and Olsson 72. It looks suspicious at midnight and she explains it at 03:00, so at dawn you know she is lying to the police. Nobody, the narrator included, ever states her real age.
 - **How she helps you:** her hints are always true. She just chooses which truths.
 
 ### Direktör Sten Kallfors, really Oberst von Kaltfuß

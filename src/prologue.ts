@@ -169,7 +169,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await story.say(
           "agda",
           polite === 0
-            ? "Så bra, för jag tycker inte om att bråka i onödan."
+            ? "Så bra. När man har hunnit bli åttioett år vill man inte bråka i onödan."
             : "Det är mycket man inte ska göra, lilla vän. Jag har gjort det ändå i åttioett år.",
         )
         await story.walk("agda", SPOT.ladder, "stand", true)
