@@ -8,6 +8,7 @@ import {
 } from "./paths.ts"
 import type Phaser from "phaser"
 import { Clock } from "./clock.ts"
+import { Deduction } from "./deduction.ts"
 import { ICONS } from "./icons.ts"
 import { Journal } from "./journal.ts"
 import { Moves } from "./moves.ts"
@@ -39,6 +40,12 @@ import {
   type Sound,
 } from "./sound.ts"
 import type { Run } from "./tape.ts"
+import {
+  PATIENCE,
+  Testimony,
+  type Aftermath,
+  type Contradiction,
+} from "./testimony.ts"
 
 export type Speaker = Cast | "gustav"
 
@@ -46,12 +53,7 @@ export type Observation = { id: EntryId; text: string }
 
 export type Statement = { text: string; who: Speaker }
 
-export type Hit = {
-  at: number
-  evidence: EntryId[]
-  final?: boolean
-  run: () => Promise<void>
-}
+export type Hit = Contradiction & { run: () => Promise<void> }
 
 type Dark = "black" | "blackout" | "city" | "lamp" | "none"
 
@@ -60,8 +62,6 @@ type LineKind = "line" | "narration" | "radio" | "testimony" | "thought"
 type Person = { color: string; frame: string; name: string }
 
 export const NOBODY = "Badmästarn"
-
-const PATIENCE = 3
 
 const PEOPLE: Record<Speaker, Person> = {
   agda: { color: "#3d5a9a", frame: "agda_stand", name: "Agda" },
@@ -783,37 +783,23 @@ export class Story {
       need?: number
     },
   ) {
-    const need = options.need ?? hits.filter((hit) => hit.final).length
     for (const hit of hits.filter((item) => item.final))
       await this.remember(hit.evidence)
-    const done = new Set<Hit>()
-    let index = 0
-    let found = 0
-    let misses = 0
-    let stuck = 0
-    const nudge = async () => {
-      stuck++
-      const next = hits.find((item) => item.final && !done.has(item))
-      const line = next && statements[next.at]
-      if (!next || !line) return
-      if (stuck === 2) {
-        await options.hint()
-        return
+    const testimony = new Testimony(statements.length, hits, options.need)
+    const follow = async (after: Aftermath) => {
+      for (const next of after) {
+        if (next === "again") await this.narrate("Vi tar det från början igen.")
+        else if (next.kind === "hint") await options.hint()
+        else {
+          const known = next.evidence.find((id) => this.has(id))
+          const lead = `Det här stämmer inte: ”${this.fill(statements[next.at]?.text ?? "")}”`
+          await this.thought(
+            known
+              ? `${lead} Tänk på det här: ${this.fill(ENTRIES[known].text)}`
+              : lead,
+          )
+        }
       }
-      if (stuck < 3) return
-      const known = next.evidence.find((id) => this.book.includes(id))
-      const lead = `Det här stämmer inte: ”${this.fill(line.text)}”`
-      await this.thought(
-        stuck > 3 && known
-          ? `${lead} Tänk på det här: ${this.fill(ENTRIES[known].text)}`
-          : lead,
-      )
-    }
-    const advance = async () => {
-      index = (index + 1) % statements.length
-      if (index > 0) return
-      await this.narrate("Vi tar det från början igen.")
-      await nudge()
     }
     this.setTask(`Vittnesmål: ${title}`, "testimony")
     if (!this.flags.taught) {
@@ -822,28 +808,26 @@ export class Story {
         "Lyssna noga. Tryck på ”Det stämmer inte!” när någon säger något som inte går ihop med det du vet.",
       )
     }
-    while (found < need) {
-      const statement = statements[index]
+    while (!testimony.won) {
+      const { at, lie, misses, spent } = testimony
+      const statement = statements[at]
       if (!statement) break
-      const here = hits.filter((item) => item.at === index)
-      const spent = here.length > 0 && here.every((item) => done.has(item))
       this.setTask(
-        `Vittnesmål: ${title} · ${index + 1}/${statements.length} ${"●".repeat(PATIENCE - misses)}${"○".repeat(misses)}${spent ? " · redan bemött" : ""}`,
+        `Vittnesmål: ${title} · ${at + 1}/${statements.length} ${"●".repeat(PATIENCE - misses)}${"○".repeat(misses)}${spent ? " · redan bemött" : ""}`,
         "testimony",
       )
       this.journal.add(
-        `testimony ${index + 1}/${statements.length} ${statement.who}: ${statement.text}`,
+        `testimony ${at + 1}/${statements.length} ${statement.who}: ${statement.text}`,
       )
       this.showLine(statement.who, this.fill(statement.text), "testimony")
       this.scene.speaker = statement.who === "gustav" ? null : statement.who
-      const lie = here.find((item) => item.final && !done.has(item))
       const pick = await this.choose(
         ["Nästa", "Det stämmer inte!"],
         true,
         lie ? 1 : 0,
       )
       if (pick === 0) {
-        await advance()
+        await follow(testimony.next())
         continue
       }
       const [id] = await this.present(
@@ -852,52 +836,44 @@ export class Story {
         lie?.evidence.filter((each) => this.has(each)),
       )
       if (!id) continue
-      const hit = hits.find(
-        (item) =>
-          item.at === index && item.evidence.includes(id) && !done.has(item),
-      )
-      if (hit) {
-        done.add(hit)
-        if (hit.final) {
-          found++
-          stuck = 0
-          await this.cutIn()
-        } else sfx("tell", 0.6)
-        await hit.run()
-        if (!hit.final && !this.flags.dented) {
+      const outcome = testimony.show(id)
+      if (outcome.kind === "proof") {
+        await this.cutIn()
+        await outcome.hit.run()
+      } else if (outcome.kind === "dent") {
+        sfx("tell", 0.6)
+        await outcome.hit.run()
+        if (!this.flags.dented) {
           this.flags.dented = 1
           await this.thought(
             "Det räckte inte. Jag behöver något som de inte kan bortförklara. Vi hör på resten.",
           )
         }
-        if (found < need) await advance()
-        continue
-      }
-      if (here.some((item) => done.has(item) && item.evidence.includes(id))) {
+      } else if (outcome.kind === "said")
         await this.thought("Det har jag redan sagt, och det räckte inte.")
-        await nudge()
-        await advance()
-        continue
-      }
-      misses++
-      sfx("womp", 0.5)
-      await this.say(statement.who, REBUFFS[misses % REBUFFS.length] ?? "Jaså.")
-      if (misses === PATIENCE) {
-        this.flags.doubt = (this.flags.doubt ?? 0) + 1
-        this.setTask("")
-        await this.thought(
-          "Nu har jag haft fel tre gånger, och ingen lyssnar på mig längre. Vi får gå vidare.",
+      else {
+        sfx("womp", 0.5)
+        await this.say(
+          statement.who,
+          REBUFFS[testimony.misses % REBUFFS.length] ?? "Jaså.",
         )
-        await options.lost()
-        return
+        if (outcome.kind === "lost") {
+          this.flags.doubt = (this.flags.doubt ?? 0) + 1
+          this.setTask("")
+          await this.thought(
+            "Nu har jag haft fel tre gånger, och ingen lyssnar på mig längre. Vi får gå vidare.",
+          )
+          await options.lost()
+          return
+        }
+        if (!this.flags.warned) {
+          this.flags.warned = 1
+          await this.thought(
+            "De börjar tröttna på mig. Har jag fel tre gånger slutar de lyssna.",
+          )
+        }
       }
-      if (!this.flags.warned) {
-        this.flags.warned = 1
-        await this.thought(
-          "De börjar tröttna på mig. Har jag fel tre gånger slutar de lyssna.",
-        )
-      }
-      await nudge()
+      await follow(outcome.after)
     }
     this.setTask("")
   }
@@ -909,29 +885,22 @@ export class Story {
     gives: EntryId,
     hint?: string,
   ) {
-    const a = [first].flat()
-    const b = [second].flat()
+    const deduction = new Deduction(first, second)
+    const [a, b] = deduction.halves
     await this.remember(a)
     await this.remember(b)
-    let misses = 0
     for (;;) {
       this.setTask(prompt, "testimony")
       const picked = await this.present(prompt, 2, [a[0], b[0]] as EntryId[])
-      const [x, y] = picked
-      if (
-        x &&
-        y &&
-        ((a.includes(x) && b.includes(y)) || (a.includes(y) && b.includes(x)))
-      )
-        break
-      if (picked.length === 0) {
+      const result = deduction.join(picked)
+      if (result === "right") break
+      if (result === "none") {
         await this.thought("Tänk efter. Jag ska välja två saker som hör ihop.")
         continue
       }
-      misses++
       sfx("womp", 0.5)
       await this.thought("Nej, de där två hör inte ihop.")
-      if (hint && misses >= 2) await this.thought(hint)
+      if (hint && deduction.stuck) await this.thought(hint)
     }
     this.setTask("")
     this.gain(gives, true)
