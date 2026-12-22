@@ -46,6 +46,7 @@ const KNOTS = [
   [72, 102],
 ] as const
 const WATER = 166
+const ARRIVAL = { x: 94, y: FLOOR_Y }
 const SPECTATORS = [214, 226, 284, 296, 308, 320, 332]
 const SEPIA = 0xd9b48c
 const VIKING = 0xe8a868
@@ -224,8 +225,8 @@ export class PlungeScene extends Phaser.Scene {
       case "visitor": {
         const shown = this.show(model, event.who)
         if (shown) {
-          shown.x = CRACK[3][0] + 6
-          shown.y = SEAT_Y[1]
+          shown.x = ARRIVAL.x
+          shown.y = ARRIVAL.y
           shown.image.setAlpha(0)
           this.tweens.add({ alpha: 1, duration: 900, targets: shown.image })
         }
@@ -416,6 +417,12 @@ export class PlungeScene extends Phaser.Scene {
       const x = SPECTATORS[index] ?? 340
       return { frame: "stand", x, y: FLOOR_Y }
     }
+    const moment = model.moment
+    if (
+      moment?.speaker === id &&
+      ["lesson", "visitor", "visitor-champion"].includes(moment.id)
+    )
+      return { frame: "stand", ...ARRIVAL }
     if (person.away && model.phase === "inside")
       return { frame: "flee", x: DOOR_X + 6, y: FLOOR_Y }
     if (person.out) {
@@ -449,16 +456,13 @@ export class PlungeScene extends Phaser.Scene {
         frame = fleeing ? `${base}_flee${walk}` : `${base}_walk${walk}`
       if (model.moment?.id === "snap" && model.moment.speaker === person.id)
         frame = `${base}_windup${Math.floor(time * 8) % 2}`
-      if (model.moment?.id === "lesson" && person.kind === "champion")
-        frame = `${base}_sit`
+      const lesson = model.moment?.id === "lesson" && person.kind === "champion"
+      if (lesson) frame = `${base}_sit`
+      const hop = lesson ? 38 + Math.abs(Math.sin(time * 2.6)) * 10 : 0
       shown.image
         .setFrame(frame)
-        .setPosition(Math.round(shown.x), Math.round(shown.y))
-      shown.image.setAngle(
-        model.moment?.id === "lesson" && person.kind === "champion"
-          ? (time * 720) % 360
-          : 0,
-      )
+        .setPosition(Math.round(shown.x), Math.round(shown.y - hop))
+        .setAngle(lesson ? (time * 720) % 360 : 0)
       const toward = this.player.x > shown.x
       const facing = person.bond <= -2 ? !toward : toward
       shown.image.setFlipX(moving ? goal.x < shown.x : !facing)
@@ -702,8 +706,9 @@ export class PlungeScene extends Phaser.Scene {
       return model.swam
         ? ["swim", 284, 140, 1.5]
         : ["deck", DECK.x, DECK.y, 1.5]
-    if (moment?.trick && moment.id !== "lesson")
-      return ["dream", 122, 112, ZOOM * 0.85]
+    if (moment?.id === "lesson")
+      return ["lesson", ARRIVAL.x + 12, ARRIVAL.y - 40, ZOOM * 0.85]
+    if (moment?.trick) return ["dream", 122, 112, ZOOM * 0.85]
     if (moment?.id === "visitor" || moment?.id === "visitor-champion") {
       const shown = this.people.get(moment.speaker ?? -2)
       if (shown)

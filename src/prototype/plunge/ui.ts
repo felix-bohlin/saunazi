@@ -515,7 +515,7 @@ export class Ui {
         <div class="swipe-card">
           <div class="swipe-glyph" data-swipe="${info.swipe}">${swipeSvg(info.swipe)}</div>
           <b>${SWIPE_WORD[info.swipe]}</b>
-          <span>to learn the ${escape(info.name)}</span>
+          <span>to learn ${escape(info.name.startsWith("The ") ? info.name.replace("The ", "the ") : `the ${info.name}`)}</span>
           <div class="swipe-timer"><i data-timer></i></div>
         </div>`
     })

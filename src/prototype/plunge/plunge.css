@@ -317,6 +317,10 @@ body {
   transform: translateX(-50%);
 }
 
+.plunge[data-swiping="on"] .toast {
+  display: none;
+}
+
 .trick-pop {
   -webkit-text-stroke: 2px #1a0e06;
   animation: slam 0.9s forwards;
@@ -465,15 +469,20 @@ body {
 }
 
 .swipe-card {
+  align-items: center;
   animation: card-in 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
-  background: rgb(13 18 34 / 0.78);
+  background: rgb(13 18 34 / 0.82);
   border: 2px solid #ffd27a;
   border-radius: 0.6rem;
+  column-gap: 0.7rem;
   display: grid;
-  gap: 0.2rem;
-  justify-items: center;
-  padding: 0.4rem 1rem 0.6rem;
-  text-align: center;
+  grid-template-columns: auto 1fr;
+  max-width: 92%;
+  padding: 0.35rem 0.8rem 0.45rem 0.5rem;
+}
+
+.swipe-card .swipe-glyph {
+  grid-row: span 3;
 }
 
 .swipe-card.is-wrong {
@@ -482,18 +491,20 @@ body {
 }
 
 .swipe-card b {
-  font-size: 1.6rem;
+  font-size: 1.45rem;
+  line-height: 1.1;
 }
 
 .swipe-card span {
-  font-size: 1rem;
+  font-size: 0.95rem;
   opacity: 0.85;
 }
 
 .swipe-glyph svg {
-  height: 4.5rem;
+  display: block;
+  height: 3.6rem;
   stroke-dasharray: 80;
-  width: 5.5rem;
+  width: 3.6rem;
 }
 
 .swipe-card .swipe-glyph svg {
@@ -504,7 +515,7 @@ body {
   background: #1b2238;
   border-radius: 1rem;
   height: 0.35rem;
-  margin-top: 0.3rem;
+  margin-top: 0.2rem;
   overflow: hidden;
   width: 100%;
 }
