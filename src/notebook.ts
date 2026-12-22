@@ -142,7 +142,7 @@ export const ENTRIES = {
   d2133: {
     chapter: "prologue",
     kind: "dark",
-    text: "21:33 · En man säger lågt: ”…det gäller sällskapet… kan ni följa med ut ett tag…”",
+    text: "21:33 · Någon säger lågt: ”…det gäller sällskapet… kan ni följa med ut ett tag…”",
   },
   d2134: {
     chapter: "prologue",
