@@ -38,9 +38,16 @@ import type { Session } from "./session.ts"
 
 export const ATLAS = "sprites"
 
-const STAND_ORIGIN = 27 / 28
-const SEAT_ORIGIN = 25 / 28
-const SWIM_ORIGIN = 22 / 28
+// Sprite height, and the empty rows above the head that leave room for hats.
+const PERSON_H = 34
+const HEADROOM = 6
+
+const STAND_ORIGIN = 33 / PERSON_H
+const SEAT_ORIGIN = 31 / PERSON_H
+const SWIM_ORIGIN = 28 / PERSON_H
+
+// Frame-name suffixes of the outfits every guest kind is drawn in.
+const OUTFITS = ["", "2", "3", "4"]
 
 const DEPTH = {
   back: 1,
@@ -113,6 +120,7 @@ export class NightScene extends Phaser.Scene {
   private nextNote = 0
   private nextSteam = 0
   private objects = new Map<number, Phaser.GameObjects.Image>()
+  private outfits = new Map<number, string>()
   private requests = new Map<number, Phaser.GameObjects.Image>()
   private stones!: Phaser.GameObjects.Image
   private stringLights: Phaser.GameObjects.Image[] = []
@@ -131,6 +139,7 @@ export class NightScene extends Phaser.Scene {
     this.hooks = data.hooks
     this.actors = new Map()
     this.objects = new Map()
+    this.outfits = new Map()
     this.requests = new Map()
     this.vehicles = []
     this.cars = []
@@ -268,7 +277,7 @@ export class NightScene extends Phaser.Scene {
     if (!found || !found.image.visible) return null
     const image = found.image
     const top = image.y - image.displayHeight * image.originY
-    return { x: image.x, y: top + 4 }
+    return { x: image.x, y: top + HEADROOM + 4 }
   }
 
   private updateScenery(s: NightState, seconds: number) {
@@ -495,7 +504,7 @@ export class NightScene extends Phaser.Scene {
     this.place(actor, pose, DEPTH.people + 0.2)
     this.logs
       .setVisible(host.carrying > 0)
-      .setPosition(Math.round(x), FLOOR_Y - 21)
+      .setPosition(Math.round(x), FLOOR_Y - 25)
       .setDepth(DEPTH.people + 0.3)
     this.zzz
       .setVisible(host.state === "fainted")
@@ -504,11 +513,26 @@ export class NightScene extends Phaser.Scene {
         FLOOR_Y - 18 - Math.sin(this.clock * 3) * 2,
       )
     if (s.night.hostHeat && host.heat > 75 && Math.random() < 0.04)
-      this.sweat(x, FLOOR_Y - 22)
+      this.sweat(x, FLOOR_Y - 25)
+  }
+
+  /** The outfit fewest guests of this kind are wearing right now. */
+  private dress(guest: Guest) {
+    const worn = this.outfits.get(guest.id)
+    if (worn) return worn
+    const kind: GuestKind = guest.kind
+    const looks = OUTFITS.map((suffix) => `${kind}${suffix}`)
+    const inUse = [...this.outfits.values()]
+    const wearers = (look: string) =>
+      inUse.filter((other) => other === look).length
+    const fewest = Math.min(...looks.map(wearers))
+    const look = looks.find((name) => wearers(name) === fewest) ?? kind
+    this.outfits.set(guest.id, look)
+    return look
   }
 
   private guestPose(guest: Guest, actor: Actor, x: number): Pose {
-    const kind: GuestKind = guest.kind
+    const kind = this.dress(guest)
     const walking = this.moving(actor, x)
     const base: Pose = {
       flip: actor.facing,
@@ -575,11 +599,13 @@ export class NightScene extends Phaser.Scene {
 
   private updateGuests(s: NightState) {
     const alive = new Set<string>()
+    for (const id of this.outfits.keys())
+      if (!s.guests.some((guest) => guest.id === id)) this.outfits.delete(id)
     for (const guest of s.guests) {
       const key = `g${guest.id}`
       alive.add(key)
       const x = this.session.lerp(key, guest.x)
-      const actor = this.actor(key, `${guest.kind}_stand`, x)
+      const actor = this.actor(key, `${this.dress(guest)}_stand`, x)
       const pose = this.guestPose(guest, actor, x)
       const upper =
         guest.state === "sauna" && guest.seat !== null && guest.seat < 5
@@ -602,7 +628,7 @@ export class NightScene extends Phaser.Scene {
       this.requests.set(guest.id, image)
       this.pop(image)
     }
-    const top = pose.y - 28 * pose.origin
+    const top = pose.y - PERSON_H * pose.origin + HEADROOM
     image.setPosition(
       Math.round(pose.x),
       Math.round(top + 2 + Math.sin(this.clock * 6) * 1.5),
@@ -819,7 +845,10 @@ export class NightScene extends Phaser.Scene {
     const rate = 4 + (1 - left) * 14
     tell.setFrame(`fx_tell_${Math.floor(this.clock * rate) % 2}`)
     const top =
-      pose.y - 28 * pose.origin + (pose.frame.includes("push") ? 14 : 0)
+      pose.y -
+      PERSON_H * pose.origin +
+      HEADROOM +
+      (pose.frame.includes("push") ? 14 : 0)
     tell.setPosition(Math.round(pose.x), Math.round(top - 1))
   }
 
@@ -849,7 +878,10 @@ export class NightScene extends Phaser.Scene {
     const x = Math.round(pose.x) - 6
     const y =
       Math.round(
-        pose.y - 28 * pose.origin + 26 * (pose.origin === SWIM_ORIGIN ? 0 : 1),
+        pose.y -
+          PERSON_H * pose.origin +
+          HEADROOM +
+          26 * (pose.origin === SWIM_ORIGIN ? 0 : 1),
       ) + 2
     back.setPosition(x, y)
     fill
