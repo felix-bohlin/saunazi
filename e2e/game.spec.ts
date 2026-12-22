@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import { parseLog, replayLog } from "../src/game/log.ts"
 import { snapshot, tapGame } from "./helpers.ts"
 
 test("starts night 1 from the title and feeds the stove", async ({ page }) => {
@@ -53,4 +54,35 @@ test("asks portrait phones to rotate", async ({ browser }) => {
   await page.goto("/")
   await expect(page.locator(".rotate")).toBeVisible()
   await context.close()
+})
+
+test("copies a log that replays the night, also after a reload", async ({
+  context,
+  page,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto("/?night=1&seed=7")
+  await expect.poll(async () => (await snapshot(page)).mode).toBe("playing")
+  await tapGame(page, 60, 135)
+  await expect
+    .poll(async () => (await snapshot(page)).logs, { timeout: 8000 })
+    .toBeGreaterThan(0)
+  await page.keyboard.press("Escape")
+  const copy = page.getByRole("button", { name: /Copy debug|Kopiera felsök/ })
+  await copy.click()
+  await expect(
+    page.getByRole("button", { name: /Copied!|Kopierad!/ }),
+  ).toBeVisible()
+  const text = await page.evaluate(() => navigator.clipboard.readText())
+  const log = parseLog(text)
+  expect(log.seed).toBe(7)
+  expect(log.commands.map(([, command]) => command.type)).toEqual(["stove"])
+  const result = replayLog(log)
+  expect(result.driftedAt).toBeNull()
+  expect(result.state.stats.logs).toBe(1)
+
+  await page.goto("/")
+  await copy.click()
+  const again = await page.evaluate(() => navigator.clipboard.readText())
+  expect(parseLog(again).commands).toEqual(log.commands)
 })

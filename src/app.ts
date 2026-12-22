@@ -3,6 +3,7 @@ import { toast } from "opui-css/elements/toaster.js"
 import { nightById, NIGHTS, type AnticKind } from "../shared/nights.ts"
 import { BootScene } from "./game/boot-scene.ts"
 import { KEYS, urgentNazi } from "./game/input.ts"
+import { formatLog } from "./game/log.ts"
 import { NightScene } from "./game/night-scene.ts"
 import { Session } from "./game/session.ts"
 import {
@@ -18,8 +19,16 @@ import { GOOD_BOT } from "./sim/bot.ts"
 import { HEIGHT, WIDTH } from "./sim/layout.ts"
 import { starsFor } from "./sim/night.ts"
 import type { SimEvent } from "./sim/types.ts"
-import { loadProgress, nextNight, recordNight, type Progress } from "./save.ts"
+import {
+  loadLog,
+  loadProgress,
+  nextNight,
+  recordNight,
+  storeLog,
+  type Progress,
+} from "./save.ts"
 import { Bubbles } from "./ui/bubbles.ts"
+import { copyText } from "./ui/clipboard.ts"
 import { $, html } from "./ui/dom.ts"
 import { Hud } from "./ui/hud.ts"
 
@@ -62,10 +71,13 @@ export class App {
   private readonly banner: HTMLElement
   private endedAt: number | null = null
   private lastFrame = performance.now()
+  private lastError = ""
+  private log = loadLog()
   private mode: Mode = "attract"
   private readonly options: AppOptions
   private progress: Progress = loadProgress()
   private pendingTips: string[] = []
+  private savedChecks = 0
   private session: Session | null = null
 
   constructor(root: HTMLElement, options: AppOptions) {
@@ -121,6 +133,14 @@ export class App {
       if (document.hidden) this.pause()
     })
     window.addEventListener("blur", () => this.pause())
+    window.addEventListener("error", (event) =>
+      this.logError(event.error ?? event.message),
+    )
+    window.addEventListener("unhandledrejection", (event) =>
+      this.logError(event.reason),
+    )
+    for (const button of root.querySelectorAll<HTMLElement>("[data-copy-log]"))
+      button.addEventListener("click", () => void this.copyLog(button))
   }
 
   private buildTitle() {
@@ -132,6 +152,7 @@ export class App {
           <button class="ui-button ui-filled ui-primary ui-large" type="button" data-play></button>
         </div>
         <div class="actions" role="group" data-language></div>
+        <button class="ui-button ui-small ui-outlined" type="button" data-copy-log data-label="menu.copyLog"></button>
       </section>`)
     $(element, "[data-play]").addEventListener("click", () =>
       this.start(nextNight(this.progress)),
@@ -152,7 +173,10 @@ export class App {
     const dialog = html(`
       <dialog class="ui-dialog ui-elevated" aria-labelledby="pause-title" closedby="closerequest">
         <div class="ui-header"><h2 id="pause-title" data-label="menu.paused"></h2></div>
-        <div class="ui-content"><div class="actions" role="group" data-language></div></div>
+        <div class="ui-content">
+          <div class="actions" role="group" data-language></div>
+          <button class="ui-button ui-small ui-outlined" type="button" data-copy-log data-label="menu.copyLog"></button>
+        </div>
         <div class="ui-footer">
           <div class="ui-actions">
             <button class="ui-button ui-outlined" type="button" data-quit data-label="menu.quit"></button>
@@ -191,6 +215,7 @@ export class App {
         <div class="ui-content">
           <meter class="ui-rating ui-large" min="0" max="3" value="0" style="--_max: 3" data-stars></meter>
           <div class="results-stats" data-stats></div>
+          <button class="ui-button ui-small ui-outlined" type="button" data-copy-log data-label="menu.copyLog"></button>
         </div>
         <div class="ui-footer">
           <div class="ui-actions">
@@ -213,6 +238,36 @@ export class App {
       this.showTitle()
     })
     return dialog
+  }
+
+  private saveLog() {
+    const session = this.session
+    if (!session) return
+    const device = `${navigator.userAgent}, ${innerWidth}x${innerHeight}@${devicePixelRatio}, ${language()}`
+    this.log = formatLog(session, BUILD_ID, device)
+    storeLog(this.log)
+  }
+
+  private logError(error: unknown) {
+    const text =
+      error instanceof Error
+        ? `${error.message}\n${error.stack ?? ""}`
+        : String(error)
+    // A broken frame can throw the same error sixty times a second.
+    if (text === this.lastError) return
+    this.lastError = text
+    this.session?.note(`error ${text}`)
+    this.saveLog()
+  }
+
+  private async copyLog(button: HTMLElement) {
+    if (this.mode !== "attract") this.saveLog()
+    if (!this.log) return
+    const copied = await copyText(this.log, button)
+    button.textContent = t(copied ? "menu.copied" : "menu.copyFailed")
+    window.setTimeout(() => {
+      button.textContent = t("menu.copyLog")
+    }, 2000)
   }
 
   private translate() {
@@ -256,6 +311,7 @@ export class App {
   showTitle() {
     this.hud.show(false)
     this.title.hidden = false
+    $(this.title, "[data-copy-log]").hidden = this.log === null
     this.translate()
     const session = new Session(ATTRACT_NIGHT, Math.floor(Math.random() * 1e9))
     session.autopilot = GOOD_BOT
@@ -270,6 +326,7 @@ export class App {
     const session = new Session(def.id, seed)
     session.speed = this.options.speed
     if (this.options.auto) session.autopilot = GOOD_BOT
+    this.lastError = ""
     this.runScene(session)
     this.mode = "playing"
     this.hud.show(true)
@@ -328,6 +385,8 @@ export class App {
     if (this.mode !== "playing" || !this.session) return
     this.mode = "paused"
     this.session.paused = true
+    this.session.note(document.hidden ? "pause (page hidden)" : "pause")
+    this.saveLog()
     if (!this.pauseDialog.open) this.pauseDialog.showModal()
   }
 
@@ -335,6 +394,7 @@ export class App {
     if (!this.session) return
     this.mode = "playing"
     this.session.paused = false
+    this.session.note("resume")
   }
 
   private onEvents(events: SimEvent[]) {
@@ -359,6 +419,10 @@ export class App {
       return
     }
     this.hud.update(session.state)
+    if (session.checks.length !== this.savedChecks) {
+      this.savedChecks = session.checks.length
+      if (this.savedChecks > 0) this.saveLog()
+    }
     if (session.state.ended && this.mode === "playing") {
       this.endedAt ??= now
       if (now - this.endedAt > 1400) this.finish()
@@ -369,6 +433,7 @@ export class App {
     const session = this.session
     if (!session) return
     this.mode = "results"
+    this.saveLog()
     const score = Math.round(session.state.score)
     const stars = starsFor(session.night, score)
     if (!session.autopilot)
@@ -448,10 +513,12 @@ export class App {
         type === "plunge" ||
         type === "bench"
       ) {
+        this.session.note(`key ${event.code}`)
         this.session.queue({ type })
         event.preventDefault()
       } else if (event.code === "Space") {
         const nazi = urgentNazi(this.session.state)
+        this.session.note(`key Space ${nazi ? "intervene" : "nothing"}`)
         if (nazi) this.session.queue({ naziId: nazi.id, type: "intervene" })
         event.preventDefault()
       }

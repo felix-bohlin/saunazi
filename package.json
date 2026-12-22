@@ -15,6 +15,7 @@
     "lint": "oxlint --deny-warnings src worker shared scripts tests e2e",
     "opui:update": "scripts/update-opui.sh",
     "preview": "pnpm build && vite preview",
+    "replay": "node --experimental-strip-types scripts/replay-log.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p worker/tsconfig.json"
   },

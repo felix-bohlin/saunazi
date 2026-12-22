@@ -5,6 +5,7 @@ export type Progress = {
   stars: Record<string, number>
 }
 
+const LOG_KEY = "saunazi.log"
 const KEY = "saunazi.progress"
 
 const empty = (): Progress => ({ best: {}, stars: {} })
@@ -35,6 +36,22 @@ const store = (progress: Progress) => {
     localStorage.setItem(KEY, JSON.stringify(progress))
   } catch {
     // storage may be unavailable in private mode
+  }
+}
+
+export const loadLog = () => {
+  try {
+    return localStorage.getItem(LOG_KEY)
+  } catch {
+    return null
+  }
+}
+
+export const storeLog = (log: string) => {
+  try {
+    localStorage.setItem(LOG_KEY, log)
+  } catch {
+    // storage may be full or unavailable
   }
 }
 

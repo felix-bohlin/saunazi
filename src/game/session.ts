@@ -3,15 +3,20 @@ import { decide, type BotSkill } from "../sim/bot.ts"
 import { DT } from "../sim/layout.ts"
 import { createNight, step, type Replay } from "../sim/night.ts"
 import type { Command, NightState, SimEvent } from "../sim/types.ts"
+import { checkOf, type Check, type Note } from "./log.ts"
 
 const MAX_FRAME = 0.25
 const EPSILON = 1e-9
+const CHECK_EVERY = 100
+const MAX_NOTES = 1000
 
 export type Positions = Map<string, number>
 
 export class Session {
+  readonly checks: Check[] = []
   readonly commands: [number, Command][] = []
   readonly night: NightDef
+  readonly notes: Note[] = []
   readonly state: NightState
   autopilot: BotSkill | null = null
   paused = false
@@ -36,6 +41,11 @@ export class Session {
     this.pending.push(command)
   }
 
+  /** Adds something the simulation does not see to the log. */
+  note(text: string) {
+    if (this.notes.length < MAX_NOTES) this.notes.push([this.state.tick, text])
+  }
+
   advance(seconds: number) {
     const events: SimEvent[] = []
     if (this.paused || this.state.ended) return events
@@ -52,6 +62,8 @@ export class Session {
       for (const command of commands)
         this.commands.push([this.state.tick, command])
       step(this.state, commands)
+      if (this.state.tick % CHECK_EVERY === 0)
+        this.checks.push(checkOf(this.state))
       events.push(...this.state.events)
     }
     return events

@@ -280,6 +280,14 @@ body {
   margin: 0;
 }
 
+[data-copy-log] {
+  justify-self: center;
+}
+
+.ui-dialog [data-copy-log] {
+  margin-block-start: 0.8rem;
+}
+
 .rotate {
   display: none;
 }

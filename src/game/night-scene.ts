@@ -147,6 +147,9 @@ export class NightScene extends Phaser.Scene {
     this.createScenery()
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       const command = pick(this.session.state, pointer.worldX, pointer.worldY)
+      this.session.note(
+        `tap ${Math.round(pointer.worldX)},${Math.round(pointer.worldY)} ${command?.type ?? "nothing"}`,
+      )
       if (command) this.session.queue(command)
       else this.ping(pointer.worldX, pointer.worldY)
     })

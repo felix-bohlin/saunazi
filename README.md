@@ -24,7 +24,20 @@ pnpm dev
 | `pnpm check`       | Format check, lint, typecheck, tests and build                       |
 | `pnpm e2e`         | Playwright tests on desktop, iPad and iPhone profiles                |
 | `pnpm opui:update` | Re-vendors opui from its branch (pass another branch as an argument) |
+| `pnpm replay`      | Replays a debug log as a timeline                                    |
 | `pnpm test`        | Unit tests (Node) and Worker tests (workerd)                         |
+
+## Debug log
+
+"Copy debug log" on the title, pause and results screens copies a log of the night: the seed, every command with its tick, taps and keys, pauses, errors and the device. The game keeps the latest log in the browser, so it survives a reload.
+
+The simulation is deterministic, so the log rebuilds the night exactly. Save it to a file and replay it as a timeline:
+
+```bash
+pnpm replay night.log
+```
+
+Add `--at 42.5` to also print the full state at that second. If the rules have changed since the log was made, the replay says where it stops matching and which commit to check out.
 
 ## opui
 
