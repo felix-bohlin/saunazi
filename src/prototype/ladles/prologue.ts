@@ -44,6 +44,10 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
   ],
   kallfors: [
     {
+      id: "kallforsCold",
+      text: "”Kalla fötter”, säger han och knackar träskorna mot varandra. ”Har alltid haft. Därav träskorna.” Han säger det som om det vore ett läkarintyg.",
+    },
+    {
       id: "kallforsScar",
       text: "Ett rent, snett ärr över vänster kind. ”Kälkolycka”, säger han innan du hunnit fråga. Han säger det alltid innan någon hunnit fråga.",
     },
@@ -54,10 +58,6 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
     {
       id: "kallforsCounts",
       text: "Han räknar allt högt. Steg, mynt, medlemmar. Tyst, men högt.",
-    },
-    {
-      id: "kallforsCold",
-      text: "”Kalla fötter”, säger han och knackar träskorna mot varandra. ”Har alltid haft. Därav träskorna.” Han säger det som om det vore ett läkarintyg.",
     },
   ],
   kullberg: [
@@ -244,8 +244,10 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await story.walk("kallfors", SPOT.ledger, "stand", false)
         await story.say(
           "agda",
-          "Kalla fötter och varma regler. Vår ordförande.",
+          "Kalla fötter och varma regler. Och fyrtiosex i skostorlek, de största i stället. Gustav har aldrig förlåtit honom.",
         )
+        story.gain("kallfors46", true)
+        story.gain("gustavClogs", true)
         await story.task("Vik handdukarna i omklädningsrummet", SPOT.hutBench, {
           ms: 1100,
         })
@@ -259,6 +261,10 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         place("agda", SPOT.agdaCrate, "sit", true)
         place("kallfors", SPOT.ledger, "stand", true)
         await story.say("kallfors", "Badmästare. Ett ord.")
+        await story.narrate(
+          "Han lutar sig nära. Ett rent, snett ärr över vänster kind. ”Kälkolycka”, säger han, fast du inte har frågat.",
+        )
+        story.gain("kallforsScar", true)
         await story.say(
           "kallfors",
           "Staden håller mörkläggningsövning i kväll, halv tio. Varenda lampa på den här pontonen släcks. Och de förblir släckta till tio i tio.",
@@ -275,8 +281,9 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         story.sound("plink")
         await story.say("kallfors", "För besväret. Ett.")
         await story.narrate(
-          "Han räknar upp ett enda mynt i din handflata. Högt.",
+          "Han räknar upp ett enda mynt i din handflata. Högt. Han räknar allt högt: steg, mynt, medlemmar.",
         )
+        story.gain("kallforsCounts", true)
         story.gain("krona")
         await story.narrate(
           "Du är den enda på pontonen med kläder på, så du är den enda med fickor. Det folk lämnar åt dig hamnar i förklädet.",
@@ -306,7 +313,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         )
         story.gain("bun")
         await story.say("andreas", "Elva år, nio tår, tre skopor. Ska vi?")
-        story.gain("nineToes")
+        story.gain("nineToes", true)
         await story.say(
           "andreas",
           "Min svåger badar i Sätra. Sju skopor tar han. Sju! Och ändå sitter han där i kofta.",
@@ -315,9 +322,10 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           "Fortfarande inget dopp, herr Lund?",
           "Varsågod, herr Lund.",
         ])
-        if (reply === 0)
+        if (reply === 0) {
           await story.say("andreas", "Jag är bastukarl, inte säl.")
-        story.gain("neverSwims")
+          story.gain("neverSwims", true)
+        }
         await story.walk("andreas", SPOT.andreasSeat, "sit")
         await story.task(
           "Ge Andreas skopan",
@@ -335,12 +343,12 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           "andreas",
           "Det är Agdas regel. Min första vinter svimmade jag två gånger, och hon sa: Andreas, tre skopor, inte fler, så svimmar du aldrig mer.",
         )
-        story.gain("agdaRule")
+        story.gain("agdaRule", true)
         await story.say(
           "andreas",
           "Det har jag inte gjort heller. På elva år. Du kan ställa kaminen efter mig.",
         )
-        story.gain("neverFaints")
+        story.gain("neverFaints", true)
       },
     },
     {
@@ -440,7 +448,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await story.narrate(
           "Klockan åtta. Andreas har tagit sina tre och gått för att svalka sig i omklädningsrummet, med slutna ögon, som alltid.",
         )
-        story.gain("coolsInside")
+        story.gain("coolsInside", true)
         await story.walk("vivi", SPOT.locker7, "stand", true)
         story.sound("creak")
         await story.walk("vivi", { x: 297, y: FLOOR_Y }, "stand", true)
@@ -457,7 +465,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           "vivi",
           "Varje torsdag. Inget namn. Vem har nycklar till mitt skåp, badmästarn?",
         )
-        story.gain("poemsVivi")
+        story.gain("poemsVivi", true)
         const keys = await story.choose([
           "Fröken själv, och nyckeltavlan.",
           "Bara nyckeltavlan.",
@@ -500,7 +508,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         )
         await story.say("andreas", "Jag… ja? Fröken Strand, jag bara…")
         await story.say("vivi", "Sluta förfölja mig. Jag menar allvar.")
-        story.gain("stopFollowing")
+        story.gain("stopFollowing", true)
         await story.walk("vivi", SPOT.viviSeat, "sit")
         await story.wait(600)
         await story.say("andreas", "Förföljer jag folk, {name}?")
@@ -558,7 +566,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           "kallfors",
           "Det tycker jag om. Att ni alltid samma sak svarar.",
         )
-        story.gain("kallforsAsks")
+        story.gain("kallforsAsks", true)
         story.observe.kallfors = [
           {
             id: "kallforsLower",
@@ -594,7 +602,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         )
         await ticking
         await story.say("kallfors", "Tack, badmästare. Allt är i ordning.")
-        story.gain("ledgerTime")
+        story.gain("ledgerTime", true)
         await story.say(
           "agda",
           "Badmästarn! Snart halv. Iväg till vedboden, annars drar han av på lönen.",
@@ -836,19 +844,19 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await story.narrate(
           "De ena spåren är barfota. Vänsterfoten har fyra tår.",
         )
-        story.gain("printsBare")
+        story.gain("printsBare", true)
         await story.narrate("De andra är träskor. Stora.")
-        story.gain("printsClogs")
+        story.gain("printsClogs", true)
         await story.task("Gå till stegen", SPOT.ladder, { ms: 1200 })
         scene.showGlasses(true)
         await story.narrate(
           "Hans glasögon ligger på isen vid stegen, hopvikta, som om han lagt ifrån sig dem för att tvätta ansiktet. Under iskanten, i ljuset från lyktan, en vit handduk med guldrand.",
         )
-        story.gain("glasses")
+        story.gain("glasses", true)
         await story.narrate(
           "Andreas badar aldrig. ”Jag är bastukarl, inte säl.”",
         )
-        story.gain("neverSwims")
+        story.gain("neverSwims", true)
       },
     },
     {
@@ -898,12 +906,21 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           "kallfors",
           "Badmästare. Mer ved. Det blir en lång och kall natt, och det enda varma rummet är bastun.",
         )
-        await story.narrate(
+        const objection = await story.choose([
+          "Ja, direktörn.",
+          "Han svimmade inte, direktörn.",
+        ])
+        story.flags.objected = objection
+        if (objection === 1) {
+          await story.say(
+            "kallfors",
+            "Badmästaren har haft en lång kväll. Mer ved, sa jag.",
+          )
+        }
+        await story.thought(
           "Tre skopor. Aldrig fler, på elva år. Aldrig en enda gång i vattnet.",
         )
-        await story.narrate("Någon följde honom till stegen.")
-        await story.choose(["Ja, direktörn."])
-        await story.wait(400)
+        await story.thought("Någon följde honom till stegen.")
       },
     },
     {

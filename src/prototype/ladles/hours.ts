@@ -77,6 +77,11 @@ export const ch1 = async (ctx: Ctx) => {
     "kallfors",
     "Mina damer och herrar. Vi är alla upprörda. Men låt oss vara ordentliga.",
   )
+  if (story.flags.objected)
+    await story.say(
+      "kallfors",
+      "Badmästaren hade invändningar vid stegen. Bra. Då tar vi det ordentligt.",
+    )
   await story.say(
     "kallfors",
     "Polisen kommer i gryningen, och då ska vi ha ett enkelt besked att ge dem. Jag sammanfattar, så att vi alla är överens.",
@@ -212,8 +217,7 @@ export const ch1 = async (ctx: Ctx) => {
   )
   await story.narrate("Det blir tyst. Bara kaminen knäpper.")
   story.sound("log", 0.6)
-  await story.wait(900)
-  await story.say("pertti", "Olycka.")
+  await story.wait(1200)
   await story.say(
     "kallfors",
     "Det är allvarliga ord, badmästare. Kom ihåg vem som betalar er lön.",

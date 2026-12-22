@@ -646,6 +646,8 @@ export class Story {
     options: { hint?: () => Promise<void>; need?: number } = {},
   ) {
     const need = options.need ?? hits.filter((hit) => hit.final).length
+    for (const hit of hits.filter((item) => item.final))
+      await this.remember(hit.evidence)
     const done = new Set<Hit>()
     let index = 0
     let found = 0
@@ -715,6 +717,8 @@ export class Story {
   ) {
     const a = [first].flat()
     const b = [second].flat()
+    await this.remember(a)
+    await this.remember(b)
     let misses = 0
     for (;;) {
       this.setTask(prompt, "testimony")
@@ -739,6 +743,13 @@ export class Story {
     this.gain(gives, true)
     sfx("star", 0.5)
     await this.thought(ENTRIES[gives].text)
+  }
+
+  private async remember(ids: EntryId[]) {
+    const [id] = ids
+    if (!id || ids.some((each) => this.has(each))) return
+    this.gain(id, true)
+    await this.thought(`Du minns: ${ENTRIES[id].text}`)
   }
 
   private showLine(who: Speaker | null, text: string, kind: LineKind) {
