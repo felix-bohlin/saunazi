@@ -28,6 +28,10 @@ The game is written in Swedish first. English comes later, once the story works 
 - 1943 manners: titles in the third person ("Varför tio i, direktörn?", "Fröken själv"), and _god afton_.
 - Kallfors speaks flawless Swedish. Under heat it slips first into German word order, with the verb last ("Att ni alltid samma sak svarar"), then into German-Swedish Germlish.
 - The stove is _kaminen_. Never "ugn".
+- The society ledger is _loggboken_. Never "liggaren", which few players know.
+- The key board is _nyckelskåpet_.
+- Write whole sentences the way Swedes talk. Avoid clipped English-style fragments ("Badmästare. Ett ord."), and rewrite the sentence instead of swapping single words.
+- The testimony button is "Det stämmer inte!".
 
 ## The setting
 
@@ -63,7 +67,7 @@ The game is written in Swedish first. English comes later, once the story works 
 
 ### Agda Wallin, "Schwalbe"
 
-- **Who she seems to be:** 81, a sea captain's widow who swims every day of the year and breaks the ice with her elbow. Between rounds she knits on the deck in a towel and a fur hat. She's warm, nosy, funny and the best company on the pontoon. From the first hour she helps you investigate. She is our Miss Marple, and that's the trap.
+- **Who she seems to be:** a sea captain's widow of about eighty who swims every day of the year and breaks the ice with her elbow. Between rounds she knits on the deck in a towel and a fur hat. She's warm, nosy, funny and the best company on the pontoon. From the first hour she helps you investigate. She is our Miss Marple, and that's the trap.
 - **The truth:** she runs a British-backed network that moves people the Nazis are hunting out of the city. German intelligence doesn't know who runs it. They call the unknown spymaster _die Schwalbe_ (the Swallow), because the people keep flying away before winter. Tonight is the last crossing before the bay freezes: a rowing boat carrying eleven Norwegians from Långholmen to a truck waiting at Liljeholmen, timed for the darkness of the drill.
 - **Andreas was her decoy:**
   - Years ago she built her network's recognition sign on Andreas's habit. The sign is "Får jag kasta på?" and the countersign is "Tre skopor, inte fler."
@@ -78,6 +82,7 @@ The game is written in Swedish first. English comes later, once the story works 
   - rope burns on her palms (she rows too)
   - her scarf, knitted in knit and purl that spell Morse code
   - she watches the ice all night
+- **Her age:** she gives everyone a different one, so nobody can let slip a true detail about her. She tells you 81, Kullberg 68 and Olsson 72. It looks suspicious at midnight and she explains it at 03:00, so at dawn you know she is lying to the police. Nobody, the narrator included, ever states her real age.
 - **How she helps you:** her hints are always true. She just chooses which truths.
 
 ### Direktör Sten Kallfors, really Oberst von Kaltfuß
@@ -395,7 +400,7 @@ The whole night is playable on the index page.
 - **The notebook ("förklädet")** holds items, notes, deductions and the sounds from the dark. Entries arrive as toasts. Chips filter it by kind, and notes are grouped by hour, newest first.
 - **Planting:** every clue a later deduction or cross-examination needs is planted on the prologue's main path, not only behind optional taps. In the prologue, facts from dialogue go into the notebook quietly; only things you're handed and things you choose to look at get a toast. If a clue is ever missing, the keeper remembers it ("Du minns: …") so the game can't get stuck.
 - **Pacing:** no more than about eight lines, or 45 seconds of reading, in a row without something to do. Chapter VI is a hub of four places in any order, then the deck.
-- **Cross-examination:** a testimony loops statement by statement. "Invänd!" opens the notebook to pick what contradicts it. A hit that breaks the testimony gets the "NU LJUGER DU!" cut-in. A miss gets a rebuff and then a hint that names more each time; the third miss ends the testimony (see The branches).
+- **Cross-examination:** a testimony loops statement by statement. "Det stämmer inte!" opens the notebook to pick what contradicts it. A hit that breaks the testimony gets the "NU LJUGER DU!" cut-in. A miss gets a rebuff and then a hint that names more each time; the third miss ends the testimony (see The branches).
 - **Deductions:** pick two entries that belong together. A matching pair gives a new deduction.
 - **Heat:** the meter fills as you throw. In chapter II, heat is what makes Pertti talk and drives Kallfors out; at dawn it cracks him.
 - **Saving:** the game saves at the start of every chapter. On a reload, a start menu offers to continue.

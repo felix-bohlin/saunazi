@@ -1044,10 +1044,58 @@ button.book-entry {
   grid-column: 1 / -1;
 }
 
+/* A phone on its side has no room for stacked answers under a long line. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .choices:has(> :nth-child(2)) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .choices .ui-button {
+    font-size: 0.85rem;
+    height: auto;
+    line-height: 1.15;
+  }
+}
+
 .ladles.is-catching-up::after {
   background: #0d1222;
   content: "";
   inset: 0;
   position: absolute;
   z-index: 100;
+}
+
+.ladles-wrong {
+  bottom: calc(var(--safe-bottom, 0px) + 0.5rem);
+  inset-inline-end: 0.5rem;
+  opacity: 0.8;
+  position: absolute;
+  z-index: 3;
+}
+
+.ladles[data-mode="intro"] .ladles-wrong {
+  display: none;
+}
+
+.ladles-report {
+  align-items: start;
+  background: rgb(5 6 12 / 0.7);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 1rem 0.5rem;
+  position: absolute;
+  z-index: 14;
+}
+
+.ladles-report textarea {
+  font-size: 1rem;
+  width: 100%;
+}
+
+.report-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
 }
