@@ -51,10 +51,10 @@ The murder is real, and so is the grief. The war and its victims stay offstage. 
 - **His secret:** he's in love with Vivi Strand, the singer. Every Thursday he leaves an unsigned poem in her locker. The poems are terrible. He has never spoken to her.
 - **He's not a spy.** That's the twist and the tragedy.
 
-### Agda Wallin, "Svanen"
+### Agda Wallin, "Schwalbe"
 
 - **Who she seems to be:** 81, a sea captain's widow who swims every day of the year and breaks the ice with her elbow. Between rounds she knits on the deck in a towel and a fur hat. She's warm, nosy, funny and the best company on the pontoon. From the first hour she helps you investigate. She is our Miss Marple, and that's the trap.
-- **The truth:** she runs Svanen (the Swan), a British-backed network that moves people the Nazis are hunting out of the city. Tonight is the last crossing before the bay freezes: a rowing boat carrying eleven Norwegians from Långholmen to a truck waiting at Liljeholmen, timed for the darkness of the drill.
+- **The truth:** she runs a British-backed network that moves people the Nazis are hunting out of the city. German intelligence doesn't know who runs it. They call the unknown spymaster _die Schwalbe_ (the Swallow), because the people keep flying away before winter. Tonight is the last crossing before the bay freezes: a rowing boat carrying eleven Norwegians from Långholmen to a truck waiting at Liljeholmen, timed for the darkness of the drill.
 - **Andreas was her decoy:**
   - Years ago she built her network's recognition sign on Andreas's habit. The sign is "Får jag kasta på?" and the countersign is "Tre skopor, inte fler."
   - Anyone watching the bathhouse would see the man who says it every week and decide he was the contact.
@@ -78,9 +78,9 @@ The murder is real, and so is the grief. The war and its victims stay offstage. 
   - always ask before throwing water
   - clogs on the deck, for hygiene
 - **The ledger:** he records every member's habits in the society ledger "for the society". He counts everything out loud.
-- **The truth:** he is Oberst von Kaltfuß of German military intelligence. He has spent eight years in Stockholm under a Swedish name that is his German one, translated and blurred (Kalt-fuß becomes Kall-fors). The ledger is his dossier. He's hunting Svanen.
+- **The truth:** he is Oberst von Kaltfuß of German military intelligence. He has spent eight years in Stockholm under a Swedish name that is his German one, translated and blurred (Kalt-fuß becomes Kall-fors). The ledger is his dossier. He's hunting Schwalbe.
 - **What he did:**
-  - He bought a tip from Kullberg: "Svanen is a Thursday regular who answers with three ladles."
+  - He bought a tip from Kullberg: "Schwalbe is a Thursday regular who answers with three ladles."
   - Andreas fits. In the dark of the drill, Kallfors walked him to the ladder for questioning, and Andreas kept saying he was a bookkeeper.
   - When Andreas said "I'm telling the keeper", Kallfors pushed him through the ice and held him under.
 - **His tells:**
@@ -106,7 +106,7 @@ The murder is real, and so is the grief. The war and its victims stay offstage. 
 ### Torsten Kullberg, the salesman
 
 - **Who he seems to be:** sales director at Nordkula AB, a ball-bearing maker. Loud, sweaty, generous with jokes, and he tips the keeper too much.
-- **The truth:** he sells ball bearings to Germany and information to anyone who pays. He picked up Svanen's countersign from a drunk courier at Klubb Albatross and sold Kallfors the "three ladles" tip for 500 kronor.
+- **The truth:** he sells ball bearings to Germany and information to anyone who pays. He picked up Schwalbe's countersign from a drunk courier at Klubb Albatross and sold Kallfors the "three ladles" tip for 500 kronor.
   - They met in a pitch-dark sauna, so he never saw the buyer's face.
   - He remembers the man counting the money twice, out loud, in German.
 - **Tonight:** he paid you to leave the key board open during the drill. Then he went through the lockers and took Andreas's poem from Vivi's, thinking it was a dead drop.
@@ -127,7 +127,7 @@ The murder is real, and so is the grief. The war and its victims stay offstage. 
 
 ### Gustav, the swan
 
-- A Stockholm mute swan who lives under the pontoon and hates everyone, clogs most of all. Agda's code name is her private joke about him.
+- A Stockholm mute swan who lives under the pontoon and hates everyone, clogs most of all.
 - In the finale he bites Kallfors.
 
 ### Konstapel Olsson
@@ -177,7 +177,7 @@ Each time you place someone, their part of the dark lights up. The last part to 
 
 | Clue                                                                  | Where you find it                                                                   | What it proves                                                                                                                    |
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| "Tre skopor, inte fler"                                               | Prologue: you hand Andreas the ladle                                                | Later: it's Svanen's countersign. Who built a code on his habit?                                                                  |
+| "Tre skopor, inte fler"                                               | Prologue: you hand Andreas the ladle                                                | Later: it's Schwalbe's countersign. Who built a code on his habit?                                                                |
 | Andreas never swims                                                   | Prologue joke; Agda and Vivi in round 1                                             | He didn't go to the ladder on his own. Someone took him.                                                                          |
 | Frozen footprints: two sets to the ladder, one back                   | You see them at 22:05, alone with your lamp; you work out what they mean in round 1 | The deck was scraped at 21:00, so two people went to the ladder after that, and only one came back.                               |
 | A four-toed left foot                                                 | The prints, plus "nine toes" from the prologue                                      | One set is Andreas.                                                                                                               |
@@ -331,12 +331,17 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 - **Your pockets.** You're the only one who can carry evidence: the poems, the ledger page, the krona. Every tip you've ever taken is in there with them.
 - **The dark fifteen minutes.** The black timeline that lights up as you solve it. It's both the evidence board and a picture of everything you didn't see.
 - **Pertti's word count,** shown on screen as a running gag.
+- **Sätra, the rival sauna.** Everyone on the pontoon agrees that the bathhouse at Sätra is a disgrace, and it's the one thing they all agree on. Its steam is lukewarm, its regulars take seven ladles and still wear cardigans, and its winter bathers swim in August with a lifeguard. Gustav was hatched there and has never forgiven it. Pertti spends one of his precious words on it. Keep it to steam snobbery, never anything that reads as a real claim about the real place.
 - **Agda as the hint giver.** Her hints are always true and never complete. Your notebook keeps them, so after the reveal you can reread what she left out.
 - **The cut-in.** When a contradiction lands, the keeper shouts "NU LJUGER DU!" (now you're lying!) with the same jarring effect as the judges in the plunge prototype.
 
 ### Length
 
 About 2–3 hours: the prologue 15–20 minutes, each hour 15–20 minutes, dawn 15 minutes.
+
+## The prologue prototype
+
+The prologue is playable at `/ladles` (`src/prototype/ladles/`). Add `?from=21:30` (or any beat time) to jump to a beat. It covers the cold open, the shift from 16:00, the dark fifteen minutes and the discovery, and ends on what's in your apron and how many of the observations you found.
 
 ## What carries over from the prototypes
 

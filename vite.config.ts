@@ -12,7 +12,11 @@ export default defineConfig({
     client: {
       build: {
         rollupOptions: {
-          input: { main: "index.html", plunge: "plunge.html" },
+          input: {
+            main: "index.html",
+            ladles: "ladles.html",
+            plunge: "plunge.html",
+          },
         },
       },
     },
