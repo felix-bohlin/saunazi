@@ -1,5 +1,5 @@
 import { clogs, ledger, scarf } from "./art.ts"
-import { kariLocked } from "./paths.ts"
+import { forced, kariLocked } from "./paths.ts"
 import { SPOT } from "./scene.ts"
 import { floor, lower, stage, upper, type Ctx } from "./stage.ts"
 
@@ -597,6 +597,7 @@ export const ch6 = async (ctx: Ctx) => {
     "Kallfors sover",
     "Kullberg är vaken",
     ...(kariLocked(story.flags) ? ["Dörren till Kari"] : []),
+    ...(forced(story.flags) ? ["Vivi är vaken"] : []),
   ]
   const left = [...PLACES]
   while (left.length > 0) {
@@ -685,7 +686,30 @@ export const ch6 = async (ctx: Ctx) => {
         "Hur räknade köparen pengarna? Och vem här räknar allting högt?",
       )
     }
-    if (place === PLACES[4]) {
+    if (place === "Vivi är vaken") {
+      await story.task("Gå till Vivi", floor(upper(4).x), { pose: "stand" })
+      await story.say(
+        "vivi",
+        "Pertti sover inte, han låtsas bara. Han ligger och räknar hur många som dör om du pratar.",
+      )
+      const release = await story.choose([
+        "”Jag har glömt vad jag hörde.”",
+        "”Vi har kommit överens.”",
+      ])
+      if (release === 0) {
+        story.flags.released = 1
+        await story.say("keeper", "Jag har glömt vad jag hörde.")
+        await story.wait(900)
+        await story.say("vivi", "Då gör vi som vi själva vill i morgon bitti.")
+        await story.narrate(
+          "Pertti slutar snarka. En stund senare börjar han igen, på riktigt.",
+        )
+      } else {
+        await story.say("keeper", "Vi har kommit överens.")
+        await story.say("vivi", "Så brukar direktören också säga.")
+      }
+    }
+    if (place === "Dörren till Kari") {
       await story.task("Gå till omklädningsrummet", SPOT.locker7, {
         pose: "stand",
       })

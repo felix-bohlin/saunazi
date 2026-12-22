@@ -453,6 +453,12 @@ export const ENTRIES = {
     kind: "note",
     text: "Vivi ser hastigt på var och en i rummet, som om hon letade efter nödutgångar.",
   },
+  viviHeard: {
+    branch: true,
+    chapter: "ch2",
+    kind: "note",
+    text: "Vivi hörde någon i träskor klockan 21:33. Stegen kom från omklädningsrummet och gick ut, inte in.",
+  },
   yourPart: {
     chapter: "ch6",
     kind: "note",
