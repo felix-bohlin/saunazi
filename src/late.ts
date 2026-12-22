@@ -18,11 +18,9 @@ export const ch4 = async (ctx: Ctx) => {
   })
   story.observe = {}
   await story.radio(
-    "Radiotjänst. Isbrytaren Atle har passerat Dalarö. Arton grader kallt vid Skeppsholmen. Den som inte måste gå ut ombeds stanna inne.",
+    "Radiotjänst. Arton grader kallt vid Skeppsholmen. Den som inte måste gå ut ombeds stanna inne.",
   )
-  await story.narrate(
-    "Kullberg har inte kommit tillbaka. Det är arton grader kallt, och han gick ut utan handduk.",
-  )
+  await story.narrate("Kullberg har inte kommit tillbaka.")
   await story.say("kallfors", "Herr Kullberg har säkert gått hem.")
   await story.say(
     "vivi",
@@ -68,7 +66,7 @@ export const ch4 = async (ctx: Ctx) => {
   scene.cast("kari", floor(SPOT.woodshed.x - 6))
   scene.cast("kullberg", floor(SPOT.woodshed.x + 28), "stand", true)
   await story.narrate(
-    "En ung kvinna i grön jacka klättrar upp ur krypgrunden, och efter henne Kullberg, blå om läpparna, insvept i en säck.",
+    "En ung kvinna i grön jacka klättrar upp ur krypgrunden. Efter henne Kullberg, blå om läpparna, i en säck.",
   )
   await story.say(
     "kari",
@@ -76,7 +74,7 @@ export const ch4 = async (ctx: Ctx) => {
   )
   await story.say(
     "kullberg",
-    "Hon har legat där under hela kvällen, badmästarn! Under oss! Med en filt och en termos!",
+    "Hon har legat där under oss hela kvällen! Med en filt och en termos!",
   )
   await story.say(
     "kari",
@@ -316,7 +314,7 @@ export const ch4 = async (ctx: Ctx) => {
     "Ingen säger något. Alla tittar på hinken och skopan, som om de kunde svara.",
   )
   scene.focus(SPOT.bucket)
-  await story.wait(1600)
+  await story.wait(1000)
   scene.focus(null)
 }
 
@@ -403,7 +401,7 @@ export const ch5 = async (ctx: Ctx) => {
   )
   await story.say("agda", "Pertti, kära du. Hjälp mig med maskorna.")
   await story.narrate(
-    "Hon räcker honom halsduken. Pertti läser den som en tidning.",
+    "Hon räcker honom halsduken. Han läser den som en tidning.",
   )
   await story.closeup(scarf(0), "Rät är kort. Avig är lång.")
   await story.say("pertti", "Elva. Över.")
@@ -438,20 +436,26 @@ export const ch5 = async (ctx: Ctx) => {
     )
   await story.say(
     "agda",
-    "Jag gav honom regeln för elva år sedan, så att han skulle sluta svimma. Sen blev den mitt tecken. Ingen tittar två gånger på en bokhållare som tar tre skopor.",
+    "Jag gav honom regeln så att han skulle sluta svimma. Sen blev den mitt tecken.",
+  )
+  const blame = await story.choose([
+    "”Du använde honom.”",
+    "”Varför just Andreas?”",
+  ])
+  await story.say(
+    "agda",
+    blame === 0
+      ? "Ja. Som en sköld, och utan att fråga. Det ska jag bära."
+      : "Ingen tittar två gånger på en bokhållare som tar tre skopor. Jag frågade honom aldrig. Det ska jag bära.",
+  )
+  await story.wait(700)
+  await story.say(
+    "agda",
+    "Fyrtioett människor har jag fått över fjärden i år. I natt gick elva till, medan den där mannen var upptagen med stackars Andreas.",
   )
   await story.say(
     "agda",
-    "Jag gjorde honom till en sköld utan att fråga honom. Det är mitt fel, och det ska jag bära.",
-  )
-  await story.wait(1200)
-  await story.say(
-    "agda",
-    "Jag har flyttat fyrtioett människor över fjärden i år. I natt gick elva till, medan den där mannen var upptagen med stackars Andreas.",
-  )
-  await story.say(
-    "agda",
-    "Jag stod här i hörnet med min blå lampa. Jag såg två gestalter gå mot stegen. En i träskor. Jag trodde att det var mig de letade efter, så jag släckte lampan och höll andan.",
+    "Jag stod i hörnet med min blå lampa. Två gestalter gick mot stegen, en i träskor. Jag trodde att de letade efter mig, så jag släckte och höll andan.",
   )
   story.gain("agdaSaw")
   await story.deduce(
@@ -469,11 +473,11 @@ export const ch5 = async (ctx: Ctx) => {
       ? "Du hade tre steg kvar till honom, och han hade redan hört dig. Tre steg till, och du hade legat bredvid Andreas nu."
       : "Han ropade ditt namn. Du skulle ha gått rakt in i honom. Du skulle ha legat bredvid Andreas nu.",
   )
-  await story.wait(1400)
+  await story.wait(900)
   await story.say("agda", "Jag är ledsen, lilla vän. Jag skulle göra det igen.")
   const reply = await story.choose(["Säg ingenting.", "”Jag vet.”"])
   if (reply === 1) await story.say("keeper", "Jag vet.")
-  else await story.wait(1600)
+  else await story.wait(900)
   story.dark("city")
   await story.wait(700)
   scene.flashBlue(SPOT.ladder.x + 54, 156, 2800)
@@ -555,10 +559,10 @@ export const ch6 = async (ctx: Ctx) => {
   )
   story.observe = {}
   await story.radio(
-    "Radiotjänst. Klockan är fem. Liljeholmsbron stängs om en timme. Polisen har meddelats.",
+    "Klockan är fem. Liljeholmsbron stängs om en timme. Polisen har meddelats.",
   )
   await story.narrate(
-    "De andra slumrar i värmen. Pertti snarkar. Kort, kort, långt. Du har en timme. Ordning, skulle direktören säga. Gärna det.",
+    "De andra slumrar i värmen. Pertti snarkar. Kort, kort, långt. Du har en timme.",
   )
   if (story.flags.exposed)
     await story.narrate(

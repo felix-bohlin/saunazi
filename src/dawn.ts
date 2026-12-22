@@ -257,7 +257,7 @@ export const dawn = async (ctx: Ctx) => {
       ? "Och ni andra? En finsk spion, en sångerska som talar med Moskva och en tipsförsäljare. Ni såg vad som hände fru Wallin. Vem av er vill anförtro sig åt badmästaren?"
       : "Och ni andra? En finsk spion, en sångerska som talar med Moskva, en tipsförsäljare och en tant med en blå lampa. Vem av er vill prata med polisen?",
   )
-  await story.wait(1600)
+  await story.wait(1000)
   const speakers = standing(story.flags)
   const held = forced(story.flags)
   if (speakers.pertti) await story.say("pertti", "Jag.")
@@ -292,7 +292,6 @@ export const dawn = async (ctx: Ctx) => {
   ]
   for (const [index, line] of LINES.entries()) {
     await story.choose(["”Får jag kasta på?”"])
-    await story.say("keeper", "Får jag kasta på?")
     if (index === 0) await story.cutIn("KASTA PÅ!")
     if (index === 1 && !speakers.kullberg) {
       await story.say("kullberg", "Äsch. Kasta på, då!")
@@ -307,7 +306,6 @@ export const dawn = async (ctx: Ctx) => {
     await story.say("kallfors", line)
   }
   await story.choose(["”Får jag kasta på?”"])
-  await story.say("keeper", "Får jag kasta på?")
   for (const who of bench) story.bubble(who, "KASTA PÅ!", 1600)
   scene.cast("keeper", SPOT.stove, "work", true)
   story.sound("megaSteam")
@@ -325,7 +323,7 @@ export const dawn = async (ctx: Ctx) => {
   story.sound("achtung")
   scene.swanTo(SPOT.ladder.x + 14)
   void story.walk("kallfors", floor(SPOT.saunaDoor.x + 30))
-  await story.wait(700)
+  await story.task("Följ efter honom ut", SPOT.saunaDoor, { pose: "stand" })
   scene.setBase(null)
   scene.focus({ x: SPOT.ladder.x, y: 122 })
   await story.walk("kallfors", floor(SPOT.ladder.x - 6))
@@ -333,14 +331,14 @@ export const dawn = async (ctx: Ctx) => {
   story.sound("honk")
   await story.caption("[Gustav väser]", { x: SPOT.ladder.x, y: 150 }, 1400)
   await story.narrate(
-    "Gustav har väntat hela natten under pontonen. Han hatar alla, och träskor mest av allt, och nu står det en man på hans däck som inte ens har träskor på sig.",
+    "Gustav har väntat hela natten på en man i träskor. Nu står han där, utan träskor.",
   )
   story.sound("snap")
   scene.cast("kallfors", floor(SPOT.ladder.x + 4), "sit")
   story.sound("thud")
   scene.setFrost(SPOT.ladder.x + 4)
   await story.narrate(
-    "Ett hugg. Kallfors backar, halkar och sätter sig rakt ner i sin egen blöta handduk. Det är arton grader kallt. Handduken fryser fast i däcket på tre sekunder.",
+    "Ett hugg. Kallfors halkar och sätter sig rakt ner i sin egen blöta handduk. Den fryser fast i däcket på tre sekunder.",
   )
   story.sound("ice", 0.6)
   await story.say("kallfors", "Ich… jag… jag sitter fast.")
@@ -391,9 +389,8 @@ export const epilogue = async (ctx: Ctx) => {
   await story.walk("olsson", floor(SPOT.ladder.x + 68), "stand", true)
   await story.say(
     "olsson",
-    "Konstapel Olsson, Söders polis. Det var en olycka, sa de i telefon. Jag hoppas verkligen att det var en olycka. Det är arton grader kallt.",
+    "Olsson, Söders polis. Det var en olycka, sa de i telefon. Det hoppas jag verkligen. Och vem är det där som sitter fastfrusen?",
   )
-  await story.say("olsson", "Och vem är det där som sitter fastfrusen?")
   await story.say(
     "kallfors",
     "Direktör Sten Kallfors! Jag kräver att få tala med legationen!",
@@ -481,7 +478,7 @@ export const epilogue = async (ctx: Ctx) => {
   } else if (agda === 0) {
     await story.say(
       "agda",
-      "Jag är sjuttiotvå år, konstapeln. Jag ser ingenting efter mörkrets inbrott.",
+      "Jag är åttioett år, konstapeln. Jag ser ingenting efter mörkrets inbrott.",
     )
     await story.narrate(
       "Olsson nickar och skriver ”ingenting”. Agda stickar vidare.",

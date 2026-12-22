@@ -75,7 +75,7 @@ export const swim = async ({ scene, story }: Ctx) => {
   await story.wait(600)
   scene.flashBlue(SPOT.ladder.x + 54, 156, 2800)
   await story.narrate(
-    "På andra sidan fjärden blinkar något blått. Två gånger. Hon är sjuttiotvå år, och hon har simmat varje dag i sitt liv.",
+    "På andra sidan fjärden blinkar något blått. Två gånger. Hon är åttioett år, och hon har simmat varje dag i sitt liv.",
   )
   story.dark("none")
 }

@@ -254,11 +254,7 @@ export const ch1 = async (ctx: Ctx) => {
   await story.wait(1200)
   await story.say(
     "kallfors",
-    "Det är allvarliga ord, badmästare. Kom ihåg vem som betalar er lön.",
-  )
-  await story.say(
-    "kallfors",
-    "Vi samlas här igen klockan tolv. Ingen lämnar pontonen.",
+    "Allvarliga ord, badmästare. Kom ihåg vem som betalar er lön. Vi samlas här klockan tolv, och ingen lämnar pontonen.",
   )
   void story.walk("kallfors", floor(300))
   await story.wait(1600)
@@ -321,7 +317,7 @@ export const ch2 = async (ctx: Ctx) => {
   }
   story.heat(1)
   await story.radio(
-    "Klockan är tolv. Radiotjänst sänder i natt särskilda meddelanden om isläget. Ångaren Birgitta sitter fortfarande fast. Bron förblir öppen.",
+    "Klockan är tolv. Ångaren Birgitta sitter fortfarande fast. Bron förblir öppen.",
   )
   await story.say(
     "agda",
@@ -551,11 +547,7 @@ export const ch2 = async (ctx: Ctx) => {
   await story.walk("kallfors", lower(4), "sit")
   await story.say(
     "kallfors",
-    "Så. Två spioner och en olycka. Polisen kommer att bli förtjust.",
-  )
-  await story.say(
-    "kallfors",
-    "Själv satt jag i omklädningsrummet och förde liggaren. Det står svart på vitt.",
+    "Två spioner och en olycka. Polisen blir förtjust. Själv satt jag i omklädningsrummet och förde liggaren. Det står svart på vitt.",
   )
   await story.closeup(
     ledger,
@@ -778,7 +770,7 @@ export const ch3 = async (ctx: Ctx) => {
           )
           await story.say(
             "kullberg",
-            "Ja, ja! Jag gick igenom skåpen i mörkret. Jag trodde att det var meddelanden. Samma skåp, samma torsdag, ett papper. Det ser ju ut som en brevlåda!",
+            "Ja, ja! Jag gick igenom skåpen i mörkret. Samma skåp, varje torsdag, ett papper. Det ser ju ut som en brevlåda!",
           )
           story.gain("kullbergLockers")
         },
@@ -803,16 +795,16 @@ export const ch3 = async (ctx: Ctx) => {
       },
     },
   )
-  await story.say("kullberg", "Men om dikterna bara var dikter…")
-  await story.wait(800)
-  await story.say("kullberg", "…då var det ju…")
+  await story.say("kullberg", "Men om dikterna bara var dikter… då var det ju…")
   await story.narrate(
-    "Kullberg blir grå i ansiktet. Han reser sig och går ut utan handduk, rakt ut i kylan.",
+    "Kullberg blir grå i ansiktet och går, rakt ut i kylan, utan handduk.",
   )
   void story.walk("kullberg", floor(330))
-  await story.wait(1200)
+  const after = await story.choose(["Gå efter honom.", "Låt honom gå."])
+  if (after === 0)
+    await story.say("kallfors", "Låt honom vara, badmästare. Han behöver luft.")
   await story.narrate(
-    "Direktör Kallfors följer honom med blicken. Han räknar något tyst för sig själv.",
+    "Direktören följer honom med blicken. Han räknar tyst för sig själv.",
   )
   scene.remove("kullberg")
 }
