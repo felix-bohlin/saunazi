@@ -558,6 +558,27 @@ body {
   margin: auto 0;
 }
 
+.end-card .end-seen {
+  font-style: italic;
+  opacity: 0.75;
+}
+
+.end-roads {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.end-roads p {
+  align-items: center;
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: 1fr auto;
+}
+
+.end-roads .ui-button {
+  font-size: 0.85rem;
+}
+
 .end-card h1 {
   font-family: var(--serif);
   font-size: 1.7rem;

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { CHAPTERS, ENTRIES, entry, seedBefore } from "../../src/notebook.ts"
+import {
+  CHAPTERS,
+  ENTRIES,
+  entry,
+  seedBefore,
+  type EntryId,
+} from "../../src/notebook.ts"
 
 describe("seedBefore", () => {
   it("starts the night with an empty apron", () => {
@@ -14,7 +20,10 @@ describe("seedBefore", () => {
         )
   })
 
-  it("holds everything by the epilogue", () => {
-    expect(seedBefore("epilogue")).toHaveLength(Object.keys(ENTRIES).length)
+  it("holds everything but the branches by the epilogue", () => {
+    const ids = Object.keys(ENTRIES) as EntryId[]
+    expect(seedBefore("epilogue")).toEqual(
+      ids.filter((id) => !entry(id).branch),
+    )
   })
 })

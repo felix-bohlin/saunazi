@@ -14,7 +14,7 @@ export const CHAPTERS = [
 
 export type Chapter = (typeof CHAPTERS)[number]
 
-type Spec = { chapter: Chapter; kind: Kind; text: string }
+type Spec = { branch?: true; chapter: Chapter; kind: Kind; text: string }
 
 export const KINDS: Record<Kind, string> = {
   dark: "I mörkret, 21:30–21:45",
@@ -194,6 +194,12 @@ export const ENTRIES = {
     kind: "deduction",
     text: "Kallfors fick ärret när han fäktades på ett tyskt universitet, inte i en kälkolycka.",
   },
+  floatingClog: {
+    branch: true,
+    chapter: "ch6",
+    kind: "item",
+    text: "En träsko i storlek 46. Någon har slängt den i vaken, och Gustav låg på den.",
+  },
   frozenClogs: {
     chapter: "ch6",
     kind: "item",
@@ -218,6 +224,12 @@ export const ENTRIES = {
     chapter: "prologue",
     kind: "note",
     text: "Gustav avskyr alla, men allra mest avskyr han träskor.",
+  },
+  heardDoor: {
+    branch: true,
+    chapter: "ch1",
+    kind: "note",
+    text: "Kallfors säger att han hörde dörren till vedboden under larmet. Den hörs bara om man är ute på däcket.",
   },
   kallfors46: {
     chapter: "prologue",
@@ -344,6 +356,12 @@ export const ENTRIES = {
     kind: "deduction",
     text: "Kallfors var inte i omklädningsrummet under övningen. Han ljög.",
   },
+  perfectSchwalbe: {
+    branch: true,
+    chapter: "ch5",
+    kind: "note",
+    text: "Kallfors sa ”Schwalbe” med perfekt tyskt uttal, som om han hade sagt det många gånger förut.",
+  },
   perttiCounts: {
     chapter: "prologue",
     kind: "note",
@@ -394,6 +412,12 @@ export const ENTRIES = {
     kind: "item",
     text: "En returbiljett från Andreas rockficka, Hornstull–Sätra, stämplad i kväll.",
   },
+  sawFolding: {
+    branch: true,
+    chapter: "prologue",
+    kind: "dark",
+    text: "21:41 · Någon står vid stegen och fäller lugnt ihop ett par glasögon.",
+  },
   scarfMorse: {
     chapter: "ch5",
     kind: "deduction",
@@ -438,6 +462,6 @@ export const entry = (id: EntryId): Spec => ENTRIES[id]
 export const seedBefore = (chapter: Chapter) => {
   const limit = CHAPTERS.indexOf(chapter)
   return (Object.keys(ENTRIES) as EntryId[]).filter(
-    (id) => CHAPTERS.indexOf(ENTRIES[id].chapter) < limit,
+    (id) => !entry(id).branch && CHAPTERS.indexOf(entry(id).chapter) < limit,
   )
 }

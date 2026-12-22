@@ -84,6 +84,8 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
   ],
 }
 
+export const DARK = "21:30"
+
 export const prologue = (story: Story, scene: LadlesScene) => {
   for (const [id, looks] of Object.entries(LOOKS))
     story.observe[id as Speaker] = looks
@@ -635,9 +637,14 @@ export const prologue = (story: Story, scene: LadlesScene) => {
       },
     },
     {
-      at: "21:30",
+      at: DARK,
       run: async () => {
-        story.clock("21:30")
+        story.mark("dark")
+        story.date("Tors 25 nov 1943")
+        story.clock(DARK)
+        scene.showGlasses(false)
+        scene.clearPrints()
+        scene.setIce("hole")
         place("keeper", SPOT.switch, "stand", false)
         place("agda", SPOT.agdaCrate, "sit", true)
         place("kallfors", SPOT.ledger, "stand", true)
@@ -730,13 +737,21 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         story.sound("splash")
         await story.caption("”{NAME}!”", { x: 246, y: 138 }, 2200, "shout")
         story.gain("d2140", true)
-        const go = await story.choose(["Gå ut och titta.", "Stanna där du är."])
+        const go = await story.choose(["Gå mot rösten.", "Stanna där du är."])
         if (go === 0) {
+          story.flags.voice = 1
           story.sound("creak")
           await story.caption(
-            "[du öppnar dörren till vedboden. Det är kallt, och du ser ingenting.]",
+            "[du går ut från vedboden och tar ett par steg. Isen lyser svagt i mörkret.]",
             { x: 226, y: 130 },
-            2200,
+            2400,
+          )
+          await story.narrate(
+            "Vid stegen, bara tre steg bort, står någon lång och rakryggad. Du ser bara en skugga. Den håller i något litet och fäller försiktigt ihop det, som man fäller ihop ett par glasögon.",
+          )
+          story.gain("sawFolding", true)
+          await story.narrate(
+            "Skuggan vänder på huvudet. I samma stund är det någon som tar dig i armen.",
           )
           await story.say(
             "agda",
@@ -744,7 +759,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           )
           story.gain("d2141", true)
           await story.narrate(
-            "Du känner igen rösten och går in igen. Det är klart att du gör det.",
+            "Hon drar in dig och stänger dörren. Någon i träskor kommer fram och stannar utanför. Du hinner räkna till tio innan stegen försvinner igen.",
           )
         } else {
           await story.caption(

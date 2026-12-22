@@ -1,0 +1,195 @@
+import { bun } from "./art.ts"
+import { kariLocked, voices, type Ending } from "./paths.ts"
+import { SPOT } from "./scene.ts"
+import { floor, stage, type Ctx } from "./stage.ts"
+
+const HEARD = [
+  "Ingen svarar. Det knäpper i kaminen.",
+  "Det är bara en som svarar.",
+  "Det är bara två som svarar.",
+]
+
+export const unheard = async ({ scene, story }: Ctx) => {
+  if (story.flags.exposed)
+    await story.narrate(
+      "Pertti tittar på stenarna och Vivi tittar på dörren. De har sett vad du gör med andras hemligheter.",
+    )
+  await story.choose(["”Får jag kasta på?”"])
+  await story.say("keeper", "Får jag kasta på?")
+  await story.narrate(HEARD[voices(story.flags)] ?? "")
+  await story.say(
+    "kallfors",
+    "Man frågar först, och sedan rättar man sig efter svaret. För tre skopor borde det väl behövas minst tre som säger ja?",
+  )
+  const way = await story.choose(["Kasta på ändå.", "Häng tillbaka skopan."])
+  if (way === 0) {
+    scene.cast("keeper", SPOT.stove, "work", true)
+    story.sound("megaSteam")
+    await story.wait(700)
+    scene.cast("keeper", SPOT.bucket)
+    story.heat(3)
+    await story.say("kallfors", "Genug!")
+    await story.wait(1200)
+    await story.say("kallfors", "Det räcker, menar jag.")
+    await story.narrate("Alla hörde att det var tyska, men ingen säger något.")
+  } else
+    await story.narrate(
+      "Skopan hänger på sin krok, och allt är i sin ordning. Det är nästan det värsta.",
+    )
+  story.heat(null)
+  await story.thought(
+    "Jag hade rätt om alltihop. Men det hjälper inte när ingen vill stå på min sida.",
+  )
+}
+
+export const accident = async (
+  ctx: Ctx,
+  result: Extract<Ending, "accident" | "swallow">,
+) => {
+  const { scene, story } = ctx
+  const exposed = result === "swallow"
+  story.mode("play")
+  story.date("Fre 26 nov 1943")
+  story.clock("6:30")
+  stage(
+    ctx,
+    {
+      ...(exposed && { agda: floor(SPOT.ladder.x - 8) }),
+      kallfors: floor(SPOT.ladder.x + 48),
+      kullberg: floor(SPOT.ladder.x + 10),
+      pertti: floor(SPOT.ladder.x + 22),
+      vivi: floor(SPOT.ladder.x + 34),
+    },
+    floor(SPOT.ladder.x - 24),
+    false,
+  )
+  scene.focus({ x: SPOT.ladder.x + 26, y: 122 })
+  scene.cast("olsson", SPOT.gangway, "stand", true)
+  await story.narrate(
+    "En ensam polis kommer över landgången med en cykellykta i handen. Han är illröd om näsan.",
+  )
+  await story.walk("olsson", floor(SPOT.ladder.x + 68), "stand", true)
+  await story.say(
+    "olsson",
+    "Konstapel Olsson från Söderpolisen. På telefon sa de att det var en olycka.",
+  )
+  await story.say(
+    "kallfors",
+    "En fruktansvärd olycka, konstapeln. Jag har skrivit ner alltihop, med klockslag.",
+  )
+  await story.narrate(
+    "Han räcker över loggboken, där raden är rak och utan en enda bläckplump. Olsson ser så lättad ut att man kunde tro att han hade fått en varm filt.",
+  )
+  if (exposed) {
+    await story.say(
+      "kallfors",
+      "Sedan har vi en människosmugglare också. Det är fru Wallin där borta. Badmästarn kan intyga det.",
+    )
+    await story.say(
+      "agda",
+      "Jag brukar ta ett morgondopp vid den här tiden, konstapeln.",
+    )
+    await story.say("olsson", "Nu? Det är ju arton minusgrader!")
+    await story.say("agda", "Man tar armbågen först, lilla vän. Kom ihåg det.")
+    story.sound("splash")
+    scene.cast("agda", SPOT.agdaSwim, "swim")
+    await story.wait(1400)
+    scene.remove("agda")
+    await story.narrate(
+      "Olsson står vid stegen med en handduk och väntar i en kvart. Kallfors räknar sekunderna, men till slut ger han upp.",
+    )
+    if (kariLocked(story.flags))
+      await story.narrate(
+        "Medan alla tittar på vaken står Vivi vid nyckelskåpet. En stund senare är omklädningsrummet tomt.",
+      )
+    story.dark("city")
+    await story.wait(600)
+    scene.flashBlue(SPOT.ladder.x + 54, 156, 2800)
+    await story.narrate(
+      "På andra sidan fjärden blinkar ett blått ljus två gånger. Hon är sjuttiotvå år, och hon har simmat varje dag i hela sitt liv.",
+    )
+    story.dark("none")
+  } else {
+    await story.narrate(
+      "Agda är borta. Omklädningsrummet står öppet, och två personer har gått ut på isen, sida vid sida. Hon ljög för Kallfors, och i gengäld släppte han Kari.",
+    )
+  }
+  await story.say("olsson", "Och badmästarn, då? Var det en olycka?")
+  const self = await story.choose(["Berätta allt", "”Det var en olycka.”"])
+  if (self === 0) {
+    await story.say(
+      "keeper",
+      "Han gick med Andreas till stegen. Jag fick en krona för att hålla det mörkt.",
+    )
+    await story.say(
+      "olsson",
+      "Då står badmästarns ord mot direktörens. Men jag skriver ner det i alla fall, och med bläck.",
+    )
+    await story.narrate(
+      "Kallfors ler. Men han släpper inte pennan med blicken förrän Olsson har skrivit klart.",
+    )
+  } else {
+    await story.say("keeper", "Det var en olycka.")
+    await story.narrate("Allt i sin ordning. Nu låter jag precis som han.")
+  }
+  story.dark("black")
+  await story.title(
+    ["Torsdagen den 2 december 1943", "16:00"],
+    "Tryck för att fortsätta",
+    "chapter",
+  )
+  stage(ctx, {}, SPOT.woodshed, false)
+  scene.lightFire(false)
+  story.date("Tors 2 dec 1943")
+  story.clock("16:00")
+  await story.task("Tänd kaminen", SPOT.stove)
+  story.sound("ignite")
+  scene.lightFire()
+  await story.narrate(
+    "Kaminen tar sig. Ingen kommer med någon bulle i dag, men du måste tömma skåp 7.",
+  )
+  await story.closeup(
+    bun(story.name),
+    "En kanelbulle i papper från bryggeriet, med ditt namn i den där fina handstilen. Han hade beställt den i förväg. Nu är det ingen annan som kallar dig vid namn.",
+  )
+  story.sound("click", 0.4)
+  scene.cast("kallfors", SPOT.saunaDoor, "stand", true)
+  await story.walk("kallfors", floor(SPOT.bucket.x + 22), "stand", true)
+  await story.say("kallfors", "Badmästarn, får jag kasta på?")
+  const answer = await story.choose(["”Nej.”", "”Tre skopor, inte fler.”"])
+  if (answer === 0) {
+    await story.say("keeper", "Nej.")
+    await story.wait(1200)
+    await story.narrate(
+      "Det har ingen sagt till honom förut. Det tar en stund innan han förstår att det var ett svar.",
+    )
+  } else {
+    await story.say("keeper", "Tre skopor, inte fler.")
+    story.sound("steam")
+    await story.narrate(
+      "Han klarar två. Den tredje kastar du själv, långsamt, och hela tiden ser du honom i ögonen.",
+    )
+  }
+  await story.walk("kallfors", SPOT.saunaDoor)
+  scene.remove("kallfors")
+  story.sound("honk")
+  await story.narrate(
+    "Träskorna klapprar i väg över däcket. Någonstans under pontonen väser Gustav. Han har inte glömt, och det har inte du heller.",
+  )
+  story.save("epilogue")
+  return story.end(result, [
+    "Kallfors är fortfarande ordförande i Hornstulls Badsällskap, och loggboken är i sin ordning.",
+    exposed
+      ? "Agda kom över. På den här sidan tänds aldrig hennes blå lampa mer."
+      : "Agda ljög för att få ut Kari, och båda två kom över.",
+    exposed
+      ? "Du sa sanningen till fel person. Efter det var det ingen som litade på dig."
+      : "Du hade rätt om allt, men det saknades en röst.",
+    self === 0
+      ? "I polisens papper står ordet mord en enda gång, skrivet med bläck. Det var du som sa det."
+      : "I polisens papper står det att det var en olycka. Du har skrivit under.",
+    answer === 0
+      ? "Någon har sagt nej till direktören. Hela Söder pratar om det."
+      : "Andreas regel gäller fortfarande. Direktören har aldrig klarat den tredje skopan.",
+  ])
+}
