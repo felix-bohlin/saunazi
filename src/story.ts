@@ -10,6 +10,7 @@ import type Phaser from "phaser"
 import { Clock } from "./clock.ts"
 import { ICONS } from "./icons.ts"
 import { Journal } from "./journal.ts"
+import { Moves } from "./moves.ts"
 import { faceCrop } from "./people.ts"
 import {
   CHAPTERS,
@@ -27,6 +28,7 @@ import {
   type Point,
   type Pose,
 } from "./scene.ts"
+import * as saves from "./saves.ts"
 import {
   hush,
   sfx,
@@ -36,16 +38,7 @@ import {
   unlockSound,
   type Sound,
 } from "./sound.ts"
-import {
-  decode,
-  encode,
-  fingerprint,
-  LONGEST,
-  writeRuns,
-  type Move,
-  type MoveKind,
-  type Run,
-} from "./tape.ts"
+import type { Run } from "./tape.ts"
 
 export type Speaker = Cast | "gustav"
 
@@ -66,40 +59,9 @@ type LineKind = "line" | "narration" | "radio" | "testimony" | "thought"
 
 type Person = { color: string; frame: string; name: string }
 
-type Gate = { answer: (value: string) => void; mark: string; prompt: string }
-
-/** Called with the screen as it was just before a move, or after the last. */
-export type OnStep = (step: {
-  index: number
-  kind: MoveKind | "now"
-  prompt: string
-  value: string
-}) => Promise<void>
-
 export const NOBODY = "Badmästarn"
 
-const SAVE = "ladles-save"
-const PAST = "ladles-past"
-const SEEN = "ladles-endings"
-const MARKS = "ladles-crossroads"
 const PATIENCE = 3
-
-const read = <T>(key: string, fallback: T) => {
-  try {
-    const raw = localStorage.getItem(key)
-    return raw ? (JSON.parse(raw) as T) : fallback
-  } catch {
-    return fallback
-  }
-}
-
-const write = (key: string, value: unknown) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    return
-  }
-}
 
 const PEOPLE: Record<Speaker, Person> = {
   agda: { color: "#3d5a9a", frame: "agda_stand", name: "Agda" },
@@ -225,6 +187,7 @@ export class Story {
   chapter: Chapter = "prologue"
   flags: Record<string, number> = {}
   readonly journal = new Journal()
+  readonly moves: Moves
   name = NOBODY
   observe: Partial<Record<Speaker, Observation[]>> = {}
   speed = 1
@@ -237,24 +200,14 @@ export class Story {
   private typing: number | null = null
   private full = ""
   private taskSpot: Point | null = null
-  private taskBusy = false
   private words = 0
   private now = 0
   private looked = new Map<Speaker, number>()
-  private lookWait: { id: Speaker; resolve: () => void } | null = null
   private drag: { panning: boolean; x: number } | null = null
   private taskLabel = ""
   private taskFocus: Point | null = null
   private toastUntil = 0
   private readonly clockwork: Clock
-  private gates = new Map<MoveKind, Gate>()
-  private run: Run | null = null
-  private moves: string[] = []
-  private past: Run[] = []
-  private replaying: Move[] = []
-  private lastMove = 0
-  /** Set by the replay tool to look at every step. */
-  onStep: OnStep | null = null
 
   constructor(root: HTMLElement, scene: LadlesScene) {
     this.root = root
@@ -262,6 +215,14 @@ export class Story {
     this.clockwork = new Clock((dt) => {
       this.now += dt
       return scene.advance(dt)
+    })
+    this.moves = new Moves(this.clockwork, {
+      catchingUp: (on) => this.catchingUp(on),
+      log: (text) => this.journal.add(text),
+      replay: (kind, value) => {
+        if (kind === "look") void this.study(value as Speaker)
+        else scene.panTo(Number(value))
+      },
     })
     $(root, "[data-mute]").addEventListener("click", (event) => {
       const button = event.currentTarget as HTMLElement
@@ -275,7 +236,7 @@ export class Story {
     })
     touch.addEventListener("pointermove", (event) => {
       const drag = this.drag
-      if (!drag || this.asks("tap") || this.asks("choice")) return
+      if (!drag || this.moves.asks("tap") || this.moves.asks("choice")) return
       const dx = event.clientX - drag.x
       if (!drag.panning && Math.abs(dx) < 10) return
       drag.panning = true
@@ -287,7 +248,7 @@ export class Story {
       this.drag = null
       if (!panned) this.touch(event)
       else if (this.scene.pan !== null)
-        this.record("pan", "", `${Math.round(this.scene.pan)}`)
+        this.moves.did("pan", `${Math.round(this.scene.pan)}`)
     })
     $(root, "[data-apron]").addEventListener("click", () => this.sheet())
     $(root, "[data-panel]").addEventListener("click", (event) => {
@@ -298,7 +259,8 @@ export class Story {
       const target = event.target as HTMLElement
       if (target.closest("[data-report]")) this.report()
       const button = target.closest<HTMLElement>("[data-copy-log]")
-      if (button) void this.journal.copy(this.snapshot(), this.tape(), button)
+      if (button)
+        void this.journal.copy(this.snapshot(), this.moves.tape(), button)
     })
   }
 
@@ -312,27 +274,13 @@ export class Story {
 
   /** Where the story stands, and what it is waiting for the player to do. */
   private snapshot() {
-    const picking = $(this.root, "[data-sheet]").dataset.picking
     return {
       book: this.book,
-      busy: this.taskBusy,
       chapter: this.chapter,
       clock: $(this.root, "[data-clock]").textContent,
       flags: this.flags,
       task: $(this.root, "[data-task]").textContent,
-      waitingFor: picking
-        ? "evidence"
-        : this.asks("choice")
-          ? "choice"
-          : this.asks("tap")
-            ? "tap to continue"
-            : this.asks("task")
-              ? "task"
-              : this.lookWait
-                ? `look at ${this.lookWait.id}`
-                : this.asks("done")
-                  ? "free look"
-                  : "the story",
+      waitingFor: this.moves.waitingFor,
       words: this.words,
     }
   }
@@ -347,49 +295,8 @@ export class Story {
     return this.book.includes(id)
   }
 
-  private asks(kind: MoveKind) {
-    return this.gates.has(kind)
-  }
-
-  /** Waits for the player. Every way the story can wait goes through here. */
-  private ask(kind: MoveKind, prompt: string) {
-    return new Promise<string>((resolve) => {
-      const asked = fingerprint(prompt)
-      this.gates.set(kind, {
-        answer: (value) => {
-          this.gates.delete(kind)
-          this.record(kind, asked, value)
-          resolve(value)
-        },
-        mark: asked,
-        prompt,
-      })
-    })
-  }
-
-  private answer(kind: MoveKind, value = "") {
-    this.gates.get(kind)?.answer(value)
-  }
-
   private autoplay(act: () => void, ms: number) {
     if (this.auto && !this.clockwork.virtual) setTimeout(act, ms)
-  }
-
-  private get idle() {
-    return Math.min(LONGEST, (performance.now() - this.lastMove) / 100)
-  }
-
-  private record(
-    kind: MoveKind,
-    asked: string,
-    value: string,
-    at = performance.now(),
-  ) {
-    if (this.clockwork.virtual) return
-    const after = (at - this.lastMove) / 100
-    this.moves.push(encode({ after, kind, mark: asked, value }))
-    this.lastMove = Math.max(this.lastMove, at)
-    this.keep()
   }
 
   /** Lets the player say what is wrong, marked at the moment they asked to. */
@@ -420,7 +327,7 @@ export class Story {
       event.preventDefault()
       const text = input.value.trim().replace(/\s+/g, " ")
       if (!text) return
-      this.record("note", "", text, at)
+      this.moves.did("note", text, at)
       this.journal.add(`** NOTE: ${text}`)
       input.blur()
       box.innerHTML = `
@@ -437,12 +344,6 @@ export class Story {
     })
   }
 
-  private keep() {
-    if (!this.run) return
-    this.run.moves = this.moves.join(" ")
-    write(SAVE, this.run)
-  }
-
   private progress(): Run {
     return {
       book: this.book,
@@ -455,129 +356,24 @@ export class Story {
   }
 
   mark(at: Crossroad) {
-    write(MARKS, { ...Story.marks(), [at]: this.progress() })
-  }
-
-  static marks() {
-    return read<Partial<Record<Crossroad, Run>>>(MARKS, {})
-  }
-
-  private tape() {
-    const run = this.run && { ...this.run, idle: Math.round(this.idle) }
-    return writeRuns([...this.past, ...(run ? [run] : [])])
+    saves.saveCrossroad(at, this.progress())
   }
 
   /** Begins a chapter, or picks up the moves of one that was restored. */
   save(chapter: Chapter, from?: string) {
     this.journal.add(`== ${chapter}`)
-    if (this.run && this.run.chapter !== chapter) {
-      this.past.push({ ...this.run, moves: this.moves.join(" ") })
-      write(PAST, this.past)
-    }
     this.chapter = chapter
-    // A copy, since the book and flags change as the chapter goes on.
-    this.run = structuredClone({
-      ...this.progress(),
-      ...(from ? { from } : {}),
-    })
     if (isCrossroad(chapter)) this.mark(chapter)
-    this.moves = []
-    this.lastMove = performance.now()
-    const moves = this.replaying
-    this.replaying = []
-    if (this.clockwork.virtual) return
-    if (moves.length > 0 || this.onStep) void this.catchUp(moves)
-    else this.keep()
+    this.moves.begin({ ...this.progress(), ...(from ? { from } : {}) })
   }
 
-  private fits(move: Move) {
-    if (move.kind === "pan" || move.kind === "note") return true
-    if (move.kind === "look")
-      return (
-        !this.taskBusy &&
-        (this.asks("task") || this.asks("done") || !!this.lookWait)
-      )
-    return this.asks(move.kind)
+  private catchingUp(on: boolean) {
+    if (!on) this.stopTyping()
+    this.scene.frozen = on
+    this.journal.quiet = on
+    this.root.classList.toggle("is-catching-up", on && !this.moves.onStep)
+    hush(on)
   }
-
-  /** Plays old moves at once, through the same story, to get back to a spot. */
-  private async catchUp(moves: Move[], idle = this.restoredIdle) {
-    const clock = this.clockwork
-    this.scene.frozen = true
-    this.journal.quiet = true
-    this.root.classList.toggle("is-catching-up", !this.onStep)
-    hush(true)
-    const started = clock.start()
-    let last = clock.now()
-    let index = 0
-    let lost = ""
-    try {
-      await started
-      for (const move of moves) {
-        const there = await clock.until(
-          () => this.fits(move),
-          last + move.after * 100,
-        )
-        const gate = this.gates.get(move.kind)
-        if (!there || (gate && gate.mark !== move.mark)) {
-          lost = `${move.kind} ${move.value}`
-          break
-        }
-        await this.onStep?.({
-          index,
-          kind: move.kind,
-          prompt: gate?.prompt ?? "",
-          value: move.value,
-        })
-        last = clock.now()
-        if (move.kind === "look") void this.study(move.value as Speaker)
-        else if (move.kind === "pan") this.scene.panTo(Number(move.value))
-        else if (move.kind !== "note") this.answer(move.kind, move.value)
-        this.moves.push(encode(move))
-        index++
-        await clock.settle()
-      }
-      if (this.onStep) {
-        if (!lost) await clock.until(() => true, last + idle * 100)
-        await this.onStep({
-          index,
-          kind: "now",
-          prompt: lost && `lost: the story has changed before "${lost}"`,
-          value: "",
-        })
-      }
-    } finally {
-      this.stopTyping()
-      clock.stop()
-      this.scene.frozen = false
-      this.journal.quiet = false
-      hush(false)
-      this.root.classList.remove("is-catching-up")
-      this.lastMove = performance.now()
-      this.keep()
-    }
-    this.journal.add(
-      lost
-        ? `-- resumed at move ${index} of ${moves.length}: the story has changed before "${lost}"`
-        : `-- resumed at move ${index}`,
-    )
-  }
-
-  static saved() {
-    const saved = read<Run | null>(SAVE, null)
-    return saved && CHAPTERS.includes(saved.chapter) ? saved : null
-  }
-
-  static forget() {
-    try {
-      localStorage.removeItem(SAVE)
-      localStorage.removeItem(PAST)
-    } catch {
-      return
-    }
-  }
-
-  private restoredIdle = 0
 
   /** Puts a chapter's beginning back. Its moves follow once it is played. */
   restore(saved: Omit<Run, "chapter" | "words"> & { words?: number }) {
@@ -588,13 +384,7 @@ export class Story {
     )
     this.name = saved.name
     this.words = saved.words ?? 0
-    this.restoredIdle = saved.idle ?? 0
-    this.past = read<Run[]>(PAST, [])
-    try {
-      this.replaying = decode(saved.moves ?? "")
-    } catch (error) {
-      this.journal.add(`-- cannot resume: ${String(error)}`)
-    }
+    this.moves.restore(saved)
     this.updateCount()
     $(this.root, "[data-pertti]").hidden = !this.words
     if (this.words) this.showWords()
@@ -681,7 +471,7 @@ export class Story {
     const spot = this.taskSpot
     const point = spot ? scene.project(spot.x, spot.y - 20) : null
     const off = point && (point.x < 0.04 || point.x > 0.96)
-    edge.hidden = !off || this.asks("tap")
+    edge.hidden = !off || this.moves.asks("tap")
     if (point && off) {
       edge.dataset.side = point.x < 0 ? "left" : "right"
       edge.textContent = point.x < 0 ? "◀" : "▶"
@@ -954,12 +744,12 @@ export class Story {
       show.click()
     }, 120)
     show.addEventListener("click", () =>
-      this.answer("evidence", picked.join("+")),
+      this.moves.answer("evidence", picked.join("+")),
     )
     $(sheet, "[data-cancel]").addEventListener("click", () =>
-      this.answer("evidence"),
+      this.moves.answer("evidence"),
     )
-    const shown = await this.ask("evidence", prompt)
+    const shown = await this.moves.ask("evidence", prompt)
     const result = shown.split("+").filter(Boolean) as EntryId[]
     sheet.hidden = true
     delete sheet.dataset.picking
@@ -1197,12 +987,12 @@ export class Story {
   }
 
   private next() {
-    if (this.asks("choice")) return
+    if (this.moves.asks("choice")) return
     if (this.typing) {
       this.stopTyping()
       return
     }
-    this.answer("tap")
+    this.moves.answer("tap")
   }
 
   private async line(who: Speaker | null, text: string, kind: LineKind) {
@@ -1220,7 +1010,7 @@ export class Story {
       this.stopTyping()
       this.next()
     }, 80)
-    await this.ask("tap", `${who ?? kind}: ${text}`)
+    await this.moves.ask("tap", `${who ?? kind}: ${text}`)
     this.scene.speaker = null
   }
 
@@ -1263,9 +1053,9 @@ export class Story {
     this.autoplay(() => $(box, `[data-choice="${auto}"]`).click(), 120)
     for (const button of box.querySelectorAll<HTMLElement>("[data-choice]"))
       button.addEventListener("click", () =>
-        this.answer("choice", button.dataset.choice),
+        this.moves.answer("choice", button.dataset.choice),
       )
-    const picked = Number(await this.ask("choice", options.join(" | ")))
+    const picked = Number(await this.moves.ask("choice", options.join(" | ")))
     this.journal.add(`> picks ${options[picked]}`)
     sfx("click")
     box.innerHTML = ""
@@ -1328,8 +1118,8 @@ export class Story {
           }
         : null
     this.scene.focus(this.taskFocus)
-    this.autoplay(() => this.answer("task"), 200)
-    await this.ask("task", label)
+    this.autoplay(() => this.moves.answer("task"), 200)
+    await this.moves.ask("task", label)
     this.journal.add("> does the task")
     this.taskSpot = null
     this.taskFocus = null
@@ -1354,9 +1144,11 @@ export class Story {
     const box = $(this.root, "[data-choices]")
     box.innerHTML = `<button class="ui-button ui-tonal" type="button" data-done></button>`
     $(box, "[data-done]").textContent = button
-    $(box, "[data-done]").addEventListener("click", () => this.answer("done"))
+    $(box, "[data-done]").addEventListener("click", () =>
+      this.moves.answer("done"),
+    )
     this.autoplay(() => $(box, "[data-done]").click(), 150)
-    await this.ask("done", label)
+    await this.moves.ask("done", label)
     this.journal.add(`> ${button}`)
     box.innerHTML = ""
     this.setTask("")
@@ -1364,18 +1156,15 @@ export class Story {
 
   private touch(event: PointerEvent) {
     unlockSound()
-    if (this.asks("choice")) {
+    if (this.moves.asks("choice")) {
       this.journal.add("> taps the scene, but a choice is open")
       return
     }
-    if (this.asks("tap") || this.typing) {
+    if (this.moves.asks("tap") || this.typing) {
       this.next()
       return
     }
-    if (
-      (!this.asks("task") && !this.lookWait && !this.asks("done")) ||
-      this.taskBusy
-    ) {
+    if (!this.moves.canLook) {
       this.journal.add("> taps the scene, but the story is busy")
       return
     }
@@ -1392,7 +1181,7 @@ export class Story {
     if (!pick) return
     if (pick.kind === "hotspot") {
       sfx("click")
-      this.answer("task")
+      this.moves.answer("task")
       return
     }
     void this.study(pick.id)
@@ -1404,23 +1193,16 @@ export class Story {
     const index = this.looked.get(id) ?? 0
     const look = looks[index % looks.length]
     if (!look) return
-    this.record("look", fingerprint(""), id)
+    this.moves.did("look", id)
     this.looked.set(id, index + 1)
-    this.taskBusy = true
     const choices = $(this.root, "[data-choices]")
     choices.hidden = true
     await this.narrate(look.text)
     if (!this.gain(look.id)) sfx("click", 0.4)
-    this.taskBusy = false
     choices.hidden = false
     this.closeLine()
-    const wait = this.lookWait
-    if (wait?.id === id) {
-      this.lookWait = null
-      wait.resolve()
-      return
-    }
-    this.setTask(this.taskLabel, this.asks("done") ? "hint" : "task")
+    if (this.moves.looked(id)) return
+    this.setTask(this.taskLabel, this.moves.asks("done") ? "hint" : "task")
   }
 
   async lookAt(id: Speaker, label: string) {
@@ -1430,9 +1212,7 @@ export class Story {
     this.journal.add(`look at ${id}: ${label}`)
     if (id !== "gustav") this.scene.speaker = id
     this.autoplay(() => void this.study(id), 200)
-    await new Promise<void>((resolve) => {
-      this.lookWait = { id, resolve }
-    })
+    await this.moves.ask("look", id)
     this.setTask("")
   }
 
@@ -1472,7 +1252,7 @@ export class Story {
     box.hidden = false
     sfx("chime")
     this.autoplay(() => this.next(), 150)
-    await this.ask("tap", `closeup: ${text}`)
+    await this.moves.ask("tap", `closeup: ${text}`)
     box.hidden = true
   }
 
@@ -1488,11 +1268,11 @@ export class Story {
     screen.hidden = false
     const go = () => {
       unlockSound()
-      this.answer("title")
+      this.moves.answer("title")
     }
     screen.addEventListener("click", go)
     this.autoplay(() => screen.click(), 150)
-    await this.ask("title", lines.join(" / "))
+    await this.moves.ask("title", lines.join(" / "))
     screen.removeEventListener("click", go)
     screen.hidden = true
   }
@@ -1553,9 +1333,9 @@ export class Story {
     form.addEventListener("submit", (event) => {
       event.preventDefault()
       const value = input.value.trim()
-      if (value) this.answer("name", value)
+      if (value) this.moves.answer("name", value)
     })
-    const name = await this.ask("name", "name")
+    const name = await this.moves.ask("name", "name")
     input.blur()
     screen.hidden = true
     this.name = name
@@ -1564,9 +1344,8 @@ export class Story {
 
   end(result: Ending, lines: string[]) {
     this.journal.add(`end: ${result}`)
-    const seen = [...new Set([...read<Ending[]>(SEEN, []), result])]
-    write(SEEN, seen)
-    const marks = Story.marks()
+    const seen = saves.see(result)
+    const marks = saves.crossroads()
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `
       <div class="end-card">
@@ -1601,7 +1380,7 @@ export class Story {
     this.renderBook($(screen, ".end-card"), null)
     screen.hidden = false
     $(screen, "[data-again]").addEventListener("click", () => {
-      Story.forget()
+      saves.forget()
       location.href = location.pathname
     })
     return new Promise<Crossroad>((resolve) => {

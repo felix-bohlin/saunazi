@@ -141,13 +141,19 @@ test("a changed story stops where the old moves no longer fit", async ({
   await tapOn(page, "[data-done]")
   const run = await saved(page)
   const moves = run.moves!.split(" ")
-  moves[2] = `t0001`
-  await page.evaluate(
-    (save) => localStorage.setItem("ladles-save", save),
-    JSON.stringify({ ...run, moves: moves.join(" ") }),
-  )
-  await page.goto("/")
-  await page.getByRole("button", { name: /Fortsätt: Kapitel I/ }).click()
+  const resume = async (changed: string[]) => {
+    await page.evaluate(
+      (save) => localStorage.setItem("ladles-save", save),
+      JSON.stringify({ ...run, moves: changed.join(" ") }),
+    )
+    await page.goto("/")
+    await page.getByRole("button", { name: /Fortsätt: Kapitel I/ }).click()
+  }
+  // A line that has been reworded since is still one the player has read.
+  await resume(moves.with(1, "t0001"))
+  await expect(page.locator("[data-done]")).toBeVisible()
+
+  await resume(moves.with(2, "c0001:0"))
   await expect
     .poll(async () => (await saved(page)).moves)
     .toBe(moves.slice(0, 2).join(" "))
