@@ -317,3 +317,42 @@ test("a note is marked at the moment something looked wrong", async ({
   await page.getByRole("button", { name: /Fortsätt: Kapitel I/ }).click()
   await expect.poll(async () => (await saved(page)).moves).toBe(before.moves)
 })
+
+test("a toast stays long enough to read, not counting time away", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  // A hidden page draws no frames, so hold them back until it is shown again.
+  await page.addInitScript(() => {
+    const draw = window.requestAnimationFrame.bind(window)
+    let held: FrameRequestCallback[] = []
+    window.requestAnimationFrame = (callback) =>
+      document.hidden ? held.push(callback) : draw(callback)
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) return
+      for (const callback of held) draw(callback)
+      held = []
+    })
+  })
+  await page.goto("/?from=ch1")
+  await tapOn(page, "[data-done]")
+  const toast = page.locator("[data-toast]")
+  await expect(toast).toContainText("Kallfors har låst grinden")
+
+  const setHidden = (hidden: boolean) =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, "hidden", {
+        configurable: true,
+        value,
+      })
+      document.dispatchEvent(new Event("visibilitychange"))
+    }, hidden)
+  await page.waitForTimeout(2_000)
+  await setHidden(true)
+  await page.waitForTimeout(8_000)
+  await setHidden(false)
+  await page.waitForTimeout(2_500)
+  await expect(toast).toBeVisible()
+  await expect(toast).not.toHaveClass(/is-out/)
+  await expect(toast).toBeHidden({ timeout: 10_000 })
+})
