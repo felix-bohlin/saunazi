@@ -176,7 +176,7 @@ export const MARKUP = `
       <span class="ladles-pertti" data-pertti hidden></span>
       <span class="ladles-heat" data-heat hidden><small>Värme</small><i></i><i></i><i></i><i></i><i></i></span>
     </div>
-    <button class="ui-button ui-tonal ladles-apron" type="button" data-apron aria-label="Förklädet, 0 saker" title="Förklädet">${ICONS.apron}<span data-apron-count>0</span></button>
+    <button class="ui-button ui-tonal ladles-apron" type="button" data-apron aria-label="Förklädet, 0 saker" title="Förklädet">${ICONS.journal}<span data-apron-count>0</span></button>
     <button class="ui-button ui-text ladles-mute" type="button" data-mute aria-label="Ljud" aria-pressed="true" title="Ljud på">${ICONS.soundOn}${ICONS.soundOff}</button>
   </header>
   <p class="ladles-task" data-task></p>
