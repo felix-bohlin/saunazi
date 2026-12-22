@@ -1,4 +1,6 @@
 :root {
+  --serif: Literata, Georgia, serif;
+  --typed: "Courier Prime", "Courier New", monospace;
   --bg: #0b0f1c;
   --ink: #f4f1e8;
   --amber: #ffcf7a;
@@ -195,6 +197,7 @@ body {
 .caption {
   animation: fade-in 0.5s ease-out;
   color: #c8d2ea;
+  font-family: var(--typed);
   font-size: 15px;
   font-style: italic;
   line-height: 1.25;
@@ -209,6 +212,7 @@ body {
 
 .caption[data-kind="shout"] {
   color: #fff;
+  font-family: var(--serif);
   font-size: 22px;
   font-style: normal;
   font-weight: 700;
@@ -281,6 +285,7 @@ body {
 }
 
 .closeup-card p {
+  font-family: var(--serif);
   font-size: 1rem;
   line-height: 1.35;
   margin: 0.5rem 0 0;
@@ -350,7 +355,8 @@ body {
 }
 
 .dialog-text {
-  font-size: 1.04rem;
+  font-family: var(--serif);
+  font-size: 1.02rem;
   line-height: 1.32;
   margin: 0;
 }
@@ -377,7 +383,8 @@ body {
 }
 
 .choices .ui-button {
-  font-size: 1rem;
+  font-family: var(--serif);
+  font-size: 0.98rem;
   justify-content: flex-start;
   min-height: 2.5rem;
   text-align: start;
@@ -411,7 +418,7 @@ body {
 .title-card {
   animation: fade-in 1.2s ease-out;
   cursor: pointer;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--serif);
   text-align: center;
 }
 
@@ -459,7 +466,8 @@ body {
 
 .name-card p,
 .end-card p {
-  font-size: 1.05rem;
+  font-family: var(--serif);
+  font-size: 1rem;
   line-height: 1.4;
   margin: 0;
 }
@@ -473,7 +481,7 @@ body {
 }
 
 .end-card h1 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--serif);
   margin: 0;
 }
 
@@ -494,6 +502,8 @@ body {
 .end-card ul,
 .sheet-card ul {
   display: grid;
+  font-family: var(--typed);
+  font-size: 0.95rem;
   gap: 0.25rem;
   margin: 0;
   padding-inline-start: 1.1rem;

@@ -20,6 +20,15 @@ A _mysdeckare_ (Swedish cosy crime) in a sauna: warm wood, frost, steam, cinnamo
 
 The murder is real, and so is the grief. The war and its victims stay offstage. We joke about the Nazis, never about the people they hunted.
 
+## Language
+
+The game is written in Swedish first. English comes later, once the story works in one language.
+
+- The keeper is _badmästarn_. Guests say "badmästarn" or "du där", and only Andreas uses your name.
+- 1943 manners: titles in the third person ("Varför tio i, direktörn?", "Fröken själv"), and _god afton_.
+- Kallfors speaks flawless Swedish. Under heat it slips first into German word order, with the verb last ("Att ni alltid samma sak svarar"), then into German-Swedish Germlish.
+- The stove is _kaminen_. Never "ugn".
+
 ## The setting
 
 - **Hornstulls Bad & Bastu**, a fictional floating bathhouse moored off Hornstulls strand on Södermalm:
@@ -79,6 +88,7 @@ The murder is real, and so is the grief. The war and its victims stay offstage. 
   - clogs on the deck, for hygiene
 - **The ledger:** he records every member's habits in the society ledger "for the society". He counts everything out loud.
 - **The truth:** he is Oberst von Kaltfuß of German military intelligence. He has spent eight years in Stockholm under a Swedish name that is his German one, translated and blurred (Kalt-fuß becomes Kall-fors). The ledger is his dossier. He's hunting Schwalbe.
+- **The name joke:** Kaltfuß means cold foot. In Swedish he always has "kalla fötter", which is his excuse for the clogs, and Agda calls him "kalla fötter och varma regler". In Swedish, getting cold feet also means losing your nerve, which is what happens to him at dawn. The full name, Oberst von Kaltfuß, is only said out loud at the unmasking.
 - **What he did:**
   - He bought a tip from Kullberg: "Schwalbe is a Thursday regular who answers with three ladles."
   - Andreas fits. In the dark of the drill, Kallfors walked him to the ladder for questioning, and Andreas kept saying he was a bookkeeper.
@@ -288,7 +298,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 - **The climax:**
   - You ask the room "Får jag kasta på?" and the whole bench answers "Kasta på!" The room picks a side.
   - With every throw the heat climbs, and his Swedish cracks.
-  - At the top of the heat the confession comes out in full Germlish: "Three ladles is not a sauna, ihr Schwächlinge!"
+  - At the top of the heat the confession comes out in full Germlish: "Tre skopor ist keine Bastu, ihr Schwächlinge!"
   - He bolts for the deck. Gustav is waiting.
 
 ### Epilogue
@@ -316,7 +326,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 
 ### Devices
 
-- **Chapter cards** styled like a 1940s crime novel, with the hour and a title in Swedish and English.
+- **Chapter cards** styled like a 1940s crime novel, with the hour and a title in Swedish.
 - **Radiotjänst on the radio through the night.** It marks the time and brings in the world outside: the cold front, the bridge, a ship stuck in the ice.
 - **The seating chart.** Everyone comes back to the benches every hour. Who sits next to whom, and who won't, shows alliances and fear without a word.
 - **Heat is pressure:**
@@ -349,7 +359,7 @@ The prologue is playable at `/ladles` (`src/prototype/ladles/`). Add `?from=21:3
   - the sauna, deck and bridge art, redrawn for night and the blackout
   - sprites reskinned as the cast (host → keeper with an apron, Birgitta → Agda, Pertti → Pertti, techbro → Kullberg, hipster → Vivi, a new sprite for Kallfors, the existing swan)
   - heat, steam haze, ask before throwing, one moment at a time, choice cards, bubbles, camera holds, cut-ins
-  - Swedish and English, and Germlish
+  - Germlish for the Nazis, now German-Swedish (the game is Swedish first)
 - **Drop:** tricks, dreams, the time crack, visitors, scores and the leaderboard.
 
 ## Open questions

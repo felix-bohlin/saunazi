@@ -26,7 +26,7 @@ const PEOPLE: Record<Speaker, Person> = {
     frame: "kallfors_stand",
     name: "Direktör Kallfors",
   },
-  keeper: { color: "#4f7f9a", frame: "keeper_stand", name: "You" },
+  keeper: { color: "#4f7f9a", frame: "keeper_stand", name: "Du" },
   kullberg: {
     color: "#d9a43c",
     frame: "kullberg_stand",
@@ -59,8 +59,8 @@ export const MARKUP = `
   <header class="ladles-top">
     <div class="ladles-date"><small>Tors 25 nov 1943</small><b data-clock>16:00</b></div>
     <div class="ladles-pertti" data-pertti hidden></div>
-    <button class="ui-button ui-tonal ladles-apron" type="button" data-apron>Apron <span data-apron-count>0</span></button>
-    <button class="ui-button ui-text ladles-mute" type="button" data-mute>Sound on</button>
+    <button class="ui-button ui-tonal ladles-apron" type="button" data-apron>Förklädet <span data-apron-count>0</span></button>
+    <button class="ui-button ui-text ladles-mute" type="button" data-mute>Ljud på</button>
   </header>
   <p class="ladles-task" data-task></p>
   <main class="ladles-view" data-view>
@@ -95,7 +95,7 @@ type Caption = { at: Point | null; element: HTMLElement }
 export class Story {
   apron: string[] = []
   auto = false
-  name = "Keeper"
+  name = "Badmästarn"
   notes: string[] = []
   observe: Partial<Record<Speaker, Observation[]>> = {}
   speed = 1
@@ -126,8 +126,8 @@ export class Story {
     $(root, "[data-mute]").addEventListener("click", (event) => {
       const muted = toggleMuted()
       ;(event.currentTarget as HTMLElement).textContent = muted
-        ? "Sound off"
-        : "Sound on"
+        ? "Ljud av"
+        : "Ljud på"
     })
     const touch = $(root, "[data-touch]")
     touch.addEventListener("pointerdown", (event) => {
@@ -311,11 +311,11 @@ export class Story {
     }
     sheet.innerHTML = `
       <div class="sheet-card">
-        <h2>In your apron</h2>
+        <h2>I förklädet</h2>
         <ul data-list="apron"></ul>
-        <h2>What you noticed</h2>
+        <h2>Det du har lagt märke till</h2>
         <ul data-list="notes"></ul>
-        <button class="ui-button ui-tonal" type="button">Close</button>
+        <button class="ui-button ui-tonal" type="button">Stäng</button>
       </div>`
     const fill = (list: string, items: string[], empty: string) => {
       const ul = $(sheet, `[data-list="${list}"]`)
@@ -325,8 +325,12 @@ export class Story {
         ul.append(li)
       }
     }
-    fill("apron", this.apron, "Nothing yet.")
-    fill("notes", this.notes, "Nothing yet. Tap people to look at them.")
+    fill("apron", this.apron, "Ingenting än.")
+    fill(
+      "notes",
+      this.notes,
+      "Ingenting än. Tryck på folk för att titta på dem.",
+    )
     sheet.hidden = false
     $(sheet, "button").addEventListener("click", () => {
       sheet.hidden = true
@@ -467,7 +471,7 @@ export class Story {
     this.perttiWords += words
     const badge = $(this.root, "[data-pertti]")
     badge.hidden = false
-    badge.textContent = `Pertti: ${this.perttiWords} words tonight`
+    badge.textContent = `Pertti: ${this.perttiWords} ord i kväll`
     badge.classList.remove("is-bump")
     void badge.offsetWidth
     badge.classList.add("is-bump")
@@ -624,7 +628,7 @@ export class Story {
     box.hidden = true
   }
 
-  async title(lines: string[], tap = "Tap to continue") {
+  async title(lines: string[], tap = "Tryck för att fortsätta") {
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `<div class="title-card">${lines
       .map((_, index) => `<p data-line="${index}"></p>`)
@@ -651,15 +655,15 @@ export class Story {
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `
       <form class="name-card">
-        <p>You keep the stove hot, the water cold and the rules kept at Hornstulls Bad &amp; Bastu.</p>
-        <p>Nobody here ever asks your name.</p>
+        <p>Du är badmästare på Hornstulls Bad &amp; Bastu. Du håller kaminen varm, vattnet kallt och reglerna i ordning.</p>
+        <p>Här frågar ingen vad du heter.</p>
         <div class="ui-field">
-          <label class="ui-label" for="keeper-name">What is it?</label>
+          <label class="ui-label" for="keeper-name">Vad heter du?</label>
           <span class="ui-field-container">
-            <input id="keeper-name" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name" required>
+            <input id="keeper-name" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ditt namn" required>
           </span>
         </div>
-        <button class="ui-button ui-filled ui-primary" type="submit">That's me</button>
+        <button class="ui-button ui-filled ui-primary" type="submit">Det är jag</button>
       </form>`
     screen.hidden = false
     const form = $<HTMLFormElement>(screen, "form")
@@ -686,17 +690,17 @@ export class Story {
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `
       <div class="end-card">
-        <h1>End of the prologue</h1>
+        <h1>Slut på prologen</h1>
         <p class="end-next"></p>
-        <h2>In your apron</h2>
+        <h2>I förklädet</h2>
         <ul data-list="apron"></ul>
-        <h2>What you noticed <small data-count></small></h2>
+        <h2>Det du lade märke till <small data-count></small></h2>
         <ul data-list="notes"></ul>
-        <p class="end-note">This is a prototype of the opening. Tell Claude what you noticed, what you suspect, and what felt slow.</p>
-        <button class="ui-button ui-filled ui-primary" type="button" data-again>Play it again</button>
+        <p class="end-note">Det här är en prototyp av inledningen. Berätta för Claude vad du lade märke till, vad du misstänker och vad som kändes segt.</p>
+        <button class="ui-button ui-filled ui-primary" type="button" data-again>Spela igen</button>
       </div>`
     $(screen, ".end-next").textContent = next
-    $(screen, "[data-count]").textContent = `${this.notes.length} of ${total}`
+    $(screen, "[data-count]").textContent = `${this.notes.length} av ${total}`
     const fill = (list: string, items: string[], empty: string) => {
       const ul = $(screen, `[data-list="${list}"]`)
       for (const item of items.length ? items : [empty]) {
@@ -705,11 +709,11 @@ export class Story {
         ul.append(li)
       }
     }
-    fill("apron", this.apron, "Nothing.")
+    fill("apron", this.apron, "Ingenting.")
     fill(
       "notes",
       this.notes,
-      "You didn't stop to look at anyone. Next time, tap people.",
+      "Du stannade aldrig för att titta på någon. Tryck på folk nästa gång.",
     )
     screen.hidden = false
     $(screen, "[data-again]").addEventListener("click", () => location.reload())
