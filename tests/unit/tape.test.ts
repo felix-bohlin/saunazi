@@ -94,4 +94,28 @@ describe("Clock", () => {
     await clock.start()
     expect(await clock.until(() => false, 500)).toBe(false)
   })
+
+  it("goes on when one thing sets off another", async () => {
+    let walking = 2
+    let arrived: (() => void) | null = null
+    const walk = () => {
+      walking = 2
+      return new Promise<void>((resolve) => {
+        arrived = resolve
+      })
+    }
+    const clock = new Clock(() => {
+      if (walking > 0 && --walking === 0) arrived?.()
+      return walking > 0
+    })
+    await clock.start()
+    let there = false
+    void walk()
+      .then(walk)
+      .then(() => clock.wait(500))
+      .then(() => {
+        there = true
+      })
+    expect(await clock.until(() => there, 0)).toBe(true)
+  })
 })

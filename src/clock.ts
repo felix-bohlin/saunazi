@@ -45,6 +45,7 @@ export class Clock {
 
   /** Runs until `ready`. False if the story stops first without getting there. */
   async until(ready: () => boolean, least: number) {
+    let still = 0
     while (this.time < least || !ready()) {
       const before = this.timers.length
       this.time += STEP
@@ -58,8 +59,9 @@ export class Clock {
         await settle()
       }
       await settle()
-      if (!moving && before === 0 && this.time >= least && !ready())
-        return false
+      // Something that just came to an end may have set off something else.
+      still = moving || before > 0 ? 0 : still + 1
+      if (still > 1 && this.time >= least && !ready()) return false
     }
     return true
   }
