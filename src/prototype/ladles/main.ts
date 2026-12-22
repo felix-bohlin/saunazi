@@ -13,12 +13,16 @@ import { dawn, epilogue } from "./dawn.ts"
 import { ch1, ch2, ch3 } from "./hours.ts"
 import { ch4, ch5, ch6 } from "./late.ts"
 import { CHAPTERS, seedBefore, type Chapter } from "./notebook.ts"
-import { prologue } from "./prologue.ts"
+import { DARK, prologue } from "./prologue.ts"
 import { LadlesScene, VIEW_WIDTH } from "./scene.ts"
-import type { Ctx } from "./stage.ts"
+import type { Crossroad } from "./paths.ts"
+import { stage, type Ctx } from "./stage.ts"
 import { MARKUP, Story } from "./story.ts"
 
-const RUN: Record<Exclude<Chapter, "prologue">, (ctx: Ctx) => Promise<void>> = {
+const RUN: Record<
+  Exclude<Chapter, "prologue">,
+  (ctx: Ctx) => Promise<Crossroad | void>
+> = {
   ch1,
   ch2,
   ch3,
@@ -127,26 +131,39 @@ if (app) {
         beats.findIndex((beat) => beat.at === from),
       )
       if (start > 0) {
-        story.name = params.get("name") ?? "Saga"
+        if (story.book.length === 0) story.name = params.get("name") ?? "Saga"
         story.mode("play")
         scene.lightFire()
       }
       for (const beat of beats.slice(start)) await beat.run()
     }
-    const play = async (first: Chapter, from: string | null = null) => {
+    const play = async (
+      first: Chapter,
+      from: string | null = null,
+    ): Promise<void> => {
+      let back: Crossroad | null = null
       for (const chapter of CHAPTERS.slice(CHAPTERS.indexOf(first))) {
         if (chapter === "prologue") await runPrologue(from)
         else {
           story.save(chapter)
-          await RUN[chapter](ctx)
+          back = (await RUN[chapter](ctx)) ?? null
         }
       }
+      if (!back) return
+      stage(ctx, {})
+      if (back === "dark") await play("prologue", DARK)
+      else await play(back)
     }
     const from = params.get("from")
     if (isChapter(from) && from !== "prologue") {
       story.restore({
         book: seedBefore(from),
-        flags: {},
+        flags: Object.fromEntries(
+          (params.get("flags") ?? "")
+            .split(",")
+            .filter(Boolean)
+            .map((flag) => [flag, 1]),
+        ),
         name: params.get("name") ?? "Saga",
       })
       await play(from)
