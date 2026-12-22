@@ -8,6 +8,7 @@ import {
 } from "./paths.ts"
 import type Phaser from "phaser"
 import { Clock } from "./clock.ts"
+import { ICONS } from "./icons.ts"
 import { Journal } from "./journal.ts"
 import { faceCrop } from "./people.ts"
 import {
@@ -175,8 +176,8 @@ export const MARKUP = `
       <span class="ladles-pertti" data-pertti hidden></span>
       <span class="ladles-heat" data-heat hidden><small>Värme</small><i></i><i></i><i></i><i></i><i></i></span>
     </div>
-    <button class="ui-button ui-tonal ladles-apron" type="button" data-apron>Förklädet <span data-apron-count>0</span></button>
-    <button class="ui-button ui-text ladles-mute" type="button" data-mute>Ljud på</button>
+    <button class="ui-button ui-tonal ladles-apron" type="button" data-apron aria-label="Förklädet, 0 saker" title="Förklädet">${ICONS.apron}<span data-apron-count>0</span></button>
+    <button class="ui-button ui-text ladles-mute" type="button" data-mute aria-label="Ljud" aria-pressed="true" title="Ljud på">${ICONS.soundOn}${ICONS.soundOff}</button>
   </header>
   <p class="ladles-task" data-task></p>
   <main class="ladles-view" data-view>
@@ -257,10 +258,10 @@ export class Story {
       return scene.advance(dt)
     })
     $(root, "[data-mute]").addEventListener("click", (event) => {
+      const button = event.currentTarget as HTMLElement
       const muted = toggleMuted()
-      ;(event.currentTarget as HTMLElement).textContent = muted
-        ? "Ljud av"
-        : "Ljud på"
+      button.setAttribute("aria-pressed", String(!muted))
+      button.title = muted ? "Ljud av" : "Ljud på"
     })
     const touch = $(root, "[data-touch]")
     touch.addEventListener("pointerdown", (event) => {
@@ -737,7 +738,12 @@ export class Story {
 
   private updateCount(bump = false) {
     const button = $(this.root, "[data-apron]")
-    $(button, "[data-apron-count]").textContent = `${this.book.length}`
+    const count = this.book.length
+    $(button, "[data-apron-count]").textContent = `${count}`
+    button.setAttribute(
+      "aria-label",
+      `Förklädet, ${count} ${count === 1 ? "sak" : "saker"}`,
+    )
     if (!bump) return
     button.classList.remove("is-bump")
     void button.offsetWidth
