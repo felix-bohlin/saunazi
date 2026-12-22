@@ -741,7 +741,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         story.gain("d2140", true)
         const go = await story.choose(["Gå mot rösten.", "Stanna där du är."])
         if (go === 0) {
-          story.flags.voice = 1
+          story.happened("wentToTheVoice")
           story.sound("creak")
           await story.caption(
             "[du går ut från vedboden och tar ett par steg. Isen lyser svagt i mörkret.]",
@@ -981,8 +981,8 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           "Ja, direktörn.",
           "Han svimmade inte, direktörn.",
         ])
-        story.flags.objected = objection
         if (objection === 1) {
+          story.happened("objected")
           await story.say(
             "kallfors",
             "Ni har haft en lång kväll, badmästarn. Hämta mer ved, sa jag.",
