@@ -7,8 +7,8 @@ import {
   LOWER_BENCH_X,
   SEAT_Y,
   STONES,
-} from "../../game/scenery.ts"
-import { FLOOR_Y, HEIGHT, WIDTH } from "../../sim/layout.ts"
+} from "./scenery.ts"
+import { FLOOR_Y, HEIGHT, WIDTH } from "./layout.ts"
 
 export const ATLAS = "sprites"
 export const VIEW_WIDTH = 180

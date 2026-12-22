@@ -1,4 +1,4 @@
-import { FLOOR_Y } from "../../sim/layout.ts"
+import { FLOOR_Y } from "./layout.ts"
 import {
   BENCH,
   INSIDE,

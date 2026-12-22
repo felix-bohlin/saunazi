@@ -1,4 +1,4 @@
-import { copyText } from "../../ui/clipboard.ts"
+import { copyText } from "./clipboard.ts"
 
 const KEY = "ladles-log"
 const LIMIT = 800

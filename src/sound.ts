@@ -1,5 +1,5 @@
-import { SFX, type SfxName } from "../../audio/sfx.ts"
-import { level, Synth } from "../../audio/synth.ts"
+import { SFX, type SfxName } from "./audio/sfx.ts"
+import { level, Synth } from "./audio/synth.ts"
 
 export type Sound = SfxName
 

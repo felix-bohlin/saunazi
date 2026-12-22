@@ -1,4 +1,4 @@
-import { FLOOR_Y } from "../../sim/layout.ts"
+import { FLOOR_Y } from "./layout.ts"
 import { bun, prints } from "./art.ts"
 import {
   SPOT,

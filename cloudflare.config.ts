@@ -1,6 +1,6 @@
 import { bindings, defineConfig } from "cf/config"
 
-export default defineConfig((ctx) => ({
+export default defineConfig(() => ({
   worker: {
     assets: {
       notFoundHandling: "single-page-application",
@@ -9,17 +9,10 @@ export default defineConfig((ctx) => ({
     compatibilityDate: "2026-12-01",
     entrypoint: "./worker/index.ts",
     env: {
-      AUTH_LIMITER: bindings.rateLimit({
-        namespace: "1001",
-        simple: { limit: 20, period: 60 },
-      }),
+      // Unused since the shift game was removed. Kept so a deploy leaves its
+      // accounts, PINs and scores alone.
       DB: bindings.d1({ name: "saunazi" }),
-      MIN_PLAY_RATIO: bindings.text(ctx.mode === "production" ? "0.9" : "0"),
       PIN_PEPPER: bindings.secret(),
-      RUN_LIMITER: bindings.rateLimit({
-        namespace: "1002",
-        simple: { limit: 30, period: 60 },
-      }),
     },
     name: "saunazi",
     observability: { enabled: true },
