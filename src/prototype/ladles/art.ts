@@ -46,10 +46,10 @@ const LEDGER_LINES = [
 ]
 
 export const ledger = `
-<svg viewBox="0 0 160 100" role="img" aria-label="En sida ur sällskapets liggare">
+<svg viewBox="0 0 160 100" role="img" aria-label="En sida ur sällskapets loggbok">
   <rect width="160" height="100" fill="#f1e7cf"/>
   <rect x="0" y="0" width="160" height="12" fill="#2b3d66"/>
-  <text x="80" y="8.5" font-size="6" fill="#f1e7cf" text-anchor="middle" font-family="serif" letter-spacing="1">HORNSTULLS BADSÄLLSKAP · LIGGARE</text>
+  <text x="80" y="8.5" font-size="6" fill="#f1e7cf" text-anchor="middle" font-family="serif" letter-spacing="1">HORNSTULLS BADSÄLLSKAP · LOGGBOK</text>
   <text x="10" y="22" font-size="5.5" fill="#6a5a40" font-family="serif">Torsdagen den 25 november 1943</text>
   ${LEDGER_LINES.map(
     ([time, text], index) =>

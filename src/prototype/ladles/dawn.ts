@@ -37,7 +37,7 @@ export const dawn = async (ctx: Ctx) => {
     "Direktörens besked",
     [
       {
-        text: "Under övningen satt jag i omklädningsrummet och förde liggaren.",
+        text: "Under övningen satt jag i omklädningsrummet och skrev i loggboken.",
         who: "kallfors",
       },
       {
@@ -93,7 +93,7 @@ export const dawn = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Era träskor står längst in i stället, med is i sulorna. Storlek 46. Samma som spåren till stegen.",
+            "Era träskor står längst in i träskostället, med is i sulorna. Storlek 46. Samma som spåren till stegen.",
           )
           await story.say(
             "kallfors",
@@ -108,7 +108,7 @@ export const dawn = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Han sa aldrig var han bodde för att han bodde i Sätra.",
+            "Han sa aldrig var han bodde, därför att han bodde i Sätra.",
           )
           await story.narrate("Det blir alldeles tyst på bänkarna.")
           await story.say(
@@ -290,7 +290,7 @@ export const epilogue = async (ctx: Ctx) => {
   scene.hiss()
   await story.wait(600)
   await story.say("olsson", "Det låter inte som en olycka.")
-  await story.thought("Det är ditt besked nu. Tre beslut.")
+  await story.thought("Nu är det du som ger besked. Tre beslut.")
   const fate = await story.choose([
     "Lämna Kallfors till konstapel Olsson",
     "Lämna Kallfors till Agdas folk",
@@ -381,7 +381,7 @@ export const epilogue = async (ctx: Ctx) => {
     )
   } else {
     await story.narrate(
-      "Du säger ingenting. Ingen frågar igen. Ingen frågar badmästarn någonting. Det har du alltid tyckt om, fram till i natt.",
+      "Du säger ingenting. Ingen frågar igen. Ingen frågar badmästarn någonting. Det har du alltid tyckt om, ända till i natt.",
     )
   }
   story.dark("black")
@@ -398,7 +398,7 @@ export const epilogue = async (ctx: Ctx) => {
   story.sound("ignite")
   scene.lightFire()
   await story.narrate(
-    "Kaminen tar sig. Den gör alltid det. Det är det enda som är som vanligt.",
+    "Kaminen tar sig. Det gör den alltid. Det är det enda som är som vanligt.",
   )
   const kept = agda === 0
   const who = kept ? "agda" : "pertti"
@@ -411,10 +411,10 @@ export const epilogue = async (ctx: Ctx) => {
   if (kept) {
     await story.say(
       "agda",
-      "Han beställde den i förväg. Varje vecka. Bageriet visste inte.",
+      "Han beställde den i förväg. Varje vecka. Bageriet visste ingenting.",
     )
     await story.wait(900)
-    await story.say("agda", "God kväll, {name}.")
+    await story.say("agda", "God afton, {name}.")
   } else {
     await story.narrate(
       "Pertti lägger bullen i din hand. Han tittar på den länge.",

@@ -42,7 +42,7 @@ export const ENTRIES = {
   agdaRope: {
     chapter: "prologue",
     kind: "note",
-    text: "Agda: färska repbrännskador i båda handflatorna.",
+    text: "Agda: färska brännsår efter rep i båda handflatorna.",
   },
   agdaRule: {
     chapter: "prologue",
@@ -137,12 +137,12 @@ export const ENTRIES = {
   d2133: {
     chapter: "prologue",
     kind: "dark",
-    text: "21:33 · En mansröst, lågt: ”…sällskapsärende… ett ord utanför…”",
+    text: "21:33 · En mansröst, lågt: ”…sällskapsärende… på ett ord, utanför…”",
   },
   d2134: {
     chapter: "prologue",
     kind: "dark",
-    text: "21:34 · Träskor på däcket. Och bara fötter.",
+    text: "21:34 · Träskor på däcket. Och nakna fötter.",
   },
   d2135: {
     chapter: "prologue",
@@ -157,7 +157,7 @@ export const ENTRIES = {
   d2137: {
     chapter: "prologue",
     kind: "dark",
-    text: "21:37 · Röster vid stegen, för lågt för att höra.",
+    text: "21:37 · Röster vid stegen. Det gick inte att höra orden.",
   },
   d2138: {
     chapter: "prologue",
@@ -197,12 +197,12 @@ export const ENTRIES = {
   frozenClogs: {
     chapter: "ch6",
     kind: "item",
-    text: "Ett par träskor med is i sulorna, längst in i stället. Storlek 46.",
+    text: "Ett par träskor med is i sulorna, längst in i träskostället. Storlek 46.",
   },
   gate: {
     chapter: "ch1",
     kind: "note",
-    text: "Kallfors har låst grinden till landgången. Nyckeln ligger i liggaren.",
+    text: "Kallfors har låst grinden till landgången. Nyckeln ligger i loggboken.",
   },
   germanKiller: {
     chapter: "ch4",
@@ -222,12 +222,12 @@ export const ENTRIES = {
   kallfors46: {
     chapter: "prologue",
     kind: "note",
-    text: "Kallfors har de största träskorna i stället: storlek 46.",
+    text: "Kallfors har de största träskorna i träskostället: storlek 46.",
   },
   kallforsAlibi: {
     chapter: "ch2",
     kind: "note",
-    text: "Kallfors: ”Jag satt i omklädningsrummet och förde liggaren. 21:45: Övning genomförd. Allt i ordning.”",
+    text: "Kallfors: ”Jag satt i omklädningsrummet och skrev i loggboken. 21:45: Övning genomförd. Allt i ordning.”",
   },
   kallforsAsks: {
     chapter: "prologue",
@@ -312,7 +312,7 @@ export const ENTRIES = {
   ledgerTime: {
     chapter: "prologue",
     kind: "note",
-    text: "Kallfors skrev en rad i liggaren och stängde den klockan 21:28. ”Allt är i ordning.”",
+    text: "Kallfors skrev en rad i loggboken och stängde den klockan 21:28. ”Allt är i ordning.”",
   },
   legationScar: {
     chapter: "ch4",

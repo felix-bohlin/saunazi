@@ -228,7 +228,7 @@ export const ch4 = async (ctx: Ctx) => {
   })
   await story.say("kallfors", "Herr Kullberg. Så bra. Vi var oroliga.")
   const tell = await story.choose([
-    "Säg det om omklädningsrummet.",
+    "Berätta om omklädningsrummet.",
     "Säg ingenting. Inte än.",
   ])
   if (tell === 0) {
@@ -282,7 +282,7 @@ export const ch5 = async (ctx: Ctx) => {
       },
       {
         id: "agdaRope",
-        text: "Repbrännskador i båda handflatorna. Man får sådana av att dra en båt.",
+        text: "Brännsår efter rep i båda handflatorna. Man får sådana av att dra en båt.",
       },
     ],
   }
@@ -367,11 +367,11 @@ export const ch5 = async (ctx: Ctx) => {
   )
   await story.say(
     "agda",
-    "Jag gav honom regeln för elva år sedan, så att han skulle sluta svimma. Sen blev den mitt tecken. Ingen tittar två gånger på en bokhållare som tar tre skopor.",
+    "Jag gav honom regeln för elva år sedan, så att han skulle sluta svimma. Sen blev den mitt tecken. Ingen lägger märke till en bokhållare som tar tre skopor.",
   )
   await story.say(
     "agda",
-    "Jag gjorde honom till en sköld utan att fråga honom. Det är mitt fel, och det ska jag bära.",
+    "Jag gjorde honom till en sköld utan att fråga honom. Det är mitt fel, och det får jag leva med.",
   )
   await story.wait(1200)
   await story.say(
@@ -397,7 +397,7 @@ export const ch5 = async (ctx: Ctx) => {
     "Han ropade ditt namn. Du skulle ha gått rakt in i honom. Du skulle ha legat bredvid Andreas nu.",
   )
   await story.wait(1400)
-  await story.say("agda", "Jag är ledsen, lilla vän. Jag skulle göra det igen.")
+  await story.say("agda", "Förlåt mig, lilla vän. Men jag skulle göra om det.")
   const reply = await story.choose(["Säg ingenting.", "”Jag vet.”"])
   if (reply === 1) await story.say("keeper", "Jag vet.")
   else await story.wait(1600)
@@ -434,14 +434,14 @@ export const ch6 = async (ctx: Ctx) => {
     "Radiotjänst. Klockan är fem. Liljeholmsbron stängs om en timme. Polisen har meddelats.",
   )
   await story.narrate(
-    "De andra slumrar i värmen. Pertti snarkar. Kort, kort, långt. Du har en timme. Ordning, skulle direktören säga. Gärna det.",
+    "De andra slumrar i värmen. Pertti snarkar. Kort, kort, långt. Du har en timme. Ordning, skulle direktören säga. Gärna för mig.",
   )
   await story.thought(
     "Bara en lucka kvar. Vem gick med Andreas till stegen, i träskor?",
   )
   const PLACES = [
     "Träskostället",
-    "Liggaren",
+    "Loggboken",
     "Kallfors sover",
     "Kullberg är vaken",
   ]
@@ -455,7 +455,7 @@ export const ch6 = async (ctx: Ctx) => {
       })
       await story.closeup(
         clogs,
-        "Längst in i stället: ett par träskor med is i sulorna. Storlek 46.",
+        "Längst in i träskostället: ett par träskor med is i sulorna. Storlek 46.",
       )
       story.gain("frozenClogs")
       await story.deduce(
@@ -463,11 +463,11 @@ export const ch6 = async (ctx: Ctx) => {
         "frozenClogs",
         "kallfors46",
         "clogs46",
-        "Vem har de största träskorna i stället?",
+        "Vem har de största träskorna i träskostället?",
       )
     }
     if (place === PLACES[1]) {
-      await story.task("Öppna liggaren", SPOT.ledger, { pose: "stand" })
+      await story.task("Öppna loggboken", SPOT.ledger, { pose: "stand" })
       await story.closeup(
         ledger,
         "”21:45. Övning genomförd. Allt i ordning.” Rak rad, ingen bläckplump.",

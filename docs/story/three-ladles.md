@@ -28,6 +28,7 @@ The game is written in Swedish first. English comes later, once the story works 
 - 1943 manners: titles in the third person ("Varför tio i, direktörn?", "Fröken själv"), and _god afton_.
 - Kallfors speaks flawless Swedish. Under heat it slips first into German word order, with the verb last ("Att ni alltid samma sak svarar"), then into German-Swedish Germlish.
 - The stove is _kaminen_. Never "ugn".
+- The society ledger is _loggboken_. Never "liggaren", which few players know.
 
 ## The setting
 

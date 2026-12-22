@@ -698,7 +698,7 @@ export class Story {
     if (!this.flags.taught) {
       this.flags.taught = 1
       await this.narrate(
-        "Lyssna. Tryck på ”Invänd!” när något inte stämmer med det du vet.",
+        "Lyssna. Tryck på ”Protestera!” när något inte stämmer med det du vet.",
       )
     }
     while (found < need) {
@@ -712,12 +712,12 @@ export class Story {
       )
       this.showLine(statement.who, this.fill(statement.text), "testimony")
       this.scene.speaker = statement.who === "gustav" ? null : statement.who
-      const pick = await this.choose(["Nästa", "Invänd!"], true)
+      const pick = await this.choose(["Nästa", "Protestera!"], true)
       if (pick === 0) {
         await advance()
         continue
       }
-      const [id] = await this.present(`Vad motsäger: ”${statement.text}”`)
+      const [id] = await this.present(`Vad talar emot ”${statement.text}”?`)
       if (!id) continue
       const hit = hits.find(
         (item) =>
@@ -777,7 +777,7 @@ export class Story {
       )
         break
       if (picked.length === 0) {
-        await this.thought("Tänk. Två saker du vet, som hänger ihop.")
+        await this.thought("Tänk efter. Två saker du vet, som hänger ihop.")
         continue
       }
       misses++
@@ -1186,7 +1186,7 @@ export class Story {
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `
       <form class="name-card">
-        <p>Du är badmästare på Hornstulls Bad &amp; Bastu. Du håller kaminen varm, vattnet kallt och reglerna i ordning.</p>
+        <p>Du är badmästare på Hornstulls Bad &amp; Bastu. Du håller kaminen varm, vattnet kallt och ser till att reglerna följs.</p>
         <p>Här frågar ingen vad du heter.</p>
         <div class="ui-field">
           <label class="ui-label" for="keeper-name">Vad heter du?</label>
