@@ -233,7 +233,7 @@ export const ch1 = async (ctx: Ctx) => {
   )
   await story.deduce(
     "Den som hade träskor gick tillbaka. Var är den personen nu? Välj två ledtrådar.",
-    "printsClogs",
+    ["printsClogs", "d2142"],
     "gate",
     "cameBack",
     "Grinden är låst, så ingen har kunnat gå i land.",
