@@ -2,6 +2,7 @@ import { bun } from "./art.ts"
 import { forced, kariLocked, voices, type Ending } from "./paths.ts"
 import { SPOT } from "./scene.ts"
 import { floor, stage, type Ctx } from "./stage.ts"
+import { onRecord, secretKrona, wordOfKallfors, type Dawn } from "./thursday.ts"
 
 const HEARD = [
   "Ingen svarar. Det knäpper i kaminen.",
@@ -82,8 +83,16 @@ export const swim = async ({ scene, story }: Ctx) => {
 export const empty = async (
   { scene, story }: Ctx,
   fate: string,
-  kept: boolean,
+  { agda, confessed, taker }: Dawn,
 ) => {
+  const ctx = { scene, story }
+  const kept = agda === "kept"
+  await wordOfKallfors(ctx, taker)
+  if (confessed) {
+    await story.narrate(
+      "Det har kommit ett kuvert från Söderpolisen också. I det ligger ett kvitto på en krona, utställt på dig. De har stavat namnet fel.",
+    )
+  } else await secretKrona(ctx)
   await story.narrate(
     "Klockan blir sex och sedan sju. Bastun är varm, men det kommer ingen.",
   )
@@ -131,6 +140,7 @@ export const empty = async (
       : kept
         ? "Ibland hänger Agda något på dörren, men hon stannar aldrig."
         : "Agda har slutat komma på torsdagarna.",
+    onRecord(confessed),
     "Du hade rätt om Kallfors, men du gjorde precis som han.",
   ])
 }
@@ -221,6 +231,18 @@ export const accident = async (
   story.sound("click", 0.4)
   scene.cast("kallfors", SPOT.saunaDoor, "stand", true)
   await story.walk("kallfors", floor(SPOT.bucket.x + 22), "stand", true)
+  if (self === 0) {
+    await story.say(
+      "kallfors",
+      "Jag har fått läsa polisens papper. Ni har gott minne, badmästarn.",
+    )
+    await story.narrate("Han säger det vänligt, och det är det värsta med det.")
+  } else {
+    story.sound("plink")
+    await story.narrate(
+      "Han lägger en krona på bänken. ”För besväret”, säger han.",
+    )
+  }
   await story.say("kallfors", "Badmästarn, får jag kasta på?")
   const answer = await story.choose(["”Nej.”", "”Tre skopor, inte fler.”"])
   if (answer === 0) {

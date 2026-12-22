@@ -9,6 +9,7 @@ import {
 } from "./paths.ts"
 import { SPOT } from "./scene.ts"
 import { floor, lower, stage, upper, type Ctx } from "./stage.ts"
+import { aWeekLater, onRecord, type Dawn } from "./thursday.ts"
 import { accident, empty, swim, unheard } from "./unheard.ts"
 
 const BENCH = ["agda", "kullberg", "pertti", "vivi"] as const
@@ -568,7 +569,13 @@ export const epilogue = async (ctx: Ctx) => {
     "Kallfors lämnade pontonen i en roddbåt. Ingen i Stockholm såg honom igen.",
     "Kallfors pratade länge på Östermalm, på ett språk som han inte trodde att han kunde.",
   ]
-  if (result === "empty") return empty(ctx, fates[fate] ?? "", kept)
+  const decided: Dawn = {
+    agda: kept ? "kept" : agdaHere ? "named" : "gone",
+    confessed: self === 0,
+    taker: (["police", "agda", "vivi"] as const)[fate] ?? "police",
+  }
+  if (result === "empty") return empty(ctx, fates[fate] ?? "", decided)
+  await aWeekLater(ctx, decided)
   const who = kept ? "agda" : "pertti"
   scene.cast(who, SPOT.saunaDoor, "stand", true)
   await story.walk(who, floor(SPOT.bucket.x + 18), "stand", true)
@@ -603,9 +610,7 @@ export const epilogue = async (ctx: Ctx) => {
       : !agdaHere
         ? "Agda och Kari kom över, men Agda kom aldrig tillbaka. Du lämnade ut den ena och förlorade båda."
         : "Det går inga båtar längre. Agda stickar fortfarande, men halsduken blir aldrig klar.",
-    self === 0
-      ? "Ditt namn står i polisens papper. Det är första gången någon har skrivit upp det."
-      : "Det är bara du som vet vad du gjorde under övningen.",
+    onRecord(self === 0),
     kept
       ? "Agda kom med bullen och sa ditt namn."
       : "Pertti kom med bullen. Han sa bara ett ord, och det var ditt namn.",
