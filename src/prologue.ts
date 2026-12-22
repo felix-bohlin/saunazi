@@ -746,13 +746,34 @@ export const prologue = (story: Story, scene: LadlesScene) => {
             { x: 226, y: 130 },
             2400,
           )
+          story.closeLine()
+          story.remove("agda")
+          const ladder = { x: 240, y: 132 }
+          scene.focus(ladder)
+          scene.setShade("open")
+          await story.wait(1500)
+          const fold = async () => {
+            await story.wait(1600)
+            scene.setShade("folding")
+            await story.wait(900)
+            scene.setShade("folded")
+          }
+          const folding = fold()
           await story.narrate(
             "Vid stegen, bara tre steg bort, står någon lång och rakryggad. Du ser bara en skugga. Den håller i något litet och fäller försiktigt ihop det, som man fäller ihop ett par glasögon.",
           )
+          await folding
+          story.closeLine()
+          scene.focus(ladder)
           story.gain("sawFolding", true)
+          scene.setShade("turned")
+          await story.wait(700)
           await story.narrate(
             "Skuggan vänder på huvudet. I samma stund är det någon som tar dig i armen.",
           )
+          scene.setShade(null)
+          scene.focus(null)
+          scene.cast("agda", { x: 226, y: FLOOR_Y }, "stand", true)
           await story.say(
             "agda",
             "Det är bara någon som tar sig ett dopp, lilla vän. Gå in igen innan du fryser.",
@@ -761,6 +782,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           await story.narrate(
             "Hon drar in dig och stänger dörren. Någon i träskor kommer fram och stannar utanför. Du hinner räkna till tio innan stegen försvinner igen.",
           )
+          scene.cast("agda", SPOT.agdaCrate, "sit", true)
         } else {
           await story.caption(
             "[någon går förbi vedboden och stannar utanför dörren]",

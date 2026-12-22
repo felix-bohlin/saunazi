@@ -13,6 +13,8 @@ const stamp = () => {
 export class Journal {
   private lines: string[] = []
   private saving: number | null = null
+  /** Set while old moves are played again, which are in the log already. */
+  quiet = false
 
   constructor() {
     try {
@@ -35,6 +37,7 @@ export class Journal {
   }
 
   add(text: string) {
+    if (this.quiet) return
     this.lines.push(`${stamp()} ${text}`)
     if (this.lines.length > LIMIT) this.lines.splice(0, 1)
     this.saving ??= window.setTimeout(() => this.save(), SAVE_DELAY)
@@ -45,12 +48,13 @@ export class Journal {
     this.save()
   }
 
-  async copy(state: object, button: HTMLElement) {
+  async copy(state: object, replay: string, button: HTMLElement) {
     const text = [
       "Three Ladles log",
       `build ${BUILD_ID}, ${innerWidth}x${innerHeight}@${devicePixelRatio}`,
       navigator.userAgent,
       `now ${JSON.stringify(state)}`,
+      replay,
       "",
       ...this.lines,
     ].join("\n")
@@ -69,6 +73,7 @@ export class Journal {
         : String(error)
     // A broken frame can throw the same error sixty times a second.
     if (this.lines.at(-1)?.endsWith(`!! ${text}`)) return
+    this.quiet = false
     this.add(`!! ${text}`)
     this.save()
   }

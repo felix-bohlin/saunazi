@@ -6,6 +6,7 @@ export type Sound = SfxName
 let context: AudioContext | null = null
 let synth: Synth | null = null
 let muted = false
+let hushed = false
 
 export const unlockSound = () => {
   if (context) {
@@ -22,18 +23,23 @@ export const unlockSound = () => {
   synth = new Synth(context, out)
 }
 
+/** Silence while the story catches up, whatever the player's own setting. */
+export const hush = (on: boolean) => {
+  hushed = on
+}
+
 export const toggleMuted = () => {
   muted = !muted
   return muted
 }
 
 export const sfx = (name: SfxName, amount = 1, pan = 0) => {
-  if (!synth || muted) return
+  if (!synth || muted || hushed) return
   SFX[name](synth, synth.ctx.currentTime + 0.01, amount, pan)
 }
 
 export const siren = (seconds: number, steady = false) => {
-  if (!synth || muted) return
+  if (!synth || muted || hushed) return
   const at = synth.ctx.currentTime + 0.01
   const sweep = steady ? seconds : 2.4
   for (let start = 0; start < seconds; start += sweep)
@@ -52,7 +58,7 @@ export const siren = (seconds: number, steady = false) => {
 }
 
 export const slam = () => {
-  if (!synth || muted) return
+  if (!synth || muted || hushed) return
   const at = synth.ctx.currentTime + 0.01
   synth.noise({
     at,

@@ -5,3 +5,4 @@ vendor
 public/assets
 .wrangler
 worker-configuration.d.ts
+replays

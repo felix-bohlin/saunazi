@@ -72,6 +72,10 @@ const DEPTH = {
 
 const WALK = 46
 const ZOOM = 1.2
+const SHADE_X = 246
+const SHADE_ZOOM = 2.3
+
+export type Shade = "folded" | "folding" | "open" | "turned"
 const BEYOND = 240
 
 const raised = (y: number) => y < FLOOR_Y - 1
@@ -108,6 +112,9 @@ export class LadlesScene extends Phaser.Scene {
   private focusPoint: Point | null = null
   private base: Point | null = null
   private lift = 0
+  private shade!: Phaser.GameObjects.Graphics
+  private shadeGlow!: Phaser.GameObjects.Graphics
+  private zoom = ZOOM
   private glasses!: Phaser.GameObjects.Graphics
   private hotspot: Point | null = null
   private ice!: Phaser.GameObjects.Graphics
@@ -133,6 +140,9 @@ export class LadlesScene extends Phaser.Scene {
   private blueLamp!: Phaser.GameObjects.Image
   private ember!: Phaser.GameObjects.Image
   private manual: number | null = null
+  /** Time stands still in the scene, except through `advance`. */
+  frozen = false
+  private skew = 0
   private time0 = 0
 
   constructor() {
@@ -231,6 +241,12 @@ export class LadlesScene extends Phaser.Scene {
       .setAlpha(0.35)
       .setDepth(21)
       .setVisible(false)
+    this.shadeGlow = this.add.graphics().setDepth(21).setVisible(false)
+    for (let radius = 12; radius <= 44; radius += 4)
+      this.shadeGlow
+        .fillStyle(0x4f86d8, 0.045)
+        .fillCircle(SHADE_X, FLOOR_Y - 18, radius)
+    this.shade = this.add.graphics().setDepth(22)
     this.cameras.main
       .setBounds(0, -BEYOND, WIDTH, HEIGHT + BEYOND * 2)
       .setZoom(ZOOM)
@@ -438,6 +454,17 @@ export class LadlesScene extends Phaser.Scene {
     this.cameras.main.centerOn(this.manual, view.centerY)
   }
 
+  /** Where the player has moved the view to, if they have. */
+  get pan() {
+    return this.manual
+  }
+
+  panTo(x: number) {
+    this.manual = x
+    const camera = this.cameras.main
+    camera.centerOn(x, camera.scrollY + camera.height / 2)
+  }
+
   setIce(state: "broken" | "hole" | "whole") {
     this.iceState = state
   }
@@ -500,6 +527,7 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   puff(amount = 1) {
+    if (this.frozen) return
     for (let index = 0; index < 2 + amount * 2; index++) {
       const puff = this.add
         .image(
@@ -524,6 +552,7 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   flashBlue(x: number, y: number, ms = 900) {
+    if (this.frozen) return
     this.blueLamp.setPosition(x, y).setVisible(true)
     this.time.delayedCall(ms, () =>
       this.blueLamp.setVisible(false).setPosition(SPOT.agdaCorner.x, 132),
@@ -538,6 +567,48 @@ export class LadlesScene extends Phaser.Scene {
   setHatch(open: boolean) {
     this.hatch = open
     this.drawProps()
+  }
+
+  /** The figure at the ladder, black against the light of the ice. */
+  setShade(pose: Shade | null) {
+    const g = this.shade.clear()
+    this.shadeGlow.setVisible(pose !== null)
+    this.zoom = pose ? SHADE_ZOOM : ZOOM
+    if (!pose) return
+    const x = SHADE_X
+    const turned = pose === "turned"
+    g.fillStyle(0x9fc4e8, 0.35).fillRect(x - 26, FLOOR_Y + 1, 52, 1)
+    g.fillStyle(0x9fc4e8, 0.18).fillRect(x - 18, FLOOR_Y + 4, 36, 1)
+    g.fillStyle(0x010205)
+    g.fillRect(x - 26, FLOOR_Y - 1, 52, 2)
+    g.fillRect(turned ? x - 4 : x - 3, FLOOR_Y - 36, 6, 7)
+    g.fillRect(x - 2, FLOOR_Y - 37, 4, 1)
+    g.fillRect(turned ? x - 5 : x + 3, FLOOR_Y - 33, 1, 2)
+    g.fillRect(x - 1, FLOOR_Y - 29, 3, 2)
+    g.fillRect(x - 5, FLOOR_Y - 27, 10, 3)
+    g.fillRect(x - 4, FLOOR_Y - 24, 8, 9)
+    g.fillRect(x - 5, FLOOR_Y - 15, 10, 8)
+    g.fillRect(x - 4, FLOOR_Y - 7, 3, 6)
+    g.fillRect(x + 1, FLOOR_Y - 7, 3, 6)
+    g.fillRect(x - 5, FLOOR_Y - 2, 5, 2)
+    g.fillRect(x + 1, FLOOR_Y - 2, 5, 2)
+    g.fillRect(x + 4, FLOOR_Y - 26, 2, 6)
+    g.fillRect(x + 4, FLOOR_Y - 21, 5, 2)
+    if (turned) return
+    g.fillStyle(0xd4e8fb)
+    const lens = (left: number) => {
+      const y = FLOOR_Y - 25
+      g.fillRect(x + left + 1, y, 2, 1).fillRect(x + left + 1, y + 3, 2, 1)
+      g.fillRect(x + left, y + 1, 1, 2).fillRect(x + left + 3, y + 1, 1, 2)
+    }
+    if (pose === "open") {
+      lens(8)
+      lens(13)
+      g.fillRect(x + 12, FLOOR_Y - 24, 1, 1)
+    } else if (pose === "folding") {
+      lens(8)
+      g.fillRect(x + 12, FLOOR_Y - 25, 1, 4)
+    } else g.fillRect(x + 8, FLOOR_Y - 23, 4, 1)
   }
 
   setFrost(x: number | null) {
@@ -569,30 +640,45 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number) {
-    const dt = Math.min(0.05, delta / 1000)
-    this.time0 = time / 1000
-    for (const actor of this.actors.values()) this.step(actor, dt)
+    if (this.frozen) this.skew -= delta / 1000
+    this.time0 = time / 1000 + this.skew
+    if (!this.frozen) this.simulate(Math.min(0.05, delta / 1000))
     this.renderActors()
     this.fire.setFrame(`fire_${Math.floor(this.time0 * 8) % 3}`)
     this.stones.setAlpha(this.lit ? 0.45 + Math.sin(this.time0 * 3) * 0.06 : 0)
-    const hissing = this.time0 < this.swanHiss
     this.swan.setFrame(
-      hissing ? "swan_1" : `swan_${Math.floor(this.time0 * 1.5) % 2}`,
+      this.hissing ? "swan_1" : `swan_${Math.floor(this.time0 * 1.5) % 2}`,
     )
+    this.renderIce()
+    this.renderPrints()
+    this.renderMarkers()
+  }
+
+  private get hissing() {
+    return this.time0 < this.swanHiss
+  }
+
+  /** Moves time on by hand while frozen. True while someone is walking. */
+  advance(dt: number) {
+    this.skew += dt
+    this.time0 += dt
+    this.simulate(dt)
+    return [...this.actors.values()].some((actor) => actor.path.length > 0)
+  }
+
+  private simulate(dt: number) {
+    for (const actor of this.actors.values()) this.step(actor, dt)
     if (this.swanTarget !== null) {
       const dx = this.swanTarget - this.swan.x
       if (Math.abs(dx) > 0.5)
         this.swan
           .setX(this.swan.x + Math.sign(dx) * Math.min(Math.abs(dx), 34 * dt))
           .setFlipX(dx < 0)
-    } else if (!hissing)
+    } else if (!this.hissing)
       this.swan
         .setX(222 + Math.sin(this.time0 * 0.25) * 34)
         .setFlipX(Math.cos(this.time0 * 0.25) < 0)
     for (const print of this.prints) print.age += dt
-    this.renderIce()
-    this.renderPrints()
-    this.renderMarkers()
     this.updateCamera(dt)
   }
 
@@ -709,14 +795,18 @@ export class LadlesScene extends Phaser.Scene {
     const keeper = this.actors.get("keeper")
     if (this.manual !== null && keeper?.path.length) this.manual = null
     if (this.manual !== null) return
+    if (camera.zoom !== this.zoom) {
+      const next = camera.zoom + (this.zoom - camera.zoom) * Math.min(1, dt * 2)
+      camera.setZoom(Math.abs(next - this.zoom) < 0.01 ? this.zoom : next)
+    }
     const target =
       this.focusPoint ?? this.base ?? (keeper ? { x: keeper.x, y: 122 } : null)
     if (!target) return
-    const view = camera.worldView
-    const cx = view.centerX || target.x
-    const cy = view.centerY || target.y
+    // Not worldView, which only follows once a frame is drawn.
+    const cx = camera.scrollX + camera.width / 2
+    const cy = camera.scrollY + camera.height / 2
     const k = Math.min(1, dt * 3.2)
-    const ty = target.y + this.lift
+    const ty = target.y + (this.lift * ZOOM) / camera.zoom
     camera.centerOn(cx + (target.x - cx) * k, cy + (ty - cy) * k)
   }
 
@@ -732,6 +822,7 @@ export class LadlesScene extends Phaser.Scene {
     const keeper = this.actors.get("keeper")
     const target =
       this.focusPoint ?? this.base ?? (keeper ? { x: keeper.x, y: 122 } : null)
+    this.cameras.main.setZoom(this.zoom)
     if (target) this.cameras.main.centerOn(target.x, target.y + this.lift)
   }
 

@@ -22,15 +22,24 @@ pnpm dev
 | `pnpm check`       | Format check, lint, typecheck, tests and build                       |
 | `pnpm e2e`         | Playwright tests                                                     |
 | `pnpm opui:update` | Re-vendors opui from its branch (pass another branch as an argument) |
+| `pnpm replay`      | Plays a pasted log again and takes screenshots                       |
 | `pnpm test`        | Unit tests (Node) and Worker tests (workerd)                         |
 
 The address takes a few options for testing: `?from=ch3` starts at a chapter (`ch1` to `ch6`, `dawn` or `epilogue`), `&name=Saga` sets the keeper's name, `&auto` plays by itself and `&speed=12` shortens the waits.
 
 ## Saves and the log
 
-The game saves at the start of every chapter, in the browser.
+Every move the player makes is recorded in the browser: taps, choices, evidence, looks. "Fortsätt" puts the chapter's beginning back and plays the moves again, without waiting, so the player lands where they made their last one (`src/tape.ts`, `src/clock.ts`). Each move carries a fingerprint of what it answered. If the script has changed since, the story stops at the first move that no longer fits, and the player goes on from there.
 
-"Kopiera logg", at the bottom of Förklädet and on the start and end screens, copies a plain-text log: every line, choice, clue and tap, any errors, and what the story was waiting for. It keeps the last 800 events and survives a reload.
+"Kopiera logg", at the bottom of Förklädet and on the start and end screens, copies a plain-text log: every line, choice, clue and tap, any errors, and what the story was waiting for. It keeps the last 800 events and survives a reload. Its `replay` line holds the moves of the whole night.
+
+To see what the player saw, save a pasted log to a file and replay it:
+
+```bash
+pnpm replay log.txt
+```
+
+That takes a screenshot of the moment the log was copied, in `replays/`, with the player's own screen size. `--list` prints every step instead, `--chapter ch2` picks another chapter, `--step 14` or `--find "Kasta på"` another moment, and `--all` takes a screenshot of every step. It runs in Chromium with the code that is checked out, and says so if the log came from another build.
 
 ## opui
 
