@@ -329,6 +329,18 @@ export const ch2 = async (ctx: Ctx) => {
     "Klockan är tolv. Radiotjänst sänder extra rapporter om isläget i natt. Ångaren Birgitta sitter fortfarande fast, och bron är öppen tills vidare.",
   )
   await story.say(
+    "kullberg",
+    "Att ni orkar sitta uppe så här sent, fru Wallin! Ni som är sextioåtta!",
+  )
+  await story.say(
+    "agda",
+    "Det är stickningen som håller mig vaken, herr Kullberg.",
+  )
+  await story.thought(
+    "Sextioåtta? Till mig sa hon att hon var åttioett. Varför ljuger man om det?",
+  )
+  story.gain("agdaAge")
+  await story.say(
     "agda",
     "Om du vill veta vad folk gjorde när det var mörkt får du fråga dem, lilla vän. Men lägg märke till vad de inte säger också.",
   )

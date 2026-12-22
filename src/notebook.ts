@@ -24,6 +24,11 @@ export const KINDS: Record<Kind, string> = {
 }
 
 export const ENTRIES = {
+  agdaAge: {
+    chapter: "ch2",
+    kind: "note",
+    text: "Agda har sagt till dig att hon är åttioett år. Kullberg tror att hon är sextioåtta.",
+  },
   agdaAnswers: {
     chapter: "ch5",
     kind: "note",

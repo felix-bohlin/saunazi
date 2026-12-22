@@ -106,7 +106,7 @@ export const accident = async (
     await story.wait(600)
     scene.flashBlue(SPOT.ladder.x + 54, 156, 2800)
     await story.narrate(
-      "På andra sidan fjärden blinkar ett blått ljus två gånger. Hon är sjuttiotvå år, och hon har simmat varje dag i hela sitt liv.",
+      "På andra sidan fjärden blinkar ett blått ljus två gånger. Ingen vet hur gammal hon är, men simma kan hon.",
     )
     story.dark("none")
   } else {

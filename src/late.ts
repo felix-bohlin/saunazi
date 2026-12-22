@@ -468,6 +468,11 @@ export const ch5 = async (ctx: Ctx) => {
     "agda",
     "I år har jag hjälpt fyrtioåtta människor över fjärden. I natt kom elva till över, medan den där mannen höll på med stackars Andreas.",
   )
+  await story.say("keeper", "Är du ens åttioett år?")
+  await story.say(
+    "agda",
+    "Det säger jag bara till dig. Alla här har fått höra olika saker om mig, lilla vän. Då kan ingen råka berätta något som stämmer.",
+  )
   await story.say(
     "agda",
     "Jag stod här i hörnet med min blå lampa och såg två personer gå mot stegen. Den ena hade träskor. Jag trodde att de letade efter mig, så jag släckte lampan och stod alldeles stilla.",
