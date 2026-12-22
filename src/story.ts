@@ -9,6 +9,7 @@ import {
 import type Phaser from "phaser"
 import { Clock } from "./clock.ts"
 import { Deduction } from "./deduction.ts"
+import { handful, type Step } from "./help.ts"
 import { ICONS } from "./icons.ts"
 import { Journal } from "./journal.ts"
 import { Moves } from "./moves.ts"
@@ -53,7 +54,17 @@ export type Observation = { id: EntryId; text: string }
 
 export type Statement = { text: string; who: Speaker }
 
-export type Hit = Contradiction & { run: () => Promise<void> }
+export type Hit = Contradiction & { run: () => Promise<void> } & (
+    { final: true; hint: string } | { final?: never; hint?: never }
+  )
+
+/** Help with what to pick from the apron. */
+type Help = { lit: boolean; note?: string; step?: Step | undefined }
+
+const HELP = "Tänk efter"
+
+/** What the player answers when they want help rather than to pick. */
+const ASKS = "?"
 
 type Dark = "black" | "blackout" | "city" | "lamp" | "none"
 
@@ -613,6 +624,7 @@ export class Story {
     card: HTMLElement,
     picked: EntryId[] | null,
     filter: Kind | "all" = "all",
+    ids = this.book,
   ) {
     const list = $(card, "[data-book]")
     const chips = card.querySelector<HTMLElement>("[data-filter]")
@@ -620,9 +632,9 @@ export class Story {
     list.classList.add("book")
     if (chips) {
       chips.innerHTML = ""
-      chips.hidden = this.book.length <= 6
-      const counts = new Map<Kind | "all", number>([["all", this.book.length]])
-      for (const id of this.book)
+      chips.hidden = ids.length <= 6
+      const counts = new Map<Kind | "all", number>([["all", ids.length]])
+      for (const id of ids)
         counts.set(ENTRIES[id].kind, (counts.get(ENTRIES[id].kind) ?? 0) + 1)
       for (const kind of FILTERS) {
         const count = counts.get(kind)
@@ -634,20 +646,20 @@ export class Story {
         chip.textContent = `${kind === "all" ? "Allt" : SHORT[kind]} ${count}`
         chip.addEventListener("click", () => {
           sfx("click", 0.3)
-          this.renderBook(card, picked, kind)
+          this.renderBook(card, picked, kind, ids)
           card.querySelector(".sheet-body")?.scrollTo({ top: 0 })
         })
         chips.append(chip)
       }
     }
-    if (this.book.length === 0) {
+    if (ids.length === 0) {
       const empty = document.createElement("p")
       empty.className = "book-empty"
       empty.textContent =
         "Här är det tomt än så länge. Tryck på någon för att titta närmare på dem."
       list.append(empty)
     }
-    for (const group of this.groups(this.book, filter)) {
+    for (const group of this.groups(ids, filter)) {
       const heading = document.createElement("h3")
       heading.textContent = group.label
       list.append(heading)
@@ -693,7 +705,13 @@ export class Story {
     })
   }
 
-  async present(prompt: string, count = 1, expected: EntryId[] = []) {
+  /** Has the player pick from the apron, or ask for help with it. */
+  private async present(
+    prompt: string,
+    count: 1 | 2,
+    expected: EntryId[],
+    help: Help,
+  ): Promise<EntryId[] | "help"> {
     const sheet = $(this.root, "[data-sheet]")
     sheet.dataset.picking = "true"
     this.journal.add(`evidence (${count}): ${prompt}`)
@@ -703,20 +721,44 @@ export class Story {
           <h2 data-prompt></h2>
           <div class="book-filter" data-filter></div>
         </header>
-        <div class="sheet-body"><div data-book></div></div>
+        <div class="sheet-body">
+          <p class="sheet-hint" data-hint hidden></p>
+          <div data-book></div>
+        </div>
         <footer class="sheet-foot sheet-actions">
           <button class="ui-button ui-filled ui-primary" type="button" data-show disabled></button>
           <button class="ui-button ui-tonal" type="button" data-cancel>Inte än</button>
+          <button class="ui-button ui-tonal ui-small think" type="button" data-think>${HELP}</button>
           <button class="ui-button ui-text ui-small copy-log" type="button" data-report>Något är fel</button>
         </footer>
       </div>`
     $(sheet, "[data-prompt]").textContent = this.fill(prompt)
     const show = $<HTMLButtonElement>(sheet, "[data-show]")
     show.textContent = count === 2 ? "Lägg ihop" : "Visa"
-    const picked: EntryId[] = []
-    this.renderBook($(sheet, ".sheet-card"), picked)
+    const answer = expected.slice(0, count)
+    const picked = help.step === "answer" ? [...answer] : []
+    show.disabled = picked.length !== count
+    if (help.note) {
+      const hint = $(sheet, "[data-hint]")
+      hint.textContent = this.fill(help.note)
+      hint.hidden = false
+    }
+    const think = $(sheet, "[data-think]")
+    think.classList.toggle("is-lit", help.lit)
+    think.hidden = help.step === "answer"
+    think.addEventListener("click", () => this.moves.answer("evidence", ASKS))
+    const few = help.step === "few" || help.step === "answer"
+    this.renderBook(
+      $(sheet, ".sheet-card"),
+      picked,
+      "all",
+      few ? handful(this.book, answer, prompt) : this.book,
+    )
     sheet.hidden = false
     const book = $(sheet, "[data-book]")
+    book
+      .querySelector('[aria-pressed="true"]')
+      ?.scrollIntoView({ block: "center" })
     book.addEventListener("click", (event) => {
       const button = (event.target as HTMLElement).closest<HTMLElement>(
         "[data-entry]",
@@ -739,7 +781,7 @@ export class Story {
       sfx("click", 0.4)
     })
     this.autoplay(() => {
-      picked.splice(0, picked.length, ...expected.slice(0, count))
+      picked.splice(0, picked.length, ...answer)
       show.disabled = false
       show.click()
     }, 120)
@@ -750,9 +792,13 @@ export class Story {
       this.moves.answer("evidence"),
     )
     const shown = await this.moves.ask("evidence", prompt)
-    const result = shown.split("+").filter(Boolean) as EntryId[]
     sheet.hidden = true
     delete sheet.dataset.picking
+    if (shown === ASKS) {
+      this.journal.add("> thinks it over")
+      return "help"
+    }
+    const result = shown.split("+").filter(Boolean) as EntryId[]
     this.journal.add(`> shows ${result.join(" + ") || "nothing"}`)
     return result
   }
@@ -801,6 +847,21 @@ export class Story {
         }
       }
     }
+    /** Gives one step of help. True if it is time to pick from the apron. */
+    const think = async (picking: boolean) => {
+      const { at } = testimony
+      const help = testimony.think()
+      if (!help) return false
+      const { hit, step } = help
+      if (step === "answer" || (picking && hit.at === at)) return true
+      await this.thought(
+        step === "hint"
+          ? (hit.hint ?? "")
+          : `Det här stämmer inte: ”${this.fill(statements[hit.at]?.text ?? "")}”`,
+      )
+      return false
+    }
+    let picking = false
     this.setTask(`Vittnesmål: ${title}`, "testimony")
     if (!this.flags.taught) {
       this.flags.taught = 1
@@ -821,20 +882,38 @@ export class Story {
       )
       this.showLine(statement.who, this.fill(statement.text), "testimony")
       this.scene.speaker = statement.who === "gustav" ? null : statement.who
-      const pick = await this.choose(
-        ["Nästa", "Det stämmer inte!"],
-        true,
-        lie ? 1 : 0,
-      )
-      if (pick === 0) {
-        await follow(testimony.next())
-        continue
+      const { help } = testimony
+      const lit = testimony.stuck && !help
+      if (!picking) {
+        const pick = await this.choose(
+          ["Nästa", "Det stämmer inte!"],
+          true,
+          lie ? 1 : 0,
+          { lit },
+        )
+        if (pick === 0) {
+          await follow(testimony.next())
+          continue
+        }
+        if (pick === "help") {
+          picking = await think(false)
+          continue
+        }
       }
-      const [id] = await this.present(
+      picking = false
+      const shown = await this.present(
         `Vad motbevisar det här: ”${statement.text}”`,
         1,
-        lie?.evidence.filter((each) => this.has(each)),
+        lie?.evidence.filter((each) => this.has(each)) ?? [],
+        help && help.hit === lie
+          ? { lit, note: help.hit.hint, step: help.step }
+          : { lit },
       )
+      if (shown === "help") {
+        picking = await think(true)
+        continue
+      }
+      const [id] = shown
       if (!id) continue
       const outcome = testimony.show(id)
       if (outcome.kind === "proof") {
@@ -883,7 +962,7 @@ export class Story {
     first: EntryId | EntryId[],
     second: EntryId | EntryId[],
     gives: EntryId,
-    hint?: string,
+    hint: string,
   ) {
     const deduction = new Deduction(first, second)
     const [a, b] = deduction.halves
@@ -891,16 +970,26 @@ export class Story {
     await this.remember(b)
     for (;;) {
       this.setTask(prompt, "testimony")
-      const picked = await this.present(prompt, 2, [a[0], b[0]] as EntryId[])
+      const { step, stuck } = deduction
+      const picked = await this.present(
+        prompt,
+        2,
+        [a, b].flatMap((half) => half.find((id) => this.has(id)) ?? []),
+        { lit: stuck && !step, ...(step && { note: hint, step }) },
+      )
+      if (picked === "help") {
+        deduction.think()
+        continue
+      }
       const result = deduction.join(picked)
       if (result === "right") break
       if (result === "none") {
-        await this.thought("Tänk efter. Jag ska välja två saker som hör ihop.")
+        await this.thought("Jag ska välja två saker som hör ihop.")
         continue
       }
       sfx("womp", 0.5)
       await this.thought("Nej, de där två hör inte ihop.")
-      if (hint && deduction.stuck) await this.thought(hint)
+      if (deduction.stuck) await this.thought(hint)
     }
     this.setTask("")
     this.gain(gives, true)
@@ -1007,7 +1096,19 @@ export class Story {
     this.scene.focus(this.taskFocus)
   }
 
-  async choose(options: string[], keepLine = false, auto = 0) {
+  async choose(options: string[]): Promise<number>
+  async choose(
+    options: string[],
+    keepLine: boolean,
+    auto: number,
+    help: Pick<Help, "lit">,
+  ): Promise<number | "help">
+  async choose(
+    options: string[],
+    keepLine = false,
+    auto = 0,
+    help?: Pick<Help, "lit">,
+  ) {
     if (!keepLine) this.journal.add(`choice: ${options.join(" | ")}`)
     this.stopTyping()
     const box = $(this.root, "[data-choices]")
@@ -1017,6 +1118,11 @@ export class Story {
           `<button class="ui-button ${index === 0 ? "ui-filled ui-primary" : "ui-tonal"}" type="button" data-choice="${index}">${escape(this.fill(option))}</button>`,
       )
       .join("")
+    if (help)
+      box.insertAdjacentHTML(
+        "beforeend",
+        `<button class="ui-button ui-tonal think${help.lit ? " is-lit" : ""}" type="button" data-choice="${ASKS}">${HELP}</button>`,
+      )
     box.dataset.count = `${options.length}`
     box.dataset.kind = keepLine ? "testimony" : ""
     this.autoplay(() => $(box, `[data-choice="${auto}"]`).click(), 120)
@@ -1024,10 +1130,15 @@ export class Story {
       button.addEventListener("click", () =>
         this.moves.answer("choice", button.dataset.choice),
       )
-    const picked = Number(await this.moves.ask("choice", options.join(" | ")))
-    this.journal.add(`> picks ${options[picked]}`)
+    const answer = await this.moves.ask("choice", options.join(" | "))
     sfx("click")
     box.innerHTML = ""
+    if (answer === ASKS) {
+      this.journal.add("> thinks it over")
+      return "help"
+    }
+    const picked = Number(answer)
+    this.journal.add(`> picks ${options[picked]}`)
     if (!keepLine) this.closeLine()
     return picked
   }

@@ -131,6 +131,7 @@ export const ch4 = async (ctx: Ctx) => {
         at: 3,
         evidence: ["d2137", "d2133"],
         final: true,
+        hint: "Kari säger att hon inte hörde några röster. Men jag hörde ju själv något borta vid stegen.",
         run: async () => {
           await story.say(
             "keeper",

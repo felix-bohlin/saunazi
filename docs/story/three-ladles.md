@@ -402,6 +402,7 @@ The whole night is playable on the index page.
 - **Pacing:** no more than about eight lines, or 45 seconds of reading, in a row without something to do. Chapter VI is a hub of four places in any order, then the deck.
 - **Cross-examination:** a testimony loops statement by statement. "Det stämmer inte!" opens the notebook to pick what contradicts it. A hit that breaks the testimony gets the "NU LJUGER DU!" cut-in. A miss gets a rebuff and then a hint that names more each time; the third miss ends the testimony (see The branches).
 - **Deductions:** pick two entries that belong together. A matching pair gives a new deduction.
+- **Help:** "Tänk efter" is there in every cross-examination and deduction. The first press gives a hint, the second points out the false statement and leaves a handful of entries to pick from, and the third picks the right ones. It never counts as a miss and never adds doubt. It lights up after two misses.
 - **Heat:** the meter fills as you throw. In chapter II, heat is what makes Pertti talk and drives Kallfors out; at dawn it cracks him.
 - **Saving:** the game saves at the start of every chapter. On a reload, a start menu offers to continue.
 - **URL parameters:**

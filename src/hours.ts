@@ -194,6 +194,7 @@ export const ch1 = async (ctx: Ctx) => {
         at: 4,
         evidence: ["printsTwo"],
         final: true,
+        hint: "Var Andreas verkligen ensam där ute? Jag skrapade ju däcket klockan nio, så alla spår måste ha kommit efter det.",
         run: async () => {
           await story.say(
             "keeper",
@@ -387,6 +388,7 @@ export const ch2 = async (ctx: Ctx) => {
         at: 0,
         evidence: ["d2131", "d2136", "d2143"],
         final: true,
+        hint: "Pertti säger att han satt ensam i bastun. Men vad var det jag hörde därifrån när det var mörkt?",
         run: async () => {
           await story.say(
             "keeper",
@@ -792,6 +794,7 @@ export const ch3 = async (ctx: Ctx) => {
         at: 2,
         evidence: ["kronor"],
         final: true,
+        hint: "Kullberg säger att han aldrig har öppnat någon annans skåp. Men vad var det han betalade mig för?",
         run: async () => {
           await story.say(
             "keeper",

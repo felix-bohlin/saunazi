@@ -85,6 +85,39 @@ describe("Testimony", () => {
     expect(testimony.show(WRONG)).toEqual({ kind: "miss", after: [tell] })
   })
 
+  it("thinks a lie over one step at a time, without a miss", () => {
+    const testimony = hear()
+    expect(testimony.think()).toEqual({ hit: LIE, step: "hint" })
+    expect(testimony.at).toBe(0)
+    expect(testimony.think()).toEqual({ hit: LIE, step: "few" })
+    expect(testimony.at).toBe(1)
+    testimony.next()
+    expect(testimony.think()).toEqual({ hit: LIE, step: "answer" })
+    expect(testimony.think()).toEqual({ hit: LIE, step: "answer" })
+    expect(testimony).toMatchObject({ at: 1, misses: 0 })
+  })
+
+  it("thinks over the lie being told, and forgets it once proved", () => {
+    const testimony = hear()
+    testimony.next()
+    testimony.next()
+    expect(testimony.think()).toEqual({ hit: LAST, step: "hint" })
+    testimony.show("gate")
+    expect(testimony.help).toBeUndefined()
+    expect(testimony.think()).toEqual({ hit: LIE, step: "hint" })
+  })
+
+  it("is stuck after two misses, until a lie is proved", () => {
+    const testimony = hear()
+    testimony.next()
+    testimony.show(WRONG)
+    expect(testimony.stuck).toBe(false)
+    testimony.show(WRONG)
+    expect(testimony.stuck).toBe(true)
+    testimony.show("glasses")
+    expect(testimony.stuck).toBe(false)
+  })
+
   it("starts over with the help once a lie is proved", () => {
     const testimony = hear()
     testimony.show(WRONG)
@@ -115,5 +148,15 @@ describe("Deduction", () => {
     expect(deduction.stuck).toBe(false)
     deduction.join(["printsBare", "krona"])
     expect(deduction.stuck).toBe(true)
+  })
+
+  it("thinks it over one step at a time, without a miss", () => {
+    const deduction = deduce()
+    const steps = Array.from({ length: 4 }, () => {
+      deduction.think()
+      return deduction.step
+    })
+    expect(steps).toEqual(["hint", "few", "answer", "answer"])
+    expect(deduction.stuck).toBe(false)
   })
 })

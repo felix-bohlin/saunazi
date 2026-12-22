@@ -934,6 +934,39 @@ button.book-entry {
   grid-template-columns: 1fr auto;
 }
 
+.sheet-foot.sheet-actions .copy-log {
+  grid-column: 2;
+}
+
+.sheet-hint {
+  border-inline-start: 3px solid #7a9cd0;
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1.35;
+  margin: 0;
+  padding-inline-start: 0.6rem;
+}
+
+/* Lit when the keeper has got nowhere for a while. */
+.ladles .think.is-lit {
+  animation: think 1.6s ease-in-out infinite;
+  background: var(--amber);
+  color: #2a2118;
+}
+
+@keyframes think {
+  50% {
+    box-shadow: 0 0 0 4px rgb(255 200 90 / 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ladles .think.is-lit {
+    animation: none;
+  }
+}
+
 .dialog[data-kind="testimony"] {
   background: #f7efd9;
   border: 2px solid #b3261e;
@@ -977,15 +1010,15 @@ button.book-entry {
   min-height: 2.4rem;
 }
 
-.choices[data-kind="testimony"] {
-  grid-template-columns: 1fr 1fr;
+.ladles .choices[data-kind="testimony"] {
+  grid-template-columns: auto 1fr auto;
 }
 
 .choices[data-kind="testimony"] .ui-button {
   justify-content: center;
 }
 
-.choices[data-kind="testimony"] .ui-button:last-child {
+.choices[data-kind="testimony"] .ui-button:nth-child(2) {
   background: #b3261e;
   color: #fff;
   font-weight: 700;
@@ -1035,6 +1068,14 @@ button.book-entry {
 }
 
 @media (max-width: 22.5rem) {
+  .ladles .choices[data-kind="testimony"] {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .choices[data-kind="testimony"] .think {
+    grid-column: 1 / -1;
+  }
+
   .ladles-top .ui-button {
     font-size: 0.85rem;
     padding-inline: 0.55rem;
@@ -1048,6 +1089,15 @@ button.book-entry {
 
 /* A phone on its side has no room for stacked answers under a long line. */
 @media (max-height: 30rem) and (orientation: landscape) {
+  .sheet-foot.sheet-actions {
+    grid-template-columns: 1fr auto auto auto;
+    padding-block: 0.4rem;
+  }
+
+  .sheet-foot.sheet-actions .copy-log {
+    grid-column: auto;
+  }
+
   .choices:has(> :nth-child(2)) {
     grid-template-columns: 1fr 1fr;
   }

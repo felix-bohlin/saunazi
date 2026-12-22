@@ -133,6 +133,48 @@ test("continuing puts the player back at the same line", async ({
   expect(readRuns(log).at(-1)).toMatchObject(await saved(page))
 })
 
+test("thinking it over leads to the answer, and survives a reload", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  test.setTimeout(120_000)
+  await page.goto("/?from=ch1")
+  await tapOn(page, "[data-done]")
+  await page.locator("[data-done]").click()
+
+  const think = page.getByRole("button", { name: "Tänk efter" })
+  const task = page.locator("[data-task]")
+  await tapOn(page, ".choices .think")
+  await expect(task).toContainText("1/5 ●●●")
+  await think.click()
+  await expect(page.locator("[data-text]")).toContainText("verkligen ensam")
+  await tapOn(page, ".choices .think")
+  await think.click()
+  await tapOn(page, ".choices .think")
+  await expect(task).toContainText("5/5 ●●●")
+  await page.getByRole("button", { name: "Det stämmer inte!" }).click()
+  await expect(page.locator("[data-entry]")).toHaveCount(6)
+  await think.click()
+  await expect(page.locator('[aria-pressed="true"][data-entry]')).toHaveCount(1)
+
+  await page.goto("/")
+  await page.getByRole("button", { name: /Fortsätt: Kapitel I/ }).click()
+  await page.getByRole("button", { exact: true, name: "Visa" }).click()
+
+  const join = page.getByRole("button", { name: "Lägg ihop" })
+  await tapOn(page, ".sheet-actions .think")
+  await expect(join).toBeDisabled()
+  await think.click()
+  await expect(page.locator("[data-hint]")).toContainText("fyra tår")
+  await think.click()
+  await expect(page.locator("[data-entry]")).toHaveCount(6)
+  await think.click()
+  await expect(think).toBeHidden()
+  await join.click()
+  await expect(page.locator("[data-text]")).toContainText("Det var Andreas")
+  expect((await saved(page)).flags.doubt).toBeUndefined()
+})
+
 test("a changed story stops where the old moves no longer fit", async ({
   page,
 }, info) => {
