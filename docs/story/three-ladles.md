@@ -316,7 +316,12 @@ The whole story happens in one night. After the body is found, the pontoon is cu
      - Hand him to Vivi's.
   2. **Agda:** expose her, and the network ends, or keep her secret, and she keeps saving people while you keep looking away, for a different side this time.
   3. **Yourself:** tell Olsson about the krona, or stay invisible.
-- **The next Thursday:** someone brings you a bun and says your name. Who it is depends on what you chose.
+- **The next Thursday shows what you chose**, before someone brings you a bun and says your name:
+  - **Kallfors:** the legation sends for his bathrobe, a postcard comes from the other side, or a man in a grey coat asks if "three ladles" is a code.
+  - **Agda:** she brings the bun, or sits on her crate without calling you "lilla vän", or the crate is empty. When she doesn't come in, Pertti brings the bun.
+  - **Yourself:** Olsson comes for your signature. He reads your name but doesn't say it, since the name belongs to whoever brings the bun. If you kept quiet, you still have the krona to live with.
+  - **If you forced Vivi and Pertti,** nobody comes, but the letters do.
+  - **If Kallfors walked free,** he has read what you told the police, or he pays you another krona.
 
 ## Telling it well
 
@@ -394,6 +399,7 @@ The whole night is playable on the index page.
   - `dawn.ts`: dawn and the epilogue
   - `notebook.ts`: every entry the player can learn
   - `paths.ts`: the crossroads, who stands with you, and the endings
+  - `thursday.ts`: what the dawn choices led to, a week later
   - `unheard.ts`: dawn and epilogue when Kallfors walks free
   - `story.ts`: the runtime
   - `art.ts`: the closeups
