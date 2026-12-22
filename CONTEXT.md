@@ -1,0 +1,59 @@
+# Three Ladles, No More
+
+A murder mystery told in one night at a floating sauna. These are the words for how the night is told and played. Who the characters are and what happened is in the [story bible](docs/story/three-ladles.md).
+
+## The night
+
+**Chapter**:
+One part of the night, with its own title and time: the prologue, chapters I to VI, dawn and the epilogue. The player can continue from any of them.
+_Avoid_: Hour, act, level
+
+**Beat**:
+A stretch of the prologue that starts at a given time.
+_Avoid_: Scene, step
+
+**Set**:
+Who is where, and the state of the ice, the lamps and the props, when a chapter or beat opens.
+_Avoid_: Stage, level
+
+**Crossroads**:
+A choice that decides how the night ends, and that the player can go back to from the end card.
+_Avoid_: Branch point, checkpoint
+
+**Ending**:
+One of the five ways the night can close.
+_Avoid_: Outcome, result
+
+## What the player does
+
+**Keeper**:
+The bath attendant the player plays. Nobody says their name until the epilogue.
+_Avoid_: Player character, hero, user
+
+**Move**:
+One thing the player did that the story was waiting for or that changed the view, such as a tap, a choice or a look.
+_Avoid_: Action, event, input
+
+**Look**:
+Studying someone in the scene, which can put something new in the apron.
+_Avoid_: Observe, inspect
+
+**Apron**:
+Everything the keeper has found, heard and worked out. "Förklädet" in the game.
+_Avoid_: Inventory, notebook
+
+**Testimony**:
+Statements told in turn, which the keeper can contradict with something from the apron.
+_Avoid_: Interrogation, trial
+
+**Deduction**:
+Something the keeper works out by putting two things from the apron together.
+_Avoid_: Combination, puzzle
+
+**Doubt**:
+How much the others have stopped believing the keeper. A lost testimony adds to it, and so do some choices.
+_Avoid_: Score, health
+
+**Voice**:
+Someone who still stands with the keeper at dawn. It takes three for Kallfors to be believed guilty.
+_Avoid_: Vote, ally
