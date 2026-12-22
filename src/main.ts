@@ -16,7 +16,8 @@ import { CHAPTERS, seedBefore, type Chapter } from "./notebook.ts"
 import { prologue } from "./prologue.ts"
 import { LadlesScene, VIEW_WIDTH } from "./scene.ts"
 import type { Ctx } from "./stage.ts"
-import { MARKUP, Story } from "./story.ts"
+import { MARKUP, NOBODY, Story, type OnStep } from "./story.ts"
+import type { Run } from "./tape.ts"
 
 const RUN: Record<Exclude<Chapter, "prologue">, (ctx: Ctx) => Promise<void>> = {
   ch1,
@@ -46,6 +47,10 @@ const tall = (box: DOMRect) =>
 
 const isChapter = (value: string | null): value is Chapter =>
   CHAPTERS.includes(value as Chapter)
+
+/** Past the name, so there is something to come back to. */
+const begun = ({ chapter, from, moves }: Run) =>
+  chapter !== "prologue" || !!from || /(^| )n/.test(moves ?? "")
 
 const params = new URLSearchParams(location.search)
 const app = document.getElementById("app")
@@ -113,7 +118,9 @@ if (app) {
   watch.observe(view)
   watch.observe(task)
   watch.observe(panel)
-  game.events.on("poststep", (time: number) => story.frameUpdate(time / 1000))
+  game.events.on("poststep", (_: number, delta: number) =>
+    story.everyFrame(delta / 1000),
+  )
   scene.ready = async () => {
     story.attach(game.textures)
     fit()
@@ -127,10 +134,12 @@ if (app) {
         beats.findIndex((beat) => beat.at === from),
       )
       if (start > 0) {
-        story.name = params.get("name") ?? "Saga"
+        if (!story.name || story.name === NOBODY)
+          story.name = params.get("name") ?? "Saga"
         story.mode("play")
         scene.lightFire()
       }
+      story.save("prologue", (start > 0 && from) || undefined)
       for (const beat of beats.slice(start)) await beat.run()
     }
     const play = async (first: Chapter, from: string | null = null) => {
@@ -142,8 +151,11 @@ if (app) {
         }
       }
     }
-    const from = params.get("from")
+    // The replay tool puts a chapter from a pasted log where the save goes.
+    const replay = (window as { ladlesStep?: OnStep }).ladlesStep
+    const from = replay ? null : params.get("from")
     if (isChapter(from) && from !== "prologue") {
+      Story.forget()
       story.restore({
         book: seedBefore(from),
         flags: {},
@@ -153,16 +165,20 @@ if (app) {
       return
     }
     const saved = from ? null : Story.saved()
-    if (saved && saved.chapter !== "prologue") {
-      const choice = await story.startMenu(NAMES[saved.chapter])
-      if (choice === "continue") {
+    if (saved && begun(saved)) {
+      if (replay) story.onStep = replay
+      if (
+        replay ||
+        (await story.startMenu(NAMES[saved.chapter])) === "continue"
+      ) {
         story.restore(saved)
-        await play(saved.chapter)
+        await play(saved.chapter, saved.from ?? null)
         return
       }
       Story.forget()
       story.journal.clear()
     }
+    Story.forget()
     await play("prologue", from)
   }
   Object.assign(window, { ladles: { game, scene, story } })

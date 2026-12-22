@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test"
 const PORT = Number(process.env["E2E_PORT"] ?? 5180)
 
 export default defineConfig({
+  fullyParallel: true,
   forbidOnly: !!process.env["CI"],
   projects: [
     {

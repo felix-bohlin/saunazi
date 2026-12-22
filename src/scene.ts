@@ -133,6 +133,9 @@ export class LadlesScene extends Phaser.Scene {
   private blueLamp!: Phaser.GameObjects.Image
   private ember!: Phaser.GameObjects.Image
   private manual: number | null = null
+  /** Time stands still in the scene, except through `advance`. */
+  frozen = false
+  private skew = 0
   private time0 = 0
 
   constructor() {
@@ -438,6 +441,17 @@ export class LadlesScene extends Phaser.Scene {
     this.cameras.main.centerOn(this.manual, view.centerY)
   }
 
+  /** Where the player has moved the view to, if they have. */
+  get pan() {
+    return this.manual
+  }
+
+  panTo(x: number) {
+    this.manual = x
+    const camera = this.cameras.main
+    camera.centerOn(x, camera.scrollY + camera.height / 2)
+  }
+
   setIce(state: "broken" | "hole" | "whole") {
     this.iceState = state
   }
@@ -500,6 +514,7 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   puff(amount = 1) {
+    if (this.frozen) return
     for (let index = 0; index < 2 + amount * 2; index++) {
       const puff = this.add
         .image(
@@ -524,6 +539,7 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   flashBlue(x: number, y: number, ms = 900) {
+    if (this.frozen) return
     this.blueLamp.setPosition(x, y).setVisible(true)
     this.time.delayedCall(ms, () =>
       this.blueLamp.setVisible(false).setPosition(SPOT.agdaCorner.x, 132),
@@ -569,30 +585,45 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number) {
-    const dt = Math.min(0.05, delta / 1000)
-    this.time0 = time / 1000
-    for (const actor of this.actors.values()) this.step(actor, dt)
+    if (this.frozen) this.skew -= delta / 1000
+    this.time0 = time / 1000 + this.skew
+    if (!this.frozen) this.simulate(Math.min(0.05, delta / 1000))
     this.renderActors()
     this.fire.setFrame(`fire_${Math.floor(this.time0 * 8) % 3}`)
     this.stones.setAlpha(this.lit ? 0.45 + Math.sin(this.time0 * 3) * 0.06 : 0)
-    const hissing = this.time0 < this.swanHiss
     this.swan.setFrame(
-      hissing ? "swan_1" : `swan_${Math.floor(this.time0 * 1.5) % 2}`,
+      this.hissing ? "swan_1" : `swan_${Math.floor(this.time0 * 1.5) % 2}`,
     )
+    this.renderIce()
+    this.renderPrints()
+    this.renderMarkers()
+  }
+
+  private get hissing() {
+    return this.time0 < this.swanHiss
+  }
+
+  /** Moves time on by hand while frozen. True while someone is walking. */
+  advance(dt: number) {
+    this.skew += dt
+    this.time0 += dt
+    this.simulate(dt)
+    return [...this.actors.values()].some((actor) => actor.path.length > 0)
+  }
+
+  private simulate(dt: number) {
+    for (const actor of this.actors.values()) this.step(actor, dt)
     if (this.swanTarget !== null) {
       const dx = this.swanTarget - this.swan.x
       if (Math.abs(dx) > 0.5)
         this.swan
           .setX(this.swan.x + Math.sign(dx) * Math.min(Math.abs(dx), 34 * dt))
           .setFlipX(dx < 0)
-    } else if (!hissing)
+    } else if (!this.hissing)
       this.swan
         .setX(222 + Math.sin(this.time0 * 0.25) * 34)
         .setFlipX(Math.cos(this.time0 * 0.25) < 0)
     for (const print of this.prints) print.age += dt
-    this.renderIce()
-    this.renderPrints()
-    this.renderMarkers()
     this.updateCamera(dt)
   }
 
@@ -712,9 +743,9 @@ export class LadlesScene extends Phaser.Scene {
     const target =
       this.focusPoint ?? this.base ?? (keeper ? { x: keeper.x, y: 122 } : null)
     if (!target) return
-    const view = camera.worldView
-    const cx = view.centerX || target.x
-    const cy = view.centerY || target.y
+    // Not worldView, which only follows once a frame is drawn.
+    const cx = camera.scrollX + camera.width / 2
+    const cy = camera.scrollY + camera.height / 2
     const k = Math.min(1, dt * 3.2)
     const ty = target.y + this.lift
     camera.centerOn(cx + (target.x - cx) * k, cy + (ty - cy) * k)

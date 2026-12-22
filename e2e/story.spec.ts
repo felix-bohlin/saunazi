@@ -1,4 +1,21 @@
-import { expect, test } from "@playwright/test"
+import { writeFileSync } from "node:fs"
+import { expect, test, type Page } from "@playwright/test"
+import { readRuns, type Run } from "../src/tape.ts"
+
+const saved = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem("ladles-save")!) as Run)
+
+/** Taps through lines and titles until the story wants something else. */
+const tapOn = async (page: Page, until: string) => {
+  const goal = page.locator(until)
+  await expect(async () => {
+    if (await goal.isVisible()) return
+    const title = page.locator(".title-card")
+    if (await title.isVisible()) await title.click()
+    else await page.locator("[data-panel]").click()
+    await expect(goal).toBeVisible({ timeout: 50 })
+  }).toPass({ intervals: [50], timeout: 30_000 })
+}
 
 test("the night plays from the first hour to the end card", async ({
   page,
@@ -10,7 +27,121 @@ test("the night plays from the first hour to the end card", async ({
   await page.goto("/?auto&speed=12&from=ch1")
   await expect(page.locator(".end-card")).toBeVisible({ timeout: 220_000 })
   await expect(page.locator(".end-card h1")).toHaveText("Tre skopor, inte fler")
+
+  // Every chapter played again from its moves ends just as it did.
+  const runs = await page.evaluate(
+    () =>
+      [
+        ...JSON.parse(localStorage.getItem("ladles-past")!),
+        JSON.parse(localStorage.getItem("ladles-save")!),
+      ] as Run[],
+  )
+  expect(runs).toHaveLength(8)
+  for (const [index, run] of runs.entries()) {
+    const again = await page.context().newPage()
+    again.on("pageerror", (error) => errors.push(String(error)))
+    const finished = new Promise<string>((resolve) => {
+      void again.exposeFunction(
+        "ladlesStep",
+        (step: { kind: string; prompt: string }) => {
+          if (step.kind === "now") resolve(step.prompt)
+        },
+      )
+    })
+    await again.addInitScript(
+      (save) => {
+        localStorage.clear()
+        localStorage.setItem("ladles-save", save)
+      },
+      JSON.stringify({ ...run, idle: 600 }),
+    )
+    await again.goto("/")
+    expect(await finished).toBe("")
+    const next = runs[index + 1]
+    if (next)
+      await expect
+        .poll(async () => ({ ...(await saved(again)), moves: "" }))
+        .toEqual({ ...next, moves: "" })
+    else await expect(again.locator(".end-card")).toBeVisible()
+    await again.close()
+  }
   expect(errors).toEqual([])
+})
+
+test("continuing puts the player back at the same line", async ({
+  context,
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto("/?from=ch1")
+  await tapOn(page, "[data-done]")
+  const spot = await page.evaluate(() => {
+    const { scene } = (
+      window as unknown as {
+        ladles: {
+          scene: {
+            position(id: string): { x: number; y: number }
+            project(x: number, y: number): { x: number; y: number }
+          }
+        }
+      }
+    ).ladles
+    const at = scene.position("pertti")
+    const point = scene.project(at.x, at.y - 10)
+    const box = document
+      .querySelector("#ladles-game canvas")!
+      .getBoundingClientRect()
+    return {
+      x: box.left + point.x * box.width,
+      y: box.top + point.y * box.height,
+    }
+  })
+  await page.mouse.click(spot.x, spot.y)
+  await expect(page.locator("[data-dialog]")).toBeVisible()
+  const line = await page.evaluate(async () => {
+    const text = document.querySelector("[data-text]")!
+    while (document.querySelector(".is-typing"))
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    return text.textContent
+  })
+  const before = await saved(page)
+  expect(before.moves).toMatch(/ l\w+:pertti$/)
+
+  await page.goto("/")
+  await page.getByRole("button", { name: /Fortsätt: Kapitel I/ }).click()
+  await expect(page.locator("[data-text]")).toHaveText(line!)
+  expect(await saved(page)).toEqual(before)
+  await page.locator("[data-panel]").click()
+  await expect(page.locator("[data-done]")).toBeVisible()
+
+  await page.getByRole("button", { name: /Förklädet/ }).click()
+  await page.getByRole("button", { name: "Kopiera logg" }).click()
+  await expect(page.getByRole("button", { name: "Kopierad!" })).toBeVisible()
+  const log = await page.evaluate(() => navigator.clipboard.readText())
+  writeFileSync(info.outputPath("log.txt"), log)
+  expect(readRuns(log).at(-1)).toMatchObject(await saved(page))
+})
+
+test("a changed story stops where the old moves no longer fit", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch1")
+  await tapOn(page, "[data-done]")
+  const run = await saved(page)
+  const moves = run.moves!.split(" ")
+  moves[2] = `t0001`
+  await page.evaluate(
+    (save) => localStorage.setItem("ladles-save", save),
+    JSON.stringify({ ...run, moves: moves.join(" ") }),
+  )
+  await page.goto("/")
+  await page.getByRole("button", { name: /Fortsätt: Kapitel I/ }).click()
+  await expect
+    .poll(async () => (await saved(page)).moves)
+    .toBe(moves.slice(0, 2).join(" "))
+  await tapOn(page, "[data-done]")
 })
 
 test("a saved hour can be continued from the start menu", async ({

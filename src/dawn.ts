@@ -428,7 +428,6 @@ export const epilogue = async (ctx: Ctx) => {
   await story.say("keeper", "Tre skopor, inte fler.")
   story.sound("steam")
   await story.wait(1400)
-  story.save("epilogue")
   const lines = [
     [
       "Kallfors satt på ett tåg söderut innan måndagen var slut. Hans namn står i polisens bok.",

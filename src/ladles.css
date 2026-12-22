@@ -1005,3 +1005,11 @@ button.book-entry {
   color: var(--paper-ink);
   grid-column: 1 / -1;
 }
+
+.ladles.is-catching-up::after {
+  background: #0d1222;
+  content: "";
+  inset: 0;
+  position: absolute;
+  z-index: 100;
+}
