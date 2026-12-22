@@ -1,8 +1,15 @@
 import { bun } from "./art.ts"
-import { ending, standing, VOICES, voices } from "./paths.ts"
+import {
+  ending,
+  forced,
+  kariLocked,
+  standing,
+  VOICES,
+  voices,
+} from "./paths.ts"
 import { SPOT } from "./scene.ts"
 import { floor, lower, stage, upper, type Ctx } from "./stage.ts"
-import { accident, unheard } from "./unheard.ts"
+import { accident, empty, swim, unheard } from "./unheard.ts"
 
 const BENCH = ["agda", "kullberg", "pertti", "vivi"] as const
 
@@ -83,7 +90,7 @@ export const dawn = async (ctx: Ctx) => {
     [
       {
         at: 0,
-        evidence: ["notInRoom", "roomEmpty"],
+        evidence: ["notInRoom", "roomEmpty", "viviHeard"],
         final: true,
         run: async () => {
           await story.say(
@@ -252,8 +259,16 @@ export const dawn = async (ctx: Ctx) => {
   )
   await story.wait(1600)
   const speakers = standing(story.flags)
+  const held = forced(story.flags)
   if (speakers.pertti) await story.say("pertti", "Jag.")
-  if (speakers.vivi) await story.say("vivi", "Jag också. För Andreas.")
+  if (held) {
+    await story.narrate("Han säger det till dig, inte till Kallfors.")
+    await story.say("vivi", "Jag också. Det var ju vad vi kom överens om.")
+    await story.say(
+      "kallfors",
+      "Överens? Så badmästaren för också bok över folk. Då har ni lärt er något av mig.",
+    )
+  } else if (speakers.vivi) await story.say("vivi", "Jag också. För Andreas.")
   if (speakers.kullberg)
     await story.say("kullberg", "Jag har ingenting kvar att sälja. Jag också.")
   else await story.narrate("Kullberg säger ingenting. Han drar upp handduken.")
@@ -298,7 +313,8 @@ export const dawn = async (ctx: Ctx) => {
   story.sound("megaSteam")
   await story.wait(700)
   scene.cast("keeper", SPOT.bucket)
-  if (!speakers.agda) scene.remove("agda")
+  const agdaLeft = kariLocked(story.flags) && !story.flags.exposed
+  if (agdaLeft) scene.remove("agda")
   await story.cutIn("TRE SKOPOR IST KEINE BASTU!", "crack")
   await story.say("kallfors", "Tre skopor ist keine Bastu, ihr Schwächlinge!")
   scene.cast("kallfors", floor(lower(4).x))
@@ -328,11 +344,11 @@ export const dawn = async (ctx: Ctx) => {
   )
   story.sound("ice", 0.6)
   await story.say("kallfors", "Ich… jag… jag sitter fast.")
-  const herald = speakers.agda ? "agda" : "vivi"
+  const herald = speakers.agda ? "agda" : held ? "kullberg" : "vivi"
   scene.cast(herald, floor(SPOT.ladder.x - 22))
   scene.cast("keeper", floor(SPOT.ladder.x - 34))
   await story.say(herald, "Kalla fötter, direktörn.")
-  if (!speakers.agda)
+  if (agdaLeft)
     await story.narrate(
       "Agdas plats på laven är tom. Omklädningsrummet står öppet. Två rader spår leder ut på isen, sida vid sida.",
     )
@@ -344,7 +360,8 @@ export const epilogue = async (ctx: Ctx) => {
   const result = ending(story.flags)
   if (result === "accident" || result === "swallow")
     return accident(ctx, result)
-  const agdaHere = result === "all"
+  const agdaHere = standing(story.flags).agda
+  const exposed = !!story.flags.exposed
   story.mode("play")
   story.date("Fre 26 nov 1943")
   story.clock("6:30")
@@ -352,7 +369,7 @@ export const epilogue = async (ctx: Ctx) => {
   stage(
     ctx,
     {
-      ...(agdaHere && { agda: floor(SPOT.ladder.x - 10) }),
+      ...((agdaHere || exposed) && { agda: floor(SPOT.ladder.x - 10) }),
       kallfors: { x: SPOT.ladder.x + 4, y: SPOT.deck.y },
       kullberg: floor(SPOT.ladder.x + 24),
       pertti: floor(SPOT.ladder.x + 38),
@@ -384,10 +401,11 @@ export const epilogue = async (ctx: Ctx) => {
   scene.hiss()
   await story.wait(600)
   await story.say("olsson", "Det låter inte som en olycka.")
+  if (exposed) await swim(ctx)
   await story.thought(
-    agdaHere
-      ? "Det är ditt besked nu. Tre beslut."
-      : "Det är ditt besked nu. Två beslut.",
+    exposed
+      ? "Det är ditt besked nu. Två beslut."
+      : "Det är ditt besked nu. Tre beslut.",
   )
   const pick = await story.choose([
     "Lämna Kallfors till konstapel Olsson",
@@ -430,18 +448,25 @@ export const epilogue = async (ctx: Ctx) => {
       "En svart bil väntar vid Hornstull. Direktör Kallfors får skjuts till en adress på Östermalm, där han pratar mycket och länge, på ett språk han inte trodde att han kunde.",
     )
   }
-  await story.say(
-    "olsson",
-    agdaHere
-      ? "Och den gamla damen? Såg hon något?"
-      : "Det ligger en stickning på laven. Var det inte en dam till?",
-  )
-  const agda = await story.choose([
-    "Säg ingenting om Agda",
-    "Berätta om Agda och båtarna",
-  ])
+  if (!exposed)
+    await story.say(
+      "olsson",
+      agdaHere
+        ? "Och den gamla damen? Såg hon något?"
+        : "Det ligger en stickning på laven. Var det inte en dam till?",
+    )
+  const agda = exposed
+    ? 1
+    : await story.choose([
+        "Säg ingenting om Agda",
+        "Berätta om Agda och båtarna",
+      ])
   story.flags.agda = agda
-  if (!agdaHere) {
+  if (exposed) {
+    await story.narrate(
+      "Olsson har fortfarande handduken över armen. Han frågar inte om den gamla damen.",
+    )
+  } else if (!agdaHere) {
     await story.say(
       "keeper",
       agda === 0
@@ -500,6 +525,17 @@ export const epilogue = async (ctx: Ctx) => {
       "Du säger ingenting. Ingen frågar igen. Ingen frågar badmästarn någonting. Det har du alltid tyckt om, fram till i natt.",
     )
   }
+  if (result === "empty") {
+    await story.say("vivi", "Nu är vi kvitt, badmästarn.")
+    await story.say("pertti", "Kvitt.")
+    void story.walk("pertti", SPOT.gangway)
+    await story.walk("vivi", SPOT.gangway)
+    scene.remove("pertti")
+    scene.remove("vivi")
+    await story.narrate(
+      "De går i land utan att vända sig om. Du har takten kvar i huvudet, och ingen att kasta den till.",
+    )
+  }
   story.dark("black")
   await story.title(
     ["Torsdag 2 december 1943", "16:00"],
@@ -517,6 +553,12 @@ export const epilogue = async (ctx: Ctx) => {
     "Kaminen tar sig. Den gör alltid det. Det är det enda som är som vanligt.",
   )
   const kept = agdaHere && agda === 0
+  const fates = [
+    "Kallfors satt på ett tåg söderut innan måndagen var slut. Hans namn står i polisens bok.",
+    "Kallfors lämnade pontonen i en roddbåt. Ingen i Stockholm såg honom igen.",
+    "Kallfors pratade länge på Östermalm, på ett språk han inte trodde att han kunde.",
+  ]
+  if (result === "empty") return empty(ctx, fates[fate] ?? "", kept)
   const who = kept ? "agda" : "pertti"
   scene.cast(who, SPOT.saunaDoor, "stand", true)
   await story.walk(who, floor(SPOT.bucket.x + 18), "stand", true)
@@ -545,11 +587,7 @@ export const epilogue = async (ctx: Ctx) => {
   story.sound("steam")
   await story.wait(1400)
   const lines = [
-    [
-      "Kallfors satt på ett tåg söderut innan måndagen var slut. Hans namn står i polisens bok.",
-      "Kallfors lämnade pontonen i en roddbåt. Ingen i Stockholm såg honom igen.",
-      "Kallfors pratade länge på Östermalm, på ett språk han inte trodde att han kunde.",
-    ][fate],
+    fates[fate],
     kept
       ? "Agdas blå lampa tänds fortfarande, vissa torsdagar. Du tittar åt rätt håll."
       : !agdaHere
