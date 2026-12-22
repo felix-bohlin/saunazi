@@ -308,6 +308,12 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         place("andreas", SPOT.gangway)
         await story.walk("andreas", { x: 318, y: FLOOR_Y }, "stand", true)
         await story.say("andreas", "God afton, {name}.")
+        const greet = await story.choose([
+          "God afton, Andreas.",
+          "God afton, herr Empsson.",
+        ])
+        if (greet === 1)
+          await story.say("andreas", "Andreas räcker bra, det vet du.")
         await story.narrate(
           "Ingen annan här kallar dig vid namn. Andreas Empsson har gjort det varje torsdag i sex år.",
         )

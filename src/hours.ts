@@ -324,6 +324,9 @@ export const ch2 = async (ctx: Ctx) => {
   await story.radio(
     "Klockan är tolv. Ångaren Birgitta sitter fortfarande fast, och bron är öppen tills vidare.",
   )
+  await story.task("Lägg in mer ved", SPOT.stove, { ms: 700, pose: "work" })
+  story.sound("log", 0.6)
+  scene.cast("keeper", SPOT.bucket)
   await story.say(
     "kullberg",
     "Att ni orkar sitta uppe så här sent, fru Wallin! Ni som är sextioåtta!",

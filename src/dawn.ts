@@ -406,6 +406,11 @@ export const epilogue = async (ctx: Ctx) => {
     "olsson",
     "Konstapel Olsson från Söderpolisen. På telefon sa de att det var en olycka, och det hoppas jag verkligen. Vem är det som sitter fastfrusen där?",
   )
+  const reply = await story.choose([
+    "”Vår ordförande.”",
+    "”Fråga honom själv.”",
+  ])
+  if (reply === 0) await story.say("keeper", "Vår ordförande.")
   await story.say(
     "kallfors",
     "Direktör Sten Kallfors! Jag kräver att få tala med legationen!",
