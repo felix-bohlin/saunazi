@@ -25,4 +25,15 @@ describe("paths through the night", () => {
     expect(ending({ exposed: 1 })).toBe("swallow")
     expect(ending({ exposed: 1, kariFree: 1, kariIn: 1 })).toBe("swallow")
   })
+
+  it("empties the bench when Vivi and Pertti are forced to speak", () => {
+    expect(ending({ hold: 1 })).toBe("empty")
+    expect(ending({ exposed: 1, hold: 1 })).toBe("empty")
+    expect(ending({ doubt: 2, exposed: 1, hold: 1 })).toBe("swallow")
+  })
+
+  it("gives Vivi and Pertti their own will back when released", () => {
+    expect(ending({ hold: 1, released: 1 })).toBe("all")
+    expect(ending({ exposed: 1, hold: 1, released: 1 })).toBe("swallow")
+  })
 })

@@ -592,6 +592,52 @@ export const ch2 = async (ctx: Ctx) => {
     "Kullberg torkar sig i pannan med handduken, och då prasslar det i den. Han trycker den snabbt mot magen igen.",
   )
   story.gain("kullbergRustle")
+  scene.setBase(null)
+  await story.task("Fyll hinken vid stegen", SPOT.ladder, { ms: 900 })
+  story.sound("drip")
+  scene.cast("vivi", floor(SPOT.saunaDoor.x + 20))
+  await story.walk("vivi", floor(SPOT.ladder.x - 16))
+  await story.narrate(
+    "Vivi har följt efter dig ut. Hon har sjalen om axlarna och det ryker om henne i kylan.",
+  )
+  await story.say(
+    "vivi",
+    "Direktören vet att vi pratade med varandra, men inte vad vi sa. Om det kommer ut kan en man i Helsingfors få sätta livet till.",
+  )
+  await story.say(
+    "vivi",
+    "Men du stod och lyssnade i mörkret, och nu har Pertti lärt dig koden. Hur mycket minns du av det du hörde?",
+  )
+  const hold = await story.choose([
+    "”Ingenting alls. Det var ju mörkt.”",
+    "”Vartenda kast.”",
+  ])
+  story.flags.hold = hold
+  if (hold === 0) {
+    await story.say("keeper", "Ingenting alls. Det var ju mörkt.")
+    await story.say(
+      "vivi",
+      "Du är usel på att ljuga, badmästarn. Fast jag har stått på scen med dem som är sämre.",
+    )
+    await story.wait(700)
+    await story.say("vivi", "Tack.")
+    return
+  }
+  await story.say(
+    "keeper",
+    "Vartenda kast. När polisen kommer ställer ni upp och vittnar, du och Pertti. Annars berättar jag vad ni sa till varandra.",
+  )
+  await story.wait(900)
+  await story.say("vivi", "Jaså, du är en sådan.")
+  await story.narrate(
+    "Hon drar sjalen tätare om sig. Hon låter inte arg, utan mer som om hon räknar på något.",
+  )
+  await story.say(
+    "vivi",
+    "Då ska du få en sak till på köpet. Klockan 21:33 hörde jag någon i träskor gå från omklädningsrummet. Ut, inte in.",
+  )
+  story.gain("viviHeard")
+  await story.say("vivi", "Vi ska vittna. Det var väl det du ville.")
 }
 
 export const ch3 = async (ctx: Ctx) => {

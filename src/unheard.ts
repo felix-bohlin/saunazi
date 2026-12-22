@@ -1,5 +1,5 @@
 import { bun } from "./art.ts"
-import { kariLocked, voices, type Ending } from "./paths.ts"
+import { forced, kariLocked, voices, type Ending } from "./paths.ts"
 import { SPOT } from "./scene.ts"
 import { floor, stage, type Ctx } from "./stage.ts"
 
@@ -10,7 +10,11 @@ const HEARD = [
 ]
 
 export const unheard = async ({ scene, story }: Ctx) => {
-  if (story.flags.exposed)
+  if (forced(story.flags))
+    await story.narrate(
+      "Vivi och Pertti gör som de har lovat, men det hörs att de inte gör det frivilligt.",
+    )
+  else if (story.flags.exposed)
     await story.narrate(
       "Pertti tittar på stenarna och Vivi tittar på dörren. De har sett vad du gör med andras hemligheter.",
     )
@@ -40,6 +44,95 @@ export const unheard = async ({ scene, story }: Ctx) => {
   await story.thought(
     "Jag hade rätt om alltihop. Men det hjälper inte när ingen vill stå på min sida.",
   )
+}
+
+/** Agda, once named, leaves the way she always has. */
+export const swim = async ({ scene, story }: Ctx) => {
+  await story.say(
+    "kallfors",
+    "Sedan har vi en människosmugglare också. Det är fru Wallin där borta. Badmästarn kan intyga det.",
+  )
+  await story.say(
+    "agda",
+    "Jag brukar ta ett morgondopp vid den här tiden, konstapeln.",
+  )
+  await story.say("olsson", "Nu? Det är ju arton minusgrader!")
+  await story.say("agda", "Man tar armbågen först, lilla vän. Kom ihåg det.")
+  story.sound("splash")
+  scene.cast("agda", SPOT.agdaSwim, "swim")
+  await story.wait(1400)
+  scene.remove("agda")
+  await story.narrate(
+    "Olsson står vid stegen med en handduk och väntar i en kvart. Kallfors räknar sekunderna, men till slut ger han upp.",
+  )
+  if (kariLocked(story.flags))
+    await story.narrate(
+      "Medan alla tittar på vaken står Vivi vid nyckelskåpet. En stund senare är omklädningsrummet tomt.",
+    )
+  story.dark("city")
+  await story.wait(600)
+  scene.flashBlue(SPOT.ladder.x + 54, 156, 2800)
+  await story.narrate(
+    "På andra sidan fjärden blinkar ett blått ljus två gånger. Hon är sjuttiotvå år, och hon har simmat varje dag i hela sitt liv.",
+  )
+  story.dark("none")
+}
+
+/** The Thursday after a night won by threats. */
+export const empty = async (
+  { scene, story }: Ctx,
+  fate: string,
+  kept: boolean,
+) => {
+  await story.narrate(
+    "Klockan blir sex och sedan sju. Bastun är varm, men det kommer ingen.",
+  )
+  story.clock("19:00")
+  await story.closeup(
+    bun(story.name),
+    "En kanelbulle i papper från bryggeriet. Den låg i skåp 7. Andreas hade beställt den i förväg, och han ville aldrig ha något i gengäld.",
+  )
+  if (kept)
+    await story.narrate(
+      "Agda har hängt en halsduk på dörren, men hon kom aldrig in. Hon har stickat in ett ord i den. Det står TACK, eller om det är TAKT. Du är inte säker.",
+    )
+  await story.choose(["”Får jag kasta på?”"])
+  await story.say("keeper", "Får jag kasta på?")
+  await story.wait(1500)
+  for (const throwIt of "..-") {
+    story.sound("schhh", throwIt === "-" ? 1 : 0.4)
+    await story.wait(throwIt === "-" ? 700 : 320)
+  }
+  await story.narrate(
+    "Handen gör det av sig själv. Kort, kort, långt. Det betyder: är vi ensamma?",
+  )
+  const answer = await story.choose([
+    "Långt, kort, långt, långt.",
+    "Häng tillbaka skopan.",
+  ])
+  if (answer === 0) {
+    scene.cast("keeper", SPOT.stove, "work", true)
+    for (const throwIt of "-.--") {
+      story.sound("schhh", throwIt === "-" ? 1 : 0.4)
+      await story.wait(throwIt === "-" ? 700 : 320)
+    }
+    scene.cast("keeper", SPOT.bucket)
+    await story.wait(900)
+    await story.narrate("Ja.")
+  } else
+    await story.narrate(
+      "Skopan hänger rakt och allt är i ordning. Direktören skulle ha varit nöjd.",
+    )
+  return story.end("empty", [
+    fate,
+    "Vivi och Pertti vittnade som de hade lovat, men de har inte varit här sedan dess.",
+    story.flags.exposed
+      ? "Agda kom över fjärden, men på den här sidan tänds hennes blå lampa aldrig mer."
+      : kept
+        ? "Ibland hänger Agda något på dörren, men hon stannar aldrig."
+        : "Agda har slutat komma på torsdagarna.",
+    "Du hade rätt om Kallfors, men du gjorde precis som han.",
+  ])
 }
 
 export const accident = async (
@@ -81,34 +174,7 @@ export const accident = async (
     "Han räcker över loggboken, där raden är rak och utan en enda bläckplump. Olsson ser så lättad ut att man kunde tro att han hade fått en varm filt.",
   )
   if (exposed) {
-    await story.say(
-      "kallfors",
-      "Sedan har vi en människosmugglare också. Det är fru Wallin där borta. Badmästarn kan intyga det.",
-    )
-    await story.say(
-      "agda",
-      "Jag brukar ta ett morgondopp vid den här tiden, konstapeln.",
-    )
-    await story.say("olsson", "Nu? Det är ju arton minusgrader!")
-    await story.say("agda", "Man tar armbågen först, lilla vän. Kom ihåg det.")
-    story.sound("splash")
-    scene.cast("agda", SPOT.agdaSwim, "swim")
-    await story.wait(1400)
-    scene.remove("agda")
-    await story.narrate(
-      "Olsson står vid stegen med en handduk och väntar i en kvart. Kallfors räknar sekunderna, men till slut ger han upp.",
-    )
-    if (kariLocked(story.flags))
-      await story.narrate(
-        "Medan alla tittar på vaken står Vivi vid nyckelskåpet. En stund senare är omklädningsrummet tomt.",
-      )
-    story.dark("city")
-    await story.wait(600)
-    scene.flashBlue(SPOT.ladder.x + 54, 156, 2800)
-    await story.narrate(
-      "På andra sidan fjärden blinkar ett blått ljus två gånger. Hon är sjuttiotvå år, och hon har simmat varje dag i hela sitt liv.",
-    )
-    story.dark("none")
+    await swim(ctx)
   } else {
     await story.narrate(
       "Agda är borta. Omklädningsrummet står öppet, och två personer har gått ut på isen, sida vid sida. Hon ljög för Kallfors, och i gengäld släppte han Kari.",

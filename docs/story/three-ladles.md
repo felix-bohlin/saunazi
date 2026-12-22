@@ -362,6 +362,8 @@ Kallfors is the killer on every path, so the clues stay fair. What branches is w
 | ---------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 21:40, the voice | Walk towards it           | You see a shadow fold the glasses. Kallfors heard the door: he puts you under suspicion at 23:00 (doubt +1), which also breaks his alibi, and he throws his clogs in the hole. Gustav keeps one. |
 |                  | Stay at your post         | The clogs stay in the rack, ice and all.                                                                                                                                                         |
+| 00:00, the code  | Forget the throws         | Vivi and Pertti decide for themselves at dawn.                                                                                                                                                   |
+|                  | Hold the code over them   | Vivi tells you she heard clogs leave the changing room. They speak at dawn even if you name Agda, but only because they must, unless you release them at 05:00.                                  |
 | 02:00, Kari      | Hide her                  | Agda stays your ally.                                                                                                                                                                            |
 |                  | Bring her in as a witness | Vivi believes you (doubt −1), but Kallfors locks Kari in. Agda will lie at dawn to get her out, unless you unlock the door at 05:00 (doubt +1).                                                  |
 | 03:00, Agda      | Keep her secret           | Nothing is lost.                                                                                                                                                                                 |
@@ -370,12 +372,13 @@ Kallfors is the killer on every path, so the clues stay fair. What branches is w
 - **Doubt:** a testimony allows three wrong objections. The third ends it, adds doubt, and someone else brings out what you missed, so the night always moves on. At two doubt, Kullberg stays silent. Losing the dawn testimony always silences him.
 - **Three voices:** dawn needs three people to say "kasta på", like the three ladles.
 
-| Ending         | When                                                                |
-| -------------- | ------------------------------------------------------------------- |
-| Alla kastar på | three or more voices, Agda among them                               |
-| Tre röster     | Pertti, Vivi and Kullberg stand up; Agda has left with Kari         |
-| En olycka      | Agda lied for Kari and Kullberg stays silent. Kallfors walks free.  |
-| Svalan flyger  | You named Agda. Kallfors walks free, and Agda swims across the bay. |
+| Ending         | When                                                                                      |
+| -------------- | ----------------------------------------------------------------------------------------- |
+| Alla kastar på | three or more voices, Agda among them                                                     |
+| Tom lave       | Three or more voices, with Vivi and Pertti forced. Kallfors falls, and nobody comes back. |
+| Tre röster     | Pertti, Vivi and Kullberg stand up; Agda has left with Kari                               |
+| En olycka      | Agda lied for Kari and Kullberg stays silent. Kallfors walks free.                        |
+| Svalan flyger  | You named Agda. Kallfors walks free, and Agda swims across the bay.                       |
 
 The end card counts the endings seen and offers a way back to each crossroads.
 
@@ -403,7 +406,7 @@ The whole night is playable on the index page.
 - **URL parameters:**
   - `?from=ch1` … `ch6`, `dawn`, `epilogue`: jump to a chapter with the notebook seeded from earlier chapters
   - `?from=21:30`: jump to a beat of the prologue
-  - `?flags=voice,kariIn,kariFree,exposed`: set crossroads when jumping to a chapter
+  - `?flags=voice,hold,released,kariIn,kariFree,exposed`: set crossroads when jumping to a chapter
   - `?auto`: auto mode solves every puzzle, for testing
   - `?speed=N`: shortens the waits
 

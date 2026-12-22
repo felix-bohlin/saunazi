@@ -156,6 +156,7 @@ test("a changed story stops where the old moves no longer fit", async ({
 for (const [flags, heading] of [
   ["kariIn", "Tre röster"],
   ["exposed", "Svalan flyger"],
+  ["exposed,hold", "Tom lave"],
   ["kariIn,doubt=2", "En olycka"],
 ] as const)
   test(`dawn ends in "${heading}" with ${flags}`, async ({ page }, info) => {
