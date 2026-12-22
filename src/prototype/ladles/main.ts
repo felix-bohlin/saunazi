@@ -161,6 +161,7 @@ if (app) {
         return
       }
       Story.forget()
+      story.journal.clear()
     }
     await play("prologue", from)
   }

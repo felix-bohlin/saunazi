@@ -1,4 +1,5 @@
 import type Phaser from "phaser"
+import { Journal } from "./journal.ts"
 import {
   CHAPTERS,
   ENTRIES,
@@ -168,6 +169,7 @@ export class Story {
   book: EntryId[] = []
   chapter: Chapter = "prologue"
   flags: Record<string, number> = {}
+  readonly journal = new Journal()
   name = "Badmästarn"
   observe: Partial<Record<Speaker, Observation[]>> = {}
   speed = 1
@@ -226,6 +228,12 @@ export class Story {
       if (!(event.target as HTMLElement).closest("[data-choice]")) this.next()
     })
     $(root, "[data-closeup]").addEventListener("click", () => this.next())
+    root.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLElement>(
+        "[data-copy-log]",
+      )
+      if (button) void this.journal.copy(this.snapshot(), button)
+    })
   }
 
   attach(textures: Phaser.Textures.TextureManager) {
@@ -234,6 +242,33 @@ export class Story {
 
   get frame() {
     return $(this.root, "[data-frame]")
+  }
+
+  /** Where the story stands, and what it is waiting for the player to do. */
+  private snapshot() {
+    const picking = $(this.root, "[data-sheet]").dataset.picking
+    return {
+      book: this.book,
+      busy: this.taskBusy,
+      chapter: this.chapter,
+      clock: $(this.root, "[data-clock]").textContent,
+      flags: this.flags,
+      task: $(this.root, "[data-task]").textContent,
+      waitingFor: picking
+        ? "evidence"
+        : this.choosing
+          ? "choice"
+          : this.advance
+            ? "tap to continue"
+            : this.taskDone
+              ? "task"
+              : this.lookWait
+                ? `look at ${this.lookWait.id}`
+                : this.looking
+                  ? "free look"
+                  : "the story",
+      words: this.words,
+    }
   }
 
   fill(text: string) {
@@ -247,6 +282,7 @@ export class Story {
   }
 
   save(chapter: Chapter) {
+    this.journal.add(`== ${chapter}`)
     this.chapter = chapter
     const saved: Saved = {
       book: this.book,
@@ -417,6 +453,7 @@ export class Story {
   gain(id: EntryId, quiet = false) {
     if (this.has(id)) return false
     this.book.push(id)
+    this.journal.add(`+ ${id}`)
     this.updateCount(true)
     if (quiet) return true
     const spec = ENTRIES[id]
@@ -563,11 +600,13 @@ export class Story {
         <div class="sheet-body"><div data-book></div></div>
         <footer class="sheet-foot">
           <button class="ui-button ui-tonal" type="button" data-close>Stäng</button>
+          <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>Kopiera logg</button>
         </footer>
       </div>`
     this.renderBook($(sheet, ".sheet-card"), null)
     delete sheet.dataset.picking
     sheet.hidden = false
+    this.journal.add("> opens the apron")
     $(sheet, "[data-close]").addEventListener("click", () => {
       sheet.hidden = true
     })
@@ -576,6 +615,7 @@ export class Story {
   async present(prompt: string, count = 1, expected: EntryId[] = []) {
     const sheet = $(this.root, "[data-sheet]")
     sheet.dataset.picking = "true"
+    this.journal.add(`evidence (${count}): ${prompt}`)
     sheet.innerHTML = `
       <div class="sheet-card is-picking">
         <header class="sheet-head">
@@ -586,6 +626,7 @@ export class Story {
         <footer class="sheet-foot sheet-actions">
           <button class="ui-button ui-filled ui-primary" type="button" data-show disabled></button>
           <button class="ui-button ui-tonal" type="button" data-cancel>Inte än</button>
+          <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>Kopiera logg</button>
         </footer>
       </div>`
     $(sheet, "[data-prompt]").textContent = this.fill(prompt)
@@ -630,6 +671,7 @@ export class Story {
     })
     sheet.hidden = true
     delete sheet.dataset.picking
+    this.journal.add(`> shows ${result.join(" + ") || "nothing"}`)
     return result
   }
 
@@ -709,6 +751,9 @@ export class Story {
       this.setTask(
         `Vittnesmål: ${title} · ${index + 1}/${statements.length}${spent ? " · bortviftad" : ""}`,
         "testimony",
+      )
+      this.journal.add(
+        `testimony ${index + 1}/${statements.length} ${statement.who}: ${statement.text}`,
       )
       this.showLine(statement.who, this.fill(statement.text), "testimony")
       this.scene.speaker = statement.who === "gustav" ? null : statement.who
@@ -846,6 +891,7 @@ export class Story {
   }
 
   private line(who: Speaker | null, text: string, kind: LineKind) {
+    this.journal.add(`${who ?? kind}: ${text}`)
     this.showLine(who, this.fill(text), kind)
     this.scene.speaker = who && who !== "gustav" ? who : null
     if (who && who !== "keeper") {
@@ -893,6 +939,7 @@ export class Story {
   }
 
   async choose(options: string[], keepLine = false) {
+    if (!keepLine) this.journal.add(`choice: ${options.join(" | ")}`)
     this.choosing = true
     this.stopTyping()
     const box = $(this.root, "[data-choices]")
@@ -925,6 +972,7 @@ export class Story {
         { once: true },
       ),
     )
+    this.journal.add(`> picks ${options[picked]}`)
     sfx("click")
     box.innerHTML = ""
     this.choosing = false
@@ -970,6 +1018,7 @@ export class Story {
     this.closeLine()
     this.taskLabel = label
     this.setTask(label)
+    this.journal.add(`task: ${label}`)
     this.taskSpot = at
     this.scene.setHotspot(at)
     const keeper = this.scene.position("keeper")
@@ -990,6 +1039,7 @@ export class Story {
     await new Promise<void>((resolve) => {
       this.taskDone = resolve
     })
+    this.journal.add("> does the task")
     this.taskDone = null
     this.taskSpot = null
     this.taskFocus = null
@@ -1010,6 +1060,7 @@ export class Story {
     this.closeLine()
     this.taskLabel = label
     this.setTask(label, "hint")
+    this.journal.add(`free look: ${label}`)
     this.looking = true
     const box = $(this.root, "[data-choices]")
     box.innerHTML = `<button class="ui-button ui-tonal" type="button" data-done></button>`
@@ -1020,6 +1071,7 @@ export class Story {
         once: true,
       }),
     )
+    this.journal.add(`> ${button}`)
     box.innerHTML = ""
     this.looking = false
     this.setTask("")
@@ -1027,19 +1079,27 @@ export class Story {
 
   private touch(event: PointerEvent) {
     unlockSound()
-    if (this.choosing) return
+    if (this.choosing) {
+      this.journal.add("> taps the scene, but a choice is open")
+      return
+    }
     if (this.advance || this.typing) {
       this.next()
       return
     }
-    if ((!this.taskDone && !this.lookWait && !this.looking) || this.taskBusy)
+    if ((!this.taskDone && !this.lookWait && !this.looking) || this.taskBusy) {
+      this.journal.add("> taps the scene, but the story is busy")
       return
+    }
     const game = this.root.querySelector("#ladles-game canvas")
     if (!game) return
     const rect = game.getBoundingClientRect()
-    const pick = this.scene.pick(
-      (event.clientX - rect.left) / rect.width,
-      (event.clientY - rect.top) / rect.height,
+    const x = (event.clientX - rect.left) / rect.width
+    const y = (event.clientY - rect.top) / rect.height
+    const pick = this.scene.pick(x, y)
+    const hit = pick?.kind === "hotspot" ? "the hotspot" : pick?.id
+    this.journal.add(
+      `> taps ${hit ?? "nothing"} at ${Math.round(x * 100)}%,${Math.round(y * 100)}%`,
     )
     if (!pick) return
     if (pick.kind === "hotspot") {
@@ -1078,6 +1138,7 @@ export class Story {
     this.closeLine()
     this.taskLabel = label
     this.setTask(label)
+    this.journal.add(`look at ${id}: ${label}`)
     if (id !== "gustav") this.scene.speaker = id
     if (this.auto) setTimeout(() => void this.study(id), 200)
     await new Promise<void>((resolve) => {
@@ -1094,6 +1155,7 @@ export class Story {
   }
 
   async caption(text: string, at: Point | null, ms = 2400, kind = "sound") {
+    this.journal.add(`${kind}: ${text}`)
     for (const old of this.captions) old.element.classList.add("is-gone")
     const element = html(`<div class="caption" data-kind="${kind}"></div>`)
     element.textContent = this.fill(text)
@@ -1114,6 +1176,7 @@ export class Story {
   }
 
   async closeup(svg: string, text: string) {
+    this.journal.add(`closeup: ${text}`)
     const box = $(this.root, "[data-closeup]")
     box.innerHTML = `<div class="closeup-card">${svg}<p></p><span class="dialog-next">▼</span></div>`
     $(box, "p").textContent = this.fill(text)
@@ -1127,6 +1190,7 @@ export class Story {
   }
 
   async title(lines: string[], tap = "Tryck för att fortsätta", kind = "") {
+    this.journal.add(`title: ${lines.join(" / ")}`)
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `<div class="title-card" data-kind="${kind}">${lines
       .map((_, index) => `<p data-line="${index}"></p>`)
@@ -1162,6 +1226,7 @@ export class Story {
         <div class="menu-actions">
           <button class="ui-button ui-filled ui-primary" type="button" data-go="continue"></button>
           <button class="ui-button ui-tonal" type="button" data-go="restart">Börja från början</button>
+          <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>Kopiera logg</button>
         </div>
       </div>`
     $(screen, '[data-go="continue"]').textContent = `Fortsätt: ${chapterName}`
@@ -1218,6 +1283,7 @@ export class Story {
   }
 
   end(heading: string, lines: string[]) {
+    this.journal.add(`end: ${heading}`)
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `
       <div class="end-card">
@@ -1232,6 +1298,7 @@ export class Story {
         </div>
         <footer class="sheet-foot">
           <button class="ui-button ui-filled ui-primary" type="button" data-again>Spela igen</button>
+          <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>Kopiera logg</button>
         </footer>
       </div>`
     $(screen, "[data-heading]").textContent = heading

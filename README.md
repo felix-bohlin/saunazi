@@ -41,6 +41,8 @@ pnpm replay night.log
 
 Add `--at 42.5` to also print the full state at that second. If the rules have changed since the log was made, the replay says where it stops matching and which commit to check out.
 
+Three Ladles (`/ladles`) has its own log, in Swedish under Förklädet → "Kopiera logg". It is plain text: every line, choice, clue and tap, and what the story was waiting for.
+
 ## Leaderboard
 
 Anyone can play without an account. An account (a username and a 4–8 digit PIN) is only needed to post scores.

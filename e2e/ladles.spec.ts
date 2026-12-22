@@ -37,3 +37,32 @@ test("a saved hour can be continued from the start menu", async ({
   await expect(page.locator(".title-card")).toContainText("Dikter")
   await expect(page.locator("[data-apron-count]")).toHaveText("2")
 })
+
+test("the apron copies a log that survives a reload", async ({
+  context,
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto("/ladles?from=ch2")
+  await page.locator(".title-card").click()
+  await expect(page.locator("[data-text]")).toContainText("Klockan är tolv")
+  const copied = async () => {
+    await page.getByRole("button", { name: /Förklädet/ }).click()
+    await page.getByRole("button", { name: "Kopiera logg" }).click()
+    await expect(page.getByRole("button", { name: "Kopierad!" })).toBeVisible()
+    return page.evaluate(() => navigator.clipboard.readText())
+  }
+  const log = await copied()
+  expect(log).toContain('"chapter":"ch2"')
+  expect(log).toContain('"waitingFor":"tap to continue"')
+  expect(log).toContain("== ch2")
+  expect(log).toContain("radio: Klockan är tolv.")
+
+  await page.evaluate(() => setTimeout(() => Promise.reject(new Error("oj"))))
+  await page.reload()
+  await page.locator(".title-card").click()
+  const again = await copied()
+  expect(again).toContain("!! oj")
+  expect(again.match(/== ch2/g)).toHaveLength(2)
+})
