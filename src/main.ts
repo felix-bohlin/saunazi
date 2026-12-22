@@ -11,11 +11,13 @@ import { dawn, epilogue } from "./dawn.ts"
 import { ch1, ch2, ch3 } from "./hours.ts"
 import { ch4, ch5, ch6 } from "./late.ts"
 import { CHAPTERS, seedBefore, type Chapter } from "./notebook.ts"
+import type { OnStep } from "./moves.ts"
 import type { Crossroad } from "./paths.ts"
 import { DARK, prologue } from "./prologue.ts"
+import * as saves from "./saves.ts"
 import { LadlesScene, VIEW_WIDTH } from "./scene.ts"
 import { stage, type Ctx } from "./stage.ts"
-import { MARKUP, NOBODY, Story, type OnStep } from "./story.ts"
+import { MARKUP, NOBODY, Story } from "./story.ts"
 import type { Run } from "./tape.ts"
 
 const RUN: Record<
@@ -165,7 +167,7 @@ if (app) {
     const replay = (window as { ladlesStep?: OnStep }).ladlesStep
     const from = replay ? null : params.get("from")
     if (isChapter(from) && from !== "prologue") {
-      Story.forget()
+      saves.forget()
       story.restore({
         book: seedBefore(from),
         flags: Object.fromEntries(
@@ -180,9 +182,9 @@ if (app) {
       await play(from)
       return
     }
-    const saved = from ? null : Story.saved()
+    const saved = from ? null : saves.saved()
     if (saved && begun(saved)) {
-      if (replay) story.onStep = replay
+      if (replay) story.moves.onStep = replay
       if (
         replay ||
         (await story.startMenu(NAMES[saved.chapter])) === "continue"
@@ -191,10 +193,10 @@ if (app) {
         await play(saved.chapter, saved.from ?? null)
         return
       }
-      Story.forget()
+      saves.forget()
       story.journal.clear()
     }
-    Story.forget()
+    saves.forget()
     await play("prologue", from)
   }
   Object.assign(window, { ladles: { game, scene, story } })

@@ -29,7 +29,7 @@ The address takes a few options for testing: `?from=ch3` starts at a chapter (`c
 
 ## Saves and the log
 
-Every move the player makes is recorded in the browser: taps, choices, evidence, looks. "Fortsätt" puts the chapter's beginning back and plays the moves again, without waiting, so the player lands where they made their last one (`src/tape.ts`, `src/clock.ts`). Each move carries a fingerprint of what it answered. If the script has changed since, the story stops at the first move that no longer fits, and the player goes on from there.
+Every move the player makes is recorded in the browser: taps, choices, evidence, looks. "Fortsätt" puts the chapter's beginning back and plays the moves again, without waiting, so the player lands where they made their last one (`src/moves.ts`). Each move carries a fingerprint of what it answered. A line, title or task that has been reworded since still counts, since there was only one way to answer it. If a choice or a question about evidence has changed, or the order has, the story stops at the first move that no longer fits, and the player goes on from there.
 
 "Kopiera logg", at the bottom of Förklädet and on the start and end screens, copies a plain-text log: every line, choice, clue and tap, any errors, and what the story was waiting for. It keeps the last 800 events and survives a reload. Its `replay` line holds the moves of the whole night.
 

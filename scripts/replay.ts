@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
 import { chromium } from "@playwright/test"
+import { SAVE } from "../src/saves.ts"
 import { readRuns } from "../src/tape.ts"
 
 const { positionals, values } = parseArgs({
@@ -131,10 +132,13 @@ try {
       }
     })
   })
-  await page.addInitScript((saved) => {
-    localStorage.clear()
-    localStorage.setItem("ladles-save", saved)
-  }, JSON.stringify(run))
+  await page.addInitScript(
+    ([key, saved]) => {
+      localStorage.clear()
+      localStorage.setItem(key, saved)
+    },
+    [SAVE, JSON.stringify(run)] as const,
+  )
   await page.goto(url)
   await finished
   if (!values.list) console.log(`${shots} screenshots in ${values.out}/`)
