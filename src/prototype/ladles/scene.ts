@@ -28,7 +28,7 @@ export type Pose = "drink" | "sit" | "stand" | "swim" | "work"
 
 export type Point = { x: number; y: number }
 
-export const INSIDE = { x: 128, y: 118 }
+export const INSIDE = { x: 116, y: 118 }
 
 export const BENCH = {
   lower: [112, 128, 144, 160, 176].map((x) => ({ x, y: SEAT_Y[0] })),
@@ -71,7 +71,8 @@ const DEPTH = {
 }
 
 const WALK = 46
-const ZOOM = 1.35
+const ZOOM = 1.2
+const BEYOND = 240
 
 const raised = (y: number) => y < FLOOR_Y - 1
 
@@ -106,6 +107,7 @@ export class LadlesScene extends Phaser.Scene {
   private fire!: Phaser.GameObjects.Image
   private focusPoint: Point | null = null
   private base: Point | null = null
+  private lift = 0
   private glasses!: Phaser.GameObjects.Graphics
   private hotspot: Point | null = null
   private ice!: Phaser.GameObjects.Graphics
@@ -117,6 +119,12 @@ export class LadlesScene extends Phaser.Scene {
   private stones!: Phaser.GameObjects.Image
   private swan!: Phaser.GameObjects.Image
   private swanHiss = 0
+  private swanTarget: number | null = null
+  private haze!: Phaser.GameObjects.Rectangle
+  private props!: Phaser.GameObjects.Graphics
+  private towel: number | null = null
+  private hatch = false
+  private frost: number | null = null
   private switchBox!: Phaser.GameObjects.Graphics
   private switchOn = true
   private cityLights!: Phaser.GameObjects.Image
@@ -138,9 +146,18 @@ export class LadlesScene extends Phaser.Scene {
   create() {
     const image = (x: number, y: number, frame: string, depth: number) =>
       this.add.image(x, y, ATLAS, frame).setOrigin(0, 0).setDepth(depth)
+    this.add
+      .rectangle(0, -BEYOND, WIDTH, BEYOND, 0x080c1c)
+      .setOrigin(0, 0)
+      .setDepth(-10)
     image(0, 0, "sky_night", -10)
+    image(0, -60, "stars", -9.5).setAlpha(0.5).setFlipY(true)
     image(0, 0, "stars", -9.5).setAlpha(0.8)
     image(0, 0, "land_dusk", -5).setTint(0xb8c0e0)
+    this.add
+      .rectangle(0, HEIGHT, WIDTH, BEYOND, 0x0e142d)
+      .setOrigin(0, 0)
+      .setDepth(-5)
     this.cityLights = image(0, 0, "lights", -4.8).setAlpha(0.55)
     this.add.image(113, 115.5, ATLAS, "interior").setDepth(-4.7)
     this.add
@@ -184,9 +201,15 @@ export class LadlesScene extends Phaser.Scene {
       .image(222, 168, ATLAS, "swan_0")
       .setOrigin(0.5, 1)
       .setDepth(DEPTH.water - 0.1)
+    this.props = this.add.graphics().setDepth(DEPTH.props + 0.6)
+    this.haze = this.add
+      .rectangle(40, 81, 146, 69, 0xf4f1e8)
+      .setOrigin(0, 0)
+      .setDepth(DEPTH.lower + 0.5)
+      .setAlpha(0)
     this.markers = this.add.graphics().setDepth(DEPTH.marker)
     this.night = this.add
-      .rectangle(0, 0, WIDTH, HEIGHT, 0x020308)
+      .rectangle(0, -BEYOND, WIDTH, HEIGHT + BEYOND * 2, 0x020308)
       .setOrigin(0, 0)
       .setDepth(20)
       .setVisible(false)
@@ -208,8 +231,10 @@ export class LadlesScene extends Phaser.Scene {
       .setAlpha(0.35)
       .setDepth(21)
       .setVisible(false)
-    this.cameras.main.setBounds(0, 0, WIDTH, HEIGHT).setZoom(ZOOM)
-    this.cameras.main.centerOn(SPOT.woodshed.x, 120)
+    this.cameras.main
+      .setBounds(0, -BEYOND, WIDTH, HEIGHT + BEYOND * 2)
+      .setZoom(ZOOM)
+    this.cameras.main.centerOn(SPOT.woodshed.x, 120 + this.lift)
     this.ready()
   }
 
@@ -372,9 +397,9 @@ export class LadlesScene extends Phaser.Scene {
     this.manual = null
   }
 
-  lightFire() {
-    this.lit = true
-    this.fire.setVisible(true)
+  lightFire(on = true) {
+    this.lit = on
+    this.fire.setVisible(on)
   }
 
   setSwitch(on: boolean) {
@@ -462,6 +487,87 @@ export class LadlesScene extends Phaser.Scene {
     this.swanHiss = this.time0 + 1.2
   }
 
+  swanTo(x: number | null) {
+    this.swanTarget = x
+  }
+
+  setHeat(level: number) {
+    this.tweens.add({
+      alpha: Math.min(0.42, level * 0.08),
+      duration: 900,
+      targets: this.haze,
+    })
+  }
+
+  puff(amount = 1) {
+    for (let index = 0; index < 2 + amount * 2; index++) {
+      const puff = this.add
+        .image(
+          STONES.x + 6 + (index % 3) * 4,
+          STONES.y + 2,
+          ATLAS,
+          `steam_${index % 3}`,
+        )
+        .setDepth(DEPTH.lower + 0.6)
+        .setAlpha(0.85)
+      this.tweens.add({
+        alpha: 0,
+        delay: index * 90,
+        duration: 1300 + amount * 300,
+        onComplete: () => puff.destroy(),
+        scale: 1.8 + amount * 0.4,
+        targets: puff,
+        x: puff.x + 14 + index * 6,
+        y: puff.y - 26 - index * 3,
+      })
+    }
+  }
+
+  flashBlue(x: number, y: number, ms = 900) {
+    this.blueLamp.setPosition(x, y).setVisible(true)
+    this.time.delayedCall(ms, () =>
+      this.blueLamp.setVisible(false).setPosition(SPOT.agdaCorner.x, 132),
+    )
+  }
+
+  showTowel(x: number | null) {
+    this.towel = x
+    this.drawProps()
+  }
+
+  setHatch(open: boolean) {
+    this.hatch = open
+    this.drawProps()
+  }
+
+  setFrost(x: number | null) {
+    this.frost = x
+    this.drawProps()
+  }
+
+  private drawProps() {
+    const g = this.props.clear()
+    if (this.towel !== null) {
+      const x = this.towel
+      g.fillStyle(0xf4f1e8).fillRect(x - 6, FLOOR_Y - 2, 12, 2)
+      g.fillStyle(0xc8a040).fillRect(x - 6, FLOOR_Y - 1, 12, 1)
+      g.fillStyle(0xd9e8f0).fillRect(x - 4, FLOOR_Y - 3, 5, 1)
+    }
+    if (this.hatch) {
+      g.fillStyle(0x0b0806).fillRect(199, FLOOR_Y - 1, 12, 3)
+      g.fillStyle(0x6e4226).fillRect(198, FLOOR_Y - 11, 2, 10)
+      g.fillStyle(0x4c3220).fillRect(200, FLOOR_Y - 11, 1, 10)
+    }
+    if (this.frost !== null) {
+      const x = this.frost
+      g.fillStyle(0xd8ecf2, 0.9).fillRect(x - 7, FLOOR_Y - 1, 14, 2)
+      g.fillStyle(0xf4f6f8).fillRect(x - 5, FLOOR_Y - 2, 2, 1)
+      g.fillStyle(0xf4f6f8).fillRect(x + 3, FLOOR_Y - 2, 2, 1)
+      g.fillStyle(0x9fc4d4).fillRect(x - 8, FLOOR_Y, 1, 1)
+      g.fillStyle(0x9fc4d4).fillRect(x + 7, FLOOR_Y, 1, 1)
+    }
+  }
+
   update(time: number, delta: number) {
     const dt = Math.min(0.05, delta / 1000)
     this.time0 = time / 1000
@@ -470,10 +576,19 @@ export class LadlesScene extends Phaser.Scene {
     this.fire.setFrame(`fire_${Math.floor(this.time0 * 8) % 3}`)
     this.stones.setAlpha(this.lit ? 0.45 + Math.sin(this.time0 * 3) * 0.06 : 0)
     const hissing = this.time0 < this.swanHiss
-    this.swan
-      .setFrame(hissing ? "swan_1" : `swan_${Math.floor(this.time0 * 1.5) % 2}`)
-      .setX(hissing ? this.swan.x : 222 + Math.sin(this.time0 * 0.25) * 34)
-      .setFlipX(Math.cos(this.time0 * 0.25) < 0)
+    this.swan.setFrame(
+      hissing ? "swan_1" : `swan_${Math.floor(this.time0 * 1.5) % 2}`,
+    )
+    if (this.swanTarget !== null) {
+      const dx = this.swanTarget - this.swan.x
+      if (Math.abs(dx) > 0.5)
+        this.swan
+          .setX(this.swan.x + Math.sign(dx) * Math.min(Math.abs(dx), 34 * dt))
+          .setFlipX(dx < 0)
+    } else if (!hissing)
+      this.swan
+        .setX(222 + Math.sin(this.time0 * 0.25) * 34)
+        .setFlipX(Math.cos(this.time0 * 0.25) < 0)
     for (const print of this.prints) print.age += dt
     this.renderIce()
     this.renderPrints()
@@ -601,7 +716,12 @@ export class LadlesScene extends Phaser.Scene {
     const cx = view.centerX || target.x
     const cy = view.centerY || target.y
     const k = Math.min(1, dt * 3.2)
-    camera.centerOn(cx + (target.x - cx) * k, cy + (target.y - cy) * k)
+    const ty = target.y + this.lift
+    camera.centerOn(cx + (target.x - cx) * k, cy + (ty - cy) * k)
+  }
+
+  setInsets(top: number, bottom: number) {
+    this.lift = (bottom - top) / 2 / ZOOM
   }
 
   setBase(point: Point | null) {
@@ -612,7 +732,7 @@ export class LadlesScene extends Phaser.Scene {
     const keeper = this.actors.get("keeper")
     const target =
       this.focusPoint ?? this.base ?? (keeper ? { x: keeper.x, y: 122 } : null)
-    if (target) this.cameras.main.centerOn(target.x, target.y)
+    if (target) this.cameras.main.centerOn(target.x, target.y + this.lift)
   }
 
   anchor(id: Cast | "gustav") {

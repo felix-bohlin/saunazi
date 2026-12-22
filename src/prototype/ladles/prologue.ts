@@ -301,7 +301,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await story.walk("andreas", { x: 318, y: FLOOR_Y }, "stand", true)
         await story.say("andreas", "God afton, {name}.")
         await story.narrate(
-          "Ingen på pontonen säger ditt namn. Andreas Lund har sagt det varje torsdag i sex år.",
+          "Ingen på pontonen säger ditt namn. Andreas Empsson har sagt det varje torsdag i sex år.",
         )
         await story.say(
           "andreas",
@@ -318,9 +318,13 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           "andreas",
           "Min svåger badar i Sätra. Sju skopor tar han. Sju! Och ändå sitter han där i kofta.",
         )
+        story.gain("svager", true)
+        await story.narrate(
+          "Han säger ”Sätra” lite för fort, och tittar på sina tår medan han gör det.",
+        )
         const reply = await story.choose([
-          "Fortfarande inget dopp, herr Lund?",
-          "Varsågod, herr Lund.",
+          "Fortfarande inget dopp, herr Empsson?",
+          "Varsågod, herr Empsson.",
         ])
         if (reply === 0) {
           await story.say("andreas", "Jag är bastukarl, inte säl.")
@@ -372,6 +376,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           "kullberg",
           "Och bättre ånga än i Sätra. Jag provade Sätra en gång. Jag har fått varmare handslag av skattmasen.",
         )
+        await story.narrate("Inifrån bastun hörs Andreas hosta. Länge.")
         await story.say(
           "kullberg",
           "En liten sak bara. Under övningen, lämna nyckeltavlan olåst. Jag tappar jämt bort min nyckel, och i mörkret, ja, du förstår. Två kronor.",
@@ -513,7 +518,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await story.wait(600)
         await story.say("andreas", "Förföljer jag folk, {name}?")
         const answer = await story.choose([
-          "Ni följer regler, herr Lund.",
+          "Ni följer regler, herr Empsson.",
           "Bara till bastun.",
         ])
         await story.say(
@@ -555,7 +560,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await kallforsWalk
         await story.task("Lägg i kaminen", SPOT.stove, { flip: true, ms: 900 })
         story.sound("log")
-        await story.say("kallfors", "Får jag kasta på, herr Lund?")
+        await story.say("kallfors", "Får jag kasta på, herr Empsson?")
         await story.say("andreas", "Tre skopor, inte fler.")
         await story.say("kallfors", "Tre.")
         await story.say(
@@ -807,6 +812,10 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await story.narrate(
           "Skåp 7 är fortfarande fullt. Andreas rock, hans hatt, hans prydliga skor med snörena instoppade. Han är alltid först påklädd.",
         )
+        await story.narrate(
+          "Ur rockfickan sticker en returbiljett. Hornstull–Sätra, stämplad i kväll.",
+        )
+        story.gain("satraTicket")
         await story.narrate("Han har aldrig en enda gång varit sist.")
         await story.task("Leta efter honom i bastun", SPOT.andreasSeat)
         await story.narrate(

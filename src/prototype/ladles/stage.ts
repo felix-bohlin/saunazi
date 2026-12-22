@@ -45,11 +45,11 @@ export const stage = (
   scene.clearPrints()
   scene.setHotspot(null)
   scene.focus(null)
+  scene.showTowel(null)
+  scene.setHatch(false)
+  scene.setFrost(null)
+  scene.swanTo(null)
   story.dark("none")
   story.heat(null)
   scene.snapCamera()
-}
-
-export const silence = async (story: Story, ms = 1400) => {
-  await story.wait(ms)
 }

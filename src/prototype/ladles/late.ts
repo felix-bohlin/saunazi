@@ -30,11 +30,17 @@ export const ch4 = async (ctx: Ctx) => {
   await story.narrate("Ingen reser sig. Det gör du.")
   scene.setBase(null)
   scene.cast("keeper", SPOT.saunaDoor)
-  await story.task("Leta efter Kullberg på däcket", SPOT.ladder)
+  scene.showTowel(SPOT.ladder.x + 10)
+  scene.addPrints(SPOT.ladder.x + 2, SPOT.woodshed.x + 4, { toes: 5 })
+  await story.task("Leta efter Kullberg på däcket", {
+    x: SPOT.ladder.x + 10,
+    y: SPOT.deck.y,
+  })
   story.gain("towelFound")
   await story.narrate(
     "Guldbjörnen ligger vid stegen, stelfrusen. Bredvid den: färska barfotaspår, små och snabba, mot vedboden.",
   )
+  scene.showTowel(null)
   let searched = false
   for (;;) {
     const where = await story.choose(
@@ -53,10 +59,13 @@ export const ch4 = async (ctx: Ctx) => {
   }
   await story.task("Öppna luckan i vedboden", SPOT.woodshed)
   story.sound("creak")
+  scene.setHatch(true)
+  scene.clearPrints()
+  scene.cast("keeper", floor(SPOT.woodshed.x + 12), "stand", true)
   await story.say("kullberg", "Gå härifrån! Det finns ingen här!")
   await story.say("kari", "Det er greit. Det er bare badmesteren.")
-  scene.cast("kari", floor(196), "stand", true)
-  scene.cast("kullberg", floor(220))
+  scene.cast("kari", floor(SPOT.woodshed.x - 6))
+  scene.cast("kullberg", floor(SPOT.woodshed.x + 28), "stand", true)
   await story.narrate(
     "En ung kvinna i grön jacka klättrar upp ur krypgrunden, och efter henne Kullberg, blå om läpparna, insvept i en säck.",
   )
@@ -128,7 +137,7 @@ export const ch4 = async (ctx: Ctx) => {
           await story.say("kari", "…Ja.")
           await story.say(
             "kari",
-            "En mann. Han snakket lavt og pent, som til et barn. Han sa: ”Ruhig, Herr Lund. Ganz ruhig.”",
+            "En mann. Han snakket lavt og pent, som til et barn. Han sa: ”Ruhig, Herr Empsson. Ganz ruhig.”",
           )
           await story.say("kari", "Og så isen.")
           story.gain("kariRuhig")
@@ -205,6 +214,8 @@ export const ch4 = async (ctx: Ctx) => {
   )
   await story.say("kari", "Jeg går ned igjen. Jeg er fortsatt ikke her.")
   scene.remove("kari")
+  story.sound("creak")
+  scene.setHatch(false)
   await story.narrate(
     "Luckan stängs. Du tar Kullberg under armen, och ni går tillbaka till det enda varma rummet.",
   )
@@ -340,7 +351,7 @@ export const ch5 = async (ctx: Ctx) => {
   story.gain("scarfMorse")
   await story.say("agda", "Kom, lilla vän. Följ med mig ut. Jag vill se isen.")
   scene.setBase(null)
-  story.dark("city")
+  story.dark("lamp")
   scene.cast("agda", SPOT.ladder)
   scene.cast("keeper", floor(SPOT.ladder.x - 14))
   scene.remove("kallfors")
@@ -390,6 +401,9 @@ export const ch5 = async (ctx: Ctx) => {
   const reply = await story.choose(["Säg ingenting.", "”Jag vet.”"])
   if (reply === 1) await story.say("keeper", "Jag vet.")
   else await story.wait(1600)
+  story.dark("city")
+  await story.wait(700)
+  scene.flashBlue(SPOT.ladder.x + 54, 156, 2800)
   await story.narrate(
     "Långt ute på isen blinkar något blått, en gång. Agda lyfter handen, nästan.",
   )
@@ -470,6 +484,7 @@ export const ch6 = async (ctx: Ctx) => {
       await story.task("Titta på Kallfors", floor(lower(4).x), {
         pose: "stand",
       })
+      story.bubble("kallfors", "zzz", 3600)
       await story.narrate(
         "Han sover sittande, rak i ryggen, med händerna på knäna. Ärret lyser vitt i skenet från kaminen. Rent och snett, som dragit med linjal.",
       )
@@ -486,6 +501,7 @@ export const ch6 = async (ctx: Ctx) => {
       await story.task("Sätt dig hos Kullberg", floor(lower(0).x), {
         pose: "stand",
       })
+      story.bubble("pertti", "z z zzz", 3600)
       await story.say(
         "kullberg",
         "Jag kan inte sova, badmästarn. Varje gång jag blundar hör jag honom räkna pengarna. Två gånger. Som om han inte litade på siffrorna.",

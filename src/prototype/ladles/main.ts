@@ -41,6 +41,9 @@ const NAMES: Record<Chapter, string> = {
   prologue: "Torsdag",
 }
 
+const tall = (box: DOMRect) =>
+  Math.max(120, Math.round((VIEW_WIDTH * box.height) / (box.width || 1)))
+
 const isChapter = (value: string | null): value is Chapter =>
   CHAPTERS.includes(value as Chapter)
 
@@ -55,13 +58,9 @@ if (app) {
   const story = new Story(root, scene)
   story.auto = params.has("auto")
   story.speed = Number(params.get("speed") ?? 1) || 1
-  const area = view.getBoundingClientRect()
-  const height = Math.round(
-    Math.min(
-      216,
-      Math.max(150, (VIEW_WIDTH * area.height) / (area.width || 1)),
-    ),
-  )
+  const panel = root.querySelector("[data-panel]") as HTMLElement
+  const task = root.querySelector("[data-task]") as HTMLElement
+  const height = tall(view.getBoundingClientRect())
   const game = new Phaser.Game({
     audio: { noAudio: true },
     backgroundColor: "#0d1222",
@@ -75,6 +74,24 @@ if (app) {
     type: Phaser.AUTO,
     width: VIEW_WIDTH,
   })
+  const fit = () => {
+    const box = view.getBoundingClientRect()
+    if (!box.width || !box.height) return
+    const size = tall(box)
+    if (size !== game.scale.height) game.scale.setGameSize(VIEW_WIDTH, size)
+    const top = task.getBoundingClientRect().bottom - box.top
+    const edge = panel.getBoundingClientRect()
+    const bottom =
+      box.bottom -
+      Math.min(
+        edge.top,
+        edge.bottom - parseFloat(getComputedStyle(panel).minHeight),
+      )
+    root.style.setProperty("--safe-top", `${Math.round(top)}px`)
+    root.style.setProperty("--safe-bottom", `${Math.round(bottom)}px`)
+    const scale = size / box.height
+    scene.setInsets(top * scale, bottom * scale)
+  }
   const placeFrame = () => {
     const canvas = game.canvas
     if (!canvas) return
@@ -88,14 +105,20 @@ if (app) {
     })
   }
   game.scale.on("resize", placeFrame)
-  new ResizeObserver(() => {
+  const watch = new ResizeObserver(() => {
+    fit()
     game.scale.refresh()
     placeFrame()
-  }).observe(view)
+  })
+  watch.observe(view)
+  watch.observe(task)
+  watch.observe(panel)
   game.events.on("poststep", (time: number) => story.frameUpdate(time / 1000))
   scene.ready = async () => {
     story.attach(game.textures)
+    fit()
     placeFrame()
+    scene.snapCamera()
     const ctx = { scene, story }
     const runPrologue = async (from: string | null) => {
       const beats = prologue(story, scene)

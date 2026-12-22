@@ -394,6 +394,8 @@ export class Story {
 
   sound(name: Sound, amount = 1) {
     sfx(name, amount)
+    if (name === "steam") this.scene.puff(1)
+    if (name === "megaSteam") this.scene.puff(2)
   }
 
   siren(seconds = 6, steady = false) {
@@ -449,6 +451,7 @@ export class Story {
 
   heat(level: number | null) {
     const meter = $(this.root, "[data-heat]")
+    this.scene.setHeat(level ?? 0)
     meter.hidden = level === null
     meter.querySelectorAll("i").forEach((pip, index) => {
       pip.classList.toggle("is-on", level !== null && index < level)
@@ -490,38 +493,36 @@ export class Story {
   }
 
   private renderBook(
-    box: HTMLElement,
+    card: HTMLElement,
     picked: EntryId[] | null,
     filter: Kind | "all" = "all",
   ) {
-    box.innerHTML = ""
-    const counts = new Map<Kind | "all", number>([["all", this.book.length]])
-    for (const id of this.book)
-      counts.set(ENTRIES[id].kind, (counts.get(ENTRIES[id].kind) ?? 0) + 1)
-    if (this.book.length > 6) {
-      const chips = document.createElement("div")
-      chips.className = "book-filter"
+    const list = $(card, "[data-book]")
+    const chips = card.querySelector<HTMLElement>("[data-filter]")
+    list.innerHTML = ""
+    list.classList.add("book")
+    if (chips) {
+      chips.innerHTML = ""
+      chips.hidden = this.book.length <= 6
+      const counts = new Map<Kind | "all", number>([["all", this.book.length]])
+      for (const id of this.book)
+        counts.set(ENTRIES[id].kind, (counts.get(ENTRIES[id].kind) ?? 0) + 1)
       for (const kind of FILTERS) {
         const count = counts.get(kind)
         if (!count) continue
         const chip = document.createElement("button")
         chip.type = "button"
         chip.className = "ui-chip"
-        chip.dataset.filter = kind
         chip.setAttribute("aria-pressed", `${kind === filter}`)
         chip.textContent = `${kind === "all" ? "Allt" : SHORT[kind]} ${count}`
         chip.addEventListener("click", () => {
           sfx("click", 0.3)
-          this.renderBook(box, picked, kind)
-          box.scrollIntoView({ block: "start" })
+          this.renderBook(card, picked, kind)
+          card.querySelector(".sheet-body")?.scrollTo({ top: 0 })
         })
         chips.append(chip)
       }
-      box.append(chips)
     }
-    const list = document.createElement("div")
-    list.className = "book"
-    box.append(list)
     if (this.book.length === 0) {
       const empty = document.createElement("p")
       empty.className = "book-empty"
@@ -555,11 +556,16 @@ export class Story {
     }
     sheet.innerHTML = `
       <div class="sheet-card">
-        <h2>Förklädet</h2>
-        <div data-book></div>
-        <button class="ui-button ui-tonal" type="button" data-close>Stäng</button>
+        <header class="sheet-head">
+          <h2>Förklädet</h2>
+          <div class="book-filter" data-filter></div>
+        </header>
+        <div class="sheet-body"><div data-book></div></div>
+        <footer class="sheet-foot">
+          <button class="ui-button ui-tonal" type="button" data-close>Stäng</button>
+        </footer>
       </div>`
-    this.renderBook($(sheet, "[data-book]"), null)
+    this.renderBook($(sheet, ".sheet-card"), null)
     delete sheet.dataset.picking
     sheet.hidden = false
     $(sheet, "[data-close]").addEventListener("click", () => {
@@ -572,18 +578,21 @@ export class Story {
     sheet.dataset.picking = "true"
     sheet.innerHTML = `
       <div class="sheet-card is-picking">
-        <h2 data-prompt></h2>
-        <div data-book></div>
-        <div class="sheet-actions">
+        <header class="sheet-head">
+          <h2 data-prompt></h2>
+          <div class="book-filter" data-filter></div>
+        </header>
+        <div class="sheet-body"><div data-book></div></div>
+        <footer class="sheet-foot sheet-actions">
           <button class="ui-button ui-filled ui-primary" type="button" data-show disabled></button>
           <button class="ui-button ui-tonal" type="button" data-cancel>Inte än</button>
-        </div>
+        </footer>
       </div>`
     $(sheet, "[data-prompt]").textContent = this.fill(prompt)
     const show = $<HTMLButtonElement>(sheet, "[data-show]")
     show.textContent = count === 2 ? "Lägg ihop" : "Visa"
     const picked: EntryId[] = []
-    this.renderBook($(sheet, "[data-book]"), picked)
+    this.renderBook($(sheet, ".sheet-card"), picked)
     sheet.hidden = false
     const book = $(sheet, "[data-book]")
     book.addEventListener("click", (event) => {
@@ -624,8 +633,9 @@ export class Story {
     return result
   }
 
-  async cutIn(text = "NU LJUGER DU!") {
+  async cutIn(text = "NU LJUGER DU!", kind = "objection") {
     const cut = $(this.root, "[data-cutin]")
+    cut.dataset.kind = kind
     $(cut, "b").textContent = text
     cut.hidden = false
     cut.classList.remove("is-in")
@@ -652,6 +662,31 @@ export class Story {
     let index = 0
     let found = 0
     let misses = 0
+    let stuck = 0
+    const nudge = async () => {
+      stuck++
+      const next = hits.find((item) => item.final && !done.has(item))
+      const line = next && statements[next.at]
+      if (!next || !line) return
+      if (stuck === 2 && options.hint) {
+        await options.hint()
+        return
+      }
+      if (stuck < 3) return
+      const known = next.evidence.find((id) => this.book.includes(id))
+      const lead = `Det är ”${this.fill(line.text)}” som inte stämmer.`
+      await this.thought(
+        stuck > 3 && known
+          ? `${lead} Tänk på det här: ${this.fill(ENTRIES[known].text)}`
+          : lead,
+      )
+    }
+    const advance = async () => {
+      index = (index + 1) % statements.length
+      if (index > 0) return
+      await this.narrate("Från början igen.")
+      await nudge()
+    }
     if (this.auto) {
       for (const hit of hits.filter((item) => item.final).slice(0, need)) {
         await this.cutIn()
@@ -669,16 +704,17 @@ export class Story {
     while (found < need) {
       const statement = statements[index]
       if (!statement) break
+      const here = hits.filter((item) => item.at === index)
+      const spent = here.length > 0 && here.every((item) => done.has(item))
       this.setTask(
-        `Vittnesmål: ${title} · ${index + 1}/${statements.length}`,
+        `Vittnesmål: ${title} · ${index + 1}/${statements.length}${spent ? " · bortviftad" : ""}`,
         "testimony",
       )
       this.showLine(statement.who, this.fill(statement.text), "testimony")
       this.scene.speaker = statement.who === "gustav" ? null : statement.who
       const pick = await this.choose(["Nästa", "Invänd!"], true)
       if (pick === 0) {
-        index = (index + 1) % statements.length
-        if (index === 0) await this.narrate("Från början igen.")
+        await advance()
         continue
       }
       const [id] = await this.present(`Vad motsäger: ”${statement.text}”`)
@@ -691,19 +727,29 @@ export class Story {
         done.add(hit)
         if (hit.final) {
           found++
+          stuck = 0
           await this.cutIn()
         } else sfx("tell", 0.6)
         await hit.run()
-        if (found < need) {
-          index = (index + 1) % statements.length
-          if (index === 0) await this.narrate("Från början igen.")
+        if (!hit.final && !this.flags.dented) {
+          this.flags.dented = 1
+          await this.thought(
+            "Det bet inte. Jag behöver något som inte går att vifta bort. Lyssna på resten.",
+          )
         }
+        if (found < need) await advance()
+        continue
+      }
+      if (here.some((item) => done.has(item) && item.evidence.includes(id))) {
+        await this.thought("Det har jag redan sagt. Det bet inte.")
+        await nudge()
+        await advance()
         continue
       }
       misses++
       sfx("womp", 0.5)
       await this.say(statement.who, REBUFFS[misses % REBUFFS.length] ?? "Jaså.")
-      if (misses % 2 === 0 && options.hint) await options.hint()
+      await nudge()
     }
     this.setTask("")
   }
@@ -1175,12 +1221,18 @@ export class Story {
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `
       <div class="end-card">
-        <h1 data-heading></h1>
-        <div data-lines></div>
-        <h2>Förklädet <small data-count></small></h2>
-        <div data-book></div>
-        <p class="end-note">Det här är en prototyp. Berätta för Claude vad du lade märke till, vad du misstänkte och vad som kändes segt.</p>
-        <button class="ui-button ui-filled ui-primary" type="button" data-again>Spela igen</button>
+        <header class="sheet-head">
+          <h1 data-heading></h1>
+        </header>
+        <div class="sheet-body">
+          <div class="end-lines" data-lines></div>
+          <h2>Förklädet <small data-count></small></h2>
+          <div data-book></div>
+          <p class="end-note">Det här är en prototyp. Berätta för Claude vad du lade märke till, vad du misstänkte och vad som kändes segt.</p>
+        </div>
+        <footer class="sheet-foot">
+          <button class="ui-button ui-filled ui-primary" type="button" data-again>Spela igen</button>
+        </footer>
       </div>`
     $(screen, "[data-heading]").textContent = heading
     for (const line of lines) {
@@ -1190,7 +1242,7 @@ export class Story {
     }
     $(screen, "[data-count]").textContent =
       `${this.book.length} av ${Object.keys(ENTRIES).length}`
-    this.renderBook($(screen, "[data-book]"), null)
+    this.renderBook($(screen, ".end-card"), null)
     screen.hidden = false
     $(screen, "[data-again]").addEventListener("click", () => {
       Story.forget()

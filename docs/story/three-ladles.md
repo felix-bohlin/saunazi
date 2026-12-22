@@ -50,7 +50,7 @@ The game is written in Swedish first. English comes later, once the story works 
 
 ## The cast
 
-### Andreas Lund, the victim
+### Andreas Empsson, the victim
 
 - **Who he is:** 46, a bookkeeper at Hornstulls Bryggeri, with eleven years of Thursdays here. He always sits in the same spot: upper bench, third board from the stove.
 - **His ritual:** when anyone asks "Får jag kasta på?" (may I throw water?), he answers "Tre skopor, inte fler." (Three ladles, no more.) He takes exactly three, then rests in the cooling room with his eyes closed. It's "Agda's rule": she gave it to him his first winter, and he has never broken it.
@@ -58,7 +58,8 @@ The game is written in Swedish first. English comes later, once the story works 
 - **Every Thursday he brings the keeper a cinnamon bun** wrapped in brewery paper, with your name written on it in his tidy bookkeeper's hand.
 - **A running joke he tells about himself:** "Eleven years, nine toes, three ladles." He lost a toe to a skate as a boy.
 - **His secret:** he's in love with Vivi Strand, the singer. Every Thursday he leaves an unsigned poem in her locker. The poems are terrible. He has never spoken to her.
-- **He's not a spy.** That's the twist and the tragedy.
+- **His embarrassment:** he lives in Sätra, and he'd rather be taken for a man with secrets than admit it, because of their sauna. He invents a brother-in-law in Sätra ("seven ladles, and he still sits there in a cardigan") and gets off one stop early every Thursday so nobody sees where he came from.
+- **He's not a spy.** That's the twist and the tragedy. Everything secretive about him was love or Sätra.
 
 ### Agda Wallin, "Schwalbe"
 
@@ -131,7 +132,7 @@ The game is written in Swedish first. English comes later, once the story works 
 - **What she heard during the drill:**
   - clogs on the deck
   - the swan hissing
-  - a man's voice: "Ruhig, Herr Lund. Ganz ruhig." (Calm, Mr Lund. Very calm.)
+  - a man's voice: "Ruhig, Herr Empsson. Ganz ruhig." (Calm, Mr Empsson. Very calm.)
   - the ice breaking
 - **Her problem:** she's the eyewitness, but she can't speak without sinking the boat.
 
@@ -158,7 +159,7 @@ The game is written in Swedish first. English comes later, once the story works 
 | 21:00      | You scrape the deck clean. Agda knits on the deck, watching the bay. Kallfors watches Andreas take his three ladles and makes up his mind.                                                                                                                                                                                                 |
 | 21:28      | Kallfors writes in the ledger: "21:45 Övning genomförd. Allt i ordning." (Drill complete. All in order.)                                                                                                                                                                                                                                   |
 | 21:30      | Sirens. Every light goes out. Pertti and Vivi are in the black sauna. Kullberg is at the lockers. Agda is at the far corner of the deck with her blue lamp. Kari is under the deck. You are in the woodshed, stoking.                                                                                                                      |
-| 21:33      | Kallfors goes to the cooling room: "Herr Lund. Society business. A word outside." Andreas follows. He always follows the rules, but Kallfors hurries him past the clog rack, so he goes barefoot.                                                                                                                                          |
+| 21:33      | Kallfors goes to the cooling room: "Herr Empsson. Society business. A word outside." Andreas follows. He always follows the rules, but Kallfors hurries him past the clog rack, so he goes barefoot.                                                                                                                                       |
 | 21:36      | At the ladder: "Who do you report to?" "I'm a bookkeeper." Gustav hisses at the clogs.                                                                                                                                                                                                                                                     |
 | 21:40      | "I'm telling the keeper about this." Kallfors pushes him through the thin ice and holds him under. Andreas gets out one word: your name. If you open the woodshed door, there's only darkness and Agda's voice: "Just someone taking a dip, dear. Back inside before you freeze." If you stay, you hear her pass the door saying the same. |
 | 21:42      | Kallfors walks back to the changing room, dries his feet and sits by the ledger in the dark.                                                                                                                                                                                                                                               |
@@ -198,7 +199,7 @@ Each time you place someone, their part of the dark lights up. The last part to 
 | The "sledding" scar                                                   | Observing Kallfors; Kullberg knows legation men with the same scar                  | A German student fencing scar. He lied.                                                                                           |
 | Germlish under heat                                                   | Kallfors at high heat, from round 2 on                                              | He's German.                                                                                                                      |
 | Kallfors counts out loud; the buyer counted the money twice in German | Prologue habit; Kullberg's story                                                    | Kallfors bought the tip.                                                                                                          |
-| "Ruhig, Herr Lund"                                                    | Kari, round 4                                                                       | The killer spoke German to Andreas.                                                                                               |
+| "Ruhig, Herr Empsson"                                                 | Kari, round 4                                                                       | The killer spoke German to Andreas.                                                                                               |
 | The poems                                                             | Kullberg's towel, round 3                                                           | Andreas was in love, not passing codes. The handwriting matches the bun paper with your name.                                     |
 | The Berlin hotel towel and the sunburn                                | Observing Kullberg                                                                  | He's been to Berlin. He sells to the Germans.                                                                                     |
 | Who gave Andreas his rule                                             | Prologue: Andreas tells you it's "Agda's rule"                                      | The code was built on a phrase Agda taught him. Only she could have chosen it.                                                    |
@@ -271,7 +272,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 - **Kullberg is gone.** His towel lies on the deck.
 - **You search,** and find him in the crawlspace under the woodshed, hiding with a young Norwegian woman nobody knew was there.
 - **What they give you:**
-  - Kari's testimony: clogs, the hiss, "Ruhig, Herr Lund", the ice.
+  - Kari's testimony: clogs, the hiss, "Ruhig, Herr Empsson", the ice.
   - Kullberg confesses he sold a German the tip about "the Thursday regular who takes three ladles". He never saw the man's face, but the man counted the money twice, in German.
   - Kullberg also admits the changing room was empty during the drill, because he was robbing it.
 - **The hook:** everyone looks at the bucket and ladle.
@@ -341,7 +342,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 - **Your pockets.** You're the only one who can carry evidence: the poems, the ledger page, the krona. Every tip you've ever taken is in there with them.
 - **The dark fifteen minutes.** The black timeline that lights up as you solve it. It's both the evidence board and a picture of everything you didn't see.
 - **Pertti's word count,** shown on screen as a running gag.
-- **Sätra, the rival sauna.** Everyone on the pontoon agrees that the bathhouse at Sätra is a disgrace, and it's the one thing they all agree on. Its steam is lukewarm, its regulars take seven ladles and still wear cardigans, and its winter bathers swim in August with a lifeguard. Gustav was hatched there and has never forgiven it. Pertti spends one of his precious words on it. Keep it to steam snobbery, never anything that reads as a real claim about the real place.
+- **Sätra, the rival sauna.** Everyone on the pontoon agrees that the bathhouse at Sätra is a disgrace, and it's the one thing they all agree on. Its steam is lukewarm, its regulars take seven ladles and still wear cardigans, and its winter bathers swim in August with a lifeguard. Gustav was hatched there and has never forgiven it. Andreas lived there and never told a soul: the brother-in-law line (19:00), his cough (19:20), the return ticket in his coat (22:00), the deduction after the poem (01:00) and the answer to "He never said where he lived" (06:00). Pertti spends one of his precious words on it. Keep it to steam snobbery, never anything that reads as a real claim about the real place.
 - **Agda as the hint giver.** Her hints are always true and never complete. Your notebook keeps them, so after the reveal you can reread what she left out.
 - **The cut-in.** When a contradiction lands, the keeper shouts "NU LJUGER DU!" (now you're lying!) with the same jarring effect as the judges in the plunge prototype.
 

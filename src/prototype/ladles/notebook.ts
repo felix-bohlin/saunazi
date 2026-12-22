@@ -74,6 +74,11 @@ export const ENTRIES = {
     kind: "note",
     text: "Andreas glasögon är alltid immiga. Han putsar dem var fjärde minut.",
   },
+  andreasSatra: {
+    chapter: "ch3",
+    kind: "deduction",
+    text: "Det fanns ingen svåger. Andreas bodde i Sätra och skämdes för deras bastu. Han dolde var han bodde, inte vem han var.",
+  },
   andreasToes: {
     chapter: "prologue",
     kind: "note",
@@ -262,7 +267,7 @@ export const ENTRIES = {
   kariRuhig: {
     chapter: "ch4",
     kind: "note",
-    text: "Kari hörde en man vid stegen säga: ”Ruhig, Herr Lund. Ganz ruhig.”",
+    text: "Kari hörde en man vid stegen säga: ”Ruhig, Herr Empsson. Ganz ruhig.”",
   },
   krona: {
     chapter: "prologue",
@@ -384,6 +389,11 @@ export const ENTRIES = {
     kind: "note",
     text: "Kullberg: omklädningsrummet var tomt under hela övningen. Han var där och gick igenom skåpen.",
   },
+  satraTicket: {
+    chapter: "prologue",
+    kind: "item",
+    text: "En returbiljett i Andreas rockficka: Hornstull–Sätra, stämplad i kväll.",
+  },
   scarfMorse: {
     chapter: "ch5",
     kind: "deduction",
@@ -393,6 +403,11 @@ export const ENTRIES = {
     chapter: "prologue",
     kind: "note",
     text: "Vivi till Andreas klockan 20:30: ”Sluta förfölja mig.”",
+  },
+  svager: {
+    chapter: "prologue",
+    kind: "note",
+    text: "Andreas svåger badar i Sätra. ”Sju skopor tar han, och ändå sitter han i kofta.”",
   },
   towelFound: {
     chapter: "ch4",

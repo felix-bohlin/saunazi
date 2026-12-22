@@ -41,6 +41,7 @@ body {
   box-sizing: border-box;
   display: grid;
   gap: 0.4rem;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   height: 100%;
   max-width: 30rem;
@@ -51,6 +52,26 @@ body {
 
 .ladles [hidden] {
   display: none !important;
+}
+
+.ladles::before {
+  background: linear-gradient(rgb(5 6 12 / 0.85) 55%, transparent);
+  content: "";
+  height: calc(var(--safe-top, 7rem) + 1.5rem);
+  inset: 0 0 auto;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
+
+.ladles[data-mode="intro"]::before {
+  display: none;
+}
+
+.ladles-top,
+.ladles-task {
+  position: relative;
+  z-index: 2;
 }
 
 .ladles-top {
@@ -184,8 +205,9 @@ body {
 }
 
 .ladles-view {
-  min-height: 0;
-  position: relative;
+  inset: 0;
+  position: absolute;
+  z-index: 0;
 }
 
 .ladles-game,
@@ -285,7 +307,7 @@ body {
   font-size: 1.6rem;
   position: absolute;
   text-shadow: 0 2px 0 #000;
-  top: 52%;
+  top: calc((var(--safe-top, 0px) + 100% - var(--safe-bottom, 0px)) / 2);
 }
 
 .ladles-edge[data-side="left"] {
@@ -306,7 +328,7 @@ body {
   align-items: center;
   background: rgb(4 5 12 / 0.7);
   display: flex;
-  inset: 0;
+  inset: var(--safe-top, 0) 0 var(--safe-bottom, 0);
   justify-content: center;
   pointer-events: auto;
   position: absolute;
@@ -347,8 +369,12 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  height: 14.5rem;
-  overflow-y: auto;
+  grid-row: 4;
+  max-height: min(16rem, 50dvh);
+  min-height: 7rem;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
 }
 
 .ladles-panel > .dialog,
@@ -421,7 +447,13 @@ body {
 
 .choices {
   display: grid;
+  flex: 0 1 auto;
   gap: 0.4rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 0.2rem;
+  touch-action: pan-y;
 }
 
 .choices:empty {
@@ -562,9 +594,51 @@ body {
   opacity: 0.75;
 }
 
+.end-card,
 .sheet-card {
-  max-height: 80%;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-height: 100%;
+  overflow: hidden;
+  padding: 0;
+}
+
+.sheet-card {
+  max-height: 92%;
+}
+
+.sheet-head,
+.sheet-foot {
+  display: grid;
+  flex-shrink: 0;
+  gap: 0.5rem;
+}
+
+.sheet-head {
+  border-bottom: 1px solid rgb(42 33 24 / 0.15);
+  padding: 1rem 1.1rem 0.6rem;
+}
+
+.sheet-head h1,
+.sheet-head h2 {
+  margin: 0;
+}
+
+.sheet-body {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 0.6rem;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.7rem 1.1rem 0.9rem;
+  touch-action: pan-y;
+}
+
+.sheet-foot {
+  border-top: 1px solid rgb(42 33 24 / 0.15);
+  padding: 0.6rem 1.1rem 1rem;
 }
 
 .name-card .ui-label {
@@ -585,7 +659,7 @@ body {
   padding: 0.5rem 0.7rem;
   pointer-events: none;
   position: absolute;
-  top: 0.5rem;
+  top: calc(var(--safe-top, 0px) + 0.5rem);
   z-index: 6;
 }
 
@@ -646,7 +720,17 @@ body {
   padding: 0.6rem 1rem;
   text-align: center;
   text-transform: uppercase;
-  transform: rotate(-6deg);
+  transform: rotate(var(--tilt, -6deg));
+}
+
+.ladles-cutin[data-kind="crack"] b {
+  background: #1a1a1a;
+  border-color: #f4f1e8;
+  box-shadow: 8px 8px 0 #b3261e;
+  color: #f4f1e8;
+  --tilt: 4deg;
+
+  font-size: clamp(1.4rem, 7vw, 2.2rem);
 }
 
 .ladles-cutin.is-in {
@@ -673,19 +757,19 @@ body {
 @keyframes cutin {
   0% {
     opacity: 0;
-    transform: rotate(-6deg) scale(2.4);
+    transform: rotate(var(--tilt, -6deg)) scale(2.4);
   }
   18% {
     opacity: 1;
-    transform: rotate(-6deg) scale(1);
+    transform: rotate(var(--tilt, -6deg)) scale(1);
   }
   80% {
     opacity: 1;
-    transform: rotate(-6deg) scale(1.04);
+    transform: rotate(var(--tilt, -6deg)) scale(1.04);
   }
   100% {
     opacity: 0;
-    transform: rotate(-6deg) scale(1.1);
+    transform: rotate(var(--tilt, -6deg)) scale(1.1);
   }
 }
 
@@ -722,15 +806,9 @@ body {
   --ui-on-selected: #fff;
   --ui-selected: #2a2118;
 
-  background: var(--paper);
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem;
-  margin: -0.2rem -1.1rem 0.4rem;
-  padding: 0.3rem 1.1rem;
-  position: sticky;
-  top: -1.1rem;
-  z-index: 1;
 }
 
 .book-filter .ui-chip {
@@ -803,10 +881,6 @@ button.book-entry {
   opacity: 0.7;
 }
 
-.sheet-card.is-picking {
-  max-height: 92%;
-}
-
 .sheet-card.is-picking h2 {
   font-family: var(--serif);
   font-size: 1rem;
@@ -817,14 +891,7 @@ button.book-entry {
 }
 
 .sheet-actions {
-  background: var(--paper);
-  bottom: -1.1rem;
-  display: grid;
-  gap: 0.4rem;
   grid-template-columns: 1fr auto;
-  margin: 0 -1.1rem -1.1rem;
-  padding: 0.6rem 1.1rem 1.1rem;
-  position: sticky;
 }
 
 .dialog[data-kind="testimony"] {
@@ -925,4 +992,11 @@ button.book-entry {
 .end-card [data-lines] p {
   border-inline-start: 3px solid #c8a040;
   padding-inline-start: 0.6rem;
+}
+
+@media (max-width: 22.5rem) {
+  .ladles-top .ui-button {
+    font-size: 0.85rem;
+    padding-inline: 0.55rem;
+  }
 }

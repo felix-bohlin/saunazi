@@ -89,7 +89,10 @@ export const ch1 = async (ctx: Ctx) => {
   await story.testimony(
     "Olyckan",
     [
-      { text: "Herr Lund tog sina tre skopor, som alltid.", who: "kallfors" },
+      {
+        text: "Herr Empsson tog sina tre skopor, som alltid.",
+        who: "kallfors",
+      },
       {
         text: "Han tålde inte värmen i kväll och blev yr.",
         who: "kallfors",
@@ -557,6 +560,7 @@ export const ch3 = async (ctx: Ctx) => {
   await story.radio(
     "Radiotjänst. Isbrytaren Atle är på väg från Norrköping. Det är fjorton grader kallt i Stockholm, och det blir kallare.",
   )
+  story.bubble("kullberg", "zzz", 3600)
   await story.narrate(
     "Kullberg har somnat på underlaven med munnen öppen. Handduken har glidit ner. Ett hopvikt papper sticker ut ur den.",
   )
@@ -596,6 +600,23 @@ export const ch3 = async (ctx: Ctx) => {
   await story.thought(
     "Andreas var ingen spion. Han var en bokhållare som var kär. Varför skulle någon vilja döda honom?",
   )
+  await story.say(
+    "kullberg",
+    "Men han sa aldrig var han bodde! Elva år! Så gör bara den som har något att dölja.",
+  )
+  await story.deduce(
+    "Varför sa Andreas aldrig var han bodde? Lägg ihop två saker.",
+    "svager",
+    "satraTicket",
+    "andreasSatra",
+    "Svågern som tar sju skopor i kofta. Och biljetten i rockfickan.",
+  )
+  await story.thought("Hellre misstänkt än från Sätra.")
+  await story.say(
+    "agda",
+    "Han steg av en hållplats för tidigt, lilla vän. Varje torsdag i elva år. Så att ingen skulle se varifrån han kom.",
+  )
+  await story.say("kullberg", "Sätra. Stackars karl.")
   await story.narrate("”Stackars Andreas”, säger Agda tyst, till ingen.")
   await story.say("keeper", "Var fick du dikten ifrån, Kullberg?")
   await story.testimony(

@@ -49,7 +49,7 @@ export const dawn = async (ctx: Ctx) => {
         who: "kallfors",
       },
       {
-        text: "Herr Lund var en spion. Det förstod väl alla.",
+        text: "Herr Empsson var en spion. Han sa aldrig var han bodde. Det förstod väl alla.",
         who: "kallfors",
       },
       {
@@ -100,6 +100,25 @@ export const dawn = async (ctx: Ctx) => {
             "Det finns många stora fötter i Stockholm.",
           )
           await story.say("pertti", "Inte här.")
+        },
+      },
+      {
+        at: 3,
+        evidence: ["andreasSatra", "satraTicket"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Han sa aldrig var han bodde för att han bodde i Sätra.",
+          )
+          await story.narrate("Det blir alldeles tyst på bänkarna.")
+          await story.say(
+            "kallfors",
+            "Sätra. Det gör honom knappast mindre misstänkt.",
+          )
+          await story.say(
+            "agda",
+            "Det gör honom till en man med smak, direktörn. Han åkte hela vägen hit.",
+          )
         },
       },
       {
@@ -195,7 +214,7 @@ export const dawn = async (ctx: Ctx) => {
   story.sound("megaSteam")
   await story.wait(700)
   scene.cast("keeper", SPOT.bucket)
-  await story.cutIn("TRE SKOPOR IST KEINE BASTU!")
+  await story.cutIn("TRE SKOPOR IST KEINE BASTU!", "crack")
   await story.say("kallfors", "Tre skopor ist keine Bastu, ihr Schwächlinge!")
   scene.cast("kallfors", floor(lower(4).x))
   await story.say("kallfors", "Ich bin Oberst von Kaltfuß!")
@@ -203,6 +222,7 @@ export const dawn = async (ctx: Ctx) => {
   await story.say("pertti", "Kaltfuß.")
   story.heat(null)
   story.sound("achtung")
+  scene.swanTo(SPOT.ladder.x + 14)
   void story.walk("kallfors", floor(SPOT.saunaDoor.x + 30))
   await story.wait(700)
   scene.setBase(null)
@@ -217,6 +237,7 @@ export const dawn = async (ctx: Ctx) => {
   story.sound("snap")
   scene.cast("kallfors", floor(SPOT.ladder.x + 4), "sit")
   story.sound("thud")
+  scene.setFrost(SPOT.ladder.x + 4)
   await story.narrate(
     "Ett hugg. Kallfors backar, halkar och sätter sig rakt ner i sin egen blöta handduk. Det är arton grader kallt. Handduken fryser fast i däcket på tre sekunder.",
   )
@@ -231,26 +252,32 @@ export const dawn = async (ctx: Ctx) => {
 export const epilogue = async (ctx: Ctx) => {
   const { scene, story } = ctx
   story.mode("play")
+  story.date("Fre 26 nov 1943")
   story.clock("6:30")
   story.dark("none")
   stage(
     ctx,
     {
-      agda: floor(SPOT.ladder.x - 22),
+      agda: floor(SPOT.ladder.x - 10),
       kallfors: { x: SPOT.ladder.x + 4, y: SPOT.deck.y },
-      kullberg: floor(SPOT.deck.x + 40),
-      pertti: floor(SPOT.saunaDoor.x + 10),
-      vivi: floor(SPOT.saunaDoor.x + 24),
+      kullberg: floor(SPOT.ladder.x + 24),
+      pertti: floor(SPOT.ladder.x + 38),
+      vivi: floor(SPOT.ladder.x + 52),
     },
-    floor(SPOT.ladder.x - 34),
+    floor(SPOT.ladder.x - 22),
     false,
   )
   scene.setPose("kallfors", "sit")
+  for (const id of ["kullberg", "pertti", "vivi"] as const)
+    scene.setPose(id, "stand", true)
+  scene.setFrost(SPOT.ladder.x + 4)
+  scene.swanTo(SPOT.ladder.x + 14)
+  scene.focus({ x: SPOT.ladder.x + 26, y: 122 })
   scene.cast("olsson", SPOT.gangway, "stand", true)
   await story.narrate(
     "Över landgången kommer en ensam polis med en cykellykta och en mycket röd näsa.",
   )
-  await story.walk("olsson", floor(SPOT.deck.x + 60), "stand", true)
+  await story.walk("olsson", floor(SPOT.ladder.x + 68), "stand", true)
   await story.say(
     "olsson",
     "Konstapel Olsson, Söders polis. Det var en olycka, sa de i telefon. Jag hoppas verkligen att det var en olycka. Det är arton grader kallt.",
@@ -364,6 +391,7 @@ export const epilogue = async (ctx: Ctx) => {
     "chapter",
   )
   stage(ctx, {}, SPOT.woodshed, false)
+  scene.lightFire(false)
   story.date("Tors 2 dec 1943")
   story.clock("16:00")
   await story.task("Tänd kaminen", SPOT.stove)
@@ -374,7 +402,7 @@ export const epilogue = async (ctx: Ctx) => {
   )
   const kept = agda === 0
   const who = kept ? "agda" : "pertti"
-  scene.cast(who, SPOT.gangway, "stand", true)
+  scene.cast(who, SPOT.saunaDoor, "stand", true)
   await story.walk(who, floor(SPOT.bucket.x + 18), "stand", true)
   await story.closeup(
     bun(story.name),
