@@ -1,0 +1,85 @@
+import { copyText } from "./clipboard.ts"
+
+const KEY = "ladles-log"
+const LIMIT = 800
+const SAVE_DELAY = 1000
+
+const stamp = () => {
+  const seconds = performance.now() / 1000
+  return `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(1).padStart(4, "0")}`
+}
+
+/** What happened, newest last, kept across reloads so a crash can be pasted. */
+export class Journal {
+  private lines: string[] = []
+  private saving: number | null = null
+
+  constructor() {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]")
+      if (Array.isArray(saved)) this.lines = saved.map(String)
+    } catch {
+      this.lines = []
+    }
+    this.add(`-- page loaded ${location.pathname}${location.search}`)
+    document.addEventListener("visibilitychange", () => {
+      this.add(document.hidden ? "-- page hidden" : "-- page shown")
+      if (document.hidden) this.save()
+    })
+    window.addEventListener("error", (event) =>
+      this.error(event.error ?? event.message),
+    )
+    window.addEventListener("unhandledrejection", (event) =>
+      this.error(event.reason),
+    )
+  }
+
+  add(text: string) {
+    this.lines.push(`${stamp()} ${text}`)
+    if (this.lines.length > LIMIT) this.lines.splice(0, 1)
+    this.saving ??= window.setTimeout(() => this.save(), SAVE_DELAY)
+  }
+
+  clear() {
+    this.lines = []
+    this.save()
+  }
+
+  async copy(state: object, button: HTMLElement) {
+    const text = [
+      "Three Ladles log",
+      `build ${BUILD_ID}, ${innerWidth}x${innerHeight}@${devicePixelRatio}`,
+      navigator.userAgent,
+      `now ${JSON.stringify(state)}`,
+      "",
+      ...this.lines,
+    ].join("\n")
+    const label = button.textContent
+    const copied = await copyText(text, button)
+    button.textContent = copied ? "Kopierad!" : "Kunde inte kopiera"
+    window.setTimeout(() => {
+      button.textContent = label
+    }, 2000)
+  }
+
+  private error(error: unknown) {
+    const text =
+      error instanceof Error
+        ? `${error.message}\n${error.stack ?? ""}`
+        : String(error)
+    // A broken frame can throw the same error sixty times a second.
+    if (this.lines.at(-1)?.endsWith(`!! ${text}`)) return
+    this.add(`!! ${text}`)
+    this.save()
+  }
+
+  private save() {
+    if (this.saving !== null) clearTimeout(this.saving)
+    this.saving = null
+    try {
+      localStorage.setItem(KEY, JSON.stringify(this.lines))
+    } catch {
+      // storage may be full or unavailable
+    }
+  }
+}

@@ -21,7 +21,6 @@ export default defineConfig({
         test: {
           include: ["tests/worker/**/*.test.ts"],
           name: "worker",
-          setupFiles: ["tests/worker/setup.ts"],
         },
       },
     ],

@@ -121,3 +121,15 @@ export const SKIN = {
   pale: ["#f6dcc4", "#e0b896"],
   rosy: ["#efb795", "#cc8a6b"],
 } as const
+
+/** Blends two "#rrggbb" colors; `amount` 0 is all `a`, 1 is all `b`. */
+export const mix = (a: string, b: string, amount: number) =>
+  `#${[1, 3, 5]
+    .map((at) => {
+      const from = Number.parseInt(a.slice(at, at + 2), 16)
+      const to = Number.parseInt(b.slice(at, at + 2), 16)
+      return Math.round(from + (to - from) * amount)
+        .toString(16)
+        .padStart(2, "0")
+    })
+    .join("")}`

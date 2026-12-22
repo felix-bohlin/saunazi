@@ -12,7 +12,7 @@
     "e2e": "playwright test --trace off",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "oxlint --deny-warnings src worker shared scripts tests e2e",
+    "lint": "oxlint --deny-warnings src worker scripts tests e2e",
     "opui:update": "scripts/update-opui.sh",
     "preview": "pnpm build && vite preview",
     "test": "vitest run",
@@ -29,7 +29,6 @@
     "@fontsource/courier-prime": "^5.3.1",
     "@fontsource/literata": "^5.3.1",
     "@fontsource/pixelify-sans": "^5.3.1",
-    "hono": "^4.13.27",
     "opui-css": "file:vendor/opui-css.tgz",
     "phaser": "^4.3.0"
   },

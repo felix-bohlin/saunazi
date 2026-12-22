@@ -377,7 +377,7 @@ The end card counts the endings seen and offers a way back to each crossroads.
 
 ## The playable night
 
-The whole night is playable at `/ladles` (`src/prototype/ladles/`).
+The whole night is playable on the index page.
 
 - **Files:**
   - `prologue.ts`: the shift, the dark and the discovery
