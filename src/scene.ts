@@ -104,7 +104,6 @@ export class LadlesScene extends Phaser.Scene {
   ready: () => void = () => {}
   speaker: Cast | null = null
   private actors = new Map<Cast, Actor>()
-  private body!: Phaser.GameObjects.Graphics
   private deckLamp!: Phaser.GameObjects.Image
   private fire!: Phaser.GameObjects.Image
   private focusPoint: Point | null = null
@@ -203,7 +202,6 @@ export class LadlesScene extends Phaser.Scene {
     this.drawLampPost()
     this.ice = this.add.graphics().setDepth(DEPTH.water)
     this.printLayer = this.add.graphics().setDepth(DEPTH.props + 0.5)
-    this.body = this.add.graphics().setDepth(DEPTH.body).setVisible(false)
     this.glasses = this.add.graphics().setDepth(DEPTH.water + 0.1)
     this.swan = this.add
       .image(222, 168, ATLAS, "swan_0")
@@ -454,15 +452,6 @@ export class LadlesScene extends Phaser.Scene {
     g.fillStyle(0xbfe0ff).fillRect(245, 155, 2, 2).fillRect(248, 155, 2, 2)
     g.fillStyle(0xf4f1e8, 0.9).fillRect(252, 161, 9, 2)
     g.fillStyle(0xc8a040, 0.9).fillRect(252, 162, 9, 1)
-  }
-
-  showBody(show: boolean) {
-    const g = this.body.clear().setVisible(show)
-    if (!show) return
-    g.fillStyle(0x15131c).fillRect(213, 145, 22, 6)
-    g.fillStyle(0xf4f1e8).fillRect(214, 146, 20, 4)
-    g.fillStyle(0xc9c3b5).fillRect(214, 149, 20, 1)
-    g.fillStyle(0xc8a040).fillRect(214, 147, 20, 1)
   }
 
   addPrints(

@@ -11,20 +11,14 @@ import {
   type Happening,
 } from "./paths.ts"
 import type Phaser from "phaser"
+import { CHAPTERS, when, type Chapter } from "./chapters.ts"
 import { Clock } from "./clock.ts"
 import { Deduction } from "./deduction.ts"
 import { ICONS } from "./icons.ts"
 import { Journal } from "./journal.ts"
 import { Moves } from "./moves.ts"
 import { faceCrop } from "./people.ts"
-import {
-  CHAPTERS,
-  ENTRIES,
-  KINDS,
-  type Chapter,
-  type EntryId,
-  type Kind,
-} from "./notebook.ts"
+import { ENTRIES, KINDS, type EntryId, type Kind } from "./notebook.ts"
 import {
   ATLAS,
   SPOT,
@@ -59,7 +53,7 @@ export type Statement = { text: string; who: Speaker }
 
 export type Hit = Contradiction & { run: () => Promise<void> }
 
-type Dark = "black" | "blackout" | "city" | "lamp" | "none"
+export type Dark = "black" | "blackout" | "city" | "lamp" | "none"
 
 type LineKind = "line" | "narration" | "radio" | "testimony" | "thought"
 
@@ -97,17 +91,7 @@ const SHORT: Record<Kind, string> = {
   note: "Det du vet",
 }
 
-const HOURS: Record<Chapter, string> = {
-  ch1: "23:00",
-  ch2: "00:00",
-  ch3: "01:00",
-  ch4: "02:00",
-  ch5: "03:00",
-  ch6: "05:00",
-  dawn: "06:00",
-  epilogue: "Epilog",
-  prologue: "Torsdag",
-}
+const two = (digits: number) => `${digits}`.padStart(2, "0")
 
 const REBUFFS = [
   "Och vad har det med saken att göra?",
@@ -500,7 +484,7 @@ export class Story {
     const [h2, m2] = to.split(":").map(Number) as [number, number]
     for (let minute = h * 60 + m; minute <= h2 * 60 + m2; minute++) {
       const hour = Math.floor(minute / 60) % 24
-      this.clock(`${hour}:${`${minute % 60}`.padStart(2, "0")}`)
+      this.clock(`${two(hour)}:${two(minute % 60)}`)
       if (minute < h2 * 60 + m2) await this.wait(ms)
     }
   }
@@ -526,10 +510,6 @@ export class Story {
 
   wait(ms: number) {
     return this.clockwork.wait(ms / this.speed)
-  }
-
-  remove(id: Cast) {
-    this.scene.remove(id)
   }
 
   hint(text: string) {
@@ -612,7 +592,7 @@ export class Story {
           ids: of
             .filter((id) => ENTRIES[id].chapter === chapter)
             .toSorted(newest),
-          label: `${KINDS.note} · ${HOURS[chapter]}`,
+          label: `${KINDS.note} · ${when(chapter)}`,
         }))
       })
       .filter((group) => group.ids.length > 0)
@@ -1059,10 +1039,6 @@ export class Story {
     badge.classList.add("is-bump")
   }
 
-  get perttiWords() {
-    return this.words
-  }
-
   walk(who: Cast, to: Point, pose: Pose = "stand", flip?: boolean) {
     if (who !== "kallfors") return this.scene.walk(who, to, pose, flip)
     const clack = window.setInterval(() => sfx("click", 0.3), 380)
@@ -1255,8 +1231,8 @@ export class Story {
     screen.hidden = true
   }
 
-  chapterCard(number: string, title: string, time: string) {
-    return this.title([number, title, time], "Tryck för att börja", "chapter")
+  chapterCard(name: string, title: string, time: string) {
+    return this.title([name, title, time], "Tryck för att börja", "chapter")
   }
 
   async startMenu(chapterName: string) {

@@ -1,4 +1,5 @@
-import type { Chapter, EntryId } from "./notebook.ts"
+import type { Chapter } from "./chapters.ts"
+import type { EntryId } from "./notebook.ts"
 
 /** One thing the player did. The story only ever waits for these. */
 export type MoveKind =

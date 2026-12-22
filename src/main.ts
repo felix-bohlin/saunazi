@@ -7,10 +7,11 @@ import "opui-css/css/imports.css"
 import "./theme.css"
 import "./ladles.css"
 import Phaser from "phaser"
+import { CHAPTERS, chapterName, type Chapter } from "./chapters.ts"
 import { dawn, epilogue } from "./dawn.ts"
 import { ch1, ch2, ch3 } from "./hours.ts"
 import { ch4, ch5, ch6 } from "./late.ts"
-import { CHAPTERS, seedBefore, type Chapter } from "./notebook.ts"
+import { seedBefore } from "./notebook.ts"
 import type { OnStep } from "./moves.ts"
 import type { Crossroad } from "./paths.ts"
 import { DARK, prologue } from "./prologue.ts"
@@ -32,18 +33,6 @@ const RUN: Record<
   ch6,
   dawn,
   epilogue,
-}
-
-const NAMES: Record<Chapter, string> = {
-  ch1: "Kapitel I, 23:00",
-  ch2: "Kapitel II, 00:00",
-  ch3: "Kapitel III, 01:00",
-  ch4: "Kapitel IV, 02:00",
-  ch5: "Kapitel V, 03:00",
-  ch6: "Kapitel VI, 05:00",
-  dawn: "Gryning, 06:00",
-  epilogue: "Epilog",
-  prologue: "Torsdag",
 }
 
 const tall = (box: DOMRect) =>
@@ -132,7 +121,7 @@ if (app) {
     scene.snapCamera()
     const ctx = { scene, story }
     const runPrologue = async (from: string | null) => {
-      const beats = prologue(story, scene)
+      const beats = prologue(ctx)
       const start = Math.max(
         0,
         beats.findIndex((beat) => beat.at === from),
@@ -141,7 +130,6 @@ if (app) {
         if (!story.name || story.name === NOBODY)
           story.name = params.get("name") ?? "Saga"
         story.mode("play")
-        scene.lightFire()
       }
       story.save("prologue", (start > 0 && from) || undefined)
       for (const beat of beats.slice(start)) await beat.run()
@@ -159,7 +147,7 @@ if (app) {
         }
       }
       if (!back) return
-      stage(ctx, {})
+      stage(ctx, { inside: true })
       if (back === "dark") await play("prologue", DARK)
       else await play(back)
     }
@@ -187,7 +175,7 @@ if (app) {
       if (replay) story.moves.onStep = replay
       if (
         replay ||
-        (await story.startMenu(NAMES[saved.chapter])) === "continue"
+        (await story.startMenu(chapterName(saved.chapter))) === "continue"
       ) {
         story.restore(saved)
         await play(saved.chapter, saved.from ?? null)

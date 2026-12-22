@@ -1,4 +1,5 @@
 import { bun } from "./art.ts"
+import { FRIDAY, NEXT_THURSDAY } from "./chapters.ts"
 import {
   ending,
   forced,
@@ -8,7 +9,7 @@ import {
   voices,
 } from "./paths.ts"
 import { SPOT } from "./scene.ts"
-import { floor, lower, stage, upper, type Ctx } from "./stage.ts"
+import { floor, lower, openChapter, stage, upper, type Ctx } from "./stage.ts"
 import { aWeekLater, onRecord, type Dawn } from "./thursday.ts"
 import { accident, empty, swim, unheard } from "./unheard.ts"
 
@@ -17,19 +18,15 @@ const BENCH = ["agda", "kullberg", "pertti", "vivi"] as const
 export const dawn = async (ctx: Ctx) => {
   const { scene, story } = ctx
   const stands = standing(story.flags)
-  story.mode("play")
-  story.date("Fre 26 nov 1943")
-  story.clock("6:00")
-  story.dark("black")
-  await story.chapterCard("Gryning", "Kasta på", "06:00")
-  stage(ctx, {
-    agda: upper(0),
-    kallfors: lower(4),
-    kullberg: lower(0),
-    pertti: upper(2),
-    vivi: upper(4),
+  await openChapter(ctx, "dawn", {
+    people: {
+      agda: upper(0),
+      kallfors: lower(4),
+      kullberg: lower(0),
+      pertti: upper(2),
+      vivi: upper(4),
+    },
   })
-  story.observe = {}
   story.heat(1)
   await story.radio(
     "Det här är Radiotjänst. Klockan är sex. Liljeholmsbron är stängd. God morgon, Stockholm.",
@@ -377,21 +374,18 @@ export const epilogue = async (ctx: Ctx) => {
   const agdaHere = standing(story.flags).agda
   const exposed = !!story.flags.exposed
   story.mode("play")
-  story.date("Fre 26 nov 1943")
-  story.clock("6:30")
-  story.dark("none")
-  stage(
-    ctx,
-    {
+  stage(ctx, {
+    clock: "06:30",
+    date: FRIDAY,
+    keeper: floor(SPOT.ladder.x - 22),
+    people: {
       ...((agdaHere || exposed) && { agda: floor(SPOT.ladder.x - 10) }),
       kallfors: { x: SPOT.ladder.x + 4, y: SPOT.deck.y },
       kullberg: floor(SPOT.ladder.x + 24),
       pertti: floor(SPOT.ladder.x + 38),
       vivi: floor(SPOT.ladder.x + 52),
     },
-    floor(SPOT.ladder.x - 22),
-    false,
-  )
+  })
   scene.setPose("kallfors", "sit")
   for (const id of ["kullberg", "pertti", "vivi"] as const)
     scene.setPose(id, "stand", true)
@@ -553,10 +547,12 @@ export const epilogue = async (ctx: Ctx) => {
     "Tryck för att fortsätta",
     "chapter",
   )
-  stage(ctx, {}, SPOT.woodshed, false)
-  scene.lightFire(false)
-  story.date("Tors 2 dec 1943")
-  story.clock("16:00")
+  stage(ctx, {
+    clock: "16:00",
+    date: NEXT_THURSDAY,
+    fire: false,
+    keeper: SPOT.woodshed,
+  })
   await story.task("Tänd kaminen", SPOT.stove)
   story.sound("ignite")
   scene.lightFire()

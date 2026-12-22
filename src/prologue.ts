@@ -1,13 +1,9 @@
 import { FLOOR_Y } from "./layout.ts"
 import { bun, prints } from "./art.ts"
-import {
-  SPOT,
-  type Cast,
-  type LadlesScene,
-  type Point,
-  type Pose,
-} from "./scene.ts"
-import { type Observation, type Speaker, type Story } from "./story.ts"
+import { THURSDAY } from "./chapters.ts"
+import { SPOT } from "./scene.ts"
+import { arrange, floor, stage, type Ctx } from "./stage.ts"
+import { type Observation, type Speaker } from "./story.ts"
 
 type Beat = { at: string; run: () => Promise<void> }
 
@@ -86,12 +82,22 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
 
 export const DARK = "21:30"
 
-export const prologue = (story: Story, scene: LadlesScene) => {
+export const prologue = (ctx: Ctx) => {
+  const { scene, story } = ctx
   for (const [id, looks] of Object.entries(LOOKS))
     story.observe[id as Speaker] = looks
 
-  const place = (id: Cast, at: Point, pose: Pose = "stand", flip = false) =>
-    scene.cast(id, at, pose, flip)
+  const agda = { ...SPOT.agdaCrate, flip: true }
+  const kallfors = { ...SPOT.ledger, flip: true }
+  const kullberg = { x: 330, y: 142 }
+  const evening = {
+    agda,
+    andreas: SPOT.hutBench,
+    kallfors,
+    kullberg,
+    pertti: SPOT.perttiSeat,
+    vivi: SPOT.viviSeat,
+  }
 
   const beats: Beat[] = [
     {
@@ -129,10 +135,12 @@ export const prologue = (story: Story, scene: LadlesScene) => {
     {
       at: "16:00",
       run: async () => {
-        story.clock("16:00")
-        place("keeper", SPOT.woodshed)
-        scene.snapCamera()
-        story.dark("none")
+        stage(ctx, {
+          clock: "16:00",
+          fire: false,
+          ice: "whole",
+          keeper: SPOT.woodshed,
+        })
         await story.narrate(
           "Det är åtta minusgrader ute, och i natt har fjärden börjat frysa. Badet öppnar klockan sex, så du har två timmar på dig att få fart på kaminen.",
         )
@@ -152,10 +160,12 @@ export const prologue = (story: Story, scene: LadlesScene) => {
     {
       at: "16:30",
       run: async () => {
-        story.clock("16:30")
-        place("keeper", SPOT.stove)
-        scene.lightFire()
-        place("agda", SPOT.gangway)
+        arrange(ctx, {
+          clock: "16:30",
+          ice: "whole",
+          keeper: SPOT.stove,
+          people: { agda: SPOT.gangway },
+        })
         await story.task("Se hur isen ser ut vid stegen", SPOT.ladder)
         await story.walk("agda", { x: 262, y: FLOOR_Y }, "stand", true)
         await story.say(
@@ -214,10 +224,12 @@ export const prologue = (story: Story, scene: LadlesScene) => {
     {
       at: "18:00",
       run: async () => {
-        story.clock("18:00")
-        place("keeper", { x: 254, y: FLOOR_Y })
-        place("agda", SPOT.agdaCrate, "sit", true)
-        place("kallfors", SPOT.gangway)
+        arrange(ctx, {
+          clock: "18:00",
+          ice: "hole",
+          keeper: floor(254),
+          people: { agda, kallfors: SPOT.gangway },
+        })
         story.sound("chime")
         await story.narrate(
           "Klockan är sex och badet öppnar. Ordföranden kommer först, som vanligt.",
@@ -261,10 +273,12 @@ export const prologue = (story: Story, scene: LadlesScene) => {
     {
       at: "18:30",
       run: async () => {
-        story.clock("18:30")
-        place("keeper", { x: 336, y: FLOOR_Y })
-        place("agda", SPOT.agdaCrate, "sit", true)
-        place("kallfors", SPOT.ledger, "stand", true)
+        arrange(ctx, {
+          clock: "18:30",
+          ice: "hole",
+          keeper: floor(336),
+          people: { agda, kallfors },
+        })
         await story.say(
           "kallfors",
           "Badmästarn, får jag tala med er ett ögonblick?",
@@ -301,11 +315,12 @@ export const prologue = (story: Story, scene: LadlesScene) => {
     {
       at: "19:00",
       run: async () => {
-        story.clock("19:00")
-        place("keeper", { x: 300, y: FLOOR_Y })
-        place("agda", SPOT.agdaCrate, "sit", true)
-        place("kallfors", SPOT.ledger, "stand", true)
-        place("andreas", SPOT.gangway)
+        arrange(ctx, {
+          clock: "19:00",
+          ice: "hole",
+          keeper: floor(300),
+          people: { agda, andreas: SPOT.gangway, kallfors },
+        })
         await story.walk("andreas", { x: 318, y: FLOOR_Y }, "stand", true)
         await story.say("andreas", "God afton, {name}.")
         const greet = await story.choose([
@@ -371,12 +386,17 @@ export const prologue = (story: Story, scene: LadlesScene) => {
     {
       at: "19:20",
       run: async () => {
-        story.clock("19:20")
-        place("keeper", { x: 132, y: FLOOR_Y })
-        place("andreas", SPOT.andreasSeat, "sit")
-        place("agda", SPOT.agdaCrate, "sit", true)
-        place("kallfors", SPOT.ledger, "stand", true)
-        place("kullberg", SPOT.gangway)
+        arrange(ctx, {
+          clock: "19:20",
+          ice: "hole",
+          keeper: floor(132),
+          people: {
+            agda,
+            andreas: SPOT.andreasSeat,
+            kallfors,
+            kullberg: SPOT.gangway,
+          },
+        })
         await story.task("Ta med vattenhinken ut och fyll den", SPOT.deck, {
           ms: 600,
         })
@@ -417,13 +437,18 @@ export const prologue = (story: Story, scene: LadlesScene) => {
     {
       at: "19:40",
       run: async () => {
-        story.clock("19:40")
-        place("keeper", SPOT.deck)
-        place("andreas", SPOT.andreasSeat, "sit")
-        place("agda", SPOT.agdaCrate, "sit", true)
-        place("kallfors", SPOT.ledger, "stand", true)
-        place("kullberg", SPOT.hutBench, "sit")
-        place("pertti", SPOT.gangway)
+        arrange(ctx, {
+          clock: "19:40",
+          ice: "hole",
+          keeper: SPOT.deck,
+          people: {
+            agda,
+            andreas: SPOT.andreasSeat,
+            kallfors,
+            kullberg: SPOT.hutBench,
+            pertti: SPOT.gangway,
+          },
+        })
         await story.walk("pertti", { x: 226, y: FLOOR_Y }, "stand", true)
         await story.say("pertti", "Halv tio. Släpp inte in någon.")
         story.sound("plink")
@@ -458,14 +483,18 @@ export const prologue = (story: Story, scene: LadlesScene) => {
     {
       at: "20:00",
       run: async () => {
-        story.clock("20:00")
-        place("keeper", SPOT.bucket)
-        place("andreas", SPOT.hutBench, "sit")
-        place("agda", SPOT.agdaCrate, "sit", true)
-        place("kallfors", SPOT.ledger, "stand", true)
-        place("kullberg", SPOT.lowerSeat, "sit")
-        place("pertti", SPOT.perttiSeat, "sit")
-        place("vivi", SPOT.gangway)
+        arrange(ctx, {
+          clock: "20:00",
+          ice: "hole",
+          people: {
+            agda,
+            andreas: SPOT.hutBench,
+            kallfors,
+            kullberg: SPOT.lowerSeat,
+            pertti: SPOT.perttiSeat,
+            vivi: SPOT.gangway,
+          },
+        })
         story.sound("chime")
         await story.narrate(
           "Klockan är åtta. Andreas har kastat på sina tre skopor och sitter nu i omklädningsrummet och svalkar sig. Han blundar, som han alltid gör.",
@@ -509,14 +538,19 @@ export const prologue = (story: Story, scene: LadlesScene) => {
     {
       at: "20:30",
       run: async () => {
-        story.clock("20:30")
-        place("keeper", { x: 304, y: FLOOR_Y })
-        place("andreas", SPOT.hutBench, "sit")
-        place("agda", SPOT.agdaCrate, "sit", true)
-        place("kallfors", SPOT.ledger, "stand", true)
-        place("kullberg", SPOT.lowerSeat, "sit")
-        place("pertti", SPOT.perttiSeat, "sit")
-        place("vivi", SPOT.viviSeat, "sit")
+        arrange(ctx, {
+          clock: "20:30",
+          ice: "hole",
+          keeper: floor(304),
+          people: {
+            agda,
+            andreas: SPOT.hutBench,
+            kallfors,
+            kullberg: SPOT.lowerSeat,
+            pertti: SPOT.perttiSeat,
+            vivi: SPOT.viviSeat,
+          },
+        })
         await story.task(
           "Häng de blöta handdukarna bakom omklädningsrummet",
           { x: 362, y: FLOOR_Y },
@@ -550,14 +584,19 @@ export const prologue = (story: Story, scene: LadlesScene) => {
     {
       at: "21:00",
       run: async () => {
-        story.clock("21:00")
-        place("keeper", { x: 340, y: FLOOR_Y })
-        place("andreas", SPOT.hutBench, "sit")
-        place("agda", SPOT.agdaCrate, "sit", true)
-        place("kallfors", SPOT.ledger, "stand", true)
-        place("kullberg", SPOT.lowerSeat, "sit")
-        place("pertti", SPOT.perttiSeat, "sit")
-        place("vivi", SPOT.viviSeat, "sit")
+        arrange(ctx, {
+          clock: "21:00",
+          ice: "hole",
+          keeper: floor(340),
+          people: {
+            agda,
+            andreas: SPOT.hutBench,
+            kallfors,
+            kullberg: SPOT.lowerSeat,
+            pertti: SPOT.perttiSeat,
+            vivi: SPOT.viviSeat,
+          },
+        })
         story.sound("chime")
         scene.addPrints(250, 286, { age: 30, toes: 5 })
         await story.task(
@@ -607,16 +646,12 @@ export const prologue = (story: Story, scene: LadlesScene) => {
     {
       at: "21:28",
       run: async () => {
-        story.clock("21:20")
-        place("keeper", SPOT.stove)
-        place("andreas", SPOT.hutBench, "sit")
-        place("agda", SPOT.agdaCrate, "sit", true)
-        place("kallfors", SPOT.ledger, "stand", true)
-        place("kullberg", SPOT.hutBench, "sit")
-        place("pertti", SPOT.perttiSeat, "sit")
-        place("vivi", SPOT.viviSeat, "sit")
-        story.remove("kullberg")
-        place("kullberg", { x: 330, y: 142 }, "sit")
+        arrange(ctx, {
+          clock: "21:20",
+          ice: "hole",
+          keeper: SPOT.stove,
+          people: evening,
+        })
         await story.task("Ge direktören en ren handduk", {
           x: 340,
           y: FLOOR_Y,
@@ -642,18 +677,13 @@ export const prologue = (story: Story, scene: LadlesScene) => {
       at: DARK,
       run: async () => {
         story.mark("dark")
-        story.date("Tors 25 nov 1943")
-        story.clock(DARK)
-        scene.showGlasses(false)
-        scene.clearPrints()
-        scene.setIce("hole")
-        place("keeper", SPOT.switch, "stand", false)
-        place("agda", SPOT.agdaCrate, "sit", true)
-        place("kallfors", SPOT.ledger, "stand", true)
-        place("andreas", SPOT.hutBench, "sit")
-        place("pertti", SPOT.perttiSeat, "sit")
-        place("vivi", SPOT.viviSeat, "sit")
-        if (!scene.has("kullberg")) place("kullberg", { x: 330, y: 142 }, "sit")
+        arrange(ctx, {
+          clock: DARK,
+          date: THURSDAY,
+          ice: "hole",
+          keeper: SPOT.switch,
+          people: evening,
+        })
         story.siren(9)
         await story.caption(
           "[flyglarmet går i hela stan]",
@@ -749,7 +779,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
             2400,
           )
           story.closeLine()
-          story.remove("agda")
+          scene.remove("agda")
           const ladder = { x: 240, y: 132 }
           scene.focus(ladder)
           scene.setShade("open")
@@ -822,12 +852,13 @@ export const prologue = (story: Story, scene: LadlesScene) => {
     {
       at: "21:45",
       run: async () => {
-        story.clock("21:45")
-        place("keeper", SPOT.switch)
-        scene.setSwitch(false)
-        scene.setIce("broken")
-        scene.setCityLights(true)
-        story.dark("city")
+        arrange(ctx, {
+          clock: "21:45",
+          dark: "city",
+          keeper: SPOT.switch,
+          people: evening,
+          power: false,
+        })
         await story.narrate(
           "Ljusen tänds i stan igen, i Liljeholmen, på bron och i fönstren uppe i backen. Men på pontonen är det fortfarande mörkt.",
         )
@@ -846,15 +877,17 @@ export const prologue = (story: Story, scene: LadlesScene) => {
     {
       at: "22:00",
       run: async () => {
-        story.clock("21:58")
-        place("keeper", SPOT.switch)
-        scene.setIce("broken")
-        story.remove("andreas")
-        place("agda", SPOT.agdaCrate, "sit", true)
-        place("kallfors", SPOT.ledger, "stand", true)
-        place("pertti", SPOT.perttiSeat, "sit")
-        place("vivi", SPOT.viviSeat, "sit")
-        if (!scene.has("kullberg")) place("kullberg", { x: 330, y: 142 }, "sit")
+        arrange(ctx, {
+          clock: "21:58",
+          keeper: SPOT.switch,
+          people: {
+            agda,
+            kallfors,
+            kullberg,
+            pertti: SPOT.perttiSeat,
+            vivi: SPOT.viviSeat,
+          },
+        })
         await story.task(
           "Ring i klockan, det är dags att stänga",
           { x: 270, y: FLOOR_Y },
@@ -890,17 +923,19 @@ export const prologue = (story: Story, scene: LadlesScene) => {
     {
       at: "22:05",
       run: async () => {
-        story.clock("22:05")
-        place("keeper", { x: 262, y: FLOOR_Y })
-        story.remove("andreas")
-        story.remove("agda")
-        scene.setIce("broken")
-        scene.setDeckLamp(false)
-        scene.clearPrints()
-        scene.addPrints(250, 286, { age: 40, toes: 4 })
-        scene.addPrints(250, 286, { age: 40, clog: true })
-        scene.addPrints(286, 250, { age: 40, clog: true })
-        story.dark("lamp")
+        arrange(ctx, {
+          clock: "22:05",
+          dark: "lamp",
+          keeper: floor(262),
+          lamp: false,
+          people: {
+            kallfors,
+            kullberg,
+            pertti: SPOT.locker7,
+            vivi: floor(296),
+          },
+          prints: true,
+        })
         await story.narrate(
           "Lampan på däcket är släckt igen. Någon måste ha stött till den. Du håller ner lyktan mot golvet.",
         )
@@ -937,17 +972,19 @@ export const prologue = (story: Story, scene: LadlesScene) => {
     {
       at: "22:10",
       run: async () => {
-        story.clock("22:10")
-        place("keeper", SPOT.ladder, "stand", false)
-        scene.setIce("broken")
-        scene.showGlasses(true)
-        story.dark("none")
-        scene.setDeckLamp(true)
-        place("kallfors", { x: 300, y: FLOOR_Y })
-        place("agda", { x: 316, y: FLOOR_Y })
-        place("pertti", { x: 330, y: FLOOR_Y })
-        place("vivi", { x: 344, y: FLOOR_Y })
-        place("kullberg", { x: 358, y: FLOOR_Y })
+        arrange(ctx, {
+          clock: "22:10",
+          glasses: true,
+          keeper: SPOT.ladder,
+          people: {
+            agda: floor(316),
+            kallfors: floor(300),
+            kullberg: floor(358),
+            pertti: floor(330),
+            vivi: floor(344),
+          },
+          prints: true,
+        })
         const clogs = story.walk(
           "kallfors",
           { x: 258, y: FLOOR_Y },

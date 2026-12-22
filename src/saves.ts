@@ -1,4 +1,4 @@
-import { CHAPTERS } from "./notebook.ts"
+import { CHAPTERS } from "./chapters.ts"
 import type { Crossroad, Ending } from "./paths.ts"
 import type { Run } from "./tape.ts"
 

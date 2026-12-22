@@ -1,22 +1,18 @@
 import { clogs, ledger, scarf } from "./art.ts"
 import { forced, kariLocked } from "./paths.ts"
 import { SPOT } from "./scene.ts"
-import { floor, lower, stage, upper, type Ctx } from "./stage.ts"
+import { floor, lower, openChapter, stage, upper, type Ctx } from "./stage.ts"
 
 export const ch4 = async (ctx: Ctx) => {
   const { scene, story } = ctx
-  story.mode("play")
-  story.date("Fre 26 nov 1943")
-  story.clock("2:00")
-  story.dark("black")
-  await story.chapterCard("Kapitel IV", "Den försvunne", "02:00")
-  stage(ctx, {
-    agda: upper(0),
-    kallfors: lower(4),
-    pertti: upper(2),
-    vivi: upper(4),
+  await openChapter(ctx, "ch4", {
+    people: {
+      agda: upper(0),
+      kallfors: lower(4),
+      pertti: upper(2),
+      vivi: upper(4),
+    },
   })
-  story.observe = {}
   await story.radio(
     "Det här är Radiotjänst. Vid Skeppsholmen är det arton minusgrader, och alla som kan uppmanas att stanna inne.",
   )
@@ -261,11 +257,14 @@ export const ch4 = async (ctx: Ctx) => {
     "Du tar Kullberg under armen, och ni går tillbaka in i värmen.",
   )
   stage(ctx, {
-    agda: upper(0),
-    kallfors: lower(4),
-    kullberg: lower(0),
-    pertti: upper(2),
-    vivi: upper(4),
+    inside: true,
+    people: {
+      agda: upper(0),
+      kallfors: lower(4),
+      kullberg: lower(0),
+      pertti: upper(2),
+      vivi: upper(4),
+    },
   })
   if (kari === 1) {
     scene.cast("kari", floor(lower(2).x))
@@ -327,17 +326,14 @@ export const ch4 = async (ctx: Ctx) => {
 
 export const ch5 = async (ctx: Ctx) => {
   const { scene, story } = ctx
-  story.mode("play")
-  story.date("Fre 26 nov 1943")
-  story.clock("3:00")
-  story.dark("black")
-  await story.chapterCard("Kapitel V", "Tre skopor", "03:00")
-  stage(ctx, {
-    agda: upper(0),
-    kallfors: lower(4),
-    kullberg: lower(0),
-    pertti: upper(2),
-    vivi: upper(4),
+  await openChapter(ctx, "ch5", {
+    people: {
+      agda: upper(0),
+      kallfors: lower(4),
+      kullberg: lower(0),
+      pertti: upper(2),
+      vivi: upper(4),
+    },
   })
   story.observe = {
     agda: [
@@ -566,24 +562,17 @@ export const ch5 = async (ctx: Ctx) => {
 
 export const ch6 = async (ctx: Ctx) => {
   const { scene, story } = ctx
-  story.mode("play")
-  story.date("Fre 26 nov 1943")
-  story.clock("5:00")
-  story.dark("black")
-  await story.chapterCard("Kapitel VI", "Ordnung", "05:00")
-  stage(
-    ctx,
-    {
+  await openChapter(ctx, "ch6", {
+    inside: false,
+    keeper: SPOT.hutDoor,
+    people: {
       agda: upper(0),
       kallfors: lower(4),
       kullberg: lower(0),
       pertti: upper(2),
       vivi: upper(4),
     },
-    SPOT.hutDoor,
-    false,
-  )
-  story.observe = {}
+  })
   await story.radio(
     "Klockan är fem. Om en timme stängs Liljeholmsbron. Polisen är underrättad.",
   )

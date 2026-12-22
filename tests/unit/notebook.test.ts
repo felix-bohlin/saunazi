@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest"
-import {
-  CHAPTERS,
-  ENTRIES,
-  entry,
-  seedBefore,
-  type EntryId,
-} from "../../src/notebook.ts"
+import { CHAPTERS } from "../../src/chapters.ts"
+import { ENTRIES, entry, seedBefore, type EntryId } from "../../src/notebook.ts"
 
 describe("seedBefore", () => {
   it("starts the night with an empty apron", () => {

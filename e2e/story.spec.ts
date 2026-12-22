@@ -196,7 +196,7 @@ test("an ending leads back to a crossroads", async ({ page }, info) => {
   )
   await page.goto("/?auto&speed=12&from=epilogue")
   await page.locator('[data-back="ch5"]').click({ timeout: 100_000 })
-  await expect(page.locator("[data-clock]")).toHaveText("3:00")
+  await expect(page.locator("[data-clock]")).toHaveText("03:00")
   await expect(page.locator(".end-card")).toHaveCount(0)
   const runs = await recorded(page)
   expect(runs.map((run) => run.chapter).slice(0, 2)).toEqual([

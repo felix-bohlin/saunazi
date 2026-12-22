@@ -1,18 +1,6 @@
+import { CHAPTERS, type Chapter } from "./chapters.ts"
+
 export type Kind = "dark" | "deduction" | "item" | "note"
-
-export const CHAPTERS = [
-  "prologue",
-  "ch1",
-  "ch2",
-  "ch3",
-  "ch4",
-  "ch5",
-  "ch6",
-  "dawn",
-  "epilogue",
-] as const
-
-export type Chapter = (typeof CHAPTERS)[number]
 
 type Spec = { branch?: true; chapter: Chapter; kind: Kind; text: string }
 

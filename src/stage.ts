@@ -1,3 +1,4 @@
+import { CARDS } from "./chapters.ts"
 import { FLOOR_Y } from "./layout.ts"
 import {
   BENCH,
@@ -7,9 +8,33 @@ import {
   type LadlesScene,
   type Point,
 } from "./scene.ts"
-import type { Story } from "./story.ts"
+import type { Dark, Story } from "./story.ts"
 
 export type Ctx = { scene: LadlesScene; story: Story }
+
+type Place = Point & { flip?: boolean }
+
+/**
+ * The set as a chapter or beat opens. Whoever is not in `people` is taken off
+ * it, and what is not mentioned is as it is for most of the night.
+ */
+export type Setting = {
+  clock?: string
+  dark?: Dark
+  date?: string
+  fire?: boolean
+  glasses?: boolean
+  ice?: Parameters<LadlesScene["setIce"]>[0]
+  /** Whether the view rests inside the sauna. It follows the keeper if not. */
+  inside?: boolean
+  keeper?: Place
+  /** The lamp on the deck, which needs the power to be on too. */
+  lamp?: boolean
+  people?: Partial<Record<Cast, Place>>
+  power?: boolean
+  /** The frozen prints of two who went to the ladder, and one who came back. */
+  prints?: boolean
+}
 
 const CAST: Cast[] = [
   "agda",
@@ -26,23 +51,44 @@ export const lower = (index: number) => BENCH.lower[index] ?? BENCH.lower[0]!
 export const upper = (index: number) => BENCH.upper[index] ?? BENCH.upper[0]!
 export const floor = (x: number) => ({ x, y: FLOOR_Y })
 
-export const stage = (
+/** Puts the set in order, and lets the view glide to it. */
+export const arrange = (
   { scene, story }: Ctx,
-  people: Partial<Record<Cast, Point>>,
-  keeper: Point = SPOT.bucket,
-  inside = true,
+  {
+    clock,
+    dark = "none",
+    date,
+    fire = true,
+    glasses = false,
+    ice = "broken",
+    inside = false,
+    keeper = SPOT.bucket,
+    lamp = true,
+    people = {},
+    power = true,
+    prints = false,
+  }: Setting,
 ) => {
+  if (date) story.date(date)
+  if (clock) story.clock(clock)
   for (const id of CAST) if (!people[id]) scene.remove(id)
-  for (const [id, at] of Object.entries(people) as [Cast, Point][])
-    scene.cast(id, at, at.y < FLOOR_Y - 1 ? "sit" : "stand")
-  scene.cast("keeper", keeper)
+  for (const [id, at] of Object.entries(people) as [Cast, Place][])
+    scene.cast(id, at, at.y < FLOOR_Y - 1 ? "sit" : "stand", at.flip)
+  scene.cast("keeper", keeper, "stand", keeper.flip)
   scene.setBase(inside ? INSIDE : null)
-  scene.lightFire()
-  scene.setSwitch(true)
+  scene.lightFire(fire)
+  scene.setSwitch(power)
+  scene.setDeckLamp(power && lamp)
+  scene.setBlueLamp(false)
   scene.setCityLights(true)
-  scene.setIce("broken")
-  scene.showGlasses(false)
+  scene.setIce(ice)
+  scene.showGlasses(glasses)
   scene.clearPrints()
+  if (prints) {
+    scene.addPrints(250, 286, { age: 40, toes: 4 })
+    scene.addPrints(250, 286, { age: 40, clog: true })
+    scene.addPrints(286, 250, { age: 40, clog: true })
+  }
   scene.setHotspot(null)
   scene.focus(null)
   scene.showTowel(null)
@@ -50,7 +96,29 @@ export const stage = (
   scene.setFrost(null)
   scene.setShade(null)
   scene.swanTo(null)
-  story.dark("none")
+  story.dark(dark)
   story.heat(null)
-  scene.snapCamera()
+}
+
+/** Cuts to a new set. */
+export const stage = (ctx: Ctx, setting: Setting) => {
+  arrange(ctx, setting)
+  ctx.scene.snapCamera()
+}
+
+/** Opens a chapter with its card, in the sauna if nothing else is said. */
+export const openChapter = async (
+  ctx: Ctx,
+  chapter: keyof typeof CARDS,
+  setting: Setting,
+) => {
+  const { story } = ctx
+  const { date, name, time, title } = CARDS[chapter]
+  story.mode("play")
+  story.date(date)
+  story.clock(time)
+  story.dark("black")
+  await story.chapterCard(name, title, time)
+  stage(ctx, { inside: true, ...setting })
+  story.observe = {}
 }

@@ -1,19 +1,17 @@
 import { hands, ledger, poem } from "./art.ts"
 import { SPOT } from "./scene.ts"
-import { floor, lower, stage, upper, type Ctx } from "./stage.ts"
+import { floor, lower, openChapter, upper, type Ctx } from "./stage.ts"
 
 export const ch1 = async (ctx: Ctx) => {
   const { scene, story } = ctx
-  story.mode("play")
-  story.clock("23:00")
-  story.dark("black")
-  await story.chapterCard("Kapitel I", "En olycklig händelse", "23:00")
-  stage(ctx, {
-    agda: upper(0),
-    kallfors: lower(4),
-    kullberg: lower(1),
-    pertti: upper(1),
-    vivi: upper(3),
+  await openChapter(ctx, "ch1", {
+    people: {
+      agda: upper(0),
+      kallfors: lower(4),
+      kullberg: lower(1),
+      pertti: upper(1),
+      vivi: upper(3),
+    },
   })
   story.observe = {
     agda: [
@@ -272,17 +270,14 @@ export const ch1 = async (ctx: Ctx) => {
 
 export const ch2 = async (ctx: Ctx) => {
   const { scene, story } = ctx
-  story.mode("play")
-  story.date("Fre 26 nov 1943")
-  story.clock("0:00")
-  story.dark("black")
-  await story.chapterCard("Kapitel II", "Alla ljuger", "00:00")
-  stage(ctx, {
-    agda: upper(0),
-    kallfors: lower(4),
-    kullberg: lower(0),
-    pertti: upper(3),
-    vivi: upper(1),
+  await openChapter(ctx, "ch2", {
+    people: {
+      agda: upper(0),
+      kallfors: lower(4),
+      kullberg: lower(0),
+      pertti: upper(3),
+      vivi: upper(1),
+    },
   })
   story.observe = {
     agda: [
@@ -652,17 +647,14 @@ export const ch2 = async (ctx: Ctx) => {
 
 export const ch3 = async (ctx: Ctx) => {
   const { scene, story } = ctx
-  story.mode("play")
-  story.date("Fre 26 nov 1943")
-  story.clock("1:00")
-  story.dark("black")
-  await story.chapterCard("Kapitel III", "Dikter", "01:00")
-  stage(ctx, {
-    agda: upper(0),
-    kallfors: lower(4),
-    kullberg: lower(1),
-    pertti: upper(1),
-    vivi: upper(4),
+  await openChapter(ctx, "ch3", {
+    people: {
+      agda: upper(0),
+      kallfors: lower(4),
+      kullberg: lower(1),
+      pertti: upper(1),
+      vivi: upper(4),
+    },
   })
   story.observe = {
     agda: [

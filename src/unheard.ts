@@ -1,4 +1,5 @@
 import { bun } from "./art.ts"
+import { FRIDAY, NEXT_THURSDAY } from "./chapters.ts"
 import { forced, kariLocked, voices, type Ending } from "./paths.ts"
 import { SPOT } from "./scene.ts"
 import { floor, stage, type Ctx } from "./stage.ts"
@@ -152,20 +153,18 @@ export const accident = async (
   const { scene, story } = ctx
   const exposed = result === "swallow"
   story.mode("play")
-  story.date("Fre 26 nov 1943")
-  story.clock("6:30")
-  stage(
-    ctx,
-    {
+  stage(ctx, {
+    clock: "06:30",
+    date: FRIDAY,
+    keeper: floor(SPOT.ladder.x - 24),
+    people: {
       ...(exposed && { agda: floor(SPOT.ladder.x - 8) }),
       kallfors: floor(SPOT.ladder.x + 48),
       kullberg: floor(SPOT.ladder.x + 10),
       pertti: floor(SPOT.ladder.x + 22),
       vivi: floor(SPOT.ladder.x + 34),
     },
-    floor(SPOT.ladder.x - 24),
-    false,
-  )
+  })
   scene.focus({ x: SPOT.ladder.x + 26, y: 122 })
   scene.cast("olsson", SPOT.gangway, "stand", true)
   await story.narrate(
@@ -214,10 +213,12 @@ export const accident = async (
     "Tryck för att fortsätta",
     "chapter",
   )
-  stage(ctx, {}, SPOT.woodshed, false)
-  scene.lightFire(false)
-  story.date("Tors 2 dec 1943")
-  story.clock("16:00")
+  stage(ctx, {
+    clock: "16:00",
+    date: NEXT_THURSDAY,
+    fire: false,
+    keeper: SPOT.woodshed,
+  })
   await story.task("Tänd kaminen", SPOT.stove)
   story.sound("ignite")
   scene.lightFire()
