@@ -1,9 +1,12 @@
+import { nextStep, type Step } from "./help.ts"
 import type { EntryId } from "./notebook.ts"
 
 /** Two things from the apron that give something new when put together. */
 export class Deduction {
   /** What can stand for each half, best first. */
   readonly halves: readonly [EntryId[], EntryId[]]
+  /** How far the keeper has thought it over. */
+  step?: Step
   private misses = 0
 
   constructor(first: EntryId | EntryId[], second: EntryId | EntryId[]) {
@@ -13,6 +16,11 @@ export class Deduction {
   /** Whether the keeper has been wrong often enough to be given the hint. */
   get stuck() {
     return this.misses >= 2
+  }
+
+  /** Thinks it over once more. Asking for help is never a miss. */
+  think() {
+    this.step = nextStep(this.step)
   }
 
   /** Puts two things together. Changing your mind is not a miss. */

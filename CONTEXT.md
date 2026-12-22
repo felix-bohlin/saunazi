@@ -50,6 +50,10 @@ _Avoid_: Interrogation, trial
 Something the keeper works out by putting two things from the apron together.
 _Avoid_: Combination, puzzle
 
+**Help**:
+What the keeper gets by thinking it over, one step at a time: a hint, then a handful to pick from, then the answer. "Tänk efter" in the game. It is never a wrong guess and never adds doubt.
+_Avoid_: Clue, cheat, easy mode
+
 **Doubt**:
 How much the others have stopped believing the keeper. A lost testimony adds to it, and so do some choices.
 _Avoid_: Score, health

@@ -96,6 +96,7 @@ export const dawn = async (ctx: Ctx) => {
         at: 0,
         evidence: ["notInRoom", "roomEmpty", "viviHeard"],
         final: true,
+        hint: "Satt Kallfors verkligen i omklädningsrummet? Det var ju någon annan där under övningen.",
         run: async () => {
           await story.say(
             "keeper",
@@ -108,6 +109,7 @@ export const dawn = async (ctx: Ctx) => {
         at: 1,
         evidence: ["ledgerEarly", "ledgerTime"],
         final: true,
+        hint: "Klockan 21:45 var det kolmörkt på pontonen. När var det egentligen han skrev i loggboken?",
         run: async () => {
           await story.say(
             "keeper",
@@ -127,6 +129,7 @@ export const dawn = async (ctx: Ctx) => {
         at: 2,
         evidence: ["clogs46", "floatingClog", "frozenClogs"],
         final: true,
+        hint: "Han säger att han inte har varit ute på däcket. Men någon gick där i stora träskor.",
         run: async () => {
           await story.say(
             "keeper",
@@ -178,6 +181,7 @@ export const dawn = async (ctx: Ctx) => {
         at: 3,
         evidence: ["poemsAndreas", "poem"],
         final: true,
+        hint: "Andreas hade sina hemligheter, men han var ingen spion. Vad var det han skrev varje torsdag?",
         run: async () => {
           await story.say(
             "keeper",
@@ -191,6 +195,7 @@ export const dawn = async (ctx: Ctx) => {
         at: 4,
         evidence: ["fencingScar", "legationScar"],
         final: true,
+        hint: "Har han verkligen fått ärret i en kälkolycka? Vad var det Kullberg berättade om herrarna på legationen?",
         run: async () => {
           await story.say(
             "keeper",
