@@ -161,6 +161,12 @@ const html = (markup: string) => {
   return template.content.firstElementChild as HTMLElement
 }
 
+/** Seconds a toast takes to fade, as in `.ladles-toast.is-out`. */
+const TOAST_FADE = 0.4
+
+/** Seconds a toast stays: time to notice it, and then to read it slowly. */
+const readingTime = (text: string) => 3 + text.length * 0.06
+
 export const escape = (text: string) =>
   text.replace(
     /[&<>"]/g,
@@ -239,7 +245,7 @@ export class Story {
   private drag: { panning: boolean; x: number } | null = null
   private taskLabel = ""
   private taskFocus: Point | null = null
-  private toasts = 0
+  private toastUntil = 0
   private readonly clockwork: Clock
   private gates = new Map<MoveKind, Gate>()
   private run: Run | null = null
@@ -651,6 +657,11 @@ export class Story {
       bubble.element.style.top = `${Math.max(10, point.y * 100)}%`
       return true
     })
+    const toast = $(this.root, "[data-toast]")
+    if (!toast.hidden && time > this.toastUntil) {
+      toast.classList.add("is-out")
+      if (time > this.toastUntil + TOAST_FADE) toast.hidden = true
+    }
     for (const caption of this.captions) {
       if (!caption.at) continue
       const point = scene.project(caption.at.x, caption.at.y)
@@ -754,17 +765,15 @@ export class Story {
 
   private toast(label: string, text: string) {
     const toast = $(this.root, "[data-toast]")
+    const shown = this.fill(text)
     toast.innerHTML = `<small></small><span></span>`
     $(toast, "small").textContent = label
-    $(toast, "span").textContent = this.fill(text)
+    $(toast, "span").textContent = shown
     toast.hidden = false
-    toast.classList.remove("is-in")
+    toast.classList.remove("is-in", "is-out")
     void toast.offsetWidth
     toast.classList.add("is-in")
-    const shown = ++this.toasts
-    void this.clockwork.wait(3200).then(() => {
-      if (shown === this.toasts) toast.hidden = true
-    })
+    this.toastUntil = this.now + readingTime(shown)
   }
 
   heat(level: number | null) {
