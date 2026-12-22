@@ -46,18 +46,18 @@ export const crossroadText = (at: Crossroad, flags: Flags) =>
   ({
     ch2: flags.hold
       ? flags.released
-        ? "00:00 · Du hotade Vivi och Pertti, och släppte dem."
+        ? "00:00 · Du hotade Vivi och Pertti, men lät dem slippa sedan."
         : "00:00 · Du hotade Vivi och Pertti."
-      : "00:00 · Du glömde det du hörde i mörkret.",
+      : "00:00 · Du lovade att glömma det du hörde i mörkret.",
     ch4: flags.kariIn
       ? flags.kariFree
-        ? "02:00 · Du tog in Kari som vittne, och släppte ut henne igen."
-        : "02:00 · Du tog in Kari som vittne."
+        ? "02:00 · Du tog med Kari in som vittne, men släppte ut henne sedan."
+        : "02:00 · Du tog med Kari in som vittne."
       : "02:00 · Du gömde Kari.",
     ch5: flags.exposed
       ? "03:00 · Du avslöjade Agda."
-      : "03:00 · Du behöll Agdas hemlighet.",
+      : "03:00 · Du avslöjade inte Agda.",
     dark: flags.voice
-      ? "21:40 · Du gick mot rösten."
-      : "21:40 · Du stannade på din post.",
+      ? "21:40 · Du gick ut mot rösten."
+      : "21:40 · Du stannade där du var.",
   })[at]

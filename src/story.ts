@@ -145,9 +145,9 @@ const HOURS: Record<Chapter, string> = {
 
 const REBUFFS = [
   "Och vad har det med saken att göra?",
-  "Badmästaren är trött. Det förstår vi alla.",
+  "Ni är trött, badmästarn. Det förstår vi ju.",
   "Det där bevisar ingenting.",
-  "Jaså. Och?",
+  "Jaså, och?",
 ]
 
 const $ = <T extends Element = HTMLElement>(
@@ -654,7 +654,9 @@ export class Story {
     for (const caption of this.captions) {
       if (!caption.at) continue
       const point = scene.project(caption.at.x, caption.at.y)
-      caption.element.style.left = `${Math.min(82, Math.max(18, point.x * 100))}%`
+      const { offsetParent, offsetWidth } = caption.element
+      const half = (offsetWidth / (offsetParent?.clientWidth || 1)) * 50 + 2
+      caption.element.style.left = `${Math.min(100 - half, Math.max(half, point.x * 100))}%`
       caption.element.style.top = `${Math.min(80, Math.max(12, point.y * 100))}%`
     }
     const keeper = scene.position("keeper")
@@ -842,7 +844,8 @@ export class Story {
     if (this.book.length === 0) {
       const empty = document.createElement("p")
       empty.className = "book-empty"
-      empty.textContent = "Ingenting än. Tryck på folk för att titta på dem."
+      empty.textContent =
+        "Här är det tomt än så länge. Tryck på någon för att titta närmare på dem."
       list.append(empty)
     }
     for (const group of this.groups(this.book, filter)) {
@@ -1000,7 +1003,7 @@ export class Story {
       }
       if (stuck < 3) return
       const known = next.evidence.find((id) => this.book.includes(id))
-      const lead = `Det är ”${this.fill(line.text)}” som inte stämmer.`
+      const lead = `Det här stämmer inte: ”${this.fill(line.text)}”`
       await this.thought(
         stuck > 3 && known
           ? `${lead} Tänk på det här: ${this.fill(ENTRIES[known].text)}`
@@ -1010,14 +1013,14 @@ export class Story {
     const advance = async () => {
       index = (index + 1) % statements.length
       if (index > 0) return
-      await this.narrate("Från början igen.")
+      await this.narrate("Vi tar det från början igen.")
       await nudge()
     }
     this.setTask(`Vittnesmål: ${title}`, "testimony")
     if (!this.flags.taught) {
       this.flags.taught = 1
       await this.narrate(
-        "Lyssna. Tryck på ”Invänd!” när något inte stämmer med det du vet.",
+        "Lyssna noga. Tryck på ”Det stämmer inte!” när någon säger något som inte går ihop med det du vet.",
       )
     }
     while (found < need) {
@@ -1026,7 +1029,7 @@ export class Story {
       const here = hits.filter((item) => item.at === index)
       const spent = here.length > 0 && here.every((item) => done.has(item))
       this.setTask(
-        `Vittnesmål: ${title} · ${index + 1}/${statements.length} ${"●".repeat(PATIENCE - misses)}${"○".repeat(misses)}${spent ? " · bortviftad" : ""}`,
+        `Vittnesmål: ${title} · ${index + 1}/${statements.length} ${"●".repeat(PATIENCE - misses)}${"○".repeat(misses)}${spent ? " · redan bemött" : ""}`,
         "testimony",
       )
       this.journal.add(
@@ -1035,13 +1038,17 @@ export class Story {
       this.showLine(statement.who, this.fill(statement.text), "testimony")
       this.scene.speaker = statement.who === "gustav" ? null : statement.who
       const lie = here.find((item) => item.final && !done.has(item))
-      const pick = await this.choose(["Nästa", "Invänd!"], true, lie ? 1 : 0)
+      const pick = await this.choose(
+        ["Nästa", "Det stämmer inte!"],
+        true,
+        lie ? 1 : 0,
+      )
       if (pick === 0) {
         await advance()
         continue
       }
       const [id] = await this.present(
-        `Vad motsäger: ”${statement.text}”`,
+        `Vad motbevisar det här: ”${statement.text}”`,
         1,
         lie?.evidence.filter((each) => this.has(each)),
       )
@@ -1061,14 +1068,14 @@ export class Story {
         if (!hit.final && !this.flags.dented) {
           this.flags.dented = 1
           await this.thought(
-            "Det bet inte. Jag behöver något som inte går att vifta bort. Lyssna på resten.",
+            "Det räckte inte. Jag behöver något som de inte kan bortförklara. Vi hör på resten.",
           )
         }
         if (found < need) await advance()
         continue
       }
       if (here.some((item) => done.has(item) && item.evidence.includes(id))) {
-        await this.thought("Det har jag redan sagt. Det bet inte.")
+        await this.thought("Det har jag redan sagt, och det räckte inte.")
         await nudge()
         await advance()
         continue
@@ -1080,7 +1087,7 @@ export class Story {
         this.flags.doubt = (this.flags.doubt ?? 0) + 1
         this.setTask("")
         await this.thought(
-          "Tre gånger fel. De har slutat lyssna på mig, och natten går vidare ändå.",
+          "Nu har jag haft fel tre gånger, och ingen lyssnar på mig längre. Vi får gå vidare.",
         )
         await options.lost()
         return
@@ -1088,7 +1095,7 @@ export class Story {
       if (!this.flags.warned) {
         this.flags.warned = 1
         await this.thought(
-          "De tröttnar på mig. Tre gissningar har jag, sedan slutar de lyssna.",
+          "De börjar tröttna på mig. Har jag fel tre gånger slutar de lyssna.",
         )
       }
       await nudge()
@@ -1119,12 +1126,12 @@ export class Story {
       )
         break
       if (picked.length === 0) {
-        await this.thought("Tänk. Två saker du vet, som hänger ihop.")
+        await this.thought("Tänk efter. Jag ska välja två saker som hör ihop.")
         continue
       }
       misses++
       sfx("womp", 0.5)
-      await this.thought("Nej. Det hänger inte ihop.")
+      await this.thought("Nej, de där två hör inte ihop.")
       if (hint && misses >= 2) await this.thought(hint)
     }
     this.setTask("")
@@ -1518,8 +1525,8 @@ export class Story {
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `
       <form class="name-card">
-        <p>Du är badmästare på Hornstulls Bad &amp; Bastu. Du håller kaminen varm, vattnet kallt och reglerna i ordning.</p>
-        <p>Här frågar ingen vad du heter.</p>
+        <p>Du är badmästare på Hornstulls Bad &amp; Bastu. Du ser till att kaminen är varm, att vattnet är kallt och att alla följer reglerna.</p>
+        <p>Det är aldrig någon som frågar vad du heter.</p>
         <div class="ui-field">
           <label class="ui-label" for="keeper-name">Vad heter du?</label>
           <span class="ui-field-container">
@@ -1564,7 +1571,7 @@ export class Story {
           <div class="end-roads" data-roads></div>
           <h2>Förklädet <small data-count></small></h2>
           <div data-book></div>
-          <p class="end-note">Det här är en prototyp. Berätta för Claude vilken väg du tog, vad du misstänkte och vad som kändes segt.</p>
+          <p class="end-note">Det här är en prototyp. Berätta för Claude vilken väg du tog, vem du misstänkte och var det blev segt.</p>
         </div>
         <footer class="sheet-foot">
           <button class="ui-button ui-filled ui-primary" type="button" data-again>Börja om från början</button>

@@ -1044,6 +1044,19 @@ button.book-entry {
   grid-column: 1 / -1;
 }
 
+/* A phone on its side has no room for stacked answers under a long line. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .choices:has(> :nth-child(2)) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .choices .ui-button {
+    font-size: 0.85rem;
+    height: auto;
+    line-height: 1.15;
+  }
+}
+
 .ladles.is-catching-up::after {
   background: #0d1222;
   content: "";

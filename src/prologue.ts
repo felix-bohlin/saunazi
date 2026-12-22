@@ -15,71 +15,71 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
   agda: [
     {
       id: "agdaRope",
-      text: "Repbrännskador tvärs över Agdas handflator. Färska. ”Stickning”, säger hon när hon ser att du tittar. Sådant får man inte av stickning.",
+      text: "Agda har brännsår efter ett rep i båda handflatorna, och de är alldeles färska. ”Det är stickningen”, säger hon när hon ser att du tittar. Men så ser ingen ut av att sticka.",
     },
     {
       id: "agdaScarf",
-      text: "Halsduken har inget mönster du känner igen. Rät, avig, avig, rät, en lång rad aviga. Det upprepar sig aldrig.",
+      text: "Du känner inte igen mönstret i halsduken. Först en rät, sedan två aviga, en rät igen och så en lång rad aviga. Det upprepar sig aldrig.",
     },
     {
       id: "agdaIce",
-      text: "Hon tittar inte på stickorna. Hon tittar på isen, ut förbi stegen, mot Långholmen.",
+      text: "Hon tittar inte på stickningen utan på isen, bortom stegen, mot Långholmen.",
     },
   ],
   andreas: [
     {
       id: "andreasToes",
-      text: "Vänsterfoten har fyra tår. En skridsko tog den femte 1909, och han berättar gärna om det för den som frågar.",
+      text: "Han har bara fyra tår på vänsterfoten. Den femte blev han av med i en skridskoolycka 1909, och han berättar gärna om det för den som frågar.",
     },
     {
       id: "andreasGlasses",
-      text: "Runda glasögon, ständigt immiga. Han putsar dem på handduken var fjärde minut, som ett urverk.",
+      text: "Hans runda glasögon immar igen hela tiden. Var fjärde minut torkar han av dem på handduken, punktligt som ett urverk.",
     },
   ],
   gustav: [
     {
       id: "gustavClogs",
-      text: "Gustav, svanen som bor under pontonen. Han hatar alla, och träskor mest av allt. Han kläcktes i Sätra och har aldrig förlåtit dem det.",
+      text: "Gustav är svanen som bor under pontonen. Han avskyr alla människor, men allra mest avskyr han träskor. Han kläcktes i Sätra och har aldrig kommit över det.",
     },
   ],
   kallfors: [
     {
       id: "kallforsCold",
-      text: "”Kalla fötter”, säger han och knackar träskorna mot varandra. ”Har alltid haft. Därav träskorna.” Han säger det som om det vore ett läkarintyg.",
+      text: "”Jag fryser om fötterna”, säger han och slår ihop träskorna. ”Kalla fötter har jag haft i hela mitt liv. Det är därför jag går i de här.” Det låter som om han läser ur ett läkarintyg.",
     },
     {
       id: "kallforsScar",
-      text: "Ett rent, snett ärr över vänster kind. ”Kälkolycka”, säger han innan du hunnit fråga. Han säger det alltid innan någon hunnit fråga.",
+      text: "Han har ett långt, snett ärr på vänster kind. ”Kälkolycka”, säger han innan du hinner fråga. Det gör han alltid.",
     },
     {
       id: "kallfors46",
-      text: "De största träskorna i stället. 46, målat under sulan. Ingen annan är ens i närheten.",
+      text: "Ingen har större träskor än Kallfors. Det står 46 under sulan.",
     },
     {
       id: "kallforsCounts",
-      text: "Han räknar allt högt. Steg, mynt, medlemmar. Tyst, men högt.",
+      text: "Han räknar allt han ser: steg, mynt och medlemmar. Han mumlar, men det hörs.",
     },
   ],
   kullberg: [
     {
       id: "kullbergTowel",
-      text: "Handduken har ett broderat vapen: en guldbjörn som håller en nyckel, och HOTEL LINDEN · BERLIN.",
+      text: "På handduken finns ett broderat märke, en guldbjörn som håller i en nyckel. Under den står det HOTEL LINDEN · BERLIN.",
     },
     {
       id: "kullbergSun",
-      text: "Herr Kullberg är solbränd. I november. I Stockholm.",
+      text: "Herr Kullberg är solbränd, trots att det är november och han bor i Stockholm.",
     },
   ],
   pertti: [
     {
       id: "perttiCounts",
-      text: "Pertti räknar sina kast tyst för sig själv. Inte ett, två, tre. Något med långa och korta.",
+      text: "Pertti räknar tyst för sig själv när han kastar på. Men han räknar inte ett, två, tre, utan något med långa och korta.",
     },
   ],
   vivi: [
     {
       id: "viviExits",
-      text: "Vivi Strand från Klubb Albatross. Hon tittar på varje ansikte en gång, snabbt, så som andra räknar nödutgångar.",
+      text: "Vivi Strand sjunger på Klubb Albatross. Hon ser hastigt på var och en i rummet, ungefär som man kollar var nödutgångarna finns.",
     },
   ],
 }
@@ -108,14 +108,14 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await story.caption("[flyglarm över vattnet]", null, 2200)
         story.sound("schhh")
         await story.caption(
-          "[vatten på heta stenar. Kort, kort, långt.]",
+          "[någon kastar vatten på heta stenar: kort, kort, långt]",
           null,
           2200,
         )
         story.sound("honk")
         await story.caption("[en svan väser]", null, 1800)
         story.sound("ice")
-        await story.caption("[is som brister]", null, 1800)
+        await story.caption("[isen spricker]", null, 1800)
         await story.caption("[någon ropar ett namn]", null, 2600, "shout")
         await story.wait(600)
         await story.title([
@@ -134,9 +134,9 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         scene.snapCamera()
         story.dark("none")
         await story.narrate(
-          "Åtta minusgrader och första isen på fjärden. Badet öppnar klockan sex. Du har två timmar och en kall kamin.",
+          "Det är åtta minusgrader ute, och i natt har fjärden börjat frysa. Badet öppnar klockan sex, så du har två timmar på dig att få fart på kaminen.",
         )
-        await story.task("Hämta en famn ved i vedboden", SPOT.woodshed)
+        await story.task("Hämta ett fång ved i vedboden", SPOT.woodshed)
         story.sound("logs")
         await story.task("Tänd kaminen", SPOT.stove, {
           flip: true,
@@ -145,7 +145,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         scene.lightFire()
         story.sound("ignite")
         await story.narrate(
-          "Sex vintrar har du skött den här kaminen. Den är det enda på pontonen som gör som den blir tillsagd.",
+          "Du har skött den här kaminen i sex vintrar. Den är den enda på pontonen som gör som du säger.",
         )
       },
     },
@@ -156,21 +156,21 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         place("keeper", SPOT.stove)
         scene.lightFire()
         place("agda", SPOT.gangway)
-        await story.task("Titta till isen vid stegen", SPOT.ladder)
+        await story.task("Se hur isen ser ut vid stegen", SPOT.ladder)
         await story.walk("agda", { x: 262, y: FLOOR_Y }, "stand", true)
         await story.say(
           "agda",
-          "God afton, badmästarn. Går isen att förhandla med i kväll?",
+          "God afton, badmästarn. Tror du att isen går att resonera med i kväll?",
         )
         const polite = await story.choose([
-          "Den ger nog med sig, fru Wallin.",
-          "Det är åtta minus. Ingen borde bada.",
+          "Den ger sig nog, fru Wallin.",
+          "Det är åtta minus. Då ska man väl inte bada.",
         ])
         await story.say(
           "agda",
           polite === 0
-            ? "Bra. Jag tycker inte om att bråka i onödan."
-            : "Ingen borde göra en massa saker, lilla vän. Jag har gjort dem ändå i åttioett år.",
+            ? "Så bra, för jag tycker inte om att bråka i onödan."
+            : "Det är mycket man inte ska göra, lilla vän. Jag har gjort det ändå i åttioett år.",
         )
         await story.walk("agda", SPOT.ladder, "stand", true)
         story.sound("ice")
@@ -181,35 +181,38 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await story.wait(1800)
         await story.say(
           "agda",
-          "Armbågen först. Alltid armbågen först. Kom ihåg det, om du nånsin börjar.",
+          "Man tar armbågen först, det gör man alltid. Kom ihåg det om du skulle få för dig att börja.",
         )
         await story.say(
           "agda",
-          "De vinterbadar i Sätra också, ska du veta. I augusti. Med livräddare.",
+          "De vinterbadar i Sätra också, ska du veta. Fast de gör det i augusti, och med badvakt.",
         )
         scene.cast("agda", SPOT.ladder, "stand")
         await story.walk("agda", { x: 262, y: FLOOR_Y })
         scene.addPrints(246, 262, { toes: 5 })
         await story.walk("agda", SPOT.agdaCrate, "sit", true)
         await story.narrate(
-          "Våta fötter fryser fast i däcket på en minut. Färska spår blänker som glas. Efter tjugo minuter har frosten gjort dem vita.",
+          "Är man blöt om fötterna fryser man fast i däcket på en minut. Färska fotspår är blanka som glas, men efter tjugo minuter har de blivit vita av frost.",
         )
         await story.narrate(
-          "Därför skrapar du däcket varje hel timme. Allt som syns där efteråt är nytt. Däcket håller tiden.",
+          "Därför skrapar du däcket en gång i timmen. Hittar du spår efter det vet du att de är nya.",
         )
         await story.task("Skrapa däcket", { x: 254, y: FLOOR_Y }, { ms: 1400 })
         story.sound("scratch")
         scene.clearPrints()
         await story.say(
           "agda",
-          "Prydligt. Gustav gillar ett prydligt däck. Han ligger där nere nånstans och smider planer.",
+          "Så fint det blev! Gustav gillar när det är rent på däcket. Han ligger väl där nere någonstans och planerar något otyg.",
         )
         await story.narrate(
-          "En badmästare ser allt och säger ingenting. Titta på folk. Det kostar ingenting.",
+          "En badmästare ser allt men säger inget. Ta dig tid att titta på folk, det kostar ingenting.",
         )
-        await story.lookAt("agda", "Tryck på Agda för att titta på henne")
+        await story.lookAt(
+          "agda",
+          "Tryck på Agda för att titta närmare på henne",
+        )
         story.hint(
-          "Tryck på vem som helst för att titta på dem. Dra för att se dig omkring.",
+          "Tryck på någon för att titta närmare på dem. Dra med fingret för att se dig omkring.",
         )
       },
     },
@@ -222,7 +225,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         place("kallfors", SPOT.gangway)
         story.sound("chime")
         await story.narrate(
-          "Klockan sex. Badet öppnar. Ordföranden är alltid först.",
+          "Klockan är sex och badet öppnar. Ordföranden kommer först, som vanligt.",
         )
         const going = story.walk(
           "kallfors",
@@ -237,16 +240,16 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await going
         await story.say(
           "kallfors",
-          "Badmästare. Tolv minuter per omgång, efter min klocka. Handdukarna vikta. Låga röster. Man frågar innan man kastar på.",
+          "God afton, badmästarn. Tolv minuter per omgång, och det är min klocka som gäller. Handdukarna ska vara vikta, ingen ska höja rösten, och man frågar innan man kastar på.",
         )
         await story.say(
           "kallfors",
-          "Och träskor på däcket. Av hygieniska skäl. Någon borde göra något åt den där fågeln.",
+          "Och på däcket går vi i träskor, av hygieniska skäl. Någon måste förresten göra något åt den där fågeln.",
         )
         await story.walk("kallfors", SPOT.ledger, "stand", false)
         await story.say(
           "agda",
-          "Kalla fötter och varma regler. Och fyrtiosex i skostorlek, de största i stället. Gustav har aldrig förlåtit honom.",
+          "Kalla fötter har han, och regler för allting. Och så har han fyrtiosex i skor! Ingen här har större träskor, och det har Gustav aldrig kunnat förlåta.",
         )
         story.gain("kallfors46", true)
         story.gain("gustavClogs", true)
@@ -262,33 +265,36 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         place("keeper", { x: 336, y: FLOOR_Y })
         place("agda", SPOT.agdaCrate, "sit", true)
         place("kallfors", SPOT.ledger, "stand", true)
-        await story.say("kallfors", "Badmästare. Ett ord.")
+        await story.say(
+          "kallfors",
+          "Badmästarn, får jag tala med er ett ögonblick?",
+        )
         await story.narrate(
-          "Han lutar sig nära. Ett rent, snett ärr över vänster kind. ”Kälkolycka”, säger han, fast du inte har frågat.",
+          "Han lutar sig fram. På vänster kind har han ett långt, snett ärr. ”Kälkolycka”, säger han, fast du inte har frågat.",
         )
         story.gain("kallforsScar", true)
         await story.say(
           "kallfors",
-          "Staden håller mörkläggningsövning i kväll, halv tio. Varenda lampa på den här pontonen släcks. Och de förblir släckta till tio i tio.",
+          "Klockan halv tio i kväll är det mörkläggningsövning i hela stan. Då ska varenda lampa här på pontonen vara släckt, och ni tänder dem inte igen förrän tio i tio.",
         )
         const ask = await story.choose([
-          "Varför tio i, direktörn?",
+          "Varför just tio i, direktörn?",
           "Ja, direktörn.",
         ])
         if (ask === 0)
           await story.say(
             "kallfors",
-            "Därför att staden kommer att slarva, och det gör inte vi. Huvudströmbrytaren sitter i din vedbod. Där står du ju ändå och eldar.",
+            "För att resten av stan kommer att slarva, men det gör inte vi. Huvudströmbrytaren sitter i vedboden, och där är ni ju ändå och eldar.",
           )
         story.sound("plink")
-        await story.say("kallfors", "För besväret. Ett.")
+        await story.say("kallfors", "Det här är för besväret. En krona.")
         await story.narrate(
-          "Han räknar upp ett enda mynt i din handflata. Högt. Han räknar allt högt: steg, mynt, medlemmar.",
+          "Han räknar upp pengarna i din hand, fast det bara är ett enda mynt. Han räknar allt högt: steg, mynt och medlemmar.",
         )
         story.gain("kallforsCounts", true)
         story.gain("krona")
         await story.narrate(
-          "Du är den enda på pontonen med kläder på, så du är den enda med fickor. Det folk lämnar åt dig hamnar i förklädet.",
+          "Du är den enda på pontonen som har kläder på dig, och därför den enda med fickor. Allt folk ger dig stoppar du i förklädet.",
         )
       },
     },
@@ -303,33 +309,36 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await story.walk("andreas", { x: 318, y: FLOOR_Y }, "stand", true)
         await story.say("andreas", "God afton, {name}.")
         await story.narrate(
-          "Ingen på pontonen säger ditt namn. Andreas Empsson har sagt det varje torsdag i sex år.",
+          "Ingen annan här kallar dig vid namn. Andreas Empsson har gjort det varje torsdag i sex år.",
         )
         await story.say(
           "andreas",
-          "Kanel. Bryggeribageriet hade kardemumma också, men jag vet var din lojalitet ligger.",
+          "De hade kardemummabullar också, men jag vet ju att du helst vill ha kanel.",
         )
         await story.closeup(
           bun(story.name),
-          "En kanelbulle i bryggeripapper, med ditt namn skrivet med den prydligaste handstilen på Söder.",
+          "En kanelbulle i papper från bryggeriet. Han har skrivit ditt namn på den, med den finaste handstilen på hela Söder.",
         )
         story.gain("bun")
-        await story.say("andreas", "Elva år, nio tår, tre skopor. Ska vi?")
+        await story.say(
+          "andreas",
+          "Elva år, nio tår och tre skopor, så brukar jag säga. Ska vi gå in?",
+        )
         story.gain("nineToes", true)
         await story.say(
           "andreas",
-          "Min svåger badar i Sätra. Sju skopor tar han. Sju! Och ändå sitter han där i kofta.",
+          "Min svåger badar i Sätra, och han tar sju skopor. Sju! Och ändå måste han ha kofta på sig.",
         )
         story.gain("svager", true)
         await story.narrate(
-          "Han säger ”Sätra” lite för fort, och tittar på sina tår medan han gör det.",
+          "Han säger ”Sätra” lite för snabbt och tittar ner på sina tår.",
         )
         const reply = await story.choose([
-          "Fortfarande inget dopp, herr Empsson?",
-          "Varsågod, herr Empsson.",
+          "Blir det inget dopp i kväll heller, herr Empsson?",
+          "Då går vi in, herr Empsson.",
         ])
         if (reply === 0) {
-          await story.say("andreas", "Jag är bastukarl, inte säl.")
+          await story.say("andreas", "Jag badar bastu. Jag är ingen säl.")
           story.gain("neverSwims", true)
         }
         await story.walk("andreas", SPOT.andreasSeat, "sit")
@@ -338,7 +347,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           { x: 132, y: FLOOR_Y },
           { ms: 500 },
         )
-        await story.say("andreas", "Tack. Nå, fråga mig då.")
+        await story.say("andreas", "Tack ska du ha. Nu får du fråga mig.")
         await story.choose(["”Får jag kasta på?”"])
         await story.say("andreas", "Tre skopor, inte fler.")
         for (let throws = 0; throws < 3; throws++) {
@@ -347,12 +356,12 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         }
         await story.say(
           "andreas",
-          "Det är Agdas regel. Min första vinter svimmade jag två gånger, och hon sa: Andreas, tre skopor, inte fler, så svimmar du aldrig mer.",
+          "Det är Agda som har lärt mig det. Första vintern svimmade jag två gånger, och då sa hon: ”Tre skopor, Andreas, inte fler, så svimmar du aldrig mer.”",
         )
         story.gain("agdaRule", true)
         await story.say(
           "andreas",
-          "Det har jag inte gjort heller. På elva år. Du kan ställa kaminen efter mig.",
+          "Och det har jag inte gjort heller, inte på elva år. Du kan ställa klockan efter mig.",
         )
         story.gain("neverFaints", true)
       },
@@ -366,34 +375,36 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         place("agda", SPOT.agdaCrate, "sit", true)
         place("kallfors", SPOT.ledger, "stand", true)
         place("kullberg", SPOT.gangway)
-        await story.task("Bär ut vattenhinken och fyll den", SPOT.deck, {
+        await story.task("Ta med vattenhinken ut och fyll den", SPOT.deck, {
           ms: 600,
         })
         await story.walk("kullberg", { x: 252, y: FLOOR_Y }, "stand", true)
         await story.say(
           "kullberg",
-          "Badmästarn! Den ende i Stockholm med fickor! Vad jag avundas dig.",
+          "Badmästarn! Den enda i hela Stockholm som har fickor! Jag är riktigt avundsjuk.",
         )
         await story.say(
           "kullberg",
-          "Och bättre ånga än i Sätra. Jag provade Sätra en gång. Jag har fått varmare handslag av skattmasen.",
+          "Och ångan är mycket bättre än i Sätra. Jag var där en gång, och jag har blivit varmare mottagen på skattekontoret.",
         )
-        await story.narrate("Inifrån bastun hörs Andreas hosta. Länge.")
+        await story.narrate(
+          "Inne i bastun hör du Andreas hosta. Han håller på länge.",
+        )
         await story.say(
           "kullberg",
-          "En liten sak bara. Under övningen, lämna nyckeltavlan olåst. Jag tappar jämt bort min nyckel, och i mörkret, ja, du förstår. Två kronor.",
+          "Jag skulle vilja be om en liten tjänst. Kan du låta bli att låsa nyckelskåpet under övningen? Jag tappar alltid bort min nyckel, och när det dessutom är mörkt… ja, du förstår. Du får två kronor.",
         )
         const take = await story.choose([
-          "Ta de två kronorna.",
-          "Tavlan förblir låst, herr Kullberg.",
+          "Ta emot pengarna.",
+          "Nyckelskåpet ska vara låst, herr Kullberg.",
         ])
         if (take === 1) {
           await story.say(
             "kullberg",
-            "Självklart gör den det. Så där. Nu är det en gåva, och det är oartigt att tacka nej till en gåva. Fickor! Jag skulle sälja min mor för ett par fickor.",
+            "Självklart, självklart! Då säger vi att pengarna är en present, och presenter kan man inte tacka nej till. Tänk att ha fickor! Jag skulle sälja min egen mor för ett par fickor.",
           )
           await story.narrate(
-            "Mynten ligger i ditt förkläde innan du hinner stoppa honom.",
+            "Innan du hinner säga ifrån har han stoppat ner mynten i ditt förkläde.",
           )
         }
         story.sound("plink")
@@ -412,23 +423,25 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         place("kullberg", SPOT.hutBench, "sit")
         place("pertti", SPOT.gangway)
         await story.walk("pertti", { x: 226, y: FLOOR_Y }, "stand", true)
-        await story.say("pertti", "Halv tio. Ingen in.")
+        await story.say("pertti", "Halv tio. Släpp inte in någon.")
         story.sound("plink")
         await story.narrate(
-          "Han trycker ett finskt femmarksmynt i din hand. Det är inget värt här. Det verkar han veta.",
+          "Han trycker ett finskt femmarksmynt i handen på dig. Det går inte att handla för här, och det ser han ut att veta.",
         )
         story.gain("mark")
         const rival = await story.choose([
-          "Ingen annan i bastun från halv tio. Uppfattat.",
+          "Jag ska se till att ingen går in efter halv tio.",
           "Har herr Mäkelä provat bastun i Sätra?",
         ])
         if (rival === 1) {
           await story.say("pertti", "Sätra.")
-          await story.narrate("Han säger det som andra finnar säger ”Moskva”.")
+          await story.narrate(
+            "Han säger det som andra finländare säger ”Moskva”.",
+          )
         }
         await story.walk("pertti", SPOT.perttiSeat, "sit")
         await story.narrate(
-          "Det är det mesta Pertti har sagt sedan vinterkriget.",
+          "Så mycket har Pertti inte sagt sedan vinterkriget.",
         )
         await story.task("Fyll hinken vid stegen", SPOT.ladder, {
           ms: 900,
@@ -453,40 +466,40 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         place("vivi", SPOT.gangway)
         story.sound("chime")
         await story.narrate(
-          "Klockan åtta. Andreas har tagit sina tre och gått för att svalka sig i omklädningsrummet, med slutna ögon, som alltid.",
+          "Klockan är åtta. Andreas har kastat på sina tre skopor och sitter nu i omklädningsrummet och svalkar sig. Han blundar, som han alltid gör.",
         )
         story.gain("coolsInside", true)
         await story.walk("vivi", SPOT.locker7, "stand", true)
         story.sound("creak")
         await story.walk("vivi", { x: 297, y: FLOOR_Y }, "stand", true)
-        await story.task("Ge Vivi Strand hennes handduk", {
+        await story.task("Ge Vivi Strand en handduk", {
           x: 304,
           y: FLOOR_Y,
         })
-        await story.say("vivi", "Hör här. Det låg i mitt skåp igen.")
+        await story.say("vivi", "Hör på det här. Det låg i mitt skåp nu igen.")
         await story.say(
           "vivi",
           "”Din röst är bryggeriets lunchvissla. / Den säger mig att det är dags för lunch, / och för dig.”",
         )
         await story.say(
           "vivi",
-          "Varje torsdag. Inget namn. Vem har nycklar till mitt skåp, badmästarn?",
+          "Så där håller det på varje torsdag, och aldrig något namn. Vem har nyckel till mitt skåp, badmästarn?",
         )
         story.gain("poemsVivi", true)
         const keys = await story.choose([
-          "Fröken själv, och nyckeltavlan.",
-          "Bara nyckeltavlan.",
+          "Fröken själv. Och en hänger i nyckelskåpet.",
+          "Den enda hänger i nyckelskåpet.",
         ])
         await story.say(
           "vivi",
           keys === 0
-            ? "Och vem står vid nyckeltavlan hela kvällen?"
-            : "Och vem vaktar tavlan?",
+            ? "Och vem är det som står vid nyckelskåpet hela kvällen?"
+            : "Och vem är det som håller koll på nyckelskåpet?",
         )
-        await story.choose(["…Det gör jag."])
+        await story.choose(["Det är väl jag…"])
         await story.say(
           "vivi",
-          "Då hälsar du min beundrare från mig. Vem han än är. Vad han än vill.",
+          "Då kan du hälsa min beundrare från mig, vem det nu är och vad han nu vill.",
         )
         await story.walk("vivi", SPOT.viviSeat, "sit")
       },
@@ -511,23 +524,23 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         scene.setPose("andreas", "stand", true)
         await story.say(
           "vivi",
-          "Ni. Ni är alltid här. Torsdagar, samma bänk, samma handduk.",
+          "Är ni här jämt? Varje torsdag sitter ni på samma bänk med samma handduk.",
         )
-        await story.say("andreas", "Jag… ja? Fröken Strand, jag bara…")
-        await story.say("vivi", "Sluta förfölja mig. Jag menar allvar.")
+        await story.say("andreas", "Va… ja? Fröken Strand, jag skulle bara…")
+        await story.say("vivi", "Sluta förfölja mig. Jag menar det.")
         story.gain("stopFollowing", true)
         await story.walk("vivi", SPOT.viviSeat, "sit")
         await story.wait(600)
-        await story.say("andreas", "Förföljer jag folk, {name}?")
+        await story.say("andreas", "Brukar jag förfölja folk, {name}?")
         const answer = await story.choose([
-          "Ni följer regler, herr Empsson.",
-          "Bara till bastun.",
+          "Ni brukar följa reglerna, herr Empsson.",
+          "Bara till bastun, herr Empsson.",
         ])
         await story.say(
           "andreas",
           answer === 0
-            ? "Ha. Ja. Det gör jag. Tre skopor."
-            : "Ha. Tredje brädan från kaminen. Varje gång.",
+            ? "Ha! Ja, det gör jag verkligen. Tre skopor."
+            : "Ha! Ja, till tredje brädan från kaminen, varenda gång.",
         )
         scene.setPose("andreas", "sit", false)
       },
@@ -546,7 +559,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         story.sound("chime")
         scene.addPrints(250, 286, { age: 30, toes: 5 })
         await story.task(
-          "Skrapa däcket. Klockan är nio.",
+          "Klockan är nio, dags att skrapa däcket",
           { x: 262, y: FLOOR_Y },
           { ms: 1400 },
         )
@@ -554,20 +567,23 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         scene.clearPrints()
         await story.say(
           "agda",
-          "Isen bär en karl till söndag. Sen tar sig ingen över fjärden förrän i april. Akta dig vid stegen i kväll, lilla vän. Det blir mörkt.",
+          "På söndag är isen så tjock att man kan gå på den, och sedan kommer det inga båtar över fjärden förrän i april. Var försiktig vid stegen i kväll, lilla vän. Det blir mörkt.",
         )
         const kallforsWalk = story.walk("kallfors", SPOT.lowerSeat, "sit")
         story.walk("kullberg", SPOT.hutBench, "sit")
         await story.walk("andreas", SPOT.andreasSeat, "sit")
         await kallforsWalk
-        await story.task("Lägg i kaminen", SPOT.stove, { flip: true, ms: 900 })
+        await story.task("Lägg in ved i kaminen", SPOT.stove, {
+          flip: true,
+          ms: 900,
+        })
         story.sound("log")
         await story.say("kallfors", "Får jag kasta på, herr Empsson?")
         await story.say("andreas", "Tre skopor, inte fler.")
         await story.say("kallfors", "Tre.")
         await story.say(
           "andreas",
-          "Det frågar direktörn mig varje torsdag. I tre år nu.",
+          "Det frågar direktörn mig varje torsdag. Det har han gjort i tre år nu.",
         )
         await story.say(
           "kallfors",
@@ -577,7 +593,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         story.observe.kallfors = [
           {
             id: "kallforsLower",
-            text: "Han sitter på underlaven. Alltid underlaven. ”Hjärtat. Läkarordination.” En svettdroppe rinner nerför ärret.",
+            text: "Han sitter alltid på den nedre laven. ”Det är hjärtat. Läkaren har sagt till mig.” En svettdroppe rinner längs ärret.",
           },
           ...(LOOKS.kallfors ?? []),
         ]
@@ -599,22 +615,25 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         place("vivi", SPOT.viviSeat, "sit")
         story.remove("kullberg")
         place("kullberg", { x: 330, y: 142 }, "sit")
-        await story.task("Ge direktörn hans rena handduk", {
+        await story.task("Ge direktören en ren handduk", {
           x: 340,
           y: FLOOR_Y,
         })
         const ticking = story.ticking("21:20", "21:28", 160)
         await story.narrate(
-          "Han skriver i sällskapets liggare. En rad, långsamt. Han läskar den, stänger boken och tittar på klockan.",
+          "Han skriver långsamt en rad i sällskapets loggbok. Sedan läskar han den, slår igen boken och tittar på klockan.",
         )
         await ticking
-        await story.say("kallfors", "Tack, badmästare. Allt är i ordning.")
+        await story.say(
+          "kallfors",
+          "Tack ska ni ha, badmästarn. Allt är i sin ordning.",
+        )
         story.gain("ledgerTime", true)
         await story.say(
           "agda",
-          "Badmästarn! Snart halv. Iväg till vedboden, annars drar han av på lönen.",
+          "Badmästarn, klockan är snart halv! Skynda dig till vedboden, annars drar han av på lönen.",
         )
-        await story.task("Gå till huvudströmbrytaren i vedboden", SPOT.switch)
+        await story.task("Gå till vedboden och huvudströmbrytaren", SPOT.switch)
       },
     },
     {
@@ -635,11 +654,11 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         if (!scene.has("kullberg")) place("kullberg", { x: 330, y: 142 }, "sit")
         story.siren(9)
         await story.caption(
-          "[flyglarm över hela staden]",
+          "[flyglarmet går i hela stan]",
           { x: 214, y: 90 },
           1800,
         )
-        await story.task("Slå av huvudströmmen", SPOT.switch, {
+        await story.task("Slå av strömmen", SPOT.switch, {
           ms: 400,
           pose: "work",
         })
@@ -649,7 +668,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         story.dark("blackout")
         await story.wait(1200)
         await story.narrate(
-          "Svart. Du ser inte dina egna händer. Du lägger i kaminen på känn och lyssnar.",
+          "Det blir kolsvart. Du ser inte handen framför dig. Du trevar dig fram, lägger in mer ved och lyssnar.",
         )
         story.closeLine()
         const dark = story.ticking("21:30", "21:45", 2300)
@@ -661,23 +680,23 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         }
         await story.wait(1500)
         void water("..-")
-        await story.caption(
-          "[vatten på stenarna i bastun. Kort, kort, långt.]",
-          { x: 110, y: 110 },
-        )
+        await story.caption("[någon kastar på i bastun: kort, kort, långt]", {
+          x: 110,
+          y: 110,
+        })
         story.gain("d2131", true)
         story.sound("creak")
-        await story.caption("[en skåpdörr, långsamt]", { x: 306, y: 118 })
+        await story.caption("[en skåpdörr öppnas långsamt]", { x: 306, y: 118 })
         story.gain("d2132", true)
         await story.caption(
-          "[en mansröst, lågt: ”…sällskapsärende… ett ord utanför…”]",
+          "[en man säger lågt: ”…det gäller sällskapet… kan ni följa med ut ett tag…”]",
           { x: 320, y: 120 },
           2800,
         )
         story.gain("d2133", true)
         const clogs = window.setInterval(() => story.sound("click", 0.3), 420)
         await story.caption(
-          "[träskor på däcket. Och bara fötter.]",
+          "[någon i träskor går över däcket, och någon går barfota bredvid]",
           { x: 280, y: 146 },
           2600,
         )
@@ -689,7 +708,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         story.gain("d2135", true)
         void water("-.--")
         await story.caption(
-          "[vatten på stenarna. Långt, kort, långt, långt.]",
+          "[någon kastar på i bastun: långt, kort, långt, långt]",
           {
             x: 110,
             y: 110,
@@ -697,14 +716,14 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         )
         story.gain("d2136", true)
         await story.caption(
-          "[röster vid stegen. För lågt för att uppfatta.]",
+          "[några pratar vid stegen, men du hör inte vad de säger]",
           { x: 246, y: 140 },
           2600,
         )
         story.gain("d2137", true)
         scene.setBlueLamp(true)
         await story.caption(
-          "[ett blått ljus, långt ute på däcket? Sen ingenting.]",
+          "[är det ett blått ljus där ute på däcket? Nu är det borta.]",
           { x: 376, y: 130 },
           2400,
           "light",
@@ -713,17 +732,17 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         scene.setBlueLamp(false)
         story.sound("ice")
         scene.setIce("broken")
-        await story.caption("[is som brister]", { x: 246, y: 152 }, 1400)
+        await story.caption("[isen spricker]", { x: 246, y: 152 }, 1400)
         story.gain("d2139", true)
         story.sound("splash")
         await story.caption("”{NAME}!”", { x: 246, y: 138 }, 2200, "shout")
         story.gain("d2140", true)
-        const go = await story.choose(["Gå mot rösten.", "Stanna på din post."])
+        const go = await story.choose(["Gå mot rösten.", "Stanna där du är."])
         if (go === 0) {
           story.flags.voice = 1
           story.sound("creak")
           await story.caption(
-            "[dörren till vedboden. Ett steg. Två. Isen lyser svagt av sig själv.]",
+            "[du går ut från vedboden och tar ett par steg. Isen lyser svagt i mörkret.]",
             { x: 226, y: 130 },
             2400,
           )
@@ -741,7 +760,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           }
           const folding = fold()
           await story.narrate(
-            "Tre steg bort står en skugga vid stegen, lång och rak. Den håller något litet mellan händerna. Den viker ihop det, försiktigt, som man viker ihop ett par glasögon.",
+            "Vid stegen, bara tre steg bort, står någon lång och rakryggad. Du ser bara en skugga. Den håller i något litet och fäller försiktigt ihop det, som man fäller ihop ett par glasögon.",
           )
           await folding
           story.closeLine()
@@ -750,37 +769,37 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           scene.setShade("turned")
           await story.wait(700)
           await story.narrate(
-            "Skuggan vrider på huvudet. En hand sluter sig om din arm.",
+            "Skuggan vänder på huvudet. I samma stund är det någon som tar dig i armen.",
           )
           scene.setShade(null)
           scene.focus(null)
           scene.cast("agda", { x: 226, y: FLOOR_Y }, "stand", true)
           await story.say(
             "agda",
-            "Det är bara nån som tar sig ett dopp, lilla vän. In med dig innan du fryser.",
+            "Det är bara någon som tar sig ett dopp, lilla vän. Gå in igen innan du fryser.",
           )
           story.gain("d2141", true)
           await story.narrate(
-            "Hon drar in dig och stänger dörren. Utanför stannar ett par träskor. De står där så länge att du hinner räkna till tio.",
+            "Hon drar in dig och stänger dörren. Någon i träskor kommer fram och stannar utanför. Du hinner räkna till tio innan stegen försvinner igen.",
           )
           scene.cast("agda", SPOT.agdaCrate, "sit", true)
         } else {
           await story.caption(
-            "[steg passerar dörren till vedboden, och stannar]",
+            "[någon går förbi vedboden och stannar utanför dörren]",
             { x: 226, y: 140 },
             2200,
           )
           await story.say(
             "agda",
-            "Det är bara nån som tar sig ett dopp, lilla vän. In med dig innan du fryser.",
+            "Det är bara någon som tar sig ett dopp, lilla vän. Stanna där inne så att du inte fryser.",
           )
           story.gain("d2141", true)
-          await story.narrate("Du hade inte sagt något. Hon svarade ändå.")
+          await story.narrate("Du hade inte sagt något, men hon svarade ändå.")
         }
         story.closeLine()
         const back = window.setInterval(() => story.sound("click", 0.25), 520)
         await story.caption(
-          "[träskor på däcket, på väg bort. Ingen brådska.]",
+          "[någon i träskor går lugnt därifrån]",
           { x: 280, y: 146 },
           2600,
         )
@@ -788,7 +807,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         window.clearInterval(back)
         void water("..")
         await story.caption(
-          "[vatten på stenarna. Kort, kort.]",
+          "[någon kastar på i bastun: kort, kort]",
           { x: 110, y: 110 },
           1800,
         )
@@ -808,11 +827,13 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         scene.setCityLights(true)
         story.dark("city")
         await story.narrate(
-          "Staden tänds igen. Liljeholmen, bron, varje fönster uppför backen. Pontonen förblir mörk.",
+          "Ljusen tänds i stan igen, i Liljeholmen, på bron och i fönstren uppe i backen. Men på pontonen är det fortfarande mörkt.",
         )
-        await story.narrate("Fem minuter till. Du har fått betalt för dem.")
+        await story.narrate(
+          "Det är fem minuter kvar. Det är ju det du har fått betalt för.",
+        )
         await story.ticking("21:45", "21:50", 900)
-        await story.task("Slå på huvudströmmen igen", SPOT.switch, {
+        await story.task("Slå på strömmen igen", SPOT.switch, {
           ms: 400,
         })
         story.sound("thud")
@@ -833,7 +854,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         place("vivi", SPOT.viviSeat, "sit")
         if (!scene.has("kullberg")) place("kullberg", { x: 330, y: 142 }, "sit")
         await story.task(
-          "Ring i stängningsklockan",
+          "Ring i klockan, det är dags att stänga",
           { x: 270, y: FLOOR_Y },
           { ms: 600 },
         )
@@ -841,24 +862,24 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         story.sound("closing")
         await story.say(
           "kallfors",
-          "Mina damer och herrar, vi stänger. Tolv minuter att klä sig. Jag räknar ut er.",
+          "Mina damer och herrar, nu stänger vi. Ni har tolv minuter på er att klä på er. Jag räknar in alla innan jag låser.",
         )
         story.walk("pertti", SPOT.locker7, "stand")
         story.walk("vivi", { x: 296, y: FLOOR_Y }, "stand")
         await story.task("Lås omklädningsrummet", SPOT.locker7)
         await story.narrate(
-          "Skåp 7 är fortfarande fullt. Andreas rock, hans hatt, hans prydliga skor med snörena instoppade. Han är alltid först påklädd.",
+          "I skåp 7 hänger Andreas kläder kvar. Där är rocken, hatten och de välputsade skorna med snörena instoppade. Han brukar vara först med att klä på sig.",
         )
         await story.narrate(
-          "Ur rockfickan sticker en returbiljett. Hornstull–Sätra, stämplad i kväll.",
+          "En returbiljett sticker upp ur rockfickan. Det står Hornstull–Sätra på den, och den är stämplad i kväll.",
         )
         story.gain("satraTicket")
-        await story.narrate("Han har aldrig en enda gång varit sist.")
-        await story.task("Leta efter honom i bastun", SPOT.andreasSeat)
+        await story.narrate("Han har aldrig gått sist härifrån förut.")
+        await story.task("Se efter om han är kvar i bastun", SPOT.andreasSeat)
         await story.narrate(
-          "Tredje brädan från kaminen. Tom. Hans skopa hänger där du hängde den.",
+          "Det sitter ingen på tredje brädan från kaminen. Hans skopa hänger kvar där du hängde den.",
         )
-        await story.task("Ta lyktan och se efter på däcket", {
+        await story.task("Ta med lyktan och leta på däcket", {
           x: 262,
           y: FLOOR_Y,
         })
@@ -879,28 +900,28 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         scene.addPrints(286, 250, { age: 40, clog: true })
         story.dark("lamp")
         await story.narrate(
-          "Däckslampan är släckt igen. Någon har slagit emot den. Du håller lyktan lågt.",
+          "Lampan på däcket är släckt igen. Någon måste ha stött till den. Du håller ner lyktan mot golvet.",
         )
-        await story.task("Titta på däcket", { x: 268, y: FLOOR_Y }, { ms: 900 })
+        await story.task("Undersök däcket", { x: 268, y: FLOOR_Y }, { ms: 900 })
         await story.closeup(
           prints,
-          "Frusna spår, vita av frost. Däcket skrapades klockan nio. Sedan dess har två personer gått till stegen. En har gått tillbaka.",
+          "Fotspåren har frusit och blivit vita av frost. Du skrapade däcket klockan nio, och efter det har två personer gått till stegen. Bara en av dem har gått tillbaka.",
         )
         story.gain("printsTwo")
         await story.narrate(
-          "De ena spåren är barfota. Vänsterfoten har fyra tår.",
+          "Den ena gick barfota och har bara fyra tår på vänsterfoten.",
         )
         story.gain("printsBare", true)
-        await story.narrate("De andra är träskor. Stora.")
+        await story.narrate("Den andra hade stora träskor.")
         story.gain("printsClogs", true)
         await story.task("Gå till stegen", SPOT.ladder, { ms: 1200 })
         scene.showGlasses(true)
         await story.narrate(
-          "Hans glasögon ligger på isen vid stegen, hopvikta, som om han lagt ifrån sig dem för att tvätta ansiktet. Under iskanten, i ljuset från lyktan, en vit handduk med guldrand.",
+          "På isen vid stegen ligger hans glasögon, prydligt hopfällda, som om han bara skulle tvätta ansiktet. I skenet från lyktan ser du en vit handduk med guldkant under isen.",
         )
         story.gain("glasses", true)
         await story.narrate(
-          "Andreas badar aldrig. ”Jag är bastukarl, inte säl.”",
+          "Andreas badar ju aldrig. ”Jag är ingen säl”, brukar han säga.",
         )
         story.gain("neverSwims", true)
       },
@@ -936,21 +957,21 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await clogs
         await story.say(
           "kallfors",
-          "Backa. Allihop, backa. Badmästarn också. Bort från däcket.",
+          "Backa, allihop! Ni också, badmästarn. Gå bort från däcket.",
         )
-        await story.narrate("Fem par fötter går över spåren.")
+        await story.narrate("Alla fem går rakt över spåren.")
         await story.say(
           "kallfors",
-          "En fruktansvärd olycka. Han tålde inte värmen, gick ut för att svalka sig och svimmade vid stegen. Det händer någonstans varje vinter.",
+          "Det är en fruktansvärd olycka. Han tålde inte värmen, så han gick ut för att svalka sig och svimmade vid stegen. Sådant händer varje vinter.",
         )
-        await story.say("pertti", "Olycka.")
+        await story.say("pertti", "En olycka.")
         await story.say(
           "kallfors",
-          "Jag har ringt. Bron är uppe för ett fartyg som fastnat i isen, så polisen kommer i gryningen. Till dess lämnar ingen pontonen.",
+          "Jag har ringt polisen. Bron är öppen för ett fartyg som har fastnat i isen, så de kan inte komma förrän i gryningen. Ingen får lämna pontonen innan dess.",
         )
         await story.say(
           "kallfors",
-          "Badmästare. Mer ved. Det blir en lång och kall natt, och det enda varma rummet är bastun.",
+          "Hämta mer ved, badmästarn. Det blir en lång och kall natt, och det är bara bastun som är varm.",
         )
         const objection = await story.choose([
           "Ja, direktörn.",
@@ -960,13 +981,13 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         if (objection === 1) {
           await story.say(
             "kallfors",
-            "Badmästaren har haft en lång kväll. Mer ved, sa jag.",
+            "Ni har haft en lång kväll, badmästarn. Hämta mer ved, sa jag.",
           )
         }
         await story.thought(
-          "Tre skopor. Aldrig fler, på elva år. Aldrig en enda gång i vattnet.",
+          "Han har aldrig tagit mer än tre skopor på elva år, och han har aldrig doppat sig en enda gång.",
         )
-        await story.thought("Någon följde honom till stegen.")
+        await story.thought("Någon gick med honom till stegen.")
       },
     },
     {
