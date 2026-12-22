@@ -1,17 +1,17 @@
 import type Phaser from "phaser"
 import {
-  JUMPS,
-  MAX_TRICKS,
   NAMES,
+  ROUNDS,
   TRICKS,
   type Card,
+  type Evening,
   type GameEvent,
   type Kind,
-  type Plunge,
-  type Trick,
+  type Moment,
+  type Speaker,
   type Verdict,
 } from "./game.ts"
-import { glyphPath, recognize, type Point } from "./gestures.ts"
+import { classify, swipeSvg, type Point, type Swipe } from "./gestures.ts"
 import { ATLAS, type PlungeScene } from "./scene.ts"
 import { sfx, sting, toggleMuted, unlockSound } from "./sound.ts"
 
@@ -35,6 +35,14 @@ const COLOR: Record<Kind, string> = {
   viking: "#c8621e",
 }
 
+const SWIPE_WORD: Record<Swipe, string> = {
+  circle: "Draw a circle",
+  down: "Swipe down",
+  side: "Swipe sideways",
+  up: "Swipe up",
+  zigzag: "Zigzag",
+}
+
 const sleep = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms))
 
@@ -49,29 +57,36 @@ const $ = <T extends Element = HTMLElement>(
   selector: string,
 ) => root.querySelector(selector) as T
 
-const glyphSvg = (trick: Trick) =>
-  `<svg viewBox="-0.25 -0.25 1.5 1.5" aria-hidden="true"><path d="${glyphPath(TRICKS[trick].glyph)}"/></svg>`
+const escape = (text: string) =>
+  text.replace(
+    /[&<>"]/g,
+    (char) =>
+      ({ '"': "&quot;", "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char] ?? char,
+  )
 
-const mood = (goodwill: number) =>
-  goodwill >= 2
-    ? "♥♥"
-    : goodwill === 1
-      ? "♥"
-      : goodwill === 0
-        ? "·"
-        : goodwill === -1
-          ? "✖"
-          : "✖✖"
+const hearts = (bond: number) =>
+  bond > 0 ? "♥".repeat(bond) : bond < 0 ? "✖".repeat(-bond) : "·"
 
-type Bubble = { element: HTMLElement; until: number; who: number }
+const signed = (value: number) =>
+  value > 0 ? `+${value}` : value < 0 ? `−${-value}` : "±0"
+
+type Bubble = {
+  element: HTMLElement
+  sticky: boolean
+  until: number
+  who: number
+}
 
 export const MARKUP = `
 <div class="plunge" data-phase="intro">
   <header class="plunge-top">
-    <div class="plunge-count"><small>Jump</small><b data-jump>1/${JUMPS}</b></div>
-    <div class="plunge-count"><small>Score</small><b data-total>0</b></div>
-    <div class="plunge-judges" data-judges aria-label="Your judges"></div>
+    <div class="plunge-round"><small>Round</small><b data-round>1/${ROUNDS}</b></div>
+    <div class="plunge-heat">
+      <small>Heat: <span data-heat-word></span></small>
+      <div class="heat-bar"><i data-heat></i><em style="left:58%"></em><em style="left:80%"></em></div>
+    </div>
     <button class="ui-button ui-text plunge-mute" type="button" data-mute>Sound on</button>
+    <div class="plunge-people" data-people aria-label="People tonight"></div>
   </header>
   <p class="plunge-hint" data-hint></p>
   <main class="plunge-view" data-view>
@@ -81,16 +96,13 @@ export const MARKUP = `
       <div class="plunge-vignette" data-vignette></div>
       <div class="plunge-bubbles" data-bubbles></div>
       <div class="plunge-pops" data-pops></div>
+      <div class="plunge-swipe" data-swipe hidden></div>
       <div class="plunge-cards" data-cards></div>
     </div>
     <canvas class="plunge-trail" data-trail></canvas>
   </main>
   <section class="plunge-tray" data-tray aria-label="Your tricks"></section>
-  <footer class="plunge-actions" data-actions>
-    <button class="ui-button ui-tonal" type="button" data-ask>Ask, then throw</button>
-    <button class="ui-button ui-filled" type="button" data-throw>Just throw</button>
-    <button class="ui-button ui-filled ui-primary" type="button" data-leave>Go jump!</button>
-  </footer>
+  <footer class="plunge-panel" data-panel></footer>
   <div class="plunge-cutin" data-cutin hidden>
     <div class="cutin-lines"></div>
     <img class="cutin-face" alt="" data-cutin-face>
@@ -104,7 +116,7 @@ export const MARKUP = `
 
 export class Ui {
   private readonly root: HTMLElement
-  private readonly model: () => Plunge
+  private readonly model: () => Evening
   private readonly debug: boolean
   private scene: PlungeScene | null = null
   private textures: Phaser.Textures.TextureManager | null = null
@@ -117,18 +129,16 @@ export class Ui {
   onRestart: () => void = () => {}
   onFreeze: (frozen: boolean) => void = () => {}
 
-  constructor(root: HTMLElement, model: () => Plunge, debug: boolean) {
+  constructor(root: HTMLElement, model: () => Evening, debug: boolean) {
     this.root = root
     this.model = model
     this.debug = debug
     $(root, "[data-debug]").hidden = !debug
-    $(root, "[data-ask]").addEventListener("click", () => this.model().ask())
-    $(root, "[data-throw]").addEventListener("click", () =>
-      this.model().throwWater(),
-    )
-    $(root, "[data-leave]").addEventListener("click", () => {
-      this.model().leave()
-      sfx("whoosh")
+    $(root, "[data-panel]").addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest("button")
+      if (!button) return
+      unlockSound()
+      this.act(button.dataset.act ?? "", button.dataset.option ?? "")
     })
     $(root, "[data-mute]").addEventListener("click", (event) => {
       const muted = toggleMuted()
@@ -148,6 +158,23 @@ export class Ui {
     return $(this.root, "[data-frame]")
   }
 
+  private act(act: string, option: string) {
+    const model = this.model()
+    if (act === "option") {
+      sfx("click")
+      model.choose(option)
+    } else if (act === "throw") {
+      sfx("click")
+      model.throwWater()
+    } else if (act === "leave") {
+      sfx("whoosh")
+      model.leave()
+    } else if (act === "inside") {
+      sfx("creak", 1)
+      model.backInside()
+    }
+  }
+
   intro(skip: boolean) {
     if (skip) {
       this.setPhase("seat")
@@ -156,16 +183,14 @@ export class Ui {
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `
       <div class="screen-card">
-        <h1>Saunazi: the plunge</h1>
-        <p class="screen-tag">A prototype of the new core loop. Four jumps, one evening.</p>
+        <h1>An evening at the bastu</h1>
+        <p class="screen-tag">A prototype. Three rounds in the heat with the regulars, then one big plunge, judged by everyone you spent the evening with.</p>
         <ol>
-          <li><b>Sit.</b> The two people next to you judge your jump.</li>
-          <li><b>Heat up.</b> Hotter means a longer jump. Steam heats you faster, but it cracks time…</li>
-          <li><b>Dream.</b> When the sauna gets weird, draw the shapes you see to catch tricks.</li>
-          <li><b>Jump.</b> Draw your tricks in the air. Finish before you hit the water.</li>
+          <li><b>Be a good sauna guest.</b> People remember how you treat them, and it counts in the final score.</li>
+          <li><b>Get hot enough to dream.</b> Swipe the shape you see to learn a trick for your plunge.</li>
+          <li><b>Step out before you faint.</b></li>
         </ol>
-        <p class="screen-tag">Don't faint.</p>
-        <button class="ui-button ui-filled ui-primary" type="button" data-start>Start</button>
+        <button class="ui-button ui-filled ui-primary" type="button" data-start>Start the evening</button>
       </div>`
     screen.hidden = false
     $(screen, "[data-start]").addEventListener("click", () => {
@@ -192,52 +217,53 @@ export class Ui {
     const model = this.model()
     if (this.root.dataset.phase !== "intro") this.setPhase(model.phase)
     for (const event of events) this.consume(event, model)
-    this.renderHud(model)
+    this.renderTop(model)
+    this.renderPanel(model)
+    this.renderTray(model)
+    this.renderSwipe(model)
     this.renderBubbles(model)
     this.renderHeat(model)
     if (this.debug) this.renderDebug(model)
   }
 
-  private consume(event: GameEvent, model: Plunge) {
+  private consume(event: GameEvent, model: Evening) {
     switch (event.type) {
       case "say":
         if (event.text) this.say(event.who, event.kind, event.text, model)
         break
-      case "goodwill":
-        this.pop(
-          event.who,
-          event.delta > 0 ? "♥" : "✖",
-          event.delta > 0 ? "good" : "bad",
-        )
-        if (event.delta < 0) sfx("womp", 0.4)
+      case "bond":
+        this.bondPop(event.who, event.delta, model)
+        break
+      case "moment":
+        this.openMoment(event.moment, model)
         break
       case "steam":
         sfx("steam", 1)
         sfx("sizzle")
         break
-      case "catch":
+      case "learn":
         sfx("sparkle")
-        this.flashText(`Caught: ${TRICKS[event.trick].name}`)
+        sfx("fanfare")
+        this.stamp(
+          `${TRICKS[event.trick].name}!`,
+          `Learned. ${SWIPE_WORD[TRICKS[event.trick].swipe]} during your plunge.`,
+          TRICKS[event.trick].swipe,
+        )
         break
       case "fizzle":
         sfx("plink")
-        break
-      case "lost":
-        this.flashText(`He knocked your ${TRICKS[event.trick].name} away!`)
+        this.wrong()
         break
       case "crack":
         sfx("creak", event.level)
-        this.flashText(
-          [
-            "",
-            "Something cracked in the wall…",
-            "The crack is growing. Something is peeking out!",
-            "Time cracks open!",
-          ][event.level] ?? "Time cracks open!",
-        )
+        if (event.level < 3)
+          this.toast(
+            event.level === 1
+              ? "Something cracked in the wall…"
+              : "The crack is growing. Something is peeking through!",
+          )
         break
       case "visitor":
-        this.flashText(`${NAMES[event.kind]} stepped out of the crack!`)
         sfx(
           event.kind === "nazi"
             ? "achtung"
@@ -245,15 +271,13 @@ export class Ui {
               ? "fanfare"
               : "bellow",
         )
+        this.flash()
         break
-      case "tell":
-        sfx("tell")
+      case "storm":
+        sfx("sad")
         break
-      case "snap":
-        sfx("snap")
-        break
-      case "flee":
-        sfx("steamedOut")
+      case "swim":
+        sfx("splash")
         break
       case "trick":
         sfx("whoosh")
@@ -265,11 +289,36 @@ export class Ui {
         break
       case "faint":
         sfx("faint")
+        this.flash()
+        if (model.phase === "deck")
+          this.toast("You fainted! Someone drags you out to the deck.")
         break
       case "verdict":
         void this.verdict(event.verdict, model)
         break
     }
+  }
+
+  private wrong() {
+    const card = this.root.querySelector<HTMLElement>(".swipe-card")
+    if (!card) return
+    card.classList.remove("is-wrong")
+    void card.offsetWidth
+    card.classList.add("is-wrong")
+  }
+
+  private openMoment(moment: Moment, model: Evening) {
+    for (const bubble of this.bubbles)
+      if (bubble.sticky) bubble.element.remove()
+    this.bubbles = this.bubbles.filter((bubble) => !bubble.sticky)
+    const speaker =
+      moment.speaker !== null && moment.speaker > 0
+        ? model.person(moment.speaker)
+        : undefined
+    if (speaker) this.say(speaker.id, speaker.kind, moment.line, model, true)
+    if (moment.id === "snap") sfx("tell")
+    else if (moment.trick) sfx("chime")
+    else if (moment.speaker !== 0) sfx("pop")
   }
 
   private face(kind: Kind) {
@@ -316,100 +365,190 @@ export class Ui {
     return url
   }
 
-  private renderHud(model: Plunge) {
-    this.write("jump", `${model.jump}`, () => {
-      $(this.root, "[data-jump]").textContent = `${model.jump}/${JUMPS}`
+  private renderTop(model: Evening) {
+    this.write("round", `${model.round}`, () => {
+      $(this.root, "[data-round]").textContent = `${model.round}/${ROUNDS}`
     })
-    const total = model.total
-    this.write("total", `${total}`, () => {
-      $(this.root, "[data-total]").textContent = `${total}`
+    const people = model.present
+    const key = people
+      .map((person) => `${person.id}:${person.bond}:${person.away}`)
+      .join()
+    this.write("people", key, () => {
+      $(this.root, "[data-people]").innerHTML = people
+        .map(
+          (person) =>
+            `<div class="person" data-id="${person.id}" data-away="${person.away}" title="${NAMES[person.kind]}" style="--judge:${COLOR[person.kind]}"><img alt="${NAMES[person.kind]}" src="${this.face(person.kind)}"><span class="person-bond" data-mood="${Math.sign(person.bond)}">${hearts(person.bond)}</span></div>`,
+        )
+        .join("")
     })
-    const judges = model.judges
-    const key = judges.map((judge) => `${judge.kind}${judge.goodwill}`).join()
-    this.write("judges", key, () => {
-      const list = $(this.root, "[data-judges]")
-      list.innerHTML =
-        judges.length === 0
-          ? `<span class="judges-empty">No judges yet</span>`
-          : judges
-              .map(
-                (judge) =>
-                  `<div class="judge" title="${NAMES[judge.kind]}" style="--judge:${COLOR[judge.kind]}"><img alt="${NAMES[judge.kind]}" src="${this.face(judge.kind)}"><span class="judge-mood" data-mood="${Math.sign(judge.goodwill)}">${mood(judge.goodwill)}</span></div>`,
-              )
-              .join("")
+    const hint = this.hint(model)
+    this.write("hint", hint, () => {
+      $(this.root, "[data-hint]").textContent = hint
     })
-    this.write("hint", this.hint(model), () => {
-      $(this.root, "[data-hint]").textContent = this.hint(model)
-    })
-    const air = model.air
-    const trayKey = [
+  }
+
+  private hint(model: Evening) {
+    const moment = model.moment
+    const last = model.round >= ROUNDS
+    switch (model.phase) {
+      case "seat": {
+        const friend = model.saved ? model.person(model.saved.by) : undefined
+        return friend
+          ? `${NAMES[friend.kind]} saved you a seat (pink arrow). Or sit anywhere.`
+          : "Tap a free seat. The upper bench is hotter."
+      }
+      case "deck":
+        return model.deckDone && !moment
+          ? "Cooled off. Head back in when you're ready."
+          : "Out on the deck, cooling off."
+      case "run":
+        return "Everyone's watching…"
+      case "air":
+        return model.tricks.length === 0
+          ? "No tricks learned. Just enjoy the view!"
+          : "Swipe your tricks! Hold your finger down to slow time."
+      case "verdict":
+      case "results":
+        return ""
+    }
+    if (moment?.trick) return "Swipe anywhere. Big and simple is fine."
+    if (moment) return ""
+    if (model.stage >= 4)
+      return last
+        ? "WAY too hot! Go do your plunge before you faint!"
+        : "WAY too hot! Step outside before you faint!"
+    if (model.stage >= 3)
+      return last
+        ? "Hotter jumps go higher. Plunge now, or risk one more dream?"
+        : "Stay for another dream, or step out to cool off?"
+    if (model.stage >= 2) return "Almost hot enough to dream…"
+    return last
+      ? "Last round. When you step out, it's time for your plunge."
+      : "Relax. Throwing water heats you up faster (and cracks time)."
+  }
+
+  private renderPanel(model: Evening) {
+    const moment = model.moment
+    const key = [
       model.phase,
-      model.inventory.join(),
+      moment?.id ?? "",
+      moment?.options.map((option) => option.id).join() ?? "",
+      model.busy,
+      model.deckDone,
+      model.round,
+    ].join("|")
+    this.write("panel", key, () => {
+      $(this.root, "[data-panel]").innerHTML = this.panelMarkup(model)
+    })
+  }
+
+  private panelMarkup(model: Evening) {
+    const moment = model.moment
+    if (moment?.trick) return ""
+    if (moment) {
+      const speaker =
+        moment.speaker !== null && moment.speaker > 0
+          ? model.person(moment.speaker)
+          : undefined
+      const face = speaker
+        ? `<img class="moment-face" alt="" src="${this.face(speaker.kind)}" style="--judge:${COLOR[speaker.kind]}">`
+        : ""
+      const title = speaker
+        ? NAMES[speaker.kind]
+        : (moment.title.split(":")[0] ?? "")
+      const options = moment.options
+        .map(
+          (option, index) =>
+            `<button class="ui-button ${index === 0 ? "ui-filled ui-primary" : "ui-tonal"}" type="button" data-act="option" data-option="${option.id}">${escape(option.label)}</button>`,
+        )
+        .join("")
+      return `<div class="moment">${face}<div class="moment-text"><b>${escape(title)}</b><p>${escape(moment.line)}</p></div></div><div class="moment-options" data-count="${moment.options.length}">${options}</div>`
+    }
+    if (model.phase === "inside") {
+      const last = model.round >= ROUNDS
+      const disabled = model.busy ? "disabled" : ""
+      return `<div class="moment-options" data-count="2"><button class="ui-button ui-tonal" type="button" data-act="throw" ${disabled}>Throw water</button><button class="ui-button ui-filled ui-primary" type="button" data-act="leave" ${disabled}>${last ? "Last plunge!" : "Step outside"}</button></div>`
+    }
+    if (model.phase === "deck" && model.deckDone && !model.busy)
+      return `<div class="moment-options" data-count="1"><button class="ui-button ui-filled ui-primary" type="button" data-act="inside">Back inside (round ${model.round + 1}/${ROUNDS})</button></div>`
+    return ""
+  }
+
+  private renderTray(model: Evening) {
+    const air = model.air
+    const key = [
+      model.phase,
+      model.tricks.join(),
       air?.performed.join() ?? "",
       air?.current?.trick ?? "",
       air?.queued ?? "",
     ].join("|")
-    this.write("tray", trayKey, () => {
-      const slots = Array.from({ length: MAX_TRICKS }, (_, index) => {
-        const trick = model.inventory[index]
-        if (!trick) return `<div class="chip is-empty"></div>`
-        const state = air?.performed.includes(trick)
-          ? "done"
-          : air?.current?.trick === trick
-            ? "active"
-            : air?.queued === trick
-              ? "queued"
-              : ""
-        return `<div class="chip" data-state="${state}">${glyphSvg(trick)}<span>${TRICKS[trick].name}</span></div>`
-      })
-      $(this.root, "[data-tray]").innerHTML = slots.join("")
+    this.write("tray", key, () => {
+      $(this.root, "[data-tray]").innerHTML =
+        model.tricks.length === 0
+          ? `<div class="tray-empty">No tricks yet. Get hot enough to dream.</div>`
+          : model.tricks
+              .map((trick) => {
+                const state = air?.performed.includes(trick)
+                  ? "done"
+                  : air?.current?.trick === trick
+                    ? "active"
+                    : air?.queued === trick
+                      ? "queued"
+                      : ""
+                return `<div class="chip" data-state="${state}">${swipeSvg(TRICKS[trick].swipe)}<span>${TRICKS[trick].name}</span></div>`
+              })
+              .join("")
     })
   }
 
-  private hint(model: Plunge) {
-    if (model.phase === "seat")
-      return "Tap a free seat. The two people next to you judge your jump."
-    if (model.phase === "run") return "Here we go…"
-    if (model.phase === "air")
-      return model.inventory.length === 0
-        ? "No tricks. Just enjoy the view."
-        : "Draw your tricks! Land before the water or it's a belly flop."
-    if (model.phase !== "inside") return ""
-    if (model.people.some((person) => person.windup > 0))
-      return "He's winding up a towel snap! Tap him to shush him."
-    if (model.stage >= 4) return "WAY too hot. Get out before you faint!"
-    if (model.refusing)
-      return "Someone said no. Throw anyway and they'll remember it."
-    if (model.inventory.length >= MAX_TRICKS)
-      return "Hands full of tricks. Time to jump?"
-    if (model.stage >= 2)
-      return "Things drift through the steam. Draw their shape to catch a trick."
-    return "Warm up. Hotter means a longer jump. Steam heats you faster."
+  private renderSwipe(model: Evening) {
+    const moment = model.moment
+    const trick = moment?.trick
+    const box = $(this.root, "[data-swipe]")
+    this.write("swipe", trick ? `${moment.id}:${trick}` : "", () => {
+      box.hidden = !trick
+      this.root.dataset.swiping = trick ? "on" : "off"
+      if (!trick) return
+      const info = TRICKS[trick]
+      box.innerHTML = `
+        <div class="swipe-card">
+          <div class="swipe-glyph" data-swipe="${info.swipe}">${swipeSvg(info.swipe)}</div>
+          <b>${SWIPE_WORD[info.swipe]}</b>
+          <span>to learn the ${escape(info.name)}</span>
+          <div class="swipe-timer"><i data-timer></i></div>
+        </div>`
+    })
+    if (!trick || moment.until === undefined) return
+    const total = moment.id === "lesson" ? 8 : 7
+    const left = Math.max(0, (moment.until - model.time) / total)
+    const bar = box.querySelector<HTMLElement>("[data-timer]")
+    if (bar) bar.style.width = `${left * 100}%`
   }
 
-  private renderHeat(model: Plunge) {
-    const heat =
-      model.phase === "inside"
-        ? model.heat
-        : model.phase === "seat"
-          ? 0
-          : model.heat * 0.4
-    const tint = Math.max(0, Math.min(1, (heat - 30) / 70))
-    const edge = Math.max(0, Math.min(1, (heat - 84) / 16))
+  private renderHeat(model: Evening) {
+    const heat = model.phase === "seat" ? 15 : model.heat
+    const percent = Math.max(0, Math.min(100, heat))
+    this.write("heat", percent.toFixed(0), () => {
+      const bar = $(this.root, "[data-heat]")
+      bar.style.width = `${percent}%`
+      bar.dataset.stage = `${model.stage}`
+      $(this.root, "[data-heat-word]").textContent =
+        ["mild", "warm", "hot", "dreamy", "TOO HOT"][model.stage] ?? ""
+    })
+    const inside = model.phase === "inside"
+    const tint = inside ? Math.max(0, Math.min(1, (heat - 30) / 70)) : 0
+    const edge = inside ? Math.max(0, Math.min(1, (heat - 84) / 16)) : 0
     this.write("tint", tint.toFixed(2), () => {
       $(this.root, "[data-tint]").style.opacity = `${tint * 0.75}`
     })
     this.write("edge", edge.toFixed(2), () => {
       $(this.root, "[data-vignette]").style.setProperty("--edge", `${edge}`)
     })
-    this.write("stage", `${model.phase === "inside" ? model.stage : 0}`, () => {
-      this.frame.dataset.stage = `${model.phase === "inside" ? model.stage : 0}`
+    this.write("stage", `${inside ? model.stage : 0}`, () => {
+      this.frame.dataset.stage = `${inside ? model.stage : 0}`
     })
-    if (
-      model.phase === "inside" &&
-      model.stage >= 4 &&
-      model.time - this.lastBeat > 0.8
-    ) {
+    if (inside && model.stage >= 4 && model.time - this.lastBeat > 0.8) {
       this.lastBeat = model.time
       sfx("thud", 1)
     }
@@ -417,9 +556,10 @@ export class Ui {
 
   private say(
     who: number,
-    kind: Kind | "player" | "stove",
+    kind: Speaker,
     text: string,
-    model: Plunge,
+    model: Evening,
+    sticky = false,
   ) {
     const existing = this.bubbles.find((bubble) => bubble.who === who)
     existing?.element.remove()
@@ -427,36 +567,44 @@ export class Ui {
     const element = html(`<div class="bubble" data-kind="${kind}"></div>`)
     element.textContent = text
     $(this.root, "[data-bubbles]").append(element)
-    const long = kind === "nazi" || kind === "viking" || kind === "champion"
     this.bubbles.push({
       element,
-      until: model.time + (long ? 3.2 : 2.4) + text.length * 0.03,
+      sticky,
+      until: model.time + 2.6 + text.length * 0.035,
       who,
     })
-    if (this.bubbles.length > 4) this.bubbles.shift()?.element.remove()
+    if (this.bubbles.length > 5) this.bubbles.shift()?.element.remove()
   }
 
-  private renderBubbles(model: Plunge) {
+  private renderBubbles(model: Evening) {
     const scene = this.scene
     if (!scene) return
+    const speaker = model.moment?.speaker
     this.bubbles = this.bubbles.filter((bubble) => {
       const anchor = scene.anchor(bubble.who)
-      if (model.time > bubble.until || !anchor) {
+      const alive = bubble.sticky
+        ? speaker === bubble.who
+        : model.time <= bubble.until
+      if (!alive || !anchor) {
         bubble.element.remove()
         return false
       }
       const point = scene.project(anchor.x, anchor.y)
+      const offscreen = point.x < -0.05 || point.x > 1.05 || point.y > 1.05
+      bubble.element.hidden = offscreen
       bubble.element.style.left = `${Math.min(80, Math.max(20, point.x * 100))}%`
-      bubble.element.style.top = `${Math.max(14, point.y * 100)}%`
+      bubble.element.style.top = `${Math.max(16, point.y * 100)}%`
       bubble.element.style.translate = "0 0"
       return true
     })
     const placed: DOMRect[] = []
-    for (const bubble of this.bubbles.toSorted(
-      (a, b) =>
-        b.element.getBoundingClientRect().bottom -
-        a.element.getBoundingClientRect().bottom,
-    )) {
+    for (const bubble of this.bubbles
+      .filter((item) => !item.element.hidden)
+      .toSorted(
+        (a, b) =>
+          b.element.getBoundingClientRect().bottom -
+          a.element.getBoundingClientRect().bottom,
+      )) {
       let rect = bubble.element.getBoundingClientRect()
       let lift = 0
       for (let tries = 0; tries < 4; tries++) {
@@ -478,25 +626,47 @@ export class Ui {
     }
   }
 
-  private pop(who: number, text: string, tone: string) {
+  private bondPop(who: number, delta: number, model: Evening) {
+    sfx(delta > 0 ? "happy" : "sad", 0.5)
+    const chip = this.root.querySelector<HTMLElement>(
+      `.person[data-id="${who}"]`,
+    )
+    if (chip) {
+      chip.classList.remove("is-up", "is-down")
+      void chip.offsetWidth
+      chip.classList.add(delta > 0 ? "is-up" : "is-down")
+    }
     const scene = this.scene
     const anchor = scene?.anchor(who)
-    if (!scene || !anchor) return
-    const point = scene.project(anchor.x, anchor.y - 4)
-    const element = html(`<div class="pop" data-tone="${tone}"></div>`)
-    element.textContent = text
+    if (!scene || !anchor || !model.person(who)) return
+    const point = scene.project(anchor.x, anchor.y - 2)
+    if (point.x < 0 || point.x > 1 || point.y < 0 || point.y > 1) return
+    const element = html(
+      `<div class="pop" data-tone="${delta > 0 ? "good" : "bad"}"></div>`,
+    )
+    element.textContent = `${delta > 0 ? "♥" : "✖"} ${signed(delta)}`
     element.style.left = `${point.x * 100}%`
     element.style.top = `${point.y * 100}%`
     $(this.root, "[data-pops]").append(element)
-    setTimeout(() => element.remove(), 1100)
+    setTimeout(() => element.remove(), 1500)
   }
 
-  private flashText(text: string) {
+  private toast(text: string) {
     for (const old of this.root.querySelectorAll(".toast")) old.remove()
     const element = html(`<div class="toast"></div>`)
     element.textContent = text
     $(this.root, "[data-pops]").append(element)
-    setTimeout(() => element.remove(), 1600)
+    setTimeout(() => element.remove(), 2400)
+  }
+
+  private stamp(title: string, line: string, swipe: Swipe) {
+    const element = html(
+      `<div class="stamp"><div class="swipe-glyph">${swipeSvg(swipe)}</div><b></b><span></span></div>`,
+    )
+    $(element, "b").textContent = title
+    $(element, "span").textContent = line
+    $(this.root, "[data-pops]").append(element)
+    setTimeout(() => element.remove(), 2300)
   }
 
   private trickPop(text: string) {
@@ -504,6 +674,13 @@ export class Ui {
     element.textContent = text
     $(this.root, "[data-pops]").append(element)
     setTimeout(() => element.remove(), 1000)
+  }
+
+  private flash() {
+    const flash = $(this.root, "[data-flash]")
+    flash.classList.remove("is-on")
+    void flash.offsetWidth
+    flash.classList.add("is-on")
   }
 
   private bindTrail() {
@@ -519,19 +696,20 @@ export class Ui {
       const rect = canvas.getBoundingClientRect()
       return { x: event.clientX - rect.left, y: event.clientY - rect.top }
     }
-    const draw = (color: string) => {
-      if (!context || !this.stroke) return
-      context.clearRect(0, 0, canvas.width, canvas.height)
+    const clear = () => context?.clearRect(0, 0, canvas.width, canvas.height)
+    const draw = (points: Point[], color: string) => {
+      if (!context) return
+      clear()
       context.save()
       context.scale(devicePixelRatio, devicePixelRatio)
       context.lineCap = "round"
       context.lineJoin = "round"
       context.strokeStyle = color
       context.shadowColor = color
-      context.shadowBlur = 14
-      context.lineWidth = 7
+      context.shadowBlur = 16
+      context.lineWidth = 10
       context.beginPath()
-      this.stroke.points.forEach((point, index) =>
+      points.forEach((point, index) =>
         index === 0
           ? context.moveTo(point.x, point.y)
           : context.lineTo(point.x, point.y),
@@ -539,47 +717,52 @@ export class Ui {
       context.stroke()
       context.restore()
     }
+    const swiping = () => {
+      const model = this.model()
+      return model.phase === "air" || Boolean(model.moment?.trick)
+    }
     canvas.addEventListener("pointerdown", (event) => {
       unlockSound()
-      const phase = this.model().phase
-      if (!["air", "inside", "seat"].includes(phase)) return
+      const model = this.model()
+      if (!swiping() && model.phase !== "seat") return
       canvas.setPointerCapture(event.pointerId)
-      this.model().slow = phase === "air"
+      model.slow = model.phase === "air"
       const point = local(event)
       this.stroke = { at: performance.now(), points: [point], start: point }
-      draw("#fff2c8")
     })
     canvas.addEventListener("pointermove", (event) => {
       if (!this.stroke) return
       this.stroke.points.push(local(event))
-      draw("#fff2c8")
+      if (swiping()) draw(this.stroke.points, "#fff2c8")
     })
-    const end = (event: PointerEvent) => {
-      this.model().slow = false
+    canvas.addEventListener("pointerup", (event) => {
+      const model = this.model()
+      model.slow = false
       const stroke = this.stroke
+      this.stroke = null
       if (!stroke) return
       const last = local(event)
       const moved = Math.hypot(last.x - stroke.start.x, last.y - stroke.start.y)
-      const quick = performance.now() - stroke.at < 450
-      if (moved < 12 && quick && stroke.points.length < 12) {
-        this.stroke = null
-        context?.clearRect(0, 0, canvas.width, canvas.height)
-        this.tap(event)
+      if (model.phase === "seat") {
+        clear()
+        if (moved < 16 && performance.now() - stroke.at < 450) this.tap(event)
         return
       }
-      const result = recognize(stroke.points)
-      const accepted = this.model().gesture(result?.glyph ?? null)
-      draw(accepted ? "#9dff8a" : "#ff8a7a")
-      this.stroke = null
+      const swipe = classify(stroke.points)
+      if (!swipe && moved < 16) {
+        clear()
+        return
+      }
+      const accepted = model.swipe(swipe)
+      draw(stroke.points, accepted ? "#9dff8a" : "#ff8a7a")
       setTimeout(() => {
-        if (!this.stroke) context?.clearRect(0, 0, canvas.width, canvas.height)
-      }, 260)
-    }
-    canvas.addEventListener("pointerup", end)
+        if (!this.stroke) clear()
+      }, 300)
+    })
     canvas.addEventListener("pointercancel", () => {
       this.model().slow = false
       this.stroke = null
-      context?.clearRect(0, 0, canvas.width, canvas.height)
+      clear()
     })
   }
 
@@ -594,33 +777,39 @@ export class Ui {
     )
   }
 
-  private async verdict(verdict: Verdict, model: Plunge) {
+  private async verdict(verdict: Verdict, model: Evening) {
     if (this.busy) return
     this.busy = true
     if (verdict.fainted) await this.faint(verdict)
     else await sleep(1100)
     const ordered = verdict.cards.toSorted(
-      (a, b) => Math.abs(b.score - 5) - Math.abs(a.score - 5),
+      (a, b) => Math.abs(b.total - 5) - Math.abs(a.total - 5),
     )
-    const [first, second] = ordered
+    const [first] = ordered
+    const opposite = first
+      ? ordered.find((card) => Math.abs(card.total - first.total) >= 4)
+      : undefined
     this.onFreeze(true)
     if (first) await this.cutin(first, "left")
-    if (first && second && Math.abs(first.score - second.score) >= 4)
-      await this.cutin(second, "right")
+    if (opposite) await this.cutin(opposite, "right")
     this.onFreeze(false)
-    await this.cards(verdict.cards, model)
+    await this.cards(verdict.cards)
+    this.results(model)
     this.busy = false
   }
 
   private async faint(verdict: Verdict) {
     const screen = $(this.root, "[data-screen]")
-    const names = verdict.cards.map((card) => NAMES[card.judge]).join(" and ")
+    const names = verdict.cards
+      .slice(0, 2)
+      .map((card) => NAMES[card.judge])
+      .join(" and ")
     screen.innerHTML = `<div class="screen-faint"><p data-line>You fainted.</p></div>`
     screen.hidden = false
     await sleep(1300)
-    const line = $(screen, "[data-line]")
-    line.textContent = `${names || "Someone"} carry you out and drop you in the water.`
-    await sleep(1600)
+    $(screen, "[data-line]").textContent =
+      `${names || "Someone"} carry you out and drop you in the water.`
+    await sleep(1700)
     sfx("bigSplash")
     await sleep(500)
     screen.hidden = true
@@ -628,16 +817,12 @@ export class Ui {
 
   private async cutin(card: Card, side: "left" | "right") {
     const cutin = $(this.root, "[data-cutin]")
-    const word = $(cutin, "[data-cutin-word]")
     $<HTMLImageElement>(cutin, "[data-cutin-face]").src = this.face(card.judge)
     $(cutin, "[data-cutin-name]").textContent = NAMES[card.judge]
-    word.textContent = card.shout
+    $(cutin, "[data-cutin-word]").textContent = card.shout
     cutin.dataset.side = side
     cutin.style.setProperty("--judge", COLOR[card.judge])
-    const flash = $(this.root, "[data-flash]")
-    flash.classList.remove("is-on")
-    void flash.offsetWidth
-    flash.classList.add("is-on")
+    this.flash()
     cutin.hidden = false
     cutin.classList.remove("is-in")
     void cutin.offsetWidth
@@ -645,83 +830,97 @@ export class Ui {
     this.root.classList.remove("is-shaking")
     void this.root.offsetWidth
     this.root.classList.add("is-shaking")
-    sting(card.score >= 5)
+    sting(card.total >= 5)
     await sleep(1250)
     cutin.classList.remove("is-in")
     await sleep(160)
     cutin.hidden = true
   }
 
-  private async cards(cards: Card[], model: Plunge) {
+  private async cards(cards: Card[]) {
     const box = $(this.root, "[data-cards]")
     box.innerHTML = ""
     for (const card of cards) {
+      const bond =
+        card.bond === 0
+          ? ""
+          : `<em data-mood="${Math.sign(card.bond)}">${card.bond > 0 ? "♥" : "✖"} ${signed(card.bond)}</em>`
       const element = html(`
         <div class="card" style="--judge:${COLOR[card.judge]}">
           <img alt="" src="${this.face(card.judge)}">
-          <b>${card.score.toFixed(1)}</b>
+          <b>${card.total.toFixed(1)}</b>
+          <small>dive ${card.dive.toFixed(1)}</small>
+          ${bond}
           <span></span>
         </div>`)
       $(element, "span").textContent = card.reason
       box.append(element)
       sfx("thud", 1)
-      await sleep(380)
+      await sleep(420)
     }
-    const sum = cards.reduce((total, card) => total + card.score, 0)
-    const last = model.jump >= JUMPS
+    const sum = cards.reduce((total, card) => total + card.total, 0)
     const footer = html(`
       <div class="cards-footer">
-        <div class="cards-sum">+${sum.toFixed(1)}</div>
-        <button class="ui-button ui-filled ui-primary" type="button">${last ? "Closing time" : "Next round"}</button>
+        <div class="cards-sum">${sum.toFixed(1)}</div>
+        <button class="ui-button ui-filled ui-primary" type="button">How did the evening go?</button>
       </div>`)
     box.append(footer)
-    sfx(sum >= 14 ? "fanfare" : "pop")
+    sfx(sum >= 30 ? "fanfare" : "pop")
     await new Promise<void>((resolve) =>
       $(footer, "button").addEventListener("click", () => resolve(), {
         once: true,
       }),
     )
     box.innerHTML = ""
-    model.next()
-    if (model.phase === "results") this.results(model)
   }
 
-  private results(model: Plunge) {
-    const screen = $(this.root, "[data-screen]")
-    const rows = model.history
-      .map((verdict, index) => {
-        const what = verdict.fainted
-          ? "Fainted"
-          : verdict.tricks.length === 0
-            ? "No tricks"
-            : verdict.tricks.map((trick) => TRICKS[trick].name).join(", ")
-        const scores = verdict.cards
-          .map((card) => card.score.toFixed(1))
-          .join(" + ")
-        return `<li><span>${index + 1}. ${what}${verdict.belly && !verdict.fainted ? " (belly flop)" : ""}</span><b>${scores || "0"}</b></li>`
-      })
+  private results(model: Evening) {
+    model.finish()
+    const verdict = model.verdict
+    const total = model.total
+    const max = (verdict?.cards.length ?? 1) * 13
+    const title =
+      total >= max * 0.7
+        ? "Legend of Hornstull"
+        : total >= max * 0.5
+          ? "A fine evening"
+          : total >= max * 0.3
+            ? "Mixed reviews"
+            : "Never coming back"
+    const rows = (verdict?.cards ?? [])
+      .map(
+        (card) =>
+          `<li><img alt="" src="${this.face(card.judge)}"><span>${NAMES[card.judge]}</span><em data-mood="${Math.sign(card.bond)}">${hearts(card.bond)}</em><b>${card.total.toFixed(1)}</b></li>`,
+      )
       .join("")
+    const tricks = verdict?.fainted
+      ? "You fainted before your plunge."
+      : verdict?.tricks.length
+        ? `Your plunge: ${verdict.tricks.map((trick) => TRICKS[trick].name).join(", ")}${verdict.belly ? " (belly flop)" : ""}.`
+        : `No tricks${verdict?.belly ? ", and a belly flop" : ""}.`
+    const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `
       <div class="screen-card">
-        <h1>Closing time!</h1>
-        <p class="screen-total">${model.total.toFixed(1)}</p>
+        <h1>${title}</h1>
+        <p class="screen-total">${total.toFixed(1)}</p>
+        <p class="screen-tag">${escape(tricks)} Hearts are what people thought of you. They're added to each score.</p>
         <ol class="screen-rows">${rows}</ol>
         <p class="screen-tag">This is a prototype. Tell Claude what felt fun, what was confusing and what was missing.</p>
-        <button class="ui-button ui-filled ui-primary" type="button" data-again>Play again</button>
+        <button class="ui-button ui-filled ui-primary" type="button" data-again>Another evening</button>
       </div>`
     screen.hidden = false
     sfx("fanfare")
     $(screen, "[data-again]").addEventListener("click", () => this.onRestart())
   }
 
-  private renderDebug(model: Plunge) {
+  private renderDebug(model: Evening) {
     if (Math.floor(model.time * 4) === Math.floor((model.time - 0.02) * 4))
       return
     $(this.root, "[data-debug]").textContent = [
-      `phase ${model.phase}  jump ${model.jump}  heat ${model.heat.toFixed(1)}  stage ${model.stage}`,
-      `steam ${model.steam.toFixed(2)}  crack ${model.crack}  tricks ${model.inventory.join(",") || "-"}`,
-      `judges ${model.judges.map((judge) => `${judge.kind}(${judge.goodwill})`).join(" ") || "-"}`,
-      `room ${model.people.map((person) => `${person.kind}@${person.seat}${person.leaving ? "!" : ""}(${person.goodwill})`).join(" ")}`,
+      `phase ${model.phase}  round ${model.round}  heat ${model.heat.toFixed(1)}  stage ${model.stage}  t ${model.time.toFixed(1)}`,
+      `steam ${model.steam.toFixed(2)}  crack ${model.crack}  tricks ${model.tricks.join(",") || "-"}`,
+      `moment ${model.moment?.id ?? "-"}  busy ${model.busy}`,
+      `room ${model.present.map((person) => `${person.kind}@${person.seat}${person.away ? "!" : ""}${person.out ? "^" : ""}(${person.bond})`).join(" ")}`,
       model.air
         ? `air ${model.air.t.toFixed(2)}/${model.air.duration.toFixed(2)} done ${model.air.performed.join(",") || "-"}`
         : "",

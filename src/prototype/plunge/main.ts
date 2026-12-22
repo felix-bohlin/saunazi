@@ -4,20 +4,22 @@ import "opui-css/css/imports.css"
 import "../../styles/theme.css"
 import "./plunge.css"
 import Phaser from "phaser"
-import { Plunge, type Kind } from "./game.ts"
+import { Evening, type VisitorKind } from "./game.ts"
 import { PlungeScene, VIEW } from "./scene.ts"
 import { MARKUP, Ui } from "./ui.ts"
 
 const params = new URLSearchParams(location.search)
 const visitors = (params.get("visitors") ?? "")
   .split(",")
-  .filter((kind): kind is Kind => ["champion", "nazi", "viking"].includes(kind))
+  .filter((kind): kind is VisitorKind =>
+    ["champion", "nazi", "viking"].includes(kind),
+  )
 const app = document.getElementById("app")
 
 if (app) {
   app.innerHTML = MARKUP
   const root = app.firstElementChild as HTMLElement
-  let model = new Plunge(visitors)
+  let model = new Evening(visitors)
   const ui = new Ui(root, () => model, params.has("debug"))
   const scene = new PlungeScene(() => model, {
     frame: (events) => ui.frameUpdate(events),
@@ -27,6 +29,7 @@ if (app) {
       placeFrame()
     },
   })
+  scene.speed = Number(params.get("speed") ?? 1) || 1
   const view = root.querySelector("[data-view]") as HTMLElement
   const area = view.getBoundingClientRect()
   const height = Math.round(
@@ -70,7 +73,7 @@ if (app) {
     else scene.scene.resume()
   }
   ui.onRestart = () => {
-    model = new Plunge()
+    model = new Evening()
     location.search = "?again"
   }
   Object.assign(window, { plunge: { game, model: () => model, ui } })

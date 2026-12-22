@@ -1,46 +1,24 @@
 export type Point = { x: number; y: number }
 
-export type Glyph = "caret" | "circle" | "u" | "w" | "z"
+export type Swipe = "circle" | "down" | "side" | "up" | "zigzag"
 
-const SAMPLES = 48
-const THRESHOLD = 0.19
-const MIN_LENGTH = 28
+const MIN_LENGTH = 40
 
-const line = (...corners: [number, number][]) => {
-  const points: Point[] = []
-  for (let index = 0; index < corners.length - 1; index++) {
-    const [ax, ay] = corners[index] ?? [0, 0]
-    const [bx, by] = corners[index + 1] ?? [0, 0]
-    for (let step = 0; step < 12; step++) {
-      const t = step / 12
-      points.push({ x: ax + (bx - ax) * t, y: ay + (by - ay) * t })
-    }
+const resample = (points: Point[], spacing: number) => {
+  const first = points[0]
+  if (!first) return []
+  const out: Point[] = [first]
+  let last = first
+  for (const point of points) {
+    const distance = Math.hypot(point.x - last.x, point.y - last.y)
+    if (distance < spacing) continue
+    out.push(point)
+    last = point
   }
-  const [x, y] = corners.at(-1) ?? [0, 0]
-  points.push({ x, y })
-  return points
+  return out
 }
 
-const curve = (from: number, to: number, at: (angle: number) => Point) =>
-  Array.from({ length: 40 }, (_, index) =>
-    at(from + ((to - from) * index) / 39),
-  )
-
-export const SHAPES: Record<Glyph, Point[]> = {
-  caret: line([0, 1], [0.5, 0], [1, 1]),
-  circle: Array.from({ length: 40 }, (_, index) => {
-    const angle = (Math.PI * 2 * index) / 39
-    return { x: 0.5 + 0.5 * Math.sin(angle), y: 0.5 - 0.5 * Math.cos(angle) }
-  }),
-  u: curve(Math.PI, 0, (angle) => ({
-    x: 0.5 + 0.5 * Math.cos(angle),
-    y: Math.sin(angle),
-  })),
-  w: line([0, 0], [0.25, 1], [0.5, 0.35], [0.75, 1], [1, 0]),
-  z: line([0, 0], [1, 0], [0, 1], [1, 1]),
-}
-
-const length = (points: Point[]) => {
+const pathLength = (points: Point[]) => {
   let total = 0
   for (let index = 1; index < points.length; index++) {
     const a = points[index - 1]
@@ -50,90 +28,82 @@ const length = (points: Point[]) => {
   return total
 }
 
-const resample = (input: Point[]) => {
-  const points = input.map((point) => ({ ...point }))
-  const interval = length(points) / (SAMPLES - 1)
-  const first = points[0]
-  if (!first || interval === 0) return []
-  const out: Point[] = [first]
-  let travelled = 0
+const LEG = 22
+
+const reversals = (points: Point[], axis: "x" | "y") => {
+  let count = 0
+  let direction = 0
+  let run = 0
   for (let index = 1; index < points.length; index++) {
     const a = points[index - 1]
     const b = points[index]
     if (!a || !b) continue
-    const step = Math.hypot(b.x - a.x, b.y - a.y)
-    if (travelled + step >= interval && step > 0) {
-      const t = (interval - travelled) / step
-      const point = { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) }
-      out.push(point)
-      points.splice(index, 0, point)
-      travelled = 0
-    } else travelled += step
+    const delta = b[axis] - a[axis]
+    const sign = Math.sign(delta)
+    if (sign === 0) continue
+    if (sign === direction || direction === 0) {
+      direction = sign
+      run += Math.abs(delta)
+      continue
+    }
+    if (run >= LEG) {
+      count++
+      direction = sign
+      run = Math.abs(delta)
+    } else run = Math.max(0, run - Math.abs(delta))
   }
-  const last = input.at(-1)
-  if (last) while (out.length < SAMPLES) out.push({ ...last })
-  return out.slice(0, SAMPLES)
+  return run >= LEG ? count : Math.max(0, count - 1)
 }
 
-const normalize = (input: Point[]) => {
-  const points = resample(input)
-  const xs = points.map((point) => point.x)
-  const ys = points.map((point) => point.y)
-  const width = Math.max(...xs) - Math.min(...xs)
-  const height = Math.max(...ys) - Math.min(...ys)
-  const big = Math.max(width, height, 1e-6)
-  const sx = width < big * 0.15 ? big : width
-  const sy = height < big * 0.15 ? big : height
-  const cx = xs.reduce((sum, x) => sum + x, 0) / points.length
-  const cy = ys.reduce((sum, y) => sum + y, 0) / points.length
-  return points.map((point) => ({
-    x: (point.x - cx) / sx,
-    y: (point.y - cy) / sy,
-  }))
-}
-
-const distance = (a: Point[], b: Point[]) => {
+const turning = (points: Point[]) => {
   let total = 0
-  for (let index = 0; index < a.length; index++) {
-    const p = a[index]
-    const q = b[index]
-    if (p && q) total += Math.hypot(p.x - q.x, p.y - q.y)
+  for (let index = 2; index < points.length; index++) {
+    const a = points[index - 2]
+    const b = points[index - 1]
+    const c = points[index]
+    if (!a || !b || !c) continue
+    const first = Math.atan2(b.y - a.y, b.x - a.x)
+    const second = Math.atan2(c.y - b.y, c.x - b.x)
+    let delta = second - first
+    while (delta > Math.PI) delta -= Math.PI * 2
+    while (delta < -Math.PI) delta += Math.PI * 2
+    total += delta
   }
-  return total / a.length
+  return Math.abs(total)
 }
 
-const ring = (turn: number) =>
-  curve(0, Math.PI * 2 * turn, (angle) => ({
-    x: 0.5 + 0.5 * Math.sin(angle),
-    y: 0.5 - 0.5 * Math.cos(angle),
-  }))
-
-const VARIANTS: [Glyph, Point[]][] = [
-  ...(Object.entries(SHAPES) as [Glyph, Point[]][]),
-  ["circle", ring(0.8)],
-  ["circle", ring(0.7)],
-]
-
-const TEMPLATES = VARIANTS.flatMap(([glyph, points]) => [
-  { glyph, points: normalize(points) },
-  { glyph, points: normalize(points.toReversed()) },
-])
-
-export const recognize = (stroke: Point[]) => {
-  if (stroke.length < 4 || length(stroke) < MIN_LENGTH) return null
-  const points = normalize(stroke)
-  let best: { glyph: Glyph; score: number } | null = null
-  for (const template of TEMPLATES) {
-    const score = distance(points, template.points)
-    if (!best || score < best.score) best = { glyph: template.glyph, score }
-  }
-  return best && best.score < THRESHOLD ? best : null
+export const classify = (stroke: Point[]): Swipe | null => {
+  const length = pathLength(stroke)
+  if (stroke.length < 3 || length < MIN_LENGTH) return null
+  const points = resample(stroke, 10)
+  const start = stroke[0]
+  const end = stroke.at(-1)
+  if (!start || !end) return null
+  const dx = end.x - start.x
+  const dy = end.y - start.y
+  const displacement = Math.hypot(dx, dy)
+  const xs = stroke.map((point) => point.x)
+  const ys = stroke.map((point) => point.y)
+  const size = Math.max(
+    Math.max(...xs) - Math.min(...xs),
+    Math.max(...ys) - Math.min(...ys),
+  )
+  if (turning(points) > Math.PI * 1.5 && displacement < size * 0.6)
+    return "circle"
+  if (Math.max(reversals(points, "x"), reversals(points, "y")) >= 2)
+    return "zigzag"
+  if (displacement / length < 0.6) return null
+  if (Math.abs(dy) > Math.abs(dx)) return dy < 0 ? "up" : "down"
+  return "side"
 }
 
-export const glyphPath = (glyph: Glyph, size = 1, pad = 0) =>
-  SHAPES[glyph]
-    .map(
-      (point, index) =>
-        `${index === 0 ? "M" : "L"}${(pad + point.x * size).toFixed(2)} ${(pad + point.y * size).toFixed(2)}`,
-    )
-    .join(" ")
+export const SWIPE_PATHS: Record<Swipe, string> = {
+  circle: "M12 3 A9 9 0 1 1 4.2 7.5 M4 2.5 L4.2 7.5 L9 7",
+  down: "M12 2 L12 21 M5.5 14.5 L12 21 L18.5 14.5",
+  side: "M2 12 L22 12 M7 7 L2 12 L7 17 M17 7 L22 12 L17 17",
+  up: "M12 22 L12 3 M5.5 9.5 L12 3 L18.5 9.5",
+  zigzag: "M2 6 L8 18 L12 8 L16 18 L22 6",
+}
+
+export const swipeSvg = (swipe: Swipe) =>
+  `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SWIPE_PATHS[swipe]}"/></svg>`
