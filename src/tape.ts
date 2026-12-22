@@ -7,6 +7,7 @@ export type MoveKind =
   | "evidence"
   | "look"
   | "name"
+  | "note"
   | "pan"
   | "tap"
   | "task"
@@ -42,6 +43,7 @@ const CODES: Record<MoveKind, string> = {
   evidence: "e",
   look: "l",
   name: "n",
+  note: "x",
   pan: "p",
   tap: "t",
   task: "w",
@@ -65,7 +67,7 @@ export const fingerprint = (text: string) => {
 }
 
 export const encode = ({ after, kind, mark: asked, value }: Move) =>
-  `${CODES[kind]}${asked}${Math.max(0, Math.min(LONGEST, Math.round(after))).toString(36)}${value ? `:${encodeURIComponent(value)}` : ""}`
+  `${CODES[kind]}${asked.padStart(MARK, "0")}${Math.max(0, Math.min(LONGEST, Math.round(after))).toString(36)}${value ? `:${encodeURIComponent(value)}` : ""}`
 
 export const decode = (moves: string): Move[] =>
   moves
@@ -75,12 +77,14 @@ export const decode = (moves: string): Move[] =>
       const colon = token.indexOf(":")
       const head = colon < 0 ? token : token.slice(0, colon)
       const kind = KIND.get(head[0] ?? "")
-      const after = Number.parseInt(head.slice(1 + MARK), 36)
+      // The first version wrote pans without a mark.
+      const bare = kind === "pan" && head.length <= MARK
+      const after = Number.parseInt(head.slice(bare ? 1 : 1 + MARK), 36)
       if (!kind || Number.isNaN(after)) throw new Error(`Bad move: ${token}`)
       return {
         after,
         kind,
-        mark: head.slice(1, 1 + MARK),
+        mark: bare ? "000" : head.slice(1, 1 + MARK),
         value: colon < 0 ? "" : decodeURIComponent(token.slice(colon + 1)),
       }
     })
