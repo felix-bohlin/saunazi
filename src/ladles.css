@@ -100,6 +100,19 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.ladles-top .ui-button {
+  height: 2.75rem;
+  padding: 0;
+  position: relative;
+  width: 2.75rem;
+}
+
+.ladles-top .ui-button svg {
+  height: 2rem;
+  max-block-size: none;
+  width: 2rem;
+}
+
 .ladles-apron {
   grid-area: apron;
 }
@@ -108,19 +121,23 @@ body {
   background: var(--amber);
   border-radius: 1rem;
   color: #201608;
-  display: inline-block;
+  font-size: 0.8rem;
   font-weight: 700;
-  margin-inline-start: 0.3rem;
+  inset: -0.45rem -0.6rem auto auto;
+  line-height: 1.2rem;
   min-width: 1.2rem;
-  padding: 0 0.3rem;
+  padding: 0 0.25rem;
+  position: absolute;
+  text-align: center;
 }
 
 .ladles-mute {
   grid-area: mute;
 }
 
-.ladles-top .ui-button {
-  white-space: nowrap;
+.ladles-mute[aria-pressed="true"] .icon-sound-off,
+.ladles-mute[aria-pressed="false"] .icon-sound-on {
+  display: none;
 }
 
 .ladles-status {

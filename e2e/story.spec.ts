@@ -222,6 +222,22 @@ test("a saved hour can be continued from the start menu", async ({
   await resume.click()
   await expect(page.locator(".title-card")).toContainText("Dikter")
   await expect(page.locator("[data-apron-count]")).toHaveText("2")
+  await expect(
+    page.getByRole("button", { name: "Förklädet, 2 saker" }),
+  ).toBeAttached()
+})
+
+test("the sound button switches its icon", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch2")
+  await page.locator(".title-card").click()
+  const sound = page.getByRole("button", { exact: true, name: "Ljud" })
+  await expect(sound).toHaveAttribute("aria-pressed", "true")
+  await expect(sound.locator(".icon-sound-on")).toBeVisible()
+  await sound.click()
+  await expect(sound).toHaveAttribute("aria-pressed", "false")
+  await expect(sound.locator(".icon-sound-off")).toBeVisible()
+  await expect(sound.locator(".icon-sound-on")).toBeHidden()
 })
 
 test("the apron copies a log that survives a reload", async ({
