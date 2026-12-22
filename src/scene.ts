@@ -9,6 +9,7 @@ import {
   STONES,
 } from "./scenery.ts"
 import { FLOOR_Y, HEIGHT, WIDTH } from "./layout.ts"
+import { Walker, type Point } from "./walker.ts"
 
 export const ATLAS = "sprites"
 export const VIEW_WIDTH = 180
@@ -26,7 +27,7 @@ export type Cast =
 
 export type Pose = "drink" | "sit" | "stand" | "swim" | "work"
 
-export type Point = { x: number; y: number }
+export type { Point }
 
 export const INSIDE = { x: 116, y: 118 }
 
@@ -70,7 +71,6 @@ const DEPTH = {
   water: 5,
 }
 
-const WALK = 46
 const ZOOM = 1.2
 const SHADE_X = 246
 const SHADE_ZOOM = 2.3
@@ -78,17 +78,15 @@ const SHADE_ZOOM = 2.3
 export type Shade = "folded" | "folding" | "open" | "turned"
 const BEYOND = 240
 
-const raised = (y: number) => y < FLOOR_Y - 1
-
-type Actor = {
-  flip: boolean
-  image: Phaser.GameObjects.Image
-  look: Cast
-  path: Point[]
-  pose: Pose
-  resolve: (() => void) | null
-  x: number
-  y: number
+class Actor extends Walker {
+  constructor(
+    readonly look: Cast,
+    readonly image: Phaser.GameObjects.Image,
+    at: Point,
+    public pose: Pose,
+  ) {
+    super(at)
+  }
 }
 
 type Print = {
@@ -340,23 +338,11 @@ export class LadlesScene extends Phaser.Scene {
         .image(at.x, at.y, ATLAS, `${id}_${pose}`)
         .setOrigin(0.5, 1)
         .setDepth(DEPTH.moving)
-      actor = {
-        flip,
-        image,
-        look: id,
-        path: [],
-        pose,
-        resolve: null,
-        x: at.x,
-        y: at.y,
-      }
+      actor = new Actor(id, image, at, pose)
       this.actors.set(id, actor)
     }
-    actor.x = at.x
-    actor.y = at.y
+    actor.place(at, flip)
     actor.pose = pose
-    actor.flip = flip
-    actor.path = []
     actor.image.setVisible(true)
     return actor
   }
@@ -364,6 +350,7 @@ export class LadlesScene extends Phaser.Scene {
   remove(id: Cast) {
     const actor = this.actors.get(id)
     if (!actor) return
+    actor.stop()
     actor.image.destroy()
     this.actors.delete(id)
   }
@@ -379,18 +366,9 @@ export class LadlesScene extends Phaser.Scene {
 
   walk(id: Cast, to: Point, pose: Pose = "stand", flip?: boolean) {
     const actor = this.actors.get(id) ?? this.cast(id, SPOT.gangway)
-    const path: Point[] = []
-    if (raised(actor.y)) path.push({ x: actor.x, y: FLOOR_Y })
-    path.push({ x: to.x, y: FLOOR_Y })
-    if (raised(to.y) || to.y > FLOOR_Y) path.push(to)
-    actor.path = path
+    const walk = actor.walk(to, flip)
     actor.pose = pose
-    return new Promise<void>((resolve) => {
-      actor.resolve = () => {
-        if (flip !== undefined) actor.flip = flip
-        resolve()
-      }
-    })
+    return walk
   }
 
   setPose(id: Cast, pose: Pose, flip?: boolean) {
@@ -663,11 +641,11 @@ export class LadlesScene extends Phaser.Scene {
     this.skew += dt
     this.time0 += dt
     this.simulate(dt)
-    return [...this.actors.values()].some((actor) => actor.path.length > 0)
+    return [...this.actors.values()].some((actor) => actor.walking)
   }
 
   private simulate(dt: number) {
-    for (const actor of this.actors.values()) this.step(actor, dt)
+    for (const actor of this.actors.values()) actor.step(dt)
     if (this.swanTarget !== null) {
       const dx = this.swanTarget - this.swan.x
       if (Math.abs(dx) > 0.5)
@@ -682,29 +660,9 @@ export class LadlesScene extends Phaser.Scene {
     this.updateCamera(dt)
   }
 
-  private step(actor: Actor, dt: number) {
-    const target = actor.path[0]
-    if (!target) return
-    const speed = WALK * dt
-    const dx = target.x - actor.x
-    const dy = target.y - actor.y
-    if (Math.abs(dx) > 0.01) actor.flip = dx < 0
-    actor.x = Math.abs(dx) <= speed ? target.x : actor.x + Math.sign(dx) * speed
-    actor.y =
-      Math.abs(dy) <= speed * 0.7
-        ? target.y
-        : actor.y + Math.sign(dy) * speed * 0.7
-    if (actor.x !== target.x || actor.y !== target.y) return
-    actor.path.shift()
-    if (actor.path.length > 0) return
-    const resolve = actor.resolve
-    actor.resolve = null
-    resolve?.()
-  }
-
   private renderActors() {
     for (const actor of this.actors.values()) {
-      const moving = actor.path.length > 0
+      const moving = actor.walking
       const walk = Math.floor(this.time0 * 6) % 2
       const frame = moving
         ? `${actor.look}_walk${walk}`
@@ -793,7 +751,7 @@ export class LadlesScene extends Phaser.Scene {
   private updateCamera(dt: number) {
     const camera = this.cameras.main
     const keeper = this.actors.get("keeper")
-    if (this.manual !== null && keeper?.path.length) this.manual = null
+    if (this.manual !== null && keeper?.walking) this.manual = null
     if (this.manual !== null) return
     if (camera.zoom !== this.zoom) {
       const next = camera.zoom + (this.zoom - camera.zoom) * Math.min(1, dt * 2)
