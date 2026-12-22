@@ -1,0 +1,119 @@
+import { describe, expect, it } from "vitest"
+import { Deduction } from "../../src/deduction.ts"
+import type { EntryId } from "../../src/notebook.ts"
+import { PATIENCE, Testimony, type Contradiction } from "../../src/testimony.ts"
+
+const DENT: Contradiction = { at: 0, evidence: ["agdaRule"] }
+const LIE: Contradiction = {
+  at: 1,
+  evidence: ["glasses", "printsTwo"],
+  final: true,
+}
+const LAST: Contradiction = { at: 2, evidence: ["gate"], final: true }
+const WRONG: EntryId = "bun"
+
+const hear = (need?: number) => new Testimony(3, [DENT, LIE, LAST], need)
+
+describe("Testimony", () => {
+  it("is won when every lie is proved", () => {
+    const testimony = hear()
+    testimony.next()
+    expect(testimony.lie).toBe(LIE)
+    expect(testimony.show("printsTwo")).toEqual({
+      hit: LIE,
+      kind: "proof",
+      after: [],
+    })
+    expect(testimony).toMatchObject({ at: 2, won: false })
+    testimony.show("gate")
+    expect(testimony).toMatchObject({ lost: false, misses: 0, won: true })
+  })
+
+  it("can need fewer lies than there are", () => {
+    const testimony = hear(1)
+    testimony.next()
+    testimony.show("glasses")
+    expect(testimony.won).toBe(true)
+  })
+
+  it("moves on after a dent, which proves nothing", () => {
+    const testimony = hear()
+    expect(testimony.lie).toBeUndefined()
+    expect(testimony.show("agdaRule")).toMatchObject({
+      hit: DENT,
+      kind: "dent",
+    })
+    expect(testimony).toMatchObject({ at: 1, misses: 0, won: false })
+  })
+
+  it("does not count what has been said already as a miss", () => {
+    const testimony = hear()
+    testimony.show("agdaRule")
+    testimony.next()
+    testimony.next()
+    expect(testimony).toMatchObject({ at: 0, spent: true })
+    expect(testimony.show("agdaRule").kind).toBe("said")
+    expect(testimony).toMatchObject({ at: 1, misses: 0 })
+  })
+
+  it("is lost at the third miss, and stays at the statement until then", () => {
+    const testimony = hear()
+    const kinds = Array.from(
+      { length: PATIENCE },
+      () => testimony.show(WRONG).kind,
+    )
+    expect(kinds).toEqual(["miss", "miss", "lost"])
+    expect(testimony).toMatchObject({ at: 0, lost: true, won: false })
+  })
+
+  it("does not take proof of one statement against another", () => {
+    expect(hear().show("glasses").kind).toBe("miss")
+  })
+
+  it("helps a little more each time the keeper is stuck", () => {
+    const testimony = hear()
+    const round = () => [
+      ...testimony.next(),
+      ...testimony.next(),
+      ...testimony.next(),
+    ]
+    expect(round()).toEqual(["again"])
+    expect(round()).toEqual(["again", { kind: "hint" }])
+    expect(round()).toEqual(["again", { at: 1, evidence: [], kind: "lie" }])
+    const tell = { at: 1, evidence: LIE.evidence, kind: "lie" }
+    expect(round()).toEqual(["again", tell])
+    expect(testimony.show(WRONG)).toEqual({ kind: "miss", after: [tell] })
+  })
+
+  it("starts over with the help once a lie is proved", () => {
+    const testimony = hear()
+    testimony.show(WRONG)
+    expect(testimony.show(WRONG).after).toEqual([{ kind: "hint" }])
+    testimony.next()
+    testimony.show("glasses")
+    expect(testimony.next()).toEqual(["again"])
+  })
+})
+
+const deduce = () => new Deduction("printsBare", ["nineToes", "andreasToes"])
+
+describe("Deduction", () => {
+  it("takes the two halves in either order", () => {
+    expect(deduce().join(["printsBare", "andreasToes"])).toBe("right")
+    expect(deduce().join(["nineToes", "printsBare"])).toBe("right")
+  })
+
+  it("does not take two of the same half", () => {
+    expect(deduce().join(["nineToes", "andreasToes"])).toBe("wrong")
+  })
+
+  it("gives the hint after two wrong pairs, not after backing out", () => {
+    const deduction = deduce()
+    for (let times = 0; times < 3; times++)
+      expect(deduction.join([])).toBe("none")
+    deduction.join(["printsBare", "bun"])
+    expect(deduction.stuck).toBe(false)
+    deduction.join(["printsBare", "krona"])
+    expect(deduction.stuck).toBe(true)
+  })
+})

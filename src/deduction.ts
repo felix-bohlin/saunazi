@@ -1,0 +1,31 @@
+import type { EntryId } from "./notebook.ts"
+
+/** Two things from the apron that give something new when put together. */
+export class Deduction {
+  /** What can stand for each half, best first. */
+  readonly halves: readonly [EntryId[], EntryId[]]
+  private misses = 0
+
+  constructor(first: EntryId | EntryId[], second: EntryId | EntryId[]) {
+    this.halves = [[first].flat(), [second].flat()]
+  }
+
+  /** Whether the keeper has been wrong often enough to be given the hint. */
+  get stuck() {
+    return this.misses >= 2
+  }
+
+  /** Puts two things together. Changing your mind is not a miss. */
+  join(picked: EntryId[]): "none" | "right" | "wrong" {
+    const [x, y] = picked
+    if (!x) return "none"
+    const [a, b] = this.halves
+    if (
+      y &&
+      ((a.includes(x) && b.includes(y)) || (a.includes(y) && b.includes(x)))
+    )
+      return "right"
+    this.misses++
+    return "wrong"
+  }
+}
