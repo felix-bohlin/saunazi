@@ -1,3 +1,4 @@
+import { nextStep, type Step } from "./help.ts"
 import type { EntryId } from "./notebook.ts"
 
 /** Something from the apron that a statement cannot stand up to. */
@@ -36,7 +37,8 @@ export class Testimony<T extends Contradiction> {
   private readonly hits: T[]
   private readonly need: number
   private readonly done = new Set<T>()
-  private stuck = 0
+  private rounds = 0
+  private thought?: { hit: T; step: Step }
 
   /** `need` is how many lies to prove, when not all of them. */
   constructor(length: number, hits: T[], need?: number) {
@@ -63,6 +65,30 @@ export class Testimony<T extends Contradiction> {
     return this.standing.find((hit) => hit.at === this.at)
   }
 
+  /** Whether the keeper has got nowhere for a while. */
+  get stuck() {
+    return this.rounds >= 2
+  }
+
+  /** How far the keeper has thought a lie over, while it still stands. */
+  get help() {
+    const { thought } = this
+    return thought && !this.done.has(thought.hit) ? thought : undefined
+  }
+
+  /**
+   * Thinks a lie over once more. Asking for help is never a miss. After the
+   * first step the keeper is at the lie.
+   */
+  think() {
+    const { help } = this
+    const hit = help?.hit ?? this.lie ?? this.standing[0]
+    if (!hit) return undefined
+    this.thought = { hit, step: nextStep(help?.step) }
+    if (this.thought.step !== "hint") this.at = hit.at
+    return this.thought
+  }
+
   /** Lets the statement pass. */
   next(): Aftermath {
     this.at = (this.at + 1) % this.length
@@ -75,7 +101,7 @@ export class Testimony<T extends Contradiction> {
     const hit = known.find((each) => !this.done.has(each))
     if (hit) {
       this.done.add(hit)
-      if (hit.final) this.stuck = 0
+      if (hit.final) this.rounds = 0
       return {
         hit,
         kind: hit.final ? "proof" : "dent",
@@ -99,14 +125,14 @@ export class Testimony<T extends Contradiction> {
   }
 
   private nudge(): Nudge[] {
-    this.stuck++
+    this.rounds++
     const [lie] = this.standing
-    if (!lie || this.stuck < 2) return []
-    if (this.stuck === 2) return [{ kind: "hint" }]
+    if (!lie || this.rounds < 2) return []
+    if (this.rounds === 2) return [{ kind: "hint" }]
     return [
       {
         at: lie.at,
-        evidence: this.stuck > 3 ? lie.evidence : [],
+        evidence: this.rounds > 3 ? lie.evidence : [],
         kind: "lie",
       },
     ]
