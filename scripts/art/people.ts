@@ -130,6 +130,15 @@ export const LOOKS = {
     towel: [P.birch, P.whiteShade],
     towelStripe: P.navy,
   },
+  kari: {
+    feet: "boots",
+    hat: "beanie",
+    skin: SKIN.fair,
+    top: "coat",
+    topColors: ["#4e6a48", "#3a5036"],
+    towel: ["#3a3c44", "#2a2c32"],
+    trim: "#d8d0b8",
+  },
   keeper: {
     feet: "boots",
     hat: "cap",
@@ -175,6 +184,16 @@ export const LOOKS = {
     top: "camo",
     topColors: [P.olive, P.oliveDark],
     towel: [P.olive, P.oliveDark],
+  },
+  olsson: {
+    face: ["mustache"],
+    feet: "boots",
+    hat: "cap",
+    skin: SKIN.rosy,
+    top: "coat",
+    topColors: ["#2b3d66", "#1e2c4c"],
+    towel: ["#1e2c4c", "#141e36"],
+    trim: "#d9a43c",
   },
   pertti: {
     belly: true,

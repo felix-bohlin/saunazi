@@ -9,9 +9,40 @@ import "opui-css/css/imports.css"
 import "../../styles/theme.css"
 import "./ladles.css"
 import Phaser from "phaser"
+import { dawn, epilogue } from "./dawn.ts"
+import { ch1, ch2, ch3 } from "./hours.ts"
+import { ch4, ch5, ch6 } from "./late.ts"
+import { CHAPTERS, seedBefore, type Chapter } from "./notebook.ts"
 import { prologue } from "./prologue.ts"
 import { LadlesScene, VIEW_WIDTH } from "./scene.ts"
+import type { Ctx } from "./stage.ts"
 import { MARKUP, Story } from "./story.ts"
+
+const RUN: Record<Exclude<Chapter, "prologue">, (ctx: Ctx) => Promise<void>> = {
+  ch1,
+  ch2,
+  ch3,
+  ch4,
+  ch5,
+  ch6,
+  dawn,
+  epilogue,
+}
+
+const NAMES: Record<Chapter, string> = {
+  ch1: "Kapitel I, 23:00",
+  ch2: "Kapitel II, 00:00",
+  ch3: "Kapitel III, 01:00",
+  ch4: "Kapitel IV, 02:00",
+  ch5: "Kapitel V, 03:00",
+  ch6: "Kapitel VI, 05:00",
+  dawn: "Gryning, 06:00",
+  epilogue: "Epilog",
+  prologue: "Torsdag",
+}
+
+const isChapter = (value: string | null): value is Chapter =>
+  CHAPTERS.includes(value as Chapter)
 
 const params = new URLSearchParams(location.search)
 const app = document.getElementById("app")
@@ -65,18 +96,50 @@ if (app) {
   scene.ready = async () => {
     story.attach(game.textures)
     placeFrame()
-    const beats = prologue(story, scene)
-    const from = params.get("from")
-    const start = Math.max(
-      0,
-      beats.findIndex((beat) => beat.at === from),
-    )
-    if (start > 0) {
-      story.name = params.get("name") ?? "Saga"
-      story.mode("play")
-      scene.lightFire()
+    const ctx = { scene, story }
+    const runPrologue = async (from: string | null) => {
+      const beats = prologue(story, scene)
+      const start = Math.max(
+        0,
+        beats.findIndex((beat) => beat.at === from),
+      )
+      if (start > 0) {
+        story.name = params.get("name") ?? "Saga"
+        story.mode("play")
+        scene.lightFire()
+      }
+      for (const beat of beats.slice(start)) await beat.run()
     }
-    for (const beat of beats.slice(start)) await beat.run()
+    const play = async (first: Chapter, from: string | null = null) => {
+      for (const chapter of CHAPTERS.slice(CHAPTERS.indexOf(first))) {
+        if (chapter === "prologue") await runPrologue(from)
+        else {
+          story.save(chapter)
+          await RUN[chapter](ctx)
+        }
+      }
+    }
+    const from = params.get("from")
+    if (isChapter(from) && from !== "prologue") {
+      story.restore({
+        book: seedBefore(from),
+        flags: {},
+        name: params.get("name") ?? "Saga",
+      })
+      await play(from)
+      return
+    }
+    const saved = from ? null : Story.saved()
+    if (saved && saved.chapter !== "prologue") {
+      const choice = await story.startMenu(NAMES[saved.chapter])
+      if (choice === "continue") {
+        story.restore(saved)
+        await play(saved.chapter)
+        return
+      }
+      Story.forget()
+    }
+    await play("prologue", from)
   }
   Object.assign(window, { ladles: { game, scene, story } })
 }

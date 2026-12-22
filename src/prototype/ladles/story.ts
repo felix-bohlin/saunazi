@@ -1,5 +1,13 @@
 import type Phaser from "phaser"
 import {
+  CHAPTERS,
+  ENTRIES,
+  KINDS,
+  type Chapter,
+  type EntryId,
+  type Kind,
+} from "./notebook.ts"
+import {
   ATLAS,
   SPOT,
   type Cast,
@@ -7,15 +15,43 @@ import {
   type Point,
   type Pose,
 } from "./scene.ts"
-import { sfx, siren, toggleMuted, unlockSound, type Sound } from "./sound.ts"
+import {
+  sfx,
+  siren,
+  slam,
+  toggleMuted,
+  unlockSound,
+  type Sound,
+} from "./sound.ts"
 
 export type Speaker = Cast | "gustav"
 
-export type Observation = { note: string; text: string }
+export type Observation = { id: EntryId; text: string }
+
+export type Statement = { text: string; who: Speaker }
+
+export type Hit = {
+  at: number
+  evidence: EntryId[]
+  final?: boolean
+  run: () => Promise<void>
+}
 
 type Dark = "black" | "blackout" | "city" | "lamp" | "none"
 
+type LineKind = "line" | "narration" | "radio" | "testimony" | "thought"
+
 type Person = { color: string; frame: string; name: string }
+
+type Saved = {
+  book: EntryId[]
+  chapter: Chapter
+  flags: Record<string, number>
+  name: string
+  words: number
+}
+
+const SAVE = "ladles-save"
 
 const PEOPLE: Record<Speaker, Person> = {
   agda: { color: "#3d5a9a", frame: "agda_stand", name: "Agda" },
@@ -26,15 +62,24 @@ const PEOPLE: Record<Speaker, Person> = {
     frame: "kallfors_stand",
     name: "Direktör Kallfors",
   },
+  kari: { color: "#5b7a52", frame: "kari_stand", name: "Kari" },
   keeper: { color: "#4f7f9a", frame: "keeper_stand", name: "Du" },
   kullberg: {
     color: "#d9a43c",
     frame: "kullberg_stand",
     name: "Herr Kullberg",
   },
+  olsson: { color: "#2b3d66", frame: "olsson_stand", name: "Konstapel Olsson" },
   pertti: { color: "#3466b8", frame: "pertti_stand", name: "Pertti" },
   vivi: { color: "#9a4a7a", frame: "vivi_stand", name: "Vivi Strand" },
 }
+
+const REBUFFS = [
+  "Och vad har det med saken att göra?",
+  "Badmästaren är trött. Det förstår vi alla.",
+  "Det där bevisar ingenting.",
+  "Jaså. Och?",
+]
 
 const $ = <T extends Element = HTMLElement>(
   root: ParentNode,
@@ -57,8 +102,11 @@ export const escape = (text: string) =>
 export const MARKUP = `
 <div class="ladles" data-mode="intro">
   <header class="ladles-top">
-    <div class="ladles-date"><small>Tors 25 nov 1943</small><b data-clock>16:00</b></div>
-    <div class="ladles-pertti" data-pertti hidden></div>
+    <div class="ladles-date"><small data-date>Tors 25 nov 1943</small><b data-clock>16:00</b></div>
+    <div class="ladles-status">
+      <span class="ladles-pertti" data-pertti hidden></span>
+      <span class="ladles-heat" data-heat hidden><small>Värme</small><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
     <button class="ui-button ui-tonal ladles-apron" type="button" data-apron>Förklädet <span data-apron-count>0</span></button>
     <button class="ui-button ui-text ladles-mute" type="button" data-mute>Ljud på</button>
   </header>
@@ -73,6 +121,7 @@ export const MARKUP = `
     </div>
     <div class="ladles-touch" data-touch></div>
     <div class="ladles-closeup" data-closeup hidden></div>
+    <div class="ladles-toast" data-toast hidden></div>
   </main>
   <footer class="ladles-panel" data-panel>
     <div class="dialog" data-dialog hidden>
@@ -86,6 +135,7 @@ export const MARKUP = `
     <div class="choices" data-choices></div>
   </footer>
   <div class="ladles-sheet" data-sheet hidden></div>
+  <div class="ladles-cutin" data-cutin hidden><b></b></div>
   <div class="ladles-screen" data-screen hidden></div>
 </div>`
 
@@ -93,10 +143,11 @@ type Bubble = { element: HTMLElement; until: number; who: Speaker }
 type Caption = { at: Point | null; element: HTMLElement }
 
 export class Story {
-  apron: string[] = []
   auto = false
+  book: EntryId[] = []
+  chapter: Chapter = "prologue"
+  flags: Record<string, number> = {}
   name = "Badmästarn"
-  notes: string[] = []
   observe: Partial<Record<Speaker, Observation[]>> = {}
   speed = 1
   private readonly root: HTMLElement
@@ -111,14 +162,16 @@ export class Story {
   private taskDone: (() => void) | null = null
   private taskSpot: Point | null = null
   private taskBusy = false
-  private perttiWords = 0
+  private words = 0
   private choosing = false
+  private looking = false
   private now = 0
   private looked = new Map<Speaker, number>()
   private lookWait: { id: Speaker; resolve: () => void } | null = null
   private drag: { panning: boolean; x: number } | null = null
   private taskLabel = ""
   private taskFocus: Point | null = null
+  private toastTimer = 0
 
   constructor(root: HTMLElement, scene: LadlesScene) {
     this.root = root
@@ -162,10 +215,58 @@ export class Story {
     return $(this.root, "[data-frame]")
   }
 
-  private fill(text: string) {
+  fill(text: string) {
     return text
       .replaceAll("{name}", this.name)
       .replaceAll("{NAME}", this.name.toUpperCase())
+  }
+
+  has(id: EntryId) {
+    return this.book.includes(id)
+  }
+
+  save(chapter: Chapter) {
+    this.chapter = chapter
+    const saved: Saved = {
+      book: this.book,
+      chapter,
+      flags: this.flags,
+      name: this.name,
+      words: this.words,
+    }
+    try {
+      localStorage.setItem(SAVE, JSON.stringify(saved))
+    } catch {
+      return
+    }
+  }
+
+  static saved() {
+    try {
+      const raw = localStorage.getItem(SAVE)
+      if (!raw) return null
+      const saved = JSON.parse(raw) as Saved
+      return CHAPTERS.includes(saved.chapter) ? saved : null
+    } catch {
+      return null
+    }
+  }
+
+  static forget() {
+    try {
+      localStorage.removeItem(SAVE)
+    } catch {
+      return
+    }
+  }
+
+  restore(saved: Pick<Saved, "book" | "flags" | "name"> & { words?: number }) {
+    this.book = saved.book.filter((id) => id in ENTRIES)
+    this.flags = { ...saved.flags }
+    this.name = saved.name
+    this.words = saved.words ?? 0
+    this.updateCount()
+    if (this.words) this.showWords()
   }
 
   private face(id: Speaker) {
@@ -247,13 +348,16 @@ export class Story {
     $(this.root, "[data-clock]").textContent = time
   }
 
+  date(text: string) {
+    $(this.root, "[data-date]").textContent = text
+  }
+
   async ticking(from: string, to: string, ms = 1000) {
     const [h, m] = from.split(":").map(Number) as [number, number]
     const [h2, m2] = to.split(":").map(Number) as [number, number]
     for (let minute = h * 60 + m; minute <= h2 * 60 + m2; minute++) {
-      this.clock(
-        `${Math.floor(minute / 60)}:${`${minute % 60}`.padStart(2, "0")}`,
-      )
+      const hour = Math.floor(minute / 60) % 24
+      this.clock(`${hour}:${`${minute % 60}`.padStart(2, "0")}`)
       if (minute < h2 * 60 + m2) await this.wait(ms)
     }
   }
@@ -287,14 +391,47 @@ export class Story {
     this.setTask(text, "hint")
   }
 
-  pocket(item: string) {
-    this.apron.push(item)
+  gain(id: EntryId, quiet = false) {
+    if (this.has(id)) return false
+    this.book.push(id)
+    this.updateCount(true)
+    if (quiet) return true
+    const spec = ENTRIES[id]
+    this.toast(KINDS[spec.kind], spec.text)
+    sfx(spec.kind === "deduction" ? "star" : "sparkle", 0.5)
+    return true
+  }
+
+  private updateCount(bump = false) {
     const button = $(this.root, "[data-apron]")
-    $(button, "[data-apron-count]").textContent = `${this.apron.length}`
+    $(button, "[data-apron-count]").textContent = `${this.book.length}`
+    if (!bump) return
     button.classList.remove("is-bump")
     void button.offsetWidth
     button.classList.add("is-bump")
-    sfx("sparkle", 0.5)
+  }
+
+  private toast(label: string, text: string) {
+    const toast = $(this.root, "[data-toast]")
+    toast.innerHTML = `<small></small><span></span>`
+    $(toast, "small").textContent = label
+    $(toast, "span").textContent = this.fill(text)
+    toast.hidden = false
+    toast.classList.remove("is-in")
+    void toast.offsetWidth
+    toast.classList.add("is-in")
+    clearTimeout(this.toastTimer)
+    this.toastTimer = window.setTimeout(() => {
+      toast.hidden = true
+    }, 3200)
+  }
+
+  heat(level: number | null) {
+    const meter = $(this.root, "[data-heat]")
+    meter.hidden = level === null
+    meter.querySelectorAll("i").forEach((pip, index) => {
+      pip.classList.toggle("is-on", level !== null && index < level)
+    })
   }
 
   private setTask(label: string, kind = "task") {
@@ -303,45 +440,240 @@ export class Story {
     task.dataset.kind = kind
   }
 
+  private groups(ids: EntryId[]) {
+    const order: Kind[] = ["deduction", "item", "note", "dark"]
+    return order
+      .map((kind) => ({
+        ids: ids
+          .filter((id) => ENTRIES[id].kind === kind)
+          .toSorted((a, b) =>
+            kind === "dark"
+              ? ENTRIES[a].text.localeCompare(ENTRIES[b].text)
+              : ids.indexOf(b) - ids.indexOf(a),
+          ),
+        kind,
+      }))
+      .filter((group) => group.ids.length > 0)
+  }
+
+  private renderBook(list: HTMLElement, selectable: boolean) {
+    list.innerHTML = ""
+    if (this.book.length === 0) {
+      const empty = document.createElement("p")
+      empty.className = "book-empty"
+      empty.textContent = "Ingenting än. Tryck på folk för att titta på dem."
+      list.append(empty)
+    }
+    for (const group of this.groups(this.book)) {
+      const heading = document.createElement("h3")
+      heading.textContent = KINDS[group.kind]
+      list.append(heading)
+      for (const id of group.ids) {
+        const item = document.createElement(selectable ? "button" : "p")
+        item.className = "book-entry"
+        item.dataset.kind = group.kind
+        item.dataset.entry = id
+        if (selectable && item instanceof HTMLButtonElement) {
+          item.type = "button"
+          item.setAttribute("aria-pressed", "false")
+        }
+        item.textContent = this.fill(ENTRIES[id].text)
+        list.append(item)
+      }
+    }
+  }
+
   private sheet() {
     const sheet = $(this.root, "[data-sheet]")
     if (!sheet.hidden) {
-      sheet.hidden = true
+      if (!sheet.dataset.picking) sheet.hidden = true
       return
     }
     sheet.innerHTML = `
       <div class="sheet-card">
-        <h2>I förklädet</h2>
-        <ul data-list="apron"></ul>
-        <h2>Det du har lagt märke till</h2>
-        <ul data-list="notes"></ul>
-        <button class="ui-button ui-tonal" type="button">Stäng</button>
+        <h2>Förklädet</h2>
+        <div class="book" data-book></div>
+        <button class="ui-button ui-tonal" type="button" data-close>Stäng</button>
       </div>`
-    const fill = (list: string, items: string[], empty: string) => {
-      const ul = $(sheet, `[data-list="${list}"]`)
-      for (const item of items.length ? items : [empty]) {
-        const li = document.createElement("li")
-        li.textContent = this.fill(item)
-        ul.append(li)
-      }
-    }
-    fill("apron", this.apron, "Ingenting än.")
-    fill(
-      "notes",
-      this.notes,
-      "Ingenting än. Tryck på folk för att titta på dem.",
-    )
+    this.renderBook($(sheet, "[data-book]"), false)
+    delete sheet.dataset.picking
     sheet.hidden = false
-    $(sheet, "button").addEventListener("click", () => {
+    $(sheet, "[data-close]").addEventListener("click", () => {
       sheet.hidden = true
     })
   }
 
-  private showLine(
-    who: Speaker | null,
-    text: string,
-    kind: "line" | "narration",
+  async present(prompt: string, count = 1, expected: EntryId[] = []) {
+    const sheet = $(this.root, "[data-sheet]")
+    sheet.dataset.picking = "true"
+    sheet.innerHTML = `
+      <div class="sheet-card is-picking">
+        <h2 data-prompt></h2>
+        <div class="book" data-book></div>
+        <div class="sheet-actions">
+          <button class="ui-button ui-filled ui-primary" type="button" data-show disabled></button>
+          <button class="ui-button ui-tonal" type="button" data-cancel>Inte än</button>
+        </div>
+      </div>`
+    $(sheet, "[data-prompt]").textContent = this.fill(prompt)
+    const show = $<HTMLButtonElement>(sheet, "[data-show]")
+    show.textContent = count === 2 ? "Lägg ihop" : "Visa"
+    this.renderBook($(sheet, "[data-book]"), true)
+    sheet.hidden = false
+    const picked: EntryId[] = []
+    const book = $(sheet, "[data-book]")
+    book.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLElement>(
+        "[data-entry]",
+      )
+      if (!button) return
+      const id = button.dataset.entry as EntryId
+      const at = picked.indexOf(id)
+      if (at >= 0) picked.splice(at, 1)
+      else {
+        picked.push(id)
+        if (picked.length > count) picked.shift()
+      }
+      book.querySelectorAll<HTMLElement>("[data-entry]").forEach((entry) => {
+        entry.setAttribute(
+          "aria-pressed",
+          `${picked.includes(entry.dataset.entry as EntryId)}`,
+        )
+      })
+      show.disabled = picked.length !== count
+      sfx("click", 0.4)
+    })
+    if (this.auto)
+      setTimeout(() => {
+        picked.splice(0, picked.length, ...expected.slice(0, count))
+        show.disabled = false
+        show.click()
+      }, 120)
+    const result = await new Promise<EntryId[]>((resolve) => {
+      show.addEventListener("click", () => resolve([...picked]), { once: true })
+      $(sheet, "[data-cancel]").addEventListener("click", () => resolve([]), {
+        once: true,
+      })
+    })
+    sheet.hidden = true
+    delete sheet.dataset.picking
+    return result
+  }
+
+  async cutIn(text = "NU LJUGER DU!") {
+    const cut = $(this.root, "[data-cutin]")
+    $(cut, "b").textContent = text
+    cut.hidden = false
+    cut.classList.remove("is-in")
+    void cut.offsetWidth
+    cut.classList.add("is-in")
+    this.root.classList.remove("is-shaking")
+    void this.root.offsetWidth
+    this.root.classList.add("is-shaking")
+    slam()
+    await this.wait(1300)
+    cut.hidden = true
+  }
+
+  async testimony(
+    title: string,
+    statements: Statement[],
+    hits: Hit[],
+    options: { hint?: () => Promise<void>; need?: number } = {},
   ) {
+    const need = options.need ?? hits.filter((hit) => hit.final).length
+    const done = new Set<Hit>()
+    let index = 0
+    let found = 0
+    let misses = 0
+    if (this.auto) {
+      for (const hit of hits.filter((item) => item.final).slice(0, need)) {
+        await this.cutIn()
+        await hit.run()
+      }
+      return
+    }
+    this.setTask(`Vittnesmål: ${title}`, "testimony")
+    await this.narrate(
+      "Lyssna. Tryck på ”Invänd!” när något inte stämmer med det du vet.",
+    )
+    while (found < need) {
+      const statement = statements[index]
+      if (!statement) break
+      this.setTask(
+        `Vittnesmål: ${title} · ${index + 1}/${statements.length}`,
+        "testimony",
+      )
+      this.showLine(statement.who, this.fill(statement.text), "testimony")
+      this.scene.speaker = statement.who === "gustav" ? null : statement.who
+      const pick = await this.choose(["Nästa", "Invänd!"], true)
+      if (pick === 0) {
+        index = (index + 1) % statements.length
+        if (index === 0) await this.narrate("Från början igen.")
+        continue
+      }
+      const [id] = await this.present(`Vad motsäger: ”${statement.text}”`)
+      if (!id) continue
+      const hit = hits.find(
+        (item) =>
+          item.at === index && item.evidence.includes(id) && !done.has(item),
+      )
+      if (hit) {
+        done.add(hit)
+        if (hit.final) {
+          found++
+          await this.cutIn()
+        } else sfx("tell", 0.6)
+        await hit.run()
+        if (found < need) {
+          index = (index + 1) % statements.length
+          if (index === 0) await this.narrate("Från början igen.")
+        }
+        continue
+      }
+      misses++
+      sfx("womp", 0.5)
+      await this.say(statement.who, REBUFFS[misses % REBUFFS.length] ?? "Jaså.")
+      if (misses % 2 === 0 && options.hint) await options.hint()
+    }
+    this.setTask("")
+  }
+
+  async deduce(
+    prompt: string,
+    first: EntryId | EntryId[],
+    second: EntryId | EntryId[],
+    gives: EntryId,
+    hint?: string,
+  ) {
+    const a = [first].flat()
+    const b = [second].flat()
+    let misses = 0
+    for (;;) {
+      this.setTask(prompt, "testimony")
+      const picked = await this.present(prompt, 2, [a[0], b[0]] as EntryId[])
+      const [x, y] = picked
+      if (
+        x &&
+        y &&
+        ((a.includes(x) && b.includes(y)) || (a.includes(y) && b.includes(x)))
+      )
+        break
+      if (picked.length === 0) {
+        await this.thought("Tänk. Två saker du vet, som hänger ihop.")
+        continue
+      }
+      misses++
+      sfx("womp", 0.5)
+      await this.thought("Nej. Det hänger inte ihop.")
+      if (hint && misses >= 2) await this.thought(hint)
+    }
+    this.setTask("")
+    this.gain(gives)
+    await this.thought(ENTRIES[gives].text)
+  }
+
+  private showLine(who: Speaker | null, text: string, kind: LineKind) {
     const dialog = $(this.root, "[data-dialog]")
     const face = $<HTMLImageElement>(dialog, "[data-face]")
     dialog.hidden = false
@@ -354,7 +686,8 @@ export class Story {
         who === "keeper" ? this.name : PEOPLE[who].name
     } else {
       face.hidden = true
-      $(dialog, "[data-name]").textContent = ""
+      $(dialog, "[data-name]").textContent =
+        kind === "radio" ? "Radiotjänst" : kind === "thought" ? "Du tänker" : ""
     }
     const target = $(dialog, "[data-text]")
     this.full = text
@@ -387,7 +720,7 @@ export class Story {
     advance?.()
   }
 
-  private line(who: Speaker | null, text: string, kind: "line" | "narration") {
+  private line(who: Speaker | null, text: string, kind: LineKind) {
     this.showLine(who, this.fill(text), kind)
     this.scene.speaker = who && who !== "gustav" ? who : null
     if (who && who !== "keeper") {
@@ -396,7 +729,7 @@ export class Story {
       if (at && keeper && Math.abs(at.x - keeper.x) > 70)
         this.scene.focus({ x: (at.x * 2 + keeper.x) / 3, y: 122 })
     }
-    if (who === "pertti") this.countPertti(text)
+    if (who === "pertti") this.countWords(text)
     if (this.auto)
       setTimeout(() => {
         this.stopTyping()
@@ -419,13 +752,22 @@ export class Story {
     return this.line(null, text, "narration")
   }
 
+  thought(text: string) {
+    return this.line(null, text, "thought")
+  }
+
+  radio(text: string) {
+    sfx("needle", 0.4)
+    return this.line(null, text, "radio")
+  }
+
   closeLine() {
     $(this.root, "[data-dialog]").hidden = true
     this.scene.speaker = null
     this.scene.focus(this.taskFocus)
   }
 
-  async choose(options: string[]) {
+  async choose(options: string[], keepLine = false) {
     this.choosing = true
     this.stopTyping()
     const box = $(this.root, "[data-choices]")
@@ -436,6 +778,7 @@ export class Story {
       )
       .join("")
     box.dataset.count = `${options.length}`
+    box.dataset.kind = keepLine ? "testimony" : ""
     if (this.auto)
       setTimeout(
         () => box.querySelector<HTMLElement>("[data-choice]")?.click(),
@@ -460,21 +803,30 @@ export class Story {
     sfx("click")
     box.innerHTML = ""
     this.choosing = false
-    this.closeLine()
+    if (!keepLine) this.closeLine()
     return picked
   }
 
-  private countPertti(text: string) {
+  private countWords(text: string) {
     const words = text
       .split(/\s+/)
-      .filter((word) => /[\p{L}]/u.test(word)).length
-    this.perttiWords += words
+      .filter((word) => /[\p{L}\d]/u.test(word)).length
+    this.words += words
+    this.showWords(true)
+  }
+
+  private showWords(bump = false) {
     const badge = $(this.root, "[data-pertti]")
     badge.hidden = false
-    badge.textContent = `Pertti: ${this.perttiWords} ord i kväll`
+    badge.textContent = `Pertti: ${this.words} ord i kväll`
+    if (!bump) return
     badge.classList.remove("is-bump")
     void badge.offsetWidth
     badge.classList.add("is-bump")
+  }
+
+  get perttiWords() {
+    return this.words
   }
 
   walk(who: Cast, to: Point, pose: Pose = "stand", flip?: boolean) {
@@ -529,6 +881,25 @@ export class Story {
     this.scene.setPose("keeper", "stand")
   }
 
+  async freeLook(label: string, button = "Gå vidare") {
+    this.closeLine()
+    this.taskLabel = label
+    this.setTask(label, "hint")
+    this.looking = true
+    const box = $(this.root, "[data-choices]")
+    box.innerHTML = `<button class="ui-button ui-tonal" type="button" data-done></button>`
+    $(box, "[data-done]").textContent = button
+    if (this.auto) setTimeout(() => $(box, "[data-done]").click(), 150)
+    await new Promise<void>((resolve) =>
+      $(box, "[data-done]").addEventListener("click", () => resolve(), {
+        once: true,
+      }),
+    )
+    box.innerHTML = ""
+    this.looking = false
+    this.setTask("")
+  }
+
   private touch(event: PointerEvent) {
     unlockSound()
     if (this.choosing) return
@@ -536,7 +907,8 @@ export class Story {
       this.next()
       return
     }
-    if ((!this.taskDone && !this.lookWait) || this.taskBusy) return
+    if ((!this.taskDone && !this.lookWait && !this.looking) || this.taskBusy)
+      return
     const game = this.root.querySelector("#ladles-game canvas")
     if (!game) return
     const rect = game.getBoundingClientRect()
@@ -560,12 +932,13 @@ export class Story {
     const look = looks[index % looks.length]
     if (!look) return
     this.looked.set(id, index + 1)
-    const fresh = !this.notes.includes(look.note)
-    if (fresh) this.notes.push(look.note)
     this.taskBusy = true
-    sfx(fresh ? "chime" : "click", 0.5)
+    const choices = $(this.root, "[data-choices]")
+    choices.hidden = true
     await this.narrate(look.text)
+    if (!this.gain(look.id)) sfx("click", 0.4)
     this.taskBusy = false
+    choices.hidden = false
     this.closeLine()
     const wait = this.lookWait
     if (wait?.id === id) {
@@ -573,7 +946,7 @@ export class Story {
       wait.resolve()
       return
     }
-    this.setTask(this.taskLabel)
+    this.setTask(this.taskLabel, this.looking ? "hint" : "task")
   }
 
   async lookAt(id: Speaker, label: string) {
@@ -628,9 +1001,9 @@ export class Story {
     box.hidden = true
   }
 
-  async title(lines: string[], tap = "Tryck för att fortsätta") {
+  async title(lines: string[], tap = "Tryck för att fortsätta", kind = "") {
     const screen = $(this.root, "[data-screen]")
-    screen.innerHTML = `<div class="title-card">${lines
+    screen.innerHTML = `<div class="title-card" data-kind="${kind}">${lines
       .map((_, index) => `<p data-line="${index}"></p>`)
       .join("")}<small>${escape(tap)}</small></div>`
     lines.forEach((line, index) => {
@@ -649,6 +1022,39 @@ export class Story {
       ),
     )
     screen.hidden = true
+  }
+
+  chapterCard(number: string, title: string, time: string) {
+    return this.title([number, title, time], "Tryck för att börja", "chapter")
+  }
+
+  async startMenu(chapterName: string) {
+    const screen = $(this.root, "[data-screen]")
+    screen.innerHTML = `
+      <div class="title-card" data-kind="menu">
+        <p>Tre skopor, inte fler</p>
+        <p>Ett mord på Hornstulls Bad &amp; Bastu</p>
+        <div class="menu-actions">
+          <button class="ui-button ui-filled ui-primary" type="button" data-go="continue"></button>
+          <button class="ui-button ui-tonal" type="button" data-go="restart">Börja från början</button>
+        </div>
+      </div>`
+    $(screen, '[data-go="continue"]').textContent = `Fortsätt: ${chapterName}`
+    screen.hidden = false
+    if (this.auto)
+      setTimeout(() => $(screen, '[data-go="continue"]').click(), 150)
+    const choice = await new Promise<string>((resolve) =>
+      screen.addEventListener("click", (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLElement>(
+          "[data-go]",
+        )
+        if (!button) return
+        unlockSound()
+        resolve(button.dataset.go ?? "")
+      }),
+    )
+    screen.hidden = true
+    return choice
   }
 
   async askName() {
@@ -686,36 +1092,30 @@ export class Story {
     return name
   }
 
-  end(next: string, total: number) {
+  end(heading: string, lines: string[]) {
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `
       <div class="end-card">
-        <h1>Slut på prologen</h1>
-        <p class="end-next"></p>
-        <h2>I förklädet</h2>
-        <ul data-list="apron"></ul>
-        <h2>Det du lade märke till <small data-count></small></h2>
-        <ul data-list="notes"></ul>
-        <p class="end-note">Det här är en prototyp av inledningen. Berätta för Claude vad du lade märke till, vad du misstänker och vad som kändes segt.</p>
+        <h1 data-heading></h1>
+        <div data-lines></div>
+        <h2>Förklädet <small data-count></small></h2>
+        <div class="book" data-book></div>
+        <p class="end-note">Det här är en prototyp. Berätta för Claude vad du lade märke till, vad du misstänkte och vad som kändes segt.</p>
         <button class="ui-button ui-filled ui-primary" type="button" data-again>Spela igen</button>
       </div>`
-    $(screen, ".end-next").textContent = next
-    $(screen, "[data-count]").textContent = `${this.notes.length} av ${total}`
-    const fill = (list: string, items: string[], empty: string) => {
-      const ul = $(screen, `[data-list="${list}"]`)
-      for (const item of items.length ? items : [empty]) {
-        const li = document.createElement("li")
-        li.textContent = this.fill(item)
-        ul.append(li)
-      }
+    $(screen, "[data-heading]").textContent = heading
+    for (const line of lines) {
+      const p = document.createElement("p")
+      p.textContent = this.fill(line)
+      $(screen, "[data-lines]").append(p)
     }
-    fill("apron", this.apron, "Ingenting.")
-    fill(
-      "notes",
-      this.notes,
-      "Du stannade aldrig för att titta på någon. Tryck på folk nästa gång.",
-    )
+    $(screen, "[data-count]").textContent =
+      `${this.book.length} av ${Object.keys(ENTRIES).length}`
+    this.renderBook($(screen, "[data-book]"), false)
     screen.hidden = false
-    $(screen, "[data-again]").addEventListener("click", () => location.reload())
+    $(screen, "[data-again]").addEventListener("click", () => {
+      Story.forget()
+      location.href = location.pathname
+    })
   }
 }

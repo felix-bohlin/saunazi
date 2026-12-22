@@ -14,11 +14,26 @@ export const ATLAS = "sprites"
 export const VIEW_WIDTH = 180
 
 export type Cast =
-  "agda" | "andreas" | "kallfors" | "keeper" | "kullberg" | "pertti" | "vivi"
+  | "agda"
+  | "andreas"
+  | "kallfors"
+  | "kari"
+  | "keeper"
+  | "kullberg"
+  | "olsson"
+  | "pertti"
+  | "vivi"
 
 export type Pose = "drink" | "sit" | "stand" | "swim" | "work"
 
 export type Point = { x: number; y: number }
+
+export const INSIDE = { x: 128, y: 118 }
+
+export const BENCH = {
+  lower: [112, 128, 144, 160, 176].map((x) => ({ x, y: SEAT_Y[0] })),
+  upper: [100, 116, 132, 148, 164].map((x) => ({ x, y: SEAT_Y[1] })),
+}
 
 export const SPOT = {
   agdaCorner: { x: 378, y: FLOOR_Y },
@@ -90,6 +105,7 @@ export class LadlesScene extends Phaser.Scene {
   private deckLamp!: Phaser.GameObjects.Image
   private fire!: Phaser.GameObjects.Image
   private focusPoint: Point | null = null
+  private base: Point | null = null
   private glasses!: Phaser.GameObjects.Graphics
   private hotspot: Point | null = null
   private ice!: Phaser.GameObjects.Graphics
@@ -578,7 +594,8 @@ export class LadlesScene extends Phaser.Scene {
     const keeper = this.actors.get("keeper")
     if (this.manual !== null && keeper?.path.length) this.manual = null
     if (this.manual !== null) return
-    const target = this.focusPoint ?? (keeper ? { x: keeper.x, y: 122 } : null)
+    const target =
+      this.focusPoint ?? this.base ?? (keeper ? { x: keeper.x, y: 122 } : null)
     if (!target) return
     const view = camera.worldView
     const cx = view.centerX || target.x
@@ -587,9 +604,14 @@ export class LadlesScene extends Phaser.Scene {
     camera.centerOn(cx + (target.x - cx) * k, cy + (target.y - cy) * k)
   }
 
+  setBase(point: Point | null) {
+    this.base = point
+  }
+
   snapCamera() {
     const keeper = this.actors.get("keeper")
-    const target = this.focusPoint ?? (keeper ? { x: keeper.x, y: 122 } : null)
+    const target =
+      this.focusPoint ?? this.base ?? (keeper ? { x: keeper.x, y: 122 } : null)
     if (target) this.cameras.main.centerOn(target.x, target.y)
   }
 

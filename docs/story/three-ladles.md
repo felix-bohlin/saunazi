@@ -349,9 +349,28 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 
 About 2–3 hours: the prologue 15–20 minutes, each hour 15–20 minutes, dawn 15 minutes.
 
-## The prologue prototype
+## The playable night
 
-The prologue is playable at `/ladles` (`src/prototype/ladles/`). Add `?from=21:30` (or any beat time) to jump to a beat. It covers the cold open, the shift from 16:00, the dark fifteen minutes and the discovery, and ends on what's in your apron and how many of the observations you found.
+The whole night is playable at `/ladles` (`src/prototype/ladles/`).
+
+- **Files:**
+  - `prologue.ts`: the shift, the dark and the discovery
+  - `hours.ts`: chapters I–III
+  - `late.ts`: chapters IV–VI
+  - `dawn.ts`: dawn and the epilogue
+  - `notebook.ts`: every entry the player can learn
+  - `story.ts`: the runtime
+  - `art.ts`: the closeups
+- **The notebook ("förklädet")** holds items, notes, deductions and the sounds from the dark. Entries arrive as toasts.
+- **Cross-examination:** a testimony loops statement by statement. "Invänd!" opens the notebook to pick what contradicts it. A hit that breaks the testimony gets the "NU LJUGER DU!" cut-in. A miss gets a rebuff, and every second miss a hint.
+- **Deductions:** pick two entries that belong together. A matching pair gives a new deduction.
+- **Heat:** the meter fills as you throw. In chapter II, heat is what makes Pertti talk and drives Kallfors out; at dawn it cracks him.
+- **Saving:** the game saves at the start of every chapter. On a reload, a start menu offers to continue.
+- **URL parameters:**
+  - `?from=ch1` … `ch6`, `dawn`, `epilogue`: jump to a chapter with the notebook seeded from earlier chapters
+  - `?from=21:30`: jump to a beat of the prologue
+  - `?auto`: auto mode solves every puzzle, for testing
+  - `?speed=N`: shortens the waits
 
 ## What carries over from the prototypes
 

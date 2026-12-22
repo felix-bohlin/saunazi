@@ -50,3 +50,41 @@ export const siren = (seconds: number, steady = false) => {
       wave: "triangle",
     })
 }
+
+export const slam = () => {
+  if (!synth || muted) return
+  const at = synth.ctx.currentTime + 0.01
+  synth.noise({
+    at,
+    attack: 0.001,
+    decay: 0.16,
+    duration: 0.22,
+    filter: { freq: 1800, q: 0.8, type: "bandpass" },
+    gain: 0.6,
+    sustain: 0.1,
+  })
+  synth.tone({
+    at,
+    attack: 0.002,
+    decay: 0.45,
+    duration: 0.6,
+    filter: { freq: 700, type: "lowpass" },
+    from: 140,
+    gain: 0.55,
+    sustain: 0.2,
+    to: 45,
+    wave: "sawtooth",
+  })
+  for (const [index, hz] of [196, 233, 277].entries())
+    synth.tone({
+      at: at + 0.04 + index * 0.03,
+      attack: 0.004,
+      decay: 0.35,
+      duration: 0.7,
+      filter: { freq: 2400, type: "lowpass" },
+      from: hz,
+      gain: 0.12,
+      sustain: 0.3,
+      wave: "square",
+    })
+}

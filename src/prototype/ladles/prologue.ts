@@ -1,4 +1,5 @@
 import { FLOOR_Y } from "../../sim/layout.ts"
+import { bun, prints } from "./art.ts"
 import {
   SPOT,
   type Cast,
@@ -6,116 +7,82 @@ import {
   type Point,
   type Pose,
 } from "./scene.ts"
-import { escape, type Observation, type Speaker, type Story } from "./story.ts"
+import { type Observation, type Speaker, type Story } from "./story.ts"
 
 type Beat = { at: string; run: () => Promise<void> }
 
 const LOOKS: Partial<Record<Speaker, Observation[]>> = {
   agda: [
     {
-      note: "Agda: repbrännskador i båda handflatorna",
+      id: "agdaRope",
       text: "Repbrännskador tvärs över Agdas handflator. Färska. ”Stickning”, säger hon när hon ser att du tittar. Sådant får man inte av stickning.",
     },
     {
-      note: "Agda: en halsduk utan mönster",
+      id: "agdaScarf",
       text: "Halsduken har inget mönster du känner igen. Rät, avig, avig, rät, en lång rad aviga. Det upprepar sig aldrig.",
     },
     {
-      note: "Agda håller ögonen på isen",
+      id: "agdaIce",
       text: "Hon tittar inte på stickorna. Hon tittar på isen, ut förbi stegen, mot Långholmen.",
     },
   ],
   andreas: [
     {
-      note: "Andreas: fyra tår på vänsterfoten",
+      id: "andreasToes",
       text: "Vänsterfoten har fyra tår. En skridsko tog den femte 1909, och han berättar gärna om det för den som frågar.",
     },
     {
-      note: "Andreas: glasögonen alltid immiga",
+      id: "andreasGlasses",
       text: "Runda glasögon, ständigt immiga. Han putsar dem på handduken var fjärde minut, som ett urverk.",
     },
   ],
   gustav: [
     {
-      note: "Gustav hatar träskor",
+      id: "gustavClogs",
       text: "Gustav, svanen som bor under pontonen. Han hatar alla, och träskor mest av allt. Han kläcktes i Sätra och har aldrig förlåtit dem det.",
     },
   ],
   kallfors: [
     {
-      note: "Kallfors: ärret från ”kälkolyckan”",
+      id: "kallforsScar",
       text: "Ett rent, snett ärr över vänster kind. ”Kälkolycka”, säger han innan du hunnit fråga. Han säger det alltid innan någon hunnit fråga.",
     },
     {
-      note: "Kallfors: träskor i storlek 46",
+      id: "kallfors46",
       text: "De största träskorna i stället. 46, målat under sulan. Ingen annan är ens i närheten.",
     },
     {
-      note: "Kallfors räknar högt",
+      id: "kallforsCounts",
       text: "Han räknar allt högt. Steg, mynt, medlemmar. Tyst, men högt.",
     },
     {
-      note: "Kallfors: alltid kalla fötter",
+      id: "kallforsCold",
       text: "”Kalla fötter”, säger han och knackar träskorna mot varandra. ”Har alltid haft. Därav träskorna.” Han säger det som om det vore ett läkarintyg.",
     },
   ],
   kullberg: [
     {
-      note: "Kullberg: en hotellhandduk från Berlin",
+      id: "kullbergTowel",
       text: "Handduken har ett broderat vapen: en guldbjörn som håller en nyckel, och HOTEL LINDEN · BERLIN.",
     },
     {
-      note: "Kullberg: solbränd i november",
+      id: "kullbergSun",
       text: "Herr Kullberg är solbränd. I november. I Stockholm.",
     },
   ],
   pertti: [
     {
-      note: "Pertti räknar sina kast konstigt",
+      id: "perttiCounts",
       text: "Pertti räknar sina kast tyst för sig själv. Inte ett, två, tre. Något med långa och korta.",
     },
   ],
   vivi: [
     {
-      note: "Vivi räknar utgångarna",
+      id: "viviExits",
       text: "Vivi Strand från Klubb Albatross. Hon tittar på varje ansikte en gång, snabbt, så som andra räknar nödutgångar.",
     },
   ],
 }
-
-const BUN = (name: string) => `
-<svg viewBox="0 0 120 80" role="img" aria-label="En kanelbulle i bryggeripapper med ditt namn på">
-  <rect x="8" y="10" width="104" height="62" rx="3" fill="#c9a877"/>
-  <rect x="8" y="10" width="104" height="62" rx="3" fill="none" stroke="#7a5a32" stroke-width="2"/>
-  <circle cx="92" cy="26" r="9" fill="none" stroke="#9c3c2c" stroke-width="1.5"/>
-  <text x="92" y="29" font-size="6" text-anchor="middle" fill="#9c3c2c" font-family="serif">HB</text>
-  <text x="18" y="24" font-size="6" fill="#7a5a32" font-family="serif" letter-spacing="1">HORNSTULLS BRYGGERI</text>
-  <text x="60" y="54" font-size="15" text-anchor="middle" fill="#2b2a4c" font-family="'Brush Script MT', 'Segoe Script', cursive" font-style="italic">${escape(name)}</text>
-  <path d="M30 60 Q60 64 90 60" stroke="#2b2a4c" stroke-width="0.8" fill="none"/>
-</svg>`
-
-const foot = (x: number, y: number, toes: number) => {
-  const toe = Array.from({ length: toes }, (_, index) => {
-    const spread = (index - (toes - 1) / 2) * 1.9
-    return `<circle cx="${x - 8 + Math.abs(spread) * 0.3}" cy="${y + spread}" r="1.1"/>`
-  }).join("")
-  return `<g fill="#e8f4ff" stroke="#9fc4d4" stroke-width="0.4"><ellipse cx="${x - 2}" cy="${y}" rx="4.5" ry="3"/><ellipse cx="${x + 4.5}" cy="${y}" rx="2.8" ry="2.2"/>${toe}</g>`
-}
-
-const clog = (x: number, y: number, left: boolean) =>
-  `<g fill="#f4f6f8" stroke="#9fc4d4" stroke-width="0.4"><rect x="${x - 8}" y="${y - 3.5}" width="16" height="7" rx="3"/><rect x="${left ? x + 5 : x - 8}" y="${y - 3}" width="3" height="6" fill="#c7dce6"/></g>`
-
-const PRINTS = `
-<svg viewBox="0 0 160 90" role="img" aria-label="Frusna fotspår på däcket fram till stegen">
-  <rect width="160" height="90" fill="#5a3c28"/>
-  ${[0, 1, 2, 3, 4, 5].map((index) => `<rect y="${index * 15}" width="160" height="1" fill="#3e2a1c"/>`).join("")}
-  <rect x="4" y="6" width="3" height="80" fill="#c9d2da"/><rect x="16" y="6" width="3" height="80" fill="#c9d2da"/>
-  ${[14, 30, 46, 62, 78].map((y) => `<rect x="4" y="${y}" width="15" height="2" fill="#c9d2da"/>`).join("")}
-  ${[34, 64, 94, 124].map((x, index) => foot(x, index % 2 ? 22 : 16, index % 2 ? 5 : 4)).join("")}
-  ${[40, 72, 104, 136].map((x, index) => clog(x, index % 2 ? 46 : 40, true)).join("")}
-  ${[46, 78, 110, 142].map((x, index) => clog(x, index % 2 ? 70 : 64, false)).join("")}
-  <text x="24" y="86" font-size="6" fill="#e8f4ff" font-family="sans-serif">stegen</text>
-</svg>`
 
 export const prologue = (story: Story, scene: LadlesScene) => {
   for (const [id, looks] of Object.entries(LOOKS))
@@ -310,7 +277,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await story.narrate(
           "Han räknar upp ett enda mynt i din handflata. Högt.",
         )
-        story.pocket("En krona från direktör Kallfors, för mörker till 21:50")
+        story.gain("krona")
         await story.narrate(
           "Du är den enda på pontonen med kläder på, så du är den enda med fickor. Det folk lämnar åt dig hamnar i förklädet.",
         )
@@ -334,11 +301,12 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           "Kanel. Bryggeribageriet hade kardemumma också, men jag vet var din lojalitet ligger.",
         )
         await story.closeup(
-          BUN(story.name),
+          bun(story.name),
           "En kanelbulle i bryggeripapper, med ditt namn skrivet med den prydligaste handstilen på Söder.",
         )
-        story.pocket("En kanelbulle i bryggeripapper, med ditt namn på")
+        story.gain("bun")
         await story.say("andreas", "Elva år, nio tår, tre skopor. Ska vi?")
+        story.gain("nineToes")
         await story.say(
           "andreas",
           "Min svåger badar i Sätra. Sju skopor tar han. Sju! Och ändå sitter han där i kofta.",
@@ -349,6 +317,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         ])
         if (reply === 0)
           await story.say("andreas", "Jag är bastukarl, inte säl.")
+        story.gain("neverSwims")
         await story.walk("andreas", SPOT.andreasSeat, "sit")
         await story.task(
           "Ge Andreas skopan",
@@ -366,10 +335,12 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           "andreas",
           "Det är Agdas regel. Min första vinter svimmade jag två gånger, och hon sa: Andreas, tre skopor, inte fler, så svimmar du aldrig mer.",
         )
+        story.gain("agdaRule")
         await story.say(
           "andreas",
           "Det har jag inte gjort heller. På elva år. Du kan ställa kaminen efter mig.",
         )
+        story.gain("neverFaints")
       },
     },
     {
@@ -411,7 +382,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           )
         }
         story.sound("plink")
-        story.pocket("Två kronor från herr Kullberg, för nyckeltavlan")
+        story.gain("kronor")
         await story.walk("kullberg", SPOT.hutBench, "sit")
       },
     },
@@ -431,9 +402,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await story.narrate(
           "Han trycker ett finskt femmarksmynt i din hand. Det är inget värt här. Det verkar han veta.",
         )
-        story.pocket(
-          "Ett finskt femmarksmynt från Pertti, för en tom bastu halv tio",
-        )
+        story.gain("mark")
         const rival = await story.choose([
           "Ingen annan i bastun från halv tio. Uppfattat.",
           "Har herr Mäkelä provat bastun i Sätra?",
@@ -471,6 +440,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await story.narrate(
           "Klockan åtta. Andreas har tagit sina tre och gått för att svalka sig i omklädningsrummet, med slutna ögon, som alltid.",
         )
+        story.gain("coolsInside")
         await story.walk("vivi", SPOT.locker7, "stand", true)
         story.sound("creak")
         await story.walk("vivi", { x: 297, y: FLOOR_Y }, "stand", true)
@@ -487,6 +457,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           "vivi",
           "Varje torsdag. Inget namn. Vem har nycklar till mitt skåp, badmästarn?",
         )
+        story.gain("poemsVivi")
         const keys = await story.choose([
           "Fröken själv, och nyckeltavlan.",
           "Bara nyckeltavlan.",
@@ -529,6 +500,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         )
         await story.say("andreas", "Jag… ja? Fröken Strand, jag bara…")
         await story.say("vivi", "Sluta förfölja mig. Jag menar allvar.")
+        story.gain("stopFollowing")
         await story.walk("vivi", SPOT.viviSeat, "sit")
         await story.wait(600)
         await story.say("andreas", "Förföljer jag folk, {name}?")
@@ -586,9 +558,10 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           "kallfors",
           "Det tycker jag om. Att ni alltid samma sak svarar.",
         )
+        story.gain("kallforsAsks")
         story.observe.kallfors = [
           {
-            note: "Kallfors sitter aldrig på överlaven",
+            id: "kallforsLower",
             text: "Han sitter på underlaven. Alltid underlaven. ”Hjärtat. Läkarordination.” En svettdroppe rinner nerför ärret.",
           },
           ...(LOOKS.kallfors ?? []),
@@ -621,7 +594,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         )
         await ticking
         await story.say("kallfors", "Tack, badmästare. Allt är i ordning.")
-        story.pocket("Klockan när Kallfors stängde liggaren: 21:28")
+        story.gain("ledgerTime")
         await story.say(
           "agda",
           "Badmästarn! Snart halv. Iväg till vedboden, annars drar han av på lönen.",
@@ -672,23 +645,28 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           "[vatten på stenarna i bastun. Kort, kort, långt.]",
           { x: 110, y: 110 },
         )
+        story.gain("d2131", true)
         story.sound("creak")
         await story.caption("[en skåpdörr, långsamt]", { x: 306, y: 118 })
+        story.gain("d2132", true)
         await story.caption(
           "[en mansröst, lågt: ”…sällskapsärende… ett ord utanför…”]",
           { x: 320, y: 120 },
           2800,
         )
+        story.gain("d2133", true)
         const clogs = window.setInterval(() => story.sound("click", 0.3), 420)
         await story.caption(
           "[träskor på däcket. Och bara fötter.]",
           { x: 280, y: 146 },
           2600,
         )
+        story.gain("d2134", true)
         window.clearInterval(clogs)
         story.sound("honk")
         scene.hiss()
         await story.caption("[Gustav väser]", { x: 230, y: 150 }, 1800)
+        story.gain("d2135", true)
         void water("-.--")
         await story.caption(
           "[vatten på stenarna. Långt, kort, långt, långt.]",
@@ -697,11 +675,13 @@ export const prologue = (story: Story, scene: LadlesScene) => {
             y: 110,
           },
         )
+        story.gain("d2136", true)
         await story.caption(
           "[röster vid stegen. För lågt för att uppfatta.]",
           { x: 246, y: 140 },
           2600,
         )
+        story.gain("d2137", true)
         scene.setBlueLamp(true)
         await story.caption(
           "[ett blått ljus, långt ute på däcket? Sen ingenting.]",
@@ -709,12 +689,15 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           2400,
           "light",
         )
+        story.gain("d2138", true)
         scene.setBlueLamp(false)
         story.sound("ice")
         scene.setIce("broken")
         await story.caption("[is som brister]", { x: 246, y: 152 }, 1400)
+        story.gain("d2139", true)
         story.sound("splash")
         await story.caption("”{NAME}!”", { x: 246, y: 138 }, 2200, "shout")
+        story.gain("d2140", true)
         const go = await story.choose(["Gå och titta.", "Stanna på din post."])
         if (go === 0) {
           story.sound("creak")
@@ -727,6 +710,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
             "agda",
             "Det är bara nån som tar sig ett dopp, lilla vän. In med dig innan du fryser.",
           )
+          story.gain("d2141", true)
           await story.narrate(
             "Du känner igen rösten. Du går in igen. Naturligtvis gör du det.",
           )
@@ -740,6 +724,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
             "agda",
             "Det är bara nån som tar sig ett dopp, lilla vän. In med dig innan du fryser.",
           )
+          story.gain("d2141", true)
           await story.narrate("Du hade inte sagt något. Hon svarade ändå.")
         }
         story.closeLine()
@@ -749,6 +734,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           { x: 280, y: 146 },
           2600,
         )
+        story.gain("d2142", true)
         window.clearInterval(back)
         void water("..")
         await story.caption(
@@ -756,6 +742,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
           { x: 110, y: 110 },
           1800,
         )
+        story.gain("d2143", true)
         await dark
         story.siren(4, true)
         await story.caption("[faran över]", { x: 214, y: 90 }, 1800)
@@ -842,22 +829,26 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         )
         await story.task("Titta på däcket", { x: 268, y: FLOOR_Y }, { ms: 900 })
         await story.closeup(
-          PRINTS,
+          prints,
           "Frusna spår, vita av frost. Däcket skrapades klockan nio. Sedan dess har två personer gått till stegen. En har gått tillbaka.",
         )
-        story.pocket("Frusna spår: två till stegen, ett tillbaka")
+        story.gain("printsTwo")
         await story.narrate(
           "De ena spåren är barfota. Vänsterfoten har fyra tår.",
         )
+        story.gain("printsBare")
         await story.narrate("De andra är träskor. Stora.")
+        story.gain("printsClogs")
         await story.task("Gå till stegen", SPOT.ladder, { ms: 1200 })
         scene.showGlasses(true)
         await story.narrate(
           "Hans glasögon ligger på isen vid stegen, hopvikta, som om han lagt ifrån sig dem för att tvätta ansiktet. Under iskanten, i ljuset från lyktan, en vit handduk med guldrand.",
         )
+        story.gain("glasses")
         await story.narrate(
           "Andreas badar aldrig. ”Jag är bastukarl, inte säl.”",
         )
+        story.gain("neverSwims")
       },
     },
     {
@@ -922,12 +913,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await story.title([
           "Tre skopor, inte fler",
           "Ett mord på Hornstulls Bad & Bastu",
-          "Kapitel 1: Ett olyckligt fall · 23:00",
         ])
-        story.end(
-          "Härnäst: klockan 23, alla tillbaka på laven. En fråga för den första timmen: var det en olycka?",
-          Object.values(LOOKS).reduce((sum, looks) => sum + looks.length, 1),
-        )
       },
     },
   ]
