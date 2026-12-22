@@ -624,7 +624,7 @@ export const ch6 = async (ctx: Ctx) => {
         scene.hiss()
         story.sound("honk")
         await story.narrate(
-          "Gustav ligger på något och är rasande. Det är en enorm träsko. Direktören tänkte visst inte på att trä flyter.",
+          "Gustav ligger på något och är rasande. Det är en enorm träsko. Den som slängde den tänkte visst inte på att trä flyter.",
         )
         story.gain("floatingClog")
       } else {

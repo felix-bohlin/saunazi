@@ -232,7 +232,7 @@ export const ch1 = async (ctx: Ctx) => {
     "Den som gick barfota hade fyra tår på vänsterfoten. Vem här brukar skryta med hur många tår han har?",
   )
   await story.deduce(
-    "Den som hade träskor gick tillbaka. Var är han nu? Välj två ledtrådar.",
+    "Den som hade träskor gick tillbaka. Var är den personen nu? Välj två ledtrådar.",
     "printsClogs",
     "gate",
     "cameBack",

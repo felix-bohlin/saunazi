@@ -691,7 +691,7 @@ export const prologue = (story: Story, scene: LadlesScene) => {
         await story.caption("[en skåpdörr öppnas långsamt]", { x: 306, y: 118 })
         story.gain("d2132", true)
         await story.caption(
-          "[en man säger lågt: ”…det gäller sällskapet… kan ni följa med ut ett tag…”]",
+          "[någon säger lågt: ”…det gäller sällskapet… kan ni följa med ut ett tag…”]",
           { x: 320, y: 120 },
           2800,
         )
