@@ -166,7 +166,12 @@ export class Canvas {
   }
 }
 
-export type Frame = { canvas: Canvas; name: string }
+/** `head` is the top left of an 8x7 face, for drawing crowns and portraits. */
+export type Frame = {
+  canvas: Canvas
+  head?: { x: number; y: number }
+  name: string
+}
 
 export const pack = (frames: Frame[], width = 1024) => {
   const sorted = frames.toSorted((a, b) => b.canvas.height - a.canvas.height)
@@ -198,6 +203,7 @@ export const pack = (frames: Frame[], width = 1024) => {
     const { height: h, width: w } = frame.canvas
     json.frames[frame.name] = {
       frame: { h, w, x: fx, y: fy },
+      ...(frame.head && { head: frame.head }),
       rotated: false,
       sourceSize: { h, w },
       spriteSourceSize: { h, w, x: 0, y: 0 },

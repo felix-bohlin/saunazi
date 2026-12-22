@@ -1,13 +1,14 @@
 import type Phaser from "phaser"
 import type { AllyKind } from "../../shared/nights.ts"
 import { ATLAS } from "../game/night-scene.ts"
+import { faceCrop } from "../game/people.ts"
 
 type Crop = { frame: string; h: number; w: number; x: number; y: number }
 
-const ALLY_CROPS: Record<AllyKind, Crop> = {
-  birgitta: { frame: "birgitta_stand", h: 18, w: 18, x: 1, y: 2 },
+const ALLY_CROPS: Record<AllyKind, Crop | { frame: string }> = {
+  birgitta: { frame: "birgitta_stand" },
   moose: { frame: "moose_0", h: 18, w: 18, x: 22, y: 0 },
-  pertti: { frame: "pertti_stand", h: 18, w: 18, x: 1, y: 2 },
+  pertti: { frame: "pertti_stand" },
   playlist: { frame: "boombox", h: 9, w: 14, x: 0, y: 0 },
   swan: { frame: "swan_0", h: 16, w: 18, x: 0, y: 0 },
 }
@@ -60,5 +61,9 @@ export const allyPortrait = (
   kind: AllyKind,
 ) => {
   const { frame, ...crop } = ALLY_CROPS[kind]
-  return spriteIcon(textures, frame, crop)
+  return spriteIcon(
+    textures,
+    frame,
+    "w" in crop ? crop : faceCrop(textures.getFrame(ATLAS, frame), 18),
+  )
 }

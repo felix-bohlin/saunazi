@@ -1,4 +1,5 @@
 import Phaser from "phaser"
+import { headTop } from "./people.ts"
 import { BRIDGE_Y, STRING_LIGHTS } from "./scenery.ts"
 import { FLOOR_Y, WIDTH } from "../sim/layout.ts"
 import { isActive } from "../sim/nazis.ts"
@@ -16,19 +17,6 @@ const JULGRAN = { x: 230, y: FLOOR_Y }
 const POLE_TOP = FLOOR_Y - 62
 const PROCESSION = { from: 200, to: WIDTH - 28, y: BRIDGE_Y - 1 }
 
-const HEAD_Y: Record<string, number> = {
-  drink: 11,
-  flee0: 6,
-  flee1: 5,
-  hit: 3,
-  sit: 11,
-  stand: 6,
-  swim: 14,
-  walk0: 6,
-  walk1: 5,
-  work: 6,
-}
-
 export type TraditionFxHost = {
   atlas: string
   burst: (frame: string, x: number, y: number) => void
@@ -38,12 +26,6 @@ export type TraditionFxHost = {
   image: (key: string) => Phaser.GameObjects.Image | undefined
   lamps: () => number
   unlit: (image: Phaser.GameObjects.Image) => void
-}
-
-const headTop = (image: Phaser.GameObjects.Image) => {
-  const pose = String(image.frame.name).split("_").at(-1) ?? "stand"
-  const top = image.y - image.displayHeight * image.originY
-  return top + (HEAD_Y[pose] ?? 6)
 }
 
 export class TraditionFx {

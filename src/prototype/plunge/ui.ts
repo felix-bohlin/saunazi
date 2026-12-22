@@ -1,4 +1,5 @@
 import type Phaser from "phaser"
+import { faceCrop } from "../../game/people.ts"
 import {
   NAMES,
   ROUNDS,
@@ -340,13 +341,14 @@ export class Ui {
       )
     )
       return ""
+    const crop = faceCrop(frame, 16)
     canvas.width = 16
     canvas.height = 16
     if (look.sepia) context.filter = "sepia(1) saturate(1.4)"
     context.drawImage(
       source,
-      frame.cutX + 2,
-      frame.cutY + 1,
+      frame.cutX + crop.x,
+      frame.cutY + crop.y,
       16,
       16,
       0,

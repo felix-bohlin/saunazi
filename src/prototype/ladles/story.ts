@@ -1,4 +1,5 @@
 import type Phaser from "phaser"
+import { faceCrop } from "../../game/people.ts"
 import {
   CHAPTERS,
   ENTRIES,
@@ -310,11 +311,11 @@ export class Story {
       return ""
     canvas.width = 16
     canvas.height = 16
-    const dx = id === "gustav" ? 1 : 2
+    const crop = id === "gustav" ? { x: 1, y: 1 } : faceCrop(frame, 16)
     context.drawImage(
       source,
-      frame.cutX + dx,
-      frame.cutY + 1,
+      frame.cutX + crop.x,
+      frame.cutY + crop.y,
       16,
       16,
       0,

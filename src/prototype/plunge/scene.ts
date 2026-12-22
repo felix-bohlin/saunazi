@@ -1,4 +1,5 @@
 import Phaser from "phaser"
+import { headTop } from "../../game/people.ts"
 import {
   BENCH_Y,
   BUCKET,
@@ -479,7 +480,7 @@ export class PlungeScene extends Phaser.Scene {
       )
       if (shown.horns) {
         const x = Math.round(shown.x)
-        const top = Math.round(shown.y) - (seated ? 27 : 33)
+        const top = Math.round(headTop(shown.image)) - 3
         shown.horns
           .clear()
           .fillStyle(0xf0e2c0)
