@@ -353,7 +353,7 @@ About 2–3 hours: the prologue 15–20 minutes, each hour 15–20 minutes, dawn
 
 ## The playable night
 
-The whole night is playable at `/ladles` (`src/prototype/ladles/`).
+The whole night is playable on the index page.
 
 - **Files:**
   - `prologue.ts`: the shift, the dark and the discovery

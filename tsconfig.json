@@ -17,5 +17,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "shared", "scripts", "tests/unit", "e2e", "*.config.ts"]
+  "include": ["src", "scripts", "tests/unit", "e2e", "*.config.ts"]
 }

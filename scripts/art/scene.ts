@@ -1,10 +1,4 @@
-import {
-  DOOR_X,
-  FLOOR_Y,
-  HEIGHT,
-  PLUNGE_X,
-  WIDTH,
-} from "../../src/sim/layout.ts"
+import { DOOR_X, FLOOR_Y, HEIGHT, PLUNGE_X, WIDTH } from "../../src/layout.ts"
 import {
   BRIDGE_LAMPS,
   BRIDGE_Y,
@@ -14,7 +8,7 @@ import {
   SEAT_Y,
   STOVE,
   STRING_LIGHTS,
-} from "../../src/game/scenery.ts"
+} from "../../src/scenery.ts"
 import { Canvas } from "./canvas.ts"
 import { DAY, P, SKIES, type Palette } from "./palette.ts"
 
