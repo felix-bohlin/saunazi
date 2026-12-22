@@ -22,22 +22,32 @@ const MOVES: Move[] = [
     value: "bun+krona",
   },
   { after: 12, kind: "tap", mark: fingerprint("”Hej”"), value: "" },
-  { after: 3, kind: "pan", mark: "", value: "212" },
+  { after: 3, kind: "pan", mark: "000", value: "212" },
+  { after: 80, kind: "note", mark: "000", value: "Fel: skylten + hålet" },
 ]
 
 describe("tape", () => {
   it("reads back every move it writes", () => {
-    const moves = MOVES.map((move) => ({
-      ...move,
-      mark: move.mark || fingerprint(""),
-    }))
-    expect(decode(moves.map(encode).join(" "))).toEqual(moves)
+    expect(decode(MOVES.map(encode).join(" "))).toEqual(MOVES)
     expect(decode("")).toEqual([])
   })
 
   it("does not record how long the phone was left lying", () => {
     const token = encode({ ...MOVES[0]!, after: 1e9 })
     expect(decode(token)[0]!.after).toBe(LONGEST)
+  })
+
+  it("reads pans from before they had a mark", () => {
+    for (const [token, after] of [
+      ["p5:212", 5],
+      ["pgo:212", 600],
+    ] as const)
+      expect(decode(token)).toEqual([
+        { after, kind: "pan", mark: "000", value: "212" },
+      ])
+    expect(encode({ after: 5, kind: "pan", mark: "", value: "212" })).toBe(
+      "p0005:212",
+    )
   })
 
   it("refuses moves it does not know", () => {

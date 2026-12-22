@@ -188,6 +188,7 @@ export const MARKUP = `
       <div class="ladles-edge" data-edge hidden></div>
     </div>
     <div class="ladles-touch" data-touch></div>
+    <button class="ui-button ui-tonal ui-small ladles-wrong" type="button" data-report aria-label="Något är fel här">Fel?</button>
     <div class="ladles-closeup" data-closeup hidden></div>
     <div class="ladles-toast" data-toast hidden></div>
   </main>
@@ -205,6 +206,7 @@ export const MARKUP = `
   <div class="ladles-sheet" data-sheet hidden></div>
   <div class="ladles-cutin" data-cutin hidden><b></b></div>
   <div class="ladles-screen" data-screen hidden></div>
+  <div class="ladles-report" data-note hidden></div>
 </div>`
 
 type Bubble = { element: HTMLElement; until: number; who: Speaker }
@@ -286,9 +288,9 @@ export class Story {
     })
     $(root, "[data-closeup]").addEventListener("click", () => this.next())
     root.addEventListener("click", (event) => {
-      const button = (event.target as HTMLElement).closest<HTMLElement>(
-        "[data-copy-log]",
-      )
+      const target = event.target as HTMLElement
+      if (target.closest("[data-report]")) this.report()
+      const button = target.closest<HTMLElement>("[data-copy-log]")
       if (button) void this.journal.copy(this.snapshot(), this.tape(), button)
     })
   }
@@ -370,11 +372,62 @@ export class Story {
     return Math.min(LONGEST, (performance.now() - this.lastMove) / 100)
   }
 
-  private record(kind: MoveKind, asked: string, value: string) {
+  private record(
+    kind: MoveKind,
+    asked: string,
+    value: string,
+    at = performance.now(),
+  ) {
     if (this.clockwork.virtual) return
-    this.moves.push(encode({ after: this.idle, kind, mark: asked, value }))
-    this.lastMove = performance.now()
+    const after = (at - this.lastMove) / 100
+    this.moves.push(encode({ after, kind, mark: asked, value }))
+    this.lastMove = Math.max(this.lastMove, at)
     this.keep()
+  }
+
+  /** Lets the player say what is wrong, marked at the moment they asked to. */
+  private report() {
+    const box = $(this.root, "[data-note]")
+    if (!box.hidden) return
+    const at = performance.now()
+    box.innerHTML = `
+      <form class="name-card">
+        <div class="ui-field">
+          <label class="ui-label" for="wrong-note">Vad är fel här?</label>
+          <span class="ui-field-container">
+            <textarea id="wrong-note" rows="3" maxlength="500" placeholder="En bugg, en rad som inte sitter, något som känns segt …" required></textarea>
+          </span>
+        </div>
+        <div class="report-foot">
+          <button class="ui-button ui-filled ui-primary" type="submit" data-save>Spara</button>
+          <button class="ui-button ui-tonal" type="button" data-drop>Avbryt</button>
+        </div>
+      </form>`
+    box.hidden = false
+    const input = $<HTMLTextAreaElement>(box, "textarea")
+    input.focus()
+    $(box, "[data-drop]").addEventListener("click", () => {
+      box.hidden = true
+    })
+    $(box, "form").addEventListener("submit", (event) => {
+      event.preventDefault()
+      const text = input.value.trim().replace(/\s+/g, " ")
+      if (!text) return
+      this.record("note", "", text, at)
+      this.journal.add(`** NOTE: ${text}`)
+      input.blur()
+      box.innerHTML = `
+        <div class="name-card">
+          <p>Sparat i loggen. Fortsätt spela, eller kopiera loggen och klistra in den hos Claude.</p>
+          <div class="report-foot">
+            <button class="ui-button ui-filled ui-primary" type="button" data-drop>Fortsätt spela</button>
+            <button class="ui-button ui-tonal" type="button" data-copy-log>Kopiera logg</button>
+          </div>
+        </div>`
+      $(box, "[data-drop]").addEventListener("click", () => {
+        box.hidden = true
+      })
+    })
   }
 
   private keep() {
@@ -431,7 +484,7 @@ export class Story {
   }
 
   private fits(move: Move) {
-    if (move.kind === "pan") return true
+    if (move.kind === "pan" || move.kind === "note") return true
     if (move.kind === "look")
       return (
         !this.taskBusy &&
@@ -472,7 +525,7 @@ export class Story {
         last = clock.now()
         if (move.kind === "look") void this.study(move.value as Speaker)
         else if (move.kind === "pan") this.scene.panTo(Number(move.value))
-        else this.answer(move.kind, move.value)
+        else if (move.kind !== "note") this.answer(move.kind, move.value)
         this.moves.push(encode(move))
         index++
         await clock.settle()
@@ -846,7 +899,7 @@ export class Story {
         <footer class="sheet-foot sheet-actions">
           <button class="ui-button ui-filled ui-primary" type="button" data-show disabled></button>
           <button class="ui-button ui-tonal" type="button" data-cancel>Inte än</button>
-          <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>Kopiera logg</button>
+          <button class="ui-button ui-text ui-small copy-log" type="button" data-report>Något är fel</button>
         </footer>
       </div>`
     $(sheet, "[data-prompt]").textContent = this.fill(prompt)
@@ -1509,6 +1562,7 @@ export class Story {
         </div>
         <footer class="sheet-foot">
           <button class="ui-button ui-filled ui-primary" type="button" data-again>Börja om från början</button>
+          <button class="ui-button ui-text ui-small copy-log" type="button" data-report>Något är fel</button>
           <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>Kopiera logg</button>
         </footer>
       </div>`

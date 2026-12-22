@@ -33,13 +33,15 @@ Every move the player makes is recorded in the browser: taps, choices, evidence,
 
 "Kopiera logg", at the bottom of Förklädet and on the start and end screens, copies a plain-text log: every line, choice, clue and tap, any errors, and what the story was waiting for. It keeps the last 800 events and survives a reload. Its `replay` line holds the moves of the whole night.
 
+"Fel?", in the corner of the scene, lets the player write what is wrong. The note is marked in the log at the moment they pressed the button.
+
 To see what the player saw, save a pasted log to a file and replay it:
 
 ```bash
 pnpm replay log.txt
 ```
 
-That takes a screenshot of the moment the log was copied, in `replays/`, with the player's own screen size. `--list` prints every step instead, `--chapter ch2` picks another chapter, `--step 14` or `--find "Kasta på"` another moment, and `--all` takes a screenshot of every step. It runs in Chromium with the code that is checked out, and says so if the log came from another build.
+That takes a screenshot of the moment the log was copied and of every note in the chapter, in `replays/`, with the player's own screen size. `--list` prints every step instead, `--chapter ch2` picks another chapter, `--step 14` or `--find "Kasta på"` another moment, and `--all` takes a screenshot of every step. It runs in Chromium with the code that is checked out, and says so if the log came from another build.
 
 ## opui
 

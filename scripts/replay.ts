@@ -97,7 +97,7 @@ try {
     if (values.all) return true
     if (values.step) return step.index === Number(values.step)
     if (values.find) return `${step.prompt} ${step.value}`.includes(values.find)
-    return step.kind === "now"
+    return step.kind === "now" || step.kind === "note"
   }
   let shots = 0
   const finished = new Promise<void>((resolve, reject) => {

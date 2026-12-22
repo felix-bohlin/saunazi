@@ -54,7 +54,8 @@ const playAgain = async (page: Page, runs: Run[]) => {
       await expect
         .poll(async () => ({ ...(await saved(again)), moves: "" }))
         .toEqual({ ...next, moves: "" })
-    else await expect(again.locator(".end-card")).toBeVisible()
+    else if (run.chapter === "epilogue" || run.chapter === "dawn")
+      await expect(again.locator(".end-card")).toBeVisible()
     expect(errors).toEqual([])
     await again.close()
   }
@@ -260,4 +261,42 @@ test("the old address still opens the saved night", async ({ page }, info) => {
   await expect(
     page.getByRole("button", { name: /Fortsätt: Kapitel II/ }),
   ).toBeVisible()
+})
+
+test("a note is marked at the moment something looked wrong", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch1")
+  await tapOn(page, "[data-done]")
+  const box = (await page.locator("[data-touch]").boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.5)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 - 80, box.y + box.height * 0.5, {
+    steps: 4,
+  })
+  await page.mouse.up()
+  await page.getByRole("button", { name: "Något är fel här" }).click()
+  await page.getByLabel("Vad är fel här?").fill("Skylten hänger\nsnett")
+  await page.getByRole("button", { name: "Spara" }).click()
+  await page.getByRole("button", { name: "Fortsätt spela" }).click()
+  await page.locator("[data-done]").click()
+  const before = await saved(page)
+  expect(before.moves).toMatch(/ p\w{4,}:\d+ x\w{4,}:Skylten%20h\S+ d\w+$/)
+
+  await page.goto("/")
+  await page.getByRole("button", { name: /Fortsätt: Kapitel I/ }).click()
+  await expect(page.locator("[data-dialog]")).toBeVisible()
+  expect(await saved(page)).toEqual(before)
+  await playAgain(page, [before])
+
+  // Pans were once written without a mark. Those saves must still open.
+  const old = before.moves!.replace(/ p000/, " p")
+  await page.evaluate(
+    (save) => localStorage.setItem("ladles-save", save),
+    JSON.stringify({ ...before, moves: old }),
+  )
+  await page.goto("/")
+  await page.getByRole("button", { name: /Fortsätt: Kapitel I/ }).click()
+  await expect.poll(async () => (await saved(page)).moves).toBe(before.moves)
 })

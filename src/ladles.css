@@ -1034,3 +1034,38 @@ button.book-entry {
   position: absolute;
   z-index: 100;
 }
+
+.ladles-wrong {
+  bottom: calc(var(--safe-bottom, 0px) + 0.5rem);
+  inset-inline-end: 0.5rem;
+  opacity: 0.8;
+  position: absolute;
+  z-index: 3;
+}
+
+.ladles[data-mode="intro"] .ladles-wrong {
+  display: none;
+}
+
+.ladles-report {
+  align-items: start;
+  background: rgb(5 6 12 / 0.7);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 1rem 0.5rem;
+  position: absolute;
+  z-index: 14;
+}
+
+.ladles-report textarea {
+  font-size: 1rem;
+  width: 100%;
+}
+
+.report-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
