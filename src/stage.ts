@@ -48,6 +48,7 @@ export const stage = (
   scene.showTowel(null)
   scene.setHatch(false)
   scene.setFrost(null)
+  scene.setShade(null)
   scene.swanTo(null)
   story.dark("none")
   story.heat(null)

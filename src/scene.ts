@@ -72,6 +72,10 @@ const DEPTH = {
 
 const WALK = 46
 const ZOOM = 1.2
+const SHADE_X = 246
+const SHADE_ZOOM = 2.3
+
+export type Shade = "folded" | "folding" | "open" | "turned"
 const BEYOND = 240
 
 const raised = (y: number) => y < FLOOR_Y - 1
@@ -108,6 +112,9 @@ export class LadlesScene extends Phaser.Scene {
   private focusPoint: Point | null = null
   private base: Point | null = null
   private lift = 0
+  private shade!: Phaser.GameObjects.Graphics
+  private shadeGlow!: Phaser.GameObjects.Graphics
+  private zoom = ZOOM
   private glasses!: Phaser.GameObjects.Graphics
   private hotspot: Point | null = null
   private ice!: Phaser.GameObjects.Graphics
@@ -234,6 +241,12 @@ export class LadlesScene extends Phaser.Scene {
       .setAlpha(0.35)
       .setDepth(21)
       .setVisible(false)
+    this.shadeGlow = this.add.graphics().setDepth(21).setVisible(false)
+    for (let radius = 12; radius <= 44; radius += 4)
+      this.shadeGlow
+        .fillStyle(0x4f86d8, 0.045)
+        .fillCircle(SHADE_X, FLOOR_Y - 18, radius)
+    this.shade = this.add.graphics().setDepth(22)
     this.cameras.main
       .setBounds(0, -BEYOND, WIDTH, HEIGHT + BEYOND * 2)
       .setZoom(ZOOM)
@@ -556,6 +569,48 @@ export class LadlesScene extends Phaser.Scene {
     this.drawProps()
   }
 
+  /** The figure at the ladder, black against the light of the ice. */
+  setShade(pose: Shade | null) {
+    const g = this.shade.clear()
+    this.shadeGlow.setVisible(pose !== null)
+    this.zoom = pose ? SHADE_ZOOM : ZOOM
+    if (!pose) return
+    const x = SHADE_X
+    const turned = pose === "turned"
+    g.fillStyle(0x9fc4e8, 0.35).fillRect(x - 26, FLOOR_Y + 1, 52, 1)
+    g.fillStyle(0x9fc4e8, 0.18).fillRect(x - 18, FLOOR_Y + 4, 36, 1)
+    g.fillStyle(0x010205)
+    g.fillRect(x - 26, FLOOR_Y - 1, 52, 2)
+    g.fillRect(turned ? x - 4 : x - 3, FLOOR_Y - 36, 6, 7)
+    g.fillRect(x - 2, FLOOR_Y - 37, 4, 1)
+    g.fillRect(turned ? x - 5 : x + 3, FLOOR_Y - 33, 1, 2)
+    g.fillRect(x - 1, FLOOR_Y - 29, 3, 2)
+    g.fillRect(x - 5, FLOOR_Y - 27, 10, 3)
+    g.fillRect(x - 4, FLOOR_Y - 24, 8, 9)
+    g.fillRect(x - 5, FLOOR_Y - 15, 10, 8)
+    g.fillRect(x - 4, FLOOR_Y - 7, 3, 6)
+    g.fillRect(x + 1, FLOOR_Y - 7, 3, 6)
+    g.fillRect(x - 5, FLOOR_Y - 2, 5, 2)
+    g.fillRect(x + 1, FLOOR_Y - 2, 5, 2)
+    g.fillRect(x + 4, FLOOR_Y - 26, 2, 6)
+    g.fillRect(x + 4, FLOOR_Y - 21, 5, 2)
+    if (turned) return
+    g.fillStyle(0xd4e8fb)
+    const lens = (left: number) => {
+      const y = FLOOR_Y - 25
+      g.fillRect(x + left + 1, y, 2, 1).fillRect(x + left + 1, y + 3, 2, 1)
+      g.fillRect(x + left, y + 1, 1, 2).fillRect(x + left + 3, y + 1, 1, 2)
+    }
+    if (pose === "open") {
+      lens(8)
+      lens(13)
+      g.fillRect(x + 12, FLOOR_Y - 24, 1, 1)
+    } else if (pose === "folding") {
+      lens(8)
+      g.fillRect(x + 12, FLOOR_Y - 25, 1, 4)
+    } else g.fillRect(x + 8, FLOOR_Y - 23, 4, 1)
+  }
+
   setFrost(x: number | null) {
     this.frost = x
     this.drawProps()
@@ -740,6 +795,10 @@ export class LadlesScene extends Phaser.Scene {
     const keeper = this.actors.get("keeper")
     if (this.manual !== null && keeper?.path.length) this.manual = null
     if (this.manual !== null) return
+    if (camera.zoom !== this.zoom) {
+      const next = camera.zoom + (this.zoom - camera.zoom) * Math.min(1, dt * 2)
+      camera.setZoom(Math.abs(next - this.zoom) < 0.01 ? this.zoom : next)
+    }
     const target =
       this.focusPoint ?? this.base ?? (keeper ? { x: keeper.x, y: 122 } : null)
     if (!target) return
@@ -747,7 +806,7 @@ export class LadlesScene extends Phaser.Scene {
     const cx = camera.scrollX + camera.width / 2
     const cy = camera.scrollY + camera.height / 2
     const k = Math.min(1, dt * 3.2)
-    const ty = target.y + this.lift
+    const ty = target.y + (this.lift * ZOOM) / camera.zoom
     camera.centerOn(cx + (target.x - cx) * k, cy + (ty - cy) * k)
   }
 
@@ -763,6 +822,7 @@ export class LadlesScene extends Phaser.Scene {
     const keeper = this.actors.get("keeper")
     const target =
       this.focusPoint ?? this.base ?? (keeper ? { x: keeper.x, y: 122 } : null)
+    this.cameras.main.setZoom(this.zoom)
     if (target) this.cameras.main.centerOn(target.x, target.y + this.lift)
   }
 
