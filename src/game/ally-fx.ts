@@ -1,10 +1,10 @@
 import Phaser from "phaser"
+import { STAND_ORIGIN } from "./people.ts"
 import type { AllyKind } from "../../shared/nights.ts"
 import { DOOR_X, FLOOR_Y, PLUNGE_X, STOVE_X, WATER_Y } from "../sim/layout.ts"
 import type { NightState } from "../sim/types.ts"
 import { BENCH_Y } from "./scenery.ts"
 
-const STAND_ORIGIN = 27 / 28
 const BOOMBOX = { x: 289, y: BENCH_Y }
 const MOOSE = { x: DOOR_X + 16, y: FLOOR_Y + 1 }
 
