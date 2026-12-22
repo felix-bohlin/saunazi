@@ -32,7 +32,7 @@ export const sv: Record<MessageKey, string> = {
   "hud.temp": "Bastun",
   "hud.time": "Tid kvar",
   "hud.wood": "Vedtrave",
-  "menu.continue": "Fortsätt",
+  "menu.continue": "Fortsätt kväll {night}",
   "menu.copied": "Kopierad!",
   "menu.copyFailed": "Kunde inte kopiera",
   "menu.copyLog": "Kopiera felsökningslogg",

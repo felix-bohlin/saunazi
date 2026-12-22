@@ -86,3 +86,25 @@ test("copies a log that replays the night, also after a reload", async ({
   const again = await page.evaluate(() => navigator.clipboard.readText())
   expect(parseLog(again).commands).toEqual(log.commands)
 })
+
+test("continues an unfinished night after a reload", async ({ page }) => {
+  await page.goto("/?night=1&seed=7")
+  await expect.poll(async () => (await snapshot(page)).mode).toBe("playing")
+  await tapGame(page, 60, 135)
+  await expect
+    .poll(async () => (await snapshot(page)).logs, { timeout: 8000 })
+    .toBe(1)
+  await page.keyboard.press("Escape")
+
+  await page.goto("/")
+  await page
+    .getByRole("button", { name: /Continue night 1|Fortsätt kväll 1/ })
+    .click()
+  await expect(page.getByRole("dialog")).toBeVisible()
+  expect(await snapshot(page)).toMatchObject({ logs: 1, mode: "paused" })
+  await page.getByRole("button", { name: /Back to|Tillbaka/ }).click()
+  await tapGame(page, 60, 135)
+  await expect
+    .poll(async () => (await snapshot(page)).logs, { timeout: 8000 })
+    .toBe(2)
+})

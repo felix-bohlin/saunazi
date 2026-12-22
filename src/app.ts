@@ -3,7 +3,7 @@ import { toast } from "opui-css/elements/toaster.js"
 import { nightById, NIGHTS, type AnticKind } from "../shared/nights.ts"
 import { BootScene } from "./game/boot-scene.ts"
 import { KEYS, urgentNazi } from "./game/input.ts"
-import { formatLog } from "./game/log.ts"
+import { formatLog, parseLog } from "./game/log.ts"
 import { NightScene } from "./game/night-scene.ts"
 import { Session } from "./game/session.ts"
 import {
@@ -53,6 +53,20 @@ const TIP_TRIGGERS: Record<string, AnticKind | "arrival" | "boss" | "windup"> =
     "tip.pushups": "pushups",
   }
 
+const pendingTipsOf = (night: number) =>
+  (nightById(night)?.tips ?? []).filter((tip) => tip in TIP_TRIGGERS)
+
+const tipFires = (tip: string, event: SimEvent) => {
+  const trigger = TIP_TRIGGERS[tip]
+  if (event.type === "arrival")
+    return (
+      trigger === "arrival" || (trigger === "boss" && event.via === "zeppelin")
+    )
+  if (event.type === "windup")
+    return trigger === "windup" || trigger === event.antic
+  return false
+}
+
 export type AppOptions = {
   auto: boolean
   night: number | null
@@ -73,10 +87,13 @@ export class App {
   private lastFrame = performance.now()
   private lastError = ""
   private log = loadLog()
+  /** The last log of a night the player played, never of the title demo. */
+  private saved = this.log
   private mode: Mode = "attract"
   private readonly options: AppOptions
   private progress: Progress = loadProgress()
   private pendingTips: string[] = []
+  private resumable: { session: Session; tips: string[] } | null = null
   private savedChecks = 0
   private session: Session | null = null
 
@@ -149,11 +166,15 @@ export class App {
         <h1 data-label="app.title"></h1>
         <p data-label="app.subtitle"></p>
         <div class="actions">
-          <button class="ui-button ui-filled ui-primary ui-large" type="button" data-play></button>
+          <button class="ui-button ui-filled ui-primary ui-large" type="button" data-continue hidden></button>
+          <button class="ui-button ui-large" type="button" data-play></button>
         </div>
         <div class="actions" role="group" data-language></div>
         <button class="ui-button ui-small ui-outlined" type="button" data-copy-log data-label="menu.copyLog"></button>
       </section>`)
+    $(element, "[data-continue]").addEventListener("click", () =>
+      this.continueNight(),
+    )
     $(element, "[data-play]").addEventListener("click", () =>
       this.start(nextNight(this.progress)),
     )
@@ -245,6 +266,8 @@ export class App {
     if (!session) return
     const device = `${navigator.userAgent}, ${innerWidth}x${innerHeight}@${devicePixelRatio}, ${language()}`
     this.log = formatLog(session, BUILD_ID, device)
+    if (this.mode === "attract") return
+    this.saved = this.log
     storeLog(this.log)
   }
 
@@ -270,6 +293,28 @@ export class App {
     }, 2000)
   }
 
+  private restoreNight() {
+    if (!this.saved) return null
+    try {
+      const log = parseLog(this.saved)
+      let tips = pendingTipsOf(log.night)
+      const session = Session.restore(log, (events) => {
+        for (const event of events)
+          tips = tips.filter((tip) => !tipFires(tip, event))
+      })
+      return session && { session, tips }
+    } catch {
+      return null
+    }
+  }
+
+  private continueNight() {
+    if (!this.resumable) return
+    const { session, tips } = this.resumable
+    this.play(session, tips)
+    this.pause()
+  }
+
   private translate() {
     for (const root of [
       this.title,
@@ -282,6 +327,10 @@ export class App {
     $(this.title, "[data-play]").textContent = t("menu.play", {
       night: nextNight(this.progress),
     })
+    if (this.resumable)
+      $(this.title, "[data-continue]").textContent = t("menu.continue", {
+        night: this.resumable.session.night.id,
+      })
     for (const button of document.querySelectorAll<HTMLElement>("[data-code]"))
       button.setAttribute(
         "aria-pressed",
@@ -311,6 +360,12 @@ export class App {
   showTitle() {
     this.hud.show(false)
     this.title.hidden = false
+    this.resumable = this.restoreNight()
+    $(this.title, "[data-continue]").hidden = !this.resumable
+    const play = $(this.title, "[data-play]")
+    play.classList.toggle("ui-filled", !this.resumable)
+    play.classList.toggle("ui-primary", !this.resumable)
+    play.classList.toggle("ui-outlined", !!this.resumable)
     $(this.title, "[data-copy-log]").hidden = this.log === null
     this.translate()
     const session = new Session(ATTRACT_NIGHT, Math.floor(Math.random() * 1e9))
@@ -319,19 +374,25 @@ export class App {
     this.mode = "attract"
   }
 
-  start(night: number, seed = Math.floor(Math.random() * 2 ** 31)) {
-    const def = nightById(night) ?? NIGHTS[0]
-    if (!def) return
+  private play(session: Session, tips: string[]) {
     this.title.hidden = true
-    const session = new Session(def.id, seed)
+    this.banner.replaceChildren()
     session.speed = this.options.speed
-    if (this.options.auto) session.autopilot = GOOD_BOT
     this.lastError = ""
+    this.pendingTips = tips
+    this.resumable = null
     this.runScene(session)
     this.mode = "playing"
     this.hud.show(true)
+  }
+
+  start(night: number, seed = Math.floor(Math.random() * 2 ** 31)) {
+    const def = nightById(night) ?? NIGHTS[0]
+    if (!def) return
+    const session = new Session(def.id, seed)
+    if (this.options.auto) session.autopilot = GOOD_BOT
+    this.play(session, pendingTipsOf(def.id))
     this.showBanner(def.id)
-    this.pendingTips = def.tips.filter((tip) => tip in TIP_TRIGGERS)
     def.tips
       .filter((tip) => !(tip in TIP_TRIGGERS))
       .forEach((tip, index) =>
@@ -351,17 +412,7 @@ export class App {
 
   private triggerTips(event: SimEvent) {
     if (this.pendingTips.length === 0) return
-    const ready = this.pendingTips.filter((tip) => {
-      const trigger = TIP_TRIGGERS[tip]
-      if (event.type === "arrival")
-        return (
-          trigger === "arrival" ||
-          (trigger === "boss" && event.via === "zeppelin")
-        )
-      if (event.type === "windup")
-        return trigger === "windup" || trigger === event.antic
-      return false
-    })
+    const ready = this.pendingTips.filter((tip) => tipFires(tip, event))
     if (ready.length === 0) return
     this.pendingTips = this.pendingTips.filter((tip) => !ready.includes(tip))
     ready.forEach((tip, index) =>

@@ -107,6 +107,15 @@ export const ARRIVAL_TIME: Record<ArrivalKind, number> = {
   zeppelin: 6,
 }
 
+const BOAT_SPACING = 12
+const LANDING_GAP = 0.8
+
+/** Seconds since the boat (or parachute) of an arriving Nazi showed up. */
+export const arrivalAge = ({ arrival, stateTime, x }: Nazi) => {
+  const index = (x - LANDING_X[arrival]) / BOAT_SPACING
+  return ARRIVAL_TIME[arrival] + index * LANDING_GAP - stateTime
+}
+
 export const STOP_EMBARRASSMENT = 30
 export const STOP_SCORE = 30
 export const STEAMED_OUT_SCORE = 150
@@ -134,11 +143,11 @@ export const spawnNazi = (
     seat: null,
     spot: null,
     state: "arrive",
-    stateTime: ARRIVAL_TIME[via] + index * 0.8,
-    targetX: LANDING_X[via] + index * 12,
+    stateTime: ARRIVAL_TIME[via] + index * LANDING_GAP,
+    targetX: LANDING_X[via] + index * BOAT_SPACING,
     tolerance: TOLERANCE[kind] * s.night.naziTolerance,
     windupTotal: 0,
-    x: LANDING_X[via] + index * 12,
+    x: LANDING_X[via] + index * BOAT_SPACING,
   }
   s.nazis.push(nazi)
   emit(s, { naziId: nazi.id, type: "arrival", via })

@@ -30,7 +30,7 @@ export const en = {
   "hud.temp": "Sauna",
   "hud.time": "Time left",
   "hud.wood": "Woodpile",
-  "menu.continue": "Continue",
+  "menu.continue": "Continue night {night}",
   "menu.copied": "Copied!",
   "menu.copyFailed": "Couldn't copy",
   "menu.copyLog": "Copy debug log",

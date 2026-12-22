@@ -4,7 +4,11 @@ import { allyReady } from "../../src/sim/allies.ts"
 import { playNight, GOOD_BOT } from "../../src/sim/bot.ts"
 import { spawnGuest } from "../../src/sim/guests.ts"
 import { DOOR_X, SEATS } from "../../src/sim/layout.ts"
-import { spawnNazi, STOP_EMBARRASSMENT } from "../../src/sim/nazis.ts"
+import {
+  arrivalAge,
+  spawnNazi,
+  STOP_EMBARRASSMENT,
+} from "../../src/sim/nazis.ts"
 import {
   applyCommand,
   createNight,
@@ -60,6 +64,13 @@ describe("night", () => {
     expect(playNight(night, 1, GOOD_BOT).state.score).not.toBe(
       playNight(night, 2, GOOD_BOT).state.score,
     )
+  })
+
+  it("knows how long ago everyone in a boat showed up", () => {
+    const s = createNight(quiet(), 1)
+    const crew = [0, 1, 2].map((i) => spawnNazi(s, "soldier", "dinghy", i))
+    advance(s, 2)
+    for (const nazi of crew) expect(arrivalAge(nazi)).toBeCloseTo(2)
   })
 
   it("ends on time", () => {

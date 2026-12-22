@@ -12,7 +12,7 @@ import {
   WATER_Y,
   WIDTH,
 } from "../sim/layout.ts"
-import { ARRIVAL_TIME } from "../sim/nazis.ts"
+import { ARRIVAL_TIME, arrivalAge } from "../sim/nazis.ts"
 import type { Guest, Nazi, NightState, SimEvent } from "../sim/types.ts"
 import { pick } from "./input.ts"
 import {
@@ -145,6 +145,10 @@ export class NightScene extends Phaser.Scene {
   create() {
     this.add.image(0, 0, ATLAS, "scene").setOrigin(0, 0)
     this.createScenery()
+    // A continued night can start with boats already on their way in.
+    for (const nazi of this.session.state.nazis)
+      if (nazi.state === "arrive")
+        this.spawnVehicle(nazi.arrival, nazi.id, arrivalAge(nazi))
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       const command = pick(this.session.state, pointer.worldX, pointer.worldY)
       this.session.note(
@@ -916,9 +920,10 @@ export class NightScene extends Phaser.Scene {
     })
   }
 
-  private spawnVehicle(via: ArrivalKind, naziId: number) {
+  private spawnVehicle(via: ArrivalKind, naziId: number, age = 0) {
+    const born = this.clock - age
     const recent = this.vehicles.find(
-      (vehicle) => vehicle.via === via && this.clock - vehicle.born < 0.2,
+      (vehicle) => vehicle.via === via && Math.abs(born - vehicle.born) < 0.2,
     )
     if (recent) {
       recent.naziIds.push(naziId)
@@ -932,7 +937,7 @@ export class NightScene extends Phaser.Scene {
     if (via === "parachute") image.setVisible(false)
     if (via === "uboat") image.setX(LANDING_X.uboat + 12)
     this.vehicles.push({
-      born: this.clock,
+      born,
       image,
       leaving: false,
       naziIds: [naziId],

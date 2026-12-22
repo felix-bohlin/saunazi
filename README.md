@@ -37,6 +37,8 @@ The simulation is deterministic, so the log rebuilds the night exactly. Save it 
 pnpm replay night.log
 ```
 
+"Continue night" on the title screen uses the same log to restore an unfinished night. It is not offered once the rules have changed enough that the log no longer replays.
+
 Add `--at 42.5` to also print the full state at that second. If the rules have changed since the log was made, the replay says where it stops matching and which commit to check out.
 
 ## opui

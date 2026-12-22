@@ -3,7 +3,13 @@ import { decide, type BotSkill } from "../sim/bot.ts"
 import { DT } from "../sim/layout.ts"
 import { createNight, step, type Replay } from "../sim/night.ts"
 import type { Command, NightState, SimEvent } from "../sim/types.ts"
-import { checkOf, type Check, type Note } from "./log.ts"
+import {
+  checkOf,
+  replayLog,
+  type Check,
+  type GameLog,
+  type Note,
+} from "./log.ts"
 
 const MAX_FRAME = 0.25
 const EPSILON = 1e-9
@@ -25,11 +31,27 @@ export class Session {
   private accumulator = 0
   private pending: Command[] = []
 
-  constructor(night: number, seed: number) {
+  /** Rebuilds an unfinished night, or null when the log no longer replays. */
+  static restore(log: GameLog, onEvents?: (events: SimEvent[]) => void) {
+    if (log.auto) return null
+    const { driftedAt, error, state } = replayLog(log, {
+      after: (s) => onEvents?.(s.events),
+    })
+    if (driftedAt !== null || error || state.ended) return null
+    const session = new Session(log.night, log.seed, state)
+    // The last check was only added for the log, off the usual rhythm.
+    session.checks.push(...log.checks.slice(0, -1))
+    session.commands.push(...log.commands)
+    session.notes.push(...log.notes)
+    session.note("continue")
+    return session
+  }
+
+  constructor(night: number, seed: number, state?: NightState) {
     const def = nightById(night)
     if (!def) throw new Error(`Unknown night ${night}`)
     this.night = def
-    this.state = createNight(def, seed)
+    this.state = state ?? createNight(def, seed)
   }
 
   get alpha() {
