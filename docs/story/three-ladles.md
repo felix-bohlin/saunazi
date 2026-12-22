@@ -29,6 +29,9 @@ The game is written in Swedish first. English comes later, once the story works 
 - Kallfors speaks flawless Swedish. Under heat it slips first into German word order, with the verb last ("Att ni alltid samma sak svarar"), then into German-Swedish Germlish.
 - The stove is _kaminen_. Never "ugn".
 - The society ledger is _loggboken_. Never "liggaren", which few players know.
+- The key board is _nyckelskåpet_.
+- Write whole sentences the way Swedes talk. Avoid clipped English-style fragments ("Badmästare. Ett ord."), and rewrite the sentence instead of swapping single words.
+- The testimony button is "Det stämmer inte!".
 
 ## The setting
 

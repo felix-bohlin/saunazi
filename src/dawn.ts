@@ -21,27 +21,30 @@ export const dawn = async (ctx: Ctx) => {
   story.observe = {}
   story.heat(1)
   await story.radio(
-    "Radiotjänst. Klockan är sex. Liljeholmsbron är stängd. God morgon, Stockholm.",
+    "Det här är Radiotjänst. Klockan är sex. Liljeholmsbron är stängd. God morgon, Stockholm.",
   )
   await story.say(
     "kallfors",
-    "Nå, badmästare. Polisen är på väg över bron. Ni har väl ordnat ert besked?",
+    "Nå, badmästarn? Polisen är på väg över bron. Jag utgår från att ni vet vad ni ska säga.",
   )
   await story.say(
     "keeper",
     "Ja, direktörn. Det var ni som gick med Andreas till stegen.",
   )
-  await story.narrate("Ingen andas. Kaminen knäpper.")
-  await story.say("kallfors", "Jaså. Då får vi ta det från början. Ordentligt.")
+  await story.narrate("Alla håller andan. Det knäpper i kaminen.")
+  await story.say(
+    "kallfors",
+    "Jaså. Då får vi ta det från början, och ordentligt den här gången.",
+  )
   await story.testimony(
-    "Direktörens besked",
+    "Direktörens version",
     [
       {
         text: "Under övningen satt jag i omklädningsrummet och skrev i loggboken.",
         who: "kallfors",
       },
       {
-        text: "Klockan 21:45 skrev jag: Övning genomförd. Allt i ordning.",
+        text: "Klockan 21:45 skrev jag att övningen var genomförd och att allt var i ordning.",
         who: "kallfors",
       },
       {
@@ -49,11 +52,11 @@ export const dawn = async (ctx: Ctx) => {
         who: "kallfors",
       },
       {
-        text: "Herr Empsson var en spion. Han sa aldrig var han bodde. Det förstod väl alla.",
+        text: "Herr Empsson var spion. Han ville aldrig säga var han bodde, och alla förstår väl varför.",
         who: "kallfors",
       },
       {
-        text: "Jag är en svensk affärsman. Ärret är från en kälkolycka, i Falun, 1911.",
+        text: "Jag är en svensk affärsman. Ärret fick jag i en kälkolycka i Falun 1911.",
         who: "kallfors",
       },
     ],
@@ -65,7 +68,7 @@ export const dawn = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Omklädningsrummet var tomt under hela övningen. Herr Kullberg var där och gick igenom skåpen.",
+            "Ni var inte där, direktörn. Herr Kullberg letade igenom skåpen under hela övningen, och han var ensam.",
           )
           await story.say("kullberg", "Det är sant! Tyvärr!")
         },
@@ -77,12 +80,15 @@ export const dawn = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Ni skrev raden klockan 21:28. Jag såg det. Och klockan 21:45 var det kolmörkt, för ni hade betalt mig för att hålla det så.",
+            "Ni skrev det redan klockan 21:28, jag såg er. Klockan 21:45 var det kolmörkt här. Det hade ni ju betalat mig för.",
           )
-          await story.say("kallfors", "En ordningsman planerar.")
+          await story.say(
+            "kallfors",
+            "En ordentlig människa planerar i förväg.",
+          )
           await story.say(
             "keeper",
-            "En ordningsman skriver inte i förväg att allt gick bra.",
+            "Men ingen kan veta i förväg att allt har gått bra.",
           )
         },
       },
@@ -93,11 +99,11 @@ export const dawn = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Era träskor står längst in i träskostället, med is i sulorna. Storlek 46. Samma som spåren till stegen.",
+            "Era träskor står längst in i träskostället, med is under sulorna. De är i storlek 46, precis som spåren till stegen.",
           )
           await story.say(
             "kallfors",
-            "Det finns många stora fötter i Stockholm.",
+            "Det finns många i Stockholm som har stora fötter.",
           )
           await story.say("pertti", "Inte här.")
         },
@@ -108,16 +114,16 @@ export const dawn = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Han sa aldrig var han bodde, därför att han bodde i Sätra.",
+            "Han ville inte säga var han bodde, för han bodde i Sätra.",
           )
-          await story.narrate("Det blir alldeles tyst på bänkarna.")
+          await story.narrate("Det blir alldeles tyst i bastun.")
           await story.say(
             "kallfors",
-            "Sätra. Det gör honom knappast mindre misstänkt.",
+            "I Sätra? Det gör honom knappast mindre misstänkt.",
           )
           await story.say(
             "agda",
-            "Det gör honom till en man med smak, direktörn. Han åkte hela vägen hit.",
+            "Det betyder att han hade god smak, direktörn. Han åkte ju hela vägen hit.",
           )
         },
       },
@@ -128,7 +134,7 @@ export const dawn = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Andreas var ingen spion. Han skrev dikter. Hundrafyrtiotre torsdagar.",
+            "Andreas var ingen spion. Han skrev dikter, varje torsdag i hundrafyrtiotre veckor.",
           )
           await story.wait(800)
           await story.say("vivi", "Till mig.")
@@ -141,10 +147,10 @@ export const dawn = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Ett rent, snett ärr på vänster kind. Sådana får man inte av en kälke. Sådana får man av fäktning, på ett tyskt universitet.",
+            "Ni har ett långt, snett ärr på vänster kind. Det får man inte av att åka kälke. Det får man av att fäktas på ett tyskt universitet.",
           )
           await story.say("kullberg", "Precis som herrarna på legationen!")
-          await story.say("kallfors", "Det var en mycket… brant backe.")
+          await story.say("kallfors", "Det var en väldigt… brant backe.")
         },
       },
     ],
@@ -152,46 +158,46 @@ export const dawn = async (ctx: Ctx) => {
       hint: () =>
         story.say(
           "agda",
-          "Ta en sak i taget, lilla vän. Allt du behöver ligger i förklädet.",
+          "Ta en sak i taget, lilla vän. Allt du behöver finns i förklädet.",
         ),
     },
   )
   await story.wait(700)
   await story.say(
     "kallfors",
-    "Ni fick betalt, badmästare. En krona. Vi är alla neutrala här. Ni, jag, Sverige. Ingen här har rena händer.",
+    "Ni tog emot pengar, badmästarn, en hel krona. Vi är neutrala allihop, både ni och jag och hela Sverige. Här är det ingen som har rena händer.",
   )
   const answer = await story.choose([
-    "”Neutral är också ett val.”",
-    "”Ni har rätt. Jag tog er krona.”",
+    "”Att vara neutral är också ett val.”",
+    "”Ni har rätt. Jag tog emot er krona.”",
   ])
   if (answer === 0) {
     await story.say(
       "keeper",
-      "Neutral är också ett val, direktörn. Jag har gjort det länge nog.",
+      "Att vara neutral är också ett val, direktörn. Jag har varit det tillräckligt länge.",
     )
   } else {
     await story.say(
       "keeper",
-      "Ni har rätt. Jag tog er krona. Jag höll lampan släckt, och när han ropade mitt namn gick jag tillbaka in.",
+      "Ni har rätt. Jag tog emot er krona och lät det vara mörkt, och när han ropade på mig gick jag in igen.",
     )
     if (story.flags.krona === 1)
-      await story.say("keeper", "Den ligger på botten av vaken nu.")
-    await story.say("kallfors", "Så. Då är vi överens.")
-    await story.say("keeper", "Nej. Då är vi två.")
+      await story.say("keeper", "Kronan ligger på botten av vaken nu.")
+    await story.say("kallfors", "Bra. Då är vi överens.")
+    await story.say("keeper", "Nej. Då är vi båda skyldiga.")
   }
   await story.say(
     "kallfors",
-    "Och ni andra? En finsk spion, en sångerska som talar med Moskva, en tipsförsäljare och en tant med en blå lampa. Vem av er vill prata med polisen?",
+    "Och ni andra då? Här har vi en finsk spion, en sångerska som har kontakt med Moskva, en man som säljer tips och en tant med en blå lampa. Vem av er vill prata med polisen?",
   )
   await story.wait(1600)
   await story.say("pertti", "Jag.")
-  await story.say("vivi", "Jag också. För Andreas.")
-  await story.say("kullberg", "Jag har ingenting kvar att sälja. Jag också.")
+  await story.say("vivi", "Jag med. För Andreas skull.")
+  await story.say("kullberg", "Jag har ändå inget kvar att sälja. Jag med.")
   await story.say("agda", "Kasta på, lilla vän.")
   const LINES = [
-    "Varmt det är. Det gör ingenting. Ordning det måste vara.",
-    "Ni förstår inte, badmästare. Jag har ordnat allt. Alles ist in Ordnung!",
+    "Varmt det är. Men det gör ingenting. Ordning det måste vara.",
+    "Ni förstår inte, badmästarn. Allt jag har ordnat! Alles ist in Ordnung!",
     "Två skopor! Zwei! Das ist die Regel! Wer hat die dritte Skopa geworfen?",
     "Ein Buchhalter! Ein Dichter! Hundertdreiundvierzig Donnerstage! Wie sollte ich das wissen?!",
   ]
@@ -232,20 +238,20 @@ export const dawn = async (ctx: Ctx) => {
   story.sound("honk")
   await story.caption("[Gustav väser]", { x: SPOT.ladder.x, y: 150 }, 1400)
   await story.narrate(
-    "Gustav har väntat hela natten under pontonen. Han hatar alla, och träskor mest av allt, och nu står det en man på hans däck som inte ens har träskor på sig.",
+    "Gustav har väntat under pontonen hela natten. Han avskyr alla, och allra mest avskyr han träskor. Nu står det en man på hans däck som inte ens har skor på sig.",
   )
   story.sound("snap")
   scene.cast("kallfors", floor(SPOT.ladder.x + 4), "sit")
   story.sound("thud")
   scene.setFrost(SPOT.ladder.x + 4)
   await story.narrate(
-    "Ett hugg. Kallfors backar, halkar och sätter sig rakt ner i sin egen blöta handduk. Det är arton grader kallt. Handduken fryser fast i däcket på tre sekunder.",
+    "Gustav hugger till. Kallfors backar, halkar och sätter sig på sin egen blöta handduk. Det är arton minusgrader, och på tre sekunder har handduken frusit fast i däcket.",
   )
   story.sound("ice", 0.6)
   await story.say("kallfors", "Ich… jag… jag sitter fast.")
   scene.cast("agda", floor(SPOT.ladder.x - 22))
   scene.cast("keeper", floor(SPOT.ladder.x - 34))
-  await story.say("agda", "Kalla fötter, direktörn.")
+  await story.say("agda", "Nu har ni verkligen fått kalla fötter, direktörn.")
   scene.focus(null)
 }
 
@@ -275,63 +281,63 @@ export const epilogue = async (ctx: Ctx) => {
   scene.focus({ x: SPOT.ladder.x + 26, y: 122 })
   scene.cast("olsson", SPOT.gangway, "stand", true)
   await story.narrate(
-    "Över landgången kommer en ensam polis med en cykellykta och en mycket röd näsa.",
+    "En ensam polis kommer över landgången med en cykellykta i handen. Han är illröd om näsan.",
   )
   await story.walk("olsson", floor(SPOT.ladder.x + 68), "stand", true)
   await story.say(
     "olsson",
-    "Konstapel Olsson, Söders polis. Det var en olycka, sa de i telefon. Jag hoppas verkligen att det var en olycka. Det är arton grader kallt.",
+    "Konstapel Olsson från Söderpolisen. På telefon sa de att det var en olycka, och jag hoppas verkligen att det stämmer. Det är arton minusgrader ute.",
   )
-  await story.say("olsson", "Och vem är det där som sitter fastfrusen?")
+  await story.say("olsson", "Och vem är det som sitter fastfrusen där?")
   await story.say(
     "kallfors",
     "Direktör Sten Kallfors! Jag kräver att få tala med legationen!",
   )
   scene.hiss()
   await story.wait(600)
-  await story.say("olsson", "Det låter inte som en olycka.")
-  await story.thought("Nu är det du som ger besked. Tre beslut.")
+  await story.say("olsson", "Det där låter inte som en olycka.")
+  await story.thought("Nu är det du som bestämmer vad polisen får veta.")
   const fate = await story.choose([
-    "Lämna Kallfors till konstapel Olsson",
-    "Lämna Kallfors till Agdas folk",
-    "Lämna Kallfors till Vivis folk",
+    "Överlämna Kallfors till konstapel Olsson",
+    "Överlämna Kallfors till Agdas vänner",
+    "Överlämna Kallfors till Vivis vänner",
   ])
   story.flags.fate = fate
   if (fate === 0) {
     await story.say(
       "keeper",
-      "Han gick med Andreas till stegen, konstapeln. Han har erkänt, på två språk.",
+      "Det var han som gick med Andreas till stegen, konstapeln. Han har erkänt på två språk.",
     )
     await story.narrate(
-      "Olsson sätter handbojor på en man som sitter fastfrusen. Det tar en stund, och en hink varmt vatten.",
+      "Olsson sätter handbojor på Kallfors, men han sitter fortfarande fast. Det krävs en hink varmt vatten och en god stund innan han kommer loss.",
     )
     await story.narrate(
-      "På måndag hämtar legationen honom med bil, och han sitter på ett tåg söderut innan kvällen. Men hans namn står i polisens bok, och bredvid det står ordet mord.",
+      "På måndagen hämtar legationen honom med bil, och redan samma kväll sitter han på ett tåg söderut. Men i polisens papper står hans namn, och bredvid det står det ”mord”.",
     )
   }
   if (fate === 1) {
     await story.say(
       "agda",
-      "Vi har en båt som ändå ska över i kväll, konstapeln. Han kan få följa med.",
+      "Vi har en båt som ändå ska över i kväll, konstapeln. Han kan få åka med.",
     )
     await story.say(
       "olsson",
-      "Jag har inte hört någonting. Jag är för kall för att höra.",
+      "Det där hörde jag inte. Jag har väl frusit om öronen.",
     )
     await story.narrate(
-      "Direktör Kallfors lämnar pontonen i en roddbåt, insvept i en filt, med en ung kvinna i grön jacka vid årorna. Ingen i Stockholm ser honom igen.",
+      "Direktör Kallfors lämnar pontonen i en roddbåt, insvept i en filt. Vid årorna sitter en ung kvinna i grön jacka. Ingen i Stockholm ser honom igen.",
     )
   }
   if (fate === 2) {
     await story.say(
       "vivi",
-      "Jag känner några herrar som gärna pratar med en tysk överste. Länge.",
+      "Jag känner några herrar som gärna vill prata med en tysk överste. Det kan nog ta ett tag.",
     )
     await story.narrate(
-      "En svart bil väntar vid Hornstull. Direktör Kallfors får skjuts till en adress på Östermalm, där han pratar mycket och länge, på ett språk han inte trodde att han kunde.",
+      "En svart bil väntar vid Hornstull. Direktör Kallfors får skjuts till en adress på Östermalm. Där pratar han länge, på ett språk som han inte trodde att han kunde.",
     )
   }
-  await story.say("olsson", "Och den gamla damen? Såg hon något?")
+  await story.say("olsson", "Och damen där borta, såg hon något?")
   const agda = await story.choose([
     "Säg ingenting om Agda",
     "Berätta om Agda och båtarna",
@@ -340,53 +346,53 @@ export const epilogue = async (ctx: Ctx) => {
   if (agda === 0) {
     await story.say(
       "agda",
-      "Jag är sjuttiotvå år, konstapeln. Jag ser ingenting efter mörkrets inbrott.",
+      "Jag är sjuttiotvå år, konstapeln. Jag ser ingenting när det är mörkt.",
     )
     await story.narrate(
-      "Olsson nickar och skriver ”ingenting”. Agda stickar vidare.",
+      "Olsson nickar och skriver ”ingenting” i sitt block. Agda fortsätter att sticka.",
     )
     await story.thought(
-      "Du har tittat bort förut. Den här gången vet du åt vilket håll.",
+      "Du har låtit bli att se saker förut. Men den här gången vet du varför.",
     )
   } else {
     await story.say(
       "keeper",
-      "Hon flyttar människor över fjärden, konstapeln. I natt elva stycken.",
+      "Hon hjälper människor över fjärden, konstapeln. I natt var det elva stycken.",
     )
     await story.narrate("Olsson skriver länge. Agda tittar på dig.")
     await story.say(
       "agda",
-      "Det är rätt av dig, lilla vän. Det är bara inte bra.",
+      "Du gjorde nog rätt, lilla vän. Men bra blev det inte.",
     )
-    await story.narrate("Den blå lampan i hörnet tänds aldrig mer.")
+    await story.narrate("Efter den natten tänds aldrig den blå lampan igen.")
   }
   await story.say(
     "olsson",
-    "Och badmästarn? Var var badmästarn under övningen?",
+    "Och badmästarn själv? Var höll ni hus under övningen?",
   )
   const self = await story.choose(["Berätta om kronan", "Säg ingenting"])
   story.flags.self = self
   if (self === 0) {
     await story.say(
       "keeper",
-      "Jag tog betalt för mörkret. En krona. Och när någon ropade mitt namn gick jag tillbaka in.",
+      "Jag fick en krona för att hålla det mörkt. Och när någon ropade mitt namn gick jag in igen.",
     )
     await story.say("olsson", "En krona.")
     await story.narrate(
-      "Han skriver ner det, noga. Det står i polisens bok nu. Det står du också.",
+      "Han skriver ner det noga. Nu står det i polisens papper, och där står du också.",
     )
     await story.say(
       "olsson",
-      "Det är inte olagligt att släcka en lampa, badmästarn. Men det är bra att någon säger det högt.",
+      "Det är inte olagligt att släcka en lampa, badmästarn. Men det är bra att ni berättar.",
     )
   } else {
     await story.narrate(
-      "Du säger ingenting. Ingen frågar igen. Ingen frågar badmästarn någonting. Det har du alltid tyckt om, ända till i natt.",
+      "Du säger ingenting, och ingen frågar igen. Det är aldrig någon som frågar badmästarn om något. Det har du alltid tyckt var skönt, fram till i natt.",
     )
   }
   story.dark("black")
   await story.title(
-    ["Torsdag 2 december 1943", "16:00"],
+    ["Torsdagen den 2 december 1943", "16:00"],
     "Tryck för att fortsätta",
     "chapter",
   )
@@ -398,7 +404,7 @@ export const epilogue = async (ctx: Ctx) => {
   story.sound("ignite")
   scene.lightFire()
   await story.narrate(
-    "Kaminen tar sig. Det gör den alltid. Det är det enda som är som vanligt.",
+    "Kaminen tar sig, som den alltid gör. Allt annat är annorlunda.",
   )
   const kept = agda === 0
   const who = kept ? "agda" : "pertti"
@@ -406,18 +412,18 @@ export const epilogue = async (ctx: Ctx) => {
   await story.walk(who, floor(SPOT.bucket.x + 18), "stand", true)
   await story.closeup(
     bun(story.name),
-    "En kanelbulle i bryggeripapper. Den låg kvar i skåp 7. Prydlig handstil.",
+    "En kanelbulle i papper från bryggeriet, med ditt namn i den där fina handstilen. Den låg kvar i skåp 7.",
   )
   if (kept) {
     await story.say(
       "agda",
-      "Han beställde den i förväg. Varje vecka. Bageriet visste ingenting.",
+      "Han beställde alltid en vecka i förväg. Bageriet visste inte vad som hade hänt.",
     )
     await story.wait(900)
     await story.say("agda", "God afton, {name}.")
   } else {
     await story.narrate(
-      "Pertti lägger bullen i din hand. Han tittar på den länge.",
+      "Pertti lägger bullen i din hand och tittar länge på den.",
     )
     await story.wait(900)
     await story.say("pertti", "{name}.")
@@ -431,19 +437,19 @@ export const epilogue = async (ctx: Ctx) => {
   story.save("epilogue")
   const lines = [
     [
-      "Kallfors satt på ett tåg söderut innan måndagen var slut. Hans namn står i polisens bok.",
+      "Kallfors satt på ett tåg söderut redan på måndagskvällen. Men hans namn finns kvar hos polisen.",
       "Kallfors lämnade pontonen i en roddbåt. Ingen i Stockholm såg honom igen.",
-      "Kallfors pratade länge på Östermalm, på ett språk han inte trodde att han kunde.",
+      "Kallfors pratade länge på Östermalm, på ett språk som han inte trodde att han kunde.",
     ][fate],
     kept
-      ? "Agdas blå lampa tänds fortfarande, vissa torsdagar. Du tittar åt rätt håll."
-      : "Agdas båtar slutade gå. Hon stickar fortfarande. Halsduken blir aldrig klar.",
+      ? "Vissa torsdagar tänds fortfarande Agdas blå lampa. Då tittar du åt ett annat håll."
+      : "Det går inga båtar längre. Agda stickar fortfarande, men halsduken blir aldrig klar.",
     self === 0
-      ? "Ditt namn står i polisens bok. Det är första gången det står någonstans."
-      : "Ingen vet vad du gjorde under övningen. Utom du.",
+      ? "Ditt namn står i polisens papper. Det är första gången någon har skrivit upp det."
+      : "Det är bara du som vet vad du gjorde under övningen.",
     kept
-      ? "Agda kom med bullen. Hon sa ditt namn."
-      : "Pertti kom med bullen. Han sa ett ord. Det var ditt namn.",
+      ? "Agda kom med bullen och sa ditt namn."
+      : "Pertti kom med bullen. Han sa bara ett ord, och det var ditt namn.",
   ].filter((line): line is string => Boolean(line))
   story.end("Tre skopor, inte fler", lines)
 }
