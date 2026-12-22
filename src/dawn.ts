@@ -230,7 +230,7 @@ export const dawn = async (ctx: Ctx) => {
               "Jag får ta en sak i taget. Allt jag behöver finns i förklädet.",
             ),
       lost: async () => {
-        story.flags.doubt = Math.max(2, story.flags.doubt ?? 0)
+        story.happened("lostTheDawn")
         await story.say(
           "kallfors",
           "Är badmästarn färdig nu? Det var mycket prat och lite bevis.",
@@ -431,7 +431,6 @@ export const epilogue = async (ctx: Ctx) => {
     "Överlämna Kallfors till Vivis vänner",
   ])
   const fate = pick === 1 && !agdaHere ? 2 : pick
-  story.flags.fate = fate
   if (fate === 0) {
     await story.say(
       "keeper",
@@ -479,7 +478,6 @@ export const epilogue = async (ctx: Ctx) => {
         "Säg ingenting om Agda",
         "Berätta om Agda och båtarna",
       ])
-  story.flags.agda = agda
   if (exposed) {
     await story.narrate(
       "Olsson har fortfarande handduken över armen. Han frågar ingenting mer om Agda.",
@@ -524,7 +522,6 @@ export const epilogue = async (ctx: Ctx) => {
     "Och badmästarn själv? Var höll ni hus under övningen?",
   )
   const self = await story.choose(["Berätta om kronan", "Säg ingenting"])
-  story.flags.self = self
   if (self === 0) {
     await story.say(
       "keeper",

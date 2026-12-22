@@ -1,10 +1,14 @@
 import {
+  after,
   CROSSROADS,
   crossroadText,
   ENDINGS,
   isCrossroad,
+  knownFlags,
   type Crossroad,
   type Ending,
+  type Flags,
+  type Happening,
 } from "./paths.ts"
 import type Phaser from "phaser"
 import { Clock } from "./clock.ts"
@@ -196,7 +200,7 @@ export class Story {
   auto = false
   book: EntryId[] = []
   chapter: Chapter = "prologue"
-  flags: Record<string, number> = {}
+  flags: Flags = {}
   readonly journal = new Journal()
   readonly moves: Moves
   name = NOBODY
@@ -302,6 +306,11 @@ export class Story {
       .replaceAll("{NAME}", this.name.toUpperCase())
   }
 
+  /** Notes something that the rest of the night depends on. */
+  happened(what: Happening) {
+    this.flags = after(this.flags, what)
+  }
+
   has(id: EntryId) {
     return this.book.includes(id)
   }
@@ -389,7 +398,7 @@ export class Story {
   /** Puts a chapter's beginning back. Its moves follow once it is played. */
   restore(saved: Omit<Run, "chapter" | "words"> & { words?: number }) {
     this.book = saved.book.filter((id) => id in ENTRIES)
-    this.flags = { ...saved.flags }
+    this.flags = knownFlags(saved.flags)
     this.looked = new Map(
       Object.entries(saved.looked ?? {}) as [Speaker, number][],
     )
@@ -832,8 +841,8 @@ export class Story {
     for (const hit of hits.filter((item) => item.final))
       await this.remember(hit.evidence)
     const testimony = new Testimony(statements.length, hits, options.need)
-    const follow = async (after: Aftermath) => {
-      for (const next of after) {
+    const follow = async (aftermath: Aftermath) => {
+      for (const next of aftermath) {
         if (next === "again") await this.narrate("Vi tar det från början igen.")
         else if (next.kind === "hint") await options.hint()
         else {
@@ -864,7 +873,7 @@ export class Story {
     let picking = false
     this.setTask(`Vittnesmål: ${title}`, "testimony")
     if (!this.flags.taught) {
-      this.flags.taught = 1
+      this.happened("taughtTestimony")
       await this.narrate(
         "Lyssna noga. Tryck på ”Det stämmer inte!” när någon säger något som inte går ihop med det du vet.",
       )
@@ -923,7 +932,7 @@ export class Story {
         sfx("tell", 0.6)
         await outcome.hit.run()
         if (!this.flags.dented) {
-          this.flags.dented = 1
+          this.happened("dented")
           await this.thought(
             "Det räckte inte. Jag behöver något som de inte kan bortförklara. Vi hör på resten.",
           )
@@ -937,7 +946,7 @@ export class Story {
           REBUFFS[testimony.misses % REBUFFS.length] ?? "Jaså.",
         )
         if (outcome.kind === "lost") {
-          this.flags.doubt = (this.flags.doubt ?? 0) + 1
+          this.happened("lostTestimony")
           this.setTask("")
           await this.thought(
             "Nu har jag haft fel tre gånger, och ingen lyssnar på mig längre. Vi får gå vidare.",
@@ -946,7 +955,7 @@ export class Story {
           return
         }
         if (!this.flags.warned) {
-          this.flags.warned = 1
+          this.happened("warnedOfMisses")
           await this.thought(
             "De börjar tröttna på mig. Har jag fel tre gånger slutar de lyssna.",
           )

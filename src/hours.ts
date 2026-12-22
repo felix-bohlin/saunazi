@@ -88,7 +88,7 @@ export const ch1 = async (ctx: Ctx) => {
       "En sak till, för ordningens skull. Badmästarn var ute på däcket under larmet. Jag hörde dörren till vedboden.",
     )
     story.gain("heardDoor", true)
-    story.flags.doubt = (story.flags.doubt ?? 0) + 1
+    story.happened("caughtOutside")
     await story.narrate(
       "Alla tittar på dig. Det har aldrig hänt på sex år, och du tycker inte om det.",
     )
@@ -505,7 +505,6 @@ export const ch2 = async (ctx: Ctx) => {
       await story.say("kallfors", "Två skopor, inte fler.")
     } else if (way === 1 && !rude) {
       rude = true
-      story.flags.rude = 1
       await story.say("kallfors", "Man FRÅGAR först, badmästarn!")
     }
     scene.cast("keeper", SPOT.stove, "work", true)
@@ -625,7 +624,7 @@ export const ch2 = async (ctx: Ctx) => {
     "”Ingenting alls. Det var ju mörkt.”",
     "”Vartenda kast.”",
   ])
-  story.flags.hold = hold
+  if (hold === 1) story.happened("threatenedViviAndPertti")
   if (hold === 0) {
     await story.say("keeper", "Ingenting alls. Det var ju mörkt.")
     await story.say(

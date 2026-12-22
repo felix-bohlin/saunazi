@@ -408,7 +408,7 @@ The whole night is playable on the index page.
 - **URL parameters:**
   - `?from=ch1` … `ch6`, `dawn`, `epilogue`: jump to a chapter with the notebook seeded from earlier chapters
   - `?from=21:30`: jump to a beat of the prologue
-  - `?flags=voice,hold,released,kariIn,kariFree,exposed`: set crossroads when jumping to a chapter
+  - `?flags=voice,hold,released,kariIn,kariFree,exposed,krona,doubt=2`: set what happened when jumping to a chapter
   - `?auto`: auto mode solves every puzzle, for testing
   - `?speed=N`: shortens the waits
 

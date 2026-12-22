@@ -234,7 +234,7 @@ export const ch4 = async (ctx: Ctx) => {
     "Hon är den enda som hörde mördaren. Och ingen får veta att hon är här.",
   )
   const kari = await story.choose(["Göm Kari.", "Ta med Kari in som vittne."])
-  story.flags.kariIn = kari
+  if (kari === 1) story.happened("tookKariIn")
   if (kari === 0) {
     scene.remove("kari")
     story.sound("creak")
@@ -287,7 +287,7 @@ export const ch4 = async (ctx: Ctx) => {
       "Du hör nyckeln vridas om. Agda tittar inte mot dörren, utan på dig.",
     )
     await story.say("vivi", "Jag tror på henne. Och på dig.")
-    story.flags.doubt = Math.max(0, (story.flags.doubt ?? 0) - 1)
+    story.happened("viviBelievesKari")
   }
   await story.say(
     "kallfors",
@@ -531,7 +531,7 @@ export const ch5 = async (ctx: Ctx) => {
     "”Vi tittar på stjärnorna.”",
     "”Det är hon som är Schwalbe.”",
   ])
-  story.flags.exposed = secret
+  if (secret === 1) story.happened("exposedAgda")
   if (secret === 0) {
     await story.say("keeper", "Vi tittar på stjärnorna, direktörn.")
     await story.say("kallfors", "Det måste ni ha gjort hela natten.")
@@ -704,7 +704,7 @@ export const ch6 = async (ctx: Ctx) => {
         "”Vi har kommit överens.”",
       ])
       if (release === 0) {
-        story.flags.released = 1
+        story.happened("releasedViviAndPertti")
         await story.say("keeper", "Jag har glömt vad jag hörde.")
         await story.wait(900)
         await story.say("vivi", "Då gör vi som vi själva vill i morgon bitti.")
@@ -725,8 +725,7 @@ export const ch6 = async (ctx: Ctx) => {
       )
       const open = await story.choose(["Lås upp dörren.", "Låt den vara låst."])
       if (open === 0) {
-        story.flags.kariFree = 1
-        story.flags.doubt = (story.flags.doubt ?? 0) + 1
+        story.happened("freedKari")
         story.sound("creak")
         scene.cast("kari", floor(SPOT.locker7.x - 14), "stand", true)
         await story.say("kari", "Du bruker lang tid på å tenke.")
@@ -758,8 +757,8 @@ export const ch6 = async (ctx: Ctx) => {
     "Kronan ligger kvar i förklädet. Den är iskall, som allt annat här.",
   )
   const keep = await story.choose(["Behåll kronan.", "Släpp ner den i vaken."])
-  story.flags.krona = keep
   if (keep === 1) {
+    story.happened("sankTheKrona")
     story.sound("plink")
     await story.narrate("Den sjunker ljudlöst, och ingen ser det.")
   }
