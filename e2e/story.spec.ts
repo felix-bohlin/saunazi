@@ -17,28 +17,20 @@ const tapOn = async (page: Page, until: string) => {
   }).toPass({ intervals: [50], timeout: 30_000 })
 }
 
-test("the night plays from the first hour to the end card", async ({
-  page,
-}, info) => {
-  test.skip(info.project.name !== "phone", "one device is enough")
-  test.setTimeout(240_000)
-  const errors: string[] = []
-  page.on("pageerror", (error) => errors.push(String(error)))
-  await page.goto("/?auto&speed=12&from=ch1")
-  await expect(page.locator(".end-card")).toBeVisible({ timeout: 220_000 })
-  await expect(page.locator(".end-card h1")).toHaveText("Tre skopor, inte fler")
-
-  // Every chapter played again from its moves ends just as it did.
-  const runs = await page.evaluate(
+const recorded = (page: Page) =>
+  page.evaluate(
     () =>
       [
-        ...JSON.parse(localStorage.getItem("ladles-past")!),
+        ...JSON.parse(localStorage.getItem("ladles-past") ?? "[]"),
         JSON.parse(localStorage.getItem("ladles-save")!),
       ] as Run[],
   )
-  expect(runs).toHaveLength(8)
+
+/** Plays every chapter again from its moves. Each must end just as it did. */
+const playAgain = async (page: Page, runs: Run[]) => {
   for (const [index, run] of runs.entries()) {
     const again = await page.context().newPage()
+    const errors: string[] = []
     again.on("pageerror", (error) => errors.push(String(error)))
     const finished = new Promise<string>((resolve) => {
       void again.exposeFunction(
@@ -56,15 +48,32 @@ test("the night plays from the first hour to the end card", async ({
       JSON.stringify({ ...run, idle: 600 }),
     )
     await again.goto("/")
-    expect(await finished).toBe("")
+    expect(await finished, run.chapter).toBe("")
     const next = runs[index + 1]
     if (next)
       await expect
         .poll(async () => ({ ...(await saved(again)), moves: "" }))
         .toEqual({ ...next, moves: "" })
     else await expect(again.locator(".end-card")).toBeVisible()
+    expect(errors).toEqual([])
     await again.close()
   }
+}
+
+test("the night plays from the first hour to the end card", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  test.setTimeout(240_000)
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(String(error)))
+  await page.goto("/?auto&speed=12&from=ch1")
+  await expect(page.locator(".end-card")).toBeVisible({ timeout: 220_000 })
+  await expect(page.locator(".end-card h1")).toHaveText("Alla kastar på")
+
+  const runs = await recorded(page)
+  expect(runs).toHaveLength(8)
+  await playAgain(page, runs)
   expect(errors).toEqual([])
 })
 
@@ -142,6 +151,51 @@ test("a changed story stops where the old moves no longer fit", async ({
     .poll(async () => (await saved(page)).moves)
     .toBe(moves.slice(0, 2).join(" "))
   await tapOn(page, "[data-done]")
+})
+
+for (const [flags, heading] of [
+  ["kariIn", "Tre röster"],
+  ["exposed", "Svalan flyger"],
+  ["kariIn,doubt=2", "En olycka"],
+] as const)
+  test(`dawn ends in "${heading}" with ${flags}`, async ({ page }, info) => {
+    test.skip(info.project.name !== "phone", "one device is enough")
+    test.setTimeout(120_000)
+    await page.goto(`/?auto&speed=12&from=dawn&flags=${flags}`)
+    await expect(page.locator(".end-card h1")).toHaveText(heading, {
+      timeout: 100_000,
+    })
+    await playAgain(page, await recorded(page))
+  })
+
+test("an ending leads back to a crossroads", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  test.setTimeout(120_000)
+  await page.goto("/")
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "ladles-crossroads",
+      JSON.stringify({
+        ch5: {
+          book: ["bun"],
+          chapter: "ch5",
+          flags: {},
+          name: "Saga",
+          words: 0,
+        },
+      }),
+    ),
+  )
+  await page.goto("/?auto&speed=12&from=epilogue")
+  await page.locator('[data-back="ch5"]').click({ timeout: 100_000 })
+  await expect(page.locator("[data-clock]")).toHaveText("3:00")
+  await expect(page.locator(".end-card")).toHaveCount(0)
+  const runs = await recorded(page)
+  expect(runs.map((run) => run.chapter).slice(0, 2)).toEqual([
+    "epilogue",
+    "ch5",
+  ])
+  expect(runs[1]!.book).toContain("bun")
 })
 
 test("a saved hour can be continued from the start menu", async ({

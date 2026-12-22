@@ -1,3 +1,11 @@
+import {
+  CROSSROADS,
+  crossroadText,
+  ENDINGS,
+  isCrossroad,
+  type Crossroad,
+  type Ending,
+} from "./paths.ts"
 import type Phaser from "phaser"
 import { Clock } from "./clock.ts"
 import { Journal } from "./journal.ts"
@@ -30,8 +38,8 @@ import {
 import {
   decode,
   encode,
+  fingerprint,
   LONGEST,
-  mark,
   writeRuns,
   type Move,
   type MoveKind,
@@ -71,6 +79,26 @@ export const NOBODY = "Badmästarn"
 
 const SAVE = "ladles-save"
 const PAST = "ladles-past"
+const SEEN = "ladles-endings"
+const MARKS = "ladles-crossroads"
+const PATIENCE = 3
+
+const read = <T>(key: string, fallback: T) => {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as T) : fallback
+  } catch {
+    return fallback
+  }
+}
+
+const write = (key: string, value: unknown) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    return
+  }
+}
 
 const PEOPLE: Record<Speaker, Person> = {
   agda: { color: "#3d5a9a", frame: "agda_stand", name: "Agda" },
@@ -317,7 +345,7 @@ export class Story {
   /** Waits for the player. Every way the story can wait goes through here. */
   private ask(kind: MoveKind, prompt: string) {
     return new Promise<string>((resolve) => {
-      const asked = mark(prompt)
+      const asked = fingerprint(prompt)
       this.gates.set(kind, {
         answer: (value) => {
           this.gates.delete(kind)
@@ -352,11 +380,26 @@ export class Story {
   private keep() {
     if (!this.run) return
     this.run.moves = this.moves.join(" ")
-    try {
-      localStorage.setItem(SAVE, JSON.stringify(this.run))
-    } catch {
-      return
+    write(SAVE, this.run)
+  }
+
+  private progress(): Run {
+    return {
+      book: this.book,
+      chapter: this.chapter,
+      flags: this.flags,
+      looked: Object.fromEntries(this.looked),
+      name: this.name,
+      words: this.words,
     }
+  }
+
+  mark(at: Crossroad) {
+    write(MARKS, { ...Story.marks(), [at]: this.progress() })
+  }
+
+  static marks() {
+    return read<Partial<Record<Crossroad, Run>>>(MARKS, {})
   }
 
   private tape() {
@@ -369,23 +412,15 @@ export class Story {
     this.journal.add(`== ${chapter}`)
     if (this.run && this.run.chapter !== chapter) {
       this.past.push({ ...this.run, moves: this.moves.join(" ") })
-      try {
-        localStorage.setItem(PAST, JSON.stringify(this.past))
-      } catch {
-        // storage may be full or unavailable
-      }
+      write(PAST, this.past)
     }
     this.chapter = chapter
     // A copy, since the book and flags change as the chapter goes on.
     this.run = structuredClone({
-      book: this.book,
-      chapter,
-      flags: this.flags,
-      looked: Object.fromEntries(this.looked),
-      name: this.name,
-      words: this.words,
+      ...this.progress(),
       ...(from ? { from } : {}),
     })
+    if (isCrossroad(chapter)) this.mark(chapter)
     this.moves = []
     this.lastMove = performance.now()
     const moves = this.replaying
@@ -469,14 +504,8 @@ export class Story {
   }
 
   static saved() {
-    try {
-      const raw = localStorage.getItem(SAVE)
-      if (!raw) return null
-      const saved = JSON.parse(raw) as Run
-      return CHAPTERS.includes(saved.chapter) ? saved : null
-    } catch {
-      return null
-    }
+    const saved = read<Run | null>(SAVE, null)
+    return saved && CHAPTERS.includes(saved.chapter) ? saved : null
   }
 
   static forget() {
@@ -500,13 +529,14 @@ export class Story {
     this.name = saved.name
     this.words = saved.words ?? 0
     this.restoredIdle = saved.idle ?? 0
+    this.past = read<Run[]>(PAST, [])
     try {
-      this.past = JSON.parse(localStorage.getItem(PAST) ?? "[]") as Run[]
       this.replaying = decode(saved.moves ?? "")
     } catch (error) {
       this.journal.add(`-- cannot resume: ${String(error)}`)
     }
     this.updateCount()
+    $(this.root, "[data-pertti]").hidden = !this.words
     if (this.words) this.showWords()
   }
 
@@ -886,7 +916,11 @@ export class Story {
     title: string,
     statements: Statement[],
     hits: Hit[],
-    options: { hint?: () => Promise<void>; need?: number } = {},
+    options: {
+      hint: () => Promise<void>
+      lost: () => Promise<void>
+      need?: number
+    },
   ) {
     const need = options.need ?? hits.filter((hit) => hit.final).length
     for (const hit of hits.filter((item) => item.final))
@@ -901,7 +935,7 @@ export class Story {
       const next = hits.find((item) => item.final && !done.has(item))
       const line = next && statements[next.at]
       if (!next || !line) return
-      if (stuck === 2 && options.hint) {
+      if (stuck === 2) {
         await options.hint()
         return
       }
@@ -933,7 +967,7 @@ export class Story {
       const here = hits.filter((item) => item.at === index)
       const spent = here.length > 0 && here.every((item) => done.has(item))
       this.setTask(
-        `Vittnesmål: ${title} · ${index + 1}/${statements.length}${spent ? " · bortviftad" : ""}`,
+        `Vittnesmål: ${title} · ${index + 1}/${statements.length} ${"●".repeat(PATIENCE - misses)}${"○".repeat(misses)}${spent ? " · bortviftad" : ""}`,
         "testimony",
       )
       this.journal.add(
@@ -983,6 +1017,21 @@ export class Story {
       misses++
       sfx("womp", 0.5)
       await this.say(statement.who, REBUFFS[misses % REBUFFS.length] ?? "Jaså.")
+      if (misses === PATIENCE) {
+        this.flags.doubt = (this.flags.doubt ?? 0) + 1
+        this.setTask("")
+        await this.thought(
+          "Tre gånger fel. De har slutat lyssna på mig, och natten går vidare ändå.",
+        )
+        await options.lost()
+        return
+      }
+      if (!this.flags.warned) {
+        this.flags.warned = 1
+        await this.thought(
+          "De tröttnar på mig. Tre gissningar har jag, sedan slutar de lyssna.",
+        )
+      }
       await nudge()
     }
     this.setTask("")
@@ -1280,7 +1329,7 @@ export class Story {
     const index = this.looked.get(id) ?? 0
     const look = looks[index % looks.length]
     if (!look) return
-    this.record("look", mark(""), id)
+    this.record("look", fingerprint(""), id)
     this.looked.set(id, index + 1)
     this.taskBusy = true
     const choices = $(this.root, "[data-choices]")
@@ -1438,8 +1487,11 @@ export class Story {
     return name
   }
 
-  end(heading: string, lines: string[]) {
-    this.journal.add(`end: ${heading}`)
+  end(result: Ending, lines: string[]) {
+    this.journal.add(`end: ${result}`)
+    const seen = [...new Set([...read<Ending[]>(SEEN, []), result])]
+    write(SEEN, seen)
+    const marks = Story.marks()
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `
       <div class="end-card">
@@ -1447,17 +1499,22 @@ export class Story {
           <h1 data-heading></h1>
         </header>
         <div class="sheet-body">
+          <p class="end-seen" data-seen></p>
           <div class="end-lines" data-lines></div>
+          <h2>Vägskälen</h2>
+          <div class="end-roads" data-roads></div>
           <h2>Förklädet <small data-count></small></h2>
           <div data-book></div>
-          <p class="end-note">Det här är en prototyp. Berätta för Claude vad du lade märke till, vad du misstänkte och vad som kändes segt.</p>
+          <p class="end-note">Det här är en prototyp. Berätta för Claude vilken väg du tog, vad du misstänkte och vad som kändes segt.</p>
         </div>
         <footer class="sheet-foot">
-          <button class="ui-button ui-filled ui-primary" type="button" data-again>Spela igen</button>
+          <button class="ui-button ui-filled ui-primary" type="button" data-again>Börja om från början</button>
           <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>Kopiera logg</button>
         </footer>
       </div>`
-    $(screen, "[data-heading]").textContent = heading
+    $(screen, "[data-heading]").textContent = ENDINGS[result]
+    $(screen, "[data-seen]").textContent =
+      `Du har sett ${seen.length} av ${Object.keys(ENDINGS).length} slut.`
     for (const line of lines) {
       const p = document.createElement("p")
       p.textContent = this.fill(line)
@@ -1470,6 +1527,28 @@ export class Story {
     $(screen, "[data-again]").addEventListener("click", () => {
       Story.forget()
       location.href = location.pathname
+    })
+    return new Promise<Crossroad>((resolve) => {
+      for (const at of CROSSROADS) {
+        const row = document.createElement("p")
+        row.textContent = crossroadText(at, this.flags)
+        const mark = marks[at]
+        if (mark) {
+          const button = document.createElement("button")
+          button.className = "ui-button ui-tonal"
+          button.dataset.back = at
+          button.type = "button"
+          button.textContent = "Gå tillbaka hit"
+          button.addEventListener("click", () => {
+            screen.hidden = true
+            screen.innerHTML = ""
+            this.restore(mark)
+            resolve(at)
+          })
+          row.append(button)
+        }
+        $(screen, "[data-roads]").append(row)
+      }
     })
   }
 }

@@ -57,7 +57,7 @@ export const LONGEST = 600
 
 const MARK = 3
 
-export const mark = (text: string) => {
+export const fingerprint = (text: string) => {
   let hash = 7
   for (const char of text)
     hash = (hash * 31 + (char.codePointAt(0) ?? 0)) % 36 ** MARK

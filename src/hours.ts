@@ -82,6 +82,17 @@ export const ch1 = async (ctx: Ctx) => {
       "kallfors",
       "Badmästaren hade invändningar vid stegen. Bra. Då tar vi det ordentligt.",
     )
+  if (story.flags.voice) {
+    await story.say(
+      "kallfors",
+      "För ordningens skull: badmästaren var ute på däcket under larmet. Jag hörde dörren till vedboden.",
+    )
+    story.gain("heardDoor", true)
+    story.flags.doubt = (story.flags.doubt ?? 0) + 1
+    await story.narrate(
+      "Alla tittar på dig. Det är första gången på sex år, och du tycker inte om det.",
+    )
+  }
   await story.say(
     "kallfors",
     "Polisen kommer i gryningen, och då ska vi ha ett enkelt besked att ge dem. Jag sammanfattar, så att vi alla är överens.",
@@ -156,6 +167,20 @@ export const ch1 = async (ctx: Ctx) => {
       },
       {
         at: 4,
+        evidence: ["sawFolding"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Jag gick ut. Någon stod vid stegen och vek ihop hans glasögon.",
+          )
+          await story.say(
+            "kallfors",
+            "Då var det alltså ni som var därute, badmästare. Det ska polisen få veta.",
+          )
+        },
+      },
+      {
+        at: 4,
         evidence: ["d2140"],
         run: async () => {
           await story.say("keeper", "Någon ropade mitt namn i mörkret.")
@@ -188,6 +213,12 @@ export const ch1 = async (ctx: Ctx) => {
           "agda",
           "Tänk på däcket, lilla vän. Det håller tiden, sa du ju själv.",
         ),
+      lost: async () => {
+        await story.say("kallfors", "Då är vi överens. En olycka.")
+        await story.narrate(
+          "De andra nickar. Det är lättare så. Bara Agda tittar på däcket.",
+        )
+      },
     },
   )
   await story.thought(
@@ -389,6 +420,21 @@ export const ch2 = async (ctx: Ctx) => {
       },
       {
         at: 4,
+        evidence: ["heardDoor"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Ni hörde dörren till vedboden, direktörn. Från omklädningsrummet? Genom två väggar och ett flyglarm?",
+          )
+          await story.say("kallfors", "Jag har god hörsel.")
+          await story.say(
+            "vivi",
+            "Det har direktören aldrig haft när jag sjunger.",
+          )
+        },
+      },
+      {
+        at: 4,
         evidence: ["ledgerTime"],
         run: async () => {
           await story.thought(
@@ -403,6 +449,16 @@ export const ch2 = async (ctx: Ctx) => {
           "agda",
           "Lyssna på mörkret igen, lilla vän. Vad hörde du i bastun?",
         ),
+      lost: async () => {
+        await story.say(
+          "kallfors",
+          "Badmästaren förhör gästerna nu. Jag antecknar det.",
+        )
+        await story.say(
+          "agda",
+          "Ensam, sa Pertti. Men stenarna fräste åt två håll, lilla vän. Jag är gammal, inte döv.",
+        )
+      },
     },
   )
   await story.say("keeper", "Är du spion, Pertti?")
@@ -690,6 +746,17 @@ export const ch3 = async (ctx: Ctx) => {
           "agda",
           "Vad betalade han dig för, lilla vän? Det är sällan folk betalar för ingenting.",
         ),
+      lost: async () => {
+        await story.say(
+          "vivi",
+          "Sluta fråga, badmästarn. Jag gör det själv. Det luktar ditt hårvatten i mitt skåp, Kullberg.",
+        )
+        await story.say(
+          "kullberg",
+          "Ja, ja! Jag gick igenom skåpen i mörkret! Jag trodde att det var meddelanden!",
+        )
+        story.gain("kullbergLockers")
+      },
     },
   )
   await story.say("kullberg", "Men om dikterna bara var dikter…")

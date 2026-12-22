@@ -350,6 +350,31 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 
 About 2–3 hours: the prologue 15–20 minutes, each hour 15–20 minutes, dawn 15 minutes.
 
+## The branches
+
+Kallfors is the killer on every path, so the clues stay fair. What branches is who stands with the keeper at dawn. The rules live in `paths.ts`.
+
+| Crossroads       | Choice                    | What it changes                                                                                                                                                                                  |
+| ---------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 21:40, the voice | Walk towards it           | You see a shadow fold the glasses. Kallfors heard the door: he puts you under suspicion at 23:00 (doubt +1), which also breaks his alibi, and he throws his clogs in the hole. Gustav keeps one. |
+|                  | Stay at your post         | The clogs stay in the rack, ice and all.                                                                                                                                                         |
+| 02:00, Kari      | Hide her                  | Agda stays your ally.                                                                                                                                                                            |
+|                  | Bring her in as a witness | Vivi believes you (doubt −1), but Kallfors locks Kari in. Agda will lie at dawn to get her out, unless you unlock the door at 05:00 (doubt +1).                                                  |
+| 03:00, Agda      | Keep her secret           | Nothing is lost.                                                                                                                                                                                 |
+|                  | Name her as Schwalbe      | Kallfors has what he came for. Agda, Pertti and Vivi stop trusting you.                                                                                                                          |
+
+- **Doubt:** a testimony allows three wrong objections. The third ends it, adds doubt, and someone else brings out what you missed, so the night always moves on. At two doubt, Kullberg stays silent. Losing the dawn testimony always silences him.
+- **Three voices:** dawn needs three people to say "kasta på", like the three ladles.
+
+| Ending         | When                                                                |
+| -------------- | ------------------------------------------------------------------- |
+| Alla kastar på | three or more voices, Agda among them                               |
+| Tre röster     | Pertti, Vivi and Kullberg stand up; Agda has left with Kari         |
+| En olycka      | Agda lied for Kari and Kullberg stays silent. Kallfors walks free.  |
+| Svalan flyger  | You named Agda. Kallfors walks free, and Agda swims across the bay. |
+
+The end card counts the endings seen and offers a way back to each crossroads.
+
 ## The playable night
 
 The whole night is playable on the index page.
@@ -360,18 +385,21 @@ The whole night is playable on the index page.
   - `late.ts`: chapters IV–VI
   - `dawn.ts`: dawn and the epilogue
   - `notebook.ts`: every entry the player can learn
+  - `paths.ts`: the crossroads, who stands with you, and the endings
+  - `unheard.ts`: dawn and epilogue when Kallfors walks free
   - `story.ts`: the runtime
   - `art.ts`: the closeups
 - **The notebook ("förklädet")** holds items, notes, deductions and the sounds from the dark. Entries arrive as toasts. Chips filter it by kind, and notes are grouped by hour, newest first.
 - **Planting:** every clue a later deduction or cross-examination needs is planted on the prologue's main path, not only behind optional taps. In the prologue, facts from dialogue go into the notebook quietly; only things you're handed and things you choose to look at get a toast. If a clue is ever missing, the keeper remembers it ("Du minns: …") so the game can't get stuck.
 - **Pacing:** no more than about eight lines in a row without a choice, except at chapter endings and the dawn climax. Chapter VI is a hub of four places in any order, then the deck.
-- **Cross-examination:** a testimony loops statement by statement. "Invänd!" opens the notebook to pick what contradicts it. A hit that breaks the testimony gets the "NU LJUGER DU!" cut-in. A miss gets a rebuff, and every second miss a hint.
+- **Cross-examination:** a testimony loops statement by statement. "Invänd!" opens the notebook to pick what contradicts it. A hit that breaks the testimony gets the "NU LJUGER DU!" cut-in. A miss gets a rebuff and then a hint that names more each time; the third miss ends the testimony (see The branches).
 - **Deductions:** pick two entries that belong together. A matching pair gives a new deduction.
 - **Heat:** the meter fills as you throw. In chapter II, heat is what makes Pertti talk and drives Kallfors out; at dawn it cracks him.
 - **Saving:** the game saves at the start of every chapter. On a reload, a start menu offers to continue.
 - **URL parameters:**
   - `?from=ch1` … `ch6`, `dawn`, `epilogue`: jump to a chapter with the notebook seeded from earlier chapters
   - `?from=21:30`: jump to a beat of the prologue
+  - `?flags=voice,kariIn,kariFree,exposed`: set crossroads when jumping to a chapter
   - `?auto`: auto mode solves every puzzle, for testing
   - `?speed=N`: shortens the waits
 
@@ -387,6 +415,5 @@ The whole night is playable on the index page.
 ## Open questions
 
 1. Is the keeper's complicity (the krona, the closed door) the right amount of guilt, or too much?
-2. Should the epilogue choices change only the epilogue, or the whole last hour?
-3. One long night of 2–3 hours, or a tighter 60–90 minutes with fewer suspects?
-4. Should the leaderboard go, or become something like "solved by dawn, with how many faints"?
+2. One long night of 2–3 hours, or a tighter 60–90 minutes with fewer suspects?
+3. Should the leaderboard go, or become something like "solved by dawn, with how many faints"?

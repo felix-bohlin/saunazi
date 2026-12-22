@@ -13,13 +13,17 @@ import { dawn, epilogue } from "./dawn.ts"
 import { ch1, ch2, ch3 } from "./hours.ts"
 import { ch4, ch5, ch6 } from "./late.ts"
 import { CHAPTERS, seedBefore, type Chapter } from "./notebook.ts"
-import { prologue } from "./prologue.ts"
+import type { Crossroad } from "./paths.ts"
+import { DARK, prologue } from "./prologue.ts"
 import { LadlesScene, VIEW_WIDTH } from "./scene.ts"
-import type { Ctx } from "./stage.ts"
+import { stage, type Ctx } from "./stage.ts"
 import { MARKUP, NOBODY, Story, type OnStep } from "./story.ts"
 import type { Run } from "./tape.ts"
 
-const RUN: Record<Exclude<Chapter, "prologue">, (ctx: Ctx) => Promise<void>> = {
+const RUN: Record<
+  Exclude<Chapter, "prologue">,
+  (ctx: Ctx) => Promise<Crossroad | void>
+> = {
   ch1,
   ch2,
   ch3,
@@ -142,14 +146,22 @@ if (app) {
       story.save("prologue", (start > 0 && from) || undefined)
       for (const beat of beats.slice(start)) await beat.run()
     }
-    const play = async (first: Chapter, from: string | null = null) => {
+    const play = async (
+      first: Chapter,
+      from: string | null = null,
+    ): Promise<void> => {
+      let back: Crossroad | null = null
       for (const chapter of CHAPTERS.slice(CHAPTERS.indexOf(first))) {
         if (chapter === "prologue") await runPrologue(from)
         else {
           story.save(chapter)
-          await RUN[chapter](ctx)
+          back = (await RUN[chapter](ctx)) ?? null
         }
       }
+      if (!back) return
+      stage(ctx, {})
+      if (back === "dark") await play("prologue", DARK)
+      else await play(back)
     }
     // The replay tool puts a chapter from a pasted log where the save goes.
     const replay = (window as { ladlesStep?: OnStep }).ladlesStep
@@ -158,7 +170,13 @@ if (app) {
       Story.forget()
       story.restore({
         book: seedBefore(from),
-        flags: {},
+        flags: Object.fromEntries(
+          (params.get("flags") ?? "")
+            .split(",")
+            .filter(Boolean)
+            .map((flag) => flag.split("="))
+            .map(([flag, value]) => [flag, Number(value ?? 1)]),
+        ),
         name: params.get("name") ?? "Saga",
       })
       await play(from)

@@ -4,7 +4,7 @@ import {
   decode,
   encode,
   LONGEST,
-  mark,
+  fingerprint,
   readRuns,
   writeRuns,
   type Move,
@@ -12,11 +12,16 @@ import {
 } from "../../src/tape.ts"
 
 const MOVES: Move[] = [
-  { after: 0, kind: "title", mark: mark("Kapitel I"), value: "" },
-  { after: 41, kind: "name", mark: mark("name"), value: "Åsa: Ö & co" },
-  { after: 7, kind: "choice", mark: mark("a | b"), value: "1" },
-  { after: 599, kind: "evidence", mark: mark("Vad?"), value: "bun+krona" },
-  { after: 12, kind: "tap", mark: mark("”Hej”"), value: "" },
+  { after: 0, kind: "title", mark: fingerprint("Kapitel I"), value: "" },
+  { after: 41, kind: "name", mark: fingerprint("name"), value: "Åsa: Ö & co" },
+  { after: 7, kind: "choice", mark: fingerprint("a | b"), value: "1" },
+  {
+    after: 599,
+    kind: "evidence",
+    mark: fingerprint("Vad?"),
+    value: "bun+krona",
+  },
+  { after: 12, kind: "tap", mark: fingerprint("”Hej”"), value: "" },
   { after: 3, kind: "pan", mark: "", value: "212" },
 ]
 
@@ -24,7 +29,7 @@ describe("tape", () => {
   it("reads back every move it writes", () => {
     const moves = MOVES.map((move) => ({
       ...move,
-      mark: move.mark || mark(""),
+      mark: move.mark || fingerprint(""),
     }))
     expect(decode(moves.map(encode).join(" "))).toEqual(moves)
     expect(decode("")).toEqual([])
