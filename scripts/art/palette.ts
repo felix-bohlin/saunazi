@@ -77,6 +77,43 @@ export const P = {
   wreath: "#3f7a3c",
 } as const
 
+export type Palette = { [K in keyof typeof P]: string }
+
+export const DAY: Palette = {
+  ...P,
+  bridge: "#8a93ab",
+  bridgeDark: "#6b7591",
+  bridgeLight: "#aeb6cb",
+  crane: "#d9c27a",
+  craneDark: "#b39a52",
+  deck: "#ad7a52",
+  deckDark: "#83583a",
+  deckDeep: "#5e3e27",
+  deckLight: "#d4a26f",
+  mint: "#c2ead9",
+  mintDark: "#86bda8",
+  mintShade: "#a4d6c2",
+  sage: "#98ba9c",
+  sageDark: "#789e80",
+  sageDeep: "#5a7a63",
+  sageLight: "#b8d4b9",
+  skyline: "#b89c80",
+  skylineDark: "#7d8596",
+  skylineLight: "#97a3ba",
+  water0: "#244a72",
+  water1: "#2f5a86",
+  water2: "#3f6f9c",
+  water3: "#5f8fbb",
+}
+
+export const SKIES = {
+  dawn: ["#2e3e6e", "#4a5a8e", "#8a84ac", "#d49aa0", "#f0b088", "#f8d090"],
+  day: ["#4a88cc", "#5c99d6", "#73abe0", "#8fbfe8", "#afd3ef", "#cfe4f2"],
+  dusk: [P.sky0, P.sky1, P.sky2, P.sky3, P.sky4, P.sky5],
+  golden: ["#3e5a8c", "#5f7fb0", "#8fa3c4", "#d6b08a", "#f0a868", "#f6c27a"],
+  night: ["#080c1c", "#0d1428", "#131c36", "#1a2544", "#223052", "#2b3a62"],
+} as const
+
 export const SKIN = {
   deep: ["#8d5a3b", "#6d4129"],
   fair: ["#f3cfab", "#d9a582"],

@@ -1,0 +1,773 @@
+import Phaser from "phaser"
+import {
+  BUCKET,
+  DOOR,
+  FIRE,
+  INTERIOR_LAMP,
+  LOWER_BENCH_X,
+  SEAT_Y,
+  STONES,
+} from "../../game/scenery.ts"
+import { FLOOR_Y, HEIGHT, WIDTH } from "../../sim/layout.ts"
+
+export const ATLAS = "sprites"
+export const VIEW_WIDTH = 180
+
+export type Cast =
+  | "agda"
+  | "andreas"
+  | "kallfors"
+  | "kari"
+  | "keeper"
+  | "kullberg"
+  | "olsson"
+  | "pertti"
+  | "vivi"
+
+export type Pose = "drink" | "sit" | "stand" | "swim" | "work"
+
+export type Point = { x: number; y: number }
+
+export const INSIDE = { x: 116, y: 118 }
+
+export const BENCH = {
+  lower: [112, 128, 144, 160, 176].map((x) => ({ x, y: SEAT_Y[0] })),
+  upper: [100, 116, 132, 148, 164].map((x) => ({ x, y: SEAT_Y[1] })),
+}
+
+export const SPOT = {
+  agdaCorner: { x: 378, y: FLOOR_Y },
+  agdaCrate: { x: 272, y: 141 },
+  agdaSwim: { x: 254, y: 167 },
+  andreasSeat: { x: 132, y: SEAT_Y[1] },
+  bucket: { x: 84, y: FLOOR_Y },
+  deck: { x: 232, y: FLOOR_Y },
+  gangway: { x: 400, y: FLOOR_Y },
+  hutBench: { x: 336, y: 142 },
+  hutDoor: { x: 288, y: FLOOR_Y },
+  keyBoard: { x: 322, y: FLOOR_Y },
+  ladder: { x: 240, y: FLOOR_Y },
+  ledger: { x: 350, y: FLOOR_Y },
+  locker7: { x: 306, y: FLOOR_Y },
+  lowerSeat: { x: 158, y: SEAT_Y[0] },
+  perttiSeat: { x: 114, y: SEAT_Y[1] },
+  saunaDoor: { x: 178, y: FLOOR_Y },
+  stove: { x: 72, y: FLOOR_Y },
+  switch: { x: 214, y: FLOOR_Y },
+  viviSeat: { x: 150, y: SEAT_Y[1] },
+  woodshed: { x: 208, y: FLOOR_Y },
+} satisfies Record<string, Point>
+
+const DEPTH = {
+  body: 6,
+  bench: 3,
+  hut: -4.5,
+  lower: 4,
+  marker: 9,
+  moving: 4.5,
+  props: 1,
+  upper: 2,
+  water: 5,
+}
+
+const WALK = 46
+const ZOOM = 1.2
+const BEYOND = 240
+
+const raised = (y: number) => y < FLOOR_Y - 1
+
+type Actor = {
+  flip: boolean
+  image: Phaser.GameObjects.Image
+  look: Cast
+  path: Point[]
+  pose: Pose
+  resolve: (() => void) | null
+  x: number
+  y: number
+}
+
+type Print = {
+  age: number
+  clog: boolean
+  flip: boolean
+  toes: number
+  x: number
+}
+
+export type Pick =
+  { kind: "actor"; id: Cast | "gustav" } | { kind: "hotspot" } | null
+
+export class LadlesScene extends Phaser.Scene {
+  ready: () => void = () => {}
+  speaker: Cast | null = null
+  private actors = new Map<Cast, Actor>()
+  private body!: Phaser.GameObjects.Graphics
+  private deckLamp!: Phaser.GameObjects.Image
+  private fire!: Phaser.GameObjects.Image
+  private focusPoint: Point | null = null
+  private base: Point | null = null
+  private lift = 0
+  private glasses!: Phaser.GameObjects.Graphics
+  private hotspot: Point | null = null
+  private ice!: Phaser.GameObjects.Graphics
+  private iceState: "broken" | "hole" | "whole" = "whole"
+  private lit = false
+  private markers!: Phaser.GameObjects.Graphics
+  private prints: Print[] = []
+  private printLayer!: Phaser.GameObjects.Graphics
+  private stones!: Phaser.GameObjects.Image
+  private swan!: Phaser.GameObjects.Image
+  private swanHiss = 0
+  private swanTarget: number | null = null
+  private haze!: Phaser.GameObjects.Rectangle
+  private props!: Phaser.GameObjects.Graphics
+  private towel: number | null = null
+  private hatch = false
+  private frost: number | null = null
+  private switchBox!: Phaser.GameObjects.Graphics
+  private switchOn = true
+  private cityLights!: Phaser.GameObjects.Image
+  private cityAbove!: Phaser.GameObjects.Image
+  private night!: Phaser.GameObjects.Rectangle
+  private blueLamp!: Phaser.GameObjects.Image
+  private ember!: Phaser.GameObjects.Image
+  private manual: number | null = null
+  private time0 = 0
+
+  constructor() {
+    super("ladles")
+  }
+
+  preload() {
+    this.load.atlas(ATLAS, "/assets/sprites.png", "/assets/sprites.json")
+  }
+
+  create() {
+    const image = (x: number, y: number, frame: string, depth: number) =>
+      this.add.image(x, y, ATLAS, frame).setOrigin(0, 0).setDepth(depth)
+    this.add
+      .rectangle(0, -BEYOND, WIDTH, BEYOND, 0x080c1c)
+      .setOrigin(0, 0)
+      .setDepth(-10)
+    image(0, 0, "sky_night", -10)
+    image(0, -60, "stars", -9.5).setAlpha(0.5).setFlipY(true)
+    image(0, 0, "stars", -9.5).setAlpha(0.8)
+    image(0, 0, "land_dusk", -5).setTint(0xb8c0e0)
+    this.add
+      .rectangle(0, HEIGHT, WIDTH, BEYOND, 0x0e142d)
+      .setOrigin(0, 0)
+      .setDepth(-5)
+    this.cityLights = image(0, 0, "lights", -4.8).setAlpha(0.55)
+    this.add.image(113, 115.5, ATLAS, "interior").setDepth(-4.7)
+    this.add
+      .image(INTERIOR_LAMP.x, INTERIOR_LAMP.y, ATLAS, "glow_lamp")
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setScale(2)
+      .setAlpha(0.3)
+    this.stones = this.add
+      .image(STONES.x, STONES.y, ATLAS, "glow_stones")
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setAlpha(0)
+    this.fire = this.add
+      .image(FIRE.x, FIRE.y, ATLAS, "fire_0")
+      .setOrigin(0, 0)
+      .setDepth(DEPTH.props)
+      .setVisible(false)
+    this.add
+      .image(BUCKET.x, BUCKET.y, ATLAS, "bucket_full")
+      .setOrigin(0.5, 1)
+      .setDepth(DEPTH.props)
+    this.add
+      .image(DOOR.x, DOOR.y, ATLAS, "door_closed")
+      .setOrigin(0, 0)
+      .setDepth(DEPTH.props)
+    this.add
+      .image(LOWER_BENCH_X, SEAT_Y[0], ATLAS, "bench_front")
+      .setOrigin(0, 0)
+      .setDepth(DEPTH.bench)
+    this.drawWoodshed()
+    this.drawHut()
+    this.add
+      .image(SPOT.agdaCrate.x, FLOOR_Y, ATLAS, "crate_0")
+      .setOrigin(0.5, 1)
+      .setDepth(DEPTH.props)
+    this.drawLampPost()
+    this.ice = this.add.graphics().setDepth(DEPTH.water)
+    this.printLayer = this.add.graphics().setDepth(DEPTH.props + 0.5)
+    this.body = this.add.graphics().setDepth(DEPTH.body).setVisible(false)
+    this.glasses = this.add.graphics().setDepth(DEPTH.water + 0.1)
+    this.swan = this.add
+      .image(222, 168, ATLAS, "swan_0")
+      .setOrigin(0.5, 1)
+      .setDepth(DEPTH.water - 0.1)
+    this.props = this.add.graphics().setDepth(DEPTH.props + 0.6)
+    this.haze = this.add
+      .rectangle(40, 81, 146, 69, 0xf4f1e8)
+      .setOrigin(0, 0)
+      .setDepth(DEPTH.lower + 0.5)
+      .setAlpha(0)
+    this.markers = this.add.graphics().setDepth(DEPTH.marker)
+    this.night = this.add
+      .rectangle(0, -BEYOND, WIDTH, HEIGHT + BEYOND * 2, 0x020308)
+      .setOrigin(0, 0)
+      .setDepth(20)
+      .setVisible(false)
+    this.cityAbove = image(0, 0, "lights", 21)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setVisible(false)
+    this.blueLamp = this.add
+      .image(SPOT.agdaCorner.x, 132, ATLAS, "glow_lamp")
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setTint(0x4a7cff)
+      .setScale(0.7)
+      .setDepth(21)
+      .setVisible(false)
+    this.ember = this.add
+      .image(FIRE.x + 6, FIRE.y + 4, ATLAS, "glow_lamp")
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setTint(0xff7a2a)
+      .setScale(0.6)
+      .setAlpha(0.35)
+      .setDepth(21)
+      .setVisible(false)
+    this.cameras.main
+      .setBounds(0, -BEYOND, WIDTH, HEIGHT + BEYOND * 2)
+      .setZoom(ZOOM)
+    this.cameras.main.centerOn(SPOT.woodshed.x, 120 + this.lift)
+    this.ready()
+  }
+
+  private drawWoodshed() {
+    const g = this.add.graphics().setDepth(-4.6)
+    g.fillStyle(0x4c3220).fillRect(198, 116, 30, 34)
+    for (let x = 200; x < 228; x += 4)
+      g.fillStyle(0x3c2618).fillRect(x, 116, 1, 34)
+    g.fillStyle(0x6f9f8f).fillTriangle(196, 114, 230, 120, 196, 120)
+    g.fillStyle(0x87bca8).fillRect(196, 112, 34, 3)
+    this.add
+      .image(213, FLOOR_Y, ATLAS, "woodpile_4")
+      .setOrigin(0.5, 1)
+      .setDepth(-4.55)
+    this.switchBox = this.add.graphics().setDepth(-4.5)
+    this.drawSwitch()
+  }
+
+  private drawSwitch() {
+    const g = this.switchBox.clear()
+    g.fillStyle(0x26272f).fillRect(219, 121, 6, 8)
+    g.fillStyle(0x5a5c6a).fillRect(220, 122, 4, 6)
+    g.fillStyle(this.switchOn ? 0xd9a43c : 0x9c6f22).fillRect(
+      221,
+      this.switchOn ? 122 : 125,
+      2,
+      3,
+    )
+  }
+
+  private drawHut() {
+    const g = this.add.graphics().setDepth(DEPTH.hut)
+    g.fillStyle(0x9c6438).fillRect(278, 100, 84, 50)
+    for (let x = 280; x < 362; x += 5)
+      g.fillStyle(0x86532e).fillRect(x, 100, 1, 50)
+    g.fillStyle(0x6e4226).fillRect(278, 100, 84, 3)
+    g.fillStyle(0x7f9c84).fillRect(276, 98, 4, 52).fillRect(360, 98, 4, 52)
+    g.fillStyle(0x87bca8).fillRect(272, 92, 96, 7)
+    g.fillStyle(0xa8d8c4).fillRect(272, 92, 96, 2)
+    for (let index = 0; index < 8; index++) {
+      const x = 290 + (index % 4) * 7
+      const y = index < 4 ? 108 : 124
+      g.fillStyle(0x4c3220).fillRect(x, y, 6, 15)
+      g.fillStyle(0x6e4a2e).fillRect(x + 1, y + 1, 4, 13)
+      g.fillStyle(0xd9a43c).fillRect(x + 3, y + 3, 1, 1)
+    }
+    g.fillStyle(0x4c3220).fillRect(319, 110, 8, 10)
+    for (let index = 0; index < 4; index++)
+      g.fillStyle(0xd9a43c).fillRect(320 + index * 2, 112, 1, 2)
+    g.fillStyle(0x6e4226).fillRect(324, 141, 26, 3)
+    g.fillStyle(0x4c3220).fillRect(326, 144, 2, 6).fillRect(346, 144, 2, 6)
+    g.fillStyle(0x6e4226).fillRect(342, 134, 16, 2)
+    g.fillStyle(0x4c3220).fillRect(344, 136, 2, 14).fillRect(354, 136, 2, 14)
+    g.fillStyle(0xf4f1e8).fillRect(346, 132, 7, 2)
+    g.fillStyle(0x2b3d66).fillRect(346, 131, 7, 1)
+    g.fillStyle(0x253050).fillRect(330, 108, 14, 10)
+    g.fillStyle(0x34466f).fillRect(331, 109, 12, 8)
+    g.fillStyle(0x9c6438).fillRect(336, 109, 1, 8)
+    this.add
+      .image(337, 104, ATLAS, "glow_small")
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setScale(3)
+      .setAlpha(0.5)
+      .setDepth(DEPTH.hut + 0.1)
+  }
+
+  private drawLampPost() {
+    const g = this.add.graphics().setDepth(DEPTH.props)
+    g.fillStyle(0x26272f).fillRect(262, 116, 2, 34)
+    g.fillRect(262, 116, 6, 1)
+    this.add
+      .image(267, 117, ATLAS, "lantern")
+      .setOrigin(0.5, 0)
+      .setDepth(DEPTH.props + 0.1)
+    this.deckLamp = this.add
+      .image(267, 122, ATLAS, "glow_lamp")
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setScale(1.6)
+      .setAlpha(0.45)
+      .setDepth(DEPTH.props + 0.2)
+  }
+
+  cast(id: Cast, at: Point, pose: Pose = "stand", flip = false) {
+    let actor = this.actors.get(id)
+    if (!actor) {
+      const image = this.add
+        .image(at.x, at.y, ATLAS, `${id}_${pose}`)
+        .setOrigin(0.5, 1)
+        .setDepth(DEPTH.moving)
+      actor = {
+        flip,
+        image,
+        look: id,
+        path: [],
+        pose,
+        resolve: null,
+        x: at.x,
+        y: at.y,
+      }
+      this.actors.set(id, actor)
+    }
+    actor.x = at.x
+    actor.y = at.y
+    actor.pose = pose
+    actor.flip = flip
+    actor.path = []
+    actor.image.setVisible(true)
+    return actor
+  }
+
+  remove(id: Cast) {
+    const actor = this.actors.get(id)
+    if (!actor) return
+    actor.image.destroy()
+    this.actors.delete(id)
+  }
+
+  has(id: Cast) {
+    return this.actors.has(id)
+  }
+
+  position(id: Cast) {
+    const actor = this.actors.get(id)
+    return actor ? { x: actor.x, y: actor.y } : null
+  }
+
+  walk(id: Cast, to: Point, pose: Pose = "stand", flip?: boolean) {
+    const actor = this.actors.get(id) ?? this.cast(id, SPOT.gangway)
+    const path: Point[] = []
+    if (raised(actor.y)) path.push({ x: actor.x, y: FLOOR_Y })
+    path.push({ x: to.x, y: FLOOR_Y })
+    if (raised(to.y) || to.y > FLOOR_Y) path.push(to)
+    actor.path = path
+    actor.pose = pose
+    return new Promise<void>((resolve) => {
+      actor.resolve = () => {
+        if (flip !== undefined) actor.flip = flip
+        resolve()
+      }
+    })
+  }
+
+  setPose(id: Cast, pose: Pose, flip?: boolean) {
+    const actor = this.actors.get(id)
+    if (!actor) return
+    actor.pose = pose
+    if (flip !== undefined) actor.flip = flip
+  }
+
+  setHotspot(point: Point | null) {
+    this.hotspot = point
+  }
+
+  get viewWidth() {
+    return this.cameras.main.worldView.width || VIEW_WIDTH / ZOOM
+  }
+
+  focus(point: Point | null) {
+    this.focusPoint = point
+    this.manual = null
+  }
+
+  lightFire(on = true) {
+    this.lit = on
+    this.fire.setVisible(on)
+  }
+
+  setSwitch(on: boolean) {
+    this.switchOn = on
+    this.drawSwitch()
+    this.deckLamp.setVisible(on)
+  }
+
+  setDeckLamp(on: boolean) {
+    this.deckLamp.setVisible(on)
+  }
+
+  setCityLights(on: boolean) {
+    this.cityLights.setVisible(on)
+  }
+
+  setDark(mode: "black" | "blackout" | "city" | "none") {
+    this.night
+      .setVisible(mode !== "none")
+      .setAlpha(mode === "black" ? 1 : mode === "blackout" ? 0.96 : 0.9)
+    this.cityAbove.setVisible(mode === "city")
+    this.ember.setVisible((mode === "blackout" || mode === "city") && this.lit)
+  }
+
+  setBlueLamp(on: boolean) {
+    this.blueLamp.setVisible(on)
+  }
+
+  look(fraction: number) {
+    const view = this.cameras.main.worldView
+    const half = view.width / 2
+    this.manual = Math.min(
+      WIDTH - half,
+      Math.max(half, (this.manual ?? view.centerX) + fraction * view.width),
+    )
+    this.cameras.main.centerOn(this.manual, view.centerY)
+  }
+
+  setIce(state: "broken" | "hole" | "whole") {
+    this.iceState = state
+  }
+
+  showGlasses(show: boolean) {
+    const g = this.glasses.clear()
+    if (!show) return
+    g.fillStyle(0x15131c).fillRect(244, 156, 7, 1)
+    g.fillStyle(0xbfe0ff).fillRect(245, 155, 2, 2).fillRect(248, 155, 2, 2)
+    g.fillStyle(0xf4f1e8, 0.9).fillRect(252, 161, 9, 2)
+    g.fillStyle(0xc8a040, 0.9).fillRect(252, 162, 9, 1)
+  }
+
+  showBody(show: boolean) {
+    const g = this.body.clear().setVisible(show)
+    if (!show) return
+    g.fillStyle(0x15131c).fillRect(213, 145, 22, 6)
+    g.fillStyle(0xf4f1e8).fillRect(214, 146, 20, 4)
+    g.fillStyle(0xc9c3b5).fillRect(214, 149, 20, 1)
+    g.fillStyle(0xc8a040).fillRect(214, 147, 20, 1)
+  }
+
+  addPrints(
+    from: number,
+    to: number,
+    opts: { clog?: boolean; toes?: number; age?: number },
+  ) {
+    const step = from < to ? 6 : -6
+    let flip = false
+    for (let x = from; step > 0 ? x <= to : x >= to; x += step) {
+      this.prints.push({
+        age: opts.age ?? 0,
+        clog: opts.clog ?? false,
+        flip,
+        toes: opts.toes ?? 5,
+        x,
+      })
+      flip = !flip
+    }
+  }
+
+  clearPrints() {
+    this.prints = []
+  }
+
+  hiss() {
+    this.swanHiss = this.time0 + 1.2
+  }
+
+  swanTo(x: number | null) {
+    this.swanTarget = x
+  }
+
+  setHeat(level: number) {
+    this.tweens.add({
+      alpha: Math.min(0.42, level * 0.08),
+      duration: 900,
+      targets: this.haze,
+    })
+  }
+
+  puff(amount = 1) {
+    for (let index = 0; index < 2 + amount * 2; index++) {
+      const puff = this.add
+        .image(
+          STONES.x + 6 + (index % 3) * 4,
+          STONES.y + 2,
+          ATLAS,
+          `steam_${index % 3}`,
+        )
+        .setDepth(DEPTH.lower + 0.6)
+        .setAlpha(0.85)
+      this.tweens.add({
+        alpha: 0,
+        delay: index * 90,
+        duration: 1300 + amount * 300,
+        onComplete: () => puff.destroy(),
+        scale: 1.8 + amount * 0.4,
+        targets: puff,
+        x: puff.x + 14 + index * 6,
+        y: puff.y - 26 - index * 3,
+      })
+    }
+  }
+
+  flashBlue(x: number, y: number, ms = 900) {
+    this.blueLamp.setPosition(x, y).setVisible(true)
+    this.time.delayedCall(ms, () =>
+      this.blueLamp.setVisible(false).setPosition(SPOT.agdaCorner.x, 132),
+    )
+  }
+
+  showTowel(x: number | null) {
+    this.towel = x
+    this.drawProps()
+  }
+
+  setHatch(open: boolean) {
+    this.hatch = open
+    this.drawProps()
+  }
+
+  setFrost(x: number | null) {
+    this.frost = x
+    this.drawProps()
+  }
+
+  private drawProps() {
+    const g = this.props.clear()
+    if (this.towel !== null) {
+      const x = this.towel
+      g.fillStyle(0xf4f1e8).fillRect(x - 6, FLOOR_Y - 2, 12, 2)
+      g.fillStyle(0xc8a040).fillRect(x - 6, FLOOR_Y - 1, 12, 1)
+      g.fillStyle(0xd9e8f0).fillRect(x - 4, FLOOR_Y - 3, 5, 1)
+    }
+    if (this.hatch) {
+      g.fillStyle(0x0b0806).fillRect(199, FLOOR_Y - 1, 12, 3)
+      g.fillStyle(0x6e4226).fillRect(198, FLOOR_Y - 11, 2, 10)
+      g.fillStyle(0x4c3220).fillRect(200, FLOOR_Y - 11, 1, 10)
+    }
+    if (this.frost !== null) {
+      const x = this.frost
+      g.fillStyle(0xd8ecf2, 0.9).fillRect(x - 7, FLOOR_Y - 1, 14, 2)
+      g.fillStyle(0xf4f6f8).fillRect(x - 5, FLOOR_Y - 2, 2, 1)
+      g.fillStyle(0xf4f6f8).fillRect(x + 3, FLOOR_Y - 2, 2, 1)
+      g.fillStyle(0x9fc4d4).fillRect(x - 8, FLOOR_Y, 1, 1)
+      g.fillStyle(0x9fc4d4).fillRect(x + 7, FLOOR_Y, 1, 1)
+    }
+  }
+
+  update(time: number, delta: number) {
+    const dt = Math.min(0.05, delta / 1000)
+    this.time0 = time / 1000
+    for (const actor of this.actors.values()) this.step(actor, dt)
+    this.renderActors()
+    this.fire.setFrame(`fire_${Math.floor(this.time0 * 8) % 3}`)
+    this.stones.setAlpha(this.lit ? 0.45 + Math.sin(this.time0 * 3) * 0.06 : 0)
+    const hissing = this.time0 < this.swanHiss
+    this.swan.setFrame(
+      hissing ? "swan_1" : `swan_${Math.floor(this.time0 * 1.5) % 2}`,
+    )
+    if (this.swanTarget !== null) {
+      const dx = this.swanTarget - this.swan.x
+      if (Math.abs(dx) > 0.5)
+        this.swan
+          .setX(this.swan.x + Math.sign(dx) * Math.min(Math.abs(dx), 34 * dt))
+          .setFlipX(dx < 0)
+    } else if (!hissing)
+      this.swan
+        .setX(222 + Math.sin(this.time0 * 0.25) * 34)
+        .setFlipX(Math.cos(this.time0 * 0.25) < 0)
+    for (const print of this.prints) print.age += dt
+    this.renderIce()
+    this.renderPrints()
+    this.renderMarkers()
+    this.updateCamera(dt)
+  }
+
+  private step(actor: Actor, dt: number) {
+    const target = actor.path[0]
+    if (!target) return
+    const speed = WALK * dt
+    const dx = target.x - actor.x
+    const dy = target.y - actor.y
+    if (Math.abs(dx) > 0.01) actor.flip = dx < 0
+    actor.x = Math.abs(dx) <= speed ? target.x : actor.x + Math.sign(dx) * speed
+    actor.y =
+      Math.abs(dy) <= speed * 0.7
+        ? target.y
+        : actor.y + Math.sign(dy) * speed * 0.7
+    if (actor.x !== target.x || actor.y !== target.y) return
+    actor.path.shift()
+    if (actor.path.length > 0) return
+    const resolve = actor.resolve
+    actor.resolve = null
+    resolve?.()
+  }
+
+  private renderActors() {
+    for (const actor of this.actors.values()) {
+      const moving = actor.path.length > 0
+      const walk = Math.floor(this.time0 * 6) % 2
+      const frame = moving
+        ? `${actor.look}_walk${walk}`
+        : `${actor.look}_${actor.pose}`
+      const tier =
+        actor.y <= SEAT_Y[1] + 0.5 && actor.x < 190
+          ? DEPTH.upper
+          : actor.y <= SEAT_Y[0] + 0.5 && actor.x < 190
+            ? DEPTH.lower
+            : DEPTH.moving
+      actor.image
+        .setFrame(frame)
+        .setPosition(Math.round(actor.x), Math.round(actor.y))
+        .setFlipX(actor.flip)
+        .setDepth(actor.pose === "swim" && !moving ? DEPTH.water - 0.05 : tier)
+    }
+  }
+
+  private renderIce() {
+    const g = this.ice.clear()
+    for (let x = 196; x < 384; x += 9) {
+      if (this.iceState !== "whole" && x > 232 && x < 262) continue
+      if (this.iceState === "broken" && x > 222 && x < 270) continue
+      const w = 6 + ((x * 7) % 4)
+      g.fillStyle(0xd8ecf2, 0.55).fillRect(x, 157, w, 2)
+      g.fillStyle(0x9fc4d4, 0.5).fillRect(x + 1, 159, w - 2, 1)
+    }
+    if (this.iceState === "broken")
+      for (const [x, y, w] of [
+        [226, 158, 4],
+        [233, 160, 3],
+        [258, 159, 5],
+        [265, 161, 3],
+      ] as const)
+        g.fillStyle(0xd8ecf2, 0.75).fillRect(x, y, w, 2)
+  }
+
+  private renderPrints() {
+    const g = this.printLayer.clear()
+    for (const print of this.prints) {
+      const frost = Math.min(1, print.age / 20)
+      const color = Phaser.Display.Color.Interpolate.ColorWithColor(
+        Phaser.Display.Color.ValueToColor(0x9fe0ff),
+        Phaser.Display.Color.ValueToColor(0xf4f6f8),
+        1,
+        frost,
+      )
+      const fill = Phaser.Display.Color.GetColor(color.r, color.g, color.b)
+      const y = FLOOR_Y + (print.flip ? 2 : 0)
+      if (print.clog) g.fillStyle(fill, 0.85).fillRect(print.x - 1, y, 4, 2)
+      else g.fillStyle(fill, 0.85).fillRect(print.x, y, 3, 1)
+    }
+  }
+
+  private renderMarkers() {
+    const g = this.markers.clear()
+    const bob = Math.round(Math.sin(this.time0 * 5) * 2)
+    if (this.hotspot) {
+      const { x, y } = this.hotspot
+      const top = y - 34 + bob
+      const glow = 0.75 + Math.sin(this.time0 * 6) * 0.25
+      g.fillStyle(0x140c08, 0.9)
+        .fillTriangle(x - 7, top - 1, x + 7, top - 1, x, top + 9)
+        .fillRect(x - 3, top - 7, 6, 7)
+        .fillStyle(0xfff6c0, glow)
+        .fillTriangle(x - 5, top, x + 5, top, x, top + 7)
+        .fillRect(x - 2, top - 6, 4, 6)
+    }
+    const speaker = this.speaker ? this.actors.get(this.speaker) : undefined
+    if (speaker) {
+      const x = Math.round(speaker.x)
+      const seated = speaker.pose === "sit" || speaker.pose === "drink"
+      const top = Math.round(speaker.y) - (seated ? 24 : 32) + bob
+      g.fillStyle(0x140c08).fillTriangle(
+        x - 4,
+        top - 1,
+        x + 4,
+        top - 1,
+        x,
+        top + 4,
+      )
+      g.fillStyle(0xfff6c0).fillTriangle(x - 3, top, x + 3, top, x, top + 3)
+    }
+  }
+
+  private updateCamera(dt: number) {
+    const camera = this.cameras.main
+    const keeper = this.actors.get("keeper")
+    if (this.manual !== null && keeper?.path.length) this.manual = null
+    if (this.manual !== null) return
+    const target =
+      this.focusPoint ?? this.base ?? (keeper ? { x: keeper.x, y: 122 } : null)
+    if (!target) return
+    const view = camera.worldView
+    const cx = view.centerX || target.x
+    const cy = view.centerY || target.y
+    const k = Math.min(1, dt * 3.2)
+    const ty = target.y + this.lift
+    camera.centerOn(cx + (target.x - cx) * k, cy + (ty - cy) * k)
+  }
+
+  setInsets(top: number, bottom: number) {
+    this.lift = (bottom - top) / 2 / ZOOM
+  }
+
+  setBase(point: Point | null) {
+    this.base = point
+  }
+
+  snapCamera() {
+    const keeper = this.actors.get("keeper")
+    const target =
+      this.focusPoint ?? this.base ?? (keeper ? { x: keeper.x, y: 122 } : null)
+    if (target) this.cameras.main.centerOn(target.x, target.y + this.lift)
+  }
+
+  anchor(id: Cast | "gustav") {
+    if (id === "gustav") return { x: this.swan.x, y: this.swan.y - 16 }
+    const actor = this.actors.get(id)
+    if (!actor) return null
+    const seated = actor.pose === "sit" || actor.pose === "drink"
+    return { x: actor.x, y: actor.y - (seated ? 24 : 30) }
+  }
+
+  project(x: number, y: number) {
+    const view = this.cameras.main.worldView
+    return { x: (x - view.x) / view.width, y: (y - view.y) / view.height }
+  }
+
+  pick(fx: number, fy: number): Pick {
+    const view = this.cameras.main.worldView
+    const x = view.x + fx * view.width
+    const y = view.y + fy * view.height
+    if (this.hotspot) {
+      const spot = this.hotspot
+      if (Math.abs(spot.x - x) < 16 && y > spot.y - 44 && y < spot.y + 8)
+        return { kind: "hotspot" }
+    }
+    let best: { d: number; id: Cast } | null = null
+    for (const actor of this.actors.values()) {
+      if (actor.look === "keeper") continue
+      const seated = actor.pose === "sit" || actor.pose === "drink"
+      const cy = actor.y - (seated ? 10 : 14)
+      const d = Math.hypot(actor.x - x, (cy - y) * 0.7)
+      if (d < 14 && (!best || d < best.d)) best = { d, id: actor.look }
+    }
+    if (best) return { id: best.id, kind: "actor" }
+    if (Math.hypot(this.swan.x - x, this.swan.y - 8 - y) < 12)
+      return { id: "gustav", kind: "actor" }
+    return null
+  }
+}

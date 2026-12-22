@@ -5,6 +5,7 @@ export type Progress = {
   stars: Record<string, number>
 }
 
+const RUN_KEY = "saunazi.run"
 const LOG_KEY = "saunazi.log"
 const KEY = "saunazi.progress"
 
@@ -47,9 +48,20 @@ export const loadLog = () => {
   }
 }
 
-export const storeLog = (log: string) => {
+export const loadRunId = () => {
   try {
+    return localStorage.getItem(RUN_KEY)
+  } catch {
+    return null
+  }
+}
+
+export const storeLog = (log: string, runId: string | null) => {
+  try {
+    // Dropped first, so a failed write can't pair a log with another run.
+    localStorage.removeItem(RUN_KEY)
     localStorage.setItem(LOG_KEY, log)
+    if (runId) localStorage.setItem(RUN_KEY, runId)
   } catch {
     // storage may be full or unavailable
   }

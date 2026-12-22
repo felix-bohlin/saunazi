@@ -11,58 +11,75 @@ import { DT, TICK_RATE } from "./layout.ts"
 import { spawnWaves, updateNazis } from "./nazis.ts"
 import { createRng } from "./rng.ts"
 import { createSauna, updateSauna } from "./sauna.ts"
+import { createTradition, startDance, updateTraditions } from "./traditions.ts"
 import type { Command, NightState } from "./types.ts"
+import {
+  forecast,
+  SNOW_COLD,
+  sunshine,
+  updateWeather,
+  weatherAt,
+} from "./weather.ts"
 import { addVibe, seconds } from "./world.ts"
 
 export const START_VIBE = 60
 
-export const createNight = (night: NightDef, seed: number): NightState => ({
-  allies: night.allies.map((kind) => ({
-    cooldown: ALLY_COOLDOWN[kind] / 3,
-    kind,
-  })),
-  choirSpawned: false,
-  effects: { mooseLeft: 0, nagLeft: 0, playlistLeft: 0 },
-  endlessNextWaveAt: 35,
-  ended: null,
-  events: [],
-  guests: [],
-  host: createHost(),
-  nazis: [],
-  nextGuestAt: 1.5,
-  nextId: 1,
-  night,
-  objects: [],
-  rng: createRng(seed),
-  sauna: createSauna(),
-  score: 0,
-  seed,
-  stats: {
-    anticsLanded: 0,
-    anticsStopped: 0,
-    guestsHappy: 0,
-    guestsServed: 0,
-    guestsUnhappy: 0,
-    logs: 0,
-    requestsMet: 0,
-    steamedOut: 0,
-    throws: 0,
-  },
-  supplies: {
-    basket: night.basket,
-    beer: night.beer,
-    bucket: night.bucket,
-    ice: 0,
-    woodpile: night.woodpile,
-  },
-  tick: 0,
-  vibe: START_VIBE,
-  wavesSpawned: 0,
-})
+export const createNight = (night: NightDef, seed: number): NightState => {
+  const outlook = forecast(night.season, seed)
+  const weather = weatherAt(outlook, 0)
+  return {
+    allies: night.allies.map((kind) => ({
+      cooldown: ALLY_COOLDOWN[kind] / 3,
+      kind,
+    })),
+    effects: { mooseLeft: 0, nagLeft: 0, playlistLeft: 0 },
+    endlessNextWaveAt: 35,
+    ended: null,
+    events: [],
+    forecast: outlook,
+    guests: [],
+    host: createHost(),
+    nazis: [],
+    nextGuestAt: 1.5,
+    nextId: 1,
+    night,
+    objects: [],
+    rainFill: 0,
+    rng: createRng(seed),
+    sauna: createSauna(),
+    score: 0,
+    seed,
+    stats: {
+      anticsLanded: 0,
+      anticsStopped: 0,
+      guestsHappy: 0,
+      guestsServed: 0,
+      guestsUnhappy: 0,
+      logs: 0,
+      requestsMet: 0,
+      steamedOut: 0,
+      throws: 0,
+    },
+    sun: sunshine(night, weather, 0),
+    supplies: {
+      basket: night.basket,
+      beer: night.beer,
+      bucket: night.bucket,
+      ice: 0,
+      woodpile: night.woodpile,
+    },
+    tick: 0,
+    tradition: createTradition(night),
+    vibe: START_VIBE,
+    wavesSpawned: 0,
+    weather,
+  }
+}
 
 export const applyCommand = (s: NightState, command: Command) => {
   if (s.ended) return
   if (command.type === "ally") useAlly(s, command.ally)
+  else if (command.type === "pole") startDance(s)
   else commandHost(s, command)
 }
 
@@ -93,10 +110,16 @@ export const step = (s: NightState, commands: Command[] = []) => {
   if (s.ended) return s
   for (const command of commands) applyCommand(s, command)
   s.tick++
-  updateSauna(s.sauna, s.night)
+  updateWeather(s)
+  updateSauna(
+    s.sauna,
+    s.night,
+    s.night.outsideTemp - SNOW_COLD * s.weather.snow,
+  )
   s.supplies.ice = Math.min(1, s.supplies.ice + s.night.iceRate * DT)
   spawnGuests(s)
   spawnWaves(s)
+  updateTraditions(s)
   updateAllies(s)
   updateHost(s)
   updateGuests(s)

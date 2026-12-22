@@ -3,6 +3,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   check:
@@ -20,3 +21,42 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      PIN_PEPPER: ${{ secrets.PIN_PEPPER }}
+    steps:
+      - name: Check secrets
+        run: |
+          missing=""
+          for name in CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN PIN_PEPPER; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Add these repository secrets to deploy:$missing"
+            exit 1
+          fi
+          if [ "${#PIN_PEPPER}" -lt 16 ]; then
+            echo "::error::PIN_PEPPER must be at least 16 characters"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Deploy
+        run: |
+          node -e 'require("node:fs").writeFileSync(`${process.env.RUNNER_TEMP}/secrets.json`, JSON.stringify({ PIN_PEPPER: process.env.PIN_PEPPER }))'
+          pnpm exec cf deploy --prebuilt --secrets-file "$RUNNER_TEMP/secrets.json"

@@ -1,6 +1,6 @@
 import { bindings, defineConfig } from "cf/config"
 
-export default defineConfig({
+export default defineConfig((ctx) => ({
   worker: {
     assets: {
       notFoundHandling: "single-page-application",
@@ -14,9 +14,14 @@ export default defineConfig({
         simple: { limit: 20, period: 60 },
       }),
       DB: bindings.d1({ name: "saunazi" }),
+      MIN_PLAY_RATIO: bindings.text(ctx.mode === "production" ? "0.9" : "0"),
       PIN_PEPPER: bindings.secret(),
+      RUN_LIMITER: bindings.rateLimit({
+        namespace: "1002",
+        simple: { limit: 30, period: 60 },
+      }),
     },
     name: "saunazi",
     observability: { enabled: true },
   },
-})
+}))

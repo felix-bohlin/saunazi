@@ -23,6 +23,12 @@ export type GameLog = {
   version: number
 }
 
+const TOLERANCE = 1e-6
+
+/** Math.sin may differ in the last bits between browsers, so allow for that. */
+const matches = (a: Check, b: Check) =>
+  a.every((value, index) => Math.abs(value - (b[index] ?? NaN)) <= TOLERANCE)
+
 export const checkOf = (s: NightState): Check => [
   s.tick,
   s.rng.state,
@@ -104,8 +110,7 @@ export const replayLog = (
     }
     visitor.after?.(state)
     const check = checks.get(state.tick)
-    if (check && checkOf(state).some((value, i) => value !== check[i]))
-      driftedAt ??= state.tick
+    if (check && !matches(checkOf(state), check)) driftedAt ??= state.tick
   }
   if (state.tick < log.tick) driftedAt ??= state.tick
   return { driftedAt, error: null, state }

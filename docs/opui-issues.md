@@ -48,3 +48,11 @@ Problems and gaps found while building Saunazi on `opui-css` from the `feat/new-
 **Reproduce.** Load any page that imports `opui-css/css/imports.css` in Chromium and open the console.
 
 **Suggested fix.** Move these two rules into an opt-in `compat/firefox-anchor.css`, or into a separate layer file the docs say to import only when Firefox support for tooltips matters. Writing the value through a custom property (`position-visibility: var(--_anchors-visible)`) might also avoid the parse-time warning, since the rule never applies in Chromium. That's untested.
+
+## 6. `.ui-card-link` only resets link styles, so a card whose action is a button looks broken
+
+**What happened.** The card docs say to put `.ui-card-link` on one link to make the whole card clickable. The rule sets only `color` and `text-decoration`, plus the stretched `::after`. A card that starts an in-app action, like the night list in Saunazi, should use a `<button>`, not a link with a fake `href`. With `.ui-card-link` on a button, the browser's default button background, border, padding and font stay. A disabled button also gets no "not allowed" cursor or faded card.
+
+**Reproduce.** Render `<div class="ui-card"><hgroup class="ui-header"><h3><button class="ui-card-link" type="button">Night 2</button></h3></hgroup></div>`. The heading shows a grey native button.
+
+**Suggested fix.** Reset `background`, `border`, `font`, `padding` and `text-align` in `:where(.ui-card-link)`. Then style `.ui-card:has(.ui-card-link:disabled)` like other disabled controls. Document that a button is fine for actions that aren't navigation.

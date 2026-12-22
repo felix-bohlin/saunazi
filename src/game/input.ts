@@ -7,6 +7,7 @@ import {
   STOVE_X,
   WOODPILE_X,
 } from "../sim/layout.ts"
+import { POLE_X } from "../sim/traditions.ts"
 import type { Command, NightState } from "../sim/types.ts"
 
 type Zone = {
@@ -85,6 +86,15 @@ export const pick = (s: NightState, x: number, y: number): Command | null => {
       return { objectId: object.id, type: "removeObject" }
   }
 
+  if (
+    s.night.tradition?.kind === "midsummer" &&
+    x >= POLE_X - 10 &&
+    x <= POLE_X + 12 &&
+    y >= FLOOR_Y - 64 &&
+    y <= FLOOR_Y + 2
+  )
+    return { type: "pole" }
+
   for (const zone of ZONES)
     if (x >= zone.left && x <= zone.right && y >= zone.top && y <= zone.bottom)
       return zone.command
@@ -107,4 +117,7 @@ export const KEYS: Record<string, Command["type"]> = {
   Digit3: "woodpile",
   Digit4: "plunge",
   Digit5: "bench",
+  Digit6: "pole",
 }
+
+export const ALLY_KEYS = ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT"] as const

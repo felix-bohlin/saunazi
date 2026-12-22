@@ -12,6 +12,7 @@ import { isActive } from "./nazis.ts"
 import { chance, next, pick, range } from "./rng.ts"
 import { felt } from "./sauna.ts"
 import type { Guest, GuestMood, NightState } from "./types.ts"
+import { outdoorMood } from "./weather.ts"
 import {
   addScore,
   addVibe,
@@ -53,7 +54,12 @@ export const PROFILES: Record<GuestKind, Profile> = {
     requestRate: 0.07,
   },
   techbro: { cool: "bench", cycles: [2, 2], hi: 92, lo: 70, requestRate: 0.02 },
+  tomte: { cool: "plunge", cycles: [2, 2], hi: 106, lo: 84, requestRate: 0.06 },
 }
+
+export const CHOIR_PATIENCE = 40
+export const CHOIR_SIZE = 5
+export const CHOIR_SPOTS = [214, 226, 260, 272, 284] as const
 
 export const HAPPY_BASE = 60
 export const NEUTRAL_SCORE = 20
@@ -102,13 +108,6 @@ export const closingTime = (s: NightState) => {
 
 export const spawnGuests = (s: NightState) => {
   const t = seconds(s)
-  if (s.night.choirAt !== null && t >= s.night.choirAt && !s.choirSpawned) {
-    s.choirSpawned = true
-    for (let index = 0; index < 5; index++) {
-      const guest = spawnGuest(s, "lucia", index * 14)
-      guest.wantCycles = 1
-    }
-  }
   if (t < s.nextGuestAt) return
   const [min, max] = s.night.guestInterval
   const speedUp = s.night.id === 0 ? Math.max(0.55, 1 - t / 600) : 1
@@ -117,7 +116,26 @@ export const spawnGuests = (s: NightState) => {
   spawnGuest(s, pick(s.rng, s.night.guestKinds))
 }
 
+const choirSpot = (s: NightState, guest: Guest) => {
+  const taken = new Set(
+    s.guests
+      .filter((other) => other !== guest && other.state === "sing")
+      .map((other) => other.targetX),
+  )
+  return CHOIR_SPOTS.find((x) => !taken.has(x)) ?? CHOIR_SPOTS[0]
+}
+
+const tooHotToSing = (s: NightState, guest: Guest) =>
+  guest.kind === "lucia" && felt(s.sauna, 0) > guest.hi - 2
+
+const sing = (s: NightState, guest: Guest) => {
+  guest.state = "sing"
+  guest.stateTime = 0
+  guest.targetX = choirSpot(s, guest)
+}
+
 const goToSauna = (s: NightState, guest: Guest) => {
+  if (guest.cycles === 0 && tooHotToSing(s, guest)) return sing(s, guest)
   const seat = freeSeat(s, guest.hi > 95)
   if (seat === null) {
     guest.state = "wait"
@@ -185,6 +203,13 @@ const stormOff = (s: NightState, guest: Guest) => {
   guest.targetX = ENTRY_X
   say(s, "guest", guest.id, "guest.ugh")
   addVibe(s, -8)
+}
+
+const outdoors = (s: NightState, guest: Guest, cooling: number) => {
+  guest.heat = Math.max(0, guest.heat - cooling * DT)
+  guest.chill += outdoorMood(s) * DT
+  if (s.weather.rain > 0.5 && chance(s.rng, 0.008))
+    say(s, "guest", guest.id, "guest.wet")
 }
 
 const naziPressure = (s: NightState, x: number) => {
@@ -274,6 +299,19 @@ export const updateGuests = (s: NightState) => {
           }
         }
         break
+      case "sing":
+        guest.x = moveToward(guest.x, guest.targetX, WALK_SPEED * DT)
+        guest.chill -= 0.1 * DT
+        if (guest.stateTime > CHOIR_PATIENCE) {
+          guest.state = "leave"
+          guest.targetX = ENTRY_X
+          say(s, "guest", guest.id, "guest.bye")
+        } else if (
+          Math.round(guest.stateTime * 10) % 10 === 0 &&
+          !tooHotToSing(s, guest)
+        )
+          goToSauna(s, guest)
+        break
       case "toSeat":
         guest.x = moveToward(guest.x, guest.targetX, WALK_SPEED * DT)
         if (guest.x === guest.targetX) {
@@ -321,13 +359,13 @@ export const updateGuests = (s: NightState) => {
         }
         break
       case "beer":
-        guest.heat = Math.max(0, guest.heat - 5 * DT)
+        outdoors(s, guest, 5)
         guest.chill += 0.3 * DT
         if (guest.heat <= 25) finishCycle(s, guest)
         break
       case "rest":
         guest.x = moveToward(guest.x, guest.targetX, WALK_SPEED * DT)
-        guest.heat = Math.max(0, guest.heat - 3 * DT)
+        outdoors(s, guest, 3)
         guest.chill += 0.5 * DT
         if (guest.stateTime > 5 && guest.heat < 60) finishCycle(s, guest)
         break

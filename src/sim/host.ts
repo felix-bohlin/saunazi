@@ -13,6 +13,7 @@ import { meetRequests } from "./guests.ts"
 import { naziById, stopAntic } from "./nazis.ts"
 import { addLog, felt, throwWater } from "./sauna.ts"
 import type { Command, Host, HostTask, NightState } from "./types.ts"
+import { outdoorCooling } from "./weather.ts"
 import {
   addVibe,
   benchX,
@@ -101,6 +102,7 @@ const taskFor = (
       ]
     }
     case "ally":
+    case "pole":
       return null
   }
 }
@@ -269,13 +271,15 @@ const updateHeat = (s: NightState) => {
     host.heat = Math.min(host.heat, 30)
     return
   }
-  const outsideCooling = 0.6 + Math.max(0, 10 - s.night.outsideTemp) * 0.04
+  const cooling = outdoorCooling(s)
+  const outsideCooling =
+    (0.6 + Math.max(0, 10 - s.night.outsideTemp) * 0.04) * cooling
   switch (host.state) {
     case "swim":
       host.heat -= 28 * DT
       break
     case "bench":
-      host.heat -= (host.beer ? 6 : 4) * DT
+      host.heat -= (host.beer ? 6 : 4) * cooling * DT
       break
     case "fainted":
     case "plunge":

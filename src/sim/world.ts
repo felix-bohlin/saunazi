@@ -1,6 +1,6 @@
 import { areaOf, BENCH_SEATS, DECK_SPOTS, SEATS } from "./layout.ts"
 import { next } from "./rng.ts"
-import type { NightState, SimEvent, SpeechKey } from "./types.ts"
+import type { NightState, SimEvent, Speaker, SpeechKey } from "./types.ts"
 
 export const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value))
@@ -11,7 +11,7 @@ export const emit = (s: NightState, event: SimEvent) => {
 
 export const say = (
   s: NightState,
-  actor: "guest" | "host" | "nazi",
+  actor: Speaker,
   id: number,
   key: SpeechKey,
 ) => emit(s, { actor, id, key, type: "speech" })

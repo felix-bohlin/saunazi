@@ -11,11 +11,16 @@ const SPEECH: SpeechKey[] = [
   "guest.ahh",
   "guest.bye",
   "guest.cold",
+  "guest.frog",
   "guest.hot",
   "guest.loyly",
+  "guest.lucia",
   "guest.noSeat",
+  "guest.skal",
+  "guest.spring",
   "guest.thanks",
   "guest.ugh",
+  "guest.wet",
   "host.basketEmpty",
   "host.blocked",
   "host.bucketEmpty",
@@ -27,14 +32,20 @@ const SPEECH: SpeechKey[] = [
   "nazi.arrive",
   "nazi.beer",
   "nazi.cannonball",
+  "nazi.coal",
   "nazi.door",
   "nazi.embarrassed",
   "nazi.flee",
+  "nazi.frog",
   "nazi.gramophone",
   "nazi.ordnung",
   "nazi.pushups",
   "nazi.snap",
   "nazi.wurst",
+  "tomte.gift",
+  "tomte.knock",
+  "tomte.sauna",
+  "tomte.small",
 ]
 
 describe("i18n", () => {
@@ -70,8 +81,8 @@ describe("i18n", () => {
   })
 
   it("fills in variables", () => {
-    expect(translate("sv", "night.label", { night: 7 })).toBe("Kväll 7")
-    expect(translate("en", "menu.play", { night: 3 })).toBe("Play night 3")
+    expect(translate("sv", "night.label", { night: 7 })).toBe("Pass 7")
+    expect(translate("en", "menu.play", { night: 3 })).toBe("Play shift 3")
   })
 
   it("detects the language from storage first, then the browser", () => {

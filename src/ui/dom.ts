@@ -25,8 +25,3 @@ export const escapeHtml = (value: string) =>
 export const setText = (element: Element, value: string) => {
   if (element.textContent !== value) element.textContent = value
 }
-
-export const toStage = (x: number, y: number) => ({
-  left: `${(x / 384) * 100}%`,
-  top: `${(y / 216) * 100}%`,
-})

@@ -23,11 +23,15 @@ export const firePower = (sauna: Sauna) => {
   return Math.min(4, power)
 }
 
-export const updateSauna = (sauna: Sauna, night: NightDef) => {
+export const updateSauna = (
+  sauna: Sauna,
+  night: NightDef,
+  outsideTemp = night.outsideTemp,
+) => {
   sauna.logs = sauna.logs.map((left) => left - DT).filter((left) => left > 0)
   const stonesTarget = 40 + firePower(sauna) * 100
   sauna.stones += (stonesTarget - sauna.stones) * 0.035 * DT
-  const chill = Math.max(0, 12 - night.outsideTemp) * 0.35 * night.stoveLoss
+  const chill = Math.max(0, 12 - outsideTemp) * 0.35 * night.stoveLoss
   const airTarget = 18 + (sauna.stones - 20) * 0.27 - chill
   sauna.air += (airTarget - sauna.air) * 0.06 * night.stoveLoss * DT
   sauna.steam = Math.max(0, sauna.steam - sauna.steam * 0.13 * DT)

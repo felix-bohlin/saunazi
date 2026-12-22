@@ -1,0 +1,392 @@
+# Three Ladles, No More
+
+_Saunazi story bible, draft 1. Working title. Spoils everything._
+
+## The pitch
+
+Stockholm, November 1943. Neutral Sweden is the spy capital of Europe, and every spy in the city has the same problem: you can't wear a wire, carry a gun or hide a paper in a sauna. So they all do business naked, at a floating bathhouse at Hornstull.
+
+On the night of the first ice, the only bather who wasn't a spy is found dead at the swim ladder. Everyone agrees it was an accident. The only person who doesn't is the one nobody ever notices: you, the keeper.
+
+## What it's about
+
+**Neutral is a choice too.** Sweden stays out of the war by selling to both sides and looking away. Everyone on the pontoon does their own version of that, the player included. The story asks what looking away costs, and who pays for it. Andreas pays.
+
+**The small, personal spine:** you are invisible. The bathers talk in front of you as if you were the stove. Andreas was the only one who ever said your name.
+
+## Tone
+
+A _mysdeckare_ (Swedish cosy crime) in a sauna: warm wood, frost, steam, cinnamon buns, a jazz singer, a furious swan. The comedy comes from naked dignity, strict sauna etiquette and the growing discovery that everyone in the room is a spy. The Nazi is vain, rule-obsessed and can't take the heat.
+
+The murder is real, and so is the grief. The war and its victims stay offstage. We joke about the Nazis, never about the people they hunted.
+
+## Language
+
+The game is written in Swedish first. English comes later, once the story works in one language.
+
+- The keeper is _badmästarn_. Guests say "badmästarn" or "du där", and only Andreas uses your name.
+- 1943 manners: titles in the third person ("Varför tio i, direktörn?", "Fröken själv"), and _god afton_.
+- Kallfors speaks flawless Swedish. Under heat it slips first into German word order, with the verb last ("Att ni alltid samma sak svarar"), then into German-Swedish Germlish.
+- The stove is _kaminen_. Never "ugn".
+
+## The setting
+
+- **Hornstulls Bad & Bastu**, a fictional floating bathhouse moored off Hornstulls strand on Södermalm:
+  - a wood-fired sauna with an upper and a lower bench, stoked from the woodshed outside the back wall
+  - a cooling room (_vilrum_) with a bench and a window onto the bay
+  - a changing room with numbered lockers, a key board and blackout curtains
+  - a woodshed, with a hatch down to the crawlspace between the pontoon floats
+  - an open deck with a swim ladder, a rack of society clogs and a deck lamp
+  - a gangway to the quay
+- **Across the water:** the factories of Liljeholmen and the Liljeholm bridge, which opens for ships.
+- **The night:** Thursday 25 November 1943, minus eight, the first ice in the bay. The city holds a blackout drill from 21:30 to 21:45: sirens, every light out.
+- **The rule that drives everything:** wet bare feet freeze to the deck within minutes. Fresh prints are glassy, and after about twenty minutes frost feathers turn them white. On the hour, the keeper scrapes the deck clean with a hoe, so every print on it was made since the last scrape. The deck tells time.
+
+## You, the keeper
+
+- You light the stove, carry water and wood, hand out ladles and towels, enforce the society's rules and lock up.
+- **You're the only clothed person on the pontoon, so you're the only one with pockets.** In a room full of naked spies, the person with pockets is the most useful person in Stockholm. People tip you for small favours and hand you things to hold, and you never ask why.
+- **The player names the keeper at the start.** Andreas is the only character who uses the name. Everyone else says "keeper", "du där" (you there) or nothing.
+
+## The cast
+
+### Andreas Empsson, the victim
+
+- **Who he is:** 46, a bookkeeper at Hornstulls Bryggeri, with eleven years of Thursdays here. He always sits in the same spot: upper bench, third board from the stove.
+- **His ritual:** when anyone asks "Får jag kasta på?" (may I throw water?), he answers "Tre skopor, inte fler." (Three ladles, no more.) He takes exactly three, then rests in the cooling room with his eyes closed. It's "Agda's rule": she gave it to him his first winter, and he has never broken it.
+- **He never swims.** "I'm a sauna man, not a seal."
+- **Every Thursday he brings the keeper a cinnamon bun** wrapped in brewery paper, with your name written on it in his tidy bookkeeper's hand.
+- **A running joke he tells about himself:** "Eleven years, nine toes, three ladles." He lost a toe to a skate as a boy.
+- **His secret:** he's in love with Vivi Strand, the singer. Every Thursday he leaves an unsigned poem in her locker. The poems are terrible. He has never spoken to her.
+- **His embarrassment:** he lives in Sätra, and he'd rather be taken for a man with secrets than admit it, because of their sauna. He invents a brother-in-law in Sätra ("seven ladles, and he still sits there in a cardigan") and gets off one stop early every Thursday so nobody sees where he came from.
+- **He's not a spy.** That's the twist and the tragedy. Everything secretive about him was love or Sätra.
+
+### Agda Wallin, "Schwalbe"
+
+- **Who she seems to be:** 81, a sea captain's widow who swims every day of the year and breaks the ice with her elbow. Between rounds she knits on the deck in a towel and a fur hat. She's warm, nosy, funny and the best company on the pontoon. From the first hour she helps you investigate. She is our Miss Marple, and that's the trap.
+- **The truth:** she runs a British-backed network that moves people the Nazis are hunting out of the city. German intelligence doesn't know who runs it. They call the unknown spymaster _die Schwalbe_ (the Swallow), because the people keep flying away before winter. Tonight is the last crossing before the bay freezes: a rowing boat carrying eleven Norwegians from Långholmen to a truck waiting at Liljeholmen, timed for the darkness of the drill.
+- **Andreas was her decoy:**
+  - Years ago she built her network's recognition sign on Andreas's habit. The sign is "Får jag kasta på?" and the countersign is "Tre skopor, inte fler."
+  - Anyone watching the bathhouse would see the man who says it every week and decide he was the contact.
+  - He never knew.
+- **Tonight:**
+  - She was at the far corner of the deck, guiding the boat with a shaded blue lamp.
+  - She saw two figures go to the ladder.
+  - She had three minutes and a boat in the water, and she chose the boat.
+  - When Andreas shouted for you and you came to the door, she was the voice in the dark that sent you back.
+- **Her tells:**
+  - rope burns on her palms (she rows too)
+  - her scarf, knitted in knit and purl that spell Morse code
+  - she watches the ice all night
+- **How she helps you:** her hints are always true. She just chooses which truths.
+
+### Direktör Sten Kallfors, really Oberst von Kaltfuß
+
+- **Who he seems to be:** chairman of Hornstulls Badsällskap (the bathing society), which pays your wages. He's a man of rules:
+  - twelve-minute rounds by stopwatch
+  - towels folded, voices low
+  - always ask before throwing water
+  - clogs on the deck, for hygiene
+- **The ledger:** he records every member's habits in the society ledger "for the society". He counts everything out loud.
+- **The truth:** he is Oberst von Kaltfuß of German military intelligence. He has spent eight years in Stockholm under a Swedish name that is his German one, translated and blurred (Kalt-fuß becomes Kall-fors). The ledger is his dossier. He's hunting Schwalbe.
+- **The name joke:** Kaltfuß means cold foot. In Swedish he always has "kalla fötter", which is his excuse for the clogs, and Agda calls him "kalla fötter och varma regler". In Swedish, getting cold feet also means losing your nerve, which is what happens to him at dawn. The full name, Oberst von Kaltfuß, is only said out loud at the unmasking.
+- **What he did:**
+  - He bought a tip from Kullberg: "Schwalbe is a Thursday regular who answers with three ladles."
+  - Andreas fits. In the dark of the drill, Kallfors walked him to the ladder for questioning, and Andreas kept saying he was a bookkeeper.
+  - When Andreas said "I'm telling the keeper", Kallfors pushed him through the ice and held him under.
+- **His tells:**
+  - a clean diagonal scar on his left cheek, which he calls a sledding accident; it's a German student fencing scar
+  - he never sits on the upper bench ("my heart, doctor's orders"); the truth is he can't take the heat
+  - under heat his perfect Swedish slips into German word order, then into Germlish; he's the hidden exception to the rule that Nazis always speak Germlish, until the steam gets to him
+  - he wears the only size-46 clogs on the rack
+- **What he paid you for:** at 18:30 he gave you one krona to keep every lamp on the pontoon off until 21:50, five minutes after the drill ends. The main switch is in the woodshed. "Ordnung."
+
+### Pertti Mäkelä, the Finn
+
+- **Who he seems to be:** a sauna purist who says about four words a night, throws water like a religious act and counts his throws under his breath.
+- **The truth:** a Finnish envoy secretly sounding out a way for Finland to leave the war. If the Germans find out, it's a disaster for him and for his country. His channel is Vivi. They talk in the dark sauna through water throws: short and long splashes, dots and dashes.
+- **Tonight:** during the drill he was in the black sauna with Vivi, throwing in code. He's terrified of Kallfors, so he's the first to insist it was an accident.
+- **Running gag:** a count of Pertti's words. "Pertti has said thirty words tonight. Something is very wrong."
+
+### Vivi Strand, the singer
+
+- **Who she seems to be:** the star of Klubb Albatross up the hill. Glamorous, quick and impatient. She has a "boring admirer" who leaves poems in her locker.
+- **The truth:** she works for Moscow and is the channel for Pertti's Finnish feelers.
+- **Why she looks guilty:** she read the poems as coded threats, because someone knows her locker, her schedule and her Thursdays. An hour before the drill she cornered Andreas in the changing room: "Stop following me." You overheard. She's the obvious suspect.
+
+### Torsten Kullberg, the salesman
+
+- **Who he seems to be:** sales director at Nordkula AB, a ball-bearing maker. Loud, sweaty, generous with jokes, and he tips the keeper too much.
+- **The truth:** he sells ball bearings to Germany and information to anyone who pays. He picked up Schwalbe's countersign from a drunk courier at Klubb Albatross and sold Kallfors the "three ladles" tip for 500 kronor.
+  - They met in a pitch-dark sauna, so he never saw the buyer's face.
+  - He remembers the man counting the money twice, out loud, in German.
+- **Tonight:** he paid you to leave the key board open during the drill. Then he went through the lockers and took Andreas's poem from Vivi's, thinking it was a dead drop.
+- **His tells:**
+  - a towel embroidered with the crest of a Berlin hotel
+  - a November sunburn from the hotel's sun lamp
+- **After the murder:** when he realises his tip killed Andreas, he hides. He's a coward, not a monster, and becomes a reluctant source.
+
+### Kari Bakke, under the deck
+
+- 22, a Norwegian courier. She waits in the crawlspace under the woodshed and watches the bay for Agda's signal. She isn't a bather, and nobody is supposed to know she's there.
+- **What she heard during the drill:**
+  - clogs on the deck
+  - the swan hissing
+  - a man's voice: "Ruhig, Herr Empsson. Ganz ruhig." (Calm, Mr Empsson. Very calm.)
+  - the ice breaking
+- **Her problem:** she's the eyewitness, but she can't speak without sinking the boat.
+
+### Gustav, the swan
+
+- A Stockholm mute swan who lives under the pontoon and hates everyone, clogs most of all.
+- In the finale he bites Kallfors.
+
+### Konstapel Olsson
+
+- He arrives at dawn, once the bridge closes again. He's cold and sleepy and would very much like this to be an accident.
+
+## What really happened
+
+| Time       | Event                                                                                                                                                                                                                                                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 16:00      | You light the stove.                                                                                                                                                                                                                                                                                                                       |
+| 18:00      | The bathhouse opens.                                                                                                                                                                                                                                                                                                                       |
+| 18:30      | Kallfors gives you a krona: every lamp on the pontoon off until 21:50, strictly.                                                                                                                                                                                                                                                           |
+| 19:00      | Andreas arrives with your bun and says your name. Three ladles.                                                                                                                                                                                                                                                                            |
+| 19:20      | Kullberg tips you to leave the key board open during the drill.                                                                                                                                                                                                                                                                            |
+| 19:40      | Pertti tips you to keep everyone else out of the sauna from 21:30.                                                                                                                                                                                                                                                                         |
+| 20:30      | Vivi corners Andreas in the changing room: "Stop following me."                                                                                                                                                                                                                                                                            |
+| 21:00      | You scrape the deck clean. Agda knits on the deck, watching the bay. Kallfors watches Andreas take his three ladles and makes up his mind.                                                                                                                                                                                                 |
+| 21:28      | Kallfors writes in the ledger: "21:45 Övning genomförd. Allt i ordning." (Drill complete. All in order.)                                                                                                                                                                                                                                   |
+| 21:30      | Sirens. Every light goes out. Pertti and Vivi are in the black sauna. Kullberg is at the lockers. Agda is at the far corner of the deck with her blue lamp. Kari is under the deck. You are in the woodshed, stoking.                                                                                                                      |
+| 21:33      | Kallfors goes to the cooling room: "Herr Empsson. Society business. A word outside." Andreas follows. He always follows the rules, but Kallfors hurries him past the clog rack, so he goes barefoot.                                                                                                                                       |
+| 21:36      | At the ladder: "Who do you report to?" "I'm a bookkeeper." Gustav hisses at the clogs.                                                                                                                                                                                                                                                     |
+| 21:40      | "I'm telling the keeper about this." Kallfors pushes him through the thin ice and holds him under. Andreas gets out one word: your name. If you open the woodshed door, there's only darkness and Agda's voice: "Just someone taking a dip, dear. Back inside before you freeze." If you stay, you hear her pass the door saying the same. |
+| 21:42      | Kallfors walks back to the changing room, dries his feet and sits by the ledger in the dark.                                                                                                                                                                                                                                               |
+| 21:45      | The drill ends and the city lights come back. The pontoon stays dark, because you keep it dark.                                                                                                                                                                                                                                            |
+| 21:50      | Lights on. Andreas is under the ice edge beside the ladder, out of sight.                                                                                                                                                                                                                                                                  |
+| 22:00      | Closing. Andreas's clothes are still in locker 7. You go looking.                                                                                                                                                                                                                                                                          |
+| 22:05      | You find him, alone, by the light of your lamp, and see the prints before anyone else tramples the deck.                                                                                                                                                                                                                                   |
+| 22:10      | Kallfors takes charge: "A terrible accident. He fainted after the sauna and fell in. Nobody leaves until the police arrive." The bridge is open for a ship stuck in the ice, and the police say they'll come at dawn.                                                                                                                      |
+| 22:10–dawn | The pontoon is cut off for the night. The only warm room is the sauna.                                                                                                                                                                                                                                                                     |
+
+## The dark fifteen minutes
+
+This is the central puzzle. The player was there during the drill and heard everything without understanding any of it. Between rounds the game replays those fifteen minutes as a black timeline of sounds:
+
+- water throws in a strange rhythm
+- a locker door
+- clogs on wood
+- Gustav hissing
+- ice cracking
+- your name
+- Agda's voice
+
+Each time you place someone, their part of the dark lights up. The last part to light up is you: the woodshed door, the voice that sent you back, and the lamp you kept off for a krona.
+
+## Clue map
+
+| Clue                                                                  | Where you find it                                                                   | What it proves                                                                                                                    |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| "Tre skopor, inte fler"                                               | Prologue: you hand Andreas the ladle                                                | Later: it's Schwalbe's countersign. Who built a code on his habit?                                                                |
+| Andreas never swims                                                   | Prologue joke; Agda and Vivi in round 1                                             | He didn't go to the ladder on his own. Someone took him.                                                                          |
+| Frozen footprints: two sets to the ladder, one back                   | You see them at 22:05, alone with your lamp; you work out what they mean in round 1 | The deck was scraped at 21:00, so two people went to the ladder after that, and only one came back.                               |
+| A four-toed left foot                                                 | The prints, plus "nine toes" from the prologue                                      | One set is Andreas.                                                                                                               |
+| Clog prints, size 46                                                  | The prints and the clog rack, where sizes are painted on the soles                  | Only Kallfors wears 46.                                                                                                           |
+| Gustav hisses only at clogs                                           | Prologue; the hiss in the dark at 21:36                                             | Someone in clogs was on the deck during the drill.                                                                                |
+| Kallfors's alibi: he wrote the ledger in the changing room at 21:45   | His statement, round 2                                                              | Until 21:50 the changing room was pitch black, because you made it so. Nobody writes a neat line in the dark. He wrote it before. |
+| Kullberg: "The changing room was empty. I'd know. I was robbing it."  | Round 4, once he's found                                                            | Kallfors wasn't where he said.                                                                                                    |
+| The "sledding" scar                                                   | Observing Kallfors; Kullberg knows legation men with the same scar                  | A German student fencing scar. He lied.                                                                                           |
+| Germlish under heat                                                   | Kallfors at high heat, from round 2 on                                              | He's German.                                                                                                                      |
+| Kallfors counts out loud; the buyer counted the money twice in German | Prologue habit; Kullberg's story                                                    | Kallfors bought the tip.                                                                                                          |
+| "Ruhig, Herr Empsson"                                                 | Kari, round 4                                                                       | The killer spoke German to Andreas.                                                                                               |
+| The poems                                                             | Kullberg's towel, round 3                                                           | Andreas was in love, not passing codes. The handwriting matches the bun paper with your name.                                     |
+| The Berlin hotel towel and the sunburn                                | Observing Kullberg                                                                  | He's been to Berlin. He sells to the Germans.                                                                                     |
+| Who gave Andreas his rule                                             | Prologue: Andreas tells you it's "Agda's rule"                                      | The code was built on a phrase Agda taught him. Only she could have chosen it.                                                    |
+| Agda's scarf                                                          | Read the knit and purl as Morse, round 5                                            | "11 ÖVER" (eleven across). She's moving people tonight.                                                                           |
+| The blue light                                                        | Kari saw it from the crawlspace                                                     | Someone on the deck was signalling during the drill.                                                                              |
+| Rope burns on Agda's palms                                            | Observing Agda                                                                      | She rows.                                                                                                                         |
+| "Just someone taking a dip, dear"                                     | Prologue, in the dark                                                               | She was at the deck during the murder, and she sent you back.                                                                     |
+| Your name in the dark                                                 | Prologue                                                                            | Andreas was calling for you.                                                                                                      |
+
+## Red herrings, and what each one really hides
+
+| Suspicious thing                                  | What it really is                       |
+| ------------------------------------------------- | --------------------------------------- |
+| Vivi threatened Andreas an hour before            | She thought his poems were threats.     |
+| Pertti lies about being alone in the sauna        | He and Vivi were talking in code.       |
+| Kullberg vanishes in the night                    | He's hiding under the deck, terrified.  |
+| Water throws in a strange rhythm during the drill | Pertti and Vivi's code, not a struggle. |
+| Andreas's weekly notes in a locker                | Love poems.                             |
+| Agda knows about the poems before you find them   | She reads everyone's lockers too.       |
+
+## How the night plays
+
+The whole story happens in one night. After the body is found, the pontoon is cut off: the bridge is open, the police are coming at dawn, and it's minus eight. The only warm room is the sauna, so every hour everyone goes back in, and you get them all on the benches together. Each hour is one chapter with one question and one revelation.
+
+**The stakes:** at dawn Kallfors, the respected chairman, will tell the police it was an accident, and every spy on the pontoon will agree, because none of them want police attention. Unless you prove otherwise by sunrise, Andreas gets filed as a drunk who fell in. He didn't even drink.
+
+### Cold open
+
+- **What the player sees and hears:** a black screen. Sirens, a water throw, a swan hissing, ice cracking, and a voice shouting something muffled. Then a title card: "Torsdag 25 november 1943, 16:00."
+- **Why it works:** the player now knows something happens in the dark, and the prologue makes them wait for it.
+
+### Prologue: Torsdag (about 15–20 minutes)
+
+- **An ordinary shift, played slowly and cosily.** You name the keeper. You light the stove, scrape the frozen prints (this teaches the deck rule), hand out ladles and take tips. Andreas brings your bun and says your name. Everything in the clue map gets planted here as normal life.
+- **The drill:**
+  - The lights go out and the player sits through the fifteen minutes as sound, with a few lit details.
+  - Your name comes out of the dark, and you choose: go and see, or stay at your post.
+  - If you go, Agda's voice sends you back. If you stay, you hear her pass the door saying the same thing.
+- **The ending:**
+  - At 22:00 locker 7 is still full. At 22:05 you find him, alone with your lamp, and you see the prints on the deck before anyone else arrives.
+  - Kallfors takes charge.
+  - Title card: _Three Ladles, No More._
+
+### Round 1, 23:00: Ett olyckligt fall (An unfortunate fall)
+
+- **Everyone agrees it was an accident.**
+- **What you find:**
+  - The deck is trampled now, but you remember what you saw at 22:05: two sets of prints out to the ladder, one set back, one of them four-toed. You scraped the deck at 21:00, so they're new.
+  - Agda tells you Andreas never swam.
+- **The hook:** you say it out loud on the bench: "Someone took him to the ladder." Silence. Then Kallfors: "That is a serious thing to say, keeper. Remember who pays you."
+
+### Round 2, 00:00: Alla ljuger (Everyone lies)
+
+- **Everyone gives an account of the drill, and sauna logic breaks each one:**
+  - whose hair was wet
+  - whose glasses didn't fog
+  - two rhythms of water throws in a room Pertti swears he was alone in
+- **The first spy reveal:** Pertti and Vivi are both spies, talking to each other. "Are you a spy?" A very long pause. "…Ja."
+- **Kallfors's alibi goes on record:** he was writing the ledger in the changing room at 21:45.
+
+### Round 3, 01:00: Dikter (Poems)
+
+- **The poems turn up in Kullberg's towel.**
+- **You read one aloud in the sauna.** It's terrible, and it's lovely. Vivi, the only person who could have answered it, hears it properly for the first time.
+- **The midpoint turn:** the handwriting matches your bun paper. Andreas wasn't a spy. Then why kill him?
+- **The hook:** Kullberg goes grey and leaves the bench.
+
+### Round 4, 02:00: Den försvunne (The vanished man)
+
+- **Kullberg is gone.** His towel lies on the deck.
+- **You search,** and find him in the crawlspace under the woodshed, hiding with a young Norwegian woman nobody knew was there.
+- **What they give you:**
+  - Kari's testimony: clogs, the hiss, "Ruhig, Herr Empsson", the ice.
+  - Kullberg confesses he sold a German the tip about "the Thursday regular who takes three ladles". He never saw the man's face, but the man counted the money twice, in German.
+  - Kullberg also admits the changing room was empty during the drill, because he was robbing it.
+- **The hook:** everyone looks at the bucket and ladle.
+
+### Round 5, 03:00: Tre skopor (Three ladles)
+
+- **The question:** who built a code on a harmless man's habit?
+- **You turn the etiquette into a weapon.** You've learned the sign, so you ask "Får jag kasta på?" and listen to how each person answers.
+- **You remember whose rule it was.** Andreas told you in the prologue: "Agda's rule." Then Agda's scarf, read as Morse: "11 ÖVER".
+- **The reveal is a quiet scene on the ice.** Agda: "I've moved forty-one people this year. Tonight eleven more crossed the bay while that man was busy with poor Andreas. I'm sorry, dear. I'd do it again."
+- **The second reveal:** she was the voice that sent you back inside.
+
+### Round 6, 05:00: Ordnung
+
+- **The timeline is almost complete.** Only one gap is left: who walked Andreas out.
+- **The pieces:** the clogs, the size 46, the ledger written in darkness you created, the scar, the counting.
+- **Then you have to place yourself:** the krona, the lamp kept off until 21:50, your name in the dark, the door you closed again.
+
+### Dawn, 06:00: Kasta på
+
+- **The final accusation happens in the sauna, before the police arrive.**
+  - Kallfors defends himself with rules and rank: "You were paid, keeper. We are all neutral here."
+  - One by one, the bathers you've uncovered have to choose whether to back you. Each of them now owes you a secret.
+- **The climax:**
+  - You ask the room "Får jag kasta på?" and the whole bench answers "Kasta på!" The room picks a side.
+  - With every throw the heat climbs, and his Swedish cracks.
+  - At the top of the heat the confession comes out in full Germlish: "Tre skopor ist keine Bastu, ihr Schwächlinge!"
+  - He bolts for the deck. Gustav is waiting.
+
+### Epilogue
+
+- **You make three decisions:**
+  1. **Kallfors:**
+     - Hand him to Konstapel Olsson: the law, but the German legation will have him on a train by Monday.
+     - Hand him to Agda's people: he disappears.
+     - Hand him to Vivi's.
+  2. **Agda:** expose her, and the network ends, or keep her secret, and she keeps saving people while you keep looking away, for a different side this time.
+  3. **Yourself:** tell Olsson about the krona, or stay invisible.
+- **The next Thursday:** someone brings you a bun and says your name. Who it is depends on what you chose.
+
+## Telling it well
+
+### Principles
+
+1. **Make the player love Andreas first.** The prologue is slow and cosy on purpose. He's the warm constant, and he's the only one who sees you.
+2. **Play fair.** Every clue appears before it's needed, and the player can always make the deduction a beat before the keeper says it. The game never hides anything the keeper knows.
+3. **Let the player do the deducing.** Every reveal needs the player to put two things together. The game confirms; it doesn't tell.
+4. **One thing at a time.** Each hour has one question and one answer (carried over from the plunge prototype).
+5. **A laugh before the knife.** Every gut punch comes right after a joke.
+6. **Liars are loud and the truth is quiet.** Contradictions get the jarring cut-ins. The two biggest reveals, Andreas's poems and Agda on the ice, get silence.
+7. **Guard the name.** Nobody but Andreas says the keeper's name until the epilogue.
+
+### Devices
+
+- **Chapter cards** styled like a 1940s crime novel, with the hour and a title in Swedish.
+- **Radiotjänst on the radio through the night.** It marks the time and brings in the world outside: the cold front, the bridge, a ship stuck in the ice.
+- **The seating chart.** Everyone comes back to the benches every hour. Who sits next to whom, and who won't, shows alliances and fear without a word.
+- **Heat is pressure:**
+  - Throwing water raises everyone's stress, and tells come out: sweat, Kallfors's word order, Pertti actually talking.
+  - Too hot, and a witness storms out and won't answer this hour, or you faint and lose time before dawn.
+- **Asking before you throw grows over the story:**
+  - It starts as manners.
+  - Around round 5 it becomes a code.
+  - After that it's your tool: the answers to "Får jag kasta på?" show who is on which side.
+  - At dawn it's the room's verdict.
+- **Reading bodies the way Holmes reads people.** Tap a person to observe them. Each observation becomes a memory card, and combining two makes a deduction. For example, the left cheek scar plus "a sledding accident" gives "a fencing scar: he lied".
+- **Your pockets.** You're the only one who can carry evidence: the poems, the ledger page, the krona. Every tip you've ever taken is in there with them.
+- **The dark fifteen minutes.** The black timeline that lights up as you solve it. It's both the evidence board and a picture of everything you didn't see.
+- **Pertti's word count,** shown on screen as a running gag.
+- **Sätra, the rival sauna.** Everyone on the pontoon agrees that the bathhouse at Sätra is a disgrace, and it's the one thing they all agree on. Its steam is lukewarm, its regulars take seven ladles and still wear cardigans, and its winter bathers swim in August with a lifeguard. Gustav was hatched there and has never forgiven it. Andreas lived there and never told a soul: the brother-in-law line (19:00), his cough (19:20), the return ticket in his coat (22:00), the deduction after the poem (01:00) and the answer to "He never said where he lived" (06:00). Pertti spends one of his precious words on it. Keep it to steam snobbery, never anything that reads as a real claim about the real place.
+- **Agda as the hint giver.** Her hints are always true and never complete. Your notebook keeps them, so after the reveal you can reread what she left out.
+- **The cut-in.** When a contradiction lands, the keeper shouts "NU LJUGER DU!" (now you're lying!) with the same jarring effect as the judges in the plunge prototype.
+
+### Length
+
+About 2–3 hours: the prologue 15–20 minutes, each hour 15–20 minutes, dawn 15 minutes.
+
+## The playable night
+
+The whole night is playable at `/ladles` (`src/prototype/ladles/`).
+
+- **Files:**
+  - `prologue.ts`: the shift, the dark and the discovery
+  - `hours.ts`: chapters I–III
+  - `late.ts`: chapters IV–VI
+  - `dawn.ts`: dawn and the epilogue
+  - `notebook.ts`: every entry the player can learn
+  - `story.ts`: the runtime
+  - `art.ts`: the closeups
+- **The notebook ("förklädet")** holds items, notes, deductions and the sounds from the dark. Entries arrive as toasts. Chips filter it by kind, and notes are grouped by hour, newest first.
+- **Planting:** every clue a later deduction or cross-examination needs is planted on the prologue's main path, not only behind optional taps. In the prologue, facts from dialogue go into the notebook quietly; only things you're handed and things you choose to look at get a toast. If a clue is ever missing, the keeper remembers it ("Du minns: …") so the game can't get stuck.
+- **Pacing:** no more than about eight lines in a row without a choice, except at chapter endings and the dawn climax. Chapter VI is a hub of four places in any order, then the deck.
+- **Cross-examination:** a testimony loops statement by statement. "Invänd!" opens the notebook to pick what contradicts it. A hit that breaks the testimony gets the "NU LJUGER DU!" cut-in. A miss gets a rebuff, and every second miss a hint.
+- **Deductions:** pick two entries that belong together. A matching pair gives a new deduction.
+- **Heat:** the meter fills as you throw. In chapter II, heat is what makes Pertti talk and drives Kallfors out; at dawn it cracks him.
+- **Saving:** the game saves at the start of every chapter. On a reload, a start menu offers to continue.
+- **URL parameters:**
+  - `?from=ch1` … `ch6`, `dawn`, `epilogue`: jump to a chapter with the notebook seeded from earlier chapters
+  - `?from=21:30`: jump to a beat of the prologue
+  - `?auto`: auto mode solves every puzzle, for testing
+  - `?speed=N`: shortens the waits
+
+## What carries over from the prototypes
+
+- **Keep:**
+  - the sauna, deck and bridge art, redrawn for night and the blackout
+  - sprites reskinned as the cast (host → keeper with an apron, Birgitta → Agda, Pertti → Pertti, techbro → Kullberg, hipster → Vivi, a new sprite for Kallfors, the existing swan)
+  - heat, steam haze, ask before throwing, one moment at a time, choice cards, bubbles, camera holds, cut-ins
+  - Germlish for the Nazis, now German-Swedish (the game is Swedish first)
+- **Drop:** tricks, dreams, the time crack, visitors, scores and the leaderboard.
+
+## Open questions
+
+1. Is the keeper's complicity (the krona, the closed door) the right amount of guilt, or too much?
+2. Should the epilogue choices change only the epilogue, or the whole last hour?
+3. One long night of 2–3 hours, or a tighter 60–90 minutes with fewer suspects?
+4. Should the leaderboard go, or become something like "solved by dawn, with how many faints"?

@@ -20,6 +20,19 @@ export default defineConfig({
     cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"],
     target: "es2022",
   },
+  environments: {
+    client: {
+      build: {
+        rollupOptions: {
+          input: {
+            main: "index.html",
+            ladles: "ladles.html",
+            plunge: "plunge.html",
+          },
+        },
+      },
+    },
+  },
   server: {
     host: true,
   },

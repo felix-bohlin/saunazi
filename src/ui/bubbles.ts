@@ -1,7 +1,7 @@
 import type { SimEvent } from "../sim/types.ts"
 import { speech } from "../i18n/index.ts"
 import type { NightScene } from "../game/night-scene.ts"
-import { html, toStage } from "./dom.ts"
+import { html } from "./dom.ts"
 
 type Speech = Extract<SimEvent, { type: "speech" }>
 
@@ -13,13 +13,15 @@ type Bubble = {
 }
 
 const MAX = 4
-const DURATION = { guest: 2.4, host: 2, nazi: 3.2 }
+const EDGE = 32
+const DURATION = { guest: 2.4, host: 2, nazi: 3.2, visitor: 3 }
 
 export class Bubbles {
   readonly root: HTMLOListElement
   readonly popups: HTMLElement
   private bubbles: Bubble[] = []
   private clock = 0
+  private scene: NightScene | null = null
 
   constructor() {
     this.root = html(
@@ -29,6 +31,7 @@ export class Bubbles {
   }
 
   clear() {
+    this.scene = null
     this.bubbles = []
     this.root.replaceChildren()
     this.popups.replaceChildren()
@@ -67,7 +70,7 @@ export class Bubbles {
     const element = html(
       `<span class="${amount < 0 ? "is-bad" : ""}">${amount > 0 ? "+" : ""}${amount}</span>`,
     )
-    Object.assign(element.style, toStage(x, y))
+    if (this.scene) Object.assign(element.style, this.scene.project(x, y))
     element.addEventListener("animationend", () => element.remove())
     this.popups.append(element)
   }
@@ -78,17 +81,26 @@ export class Bubbles {
   }
 
   frame(scene: NightScene, seconds: number) {
+    this.scene = scene
     this.clock += seconds
+    const { scroll, width } = scene.view
     for (const bubble of this.bubbles) {
       const anchor = scene.anchor(bubble.actor, bubble.id)
       if (!anchor || this.clock > bubble.until) {
         this.remove(bubble)
         continue
       }
-      const x = Math.min(352, Math.max(32, anchor.x))
+      const x = Math.min(
+        scroll + width - EDGE,
+        Math.max(scroll + EDGE, anchor.x),
+      )
+      const side =
+        anchor.x < scroll ? "left" : anchor.x > scroll + width ? "right" : ""
+      if (bubble.element.dataset["side"] !== side)
+        bubble.element.dataset["side"] = side
       Object.assign(
         bubble.element.style,
-        toStage(x, Math.max(20, anchor.y - 2)),
+        scene.project(x, Math.max(20, anchor.y - 2)),
       )
       bubble.element.style.opacity =
         this.clock > bubble.until - 0.25 ? "0" : "1"

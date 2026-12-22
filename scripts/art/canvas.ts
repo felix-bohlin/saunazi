@@ -145,6 +145,20 @@ export class Canvas {
     }
   }
 
+  crop(x: number, y: number, w: number, h: number) {
+    const out = new Canvas(w, h)
+    for (let dy = 0; dy < h; dy++) {
+      const from = ((y + dy) * this.width + x) * 4
+      out.data.set(this.data.subarray(from, from + w * 4), dy * w * 4)
+    }
+    return out
+  }
+
+  erase(x: number, y: number) {
+    if (x < 0 || y < 0 || x >= this.width || y >= this.height) return
+    this.data.fill(0, (y * this.width + x) * 4, (y * this.width + x) * 4 + 4)
+  }
+
   png() {
     const png = new PNG({ height: this.height, width: this.width })
     png.data = Buffer.from(this.data)

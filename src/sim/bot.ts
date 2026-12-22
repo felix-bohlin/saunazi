@@ -4,6 +4,7 @@ import { hostAvailable } from "./host.ts"
 import { areaOf } from "./layout.ts"
 import { createNight, step } from "./night.ts"
 import { felt, firePower } from "./sauna.ts"
+import { choirExpected, poleReady } from "./traditions.ts"
 import type { Command, NightState } from "./types.ts"
 
 export type BotSkill = {
@@ -27,6 +28,14 @@ export const decide = (s: NightState, skill: BotSkill): Command | null => {
     if (hostAvailable(host)) return { naziId: nazi.id, type: "intervene" }
   }
   if (s.tick % skill.thinkEvery !== 0) return null
+  if (
+    poleReady(s) &&
+    (s.vibe < 65 ||
+      s.nazis.some(
+        (nazi) => areaOf(nazi.x) === "deck" && nazi.state === "idle",
+      ))
+  )
+    return { type: "pole" }
   const requests = s.guests.some((guest) => guest.request !== null)
   if (requests && allyReady(s, "pertti"))
     return { ally: "pertti", type: "ally" }
@@ -53,11 +62,12 @@ export const decide = (s: NightState, skill: BotSkill): Command | null => {
   if (s.supplies.basket <= 1 && s.supplies.woodpile > 0)
     return { type: "woodpile" }
   const inside = s.guests.filter((guest) => guest.state === "sauna")
-  const target =
+  const average =
     inside.length === 0
       ? 82
       : inside.reduce((sum, guest) => sum + (guest.lo + guest.hi) / 2, 0) /
         inside.length
+  const target = choirExpected(s) ? Math.min(average, 70) : average
   if (
     s.sauna.air < target - 10 &&
     firePower(s.sauna) < 3.4 &&

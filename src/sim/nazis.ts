@@ -18,6 +18,7 @@ import {
 import { chance, next, pick, range } from "./rng.ts"
 import { felt } from "./sauna.ts"
 import type { Nazi, NightState, SpeechKey } from "./types.ts"
+import { foggy } from "./weather.ts"
 import {
   addScore,
   addVibe,
@@ -41,7 +42,8 @@ type Antic = {
 const nearestGuest = (s: NightState, x: number, maxDistance: number) => {
   let best: { distance: number; id: number } | null = null
   for (const guest of s.guests) {
-    if (!["rest", "sauna", "beer", "wait"].includes(guest.state)) continue
+    if (!["beer", "rest", "sauna", "sing", "wait"].includes(guest.state))
+      continue
     if (areaOf(guest.x) !== areaOf(x)) continue
     const distance = Math.abs(guest.x - x)
     if (distance > maxDistance) continue
@@ -165,7 +167,8 @@ const chooseSpot = (s: NightState, nazi: Nazi) => {
   nazi.seat = null
   nazi.spot = null
   const canGoInside = s.effects.mooseLeft <= 0 || areaOf(nazi.x) === "inside"
-  if (canGoInside && chance(s.rng, 0.7)) nazi.seat = freeSeat(s, true)
+  if (canGoInside && chance(s.rng, 0.7 + s.weather.rain * 0.25))
+    nazi.seat = freeSeat(s, true)
   if (nazi.seat === null) nazi.spot = freeDeckSpot(s)
   nazi.targetX = homeX(nazi)
   nazi.state = "toSpot"
@@ -176,10 +179,14 @@ const startCooldown = (s: NightState, nazi: Nazi) => {
   nazi.cooldown = range(s.rng, min, max) * (nazi.kind === "boss" ? 0.6 : 1)
 }
 
+const LOST_IN_FOG: AnticKind[] = ["beerRaid", "cannonball"]
+
 const availableAntics = (s: NightState, nazi: Nazi) => {
   const area = areaOf(nazi.x)
+  const fog = foggy(s)
   return s.night.antics.filter((kind) => {
     const antic = ANTICS[kind]
+    if (fog && LOST_IN_FOG.includes(kind)) return false
     if (nazi.kind === "boss") return true
     return antic.area === "any" || antic.area === area
   })
@@ -326,6 +333,10 @@ const land = (s: NightState, nazi: Nazi) => {
   returnHome(s, nazi)
 }
 
+export const interrupt = (s: NightState, nazi: Nazi) => {
+  if (nazi.state === "windup" || nazi.state === "goTo") returnHome(s, nazi)
+}
+
 export const isActive = (nazi: Nazi) =>
   !["arrive", "flee", "splash", "swimAway"].includes(nazi.state)
 
@@ -387,7 +398,7 @@ export const updateNazis = (s: NightState) => {
         if (nazi.stateTime <= 0) {
           say(s, "nazi", nazi.id, "nazi.arrive")
           chooseSpot(s, nazi)
-          nazi.cooldown = range(s.rng, 3, 6)
+          nazi.cooldown = range(s.rng, 3, 6) * (1 - s.weather.fog * 0.6)
         }
         break
       case "toSpot":
@@ -395,7 +406,7 @@ export const updateNazis = (s: NightState) => {
         if (nazi.x === nazi.targetX) nazi.state = "idle"
         break
       case "idle":
-        nazi.cooldown -= DT
+        if (s.tradition.dance <= 0 || area !== "deck") nazi.cooldown -= DT
         if (nazi.cooldown <= 0) startAntic(s, nazi)
         break
       case "goTo":

@@ -1,4 +1,4 @@
-import { naziCount, nightById, type NightDef } from "./nights.ts"
+import { naziCount, nightById, NIGHTS, type NightDef } from "./nights.ts"
 
 export type Mode = "campaign" | "endless"
 
@@ -27,3 +27,14 @@ export const isValidNight = (mode: Mode, night: number) =>
   mode === "endless"
     ? night === 0
     : night >= 1 && nightById(night) !== undefined
+
+export const CAMPAIGN_BOARD = "campaign"
+
+export const BOARDS = [
+  ...NIGHTS.map((night) => boardFor("campaign", night.id)),
+  boardFor("endless", 0),
+  CAMPAIGN_BOARD,
+]
+
+export const modeFor = (night: number): Mode =>
+  night === 0 ? "endless" : "campaign"

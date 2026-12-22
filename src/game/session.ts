@@ -111,5 +111,6 @@ const snapshot = (s: NightState): Positions => {
   positions.set("host", s.host.x)
   for (const guest of s.guests) positions.set(`g${guest.id}`, guest.x)
   for (const nazi of s.nazis) positions.set(`n${nazi.id}`, nazi.x)
+  if (s.tradition.tomte) positions.set("visitor", s.tradition.tomte.x)
   return positions
 }

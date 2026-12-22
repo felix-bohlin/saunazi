@@ -1,8 +1,28 @@
 import { describe, expect, it } from "vitest"
-import { MIN_TELL_SECONDS, naziCount, NIGHTS } from "../../shared/nights.ts"
+import {
+  MIN_TELL_SECONDS,
+  naziCount,
+  NIGHTS,
+  type NightDef,
+} from "../../shared/nights.ts"
 import { maxScore } from "../../shared/score.ts"
-import { GOOD_BOT, playNight } from "../../src/sim/bot.ts"
-import { starsFor } from "../../src/sim/night.ts"
+import { decide, GOOD_BOT, playNight } from "../../src/sim/bot.ts"
+import { createNight, starsFor, step } from "../../src/sim/night.ts"
+import { CHANCES, type WeatherKind } from "../../src/sim/weather.ts"
+
+const average = (night: NightDef, kind: WeatherKind | null) => {
+  let total = 0
+  for (let seed = 1; seed <= 12; seed++) {
+    const s = createNight(night, seed)
+    if (kind) s.forecast = [{ from: 0, kind }]
+    while (!s.ended) {
+      const command = decide(s, GOOD_BOT)
+      step(s, command ? [command] : [])
+    }
+    total += s.score
+  }
+  return total / 12
+}
 
 const pairs = NIGHTS.slice(1).map(
   (night, index) => [NIGHTS[index]!, night] as const,
@@ -50,6 +70,18 @@ describe("campaign balance", () => {
       expect(starsFor(night, played.score)).toBeGreaterThanOrEqual(1)
       expect(starsFor(night, idle.score)).toBe(0)
       expect(played.score).toBeLessThanOrEqual(maxScore(night, night.duration))
+    },
+  )
+})
+
+describe("weather balance", () => {
+  it.each(NIGHTS.filter((night) => night.id > 0))(
+    "weather on night $id shifts a decent player by little",
+    (night) => {
+      const grey = average(night, "cloudy")
+      for (const [kind] of CHANCES[night.season])
+        expect(Math.abs(average(night, kind) / grey - 1)).toBeLessThan(0.2)
+      expect(Math.abs(average(night, null) / grey - 1)).toBeLessThan(0.1)
     },
   )
 })

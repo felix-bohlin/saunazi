@@ -13,7 +13,18 @@ import {
   WIDTH,
 } from "../sim/layout.ts"
 import { ARRIVAL_TIME, arrivalAge } from "../sim/nazis.ts"
-import type { Guest, Nazi, NightState, SimEvent } from "../sim/types.ts"
+import { dancing, POLE_X } from "../sim/traditions.ts"
+import type {
+  Guest,
+  Nazi,
+  NightState,
+  SimEvent,
+  Speaker,
+} from "../sim/types.ts"
+import { AllyFx } from "./ally-fx.ts"
+import { focusX, scrollFor, scrollTop, settle } from "./camera.ts"
+import { Sky } from "./sky.ts"
+import { TraditionFx } from "./tradition-fx.ts"
 import { pick } from "./input.ts"
 import {
   BASKET,
@@ -41,6 +52,8 @@ export const ATLAS = "sprites"
 const STAND_ORIGIN = 27 / 28
 const SEAT_ORIGIN = 25 / 28
 const SWIM_ORIGIN = 22 / 28
+const JUMP_SECONDS = 0.35
+const ZEPPELIN_Y = 62
 
 const DEPTH = {
   back: 1,
@@ -70,6 +83,7 @@ type Actor = {
   }
   hitUntil: number
   image: Phaser.GameObjects.Image
+  jumpUntil: number
   lastX: number
   facing: boolean
   movingUntil: number
@@ -92,6 +106,8 @@ export type SceneHooks = {
   onFrame: (scene: NightScene) => void
 }
 
+const DANCERS = new Set<Guest["state"]>(["beer", "rest", "sing", "wait"])
+
 const swimBob = (time: number, id: number) =>
   Math.round(Math.sin(time * 3 + id) * 0.8)
 
@@ -99,6 +115,10 @@ export class NightScene extends Phaser.Scene {
   hooks!: SceneHooks
   session!: Session
   private actors = new Map<string, Actor>()
+  private allyFx!: AllyFx
+  private bridgeLamps: Phaser.GameObjects.Image[] = []
+  sky!: Sky
+  private unlit = new WeakSet<Phaser.GameObjects.GameObject>()
   private basket!: Phaser.GameObjects.Image
   private bucket!: Phaser.GameObjects.Image
   private cars: { image: Phaser.GameObjects.Image; speed: number }[] = []
@@ -116,7 +136,9 @@ export class NightScene extends Phaser.Scene {
   private requests = new Map<number, Phaser.GameObjects.Image>()
   private stones!: Phaser.GameObjects.Image
   private stringLights: Phaser.GameObjects.Image[] = []
+  private traditionFx!: TraditionFx
   private vehicles: Vehicle[] = []
+  private clipboards = new Map<number, Phaser.GameObjects.Image>()
   private woodpile!: Phaser.GameObjects.Image
   private logs!: Phaser.GameObjects.Image
   private zzz!: Phaser.GameObjects.Image
@@ -132,10 +154,14 @@ export class NightScene extends Phaser.Scene {
     this.actors = new Map()
     this.objects = new Map()
     this.requests = new Map()
+    this.clipboards = new Map()
+    this.parachutes = new Map()
     this.vehicles = []
     this.cars = []
     this.craneLights = []
     this.stringLights = []
+    this.bridgeLamps = []
+    this.unlit = new WeakSet()
     this.clock = 0
     this.nextNote = 0
     this.nextSteam = 0
@@ -143,8 +169,35 @@ export class NightScene extends Phaser.Scene {
   }
 
   create() {
-    this.add.image(0, 0, ATLAS, "scene").setOrigin(0, 0)
+    this.sky = new Sky(this, ATLAS, this.session.state)
     this.createScenery()
+    this.allyFx = new AllyFx(this, {
+      atlas: ATLAS,
+      burst: (frame, x, y) => this.burst(frame, x, y),
+      clock: () => this.clock,
+      depth: DEPTH,
+      floatUp: (frame, x, y, tint) => this.floatUp(frame, x, y, tint),
+      nazi: (id) => this.actors.get(`n${id}`)?.image,
+      puff: (x, y, size) => this.puff(x, y, size),
+    })
+    this.traditionFx = new TraditionFx(
+      this,
+      {
+        atlas: ATLAS,
+        burst: (frame, x, y) => this.burst(frame, x, y),
+        clock: () => this.clock,
+        depth: DEPTH,
+        floatUp: (frame, x, y, tint) => this.floatUp(frame, x, y, tint),
+        image: (key) => this.actors.get(key)?.image,
+        lamps: () => this.sky.lighting.lamps,
+        unlit: (image) => this.unlit.add(image),
+      },
+      this.session.state,
+    )
+    const camera = this.cameras.main
+    camera.setBounds(0, 0, WIDTH, HEIGHT)
+    camera.scrollX = scrollFor(focusX(this.session.state), camera.width)
+    camera.scrollY = scrollTop(camera.height)
     // A continued night can start with boats already on their way in.
     for (const nazi of this.session.state.nazis)
       if (nazi.state === "arrive")
@@ -168,10 +221,12 @@ export class NightScene extends Phaser.Scene {
           .setBlendMode(Phaser.BlendModes.ADD),
       )
     for (const lamp of BRIDGE_LAMPS)
-      this.add
-        .image(lamp.x + 1, lamp.y, ATLAS, "glow_small")
-        .setBlendMode(Phaser.BlendModes.ADD)
-        .setAlpha(0.7)
+      this.bridgeLamps.push(
+        this.add
+          .image(lamp.x + 1, lamp.y, ATLAS, "glow_small")
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setAlpha(0.7),
+      )
     for (let index = 0; index < 6; index++) {
       const forward = index % 2 === 0
       const image = this.add
@@ -183,6 +238,7 @@ export class NightScene extends Phaser.Scene {
         )
         .setDisplaySize(3, 1)
         .setTint(forward ? 0xfff2c0 : 0xff5a4a)
+      this.unlit.add(image)
       this.cars.push({ image, speed: (forward ? 1 : -1) * (18 + index * 4) })
     }
     for (const light of STRING_LIGHTS)
@@ -263,14 +319,46 @@ export class NightScene extends Phaser.Scene {
     this.updateObjects(s)
     this.updateHost(s)
     this.updateGuests(s)
+    this.updateVisitor(s)
     this.updateNazis(s)
+    this.allyFx.update(s, seconds)
+    this.traditionFx.update(s)
     this.updateVehicles(s, seconds)
+    this.light()
+    this.updateCamera(s, seconds)
     this.hooks.onFrame(this)
   }
 
-  anchor(actor: "guest" | "host" | "nazi", id: number): Anchor | null {
+  private updateCamera(s: NightState, seconds: number) {
+    const camera = this.cameras.main
+    const target = scrollFor(focusX(s), camera.width)
+    camera.scrollX = settle(camera.scrollX, target, seconds)
+    camera.scrollY = scrollTop(camera.height)
+  }
+
+  get view() {
+    const camera = this.cameras.main
+    return {
+      height: camera.height,
+      scroll: camera.scrollX,
+      top: camera.scrollY,
+      width: camera.width,
+    }
+  }
+
+  project(x: number, y: number) {
+    const view = this.view
+    return {
+      left: `${((x - view.scroll) / view.width) * 100}%`,
+      top: `${((y - view.top) / view.height) * 100}%`,
+    }
+  }
+
+  anchor(actor: Speaker, id: number): Anchor | null {
     const key =
-      actor === "host" ? "host" : `${actor === "guest" ? "g" : "n"}${id}`
+      actor === "host" || actor === "visitor"
+        ? actor
+        : `${actor === "guest" ? "g" : "n"}${id}`
     const found = this.actors.get(key)
     if (!found || !found.image.visible) return null
     const image = found.image
@@ -280,12 +368,17 @@ export class NightScene extends Phaser.Scene {
 
   private updateScenery(s: NightState, seconds: number) {
     const t = this.clock
+    this.sky.update(s, seconds)
+    const lamps = this.sky.lighting.lamps
     this.craneLights.forEach((light, index) =>
-      light.setAlpha(Math.sin(t * 2 + index * 1.7) > 0.2 ? 1 : 0.1),
+      light.setAlpha(
+        (Math.sin(t * 2 + index * 1.7) > 0.2 ? 1 : 0.1) * (0.35 + lamps * 0.65),
+      ),
     )
     this.stringLights.forEach((light, index) =>
-      light.setAlpha(0.65 + Math.sin(t * 5 + index * 2.3) * 0.12),
+      light.setAlpha((0.65 + Math.sin(t * 5 + index * 2.3) * 0.12) * lamps),
     )
+    for (const lamp of this.bridgeLamps) lamp.setAlpha(0.7 * lamps)
     for (const car of this.cars) {
       car.image.x += car.speed * seconds
       if (car.image.x > WIDTH + 10) car.image.x = -10
@@ -380,6 +473,7 @@ export class NightScene extends Phaser.Scene {
         facing: false,
         hitUntil: 0,
         image: this.add.image(x, FLOOR_Y, ATLAS, frame).setDepth(DEPTH.people),
+        jumpUntil: 0,
         lastX: x,
         movingUntil: 0,
         snapUntil: 0,
@@ -390,10 +484,18 @@ export class NightScene extends Phaser.Scene {
   }
 
   private place(actor: Actor, pose: Pose, depth: number) {
+    const jump =
+      actor.jumpUntil > this.clock
+        ? Math.round(
+            Math.sin(
+              ((actor.jumpUntil - this.clock) / JUMP_SECONDS) * Math.PI,
+            ) * 4,
+          )
+        : 0
     actor.image
       .setFrame(pose.frame)
       .setOrigin(0.5, pose.origin)
-      .setPosition(Math.round(pose.x), Math.round(pose.y))
+      .setPosition(Math.round(pose.x), Math.round(pose.y) - jump)
       .setFlipX(pose.flip)
       .setAngle(pose.angle ?? 0)
       .setDepth(depth + pose.x * 0.0001)
@@ -580,17 +682,50 @@ export class NightScene extends Phaser.Scene {
     }
   }
 
+  private dancePose(guest: Guest, pose: Pose, slot: number, count: number) {
+    const phase = this.clock * 1.4 + (slot / count) * Math.PI * 2
+    const behind = Math.sin(phase) < 0
+    const hop = Math.abs(Math.sin(this.clock * 7 + slot)) * 3
+    return {
+      depth: behind ? DEPTH.back - 0.2 : DEPTH.people,
+      pose: {
+        ...pose,
+        angle: 0,
+        flip: !behind,
+        frame: this.walkFrame(guest.kind),
+        origin: STAND_ORIGIN,
+        x: POLE_X + Math.cos(phase) * 20,
+        y: FLOOR_Y - (behind ? 2 : 0) - hop,
+      },
+    }
+  }
+
   private updateGuests(s: NightState) {
     const alive = new Set<string>()
+    const dancers = dancing(s)
+      ? s.guests.filter((guest) => DANCERS.has(guest.state))
+      : []
     for (const guest of s.guests) {
       const key = `g${guest.id}`
       alive.add(key)
       const x = this.session.lerp(key, guest.x)
       const actor = this.actor(key, `${guest.kind}_stand`, x)
-      const pose = this.guestPose(guest, actor, x)
       const upper =
         guest.state === "sauna" && guest.seat !== null && guest.seat < 5
-      this.place(actor, pose, upper ? DEPTH.upper : DEPTH.people)
+      const slot = dancers.indexOf(guest)
+      const { depth, pose } =
+        slot >= 0
+          ? this.dancePose(
+              guest,
+              this.guestPose(guest, actor, x),
+              slot,
+              dancers.length,
+            )
+          : {
+              depth: upper ? DEPTH.upper : DEPTH.people,
+              pose: this.guestPose(guest, actor, x),
+            }
+      this.place(actor, pose, depth)
       this.updateRequest(guest, pose)
     }
     for (const [id, image] of this.requests)
@@ -606,6 +741,7 @@ export class NightScene extends Phaser.Scene {
     let image = this.requests.get(guest.id)
     if (!image) {
       image = this.add.image(0, 0, ATLAS, "fx_drop").setDepth(DEPTH.fx)
+      this.unlit.add(image)
       this.requests.set(guest.id, image)
       this.pop(image)
     }
@@ -613,6 +749,39 @@ export class NightScene extends Phaser.Scene {
     image.setPosition(
       Math.round(pose.x),
       Math.round(top + 2 + Math.sin(this.clock * 6) * 1.5),
+    )
+  }
+
+  private updateVisitor(s: NightState) {
+    const tomte = s.tradition.tomte
+    if (!tomte) {
+      this.prune("visitor", new Set())
+      return
+    }
+    const x = this.session.lerp("visitor", tomte.x)
+    const actor = this.actor("visitor", "tomte_stand", x)
+    const walking = this.moving(actor, x)
+    const knock = Math.floor(this.clock * 5) % 2 === 0
+    const frame =
+      tomte.state === "arrive"
+        ? walking
+          ? this.walkFrame("tomte")
+          : "tomte_stand"
+        : tomte.state === "knock"
+          ? knock
+            ? "tomte_work"
+            : "tomte_stand"
+          : "tomte_work"
+    this.place(
+      actor,
+      {
+        flip: tomte.state === "knock" || actor.facing,
+        frame,
+        origin: STAND_ORIGIN,
+        x,
+        y: FLOOR_Y,
+      },
+      DEPTH.people + 0.05,
     )
   }
 
@@ -627,6 +796,15 @@ export class NightScene extends Phaser.Scene {
       y: FLOOR_Y,
     }
     if (actor.snapUntil > this.clock) return { ...base, frame: `${kind}_snap` }
+    if (
+      nazi.state === "idle" &&
+      areaOf(nazi.x) === "deck" &&
+      dancing(this.session.state)
+    )
+      return {
+        ...base,
+        frame: Math.floor(this.clock * 4) % 2 ? `${kind}_hit` : `${kind}_stand`,
+      }
     switch (nazi.state) {
       case "arrive":
         return this.arrivalPose(nazi, actor, base)
@@ -725,7 +903,7 @@ export class NightScene extends Phaser.Scene {
       case "zeppelin": {
         const image = vehicle?.image
         const drop = Math.max(0, (progress - 0.5) * 2)
-        const top = (image?.y ?? 30) + 18
+        const top = (image?.y ?? ZEPPELIN_Y) + 22
         return {
           ...base,
           frame: `${nazi.kind}_hit`,
@@ -765,6 +943,13 @@ export class NightScene extends Phaser.Scene {
       else this.parachute(actor, null)
       this.updateTell(nazi, actor, pose)
       this.updateHeatBar(nazi, actor, pose)
+      this.updateClipboard(nazi, pose)
+      if (
+        nazi.state === "windup" &&
+        nazi.antic === "pushups" &&
+        Math.random() < 0.12
+      )
+        this.sweat(pose.x, pose.y - 10)
       if (
         nazi.heat > nazi.tolerance * 0.6 &&
         areaOf(nazi.x) === "inside" &&
@@ -773,6 +958,35 @@ export class NightScene extends Phaser.Scene {
         this.sweat(pose.x, pose.y - 22)
     }
     this.prune("n", alive)
+    for (const [id, image] of this.clipboards)
+      if (!s.nazis.some((nazi) => nazi.id === id)) {
+        image.destroy()
+        this.clipboards.delete(id)
+      }
+  }
+
+  private updateClipboard(nazi: Nazi, pose: Pose) {
+    const show = nazi.state === "windup" && nazi.antic === "ordnung"
+    let image = this.clipboards.get(nazi.id)
+    if (!show) {
+      image?.setVisible(false)
+      return
+    }
+    if (!image) {
+      image = this.add
+        .image(0, 0, ATLAS, "clipboard")
+        .setOrigin(0.5, 1)
+        .setDepth(DEPTH.people + 0.2)
+      this.clipboards.set(nazi.id, image)
+    }
+    const side = pose.flip ? -1 : 1
+    image
+      .setVisible(true)
+      .setFlipX(pose.flip)
+      .setPosition(
+        Math.round(pose.x + side * 6),
+        Math.round(pose.y - 9 + (Math.floor(this.clock * 3) % 2)),
+      )
   }
 
   private parachutes = new Map<Actor, Phaser.GameObjects.Image>()
@@ -812,6 +1026,7 @@ export class NightScene extends Phaser.Scene {
         .image(0, 0, ATLAS, "fx_tell_0")
         .setOrigin(0.5, 1)
         .setDepth(DEPTH.fx + 1)
+    this.unlit.add(actor.tell)
     const tell = actor.tell
     if (!tell.visible) {
       tell.setVisible(true).setScale(0.2)
@@ -901,7 +1116,7 @@ export class NightScene extends Phaser.Scene {
               WIDTH +
               70 -
               (WIDTH + 70 - target) * Math.min(1, age / (arrive * 0.6))
-          image.y = 30 + Math.sin(this.clock) * 2
+          image.y = ZEPPELIN_Y + Math.sin(this.clock) * 2
           break
         }
         case "parachute":
@@ -949,6 +1164,9 @@ export class NightScene extends Phaser.Scene {
     const s = this.session.state
     for (const event of events) {
       switch (event.type) {
+        case "ally":
+          this.allyFx.spawn(event.ally, event.targetId)
+          break
         case "arrival":
           this.spawnVehicle(event.via, event.naziId)
           break
@@ -956,8 +1174,19 @@ export class NightScene extends Phaser.Scene {
           const actor = this.actors.get(`n${event.naziId}`)
           if (event.antic === "towelSnap" && actor)
             actor.snapUntil = this.clock + 0.4
-          if (event.antic === "achtung") this.cameras.main.shake(250, 0.01)
-          if (event.antic === "doorFlap") this.doorFlapUntil = this.clock + 1.2
+          if (event.antic === "achtung") {
+            this.cameras.main.shake(250, 0.01)
+            for (const [key, other] of this.actors)
+              if (key === "host" || key.startsWith("g"))
+                other.jumpUntil = this.clock + JUMP_SECONDS
+          }
+          if (event.antic === "doorFlap") {
+            this.doorFlapUntil = this.clock + 1.2
+            for (let index = 0; index < 4; index++)
+              this.time.delayedCall(index * 120, () =>
+                this.puff(DOOR_X + 4, FLOOR_Y - 24 + index * 4, 1),
+              )
+          }
           if (event.antic === "beerRaid")
             this.floatUp("bottle", event.x, FLOOR_Y - 20, 0xffffff)
           break
@@ -1008,6 +1237,12 @@ export class NightScene extends Phaser.Scene {
         case "chop":
           this.burst("fx_spark", PLUNGE_X, FLOOR_Y + 12)
           break
+        case "tradition":
+          this.traditionFx.handle(s, event.phase)
+          break
+        case "rainFill":
+          this.floatUp("fx_drop", BUCKET.x + 4, BUCKET.y - 12, 0x9fd0ff)
+          break
         case "objectRemoved":
           this.burst("fx_spark", s.host.x, FLOOR_Y - 10)
           break
@@ -1017,6 +1252,16 @@ export class NightScene extends Phaser.Scene {
         default:
           break
       }
+    }
+  }
+
+  private light() {
+    const outdoor = this.sky.lighting.outdoor
+    for (const child of this.children.list) {
+      if (!(child instanceof Phaser.GameObjects.Image)) continue
+      if (this.unlit.has(child) || this.sky.unlit.has(child)) continue
+      if (child.blendMode === Phaser.BlendModes.ADD) continue
+      child.setTint(this.sky.isInside(child.x, child.y) ? 0xffffff : outdoor)
     }
   }
 
@@ -1048,6 +1293,7 @@ export class NightScene extends Phaser.Scene {
     const image = this.add
       .image(Math.round(x), Math.round(y), ATLAS, frame)
       .setDepth(DEPTH.fx + 1)
+    this.unlit.add(image)
     this.pop(image)
     this.tweens.add({
       alpha: 0,
@@ -1070,6 +1316,7 @@ export class NightScene extends Phaser.Scene {
       .image(Math.round(x), Math.round(y), ATLAS, frame)
       .setDepth(DEPTH.fx)
       .setTint(tint)
+    this.unlit.add(image)
     this.tweens.add({
       alpha: 0,
       duration: 1100,
