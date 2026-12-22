@@ -715,6 +715,29 @@ body {
   }
 }
 
+.book-filter {
+  --ui-chip-bg-color: rgb(255 255 255 / 0.45);
+  --ui-chip-size: 2rem;
+  --ui-chip-text-color: var(--paper-ink);
+  --ui-on-selected: #fff;
+  --ui-selected: #2a2118;
+
+  background: var(--paper);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: -0.2rem -1.1rem 0.4rem;
+  padding: 0.3rem 1.1rem;
+  position: sticky;
+  top: -1.1rem;
+  z-index: 1;
+}
+
+.book-filter .ui-chip {
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
 .book {
   display: grid;
   gap: 0.35rem;
@@ -834,6 +857,17 @@ button.book-entry {
 .dialog[data-kind="thought"] .dialog-name,
 .dialog[data-kind="radio"] .dialog-name {
   color: var(--amber);
+}
+
+.choices[data-count="4"],
+.choices[data-count="5"] {
+  grid-template-columns: 1fr 1fr;
+}
+
+.choices[data-count="4"] .ui-button,
+.choices[data-count="5"] .ui-button {
+  font-size: 0.92rem;
+  min-height: 2.4rem;
 }
 
 .choices[data-kind="testimony"] {

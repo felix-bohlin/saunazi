@@ -58,7 +58,7 @@ export const ledger = `
   <text x="148" y="96" font-size="7" fill="#1c2a50" text-anchor="end" ${HAND}>S. K.</text>
 </svg>`
 
-export const POEM_LINES = [
+const POEM_LINES = [
   "Till fröken S.",
   "När du sjunger på Albatross",
   "slutar jag räkna.",

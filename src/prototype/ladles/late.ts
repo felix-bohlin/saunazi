@@ -24,11 +24,9 @@ export const ch4 = async (ctx: Ctx) => {
   )
   await story.say("kallfors", "Herr Kullberg har säkert gått hem.")
   await story.say(
-    "keeper",
-    "Grinden är låst, direktörn. Nyckeln ligger i er liggare.",
+    "vivi",
+    "Grinden är låst, direktörn. Det har ni själv sett till.",
   )
-  await story.say("kallfors", "Då är han väl någon annanstans.")
-  await story.say("vivi", "Någon annanstans är det inte så mycket av här ute.")
   await story.narrate("Ingen reser sig. Det gör du.")
   scene.setBase(null)
   scene.cast("keeper", SPOT.saunaDoor)
@@ -62,8 +60,10 @@ export const ch4 = async (ctx: Ctx) => {
   await story.narrate(
     "En ung kvinna i grön jacka klättrar upp ur krypgrunden, och efter henne Kullberg, blå om läpparna, insvept i en säck.",
   )
-  await story.say("kari", "Kari. Jeg er ikke her.")
-  await story.say("kari", "Jeg har ikke vært her siden tirsdag. Det er viktig.")
+  await story.say(
+    "kari",
+    "Kari. Jeg er ikke her. Jeg har ikke vært her siden tirsdag. Det er viktig.",
+  )
   await story.say(
     "kullberg",
     "Hon har legat där under hela kvällen, badmästarn! Under oss! Med en filt och en termos!",
@@ -153,43 +153,49 @@ export const ch4 = async (ctx: Ctx) => {
     "kullberg",
     "Tyska. Herregud. Det var ju… det var ju mitt fel.",
   )
-  const press = await story.choose(["”Berätta.”", "Vänta. Låt honom själv."])
-  if (press === 1) await story.wait(1600)
-  await story.say(
-    "kullberg",
-    "I oktober sålde jag ett tips. Femhundra kronor. Till en herre som letade efter en kurir. De kallar henne Schwalbe.",
-  )
-  await story.say(
-    "kullberg",
-    "Jag hade hört något på Linden. Att Schwalbe är en torsdagsstammis här, som svarar med tre skopor. Det var allt jag visste! Ett rykte!",
-  )
-  story.gain("kullbergTip")
-  await story.say(
-    "kullberg",
-    "Vi möttes i en kolsvart bastu på Centralbadet. Jag såg aldrig hans ansikte. Han räknade pengarna två gånger. Högt. På tyska.",
-  )
-  story.gain("countedGerman")
-  await story.say(
-    "kullberg",
-    "Och i kväll gick jag igenom skåpen för att hitta hennes meddelanden, så att jag kunde sälja dem också. Omklädningsrummet var tomt, badmästarn. Hela övningen. Det var bara jag där.",
-  )
-  story.gain("roomEmpty")
-  const scar = await story.choose([
-    "”Vilka köper sådana tips?”",
-    "”Du är en usling, Kullberg.”",
-  ])
-  if (scar === 1) {
-    await story.say(
-      "kullberg",
-      "Ja. Ja, det är jag. Men jag är en levande usling.",
-    )
-    await story.say("kari", "Foreløpig.")
+  const questions = [
+    "”Vad sålde du?”",
+    "”Vem köpte det?”",
+    "”Var var du under övningen?”",
+  ]
+  const left = [...questions]
+  while (left.length > 0) {
+    const question = left[await story.choose(left)] ?? ""
+    left.splice(left.indexOf(question), 1)
+    if (question === questions[0]) {
+      await story.say(
+        "kullberg",
+        "Ett tips. Femhundra kronor, i oktober. Till en herre som letade efter en kurir som kallas Schwalbe.",
+      )
+      await story.say(
+        "kullberg",
+        "Jag hade hört på Linden att Schwalbe är en torsdagsstammis här, som svarar med tre skopor. Ett rykte, badmästarn! Bara ett rykte!",
+      )
+      story.gain("kullbergTip")
+    }
+    if (question === questions[1]) {
+      await story.say(
+        "kullberg",
+        "Vi möttes i en kolsvart bastu på Centralbadet. Jag såg aldrig hans ansikte. Han räknade pengarna två gånger. Högt. På tyska.",
+      )
+      story.gain("countedGerman")
+      await story.say(
+        "kullberg",
+        "Sådana herrar kommer från tyska legationen. Samma hatt, samma handslag, samma ärr på kinden från fäktningen på universitetet. De är så stolta över dem.",
+      )
+      story.gain("legationScar")
+    }
+    if (question === questions[2]) {
+      await story.say(
+        "kullberg",
+        "I omklädningsrummet. Jag gick igenom skåpen efter hennes meddelanden, så att jag kunde sälja dem också. Det var tomt där inne, badmästarn. Hela övningen. Bara jag.",
+      )
+      story.gain("roomEmpty")
+      await story.say("kari", "Du er en usling, Kullberg.")
+      await story.say("kullberg", "Ja. Men en levande usling.")
+      await story.say("kari", "Foreløpig.")
+    }
   }
-  await story.say(
-    "kullberg",
-    "Herrarna från tyska legationen. De är alla likadana. Samma hatt, samma handslag, samma ärr på kinden från fäktningen på universitetet. De är så stolta över dem.",
-  )
-  story.gain("legationScar")
   await story.deduce(
     "Någon har ljugit om omklädningsrummet. Lägg ihop två saker.",
     "roomEmpty",
@@ -210,14 +216,20 @@ export const ch4 = async (ctx: Ctx) => {
     vivi: upper(4),
   })
   await story.say("kallfors", "Herr Kullberg. Så bra. Vi var oroliga.")
-  await story.say(
-    "keeper",
-    "Omklädningsrummet var tomt under övningen, direktörn. Herr Kullberg var där.",
-  )
-  await story.say(
-    "kallfors",
-    "Då satt jag väl på bänken utanför dörren. I mörker ser man illa, badmästare. Det borde ni veta bättre än någon.",
-  )
+  const tell = await story.choose([
+    "Säg det om omklädningsrummet.",
+    "Säg ingenting. Inte än.",
+  ])
+  if (tell === 0) {
+    await story.say(
+      "keeper",
+      "Omklädningsrummet var tomt under övningen, direktörn. Herr Kullberg var där.",
+    )
+    await story.say(
+      "kallfors",
+      "Då satt jag väl på bänken utanför dörren. I mörker ser man illa, badmästare. Det borde ni veta bättre än någon.",
+    )
+  }
   await story.say(
     "kullberg",
     "Jag sålde ett tips. Om en stammis. Som tar tre skopor.",
@@ -277,8 +289,9 @@ export const ch5 = async (ctx: Ctx) => {
     "Vem frågar ”Får jag kasta på?” varje torsdag, och vad svarar Andreas?",
   )
   await story.thought(
-    "Andreas hörde tecknet hundra gånger och svarade rätt hundra gånger, utan att veta det. Men någon valde svaret. Fråga dem.",
+    "Andreas hörde tecknet hundra gånger och svarade rätt hundra gånger, utan att veta det. Men någon valde svaret.",
   )
+  await story.thought("Fråga dem. ”Får jag kasta på?”")
   const people = ["Pertti", "Vivi", "Kullberg", "Kallfors", "Agda"]
   const left = [...people]
   while (left.includes("Agda") || left.length > 2) {
@@ -306,6 +319,10 @@ export const ch5 = async (ctx: Ctx) => {
       story.gain("agdaAnswers")
     }
   }
+  await story.say("kallfors", "Ursäkta mig. Värmen. Mitt hjärta.")
+  void story.walk("kallfors", floor(300))
+  await story.wait(900)
+  scene.remove("kallfors")
   await story.deduce(
     "Vems kod var det? Lägg ihop två saker.",
     "countersign",
@@ -403,51 +420,86 @@ export const ch6 = async (ctx: Ctx) => {
     "Radiotjänst. Klockan är fem. Liljeholmsbron stängs om en timme. Polisen har meddelats.",
   )
   await story.narrate(
-    "De andra slumrar i värmen. Du har en timme. Ordning, skulle direktören säga. Gärna det.",
+    "De andra slumrar i värmen. Pertti snarkar. Kort, kort, långt. Du har en timme. Ordning, skulle direktören säga. Gärna det.",
   )
   await story.thought(
     "Bara en lucka kvar. Vem gick med Andreas till stegen, i träskor?",
   )
-  await story.task("Titta i träskostället", SPOT.hutDoor, { pose: "stand" })
-  await story.closeup(
-    clogs,
-    "Längst in i stället: ett par träskor med is i sulorna. Storlek 46.",
-  )
-  story.gain("frozenClogs")
-  await story.deduce(
-    "Vems träskor? Lägg ihop två saker.",
-    "frozenClogs",
-    "kallfors46",
-    "clogs46",
-    "Vem har de största träskorna i stället?",
-  )
-  await story.task("Öppna liggaren", SPOT.ledger, { pose: "stand" })
-  await story.closeup(
-    ledger,
-    "”21:45. Övning genomförd. Allt i ordning.” Rak rad, ingen bläckplump.",
-  )
-  await story.deduce(
-    "När skrevs raden? Lägg ihop två saker.",
-    ["kallforsAlibi", "ledgerTime"],
-    "krona",
-    "ledgerEarly",
-    "Hur mörkt var det på pontonen klockan 21:45? Och vem betalade för det?",
-  )
-  await story.thought("Ärret. Kälkolycka, sa han, innan någon hunnit fråga.")
-  await story.deduce(
-    "Var kommer ärret ifrån? Lägg ihop två saker.",
-    "kallforsScar",
-    "legationScar",
-    "fencingScar",
-    "Vem har sådana ärr, enligt Kullberg?",
-  )
-  await story.deduce(
-    "Vem köpte Kullbergs tips? Lägg ihop två saker.",
-    "kallforsCounts",
-    "countedGerman",
-    "buyer",
-    "Hur räknade köparen pengarna?",
-  )
+  const PLACES = [
+    "Träskostället",
+    "Liggaren",
+    "Kallfors sover",
+    "Kullberg är vaken",
+  ]
+  const left = [...PLACES]
+  while (left.length > 0) {
+    const place = left[await story.choose(left)] ?? ""
+    left.splice(left.indexOf(place), 1)
+    if (place === PLACES[0]) {
+      await story.task("Titta i träskostället", SPOT.hutDoor, {
+        pose: "stand",
+      })
+      await story.closeup(
+        clogs,
+        "Längst in i stället: ett par träskor med is i sulorna. Storlek 46.",
+      )
+      story.gain("frozenClogs")
+      await story.deduce(
+        "Vems träskor? Lägg ihop två saker.",
+        "frozenClogs",
+        "kallfors46",
+        "clogs46",
+        "Vem har de största träskorna i stället?",
+      )
+    }
+    if (place === PLACES[1]) {
+      await story.task("Öppna liggaren", SPOT.ledger, { pose: "stand" })
+      await story.closeup(
+        ledger,
+        "”21:45. Övning genomförd. Allt i ordning.” Rak rad, ingen bläckplump.",
+      )
+      await story.deduce(
+        "När skrevs raden? Lägg ihop två saker.",
+        ["kallforsAlibi", "ledgerTime"],
+        "krona",
+        "ledgerEarly",
+        "Hur mörkt var det på pontonen klockan 21:45? Och vem betalade för det?",
+      )
+    }
+    if (place === PLACES[2]) {
+      await story.task("Titta på Kallfors", floor(lower(4).x), {
+        pose: "stand",
+      })
+      await story.narrate(
+        "Han sover sittande, rak i ryggen, med händerna på knäna. Ärret lyser vitt i skenet från kaminen. Rent och snett, som dragit med linjal.",
+      )
+      await story.thought("Kälkolycka, sa han. Innan någon hunnit fråga.")
+      await story.deduce(
+        "Var kommer ärret ifrån? Lägg ihop två saker.",
+        "kallforsScar",
+        "legationScar",
+        "fencingScar",
+        "Vem har sådana ärr, enligt Kullberg?",
+      )
+    }
+    if (place === PLACES[3]) {
+      await story.task("Sätt dig hos Kullberg", floor(lower(0).x), {
+        pose: "stand",
+      })
+      await story.say(
+        "kullberg",
+        "Jag kan inte sova, badmästarn. Varje gång jag blundar hör jag honom räkna pengarna. Två gånger. Som om han inte litade på siffrorna.",
+      )
+      await story.deduce(
+        "Vem köpte Kullbergs tips? Lägg ihop två saker.",
+        "kallforsCounts",
+        "countedGerman",
+        "buyer",
+        "Hur räknade köparen pengarna? Och vem räknar allt högt?",
+      )
+    }
+  }
+  await story.task("Gå ut till stegen", SPOT.ladder, { pose: "stand" })
   await story.thought(
     "Allt är i ordning. Utom en sak. Var stod du själv, klockan 21:40?",
   )
@@ -462,11 +514,11 @@ export const ch6 = async (ctx: Ctx) => {
   await story.narrate(
     "En krona. Den ligger fortfarande i förklädet. Den är kall, som allt annat.",
   )
-  const keep = await story.choose(["Behåll kronan.", "Lägg den på liggaren."])
+  const keep = await story.choose(["Behåll kronan.", "Släpp den i vaken."])
   story.flags.krona = keep
   if (keep === 1) {
     story.sound("plink")
-    await story.narrate("Den lägger sig mitt på raden. ”Allt i ordning.”")
+    await story.narrate("Den sjunker utan ett ljud. Ingen ser det.")
   }
   await story.narrate(
     "Det ljusnar inte. Det är november. Men klockan blir sex ändå.",

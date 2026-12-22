@@ -74,6 +74,27 @@ const PEOPLE: Record<Speaker, Person> = {
   vivi: { color: "#9a4a7a", frame: "vivi_stand", name: "Vivi Strand" },
 }
 
+const FILTERS = ["all", "deduction", "item", "note", "dark"] as const
+
+const SHORT: Record<Kind, string> = {
+  dark: "Mörkret",
+  deduction: "Slutsatser",
+  item: "Föremål",
+  note: "Det du vet",
+}
+
+const HOURS: Record<Chapter, string> = {
+  ch1: "23:00",
+  ch2: "00:00",
+  ch3: "01:00",
+  ch4: "02:00",
+  ch5: "03:00",
+  ch6: "05:00",
+  dawn: "06:00",
+  epilogue: "Epilog",
+  prologue: "Torsdag",
+}
+
 const REBUFFS = [
   "Och vad har det med saken att göra?",
   "Badmästaren är trött. Det förstår vi alla.",
@@ -440,42 +461,85 @@ export class Story {
     task.dataset.kind = kind
   }
 
-  private groups(ids: EntryId[]) {
-    const order: Kind[] = ["deduction", "item", "note", "dark"]
+  private groups(ids: EntryId[], filter: Kind | "all") {
+    const order: Kind[] = ["deduction", "item", "dark", "note"]
+    const newest = (a: EntryId, b: EntryId) => ids.indexOf(b) - ids.indexOf(a)
     return order
-      .map((kind) => ({
-        ids: ids
-          .filter((id) => ENTRIES[id].kind === kind)
-          .toSorted((a, b) =>
-            kind === "dark"
-              ? ENTRIES[a].text.localeCompare(ENTRIES[b].text)
-              : ids.indexOf(b) - ids.indexOf(a),
-          ),
-        kind,
-      }))
+      .filter((kind) => filter === "all" || filter === kind)
+      .flatMap((kind) => {
+        const of = ids.filter((id) => ENTRIES[id].kind === kind)
+        if (kind === "dark")
+          return [
+            {
+              ids: of.toSorted((a, b) =>
+                ENTRIES[a].text.localeCompare(ENTRIES[b].text),
+              ),
+              label: KINDS[kind],
+            },
+          ]
+        if (kind !== "note")
+          return [{ ids: of.toSorted(newest), label: KINDS[kind] }]
+        return CHAPTERS.toReversed().map((chapter) => ({
+          ids: of
+            .filter((id) => ENTRIES[id].chapter === chapter)
+            .toSorted(newest),
+          label: `${KINDS.note} · ${HOURS[chapter]}`,
+        }))
+      })
       .filter((group) => group.ids.length > 0)
   }
 
-  private renderBook(list: HTMLElement, selectable: boolean) {
-    list.innerHTML = ""
+  private renderBook(
+    box: HTMLElement,
+    picked: EntryId[] | null,
+    filter: Kind | "all" = "all",
+  ) {
+    box.innerHTML = ""
+    const counts = new Map<Kind | "all", number>([["all", this.book.length]])
+    for (const id of this.book)
+      counts.set(ENTRIES[id].kind, (counts.get(ENTRIES[id].kind) ?? 0) + 1)
+    if (this.book.length > 6) {
+      const chips = document.createElement("div")
+      chips.className = "book-filter"
+      for (const kind of FILTERS) {
+        const count = counts.get(kind)
+        if (!count) continue
+        const chip = document.createElement("button")
+        chip.type = "button"
+        chip.className = "ui-chip"
+        chip.dataset.filter = kind
+        chip.setAttribute("aria-pressed", `${kind === filter}`)
+        chip.textContent = `${kind === "all" ? "Allt" : SHORT[kind]} ${count}`
+        chip.addEventListener("click", () => {
+          sfx("click", 0.3)
+          this.renderBook(box, picked, kind)
+          box.scrollIntoView({ block: "start" })
+        })
+        chips.append(chip)
+      }
+      box.append(chips)
+    }
+    const list = document.createElement("div")
+    list.className = "book"
+    box.append(list)
     if (this.book.length === 0) {
       const empty = document.createElement("p")
       empty.className = "book-empty"
       empty.textContent = "Ingenting än. Tryck på folk för att titta på dem."
       list.append(empty)
     }
-    for (const group of this.groups(this.book)) {
+    for (const group of this.groups(this.book, filter)) {
       const heading = document.createElement("h3")
-      heading.textContent = KINDS[group.kind]
+      heading.textContent = group.label
       list.append(heading)
       for (const id of group.ids) {
-        const item = document.createElement(selectable ? "button" : "p")
+        const item = document.createElement(picked ? "button" : "p")
         item.className = "book-entry"
-        item.dataset.kind = group.kind
+        item.dataset.kind = ENTRIES[id].kind
         item.dataset.entry = id
-        if (selectable && item instanceof HTMLButtonElement) {
+        if (picked && item instanceof HTMLButtonElement) {
           item.type = "button"
-          item.setAttribute("aria-pressed", "false")
+          item.setAttribute("aria-pressed", `${picked.includes(id)}`)
         }
         item.textContent = this.fill(ENTRIES[id].text)
         list.append(item)
@@ -492,10 +556,10 @@ export class Story {
     sheet.innerHTML = `
       <div class="sheet-card">
         <h2>Förklädet</h2>
-        <div class="book" data-book></div>
+        <div data-book></div>
         <button class="ui-button ui-tonal" type="button" data-close>Stäng</button>
       </div>`
-    this.renderBook($(sheet, "[data-book]"), false)
+    this.renderBook($(sheet, "[data-book]"), null)
     delete sheet.dataset.picking
     sheet.hidden = false
     $(sheet, "[data-close]").addEventListener("click", () => {
@@ -509,7 +573,7 @@ export class Story {
     sheet.innerHTML = `
       <div class="sheet-card is-picking">
         <h2 data-prompt></h2>
-        <div class="book" data-book></div>
+        <div data-book></div>
         <div class="sheet-actions">
           <button class="ui-button ui-filled ui-primary" type="button" data-show disabled></button>
           <button class="ui-button ui-tonal" type="button" data-cancel>Inte än</button>
@@ -518,9 +582,9 @@ export class Story {
     $(sheet, "[data-prompt]").textContent = this.fill(prompt)
     const show = $<HTMLButtonElement>(sheet, "[data-show]")
     show.textContent = count === 2 ? "Lägg ihop" : "Visa"
-    this.renderBook($(sheet, "[data-book]"), true)
-    sheet.hidden = false
     const picked: EntryId[] = []
+    this.renderBook($(sheet, "[data-book]"), picked)
+    sheet.hidden = false
     const book = $(sheet, "[data-book]")
     book.addEventListener("click", (event) => {
       const button = (event.target as HTMLElement).closest<HTMLElement>(
@@ -594,9 +658,12 @@ export class Story {
       return
     }
     this.setTask(`Vittnesmål: ${title}`, "testimony")
-    await this.narrate(
-      "Lyssna. Tryck på ”Invänd!” när något inte stämmer med det du vet.",
-    )
+    if (!this.flags.taught) {
+      this.flags.taught = 1
+      await this.narrate(
+        "Lyssna. Tryck på ”Invänd!” när något inte stämmer med det du vet.",
+      )
+    }
     while (found < need) {
       const statement = statements[index]
       if (!statement) break
@@ -669,7 +736,8 @@ export class Story {
       if (hint && misses >= 2) await this.thought(hint)
     }
     this.setTask("")
-    this.gain(gives)
+    this.gain(gives, true)
+    sfx("star", 0.5)
     await this.thought(ENTRIES[gives].text)
   }
 
@@ -1099,7 +1167,7 @@ export class Story {
         <h1 data-heading></h1>
         <div data-lines></div>
         <h2>Förklädet <small data-count></small></h2>
-        <div class="book" data-book></div>
+        <div data-book></div>
         <p class="end-note">Det här är en prototyp. Berätta för Claude vad du lade märke till, vad du misstänkte och vad som kändes segt.</p>
         <button class="ui-button ui-filled ui-primary" type="button" data-again>Spela igen</button>
       </div>`
@@ -1111,7 +1179,7 @@ export class Story {
     }
     $(screen, "[data-count]").textContent =
       `${this.book.length} av ${Object.keys(ENTRIES).length}`
-    this.renderBook($(screen, "[data-book]"), false)
+    this.renderBook($(screen, "[data-book]"), null)
     screen.hidden = false
     $(screen, "[data-again]").addEventListener("click", () => {
       Story.forget()

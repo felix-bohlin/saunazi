@@ -361,7 +361,8 @@ The whole night is playable at `/ladles` (`src/prototype/ladles/`).
   - `notebook.ts`: every entry the player can learn
   - `story.ts`: the runtime
   - `art.ts`: the closeups
-- **The notebook ("förklädet")** holds items, notes, deductions and the sounds from the dark. Entries arrive as toasts.
+- **The notebook ("förklädet")** holds items, notes, deductions and the sounds from the dark. Entries arrive as toasts. Chips filter it by kind, and notes are grouped by hour, newest first.
+- **Pacing:** no more than about eight lines in a row without a choice, except at chapter endings and the dawn climax. Chapter VI is a hub of four places in any order, then the deck.
 - **Cross-examination:** a testimony loops statement by statement. "Invänd!" opens the notebook to pick what contradicts it. A hit that breaks the testimony gets the "NU LJUGER DU!" cut-in. A miss gets a rebuff, and every second miss a hint.
 - **Deductions:** pick two entries that belong together. A matching pair gives a new deduction.
 - **Heat:** the meter fills as you throw. In chapter II, heat is what makes Pertti talk and drives Kallfors out; at dawn it cracks him.

@@ -156,6 +156,8 @@ export const dawn = async (ctx: Ctx) => {
       "keeper",
       "Ni har rätt. Jag tog er krona. Jag höll lampan släckt, och när han ropade mitt namn gick jag tillbaka in.",
     )
+    if (story.flags.krona === 1)
+      await story.say("keeper", "Den ligger på botten av vaken nu.")
     await story.say("kallfors", "Så. Då är vi överens.")
     await story.say("keeper", "Nej. Då är vi två.")
   }

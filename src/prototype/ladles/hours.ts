@@ -1,4 +1,4 @@
-import { hands, ledger, poem, POEM_LINES } from "./art.ts"
+import { hands, ledger, poem } from "./art.ts"
 import { SPOT } from "./scene.ts"
 import { floor, lower, stage, upper, type Ctx } from "./stage.ts"
 
@@ -199,7 +199,13 @@ export const ch1 = async (ctx: Ctx) => {
     "cameBack",
     "Grinden är låst. Ingen har gått i land sedan klockan tio.",
   )
-  await story.choose(["Säg det högt."])
+  const aloud = await story.choose(["Säg det högt.", "Viska det till Agda."])
+  if (aloud === 1) {
+    await story.say(
+      "agda",
+      "Säg det högt, lilla vän. Annars har du inte sagt det.",
+    )
+  }
   await story.say(
     "keeper",
     "Någon följde honom till stegen. Och den som gjorde det sitter fortfarande här.",
@@ -208,8 +214,10 @@ export const ch1 = async (ctx: Ctx) => {
   story.sound("log", 0.6)
   await story.wait(900)
   await story.say("pertti", "Olycka.")
-  await story.say("kallfors", "Det är allvarliga ord, badmästare.")
-  await story.say("kallfors", "Kom ihåg vem som betalar er lön.")
+  await story.say(
+    "kallfors",
+    "Det är allvarliga ord, badmästare. Kom ihåg vem som betalar er lön.",
+  )
   await story.say(
     "kallfors",
     "Vi samlas här igen klockan tolv. Ingen lämnar pontonen.",
@@ -435,24 +443,44 @@ export const ch2 = async (ctx: Ctx) => {
   }
   await story.wait(700)
   await story.say("pertti", "…Ja.")
+  const why = await story.choose(["”Varför?”", "”Hur?”"])
+  if (why === 0)
+    await story.say(
+      "pertti",
+      "Finland vill ut ur kriget. Någon måste fråga Moskva hur.",
+    )
   await story.say(
     "pertti",
-    "Finland vill ut ur kriget. Någon måste fråga Moskva hur. Jag frågar fröken Strand. Fröken Strand frågar Moskva. Vi pratar med vatten, för väggarna här har öron.",
-  )
-  await story.say(
-    "pertti",
-    "Kort, kort, långt betyder: är vi ensamma. Långt, kort, långt, långt betyder: ja.",
+    "Med vatten. Väggarna här har öron. Kort, kort, långt: är vi ensamma? Långt, kort, långt, långt: ja.",
   )
   await story.narrate(
     "Pertti har sagt fler ord i natt än på hela förra året. Något är mycket fel.",
   )
+  await story.thought("Någon svarade honom. Vem?")
+  const suspects = ["Agda", "Kullberg", "Vivi"]
+  for (;;) {
+    const pick =
+      suspects[await story.choose(suspects.map((name) => `Titta på ${name}`))]
+    if (pick === "Vivi") break
+    suspects.splice(suspects.indexOf(pick ?? ""), 1)
+    if (pick === "Agda")
+      await story.say(
+        "agda",
+        "Inte jag, lilla vän. Jag kastar inte vatten på folk. Jag har uppfostran.",
+      )
+    if (pick === "Kullberg")
+      await story.say(
+        "kullberg",
+        "Jag? Jag kan inte morse! Jag kan knappt räkna mina egna kronor!",
+      )
+  }
   await story.say(
     "vivi",
-    "Ja. Det var jag som svarade. Vi satt här i mörkret och kastade vatten på varandra som två idioter.",
+    "Ja. Det var jag. Vi satt här i mörkret och kastade vatten på varandra som två idioter.",
   )
   await story.say(
     "vivi",
-    "Och nej, jag dödade inte er bokhållare. Jag trodde att han förföljde mig. Jag trodde att dikterna var hot.",
+    "Och nej, jag dödade inte er bokhållare. Jag trodde att dikterna var hot.",
   )
   story.gain("perttiVivi")
   await story.say("kullberg", "Spioner! På mitt torsdagsbad!")
@@ -534,19 +562,18 @@ export const ch3 = async (ctx: Ctx) => {
   })
   story.sound("scratch", 0.5)
   await story.say("kullberg", "Va? Det där är mitt! Det är… jag hittade det!")
-  await story.closeup(poem, "En dikt. Prydlig handstil. ”Till fröken S.”")
-  story.gain("poem")
+  await story.narrate("Ett hopvikt papper. En dikt. ”Till fröken S.”")
   const aloud = await story.choose(["Läs den högt.", "Läs den tyst."])
-  if (aloud === 1) {
-    await story.narrate("Du läser den tyst. Vivi ser på dig.")
-    await story.say("vivi", "Läs den högt. Den är till mig, eller hur?")
-  }
-  await story.say("keeper", POEM_LINES.slice(0, 5).join(" / "))
-  await story.say("keeper", POEM_LINES.slice(5).join(" / "))
-  await story.wait(1200)
-  await story.narrate("Ingen säger något. Kaminen knäpper.")
-  await story.say("vivi", "Hundrafyrtiotre torsdagar.")
-  await story.say("vivi", "Det var inte hot. Det var… det här.")
+  if (aloud === 1)
+    await story.say("vivi", "Nej. Läs den högt. Den är till mig, eller hur?")
+  await story.closeup(poem, "Du läser den högt. Ingen avbryter dig.")
+  story.gain("poem")
+  story.sound("log", 0.5)
+  await story.wait(1400)
+  await story.say(
+    "vivi",
+    "Hundrafyrtiotre torsdagar. Det var inte hot. Det var… det här.",
+  )
   await story.say("vivi", "Och jag sa åt honom att sluta förfölja mig.")
   await story.narrate(
     "Vivi Strand från Klubb Albatross drar handduken över ansiktet. Ingen tittar på henne.",
