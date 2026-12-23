@@ -260,7 +260,7 @@ export const accident = async (
   scene.remove("kallfors")
   story.sound("honk")
   await story.narrate(
-    "Träskorna klapprar i väg över däcket. Någonstans under pontonen väser Gustav. Han har inte glömt, och det har inte du heller.",
+    "Träskorna klapprar i väg över däcket. Någonstans under pontonen väser Gunde. Han har inte glömt, och det har inte du heller.",
   )
   return story.end(result, [
     "Kallfors är fortfarande ordförande i Hornstulls Badsällskap, och loggboken är i sin ordning.",

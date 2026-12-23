@@ -37,7 +37,7 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
   gustav: [
     {
       id: "gustavClogs",
-      text: "Gustav är svanen som bor under pontonen. Han avskyr alla människor, men allra mest avskyr han träskor. Han kläcktes i Sätra och har aldrig kommit över det.",
+      text: "Gunde är svanen som bor under pontonen. Han avskyr alla människor, men allra mest avskyr han träskor. Han kläcktes i Sätra och har aldrig kommit över det.",
     },
   ],
   kallfors: [
@@ -212,7 +212,7 @@ export const prologue = (ctx: Ctx) => {
         scene.clearPrints()
         await story.say(
           "agda",
-          "Så fint det blev! Gustav ligger väl där nere någonstans och planerar något otyg.",
+          "Så fint det blev! Gunde ligger väl där nere någonstans och planerar något otyg.",
         )
         await story.narrate("En badmästare ser allt men säger inget.")
         await story.lookAt(
@@ -254,7 +254,7 @@ export const prologue = (ctx: Ctx) => {
         )
         const bird = await story.choose([
           "Ja, direktörn.",
-          "Gustav tycker inte om träskor, direktörn.",
+          "Gunde tycker inte om träskor, direktörn.",
         ])
         if (bird === 1)
           await story.say(
@@ -264,7 +264,7 @@ export const prologue = (ctx: Ctx) => {
         await story.walk("kallfors", SPOT.ledger, "stand", false)
         await story.say(
           "agda",
-          "Kalla fötter har han, och regler för allting. Och så har han fyrtiosex i skor! Ingen här har större träskor, och det har Gustav aldrig kunnat förlåta.",
+          "Kalla fötter har han, och regler för allting. Och så har han fyrtiosex i skor! Ingen här har större träskor, och det har Gunde aldrig kunnat förlåta.",
         )
         story.gain("kallfors46", true)
         story.gain("gustavClogs", true)
@@ -766,7 +766,7 @@ export const prologue = (ctx: Ctx) => {
         window.clearInterval(clogs)
         story.sound("honk", 1, FROM.swan)
         scene.hiss()
-        await story.hear("[Gustav väser]", FROM.swan, {
+        await story.hear("[Gunde väser]", FROM.swan, {
           faint: [
             {
               at: FROM.belowFloor,

@@ -119,7 +119,7 @@ export const ch4 = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Gustav avskyr alla, men allra mest avskyr han träskor.",
+            "Gunde avskyr alla, men allra mest avskyr han träskor.",
           )
           await story.say(
             "kari",
@@ -614,11 +614,11 @@ export const ch6 = async (ctx: Ctx) => {
         await story.thought(
           "Han hörde mig i mörkret. Han vet att någon har sett honom, så nu har han gjort sig av med träskorna.",
         )
-        await story.task("Gå ut till Gustav", SPOT.ladder, { pose: "stand" })
+        await story.task("Gå ut till Gunde", SPOT.ladder, { pose: "stand" })
         scene.hiss()
         story.sound("honk")
         await story.narrate(
-          "Gustav ligger på något och är rasande. Det är en enorm träsko. Den som slängde den tänkte visst inte på att trä flyter.",
+          "Gunde ligger på något och är rasande. Det är en enorm träsko. Den som slängde den tänkte visst inte på att trä flyter.",
         )
         story.gain("floatingClog")
       } else {

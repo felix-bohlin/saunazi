@@ -150,7 +150,7 @@ In English:
   - the ice breaking
 - **Her problem:** she's the eyewitness, but she can't speak without sinking the boat.
 
-### Gustav, the swan
+### Gunde, the swan
 
 - A Stockholm mute swan who lives under the pontoon and hates everyone, clogs most of all.
 - In the finale he bites Kallfors.
@@ -174,7 +174,7 @@ In English:
 | 21:28      | Kallfors writes in the ledger: "21:45 Övning genomförd. Allt i ordning." (Drill complete. All in order.)                                                                                                                                                                                                                                   |
 | 21:30      | Sirens. Every light goes out. Pertti and Vivi are in the black sauna. Kullberg is at the lockers. Agda is at the far corner of the deck with her blue lamp. Kari is under the deck. You are in the woodshed, stoking.                                                                                                                      |
 | 21:33      | Kallfors goes to the cooling room: "Herr Empsson. Society business. A word outside." Andreas follows. He always follows the rules, but Kallfors hurries him past the clog rack, so he goes barefoot.                                                                                                                                       |
-| 21:36      | At the ladder: "Who do you report to?" "I'm a bookkeeper." Gustav hisses at the clogs.                                                                                                                                                                                                                                                     |
+| 21:36      | At the ladder: "Who do you report to?" "I'm a bookkeeper." Gunde hisses at the clogs.                                                                                                                                                                                                                                                      |
 | 21:40      | "I'm telling the keeper about this." Kallfors pushes him through the thin ice and holds him under. Andreas gets out one word: your name. If you open the woodshed door, there's only darkness and Agda's voice: "Just someone taking a dip, dear. Back inside before you freeze." If you stay, you hear her pass the door saying the same. |
 | 21:42      | Kallfors walks back to the changing room, dries his feet and sits by the ledger in the dark.                                                                                                                                                                                                                                               |
 | 21:45      | The drill ends and the city lights come back. The pontoon stays dark, because you keep it dark.                                                                                                                                                                                                                                            |
@@ -191,7 +191,7 @@ This is the central puzzle. The player was there during the drill and heard ever
 - water throws in a strange rhythm
 - a locker door
 - clogs on wood
-- Gustav hissing
+- Gunde hissing
 - ice cracking
 - your name
 - Agda's voice
@@ -207,7 +207,7 @@ Each time you place someone, their part of the dark lights up. The last part to 
 | Frozen footprints: two sets to the ladder, one back                   | You see them at 22:05, alone with your lamp; you work out what they mean in round 1 | The deck was scraped at 21:00, so two people went to the ladder after that, and only one came back.                               |
 | A four-toed left foot                                                 | The prints, plus "nine toes" from the prologue                                      | One set is Andreas.                                                                                                               |
 | Clog prints, size 46                                                  | The prints and the clog rack, where sizes are painted on the soles                  | Only Kallfors wears 46.                                                                                                           |
-| Gustav hisses only at clogs                                           | Prologue; the hiss in the dark at 21:36                                             | Someone in clogs was on the deck during the drill.                                                                                |
+| Gunde hisses only at clogs                                            | Prologue; the hiss in the dark at 21:36                                             | Someone in clogs was on the deck during the drill.                                                                                |
 | Kallfors's alibi: he wrote the ledger in the changing room at 21:45   | His statement, round 2                                                              | Until 21:50 the changing room was pitch black, because you made it so. Nobody writes a neat line in the dark. He wrote it before. |
 | Kullberg: "The changing room was empty. I'd know. I was robbing it."  | Round 4, once he's found                                                            | Kallfors wasn't where he said.                                                                                                    |
 | The "sledding" scar                                                   | Observing Kallfors; Kullberg knows legation men with the same scar                  | A German student fencing scar. He lied.                                                                                           |
@@ -314,7 +314,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
   - You ask the room "Får jag kasta på?" and the whole bench answers "Kasta på!" The room picks a side.
   - With every throw the heat climbs, and his Swedish cracks.
   - At the top of the heat the confession comes out in full Germlish: "Tre skopor ist keine Bastu, ihr Schwächlinge!"
-  - He bolts for the deck. Gustav is waiting.
+  - He bolts for the deck. Gunde is waiting.
 
 ### Epilogue
 
@@ -361,7 +361,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 - **Your pockets.** You're the only one who can carry evidence: the poems, the ledger page, the krona. Every tip you've ever taken is in there with them.
 - **The dark fifteen minutes.** The black timeline that lights up as you solve it. It's both the evidence board and a picture of everything you didn't see.
 - **Pertti's word count,** shown on screen as a running gag.
-- **Sätra, the rival sauna.** Everyone on the pontoon agrees that the bathhouse at Sätra is a disgrace, and it's the one thing they all agree on. Its steam is lukewarm, its regulars take seven ladles and still wear cardigans, and its winter bathers swim in August with a lifeguard. Gustav was hatched there and has never forgiven it. Andreas lived there and never told a soul: the brother-in-law line (19:00), his cough (19:20), the return ticket in his coat (22:00), the deduction after the poem (01:00) and the answer to "He never said where he lived" (06:00). Pertti spends one of his precious words on it. Keep it to steam snobbery, never anything that reads as a real claim about the real place.
+- **Sätra, the rival sauna.** Everyone on the pontoon agrees that the bathhouse at Sätra is a disgrace, and it's the one thing they all agree on. Its steam is lukewarm, its regulars take seven ladles and still wear cardigans, and its winter bathers swim in August with a lifeguard. Gunde was hatched there and has never forgiven it. Andreas lived there and never told a soul: the brother-in-law line (19:00), his cough (19:20), the return ticket in his coat (22:00), the deduction after the poem (01:00) and the answer to "He never said where he lived" (06:00). Pertti spends one of his precious words on it. Keep it to steam snobbery, never anything that reads as a real claim about the real place.
 - **Agda as the hint giver.** Her hints are always true and never complete. Your notebook keeps them, so after the reveal you can reread what she left out.
 - **The cut-in.** When a contradiction lands, the keeper shouts "NU LJUGER DU!" (now you're lying!) with the same jarring effect as the judges in the plunge prototype.
 
@@ -373,16 +373,16 @@ About 2–3 hours: the prologue 15–20 minutes, each hour 15–20 minutes, dawn
 
 Kallfors is the killer on every path, so the clues stay fair. What branches is who stands with the keeper at dawn. The rules live in `paths.ts`.
 
-| Crossroads       | Choice                    | What it changes                                                                                                                                                                                  |
-| ---------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 21:40, the voice | Walk towards it           | You see a shadow fold the glasses. Kallfors heard the door: he puts you under suspicion at 23:00 (doubt +1), which also breaks his alibi, and he throws his clogs in the hole. Gustav keeps one. |
-|                  | Stay at your post         | The clogs stay in the rack, ice and all.                                                                                                                                                         |
-| 00:00, the code  | Forget the throws         | Vivi and Pertti decide for themselves at dawn.                                                                                                                                                   |
-|                  | Hold the code over them   | Vivi tells you she heard clogs leave the changing room. They speak at dawn even if you name Agda, but only because they must, unless you release them at 05:00.                                  |
-| 02:00, Kari      | Hide her                  | Agda stays your ally.                                                                                                                                                                            |
-|                  | Bring her in as a witness | Vivi believes you (doubt −1), but Kallfors locks Kari in. Agda will lie at dawn to get her out, unless you unlock the door at 05:00 (doubt +1).                                                  |
-| 03:00, Agda      | Keep her secret           | Nothing is lost.                                                                                                                                                                                 |
-|                  | Name her as Schwalbe      | Kallfors has what he came for. Agda, Pertti and Vivi stop trusting you.                                                                                                                          |
+| Crossroads       | Choice                    | What it changes                                                                                                                                                                                 |
+| ---------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 21:40, the voice | Walk towards it           | You see a shadow fold the glasses. Kallfors heard the door: he puts you under suspicion at 23:00 (doubt +1), which also breaks his alibi, and he throws his clogs in the hole. Gunde keeps one. |
+|                  | Stay at your post         | The clogs stay in the rack, ice and all.                                                                                                                                                        |
+| 00:00, the code  | Forget the throws         | Vivi and Pertti decide for themselves at dawn.                                                                                                                                                  |
+|                  | Hold the code over them   | Vivi tells you she heard clogs leave the changing room. They speak at dawn even if you name Agda, but only because they must, unless you release them at 05:00.                                 |
+| 02:00, Kari      | Hide her                  | Agda stays your ally.                                                                                                                                                                           |
+|                  | Bring her in as a witness | Vivi believes you (doubt −1), but Kallfors locks Kari in. Agda will lie at dawn to get her out, unless you unlock the door at 05:00 (doubt +1).                                                 |
+| 03:00, Agda      | Keep her secret           | Nothing is lost.                                                                                                                                                                                |
+|                  | Name her as Schwalbe      | Kallfors has what he came for. Agda, Pertti and Vivi stop trusting you.                                                                                                                         |
 
 - **Doubt:** a testimony allows three wrong objections. The third ends it, adds doubt, and someone else brings out what you missed, so the night always moves on. At two doubt, Kullberg stays silent. Losing the dawn testimony always silences him.
 - **Three voices:** dawn needs three people to say "kasta på", like the three ladles.

@@ -90,7 +90,8 @@ export const NOBODY = "Badmästarn"
 const PEOPLE: Record<Speaker, Person> = {
   agda: { color: "#3d5a9a", frame: "agda_stand", name: "Agda" },
   andreas: { color: "#c8a040", frame: "andreas_stand", name: "Andreas" },
-  gustav: { color: "#c9c6bd", frame: "swan_0", name: "Gustav" },
+  // The id is from before he was renamed, and is kept since saves use it.
+  gustav: { color: "#c9c6bd", frame: "swan_0", name: "Gunde" },
   kallfors: {
     color: "#5d6f8a",
     frame: "kallfors_stand",

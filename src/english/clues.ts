@@ -90,8 +90,8 @@ export const CLUES: Record<string, string> = {
   "21:34 · Någon i träskor går över däcket, och någon går barfota bredvid.":
     "21:34 · Someone in clogs crosses the deck, and someone barefoot walks beside them.",
   "21:34 Träskor och bara fötter": "21:34 Clogs and bare feet",
-  "21:35 · Gustav väser.": "21:35 · Gustav hisses.",
-  "21:35 Gustav väser": "21:35 Gustav hisses",
+  "21:35 · Gunde väser.": "21:35 · Gunde hisses.",
+  "21:35 Gunde väser": "21:35 Gunde hisses",
   "21:35 · Någon nyser under golvet i vedboden.":
     "21:35 · Someone sneezes under the floor of the woodshed.",
   "21:35 En nysning under golvet": "21:35 A sneeze under the floor",
@@ -129,8 +129,8 @@ export const CLUES: Record<string, string> = {
   "Kallfors fick ärret när han fäktades på ett tyskt universitet, inte i en kälkolycka.":
     "Kallfors got the scar from fencing at a German university, not in a sledging accident.",
   "Ärret är från fäktning": "The scar is from fencing",
-  "En träsko i storlek 46. Någon har slängt den i vaken, och Gustav låg på den.":
-    "A size 46 clog. Someone threw it into the hole in the ice, and Gustav was sitting on it.",
+  "En träsko i storlek 46. Någon har slängt den i vaken, och Gunde låg på den.":
+    "A size 46 clog. Someone threw it into the hole in the ice, and Gunde was sitting on it.",
   "Träskon i vaken": "The clog in the water",
   "Ett par träskor i storlek 46 med is under sulorna. De stod längst in i träskostället.":
     "A pair of size 46 clogs with ice under the soles. They were at the far end of the clog rack.",
@@ -144,7 +144,7 @@ export const CLUES: Record<string, string> = {
   "Andreas glasögon låg hopfällda på isen vid stegen.":
     "Andreas’s glasses were lying folded on the ice by the ladder.",
   "Hopfällda glasögon": "Folded glasses",
-  "Gustav avskyr träskor": "Gustav hates clogs",
+  "Gunde avskyr träskor": "Gunde hates clogs",
   "Kallfors säger att han hörde dörren till vedboden under larmet. Den hörs bara om man är ute på däcket.":
     "Kallfors says he heard the woodshed door during the alarm. You can only hear it if you are out on the deck.",
   "Kallfors hörde dörren": "Kallfors heard the door",

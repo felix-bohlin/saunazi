@@ -134,7 +134,7 @@ export const dawn = async (ctx: Ctx) => {
           await story.say(
             "keeper",
             story.flags.voice
-              ? "Ni slängde era träskor i vaken i natt, direktörn. Men trä flyter, och Gustav har legat på den ena. Den är i storlek 46, precis som spåren till stegen."
+              ? "Ni slängde era träskor i vaken i natt, direktörn. Men trä flyter, och Gunde har legat på den ena. Den är i storlek 46, precis som spåren till stegen."
               : "Era träskor står längst in i träskostället, med is under sulorna. De är i storlek 46, precis som spåren till stegen.",
           )
           await story.say(
@@ -340,16 +340,16 @@ export const dawn = async (ctx: Ctx) => {
   await story.walk("kallfors", floor(SPOT.ladder.x - 6))
   scene.hiss()
   story.sound("honk")
-  await story.caption("[Gustav väser]", { x: SPOT.ladder.x, y: 150 }, 1400)
+  await story.caption("[Gunde väser]", { x: SPOT.ladder.x, y: 150 }, 1400)
   await story.narrate(
-    "Gustav har väntat hela natten på en man i träskor. Nu står han där, och han har inte ens skor på sig.",
+    "Gunde har väntat hela natten på en man i träskor. Nu står han där, och han har inte ens skor på sig.",
   )
   story.sound("snap")
   scene.cast("kallfors", floor(SPOT.ladder.x + 4), "sit")
   story.sound("thud")
   scene.setFrost(SPOT.ladder.x + 4)
   await story.narrate(
-    "Gustav hugger till. Kallfors halkar och sätter sig på sin egen blöta handduk, och på tre sekunder har den frusit fast i däcket.",
+    "Gunde hugger till. Kallfors halkar och sätter sig på sin egen blöta handduk, och på tre sekunder har den frusit fast i däcket.",
   )
   story.sound("ice", 0.6)
   await story.say("kallfors", "Ich… jag… jag sitter fast.")

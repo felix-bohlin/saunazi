@@ -496,7 +496,7 @@ test("what is faint in the dark is heard by listening there", async ({
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.goto("/?from=21:30")
   await playOn(page, "[data-ear]")
-  const swan = page.locator(".heard", { hasText: "Gustav" })
+  const swan = page.locator(".heard", { hasText: "Gunde" })
   await expect(swan).toBeAttached({ timeout: 20_000 })
   await expect(swan).not.toHaveClass(/is-clear/)
   await page.mouse.move(...(await middle(page, "[data-ear]", 0.2, 0.82)))

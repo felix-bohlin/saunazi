@@ -12,8 +12,8 @@ export const STORY: Record<string, string> = {
     "He has only four toes on his left foot. He lost the fifth in a skating accident in 1909, and he is happy to tell anyone who asks.",
   "Hans runda glasögon immar igen hela tiden. Var fjärde minut torkar han av dem på handduken, punktligt som ett urverk.":
     "His round glasses keep steaming up. Every four minutes he wipes them on his towel, regular as clockwork.",
-  "Gustav är svanen som bor under pontonen. Han avskyr alla människor, men allra mest avskyr han träskor. Han kläcktes i Sätra och har aldrig kommit över det.":
-    "Gustav is the swan who lives under the pontoon. He hates everyone, but most of all he hates clogs. He was hatched in Sätra and has never got over it.",
+  "Gunde är svanen som bor under pontonen. Han avskyr alla människor, men allra mest avskyr han träskor. Han kläcktes i Sätra och har aldrig kommit över det.":
+    "Gunde is the swan who lives under the pontoon. He hates everyone, but most of all he hates clogs. He was hatched in Sätra and has never got over it.",
   "”Jag fryser om fötterna”, säger han och slår ihop träskorna. ”Kalla fötter har jag haft i hela mitt liv. Det är därför jag går i de här.” Det låter som om han läser ur ett läkarintyg.":
     "“My feet are cold,” he says, and clacks his clogs together. “I have had cold feet all my life. That is why I wear these.” It sounds as if he is reading from a doctor’s note.",
   "Han har ett långt, snett ärr på vänster kind. ”Kälkolycka”, säger han innan du hinner fråga. Det gör han alltid.":
@@ -64,8 +64,8 @@ export const STORY: Record<string, string> = {
   "Blöta fotspår fryser fast i däcket och blir vita av frost. Du skrapar däcket en gång i timmen, så hittar du spår efter det vet du att de är nya.":
     "Wet footprints freeze to the deck and turn white with frost. You scrape the deck once an hour, so any prints you find after that must be new.",
   "Skrapa däcket": "Scrape the deck",
-  "Så fint det blev! Gustav ligger väl där nere någonstans och planerar något otyg.":
-    "Now doesn’t that look nice! I suppose Gustav is down there somewhere, planning some mischief.",
+  "Så fint det blev! Gunde ligger väl där nere någonstans och planerar något otyg.":
+    "Now doesn’t that look nice! I suppose Gunde is down there somewhere, planning some mischief.",
   "En badmästare ser allt men säger inget.":
     "A keeper sees everything and says nothing.",
   "Tryck på Agda för att titta närmare på henne":
@@ -78,12 +78,12 @@ export const STORY: Record<string, string> = {
   "God afton, badmästarn. Tolv minuter per omgång, träskor på däcket av hygieniska skäl, och man frågar innan man kastar på.":
     "Good evening, keeper. Twelve minutes a round, clogs on the deck for reasons of hygiene, and one asks before one throws water.",
   "Ja, direktörn.": "Yes, Director.",
-  "Gustav tycker inte om träskor, direktörn.":
-    "Gustav doesn’t like clogs, Director.",
+  "Gunde tycker inte om träskor, direktörn.":
+    "Gunde doesn’t like clogs, Director.",
   "Då får han vänja sig. Det har alla andra fått göra.":
     "Then he will have to get used to them. Everyone else has.",
-  "Kalla fötter har han, och regler för allting. Och så har han fyrtiosex i skor! Ingen här har större träskor, och det har Gustav aldrig kunnat förlåta.":
-    "Cold feet, that man, and a rule for everything. And he takes a size forty-six! Nobody here has bigger clogs, and Gustav has never been able to forgive it.",
+  "Kalla fötter har han, och regler för allting. Och så har han fyrtiosex i skor! Ingen här har större träskor, och det har Gunde aldrig kunnat förlåta.":
+    "Cold feet, that man, and a rule for everything. And he takes a size forty-six! Nobody here has bigger clogs, and Gunde has never been able to forgive it.",
   "Vik handdukarna i omklädningsrummet": "Fold the towels in the changing room",
   "Badmästarn, får jag tala med er ett ögonblick?":
     "Keeper, may I have a word with you?",
@@ -232,7 +232,7 @@ export const STORY: Record<string, string> = {
     "[two people whisper, and one of them counts quietly]",
   "[någon i träskor går över däcket, och någon går barfota bredvid]":
     "[someone in clogs crosses the deck, and someone barefoot walks beside them]",
-  "[Gustav väser]": "[Gustav hisses]",
+  "[Gunde väser]": "[Gunde hisses]",
   "[någon nyser under golvet]": "[someone sneezes under the floor]",
   "[någon bläddrar bland papper i ett skåp]":
     "[someone leafs through papers in a locker]",
@@ -429,8 +429,8 @@ export const STORY: Record<string, string> = {
     "Nobody says anything. The only sound is the crackling of the stove.",
   "Det där är en allvarlig anklagelse, badmästarn. Glöm inte vem som betalar er lön. Vi ses här igen klockan tolv, och ingen får lämna pontonen.":
     "That is a serious accusation, keeper. Do not forget who pays your wages. We meet here again at twelve, and nobody leaves the pontoon.",
-  "Hans träskor klapprar över däcket, och under pontonen väser Gustav.":
-    "His clogs clatter across the deck, and under the pontoon Gustav hisses.",
+  "Hans träskor klapprar över däcket, och under pontonen väser Gunde.":
+    "His clogs clatter across the deck, and under the pontoon Gunde hisses.",
   "Agda har suttit och tittat ut mot isen hela kvällen, så du torkar av rutan och tittar du också. Långt där ute går en mörk ränna i isen, som om någon hade rott där.":
     "Agda has been looking out at the ice all night, so you wipe the window and look too. Far out there a dark channel runs through the ice, as if someone had been rowing there.",
   "Han har ställt träskorna prydligt vid dörren. ”Jag fryser om fötterna”, säger han. ”Det har jag alltid gjort.”":
@@ -714,8 +714,8 @@ export const STORY: Record<string, string> = {
     "You saw a blue light. So did I.",
   "Jeg så et lys. Det var ikke mitt lys. Spør ikke mer om lyset.":
     "I saw a light. It was ikke my light. Ask no more about the light.",
-  "Gustav avskyr alla, men allra mest avskyr han träskor.":
-    "Gustav hates everyone, but most of all he hates clogs.",
+  "Gunde avskyr alla, men allra mest avskyr han träskor.":
+    "Gunde hates everyone, but most of all he hates clogs.",
   "Da hveste den mot treskoene. Ja. Det passer.":
     "Then it hissed at the clogs. Ja. That fits.",
   "Kari säger att hon inte hörde några röster. Men jag hörde ju själv något borta vid stegen.":
@@ -933,9 +933,9 @@ export const STORY: Record<string, string> = {
     "There is a gap at the far end of the clog rack. The dust shows that a pair of big clogs used to stand there.",
   "Han hörde mig i mörkret. Han vet att någon har sett honom, så nu har han gjort sig av med träskorna.":
     "He heard me in the dark. He knows that someone saw him, so now he has got rid of the clogs.",
-  "Gå ut till Gustav": "Go out to Gustav",
-  "Gustav ligger på något och är rasande. Det är en enorm träsko. Den som slängde den tänkte visst inte på att trä flyter.":
-    "Gustav is sitting on something, and he is furious. It is an enormous clog. Whoever threw it in forgot that wood floats.",
+  "Gå ut till Gunde": "Go out to Gunde",
+  "Gunde ligger på något och är rasande. Det är en enorm träsko. Den som slängde den tänkte visst inte på att trä flyter.":
+    "Gunde is sitting on something, and he is furious. It is an enormous clog. Whoever threw it in forgot that wood floats.",
   "Längst in i träskostället står ett par träskor med is under sulorna. De är i storlek 46.":
     "At the far end of the clog rack is a pair of clogs with ice under the soles. They are size 46.",
   "Vem äger träskorna? Välj två ledtrådar.":
@@ -1056,8 +1056,8 @@ export const STORY: Record<string, string> = {
     "But nobody can know ahead of time that all went well.",
   "Han säger att han inte har varit ute på däcket. Men någon gick där i stora träskor.":
     "He says he hasn’t been out on the deck. But someone walked there in big clogs.",
-  "Ni slängde era träskor i vaken i natt, direktörn. Men trä flyter, och Gustav har legat på den ena. Den är i storlek 46, precis som spåren till stegen.":
-    "You threw your clogs into the water last night, Director. But wood floats, and Gustav has been sitting on one of them. It’s a size 46, just like the prints to the ladder.",
+  "Ni slängde era träskor i vaken i natt, direktörn. Men trä flyter, och Gunde har legat på den ena. Den är i storlek 46, precis som spåren till stegen.":
+    "You threw your clogs into the water last night, Director. But wood floats, and Gunde has been sitting on one of them. It’s a size 46, just like the prints to the ladder.",
   "Era träskor står längst in i träskostället, med is under sulorna. De är i storlek 46, precis som spåren till stegen.":
     "Your clogs are at the far end of the rack, with ice under the soles. They’re a size 46, just like the prints to the ladder.",
   "Det finns många i Stockholm som har stora fötter.":
@@ -1145,10 +1145,10 @@ export const STORY: Record<string, string> = {
   "Ich bin Oberst von Kaltfuß!": "Ich bin Oberst von Kaltfuß!",
   "Kaltfuß.": "Kaltfuß. Cold foot.",
   "Följ efter honom ut": "Follow him out",
-  "Gustav har väntat hela natten på en man i träskor. Nu står han där, och han har inte ens skor på sig.":
-    "All night Gustav has been waiting for a man in clogs. Now there he stands, and he isn’t even wearing shoes.",
-  "Gustav hugger till. Kallfors halkar och sätter sig på sin egen blöta handduk, och på tre sekunder har den frusit fast i däcket.":
-    "Gustav strikes. Kallfors slips and sits down on his own wet towel, and in three seconds it has frozen to the deck.",
+  "Gunde har väntat hela natten på en man i träskor. Nu står han där, och han har inte ens skor på sig.":
+    "All night Gunde has been waiting for a man in clogs. Now there he stands, and he isn’t even wearing shoes.",
+  "Gunde hugger till. Kallfors halkar och sätter sig på sin egen blöta handduk, och på tre sekunder har den frusit fast i däcket.":
+    "Gunde strikes. Kallfors slips and sits down on his own wet towel, and in three seconds it has frozen to the deck.",
   "Ich… jag… jag sitter fast.": "Ich… I… I am stuck.",
   "Nu har ni verkligen fått kalla fötter, direktörn.":
     "Now you really have got cold feet, Director.",
@@ -1403,8 +1403,8 @@ export const STORY: Record<string, string> = {
     "Nobody has ever said that to him before. It takes him a while to understand that it was an answer.",
   "Han klarar två. Den tredje kastar du själv, långsamt, och hela tiden ser du honom i ögonen.":
     "He manages two. You throw the third yourself, slowly, and look him in the eye the whole time.",
-  "Träskorna klapprar i väg över däcket. Någonstans under pontonen väser Gustav. Han har inte glömt, och det har inte du heller.":
-    "The clogs clatter away across the deck. Somewhere under the pontoon Gustav hisses. He hasn’t forgotten, and neither have you.",
+  "Träskorna klapprar i väg över däcket. Någonstans under pontonen väser Gunde. Han har inte glömt, och det har inte du heller.":
+    "The clogs clatter away across the deck. Somewhere under the pontoon Gunde hisses. He hasn’t forgotten, and neither have you.",
   "Kallfors är fortfarande ordförande i Hornstulls Badsällskap, och loggboken är i sin ordning.":
     "Kallfors is still chairman of the Hornstull Bathing Society, and the logbook is in order.",
   "Agda kom över. På den här sidan tänds aldrig hennes blå lampa mer.":
