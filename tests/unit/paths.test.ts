@@ -4,6 +4,8 @@ import {
   ending,
   knownFlags,
   standing,
+  suspected,
+  suspecting,
   voices,
   type Flags,
   type Happening,
@@ -26,8 +28,30 @@ describe("paths through the night", () => {
     expect(ending(night("tookKariIn", "freedKari"))).toBe("all")
   })
 
+  it("has everyone stand only behind a keeper who proves it", () => {
+    expect(ending(night("lostTheDawn"))).toBe("three")
+    expect(ending(night("wonTheDawn"))).toBe("all")
+  })
+
+  it("wins back a little trust at dawn, but not all of it", () => {
+    const twice = ["lostTestimony", "lostTestimony"] as const
+    expect(ending(night(...twice, "wonTheDawn"))).toBe("all")
+    expect(ending(night(...twice, "lostTestimony", "wonTheDawn"))).toBe("three")
+  })
+
+  it("makes every third wrong guess cost some trust", () => {
+    expect(night("guessed", "guessed").doubt).toBeUndefined()
+    const flags = night("guessed", "guessed", "guessed", "guessed")
+    expect(flags).toMatchObject({ doubt: 1, guesses: 4 })
+  })
+
+  it("remembers whom the keeper suspected", () => {
+    expect(suspected({})).toBeUndefined()
+    expect(suspected(suspecting({}, 0))).toBe("kallfors")
+    expect(suspected(suspecting({}, 4))).toBe("agda")
+  })
+
   it("survives a doubted keeper only with Agda", () => {
-    expect(ending(night("lostTheDawn"))).toBe("all")
     expect(ending(night("tookKariIn", "lostTestimony", "lostTestimony"))).toBe(
       "accident",
     )

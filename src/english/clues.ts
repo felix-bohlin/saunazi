@@ -262,8 +262,6 @@ export const CLUES: Record<string, string> = {
   "Agdas halsduk är skriven i morse: ”11 ÖVER”. Elva människor tog sig över fjärden i natt.":
     "Agda’s scarf is written in Morse: “11 OVER”. Eleven people got across the bay tonight.",
   "Halsduken är morse": "The scarf is Morse code",
-  "Klockan 20:30 sa Vivi till Andreas att han skulle sluta förfölja henne.":
-    "At 20:30 Vivi told Andreas to stop following her.",
   "”Sluta förfölja mig”": "“Stop following me”",
   "Andreas säger att hans svåger badar i Sätra, tar sju skopor och ändå måste ha kofta på sig.":
     "Andreas says that his brother-in-law goes to the sauna in Sätra, takes seven ladles and still has to wear a cardigan.",
@@ -286,4 +284,18 @@ export const CLUES: Record<string, string> = {
   "Du höll pontonen mörk för en krona, och när Andreas ropade på dig gick du in igen.":
     "You kept the pontoon dark for a krona, and when Andreas called for you, you went back inside.",
   "Din egen del": "Your own part",
+  "Före klockan åtta gick Agda barfota till stegen och tillbaka. Hon säger att hon bara tittade till isen.":
+    "Before eight, Agda walked barefoot to the ladder and back. She says she was only checking on the ice.",
+  "Agda var vid stegen": "Agda was at the ladder",
+  "Andreas hade märkt att Pertti kastar på i takt: kort, kort, långt. ”Räkna inte”, sa Pertti.":
+    "Andreas had noticed that Pertti throws water in a rhythm: short, short, long. “Don’t count,” said Pertti.",
+  "Andreas räknade Perttis kast": "Andreas counted Pertti’s throws",
+  "Andreas skötte Kullbergs böcker och hade frågat om femhundra kronor som Kullberg inte kunde förklara.":
+    "Andreas kept Kullberg’s books, and had asked about five hundred kronor that Kullberg could not explain.",
+  "Femhundra kronor för mycket": "Five hundred kronor too many",
+  "Kullberg går i ett par lånade träskor som är alldeles för stora för honom.":
+    "Kullberg goes about in a pair of borrowed clogs that are far too big for him.",
+  "Lånade träskor": "Borrowed clogs",
+  "Klockan 20:30 sa Vivi till Andreas att han skulle sluta förfölja henne, annars skulle hon se till att han slutade.":
+    "At 20:30 Vivi told Andreas to stop following her, or she would see to it that he did.",
 }

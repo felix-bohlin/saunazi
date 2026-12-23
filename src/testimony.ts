@@ -89,6 +89,17 @@ export class Testimony<T extends Contradiction> {
     return this.thought
   }
 
+  /** Every lie that still stands, for those who would rather be told. */
+  get untold() {
+    return this.standing
+  }
+
+  /** The room got too hot to listen in, which is as bad as being wrong. */
+  overheat(): Outcome<T> {
+    this.misses++
+    return { kind: this.lost ? "lost" : "miss", after: [] }
+  }
+
   /** Lets the statement pass. */
   next(): Aftermath {
     this.at = (this.at + 1) % this.length

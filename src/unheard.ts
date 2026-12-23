@@ -119,10 +119,9 @@ export const empty = async (
   ])
   if (answer === 0) {
     scene.cast("keeper", SPOT.stove, "work", true)
-    for (const throwIt of "-.--") {
-      story.sound("schhh", throwIt === "-" ? 1 : 0.4)
-      await story.wait(throwIt === "-" ? 700 : 320)
-    }
+    await story.morse("-.--", async () => {
+      await story.narrate("Handen tvekar. Långt, kort, långt, långt.")
+    })
     scene.cast("keeper", SPOT.bucket)
     await story.wait(900)
     await story.narrate("Ja.")

@@ -67,7 +67,7 @@ export const dawn = async (ctx: Ctx) => {
     "kallfors",
     "Jaså. Då får vi ta det från början, och ordentligt den här gången.",
   )
-  await story.testimony(
+  const won = await story.testimony(
     "Direktörens version",
     [
       {
@@ -218,6 +218,7 @@ export const dawn = async (ctx: Ctx) => {
       },
     ],
     {
+      warm: true,
       hint: () =>
         stands.agda
           ? story.say(
@@ -239,6 +240,7 @@ export const dawn = async (ctx: Ctx) => {
       },
     },
   )
+  if (won) story.happened("wonTheDawn")
   await story.wait(700)
   await story.say(
     "kallfors",
@@ -311,11 +313,8 @@ export const dawn = async (ctx: Ctx) => {
   for (const [index, line] of LINES.entries()) {
     await story.choose(["”Får jag kasta på?”"])
     if (index === 0) await story.cutIn("KASTA PÅ!")
-    if (index === 1 && !speakers.kullberg) {
-      await story.say("kullberg", "Äsch! Kasta på, då!")
-      bench.push("kullberg")
-    }
     for (const who of bench) story.bubble(who, "Kasta på!", 1600)
+    story.music("trial", Math.min(3, index + 1))
     await story.throwWater(index > 1 ? "megaSteam" : "steam")
     story.heat(index + 2)
     await story.say("kallfors", line)
@@ -332,6 +331,7 @@ export const dawn = async (ctx: Ctx) => {
   await story.wait(900)
   await story.say("pertti", "Kaltfuß.")
   story.heat(null)
+  story.music("none")
   story.sound("achtung")
   scene.swanTo(SPOT.ladder.x + 22)
   void story.walk("kallfors", floor(SPOT.saunaDoor.x + 30))
@@ -603,6 +603,8 @@ export const epilogue = async (ctx: Ctx) => {
       : !agdaHere
         ? "Agda och Kari kom över, men Agda kom aldrig tillbaka. Du lämnade ut den ena och förlorade båda."
         : "Det går inga båtar längre. Agda stickar fortfarande, men halsduken blir aldrig klar.",
+    !standing(story.flags).kullberg &&
+      "Kullberg sa aldrig något. Han hade slutat tro på dig långt före gryningen.",
     onRecord(self === 0),
     kept
       ? "Agda kom med bullen och sa ditt namn."

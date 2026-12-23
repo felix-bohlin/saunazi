@@ -206,7 +206,7 @@ Each time you place someone, their part of the dark lights up. The last part to 
 | Andreas never swims                                                   | Prologue joke; Agda and Vivi in round 1                                             | He didn't go to the ladder on his own. Someone took him.                                                                          |
 | Frozen footprints: two sets to the ladder, one back                   | You see them at 22:05, alone with your lamp; you work out what they mean in round 1 | The deck was scraped at 21:00, so two people went to the ladder after that, and only one came back.                               |
 | A four-toed left foot                                                 | The prints, plus "nine toes" from the prologue                                      | One set is Andreas.                                                                                                               |
-| Clog prints, size 46                                                  | The prints and the clog rack, where sizes are painted on the soles                  | Only Kallfors wears 46.                                                                                                           |
+| Clog prints, size 46                                                  | The prints and the clog rack, where sizes are painted on the soles                  | Kallfors wears 46, but Kullberg borrowed a pair that was far too big. The rack settles whose they are.                            |
 | Gunde hisses only at clogs                                            | Prologue; the hiss in the dark at 21:36                                             | Someone in clogs was on the deck during the drill.                                                                                |
 | Kallfors's alibi: he wrote the ledger in the changing room at 21:45   | His statement, round 2                                                              | Until 21:50 the changing room was pitch black, because you made it so. Nobody writes a neat line in the dark. He wrote it before. |
 | Kullberg: "The changing room was empty. I'd know. I was robbing it."  | Round 4, once he's found                                                            | Kallfors wasn't where he said.                                                                                                    |
@@ -385,15 +385,17 @@ Kallfors is the killer on every path, so the clues stay fair. What branches is w
 |                  | Name her as Schwalbe      | Kallfors has what he came for. Agda, Pertti and Vivi stop trusting you.                                                                                                                         |
 
 - **Doubt:** a testimony allows three wrong objections. The third ends it, adds doubt, and someone else brings out what you missed, so the night always moves on. At two doubt, Kullberg stays silent. Losing the dawn testimony always silences him.
+- **Wrong guesses:** every third wrong guess in a deduction over the whole night adds doubt. Thinking it over never does.
+- **Winning at dawn:** proving that Kallfors lied takes one doubt away. The end card lets the player go back to that testimony.
 - **Three voices:** dawn needs three people to say "kasta på", like the three ladles.
 
-| Ending         | When                                                                                      |
-| -------------- | ----------------------------------------------------------------------------------------- |
-| Alla kastar på | three or more voices, Agda among them                                                     |
-| Tom lave       | Three or more voices, with Vivi and Pertti forced. Kallfors falls, and nobody comes back. |
-| Tre röster     | Pertti, Vivi and Kullberg stand up; Agda has left with Kari                               |
-| En olycka      | Agda lied for Kari and Kullberg stays silent. Kallfors walks free.                        |
-| Svalan flyger  | You named Agda. Kallfors walks free, and Agda swims across the bay.                       |
+| Ending         | When                                                                                                                               |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Alla kastar på | Three or more voices, Agda and Kullberg among them. Kullberg only stands up if the doubt is low, so the detective work decides it. |
+| Tom lave       | Three or more voices, with Vivi and Pertti forced. Kallfors falls, and nobody comes back.                                          |
+| Tre röster     | Three voices, but Agda has left with Kari or Kullberg has stopped believing you                                                    |
+| En olycka      | Agda lied for Kari and Kullberg stays silent. Kallfors walks free.                                                                 |
+| Svalan flyger  | You named Agda. Kallfors walks free, and Agda swims across the bay.                                                                |
 
 The end card counts the endings seen and offers a way back to each crossroads.
 
@@ -408,6 +410,9 @@ The whole night is playable on the index page.
   - `dawn.ts`: dawn and the epilogue
   - `notebook.ts`: every entry the player can learn
   - `paths.ts`: the crossroads, who stands with you, and the endings
+  - `heat.ts`: how hot it is in a testimony
+  - `timeline.ts`: who was behind each sound in the dark
+  - `pace.ts`: impatient mode
   - `thursday.ts`: what the dawn choices led to, a week later
   - `unheard.ts`: dawn and epilogue when Kallfors walks free
   - `story.ts`: the runtime
@@ -417,14 +422,18 @@ The whole night is playable on the index page.
 - **Planting:** every clue a later deduction or cross-examination needs is planted on the prologue's main path, not only behind optional taps. In the prologue, facts from dialogue go into the notebook quietly; only things you're handed and things you choose to look at get a toast. If a clue is ever missing, the keeper remembers it ("Du minns: …") so the game can't get stuck.
 - **Pacing:** no more than about eight lines, or 45 seconds of reading, in a row without something to do. Chapter VI is a hub of four places in any order, then the deck.
 - **Cross-examination:** a testimony loops statement by statement. "Det stämmer inte!" opens the notebook to pick what contradicts it. A hit that breaks the testimony gets the "NU LJUGER DU!" cut-in. A miss gets a rebuff and then a hint that names more each time; the third miss ends the testimony (see The branches).
-- **Deductions:** pick two entries that belong together. A matching pair gives a new deduction.
+- **Deductions:** most ask for two entries that belong together, and a matching pair gives a new deduction. The rest are asked in the way that fits the question: point out a person, set the hands of a clock, throw Morse with the ladle or place people in the dark.
+- **Motives:** everyone but Agda has a reason to want Andreas gone, planted before the drill: he counted Pertti's throws, asked Kullberg about 500 kronor and frightened Vivi. Agda has left prints at the ladder. At 23:00 the keeper says whom they suspect.
 - **Help:** "Tänk efter" is there in every cross-examination and deduction. The first press gives a hint, the second points out the false statement and leaves a handful of entries to pick from, and the third picks the right ones. It never counts as a miss and never adds doubt. It lights up after two misses.
-- **Heat:** the meter fills as you throw. In chapter II, heat is what makes Pertti talk and drives Kallfors out; at dawn it cracks him.
+- **Heat:** in some testimonies the keeper can throw a little water or a lot. At three they sweat when they lie; at four they all go out to cool off, which counts as a wrong objection. It cools each time the statements start over. In chapter II, heat is what makes Pertti talk and drives Kallfors out; at dawn it cracks him.
+- **Back in the dark:** once Kullberg has told what he knows, and again before dawn, the keeper goes through the sounds from the drill and places everyone. The last to be placed is the keeper.
+- **Music:** quiet at night, and tighter in a testimony the closer it is to being lost. It can be turned off in the menu.
+- **Impatient mode:** chosen on the start page or in the menu. Moves are recorded the same way, so a save works with it on or off.
 - **Saving:** the game saves at the start of every chapter. On a reload, a start menu offers to continue.
 - **URL parameters:**
   - `?from=ch1` … `ch6`, `dawn`, `epilogue`: jump to a chapter with the notebook seeded from earlier chapters
   - `?from=21:30`: jump to a beat of the prologue
-  - `?flags=voice,hold,released,kariIn,kariFree,exposed,krona,doubt=2`: set what happened when jumping to a chapter
+  - `?flags=voice,hold,released,kariIn,kariFree,exposed,krona,proved,doubt=2`: set what happened when jumping to a chapter
   - `?auto`: auto mode solves every puzzle, for testing
   - `?speed=N`: shortens the waits
 

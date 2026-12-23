@@ -66,8 +66,20 @@ _Avoid_: Combination, puzzle
 What the keeper gets by thinking it over, one step at a time: a hint, then a handful to pick from, then the answer. "Tänk efter" in the game. It is never a wrong guess and never adds doubt.
 _Avoid_: Clue, cheat, easy mode
 
+**Heat**:
+How hot the sauna is during a testimony, which the keeper decides with the ladle. People sweat when they lie in the heat, and leave when it gets too hot.
+_Avoid_: Temperature, pressure
+
+**Suspect**:
+Whom the keeper says at 23:00 that they believe did it. It colours the night but is never a wrong guess.
+_Avoid_: Accused, culprit
+
+**Impatient mode**:
+"Otåligt läge" in the game. Everything moves faster, and the keeper can skip to the next choice and past puzzles. The story, the choices and the endings are the same.
+_Avoid_: Easy mode, fast forward, speedrun
+
 **Doubt**:
-How much the others have stopped believing the keeper. A lost testimony adds to it, and so do some choices.
+How much the others have stopped believing the keeper. A lost testimony adds to it, and so do every third wrong guess and some choices. Proving at dawn that Kallfors lied takes some away.
 _Avoid_: Score, health
 
 **Voice**:
