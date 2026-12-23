@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url"
 import { pack } from "./art/canvas.ts"
 import { appIcon } from "./art/icon.ts"
 import { peopleFrames } from "./art/people.ts"
+import { placeFrames } from "./art/places.ts"
 import { propFrames } from "./art/props.ts"
 import { sceneFrames } from "./art/scene.ts"
 import { traditionFrames } from "./art/traditions.ts"
@@ -21,6 +22,7 @@ const frames = [
   ...peopleFrames(),
   ...propFrames(),
   ...traditionFrames(),
+  ...placeFrames(),
 ]
 const { atlas, json } = pack(frames)
 writeFileSync(join(out, "sprites.png"), atlas.png())

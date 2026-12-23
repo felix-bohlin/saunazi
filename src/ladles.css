@@ -67,7 +67,7 @@ body {
   z-index: 1;
 }
 
-.ladles[data-mode="intro"]::before {
+.ladles:is([data-mode="intro"], [data-mode="film"])::before {
   display: none;
 }
 
@@ -767,8 +767,8 @@ body {
   white-space: normal;
 }
 
-.ladles[data-mode="intro"] .ladles-top,
-.ladles[data-mode="intro"] .ladles-task {
+.ladles:is([data-mode="intro"], [data-mode="film"])
+  :is(.ladles-top, .ladles-task) {
   visibility: hidden;
 }
 
@@ -1928,5 +1928,121 @@ span.book-icon {
 @media (max-height: 40rem) {
   .ladles-screen[data-open] {
     background: linear-gradient(rgb(5 6 12 / 0.75), rgb(5 6 12 / 0.55));
+  }
+}
+
+/* The scenes before the end card. The game is seen through the frame. */
+.ladles-film {
+  cursor: pointer;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  inset: 0;
+  overflow: hidden;
+  place-items: center;
+  position: absolute;
+  z-index: 5;
+}
+
+.film-frame {
+  aspect-ratio: 1;
+  box-shadow: 0 0 0 100vmax #05060c;
+  max-height: 100%;
+  position: relative;
+  width: 100%;
+}
+
+.film-frame::after {
+  background: #05060c;
+  content: "";
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  transition: opacity 0.4s;
+}
+
+.is-cut .film-frame::after {
+  opacity: 1;
+}
+
+/* What is remembered has faded. */
+.ladles:has(.ladles-film[data-past="true"]:not([hidden])) .ladles-game {
+  filter: sepia(0.6);
+}
+
+.film-slug {
+  color: var(--amber);
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-style: italic;
+  inset: calc(100% + 0.9rem) 0 auto;
+  margin: 0;
+  position: absolute;
+  text-align: center;
+  text-shadow: 0 2px 0 #05060c;
+  transition: opacity 0.4s;
+  z-index: 1;
+}
+
+.is-cut .film-slug {
+  opacity: 0;
+}
+
+[data-mode="film"] .bubble {
+  max-width: 12rem;
+  width: max-content;
+}
+
+.film-paper {
+  animation: paper-in 0.35s ease-out;
+  background: var(--paper);
+  box-shadow: 0 6px 0 rgb(0 0 0 / 0.45);
+  color: #1c2a50;
+  font-family: var(--typed);
+  font-size: 1.15rem;
+  left: 50%;
+  min-width: 13rem;
+  padding: 0.9rem 1.2rem;
+  position: absolute;
+  top: 12%;
+  transform: translateX(-50%) rotate(-1.5deg);
+}
+
+.film-paper p {
+  border-bottom: 1px solid #c9b994;
+  line-height: 1.5;
+  margin: 0;
+  min-height: 1.5em;
+}
+
+@keyframes paper-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 1.5rem) rotate(2deg);
+  }
+}
+
+.ladles-film .film-skip {
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  min-height: 2.75rem;
+  position: absolute;
+  right: 0.75rem;
+}
+
+@media (max-height: 40rem) {
+  .film-slug {
+    background: rgb(5 6 12 / 0.75);
+    inset: auto auto 0.6rem 0.6rem;
+    padding: 0.15rem 0.7rem;
+  }
+
+  .ladles-film .film-skip {
+    background: rgb(5 6 12 / 0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-paper {
+    animation: none;
   }
 }

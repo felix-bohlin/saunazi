@@ -21,6 +21,7 @@ import { Clock } from "./clock.ts"
 import { Deduction } from "./deduction.ts"
 import { bridgeAt } from "./bridge.ts"
 import { Ear, type Faint, type Place } from "./ear.ts"
+import type { Reel, Shot } from "./film.ts"
 import { Heat } from "./heat.ts"
 import { handful, nextStep, type Step } from "./help.ts"
 import { ICONS } from "./icons.ts"
@@ -98,6 +99,8 @@ const ASKS = "?"
 /** And when they would rather be told, or throw some water first. */
 const SKIPS = "!"
 const HEATS = "~"
+/** What they answer to a scene, to go past all of them. */
+const LEAVES = "!"
 
 /** How it shows on those who lie when it is hot. */
 const SLIPS: Partial<Record<Speaker, string>> = {
@@ -151,7 +154,7 @@ type Choosing = {
   warm?: boolean
 }
 
-export type Dark = "black" | "blackout" | "city" | "lamp" | "none"
+export type Dark = "black" | "blackout" | "city" | "dusk" | "lamp" | "none"
 
 type Person = { color: string; frame: string; name: string }
 
@@ -201,6 +204,9 @@ const html = (markup: string) => {
 /** Morse as it is shown to the player. */
 const signs = (code: string) =>
   [...code].map((sign) => (sign === "-" ? "▬" : "•")).join(" ")
+
+/** How long it is dark between two scenes, in ms, as in `.film-frame`. */
+const FILM_CUT = 420
 
 /** Seconds a toast takes to fade, as in `.ladles-toast.is-out`. */
 const TOAST_FADE = 0.4
@@ -262,6 +268,13 @@ export const MARKUP = `
   </footer>
   <div class="ladles-sheet" data-sheet hidden></div>
   <div class="ladles-cutin" data-cutin hidden><b></b></div>
+  <div class="ladles-film" data-film hidden>
+    <div class="film-frame">
+      <div class="film-paper" data-paper hidden></div>
+      <p class="film-slug" data-slug></p>
+    </div>
+    <button class="ui-button ui-text ui-small film-skip" type="button" data-skip-film>${t("Hoppa över")} ▶▶</button>
+  </div>
   <div class="ladles-screen" data-screen hidden></div>
   <div class="ladles-report" data-note hidden></div>
 </div>`
@@ -331,6 +344,8 @@ export class Story {
   /** Whether the story waits for something only the player should do. */
   private byHand = false
   private looking: Speaker | null = null
+  /** The scene that is playing, and whether it has come to its end. */
+  private showing: { ended: boolean } | null = null
   private readonly clockwork: Clock
 
   constructor(root: HTMLElement, scene: LadlesScene) {
@@ -451,6 +466,7 @@ export class Story {
     if (this.clockwork.virtual) return 1
     if (this.hurrying) return SKIPPING
     if (!this.impatient) return 1
+    if (this.showing) return LISTENING
     return this.ear ? LISTENING : FAST
   }
 
@@ -493,6 +509,8 @@ export class Story {
   /** Does what the player would rather not have to do. */
   private asked(kind: MoveKind, answer: (value?: string) => void) {
     if (this.byHand) return
+    // It came to its end while the story was catching up.
+    if (kind === "tap" && this.showing?.ended) answer()
     const chore =
       this.impatient &&
       (kind === "task" || kind === "look" || kind === "choice")
@@ -2607,6 +2625,116 @@ export class Story {
     screen.hidden = true
     this.name = name
     return name
+  }
+
+  /** Plays scenes that run by themselves. A tap goes on to the next one. */
+  async film(shots: Shot[]) {
+    this.arrive()
+    this.closeLine()
+    this.setTask("")
+    this.mode("film")
+    this.music("night")
+    this.scene.film(true)
+    const film = $(this.root, "[data-film]")
+    const leave = (event: Event) => {
+      const skips = (event.target as HTMLElement).closest("[data-skip-film]")
+      this.moves.answer("tap", skips ? LEAVES : "")
+    }
+    film.classList.add("is-cut")
+    film.hidden = false
+    film.addEventListener("click", leave)
+    for (const shot of shots) if (await this.show(shot, film)) break
+    film.removeEventListener("click", leave)
+    film.hidden = true
+    this.scene.film(false)
+    this.mode("play")
+  }
+
+  /** Plays one scene. True if the player wants to go past the rest. */
+  private async show(
+    { past = false, run, set, slug }: Shot,
+    film: HTMLElement,
+  ) {
+    this.journal.add(`film: ${slug}`)
+    const showing = { ended: false }
+    const paper = $(film, "[data-paper]")
+    let over = false
+    // Once the scene is cut off, what it waits for never comes.
+    const live = <T>(wait: Promise<T>) =>
+      new Promise<T>((resolve) => {
+        void wait.then((value) => {
+          if (!over) resolve(value)
+        })
+      })
+    const wait = (ms: number) => live(this.wait(ms))
+    const titled = (text: string) => {
+      $(film, "[data-slug]").textContent = this.fill(text)
+    }
+    const reel: Reel = {
+      cut: async (change, next) => {
+        film.classList.add("is-cut")
+        await wait(FILM_CUT)
+        this.clearBubbles()
+        change()
+        titled(next)
+        film.classList.remove("is-cut")
+      },
+      paper: async (lines) => {
+        paper.innerHTML = "<p></p>".repeat(lines.length)
+        paper.hidden = false
+        await wait(500)
+        for (const [index, line] of lines.entries()) {
+          const row = paper.children[index]
+          sfx("scratch", 0.4)
+          for (const letter of this.fill(line)) {
+            if (row) row.textContent += letter
+            await wait(55)
+          }
+          await wait(350)
+        }
+        await wait(1700)
+      },
+      say: async (who, text) => {
+        const shown = this.fill(text)
+        const ms = 1300 + shown.length * 45
+        sfx("pop", 0.3)
+        this.clearBubbles()
+        this.bubble(who, text, ms / this.pace)
+        await wait(ms + 300)
+      },
+      wait,
+      walk: (who, to, pose, flip) => live(this.walk(who, to, pose, flip)),
+    }
+    this.scene.goTo(null)
+    this.scene.setSnow(false)
+    set()
+    this.scene.snapCamera()
+    film.dataset.past = `${past}`
+    paper.hidden = true
+    titled(slug)
+    this.showing = showing
+    const tapped = this.moves.ask("tap", `film: ${slug}`)
+    film.classList.remove("is-cut")
+    this.autoplay(() => this.moves.answer("tap"), 80)
+    void run(reel).then(() => {
+      if (over) return
+      showing.ended = true
+      if (!this.clockwork.virtual) this.moves.answer("tap")
+    })
+    const answer = await tapped
+    over = true
+    this.showing = null
+    film.classList.add("is-cut")
+    if (answer === LEAVES) this.journal.add("> skips the rest")
+    await this.wait(FILM_CUT)
+    this.clearBubbles()
+    this.scene.closeUp = null
+    return answer === LEAVES
+  }
+
+  private clearBubbles() {
+    for (const { element } of this.bubbles) element.remove()
+    this.bubbles = []
   }
 
   end(result: Ending, lines: string[]) {

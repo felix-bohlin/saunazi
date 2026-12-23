@@ -9,6 +9,7 @@ import {
   voices,
 } from "./paths.ts"
 import { SPOT } from "./scene.ts"
+import { finish, type Outcome } from "./shots.ts"
 import { floor, lower, openChapter, stage, upper, type Ctx } from "./stage.ts"
 import { aWeekLater, onRecord, type Dawn } from "./thursday.ts"
 import { accident, empty, swim, unheard } from "./unheard.ts"
@@ -603,17 +604,27 @@ export const epilogue = async (ctx: Ctx) => {
     "Kaminen tar sig, som den alltid gör. Allt annat är annorlunda.",
   )
   const kept = agdaHere && agda === 0
-  const fates = [
-    "Kallfors satt på ett tåg söderut redan på måndagskvällen. Men hans namn finns kvar hos polisen.",
-    "Kallfors lämnade pontonen i en roddbåt. Ingen i Stockholm såg honom igen.",
-    "Kallfors pratade länge på Östermalm, på ett språk som han inte trodde att han kunde.",
+  const fates: Outcome[] = [
+    {
+      line: "Kallfors satt på ett tåg söderut redan på måndagskvällen. Men hans namn finns kvar hos polisen.",
+      shot: "train",
+    },
+    {
+      line: "Kallfors lämnade pontonen i en roddbåt. Ingen i Stockholm såg honom igen.",
+      shot: "boat",
+    },
+    {
+      line: "Kallfors pratade länge på Östermalm, på ett språk som han inte trodde att han kunde.",
+      shot: "salon",
+    },
   ]
+  const taken = fates[fate] ?? fates[0]!
   const decided: Dawn = {
     agda: kept ? "kept" : agdaHere ? "named" : "gone",
     confessed: self === 0,
     taker: (["police", "agda", "vivi"] as const)[fate] ?? "police",
   }
-  if (result === "empty") return empty(ctx, fates[fate] ?? "", decided)
+  if (result === "empty") return empty(ctx, taken, decided)
   await aWeekLater(ctx, decided)
   const who = kept ? "agda" : "pertti"
   scene.cast(who, SPOT.saunaDoor, "stand", true)
@@ -647,19 +658,37 @@ export const epilogue = async (ctx: Ctx) => {
   await story.say("keeper", "Tre skopor, inte fler.")
   await story.throwWater()
   await story.wait(1400)
-  const lines = [
-    fates[fate],
+  const outcomes: (Outcome | false)[] = [
+    taken,
     kept
-      ? "Vissa torsdagar tänds fortfarande Agdas blå lampa. Då tittar du åt ett annat håll."
+      ? {
+          line: "Vissa torsdagar tänds fortfarande Agdas blå lampa. Då tittar du åt ett annat håll.",
+          shot: "blueLamp",
+        }
       : !agdaHere
-        ? "Agda och Else-Marie kom över, men Agda kom aldrig tillbaka. Du lämnade ut den ena och förlorade båda."
-        : "Det går inga båtar längre. Agda stickar fortfarande, men halsduken blir aldrig klar.",
-    !standing(story.flags).kullberg &&
-      "Kullberg sa aldrig något. Han hade slutat tro på dig långt före gryningen.",
+        ? {
+            line: "Agda och Else-Marie kom över, men Agda kom aldrig tillbaka. Du lämnade ut den ena och förlorade båda.",
+            shot: "overTheIce",
+          }
+        : {
+            line: "Det går inga båtar längre. Agda stickar fortfarande, men halsduken blir aldrig klar.",
+            shot: "knitting",
+          },
+    !standing(story.flags).kullberg && {
+      line: "Kullberg sa aldrig något. Han hade slutat tro på dig långt före gryningen.",
+      shot: "silentKullberg",
+    },
     onRecord(self === 0),
     kept
-      ? "Agda kom med bullen och sa ditt namn."
-      : "Pertti kom med bullen. Han sa bara ett ord, och det var ditt namn.",
-  ].filter((line): line is string => Boolean(line))
-  return story.end(result, lines)
+      ? { line: "Agda kom med bullen och sa ditt namn.", shot: "bunFromAgda" }
+      : {
+          line: "Pertti kom med bullen. Han sa bara ett ord, och det var ditt namn.",
+          shot: "bunFromPertti",
+        },
+  ]
+  return finish(
+    ctx,
+    result,
+    outcomes.filter((each) => each !== false),
+  )
 }

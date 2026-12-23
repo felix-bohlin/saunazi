@@ -512,6 +512,21 @@ const CHANGES: Record<string, { look: Look; poses: readonly Pose[] }> = {
     look: { ...BASE.kallfors, feet: "bare" },
     poses: ["doze", "doze1", "lean", "sit", "stand", "walk0", "walk1", "work"],
   },
+  // On his way out of the story.
+  "kallfors-blanket": {
+    look: { ...BASE.kallfors, feet: "bare", shawl: ["#a05a4a", "#e8dcc0"] },
+    poses: ["sit"],
+  },
+  "kallfors-coat": {
+    look: {
+      ...BASE.kallfors,
+      feet: "boots",
+      top: "coat",
+      topColors: ["#4a5064", "#2c3040"],
+      trim: "#e8e1d0",
+    },
+    poses: ["sit", "stand"],
+  },
   // Kullberg has run out without his towel.
   "kullberg-bare": {
     look: { ...BASE.kullberg, bare: true },

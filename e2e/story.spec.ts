@@ -276,6 +276,50 @@ for (const [flags, heading] of [
     await playAgain(page, await recorded(page))
   })
 
+test("scenes show what happened before the end card tells it", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === "tablet", "a phone and a mouse are enough")
+  test.setTimeout(90_000)
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(String(error)))
+  await page.goto("/?from=epilogue&flags=suspect=1,doubt=2")
+  const film = page.locator("[data-film]")
+  const slug = page.locator("[data-slug]")
+  await expect(async () => {
+    if (await film.isVisible()) return
+    await page.evaluate(() => {
+      const { moves } = (
+        window as unknown as {
+          ladles: {
+            story: { moves: { answer(kind: string, value?: string): void } }
+          }
+        }
+      ).ladles.story
+      moves.answer("choice", "0")
+      for (const kind of ["tap", "task", "title"]) moves.answer(kind)
+    })
+    await expect(film).toBeVisible({ timeout: 50 })
+  }).toPass({ intervals: [50], timeout: 40_000 })
+  await expect(page.locator(".end-card")).toHaveCount(0)
+  await expect(slug).toHaveText("Torsdag, klockan elva")
+  // A tap goes on to the next scene, and only that one.
+  await film.click({ position: { x: 100, y: 100 } })
+  await expect(slug).toHaveText("Fredag morgon, vid landgången")
+  // A reload comes back to the scene, which then plays to its end by itself.
+  await page.goto("/")
+  await page.getByRole("button", { name: /Fortsätt/ }).click()
+  await expect(slug).toHaveText("Fredag morgon, vid landgången")
+  await expect(slug).toHaveText("Fredag, hos Söderpolisen", {
+    timeout: 15_000,
+  })
+  await page.getByRole("button", { name: /Hoppa över/ }).click()
+  await expect(page.locator(".end-card h1")).toHaveText("Tre röster")
+  await expect(page.locator("[data-lines] p")).toHaveCount(6)
+  await expect(film).toBeHidden()
+  expect(errors).toEqual([])
+})
+
 test("an ending leads back to a crossroads", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   test.setTimeout(120_000)

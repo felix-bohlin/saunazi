@@ -24,6 +24,14 @@ _Avoid_: Branch point, checkpoint
 One of the five ways the night can close.
 _Avoid_: Outcome, result
 
+**Scene**:
+A short stretch before the end card that plays by itself and shows one outcome of the night.
+_Avoid_: Cutscene, clip, video
+
+**Outcome**:
+Something the night led to. It is a line on the end card, and a scene before it.
+_Avoid_: Consequence, epilogue
+
 ## What the player does
 
 **Keeper**:
