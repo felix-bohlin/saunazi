@@ -451,7 +451,7 @@ test("a log that cannot be copied is shown instead", async ({ page }) => {
   await page.getByRole("button", { exact: true, name: "Meny" }).click()
   await page.getByRole("button", { name: "Kopiera logg" }).click()
   const log = page.getByRole("textbox", { name: /Det gick inte att kopiera/ })
-  await expect(log).toHaveValue(/Three Ladles log[^]*== ch2/)
+  await expect(log).toHaveValue(/Saunazi log[^]*== ch2/)
   await page.getByRole("button", { name: "Markera allt" }).click()
   expect(
     await log.evaluate((area: HTMLTextAreaElement) =>
