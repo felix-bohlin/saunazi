@@ -50,6 +50,7 @@ export class Journal {
     this.save()
   }
 
+  /** Gives the text back if it could not be copied, so it can be shown. */
   async copy(state: object, replay: string, button: HTMLElement) {
     const text = [
       "Three Ladles log",
@@ -62,11 +63,12 @@ export class Journal {
       ...this.lines,
     ].join("\n")
     const label = button.textContent
-    const copied = await copyText(text, button)
-    button.textContent = copied ? t("Kopierad!") : t("Kunde inte kopiera")
+    if (!(await copyText(text, button))) return text
+    button.textContent = t("Kopierad!")
     window.setTimeout(() => {
       button.textContent = label
     }, 2000)
+    return null
   }
 
   private error(error: unknown) {
