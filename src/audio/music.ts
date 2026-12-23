@@ -26,7 +26,7 @@ const WORRY = [0, 1, 0, 7, 0, 1, 0, 6]
  * faster and closer the more is at stake.
  */
 export class Music {
-  private readonly synth: Synth
+  private synth: Synth
   private readonly awake: () => boolean
   private mood: Mood = "none"
   private stakes = 0
@@ -37,6 +37,12 @@ export class Music {
     this.synth = synth
     this.awake = awake
     setInterval(() => this.ahead(), 100)
+  }
+
+  /** Goes on with another synth, when the old one has gone quiet. */
+  use(synth: Synth) {
+    this.synth = synth
+    this.at = 0
   }
 
   play(mood: Mood, stakes = 0) {
@@ -75,14 +81,15 @@ export class Music {
 
   private night(at: number) {
     const beat = this.step % BAR
-    if (beat === 0)
+    // The octave above is for phones, which cannot play the low one.
+    for (const octave of beat === 0 ? [12, 24] : [])
       this.synth.tone({
         at,
         attack: 1.2,
         duration: this.length * BAR,
-        filter: { freq: 420, type: "lowpass" },
-        from: midiToHz(this.root + 12),
-        gain: 0.045,
+        filter: { freq: 900, type: "lowpass" },
+        from: midiToHz(this.root + octave),
+        gain: 0.05,
         release: 1.4,
         wave: "triangle",
       })
@@ -94,7 +101,7 @@ export class Music {
         decay: 0.9,
         duration: 1.1,
         from: midiToHz(note),
-        gain: 0.035,
+        gain: 0.09,
         release: 0.5,
         sustain: 0.1,
         wave: "triangle",
@@ -110,7 +117,7 @@ export class Music {
         attack: 0.005,
         decay: 0.18,
         duration: 0.22,
-        filter: { freq: 380 + stakes * 160, type: "lowpass" },
+        filter: { freq: 800 + stakes * 250, type: "lowpass" },
         from: midiToHz(this.root + 12),
         gain: 0.1,
         sustain: 0.2,
@@ -122,7 +129,7 @@ export class Music {
       decay: 0.03,
       duration: 0.04,
       filter: { freq: 6000, type: "highpass" },
-      gain: beat % 4 === 2 ? 0.03 : 0.012,
+      gain: beat % 4 === 2 ? 0.05 : 0.02,
       sustain: 0.1,
     })
     if (stakes >= 1 && (stakes >= 2 || beat % 2 === 1))
@@ -133,7 +140,7 @@ export class Music {
         duration: 0.14,
         filter: { freq: 1500, type: "lowpass" },
         from: midiToHz(this.root + 24 + (WORRY[beat] ?? 0)),
-        gain: 0.028 + stakes * 0.006,
+        gain: 0.045 + stakes * 0.008,
         sustain: 0.15,
         wave: "square",
       })
@@ -143,7 +150,7 @@ export class Music {
         attack: 0.4,
         duration: this.length * BAR,
         from: midiToHz(this.root + 49),
-        gain: 0.018,
+        gain: 0.03,
         release: 0.3,
         vibrato: { depth: 22, rate: 6 },
         wave: "triangle",

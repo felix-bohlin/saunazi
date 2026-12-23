@@ -53,7 +53,6 @@ import {
   slam,
   toggleMusic,
   toggleMuted,
-  unlockSound,
   type Sound,
 } from "./sound.ts"
 import { Steam } from "./steam.ts"
@@ -2130,7 +2129,6 @@ export class Story {
   }
 
   private touch(event: MouseEvent) {
-    unlockSound()
     const game = this.root.querySelector("#ladles-game canvas")
     if (!game) return
     const rect = game.getBoundingClientRect()
@@ -2400,7 +2398,6 @@ export class Story {
         (event.target as Element).closest("[data-language], [data-impatient]")
       )
         return
-      unlockSound()
       this.moves.answer("title")
     }
     screen.addEventListener("click", go)
@@ -2464,7 +2461,6 @@ export class Story {
           "[data-go]",
         )
         if (!button) return
-        unlockSound()
         resolve(button.dataset.go ?? "")
       }),
     )

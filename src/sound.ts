@@ -37,11 +37,24 @@ let noMusic = was(NO_MUSIC)
 export const isMuted = () => muted
 export const hasMusic = () => !noMusic
 
-export const unlockSound = () => {
-  if (context) {
-    if (context.state === "suspended") void context.resume()
-    return
-  }
+/** An iPhone counts these as asking for sound, but not that a finger lands. */
+const GESTURES = ["click", "keydown", "touchend"] as const
+/** How long a context gets to start, in ms, before it is given up on. */
+const PATIENCE = 1000
+
+type WithAudioSession = Navigator & { audioSession?: { type: string } }
+
+/**
+ * An iPhone on silent plays nothing that a page makes by itself, unless the
+ * page says that it is there to be listened to. That stops other apps from
+ * playing, so it is only said while the sound is on.
+ */
+const claimSpeaker = () => {
+  const { audioSession } = navigator as WithAudioSession
+  if (audioSession) audioSession.type = muted ? "ambient" : "playback"
+}
+
+const open = () => {
   try {
     context = new AudioContext({ latencyHint: "interactive" })
   } catch {
@@ -50,15 +63,59 @@ export const unlockSound = () => {
   const out = level(context, 0.8)
   out.connect(context.destination)
   synth = new Synth(context, out)
-  music = new Music(synth, () => !muted && !noMusic && !hushed)
+  if (music) music.use(synth)
+  else music = new Music(synth, () => !muted && !noMusic && !hushed)
   music.play(mood, stakes)
 }
 
+/** Where the context was the last time it was checked on. */
+let seen: { at: number; time: number } | null = null
+
+/**
+ * Starts the sound, from a tap or a key. A call or another app can stop it at
+ * any time, and on an iPhone it may never come back, so it is checked on at
+ * every tap and made anew if it has stood still since the last one.
+ */
+const wake = () => {
+  const stuck =
+    context &&
+    seen &&
+    performance.now() - seen.at > PATIENCE &&
+    context.currentTime === seen.time
+  if (stuck) {
+    void context?.close().catch(() => {})
+    context = null
+  }
+  claimSpeaker()
+  if (!context) open()
+  if (!context) return
+  if (context.state !== "running") void context.resume().catch(() => {})
+  if (!seen || stuck || performance.now() - seen.at > PATIENCE)
+    seen = { at: performance.now(), time: context.currentTime }
+}
+
+for (const gesture of GESTURES)
+  document.addEventListener(gesture, wake, { capture: true, passive: true })
+
 // A phone goes on playing for a page that is out of sight, unless it is told.
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) void context?.suspend()
-  else void context?.resume()
+  seen = null
+  if (document.hidden) void context?.suspend().catch(() => {})
+  else void context?.resume().catch(() => {})
 })
+
+/** How the sound is doing, for the log. */
+export const soundState = () => {
+  const session = (navigator as WithAudioSession).audioSession?.type
+  return [
+    context
+      ? `${context.state} at ${context.currentTime.toFixed(1)}s`
+      : "not started",
+    `session ${session ?? "unknown"}`,
+    `sound ${muted ? "off" : "on"}`,
+    `music ${noMusic ? "off" : "on"}`,
+  ].join(", ")
+}
 
 /** What to play. In a trial, the `at` stake says how tense it is, up to 3. */
 export const playMusic = (next: Mood, at = 0) => {
@@ -75,6 +132,7 @@ export const hush = (on: boolean) => {
 export const toggleMuted = () => {
   muted = !muted
   note(MUTED, muted)
+  claimSpeaker()
   return muted
 }
 
