@@ -7,12 +7,13 @@ import {
   type Cast,
   type LadlesScene,
   type Point,
+  type Pose,
 } from "./scene.ts"
 import type { Dark, Story } from "./story.ts"
 
 export type Ctx = { scene: LadlesScene; story: Story }
 
-type Place = Point & { flip?: boolean }
+type Place = Point & { flip?: boolean; pose?: Pose }
 
 /**
  * The set as a chapter or beat opens. Whoever is not in `people` is taken off
@@ -73,7 +74,12 @@ export const arrange = (
   if (clock) story.clock(clock)
   for (const id of CAST) if (!people[id]) scene.remove(id)
   for (const [id, at] of Object.entries(people) as [Cast, Place][])
-    scene.cast(id, at, at.y < FLOOR_Y - 1 ? "sit" : "stand", at.flip)
+    scene.cast(
+      id,
+      at,
+      at.pose ?? (at.y < FLOOR_Y - 1 ? "sit" : "stand"),
+      at.flip,
+    )
   scene.cast("keeper", keeper, "stand", keeper.flip)
   scene.setBase(inside ? INSIDE : null)
   scene.lightFire(fire)

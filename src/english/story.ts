@@ -374,8 +374,67 @@ export const STORY: Record<string, string> = {
     "I heard someone by the ladder say he was a bookkeeper. Who was he saying it to?",
   "Till sig själv. Sådant händer när man är yr, badmästarn.":
     "To himself. Such things happen when one is dizzy, keeper.",
-  "Jag hörde någon ropa mitt namn i mörkret.":
-    "I heard someone shout my name in the dark.",
+  "Jag hörde någon be om en pratstund ute på däcket. Han gick inte ut av sig själv.":
+    "I heard someone ask for a word out on the deck. He didn’t go out of his own accord.",
+  "Folk pratar så mycket, badmästarn. Det behöver inte ha varit med honom.":
+    "People talk so much, keeper. It needn’t have been with him.",
+  "Hans glasögon låg hopfällda på isen.":
+    "His glasses were lying folded on the ice.",
+  "Det klarar man av på egen hand, badmästarn. Innan man halkar.":
+    "One manages that by oneself, keeper. Before one slips.",
+  "Jag hörde någon i träskor gå över däcket.":
+    "I heard someone in clogs cross the deck.",
+  "Ni hörde is, badmästarn. Den knäpper så här års.":
+    "You heard ice, keeper. It creaks at this time of year.",
+  "Ni hörde ju dörren till vedboden, direktörn. Då var det någon som hörde något.":
+    "But you heard the woodshed door, Director. So someone did hear something.",
+  "En dörr är inget vittne, badmästarn.": "A door is not a witness, keeper.",
+  "Jag var vaken hela tiden. Det var någon där ute i mörkret.":
+    "I was awake the whole time. There was somebody out there in the dark.",
+  "Någon i träskor gick till stegen. Du har träskor, Kullberg.":
+    "Someone in clogs walked to the ladder. You have clogs, Kullberg.",
+  "De är lånade! Och så stora att jag knappt kan gå i dem!":
+    "They’re borrowed! And so big that I can hardly walk in them!",
+  "Jag såg inga spår efter dig på däcket.":
+    "I saw no tracks of yours on the deck.",
+  "Jag stod alldeles stilla! Annars skakar stjärnorna!":
+    "I stood perfectly still! Otherwise the stars wobble!",
+  "Klockan 21:40 var du vid vedboden. Du pratade med mig.":
+    "At 21:40 you were at the woodshed. You talked to me.",
+  "Stickningen hade jag med mig, lilla vän.":
+    "I had my knitting with me, dear.",
+  "Det var kolmörkt till tio i tio, direktörn. Det betalade ni mig för. Hur kunde ni skriva?":
+    "It was pitch dark until ten to ten, Director. You paid me for that. How could you write?",
+  "Jag har skrivit i den boken i tre år, badmästarn. Handen hittar själv.":
+    "I have written in that book for three years, keeper. The hand finds its own way.",
+  "Jag hörde någon vid skåpen när det var mörkt. Vem var det?":
+    "I heard someone by the lockers while it was dark. Who was it?",
+  "Det var mörkt, badmästarn. Då ser man ingenting.":
+    "It was dark, keeper. One sees nothing then.",
+  "Jag hörde någon vid skåpen när det var mörkt.":
+    "I heard someone by the lockers while it was dark.",
+  "Det kan ha varit mitt eget skåp! Man får väl öppna sitt eget skåp!":
+    "It may have been my own locker! Surely a man may open his own locker!",
+  "Du har haft det i handduken hela kvällen. Det prasslar om dig.":
+    "You’ve had it in your towel all night. You rustle.",
+  "Jag väntade på rätt tillfälle!": "I was waiting for the right moment!",
+  "Ni hörde dörren till vedboden, direktörn. Den hörs bara om man är ute på däcket.":
+    "You heard the woodshed door, Director. It can only be heard from out on the deck.",
+  "Om Agda har jag redan sagt för mycket.":
+    "I’ve already said too much about Agda.",
+  "Det kan jag inte säga högt. Då förstår alla vem Agda är.":
+    "I can’t say that out loud. Then everyone will understand who Agda is.",
+  "Ni köpte ett tips av herr Kullberg, och ni räknade upp pengarna på tyska.":
+    "You bought a tip from Mr Kullberg, and you counted out the money in German.",
+  "Två gånger!": "Twice!",
+  "En affärsman räknar på det språk som affären kräver.":
+    "A businessman counts in the language that the business requires.",
+  "Mannen vid stegen talade tyska. Och när det är varmt kastar ni om orden, direktörn.":
+    "The man at the ladder spoke German. And when it’s hot you put your words in the wrong order, Director.",
+  "Varmt det är. Mer är det inte med det.":
+    "Warm it is. There is no more to it than that.",
+  "Det är sant, men det biter bättre på något annat som sägs här.":
+    "That’s true, but it works better against something else being said here.",
   "Ni hörde flyglarmet, badmästarn. Man hör så mycket konstigt när det är mörkt.":
     "You heard the siren, keeper. One hears so many strange things in the dark.",
   "Var Attila verkligen ensam där ute? Jag skrapade ju däcket klockan nio, så alla spår måste ha kommit efter det.":
@@ -978,8 +1037,8 @@ export const STORY: Record<string, string> = {
     "During the drill I sat in the changing room and wrote in the logbook.",
   "Klockan 21:45 skrev jag att övningen var genomförd och att allt var i ordning.":
     "At 21:45 I wrote that the drill was completed and that all was in order.",
-  "Jag har inte satt min fot på däcket i natt. Mina fötter tål inte kylan.":
-    "I have not set foot on the deck tonight. My feet cannot take the cold.",
+  "Jag satte inte min fot på däcket under övningen. Mina fötter tål inte kylan.":
+    "I did not set foot on the deck during the drill. My feet can’t take the cold.",
   "Herr Empsson var spion. Varje torsdag smög han omkring med hemliga papper, och alla förstår väl varför.":
     "Mr Empsson was a spy. Every Thursday he crept about with secret papers, and I think we all understand why.",
   "Jag är en svensk affärsman. Ärret fick jag i en kälkolycka i Falun 1911.":
@@ -996,8 +1055,8 @@ export const STORY: Record<string, string> = {
   "En ordentlig människa planerar i förväg.": "A proper person plans ahead.",
   "Men ingen kan veta i förväg att allt har gått bra.":
     "But nobody can know ahead of time that all went well.",
-  "Han säger att han inte har varit ute på däcket. Men någon gick där i stora träskor.":
-    "He says he hasn’t been out on the deck. But someone walked there in big clogs.",
+  "Han säger att han inte var ute på däcket. Men någon gick där i stora träskor.":
+    "He says he wasn’t out on the deck. But somebody walked there in big clogs.",
   "Ni slängde era träskor i vaken i natt, direktörn. Men trä flyter, och Gunde har legat på den ena. Den är i storlek 46, precis som spåren till stegen.":
     "You threw your clogs into the water last night, Director. But wood floats, and Gunde has been sitting on one of them. It’s a size 46, just like the prints to the ladder.",
   "Era träskor står längst in i träskostället, med is under sulorna. De är i storlek 46, precis som spåren till stegen.":
@@ -1389,6 +1448,10 @@ export const STORY: Record<string, string> = {
   "Det var någon som svarade honom. Om jag frågar på samma sätt kanske den personen svarar igen.":
     "Someone answered him. If I ask in the same way, perhaps that person will answer again.",
   "Nej. Kort. Kort. Långt.": "No. Short. Short. Long.",
+  "Hur svarade Vivi när Pertti undrade om de var ensamma?":
+    "How did Vivi answer when Pertti wondered if they were alone?",
+  "Hur kastade Pertti när han undrade om de var ensamma?":
+    "How did Pertti throw when he wondered if they were alone?",
   "Någon knackar på laven: långt, kort, långt, långt. Vivi tittar på sin egen hand som om den tillhörde någon annan.":
     "Someone knocks on the bench: long, short, long, long. Vivi looks at her own hand as if it belonged to somebody else.",
   "Nu börjar jag förstå vad det var jag hörde. Pertti och Vivi satt i bastun. Kullberg stod vid skåpen.":

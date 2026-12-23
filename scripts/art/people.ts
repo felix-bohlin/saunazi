@@ -5,6 +5,7 @@ export const PERSON_W = 28
 export const PERSON_H = 34
 
 export const POSES = [
+  "doze",
   "drink",
   "flee0",
   "flee1",
@@ -12,6 +13,7 @@ export const POSES = [
   "push0",
   "push1",
   "sit",
+  "sleep",
   "snap",
   "stand",
   "swim",
@@ -88,6 +90,8 @@ type Look = {
   towel: Pair
   towelStripe?: string
   trim?: string
+  /** Has a folded paper in the towel, which shows once it slips. */
+  paper?: boolean
   watch?: string
   width: number
 }
@@ -226,6 +230,7 @@ const BASE = {
     hair: "#8a5a3a",
     hat: "tufts",
     hatColors: ["#8a5a3a", "#5f3c26"],
+    paper: true,
     skin: ["#f0a088", "#cf7a62"],
     tall: 0,
     top: "none",
@@ -477,13 +482,15 @@ export const LOOKS: Record<string, Look> = Object.fromEntries(
 type Arms =
   "down" | "drink" | "forward" | "raise" | "seated" | "swim" | "swing" | "up"
 
-type Legs = "jump" | "lying" | "seated" | "stand" | "swim" | "walk0" | "walk1"
+type Legs =
+  "asleep" | "jump" | "lying" | "seated" | "stand" | "swim" | "walk0" | "walk1"
 
-type Mood = "calm" | "grin" | "ouch"
+type Mood = "asleep" | "calm" | "grin" | "ouch" | "snoring"
 
 type Rig = { arms: Arms; legs: Legs; mood: Mood }
 
 const RIGS: Record<Pose, Rig> = {
+  doze: { arms: "seated", legs: "seated", mood: "asleep" },
   drink: { arms: "drink", legs: "seated", mood: "calm" },
   flee0: { arms: "up", legs: "walk0", mood: "ouch" },
   flee1: { arms: "up", legs: "walk1", mood: "ouch" },
@@ -491,6 +498,7 @@ const RIGS: Record<Pose, Rig> = {
   push0: { arms: "down", legs: "lying", mood: "grin" },
   push1: { arms: "down", legs: "lying", mood: "ouch" },
   sit: { arms: "seated", legs: "seated", mood: "calm" },
+  sleep: { arms: "down", legs: "asleep", mood: "snoring" },
   snap: { arms: "forward", legs: "stand", mood: "grin" },
   stand: { arms: "down", legs: "stand", mood: "calm" },
   swim: { arms: "swim", legs: "swim", mood: "calm" },
@@ -534,6 +542,16 @@ const layout = (look: Look, pose: Pose): Layout => {
       towelY: 0,
     }
   }
+  if (legs === "asleep")
+    return {
+      back,
+      front,
+      headX: 18,
+      headY: 25,
+      torsoH: 5,
+      torsoY: 28,
+      towelY: 28,
+    }
   if (legs === "swim")
     return {
       back,
@@ -618,6 +636,14 @@ const head = (c: Canvas, look: Look, at: Layout, mood: Mood) => {
     c.set(x + 4, y + 3, P.outline)
     c.set(x + 7, y + 3, P.outline)
     c.rect(x + 5, y + 5, 2, 2, P.outline)
+    return
+  }
+  if (mood === "asleep" || mood === "snoring") {
+    // Soft lids, or they look like sunglasses under a heavy brow.
+    c.hline(x + 2, y + 3, 2, dark(shade))
+    c.hline(x + 6, y + 3, 2, dark(shade))
+    if (mood === "snoring") c.rect(x + 5, y + 5, 2, 2, "#6e1f1c")
+    else c.hline(x + 5, y + 5, 2, dark(shade))
     return
   }
   // Frowners get a brow in place of the top half of the eye.
@@ -999,6 +1025,44 @@ const lyingBody = (c: Canvas, look: Look, at: Layout) => {
   c.vline(16, y + 4, FOOT_Y + 1 - (y + 4), skin)
 }
 
+/** Flat on the back on a bench, with the feet to the left. */
+const sleepingBody = (c: Canvas, look: Look, at: Layout) => {
+  const y = at.torsoY
+  const [skin, shade] = look.skin
+  const [towel, towelShade] = look.towel
+  c.rect(2, y + 2, 5, 3, look.feet === "boots" ? P.black : skin)
+  c.hline(2, y + 4, 5, shade)
+  c.vline(1, y, 5, footColor(look))
+  for (let x = 11; x < 18; x++)
+    for (let dy = 0; dy < 5; dy++)
+      c.set(x, y + dy, topColor(look, x - 11, y + dy) ?? skin)
+  c.hline(11, y + 4, 7, mix(look.topColors?.[1] ?? shade, P.outline, 0.1))
+  for (let up = 1; up <= (look.belly ?? 0); up++)
+    c.hline(10 + up, y - up, 8 - up * 2, look.topColors?.[0] ?? skin)
+  c.rect(6, y, 5, 5, towel)
+  c.hline(6, y + 4, 5, towelShade)
+  if (look.towelStripe) c.vline(7, y, 5, look.towelStripe)
+  // An arm rests along the side.
+  c.hline(12, y + 2, 5, shade)
+  c.set(11, y + 2, light(skin))
+  if (look.paper) {
+    c.rect(7, y - 4, 3, 5, P.white)
+    c.vline(7, y - 4, 5, P.whiteShade)
+  }
+}
+
+/** The head lying on its back: the face up and the crown to the right. */
+const sleepingHead = (c: Canvas, look: Look, at: Layout, mood: Mood) => {
+  const upright = new Canvas(PERSON_W, PERSON_H)
+  const x = 10
+  const y = 12
+  const there = { ...at, headX: x, headY: y }
+  head(upright, look, there, mood)
+  hat(upright, look, there)
+  face(upright, look, there, mood)
+  c.blit(upright.crop(x - 2, y - 6, 13, 15).laid(), at.headX - 2, at.headY - 3)
+}
+
 const lowerBody = (c: Canvas, look: Look, at: Layout, legs: Legs) => {
   const [skin, shade] = look.skin
   const robe = look.top === "robe"
@@ -1269,6 +1333,11 @@ export const drawPerson = (look: Look, pose: Pose) => {
   const { legs, mood } = RIGS[pose]
   const at = layout(look, pose)
   const c = new Canvas(PERSON_W, PERSON_H)
+  if (legs === "asleep") {
+    sleepingBody(c, look, at)
+    sleepingHead(c, look, at, mood)
+    return withOutline(c)
+  }
   if (legs === "lying") {
     lyingBody(c, look, at)
     apron(c, look, at, legs)
@@ -1290,9 +1359,15 @@ const headAt = (look: Look, pose: Pose) => {
   return { x: headX, y: headY }
 }
 
+/** Poses that only some have a use for, which keeps the atlas small. */
+const ONLY: Partial<Record<Pose, readonly string[]>> = {
+  doze: ["agda", "kallfors", "vivi"],
+  sleep: ["kullberg", "pertti"],
+}
+
 export const peopleFrames = (): Frame[] =>
   Object.entries(LOOKS).flatMap(([name, look]) =>
-    POSES.map((pose) => ({
+    POSES.filter((pose) => ONLY[pose]?.includes(name) ?? true).map((pose) => ({
       canvas: drawPerson(look, pose),
       head: headAt(look, pose),
       name: `${name}_${pose}`,

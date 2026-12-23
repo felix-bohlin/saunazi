@@ -73,8 +73,11 @@ describe("Testimony", () => {
     expect(testimony).toMatchObject({ at: 0, lost: true, won: false })
   })
 
-  it("does not take proof of one statement against another", () => {
-    expect(hear().show("glasses").kind).toBe("miss")
+  it("does not take proof of one statement against another, nor count it", () => {
+    const testimony = hear()
+    expect(testimony.show("glasses").kind).toBe("elsewhere")
+    expect(testimony).toMatchObject({ at: 0, misses: 0, won: false })
+    expect(testimony.show(WRONG).kind).toBe("miss")
   })
 
   it("helps a little more each time the keeper is stuck", () => {

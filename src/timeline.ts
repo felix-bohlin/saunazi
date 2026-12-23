@@ -12,6 +12,8 @@ export type Moment = {
   /** How much has to be known: 1 once Kullberg has told, 2 before dawn. */
   part: 1 | 2
   who: Who
+  /** Someone else who was there, and is just as right. */
+  with?: Who
 }
 
 /** Who was behind each sound in the dark, in the order they were heard. */
@@ -19,7 +21,7 @@ const MOMENTS: Moment[] = [
   { from: FROM.sauna, id: "d2131", part: 1, who: "pertti" },
   { from: FROM.lockers, id: "d2132", part: 1, who: "kullberg" },
   { from: FROM.lockers, id: "d2133", part: 2, who: "kallfors" },
-  { from: FROM.deck, id: "d2134", part: 2, who: "kallfors" },
+  { from: FROM.deck, id: "d2134", part: 2, who: "kallfors", with: "andreas" },
   { from: FROM.behindLockers, id: "faintPaper", part: 1, who: "kullberg" },
   { from: FROM.belowFloor, id: "faintSneeze", part: 1, who: "kari" },
   { from: FROM.sauna, id: "d2136", part: 1, who: "vivi" },
@@ -65,9 +67,12 @@ export class Timeline {
   /** Tries people at the open places, in order. Gives how many were wrong. */
   place(people: (Who | undefined)[]) {
     let wrong = 0
-    for (const [index, { id, who }] of this.open.entries())
-      if (people[index] === who) this.placed.set(id, who)
+    for (const [index, moment] of this.open.entries()) {
+      const picked = people[index]
+      if (picked && (picked === moment.who || picked === moment.with))
+        this.placed.set(moment.id, picked)
       else wrong++
+    }
     return wrong
   }
 
