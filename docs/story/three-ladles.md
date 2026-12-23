@@ -38,7 +38,7 @@ In English:
 - British spelling, plain and dry, with the same manners: "Director", "Mr Kullberg", "Mrs Wallin", "keeper".
 - "Lilla vän" is always "dear", since it is a clue. "Får jag kasta på?" is "May I throw water?" and the answer is "Three ladles, no more."
 - Kallfors slips the same way: word order first ("Warm it is tonight"), then Germlish ("Three ladles ist keine Sauna!"). He says "one asks", never "you ask".
-- Inger-Lise speaks English with some Norwegian in it. Every word that matters is also said in English.
+- Else-Marie speaks English with some Norwegian in it. Every word that matters is also said in English.
 - The scarf reads "11 OVER".
 
 ## The setting
@@ -141,7 +141,7 @@ He was called Andreas at first, and still is in the code, so that saved nights k
   - a November sunburn from the hotel's sun lamp
 - **After the murder:** when he realises his tip killed Attila, he hides. He's a coward, not a monster, and becomes a reluctant source.
 
-### Inger-Lise Bakke, under the deck
+### Else-Marie Bakke, under the deck
 
 - 22, a Norwegian courier. She waits in the crawlspace under the woodshed and watches the bay for Agda's signal. She isn't a bather, and nobody is supposed to know she's there.
 - **What she heard during the drill:**
@@ -173,7 +173,7 @@ He was called Andreas at first, and still is in the code, so that saved nights k
 | 20:30      | Vivi corners Attila in the changing room: "Stop following me."                                                                                                                                                                                                                                                                            |
 | 21:00      | You scrape the deck clean. Agda knits on the deck, watching the bay. Kallfors watches Attila take his three ladles and makes up his mind.                                                                                                                                                                                                 |
 | 21:28      | Kallfors writes in the ledger: "21:45 Övning genomförd. Allt i ordning." (Drill complete. All in order.)                                                                                                                                                                                                                                  |
-| 21:30      | Sirens. Every light goes out. Pertti and Vivi are in the black sauna. Kullberg is at the lockers. Agda is at the far corner of the deck with her blue lamp. Inger-Lise is under the deck. You are in the woodshed, stoking.                                                                                                               |
+| 21:30      | Sirens. Every light goes out. Pertti and Vivi are in the black sauna. Kullberg is at the lockers. Agda is at the far corner of the deck with her blue lamp. Else-Marie is under the deck. You are in the woodshed, stoking.                                                                                                               |
 | 21:33      | Kallfors goes to the cooling room: "Herr Empsson. Society business. A word outside." Attila follows. He always follows the rules, but Kallfors hurries him past the clog rack, so he goes barefoot.                                                                                                                                       |
 | 21:36      | At the ladder: "Who do you report to?" "I'm a bookkeeper." Gunde hisses at the clogs.                                                                                                                                                                                                                                                     |
 | 21:40      | "I'm telling the keeper about this." Kallfors pushes him through the thin ice and holds him under. Attila gets out one word: your name. If you open the woodshed door, there's only darkness and Agda's voice: "Just someone taking a dip, dear. Back inside before you freeze." If you stay, you hear her pass the door saying the same. |
@@ -214,12 +214,12 @@ Each time you place someone, their part of the dark lights up. The last part to 
 | The "sledding" scar                                                   | Observing Kallfors; Kullberg knows legation men with the same scar                  | A German student fencing scar. He lied.                                                                                           |
 | Germlish under heat                                                   | Kallfors at high heat, from round 2 on                                              | He's German.                                                                                                                      |
 | Kallfors counts out loud; the buyer counted the money twice in German | Prologue habit; Kullberg's story                                                    | Kallfors bought the tip.                                                                                                          |
-| "Ruhig, Herr Empsson"                                                 | Inger-Lise, round 4                                                                 | The killer spoke German to Attila.                                                                                                |
+| "Ruhig, Herr Empsson"                                                 | Else-Marie, round 4                                                                 | The killer spoke German to Attila.                                                                                                |
 | The poems                                                             | Kullberg's towel, round 3                                                           | Attila was in love, not passing codes. The handwriting matches the bun paper with your name.                                      |
 | The Berlin hotel towel and the sunburn                                | Observing Kullberg                                                                  | He's been to Berlin. He sells to the Germans.                                                                                     |
 | Who gave Attila his rule                                              | Prologue: Attila tells you it's "Agda's rule"                                       | The code was built on a phrase Agda taught him. Only she could have chosen it.                                                    |
 | Agda's scarf                                                          | Read the knit and purl as Morse, round 5                                            | "11 ÖVER" (eleven across). She's moving people tonight.                                                                           |
-| The blue light                                                        | Inger-Lise saw it from the crawlspace                                               | Someone on the deck was signalling during the drill.                                                                              |
+| The blue light                                                        | Else-Marie saw it from the crawlspace                                               | Someone on the deck was signalling during the drill.                                                                              |
 | Rope burns on Agda's palms                                            | Observing Agda                                                                      | She rows.                                                                                                                         |
 | "Just someone taking a dip, dear"                                     | Prologue, in the dark                                                               | She was at the deck during the murder, and she sent you back.                                                                     |
 | Your name in the dark                                                 | Prologue                                                                            | Attila was calling for you.                                                                                                       |
@@ -287,7 +287,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 - **Kullberg is gone.** His towel lies on the deck.
 - **You search,** and find him in the crawlspace under the woodshed, hiding with a young Norwegian woman nobody knew was there.
 - **What they give you:**
-  - Inger-Lise's testimony: clogs, the hiss, "Ruhig, Herr Empsson", the ice.
+  - Else-Marie's testimony: clogs, the hiss, "Ruhig, Herr Empsson", the ice.
   - Kullberg confesses he sold a German the tip about "the Thursday regular who takes three ladles". He never saw the man's face, but the man counted the money twice, in German.
   - Kullberg also admits the changing room was empty during the drill, because he was robbing it.
 - **The hook:** everyone looks at the bucket and ladle.
@@ -379,8 +379,8 @@ Kallfors is the killer on every path, so the clues stay fair. What branches is w
 |                   | Stay at your post         | The clogs stay in the rack, ice and all.                                                                                                                                                        |
 | 00:00, the code   | Forget the throws         | Vivi and Pertti decide for themselves at dawn.                                                                                                                                                  |
 |                   | Hold the code over them   | Vivi tells you she heard clogs leave the changing room. They speak at dawn even if you name Agda, but only because they must, unless you release them at 05:00.                                 |
-| 02:00, Inger-Lise | Hide her                  | Agda stays your ally.                                                                                                                                                                           |
-|                   | Bring her in as a witness | Vivi believes you (doubt −1), but Kallfors locks Inger-Lise in. Agda will lie at dawn to get her out, unless you unlock the door at 05:00 (doubt +1).                                           |
+| 02:00, Else-Marie | Hide her                  | Agda stays your ally.                                                                                                                                                                           |
+|                   | Bring her in as a witness | Vivi believes you (doubt −1), but Kallfors locks Else-Marie in. Agda will lie at dawn to get her out, unless you unlock the door at 05:00 (doubt +1).                                           |
 | 03:00, Agda       | Keep her secret           | Nothing is lost.                                                                                                                                                                                |
 |                   | Name her as Schwalbe      | Kallfors has what he came for. Agda, Pertti and Vivi stop trusting you.                                                                                                                         |
 
@@ -393,8 +393,8 @@ Kallfors is the killer on every path, so the clues stay fair. What branches is w
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Alla kastar på | Three or more voices, Agda and Kullberg among them. Kullberg only stands up if the doubt is low, so the detective work decides it. |
 | Tom lave       | Three or more voices, with Vivi and Pertti forced. Kallfors falls, and nobody comes back.                                          |
-| Tre röster     | Three voices, but Agda has left with Inger-Lise or Kullberg has stopped believing you                                              |
-| En olycka      | Agda lied for Inger-Lise and Kullberg stays silent. Kallfors walks free.                                                           |
+| Tre röster     | Three voices, but Agda has left with Else-Marie or Kullberg has stopped believing you                                              |
+| En olycka      | Agda lied for Else-Marie and Kullberg stays silent. Kallfors walks free.                                                           |
 | Svalan flyger  | You named Agda. Kallfors walks free, and Agda swims across the bay.                                                                |
 
 The end card counts the endings seen and offers a way back to each crossroads.

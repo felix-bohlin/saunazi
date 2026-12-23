@@ -632,7 +632,7 @@ export const epilogue = async (ctx: Ctx) => {
     kept
       ? "Vissa torsdagar tänds fortfarande Agdas blå lampa. Då tittar du åt ett annat håll."
       : !agdaHere
-        ? "Agda och Inger-Lise kom över, men Agda kom aldrig tillbaka. Du lämnade ut den ena och förlorade båda."
+        ? "Agda och Else-Marie kom över, men Agda kom aldrig tillbaka. Du lämnade ut den ena och förlorade båda."
         : "Det går inga båtar längre. Agda stickar fortfarande, men halsduken blir aldrig klar.",
     !standing(story.flags).kullberg &&
       "Kullberg sa aldrig något. Han hade slutat tro på dig långt före gryningen.",

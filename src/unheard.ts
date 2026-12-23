@@ -186,7 +186,7 @@ export const accident = async (
     await swim(ctx)
   } else {
     await story.narrate(
-      "Agda är borta. Omklädningsrummet står öppet, och två personer har gått ut på isen, sida vid sida. Hon ljög för Kallfors, och i gengäld släppte han Inger-Lise.",
+      "Agda är borta. Omklädningsrummet står öppet, och två personer har gått ut på isen, sida vid sida. Hon ljög för Kallfors, och i gengäld släppte han Else-Marie.",
     )
   }
   await story.say("olsson", "Och badmästarn, då? Var det en olycka?")
@@ -269,7 +269,7 @@ export const accident = async (
     "Kallfors är fortfarande ordförande i Hornstulls Badsällskap, och loggboken är i sin ordning.",
     exposed
       ? "Agda kom över. På den här sidan tänds aldrig hennes blå lampa mer."
-      : "Agda ljög för att få ut Inger-Lise, och båda två kom över.",
+      : "Agda ljög för att få ut Else-Marie, och båda två kom över.",
     exposed
       ? "Du sa sanningen till fel person. Efter det var det ingen som litade på dig."
       : "Du hade rätt om allt, men det saknades en röst.",

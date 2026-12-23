@@ -34,11 +34,11 @@ export const MENUS: Record<string, string> = {
     "00:00 · You threatened Vivi and Pertti.",
   "00:00 · Du lovade att glömma det du hörde i mörkret.":
     "00:00 · You promised to forget what you heard in the dark.",
-  "02:00 · Du tog med Inger-Lise in som vittne, men släppte ut henne sedan.":
-    "02:00 · You brought Inger-Lise in as a witness, but let her out later.",
-  "02:00 · Du tog med Inger-Lise in som vittne.":
-    "02:00 · You brought Inger-Lise in as a witness.",
-  "02:00 · Du gömde Inger-Lise.": "02:00 · You hid Inger-Lise.",
+  "02:00 · Du tog med Else-Marie in som vittne, men släppte ut henne sedan.":
+    "02:00 · You brought Else-Marie in as a witness, but let her out later.",
+  "02:00 · Du tog med Else-Marie in som vittne.":
+    "02:00 · You brought Else-Marie in as a witness.",
+  "02:00 · Du gömde Else-Marie.": "02:00 · You hid Else-Marie.",
   "03:00 · Du avslöjade Agda.": "03:00 · You exposed Agda.",
   "03:00 · Du avslöjade inte Agda.": "03:00 · You did not expose Agda.",
   "21:40 · Du gick ut mot rösten.": "21:40 · You went towards the voice.",
@@ -73,14 +73,14 @@ export const MENUS: Record<string, string> = {
     "Kullberg took one of the poems when he searched the lockers in the dark.",
   "När han förstod att det bara var en dikt gick han rakt ut i kylan.":
     "When he realised that it was only a poem, he walked straight out into the cold.",
-  "Inger-Lise låg gömd under däcket och hörde en man säga: ”Ruhig, Herr Empsson.”":
-    "Inger-Lise was hiding under the deck and heard a man say: “Ruhig, Herr Empsson.”",
+  "Else-Marie låg gömd under däcket och hörde en man säga: ”Ruhig, Herr Empsson.”":
+    "Else-Marie was hiding under the deck and heard a man say: “Ruhig, Herr Empsson.”",
   "Kullberg har sålt ett tips om att någon som kallas Schwalbe svarar något om tre skopor.":
     "Kullberg sold a tip that someone called Schwalbe answers something about three ladles.",
-  "Du tog med Inger-Lise in som vittne, och nu sitter hon inlåst i omklädningsrummet.":
-    "You brought Inger-Lise in as a witness, and now she is locked in the changing room.",
-  "Du gömde Inger-Lise, så de andra vet inte att hon är här.":
-    "You hid Inger-Lise, so the others don’t know that she is here.",
+  "Du tog med Else-Marie in som vittne, och nu sitter hon inlåst i omklädningsrummet.":
+    "You brought Else-Marie in as a witness, and now she is locked in the changing room.",
+  "Du gömde Else-Marie, så de andra vet inte att hon är här.":
+    "You hid Else-Marie, so the others don’t know that she is here.",
   "Det är Agda som är Schwalbe. Hon har hjälpt fyrtioåtta människor över fjärden.":
     "Agda is Schwalbe. She has helped forty-eight people across the bay.",
   "Mannen vid stegen trodde att det var Attila, för han svarade alltid rätt på hennes kod.":
@@ -91,8 +91,8 @@ export const MENUS: Record<string, string> = {
     "You haven’t told Kallfors who she is.",
   "Det var Kallfors som gick med Attila till stegen, och du höll pontonen mörk åt honom för en krona.":
     "It was Kallfors who walked Attila to the ladder, and you kept the pontoon dark for him for a krona.",
-  "Inger-Lise sitter fortfarande inlåst i omklädningsrummet.":
-    "Inger-Lise is still locked in the changing room.",
+  "Else-Marie sitter fortfarande inlåst i omklädningsrummet.":
+    "Else-Marie is still locked in the changing room.",
   "Kallfors skrev ”allt i ordning” i loggboken innan det ens hade blivit mörkt.":
     "Kallfors wrote “all in order” in the logbook before it had even gone dark.",
   "Nu är klockan sex, och polisen är på väg.":
@@ -110,7 +110,7 @@ export const MENUS: Record<string, string> = {
   "KVACK!": "QUACK!",
   "KVACK! KVACK!": "QUACK! QUACK!",
   "Direktör Kallfors": "Director Kallfors",
-  "Inger-Lise": "Inger-Lise",
+  "Else-Marie": "Else-Marie",
   Du: "You",
   "Herr Kullberg": "Mr Kullberg",
   "Konstapel Olsson": "Constable Olsson",

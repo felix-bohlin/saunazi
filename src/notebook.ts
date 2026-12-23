@@ -506,7 +506,7 @@ export const ENTRIES = {
     about: "kari",
     chapter: "ch4",
     kind: "note",
-    text: "Inger-Lise hörde en man säga vid stegen: ”Ruhig, Herr Empsson. Ganz ruhig.”",
+    text: "Else-Marie hörde en man säga vid stegen: ”Ruhig, Herr Empsson. Ganz ruhig.”",
     thread: "ladder",
     title: "”Ruhig, Herr Empsson”",
   },

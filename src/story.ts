@@ -167,7 +167,7 @@ const PEOPLE: Record<Speaker, Person> = {
     frame: "kallfors_stand",
     name: "Direktör Kallfors",
   },
-  kari: { color: "#5b7a52", frame: "kari_stand", name: "Inger-Lise" },
+  kari: { color: "#5b7a52", frame: "kari_stand", name: "Else-Marie" },
   keeper: { color: "#4f7f9a", frame: "keeper_stand", name: "Du" },
   kullberg: {
     color: "#d9a43c",

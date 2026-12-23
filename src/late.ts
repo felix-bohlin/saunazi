@@ -75,7 +75,7 @@ export const ch4 = async (ctx: Ctx) => {
   )
   await story.say(
     "kari",
-    "Inger-Lise. Jeg er ikke her. Jeg har ikke vært her siden tirsdag. Det er viktig.",
+    "Else-Marie. Jeg er ikke her. Jeg har ikke vært her siden tirsdag. Det er viktig.",
   )
   await story.say(
     "kullberg",
@@ -132,7 +132,7 @@ export const ch4 = async (ctx: Ctx) => {
         at: 3,
         evidence: ["d2137", "d2133", "faintBookkeeper", "d2140", "d2141"],
         final: true,
-        hint: "Inger-Lise säger att hon inte hörde några röster. Men jag hörde ju själv något borta vid stegen.",
+        hint: "Else-Marie säger att hon inte hörde några röster. Men jag hörde ju själv något borta vid stegen.",
         run: async () => {
           await story.say(
             "keeper",
@@ -247,8 +247,8 @@ export const ch4 = async (ctx: Ctx) => {
     "Hon är den enda som hörde mördaren. Och ingen får veta att hon är här.",
   )
   const kari = await story.choose([
-    "Göm Inger-Lise.",
-    "Ta med Inger-Lise in som vittne.",
+    "Göm Else-Marie.",
+    "Ta med Else-Marie in som vittne.",
   ])
   if (kari === 1) story.happened("tookKariIn")
   if (kari === 0) {
@@ -612,7 +612,7 @@ export const ch6 = async (ctx: Ctx) => {
     "Loggboken",
     "Kallfors sover",
     "Kullberg är vaken",
-    ...(kariLocked(story.flags) ? ["Dörren till Inger-Lise"] : []),
+    ...(kariLocked(story.flags) ? ["Dörren till Else-Marie"] : []),
     ...(forced(story.flags) ? ["Vivi är vaken"] : []),
   ]
   const left = [...PLACES]
@@ -727,7 +727,7 @@ export const ch6 = async (ctx: Ctx) => {
         await story.say("vivi", "Så brukar direktören också säga.")
       }
     }
-    if (place === "Dörren till Inger-Lise") {
+    if (place === "Dörren till Else-Marie") {
       await story.task("Gå till omklädningsrummet", SPOT.locker7, {
         pose: "stand",
       })

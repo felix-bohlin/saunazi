@@ -33,11 +33,11 @@ export const recap = (chapter: Chapter, flags: Flags): string[] =>
       "När han förstod att det bara var en dikt gick han rakt ut i kylan.",
     ],
     ch5: [
-      "Inger-Lise låg gömd under däcket och hörde en man säga: ”Ruhig, Herr Empsson.”",
+      "Else-Marie låg gömd under däcket och hörde en man säga: ”Ruhig, Herr Empsson.”",
       "Kullberg har sålt ett tips om att någon som kallas Schwalbe svarar något om tre skopor.",
       flags.kariIn
-        ? "Du tog med Inger-Lise in som vittne, och nu sitter hon inlåst i omklädningsrummet."
-        : "Du gömde Inger-Lise, så de andra vet inte att hon är här.",
+        ? "Du tog med Else-Marie in som vittne, och nu sitter hon inlåst i omklädningsrummet."
+        : "Du gömde Else-Marie, så de andra vet inte att hon är här.",
     ],
     ch6: [
       "Det är Agda som är Schwalbe. Hon har hjälpt fyrtioåtta människor över fjärden.",
@@ -49,7 +49,7 @@ export const recap = (chapter: Chapter, flags: Flags): string[] =>
     dawn: [
       "Det var Kallfors som gick med Attila till stegen, och du höll pontonen mörk åt honom för en krona.",
       kariLocked(flags)
-        ? "Inger-Lise sitter fortfarande inlåst i omklädningsrummet."
+        ? "Else-Marie sitter fortfarande inlåst i omklädningsrummet."
         : "Kallfors skrev ”allt i ordning” i loggboken innan det ens hade blivit mörkt.",
       "Nu är klockan sex, och polisen är på väg.",
     ],

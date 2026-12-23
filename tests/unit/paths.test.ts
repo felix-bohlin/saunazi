@@ -19,12 +19,12 @@ describe("paths through the night", () => {
     expect(ending({})).toBe("all")
   })
 
-  it("loses Agda while Inger-Lise is locked in", () => {
+  it("loses Agda while Else-Marie is locked in", () => {
     expect(standing(night("tookKariIn")).agda).toBe(false)
     expect(ending(night("tookKariIn"))).toBe("three")
   })
 
-  it("wins Agda back when Inger-Lise is let out", () => {
+  it("wins Agda back when Else-Marie is let out", () => {
     expect(ending(night("tookKariIn", "freedKari"))).toBe("all")
   })
 
