@@ -629,20 +629,6 @@ test("a long line turns pages, and leaves room for the answers", async ({
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.setViewportSize({ height: 560, width: 320 })
   await page.goto("/?from=19:20")
-  await page.waitForFunction(() => {
-    const { moves } = (
-      window as unknown as {
-        ladles: {
-          story: {
-            moves: { answer(kind: string): void; asks(kind: string): boolean }
-          }
-        }
-      }
-    ).ladles.story
-    const ready = moves.asks("task")
-    moves.answer("task")
-    return ready
-  })
   await tapOn(page, '[data-choice="1"]')
   const text = page.locator("[data-text]")
   const number = page.locator("[data-page]")
@@ -819,18 +805,23 @@ test("the impatient go from choice to choice", async ({ page }, info) => {
   await page.getByRole("button", { name: "Otåligt läge" }).click()
   await expect(page.locator("[data-impatient-note]")).toBeVisible()
   await page.getByRole("button", { exact: true, name: "Börja" }).click()
-  await tapOn(page, "#keeper-name")
+  const card = page.locator(".title-card:visible, .closeup-card:visible")
+  // The sheet comes up over the last title card, once that has been tapped.
+  await expect(async () => {
+    if (await card.count()) await card.click({ timeout: 300 })
+    else await page.locator("[data-panel]").click({ timeout: 300 })
+    await expect(page.locator("#keeper-name")).toBeVisible({ timeout: 50 })
+  }).toPass({ intervals: [50], timeout: 30_000 })
   await page.getByLabel("Vad heter du?").fill("Saga")
   await page.getByRole("button", { name: "Det är jag" }).click()
   const end = page.locator(".end-card h1")
   const choice = page.locator(
-    '[data-aside="!"]:visible, [data-think]:visible, [data-choice="!"]:visible, [data-choice="0"]:visible',
+    '[data-aside="!"]:visible, [data-think]:visible, [data-choice="!"]:visible, [data-choice="0"]:visible, [data-done]:visible, [data-throw]:visible',
   )
   const hurry = page.locator("[data-hurry]")
   await expect(async () => {
     if (await end.isVisible()) return
-    const card = page.locator(".title-card:visible, .closeup-card:visible")
-    if (await card.isVisible()) await card.click({ timeout: 300 })
+    if (await card.count()) await card.click({ timeout: 300 })
     else if (await hurry.isVisible()) await hurry.click({ timeout: 300 })
     else if (await choice.count()) await choice.last().click({ timeout: 300 })
     await expect(end).toBeVisible({ timeout: 20 })
