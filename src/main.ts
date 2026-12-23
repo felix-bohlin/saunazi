@@ -19,7 +19,7 @@ import { DARK, prologue } from "./prologue.ts"
 import { recap } from "./recap.ts"
 import * as saves from "./saves.ts"
 import { LadlesScene, VIEW_WIDTH } from "./scene.ts"
-import { stage, type Ctx } from "./stage.ts"
+import { backdrop, stage, type Ctx } from "./stage.ts"
 import { MARKUP, NOBODY, Story } from "./story.ts"
 import type { Run } from "./tape.ts"
 
@@ -186,6 +186,7 @@ if (app) {
     const resumed = saves.resumes()
     const saved = from ? null : saves.saved()
     if (saved && begun(saved)) {
+      backdrop(ctx, 16)
       if (replay) story.moves.onStep = replay
       if (
         replay ||

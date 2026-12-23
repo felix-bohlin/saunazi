@@ -217,12 +217,13 @@ export const ch4 = async (ctx: Ctx) => {
       await story.say("kari", "Foreløpig.")
     }
   }
-  await story.deduce(
-    "Någon har ljugit om omklädningsrummet. Välj två ledtrådar.",
-    "roomEmpty",
-    "kallforsAlibi",
-    "notInRoom",
-    "Vem påstår att han satt i omklädningsrummet under hela övningen?",
+  await story.thought(
+    "Nu börjar jag förstå vad det var jag hörde. Pertti och Vivi satt i bastun. Kullberg stod vid skåpen.",
+  )
+  await story.darkness(1)
+  story.gain("notInRoom", true)
+  await story.thought(
+    "Kallfors säger att han satt i omklädningsrummet hela tiden. Men där var det bara Kullberg. Kallfors ljuger.",
   )
   story.sound("click", 0.4)
   await story.narrate(
@@ -405,12 +406,12 @@ export const ch5 = async (ctx: Ctx) => {
   void story.walk("kallfors", floor(300))
   await story.wait(900)
   scene.remove("kallfors")
-  await story.deduce(
-    "Vem hittade på koden? Välj två ledtrådar.",
-    "countersign",
-    ["agdaRule", "agdaAnswers"],
+  await story.who(
+    "Vem hittade på koden?",
+    ["agda", "kullberg", "pertti", "vivi"],
+    "agda",
     "agdaCode",
-    "Vem lärde Andreas regeln den där första vintern?",
+    "Vem lärde Andreas regeln den där första vintern? Och vem svarade precis likadant nyss?",
   )
   await story.say(
     "agda",
@@ -485,13 +486,12 @@ export const ch5 = async (ctx: Ctx) => {
     "Jag stod här i hörnet med min blå lampa och såg två personer gå mot stegen. Den ena hade träskor. Jag trodde att de letade efter mig, så jag släckte lampan och stod alldeles stilla.",
   )
   story.gain("agdaSaw")
-  await story.deduce(
-    "Någon mer var ute på däcket när det var mörkt. Välj två ledtrådar.",
-    "d2141",
-    "agdaSaw",
-    "agdaVoice",
-    "Vem är det som säger ”lilla vän” till alla?",
+  await story.choose(["”Det var din röst jag hörde.”"])
+  await story.say(
+    "keeper",
+    "Det är bara någon som tar sig ett dopp, lilla vän. Det var du som sa det.",
   )
+  story.gain("agdaVoice", true)
   await story.wait(900)
   await story.say("agda", "Ja, det var jag.")
   await story.say(
@@ -628,12 +628,12 @@ export const ch6 = async (ctx: Ctx) => {
         )
         story.gain("frozenClogs")
       }
-      await story.deduce(
-        "Vem äger träskorna? Välj två ledtrådar.",
-        story.flags.voice ? "floatingClog" : "frozenClogs",
-        "kallfors46",
+      await story.who(
+        "Vem äger träskorna?",
+        ["agda", "kallfors", "kullberg", "pertti", "vivi"],
+        "kallfors",
         "clogs46",
-        "Vem har störst träskor här?",
+        "Kullbergs lånade par var för stort för honom, men de här är ännu större. Vem har störst fötter här, och fryser alltid om dem?",
       )
     }
     if (place === PLACES[1]) {
@@ -642,12 +642,14 @@ export const ch6 = async (ctx: Ctx) => {
         ledger,
         "”21:45. Övning genomförd. Allt i ordning.” Raden är alldeles rak, utan en enda bläckplump.",
       )
-      await story.deduce(
-        "När skrev han det där? Välj två ledtrådar.",
-        ["kallforsAlibi", "ledgerTime"],
-        "krona",
+      await story.thought(
+        "Klockan 21:45 var det kolmörkt här. Ingen skriver så prydligt i mörker. Han måste ha skrivit det tidigare.",
+      )
+      await story.setHands(
+        "När skrev han det egentligen?",
+        "21:28",
         "ledgerEarly",
-        "Hur mörkt var det på pontonen klockan 21:45? Och vem var det som betalade för det?",
+        "Jag såg honom slå igen boken, strax innan jag gick till vedboden. Klockslaget står i förklädet.",
       )
     }
     if (place === PLACES[2]) {
@@ -738,12 +740,10 @@ export const ch6 = async (ctx: Ctx) => {
   await story.thought(
     "Nu är det bara en sak som inte är utredd. Vad gjorde du själv klockan 21:40?",
   )
-  await story.deduce(
-    "Vad har du själv för del i det här? Välj två ledtrådar.",
-    "krona",
-    "d2140",
-    "yourPart",
-    "Vem betalade dig för mörkret, och vad gjorde du när någon ropade?",
+  await story.darkness(2)
+  story.gain("yourPart", true)
+  await story.thought(
+    "Du höll pontonen mörk för en krona, och när Andreas ropade på dig gick du in igen.",
   )
   await story.wait(1200)
   await story.narrate(

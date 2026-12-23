@@ -98,6 +98,7 @@ export const arrange = (
   scene.swanTo(null)
   story.dark(dark)
   story.heat(null)
+  story.music("night")
 }
 
 /** Cuts to a new set. */
@@ -121,4 +122,27 @@ export const openChapter = async (
   await story.chapterCard(name, title, time)
   stage(ctx, { inside: true, ...setting })
   story.observe = {}
+}
+
+/**
+ * The sauna on any other Thursday, to rest the eyes on at the start. It can be
+ * `raised` to leave room for more below.
+ */
+export const backdrop = (ctx: Ctx, raised = 0) => {
+  ctx.story.mode("intro")
+  stage(ctx, {
+    ice: "hole",
+    inside: true,
+    keeper: SPOT.stove,
+    people: {
+      agda: upper(4),
+      andreas: upper(2),
+      kullberg: lower(3),
+      pertti: upper(0),
+      vivi: lower(1),
+    },
+  })
+  ctx.scene.setBase({ x: INSIDE.x, y: INSIDE.y + raised })
+  ctx.scene.snapCamera()
+  ctx.scene.swanTo(INSIDE.x + 20)
 }

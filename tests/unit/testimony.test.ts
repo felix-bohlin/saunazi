@@ -56,6 +56,13 @@ describe("Testimony", () => {
     expect(testimony).toMatchObject({ at: 1, misses: 0 })
   })
 
+  it("counts a room that got too hot as a miss", () => {
+    const testimony = hear()
+    expect(testimony.overheat().kind).toBe("miss")
+    testimony.show(WRONG)
+    expect(testimony.overheat().kind).toBe("lost")
+  })
+
   it("is lost at the third miss, and stays at the statement until then", () => {
     const testimony = hear()
     const kinds = Array.from(

@@ -1,3 +1,4 @@
+import { Music, type Mood } from "./audio/music.ts"
 import { SFX, type SfxName } from "./audio/sfx.ts"
 import { level, Synth } from "./audio/synth.ts"
 
@@ -5,21 +6,36 @@ export type Sound = SfxName
 
 let context: AudioContext | null = null
 let synth: Synth | null = null
+let music: Music | null = null
+let mood: Mood = "none"
+let stakes = 0
 let hushed = false
 
 const MUTED = "ladles-muted"
+const NO_MUSIC = "ladles-no-music"
 
-const wasMuted = () => {
+const was = (key: string) => {
   try {
-    return localStorage.getItem(MUTED) !== null
+    return localStorage.getItem(key) !== null
   } catch {
     return false
   }
 }
 
-let muted = wasMuted()
+const note = (key: string, on: boolean) => {
+  try {
+    if (on) localStorage.setItem(key, "1")
+    else localStorage.removeItem(key)
+  } catch {
+    return
+  }
+}
+
+let muted = was(MUTED)
+let noMusic = was(NO_MUSIC)
 
 export const isMuted = () => muted
+export const hasMusic = () => !noMusic
 
 export const unlockSound = () => {
   if (context) {
@@ -34,6 +50,21 @@ export const unlockSound = () => {
   const out = level(context, 0.8)
   out.connect(context.destination)
   synth = new Synth(context, out)
+  music = new Music(synth, () => !muted && !noMusic && !hushed)
+  music.play(mood, stakes)
+}
+
+// A phone goes on playing for a page that is out of sight, unless it is told.
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) void context?.suspend()
+  else void context?.resume()
+})
+
+/** What to play. In a trial, the `at` stake says how tense it is, up to 3. */
+export const playMusic = (next: Mood, at = 0) => {
+  mood = next
+  stakes = at
+  music?.play(next, at)
 }
 
 /** Silence while the story catches up, whatever the player's own setting. */
@@ -43,13 +74,14 @@ export const hush = (on: boolean) => {
 
 export const toggleMuted = () => {
   muted = !muted
-  try {
-    if (muted) localStorage.setItem(MUTED, "1")
-    else localStorage.removeItem(MUTED)
-  } catch {
-    return muted
-  }
+  note(MUTED, muted)
   return muted
+}
+
+export const toggleMusic = () => {
+  noMusic = !noMusic
+  note(NO_MUSIC, noMusic)
+  return !noMusic
 }
 
 export const sfx = (name: SfxName, amount = 1, pan = 0) => {

@@ -169,8 +169,6 @@ export const MENUS: Record<string, string> = {
   "Det har jag redan sagt, och det räckte inte.":
     "I’ve already said that, and it wasn’t enough.",
   "Jaså.": "I see.",
-  "Nu har jag haft fel tre gånger, och ingen lyssnar på mig längre. Vi får gå vidare.":
-    "I’ve been wrong three times now, and nobody is listening to me any more. We’ll have to move on.",
   "De börjar tröttna på mig. Har jag fel tre gånger slutar de lyssna.":
     "They’re getting tired of me. If I’m wrong three times, they’ll stop listening.",
   "Jag ska välja två saker som hör ihop.":
@@ -258,4 +256,74 @@ export const MENUS: Record<string, string> = {
   // journal.ts
   "Kopierad!": "Copied!",
   "Kunde inte kopiera": "Could not copy",
+  "Till nästa val": "To the next choice",
+  "Otåligt läge": "Impatient mode",
+  "Sysslorna gör sig själva och gåtorna går att hoppa över. Du bestämmer bara det viktiga.":
+    "The chores do themselves and the puzzles can be skipped. You only decide what matters.",
+  på: "on",
+  av: "off",
+  "Tillbaka till mörkret": "Back to the dark",
+  Musik: "Music",
+  "Musiken är på": "The music is on",
+  "Musiken är av": "The music is off",
+  "Hoppa över": "Skip",
+  "Nu har de slutat lyssna på mig, och någon annan får ta över.":
+    "Now they have stopped listening to me, and someone else has to take over.",
+  "Nu är det lagom varmt. Den som ljuger börjar svettas på ett annat sätt.":
+    "Now it is just hot enough. Whoever is lying starts to sweat in a different way.",
+  "Det blev för varmt. Alla reser sig och går ut på däcket för att svalka sig.":
+    "It got too hot. Everyone gets up and goes out on the deck to cool off.",
+  "När de har satt sig igen är de tysta och trötta på dig.":
+    "When they have sat down again they are quiet, and tired of you.",
+  "Nej, det går inte ihop med det jag vet.":
+    "No, that doesn’t fit with what I know.",
+  "Nej, det stämmer inte med det jag såg.":
+    "No, that doesn’t match what I saw.",
+  "Det är nästan rätt. Men en av dem kan inte ha varit där.":
+    "That’s almost right. But one of them can’t have been there.",
+  "Nej. Flera av dem kan inte ha varit där.":
+    "No. Several of them can’t have been there.",
+  "Jag borde inte gissa. Var tredje gång jag gissar fel tappar någon tron på mig.":
+    "I shouldn’t guess. Every third time I guess wrong, someone loses a little faith in me.",
+  "Nu har jag gissat fel tre gånger, och det har märkts. Kullberg har börjat titta bort.":
+    "That’s three wrong guesses now, and it has been noticed. Kullberg has started to look away.",
+  "{count} min tidigare": "{count} min earlier",
+  "{count} min senare": "{count} min later",
+  "Det var då": "That was when",
+  "Kort svep är kort, långt svep är långt":
+    "A short swipe is short, a long swipe is long",
+  Kort: "Short",
+  Långt: "Long",
+  "Vem?": "Who?",
+  "I mörkret": "In the dark",
+  "Så var det": "That’s how it was",
+  Jag: "Me",
+  "Svep kort för lite vatten, långt för mycket":
+    "Swipe a little for a little water, far for a lot",
+  "Lite vatten": "A little water",
+  "Mycket vatten": "A lot of water",
+  "Vem var det du hörde i mörkret?": "Who was it you heard in the dark?",
+  "21:40 ”Bara ett dopp, lilla vän”": "21:40 “Only a dip, dear”",
+  "Och vem hörde ropet, men gick in igen?":
+    "And who heard the shout, but went back in?",
+  "Titta i förklädet, och gå tillbaka när du vet.":
+    "Look in the apron, and go back when you know.",
+  "Oj, oj.": "Dear, dear.",
+  "Varmt det är!": "Hot it is!",
+  "Hm.": "Hm.",
+  "Huh!": "Phew!",
+  "Klockan elva misstänkte du Agda. Hon hade annat för sig.":
+    "At eleven you suspected Agda. She was busy with something else.",
+  "Redan klockan elva misstänkte du Kallfors.":
+    "You suspected Kallfors as early as eleven.",
+  "Klockan elva misstänkte du Kullberg. Han stal bara en dikt.":
+    "At eleven you suspected Kullberg. All he stole was a poem.",
+  "Klockan elva misstänkte du Pertti. Han räknade bara kast.":
+    "At eleven you suspected Pertti. He was only counting throws.",
+  "Klockan elva misstänkte du Vivi. Hon trodde att en dikt var ett hot.":
+    "At eleven you suspected Vivi. She thought a poem was a threat.",
+  "06:00 · Du bevisade att Kallfors ljög.":
+    "06:00 · You proved that Kallfors lied.",
+  "06:00 · Du kunde inte bevisa att Kallfors ljög.":
+    "06:00 · You could not prove that Kallfors lied.",
 }

@@ -33,6 +33,7 @@ export class Ladle {
       if (event.pointerId !== this.from?.id) return
       this.lifted = Math.max(0, this.from.y - event.clientY)
       this.lift(Math.min(FAR, this.lifted))
+      grip.classList.toggle("is-hard", this.lifted >= FAR)
     })
     grip.addEventListener("pointerup", () => this.release())
     grip.addEventListener("pointercancel", () => this.release())

@@ -1,14 +1,27 @@
+/** Whom the keeper can suspect at eleven, in the order that saves count them. */
+export const SUSPECTS = [
+  "kallfors",
+  "kullberg",
+  "pertti",
+  "vivi",
+  "agda",
+] as const
+
 /** What the night remembers. Saves hold these, so a name cannot change. */
 const FLAGS = [
   "dented",
   "doubt",
   "exposed",
+  "guesses",
   "hold",
   "kariFree",
   "kariIn",
   "krona",
   "objected",
+  "placed",
+  "proved",
   "released",
+  "suspect",
   "taught",
   "voice",
   "warned",
@@ -34,7 +47,7 @@ export const ENDINGS: Record<Ending, string> = {
   three: "Tre röster",
 }
 
-export const CROSSROADS = ["dark", "ch2", "ch4", "ch5"] as const
+export const CROSSROADS = ["dark", "ch2", "ch4", "ch5", "dawn"] as const
 
 export type Crossroad = (typeof CROSSROADS)[number]
 
@@ -47,6 +60,9 @@ const DOUBTED = 2
 const doubt = (flags: Flags) => flags.doubt ?? 0
 
 export const doubted = (flags: Flags) => doubt(flags) >= DOUBTED
+
+/** So many wrong guesses over the night that the others notice. */
+export const GUESSES = 3
 
 const EVENTS = {
   /** Kallfors tells everyone that the keeper was out during the drill. */
@@ -64,10 +80,22 @@ const EVENTS = {
   taughtTestimony: () => ({ taught: 1 }),
   threatenedViviAndPertti: () => ({ hold: 1 }),
   tookKariIn: () => ({ kariIn: 1 }),
+  /** A wrong guess at something. Every third adds to the doubt. */
+  guessed: (flags) => {
+    const guesses = (flags.guesses ?? 0) + 1
+    return {
+      guesses,
+      ...(guesses % GUESSES === 0 && { doubt: doubt(flags) + 1 }),
+    }
+  },
+  /** Another part of the dark has someone in every place. */
+  placedPeople: (flags) => ({ placed: (flags.placed ?? 0) + 1 }),
   /** Kari's story makes Vivi believe the keeper. */
   viviBelievesKari: (flags) => ({ doubt: Math.max(0, doubt(flags) - 1) }),
   warnedOfMisses: () => ({ warned: 1 }),
   wentToTheVoice: () => ({ voice: 1 }),
+  /** Every lie Kallfors told at dawn is proved, which wins some trust back. */
+  wonTheDawn: (flags) => ({ doubt: Math.max(0, doubt(flags) - 1), proved: 1 }),
 } satisfies Record<string, (flags: Flags) => Flags>
 
 /** Something that happened that the rest of the night depends on. */
@@ -78,7 +106,16 @@ export const after = (flags: Flags, what: Happening): Flags => ({
   ...EVENTS[what](flags),
 })
 
+export const suspecting = (flags: Flags, index: number): Flags => ({
+  ...flags,
+  suspect: index + 1,
+})
+
 export const kariLocked = (flags: Flags) => !!flags.kariIn && !flags.kariFree
+
+/** Whom the keeper suspected at eleven, if they have said. */
+export const suspected = ({ suspect }: Flags) =>
+  suspect ? SUSPECTS[suspect - 1] : undefined
 
 /** Pertti and Vivi are still held to their promise by a threat. */
 export const forced = (flags: Flags) => !!flags.hold && !flags.released
@@ -96,7 +133,8 @@ export const voices = (flags: Flags) =>
 export const ending = (flags: Flags): Ending => {
   if (voices(flags) < VOICES) return flags.exposed ? "swallow" : "accident"
   if (forced(flags)) return "empty"
-  return standing(flags).agda ? "all" : "three"
+  const { agda, kullberg } = standing(flags)
+  return agda && kullberg ? "all" : "three"
 }
 
 export const crossroadText = (at: Crossroad, flags: Flags) =>
@@ -114,6 +152,9 @@ export const crossroadText = (at: Crossroad, flags: Flags) =>
     ch5: flags.exposed
       ? "03:00 · Du avslöjade Agda."
       : "03:00 · Du avslöjade inte Agda.",
+    dawn: flags.proved
+      ? "06:00 · Du bevisade att Kallfors ljög."
+      : "06:00 · Du kunde inte bevisa att Kallfors ljög.",
     dark: flags.voice
       ? "21:40 · Du gick ut mot rösten."
       : "21:40 · Du stannade där du var.",

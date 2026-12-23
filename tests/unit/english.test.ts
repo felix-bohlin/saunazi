@@ -23,6 +23,8 @@ const STORY = new Set([
 const SHOWS = new Set([
   "choose",
   "fill",
+  "freeLook",
+  "guessed",
   "narrate",
   "open",
   "say",
@@ -31,14 +33,20 @@ const SHOWS = new Set([
   "thought",
   "title",
   "toast",
+  "wonder",
 ])
 const TEXTS = new Set([
   "DISPROVE",
+  "EYES",
   "HELP",
   "LIAR",
   "PEOPLE",
   "REBUFFS",
+  "RECALL",
+  "ROWS",
+  "SLIPS",
   "SQUAWKS",
+  "WHOSE",
   "WRONG",
 ])
 
@@ -49,7 +57,6 @@ const MADE = [
   ...["Agda", "Kallfors", "Kullberg", "Pertti", "Vivi"].map(
     (name) => `Fråga ${name}`,
   ),
-  ...["Agda", "Kullberg", "Vivi"].map((name) => `Titta på ${name}`),
 ]
 
 const isProse = (text: string) =>

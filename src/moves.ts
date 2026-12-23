@@ -25,6 +25,8 @@ export type OnStep = (step: {
 }) => Promise<void>
 
 export type Host = {
+  /** Called when the story begins to wait, with a way to answer just that. */
+  asked?: (kind: MoveKind, answer: (value?: string) => void) => void
   /** Called when old moves start and stop being played at once. */
   catchingUp: (on: boolean) => void
   log: (text: string) => void
@@ -87,6 +89,21 @@ export class Moves {
   ask(kind: Exclude<MoveKind, "hear" | "note" | "pan">, prompt: string) {
     return new Promise<string>((resolve) => {
       this.gates.set(kind, { mark: fingerprint(prompt), prompt, resolve })
+      this.tell(kind)
+    })
+  }
+
+  /** Tells the host once more what the story is waiting for. */
+  remind() {
+    for (const kind of this.gates.keys()) this.tell(kind)
+  }
+
+  private tell(kind: MoveKind) {
+    const gate = this.gates.get(kind)
+    if (this.clock.virtual || !gate) return
+    this.host.asked?.(kind, (value) => {
+      if (this.gates.get(kind) === gate)
+        this.answer(kind as Exclude<MoveKind, Free>, value)
     })
   }
 

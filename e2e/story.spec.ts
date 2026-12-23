@@ -240,7 +240,8 @@ for (const [flags, heading] of [
   ["kariIn", "Tre röster"],
   ["exposed", "Svalan flyger"],
   ["exposed,hold", "Tom lave"],
-  ["kariIn,doubt=2", "En olycka"],
+  ["kariIn,doubt=3", "En olycka"],
+  ["doubt=3", "Tre röster"],
 ] as const)
   test(`dawn ends in "${heading}" with ${flags}`, async ({ page }, info) => {
     test.skip(info.project.name !== "phone", "one device is enough")
@@ -628,20 +629,6 @@ test("a long line turns pages, and leaves room for the answers", async ({
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.setViewportSize({ height: 560, width: 320 })
   await page.goto("/?from=19:20")
-  await page.waitForFunction(() => {
-    const { moves } = (
-      window as unknown as {
-        ladles: {
-          story: {
-            moves: { answer(kind: string): void; asks(kind: string): boolean }
-          }
-        }
-      }
-    ).ladles.story
-    const ready = moves.asks("task")
-    moves.answer("task")
-    return ready
-  })
   await tapOn(page, '[data-choice="1"]')
   const text = page.locator("[data-text]")
   const number = page.locator("[data-page]")
@@ -686,9 +673,185 @@ test("the next statement waits until all of this one has been shown", async ({
   await expect(task).toContainText("3/5")
 })
 
+/** Lets the story tell itself, up to something for the player to work out. */
+const skipTo = async (page: Page, until: string) => {
+  await expect(async () => {
+    if (await page.locator(until).isVisible()) return
+    await page.evaluate(() => {
+      const { moves } = (
+        window as unknown as {
+          ladles: {
+            story: {
+              moves: {
+                answer(kind: string, value?: string): void
+                asks(kind: string): boolean
+              }
+            }
+          }
+        }
+      ).ladles.story
+      for (const kind of ["title", "tap", "task", "done"]) moves.answer(kind)
+      const box = document.querySelector<HTMLElement>("[data-choices]")!
+      moves.answer("choice", box.dataset.kind ? "!" : "0")
+      if (moves.asks("evidence")) moves.answer("evidence", "!")
+    })
+    await expect(page.locator(until)).toBeVisible({ timeout: 50 })
+  }).toPass({ intervals: [30], timeout: 50_000 })
+}
+
+test("heat shows who is lying, and too much of it drives them out", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch2")
+  await skipTo(page, ".choices .warm")
+  const task = page.locator("[data-task]")
+  const pour = async (amount: string) => {
+    await page.getByRole("button", { exact: true, name: "Kasta på" }).click()
+    await page.getByRole("button", { name: amount }).click()
+    await tapOn(page, ".choices .warm")
+  }
+  await expect(task).toContainText("1/5 ●●●")
+  await pour("Mycket vatten")
+  await expect(page.locator(".dialog.is-sweating")).toBeVisible()
+  await pour("Lite vatten")
+  await expect(task).toContainText("1/5 ●●○")
+  await expect(page.locator(".dialog.is-sweating")).toHaveCount(0)
+  await playAgain(page, [await saved(page)])
+})
+
+test("Vivi answers the code when it is thrown right", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch2")
+  await skipTo(page, ".morse")
+  const text = page.locator("[data-text]")
+  const send = async (...signs: string[]) => {
+    for (const [index, sign] of signs.entries()) {
+      await page.getByRole("button", { exact: true, name: sign }).click()
+      await expect(page.locator("[data-made]")).toHaveText(
+        new RegExp(`^(\\S ?){${index + 1}}$`),
+      )
+    }
+  }
+  await send("Långt", "Kort", "Kort")
+  await expect(text).toContainText("Nej. Kort.")
+  await tapOn(page, ".morse")
+  await send("Kort", "Kort", "Långt")
+  await expect(text).toContainText("Någon knackar på laven")
+  await playAgain(page, [await saved(page)])
+})
+
+test("everyone is put in their place in the dark", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch4")
+  await skipTo(page, ".is-dark")
+  const guesses = async () => (await flags()).guesses
+  const flags = () =>
+    page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            ladles: { story: { flags: Record<string, number> } }
+          }
+        ).ladles.story.flags,
+    )
+  const done = page.getByRole("button", { name: "Så var det" })
+  await expect(done).toBeDisabled()
+  for (const id of ["pertti", "agda", "vivi"])
+    await page.locator(`[data-person="${id}"]`).click()
+  await done.click()
+  await expect(page.locator("[data-text]")).toContainText("nästan rätt")
+  expect(await guesses()).toBe(1)
+  await tapOn(page, ".is-dark")
+  await expect(page.locator(".moment.is-placed")).toHaveCount(2)
+  await page.locator('[data-person="kullberg"]').click()
+  await done.click()
+  await expect(page.locator("[data-text]")).toContainText("Kallfors ljuger")
+  await playAgain(page, [await saved(page)])
+
+  await page.getByRole("button", { name: /Förklädet/ }).click()
+  await page.getByRole("button", { name: "Tillbaka till mörkret" }).click()
+  await expect(page.locator(".moment.is-placed")).toHaveCount(3)
+  await expect(page.locator('[data-moment="d2142"]')).toContainText("Vem?")
+})
+
+test("the clock is set to when the line was written", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch6")
+  await skipTo(page, ".hands")
+  const hands = page.locator("[data-hands]")
+  await expect(hands).toHaveText("21:45")
+  for (let turn = 0; turn < 3; turn++)
+    await page
+      .getByRole("button", { exact: true, name: "5 min tidigare" })
+      .click()
+  for (let turn = 0; turn < 2; turn++)
+    await page.getByRole("button", { name: "1 min tidigare" }).click()
+  await expect(hands).toHaveText("21:28")
+  await page.getByRole("button", { name: "Det var då" }).click()
+  await expect(page.locator("[data-text]")).toContainText("redan klockan 21:28")
+})
+
+test("the impatient go from choice to choice", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  test.setTimeout(150_000)
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(String(error)))
+  await page.goto("/")
+  await page.getByRole("button", { name: "Otåligt läge" }).click()
+  await expect(page.locator("[data-impatient-note]")).toBeVisible()
+  await page.getByRole("button", { exact: true, name: "Börja" }).click()
+  const card = page.locator(".title-card:visible, .closeup-card:visible")
+  // The sheet comes up over the last title card, once that has been tapped.
+  await expect(async () => {
+    if (await card.count()) await card.click({ timeout: 300 })
+    else await page.locator("[data-panel]").click({ timeout: 300 })
+    await expect(page.locator("#keeper-name")).toBeVisible({ timeout: 50 })
+  }).toPass({ intervals: [50], timeout: 30_000 })
+  await page.getByLabel("Vad heter du?").fill("Saga")
+  await page.getByRole("button", { name: "Det är jag" }).click()
+  const end = page.locator(".end-card h1")
+  const choice = page.locator(
+    '[data-aside="!"]:visible, [data-think]:visible, [data-choice="!"]:visible, [data-choice="0"]:visible, [data-done]:visible, [data-throw]:visible',
+  )
+  const hurry = page.locator("[data-hurry]")
+  await expect(async () => {
+    if (await end.isVisible()) return
+    if (await card.count()) await card.click({ timeout: 300 })
+    else if (await hurry.isVisible()) await hurry.click({ timeout: 300 })
+    else if (await choice.count()) await choice.last().click({ timeout: 300 })
+    await expect(end).toBeVisible({ timeout: 20 })
+  }).toPass({ intervals: [20], timeout: 120_000 })
+  await expect(end).toHaveText("Alla kastar på")
+  expect(errors).toEqual([])
+  await playAgain(page, await recorded(page))
+})
+
 test("the swan flaps and quacks when he is poked", async ({ page }) => {
   await page.goto("/?from=16:00")
   await tapOn(page, "[data-task]:not(:empty)")
+  // He swims where he likes, so he is called to where the camera is.
+  await expect(async () => {
+    const x = await page.evaluate(() => {
+      const { scene } = (
+        window as unknown as {
+          ladles: {
+            scene: {
+              anchor(id: string): { x: number }
+              swanTo(x: number): void
+            }
+          }
+        }
+      ).ladles
+      scene.swanTo(150)
+      return scene.anchor("gustav").x
+    })
+    expect(Math.abs(x - 150)).toBeLessThan(12)
+  }).toPass()
   const poke = async () => {
     const at = await page.evaluate(() => {
       const { scene } = (
