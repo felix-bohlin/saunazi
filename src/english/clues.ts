@@ -172,8 +172,8 @@ export const CLUES: Record<string, string> = {
   "När det blir varmt börjar Kallfors kasta om orden: ”Varmt det är i kväll.”":
     "When it gets hot, Kallfors starts to mix up the order of his words: “Warm it is tonight.”",
   "Kastar om orden": "Mixes up his words",
-  "Kari hörde en man säga vid stegen: ”Ruhig, Herr Empsson. Ganz ruhig.”":
-    "Kari heard a man say by the ladder: “Ruhig, Herr Empsson. Ganz ruhig.”",
+  "Else-Marie hörde en man säga vid stegen: ”Ruhig, Herr Empsson. Ganz ruhig.”":
+    "Else-Marie heard a man say by the ladder: “Ruhig, Herr Empsson. Ganz ruhig.”",
   "”Ruhig, Herr Empsson”": "“Ruhig, Herr Empsson”",
   "En krona från direktör Kallfors. Du fick den för att hålla pontonen mörk till 21:50.":
     "One krona from Director Kallfors. He gave it to you to keep the pontoon dark until 21:50.",

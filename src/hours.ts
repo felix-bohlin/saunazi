@@ -1043,16 +1043,20 @@ export const ch3 = async (ctx: Ctx) => {
     },
   )
   await story.say("kullberg", "Men om dikterna bara var dikter… då var det ju…")
+  scene.dress("kullberg", "bare")
+  scene.showTowel(lower(1))
+  void story.walk("kullberg", floor(330))
   await story.narrate(
     "Kullberg bleknar. Han reser sig och går rakt ut i kylan utan handduk.",
   )
-  void story.walk("kullberg", floor(330))
   const after = await story.choose(["Gå efter honom.", "Låt honom gå."])
   if (after === 0)
     await story.say(
       "kallfors",
       "Låt honom vara, badmästarn. Han behöver nog lite luft.",
     )
+  scene.showTowel(null)
+  await story.narrate("Vivi slänger ut handduken på däcket efter honom.")
   await story.narrate(
     "Direktör Kallfors ser efter honom och räknar något tyst för sig själv.",
   )

@@ -684,6 +684,8 @@ export const STORY: Record<string, string> = {
     "But if the poems were just poems… then it was…",
   "Kullberg bleknar. Han reser sig och går rakt ut i kylan utan handduk.":
     "Kullberg turns pale. He gets up and walks straight out into the cold without his towel.",
+  "Vivi slänger ut handduken på däcket efter honom.":
+    "Vivi flings his towel out on the deck after him.",
   "Gå efter honom.": "Go after him.",
   "Låt honom gå.": "Let him go.",
   "Låt honom vara, badmästarn. Han behöver nog lite luft.":
@@ -717,8 +719,8 @@ export const STORY: Record<string, string> = {
     "Det er greit. It is only the keeper.",
   "En ung kvinna i grön jacka klättrar upp genom luckan. Efter henne kommer Kullberg, insvept i en säck och blå om läpparna.":
     "A young woman in a green jacket climbs up through the hatch. After her comes Kullberg, wrapped in a sack and blue around the lips.",
-  "Kari. Jeg er ikke her. Jeg har ikke vært her siden tirsdag. Det er viktig.":
-    "Kari. I am ikke here. I have not been here since Tuesday. That is viktig.",
+  "Else-Marie. Jeg er ikke her. Jeg har ikke vært her siden tirsdag. Det er viktig.":
+    "Else-Marie. I am ikke here. I have not been here since Tuesday. That is viktig.",
   "Hon har legat här under hela kvällen, badmästarn! Rakt under oss, med en filt och en termos!":
     "She’s been lying under here all night, keeper! Right beneath us, with a blanket and a thermos!",
   "Kaffen er god. Det er mer enn man kan si om diktene.":
@@ -742,8 +744,8 @@ export const STORY: Record<string, string> = {
     "Gunde hates everyone, but most of all he hates clogs.",
   "Da hveste den mot treskoene. Ja. Det passer.":
     "Then it hissed at the clogs. Ja. That fits.",
-  "Kari säger att hon inte hörde några röster. Men jag hörde ju själv något borta vid stegen.":
-    "Kari says she heard no voices. But I heard something over by the ladder myself.",
+  "Else-Marie säger att hon inte hörde några röster. Men jag hörde ju själv något borta vid stegen.":
+    "Else-Marie says she heard no voices. But I heard something over by the ladder myself.",
   "Jag hörde att några pratade vid stegen. Du låg ju mycket närmare än jag.":
     "I heard people talking by the ladder. You were much closer than I was.",
   "En mann. Han snakket lavt og pent, som til et barn. Han sa: ”Ruhig, Herr Empsson. Ganz ruhig.”":
@@ -784,8 +786,8 @@ export const STORY: Record<string, string> = {
   "Vær så snill.": "Vær så snill. Please.",
   "Hon är den enda som hörde mördaren. Och ingen får veta att hon är här.":
     "She is the only one who heard the murderer. And nobody must know that she’s here.",
-  "Göm Kari.": "Hide Kari.",
-  "Ta med Kari in som vittne.": "Bring Kari in as a witness.",
+  "Göm Else-Marie.": "Hide Else-Marie.",
+  "Ta med Else-Marie in som vittne.": "Bring Else-Marie in as a witness.",
   "Med herr Kullberg, direktörn. Han är genomfrusen.":
     "To Mr Kullberg, Director. He’s frozen through.",
   "Jag tyckte att jag hörde två röster.": "I thought I heard two voices.",
@@ -938,7 +940,7 @@ export const STORY: Record<string, string> = {
   Loggboken: "The logbook",
   "Kallfors sover": "Kallfors is asleep",
   "Kullberg är vaken": "Kullberg is awake",
-  "Dörren till Kari": "The door to Kari",
+  "Dörren till Else-Marie": "The door to Else-Marie",
   "Vivi är vaken": "Vivi is awake",
   "Titta på träskorna": "Look at the clogs",
   "Längst in i träskostället är det tomt. I dammet ser man att det har stått ett par stora träskor där.":
@@ -1248,8 +1250,8 @@ export const STORY: Record<string, string> = {
   "”Tre skopor, inte fler.”": "“Three ladles, no more.”",
   "Vissa torsdagar tänds fortfarande Agdas blå lampa. Då tittar du åt ett annat håll.":
     "Some Thursdays Agda’s blue lamp is still lit. Then you look the other way.",
-  "Agda och Kari kom över, men Agda kom aldrig tillbaka. Du lämnade ut den ena och förlorade båda.":
-    "Agda and Kari made it across, but Agda never came back. You gave one of them away and lost them both.",
+  "Agda och Else-Marie kom över, men Agda kom aldrig tillbaka. Du lämnade ut den ena och förlorade båda.":
+    "Agda and Else-Marie made it across, but Agda never came back. You gave one of them away and lost them both.",
   "Det går inga båtar längre. Agda stickar fortfarande, men halsduken blir aldrig klar.":
     "There are no more boats. Agda still knits, but the scarf is never finished.",
   "Agda kom med bullen och sa ditt namn.":
@@ -1364,8 +1366,8 @@ export const STORY: Record<string, string> = {
     "A terrible accident, Constable. I have written it all down, with the times.",
   "Han räcker över loggboken, där raden är rak och utan en enda bläckplump. Olsson ser så lättad ut att man kunde tro att han hade fått en varm filt.":
     "He hands over the logbook, where the line is straight and without a single blot. Olsson looks so relieved that you would think someone had given him a warm blanket.",
-  "Agda är borta. Omklädningsrummet står öppet, och två personer har gått ut på isen, sida vid sida. Hon ljög för Kallfors, och i gengäld släppte han Kari.":
-    "Agda is gone. The changing room stands open, and two people have walked out across the ice, side by side. She lied for Kallfors, and in return he let Kari go.",
+  "Agda är borta. Omklädningsrummet står öppet, och två personer har gått ut på isen, sida vid sida. Hon ljög för Kallfors, och i gengäld släppte han Else-Marie.":
+    "Agda is gone. The changing room stands open, and two people have walked out across the ice, side by side. She lied for Kallfors, and in return he let Else-Marie go.",
   "Och badmästarn, då? Var det en olycka?":
     "And you, keeper? Was it an accident?",
   "Berätta allt": "Tell him everything",
@@ -1402,8 +1404,8 @@ export const STORY: Record<string, string> = {
     "Kallfors is still chairman of the Hornstull Bathing Society, and the logbook is in order.",
   "Agda kom över. På den här sidan tänds aldrig hennes blå lampa mer.":
     "Agda made it across. On this side her blue lamp is never lit again.",
-  "Agda ljög för att få ut Kari, och båda två kom över.":
-    "Agda lied to get Kari out, and they both made it across.",
+  "Agda ljög för att få ut Else-Marie, och båda två kom över.":
+    "Agda lied to get Else-Marie out, and they both made it across.",
   "Du sa sanningen till fel person. Efter det var det ingen som litade på dig.":
     "You told the truth to the wrong person. After that nobody trusted you.",
   "Du hade rätt om allt, men det saknades en röst.":
