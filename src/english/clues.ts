@@ -3,7 +3,7 @@ export const CLUES: Record<string, string> = {
   // notebook.ts
   "Vad hände vid stegen?": "What happened by the ladder?",
   "Vad hörde jag i mörkret?": "What did I hear in the dark?",
-  "Vem är Andreas egentligen?": "Who is Andreas really?",
+  "Vem är Attila egentligen?": "Who is Attila really?",
   "Vad gjorde de andra under övningen?":
     "What did the others do during the drill?",
   "Vem är Schwalbe?": "Who is Schwalbe?",
@@ -16,8 +16,8 @@ export const CLUES: Record<string, string> = {
   "Agda har sagt till dig att hon är åttioett år. Kullberg tror att hon är sextioåtta.":
     "Agda told you that she is eighty-one. Kullberg thinks she is sixty-eight.",
   "Agdas ålder": "Agda’s age",
-  "Du frågade Agda ”Får jag kasta på?” och hon svarade ”Tre skopor, inte fler”, precis som Andreas brukade.":
-    "You asked Agda “May I throw water?” and she answered “Three ladles, no more”, just as Andreas used to.",
+  "Du frågade Agda ”Får jag kasta på?” och hon svarade ”Tre skopor, inte fler”, precis som Attila brukade.":
+    "You asked Agda “May I throw water?” and she answered “Three ladles, no more”, just as Attila used to.",
   "Agda kan svaret": "Agda knows the answer",
   "Koden bygger på Agdas regel, så det måste vara hon som har hittat på den.":
     "The code is based on Agda’s rule, so she must be the one who made it up.",
@@ -28,8 +28,8 @@ export const CLUES: Record<string, string> = {
   "Agda har färska brännsår efter ett rep i båda handflatorna.":
     "Agda has fresh rope burns on both palms.",
   "Repmärken i händerna": "Rope burns on her hands",
-  "Det var Agda som lärde Andreas regeln om tre skopor, redan hans första vinter.":
-    "It was Agda who taught Andreas the rule of three ladles, back in his first winter.",
+  "Det var Agda som lärde Attila regeln om tre skopor, redan hans första vinter.":
+    "It was Agda who taught Attila the rule of three ladles, back in his first winter.",
   "Agdas regel": "Agda’s rule",
   "Agda såg två personer gå mot stegen när det var mörkt. Den ena hade träskor.":
     "Agda saw two people walking to the ladder in the dark. One of them wore clogs.",
@@ -40,23 +40,20 @@ export const CLUES: Record<string, string> = {
   "Agda stickar inte längre. Hon sitter med händerna i knät.":
     "Agda has stopped knitting. She sits with her hands in her lap.",
   "Agda har slutat sticka": "Agda has stopped knitting",
-  "Det var Agda som fick dig att gå in igen när Andreas ropade.":
-    "It was Agda who got you to go back inside when Andreas shouted.",
+  "Det var Agda som fick dig att gå in igen när Attila ropade.":
+    "It was Agda who got you to go back inside when Attila shouted.",
   "Agda höll dig inne": "Agda kept you inside",
-  "Andreas glasögon immar igen hela tiden. Han torkar av dem var fjärde minut.":
-    "Andreas’s glasses keep steaming up. He wipes them every four minutes.",
+  "Attilas glasögon immar igen hela tiden. Han torkar av dem var fjärde minut.":
+    "Attila’s glasses keep steaming up. He wipes them every four minutes.",
   "Immiga glasögon": "Steamed-up glasses",
-  "Det fanns ingen svåger. Det var Andreas själv som bodde i Sätra, och han skämdes för bastun där. Det var det enda han dolde.":
-    "There was no brother-in-law. It was Andreas himself who lived in Sätra, and he was ashamed of the sauna there. It was the only thing he hid.",
-  "Andreas bodde i Sätra": "Andreas lived in Sätra",
-  "Andreas har fyra tår på vänsterfoten. Den femte blev han av med i en skridskoolycka 1909.":
-    "Andreas has four toes on his left foot. He lost the fifth in a skating accident in 1909.",
+  "Attila har fyra tår på vänsterfoten. Den femte blev han av med i en skridskoolycka 1909.":
+    "Attila has four toes on his left foot. He lost the fifth in a skating accident in 1909.",
   "Bara fyra tår": "Only four toes",
-  "Det var Andreas som gick barfota till stegen, och någon i träskor gick med honom.":
-    "It was Andreas who walked barefoot to the ladder, and someone in clogs walked with him.",
-  "Andreas gick barfota": "Andreas was barefoot",
-  "En kanelbulle från bageriet. Andreas har skrivit ditt namn på papperet med sin fina handstil.":
-    "A cinnamon bun from the bakery. Andreas has written your name on the paper in his fine handwriting.",
+  "Det var Attila som gick barfota till stegen, och någon i träskor gick med honom.":
+    "It was Attila who walked barefoot to the ladder, and someone in clogs walked with him.",
+  "Attila gick barfota": "Attila was barefoot",
+  "En kanelbulle från bageriet. Attila har skrivit ditt namn på papperet med sin fina handstil.":
+    "A cinnamon bun from the bakery. Attila has written your name on the paper in his fine handwriting.",
   Kanelbullen: "The cinnamon bun",
   "Det var Kallfors som köpte tipset av Kullberg. Mannen i den mörka bastun räknade högt, och på tyska.":
     "It was Kallfors who bought the tip from Kullberg. The man in the dark sauna counted out loud, and in German.",
@@ -64,17 +61,17 @@ export const CLUES: Record<string, string> = {
   "Den som gick tillbaka från stegen är kvar på pontonen, för grinden är låst.":
     "Whoever walked back from the ladder is still on the pontoon, because the gate is locked.",
   "Den andre är kvar här": "The other one is still here",
-  "Den som gick på däcket hade träskor i storlek 46. Det var Kallfors som gick med Andreas till stegen.":
-    "Whoever walked on the deck wore size 46 clogs. It was Kallfors who walked Andreas to the ladder.",
+  "Den som gick på däcket hade träskor i storlek 46. Det var Kallfors som gick med Attila till stegen.":
+    "Whoever walked on the deck wore size 46 clogs. It was Kallfors who walked Attila to the ladder.",
   "Kallfors var vid stegen": "Kallfors was by the ladder",
-  "Efter sina tre skopor sätter sig Andreas alltid i omklädningsrummet och blundar medan han svalkar sig.":
-    "After his three ladles Andreas always sits in the changing room with his eyes closed and cools off.",
+  "Efter sina tre skopor sätter sig Attila alltid i omklädningsrummet och blundar medan han svalkar sig.":
+    "After his three ladles Attila always sits in the changing room with his eyes closed and cools off.",
   "Svalkar sig alltid inne": "Always cools off indoors",
   "Köparen räknade pengarna två gånger, högt och på tyska.":
     "The buyer counted the money twice, out loud and in German.",
   "Köparen räknade på tyska": "The buyer counted in German",
-  "”Får jag kasta på?” och ”Tre skopor, inte fler” är en kod. Den som hörde Andreas svara trodde att han var Schwalbe.":
-    "“May I throw water?” and “Three ladles, no more” are a code. Whoever heard Andreas answer thought that he was Schwalbe.",
+  "”Får jag kasta på?” och ”Tre skopor, inte fler” är en kod. Den som hörde Attila svara trodde att han var Schwalbe.":
+    "“May I throw water?” and “Three ladles, no more” are a code. Whoever heard Attila answer thought that he was Schwalbe.",
   "Frågan och svaret är en kod": "The question and answer are a code",
   "21:31 · Någon kastar på i bastun: kort, kort, långt.":
     "21:31 · Someone throws water in the sauna: short, short, long.",
@@ -135,14 +132,14 @@ export const CLUES: Record<string, string> = {
   "Ett par träskor i storlek 46 med is under sulorna. De stod längst in i träskostället.":
     "A pair of size 46 clogs with ice under the soles. They were at the far end of the clog rack.",
   "Träskor med is under": "Clogs with ice on the soles",
-  "Kallfors har låst grinden till landgången och lagt nyckeln i loggboken.":
-    "Kallfors has locked the gate to the gangway and put the key in the logbook.",
+  "Kallfors har låst grinden till landgången och har själv nyckeln.":
+    "Kallfors has locked the gate to the gangway and has the key himself.",
   "Grinden är låst": "The gate is locked",
-  "Mannen som gick med Andreas till stegen talade tyska.":
-    "The man who walked Andreas to the ladder spoke German.",
+  "Mannen som gick med Attila till stegen talade tyska.":
+    "The man who walked Attila to the ladder spoke German.",
   "Mannen talade tyska": "The man spoke German",
-  "Andreas glasögon låg hopfällda på isen vid stegen.":
-    "Andreas’s glasses were lying folded on the ice by the ladder.",
+  "Attilas glasögon låg hopfällda på isen vid stegen.":
+    "Attila’s glasses were lying folded on the ice by the ladder.",
   "Hopfällda glasögon": "Folded glasses",
   "Gunde avskyr träskor": "Gunde hates clogs",
   "Kallfors säger att han hörde dörren till vedboden under larmet. Den hörs bara om man är ute på däcket.":
@@ -154,8 +151,8 @@ export const CLUES: Record<string, string> = {
   "Kallfors säger att han satt i omklädningsrummet och skrev i loggboken klockan 21:45: ”Övning genomförd. Allt i ordning.”":
     "Kallfors says he sat in the changing room and wrote in the logbook at 21:45: “Drill completed. All in order.”",
   "Kallfors alibi": "Kallfors’s alibi",
-  "Varje torsdag frågar Kallfors ”Får jag kasta på?” och Andreas svarar ”Tre skopor, inte fler”.":
-    "Every Thursday Kallfors asks “May I throw water?” and Andreas answers “Three ladles, no more”.",
+  "Varje torsdag frågar Kallfors ”Får jag kasta på?” och Attila svarar ”Tre skopor, inte fler”.":
+    "Every Thursday Kallfors asks “May I throw water?” and Attila answers “Three ladles, no more”.",
   "Kallfors fasta fråga": "Kallfors’s usual question",
   "Kallfors fryser alltid om fötterna. Han säger att det är därför han går i träskor.":
     "Kallfors always has cold feet. He says that is why he wears clogs.",
@@ -211,14 +208,14 @@ export const CLUES: Record<string, string> = {
   "Ett finskt femmarksmynt från Pertti. Du fick det för att ingen skulle gå in i bastun efter halv tio.":
     "A Finnish five-mark coin from Pertti. He gave it to you to keep everyone out of the sauna after half past nine.",
   "Finskt mynt från Pertti": "A Finnish coin from Pertti",
-  "Andreas har inte svimmat en enda gång på elva år, inte sedan han lärde sig Agdas regel.":
-    "Andreas hasn’t fainted once in eleven years, not since he learned Agda’s rule.",
+  "Attila har inte svimmat en enda gång på elva år, inte sedan han lärde sig Agdas regel.":
+    "Attila hasn’t fainted once in eleven years, not since he learned Agda’s rule.",
   "Har aldrig svimmat": "Never faints any more",
-  "Andreas doppar sig aldrig. ”Jag är ingen säl”, brukar han säga.":
-    "Andreas never goes in the water. “I’m a sauna man, not a seal,” he likes to say.",
+  "Attila doppar sig aldrig. ”Jag är ingen säl”, brukar han säga.":
+    "Attila never goes in the water. “I’m a sauna man, not a seal,” he likes to say.",
   "Doppar sig aldrig": "Never swims",
-  "Andreas brukar säga: ”Elva år, nio tår och tre skopor.”":
-    "Andreas likes to say: “Eleven years, nine toes and three ladles.”",
+  "Attila brukar säga: ”Elva år, nio tår och tre skopor.”":
+    "Attila likes to say: “Eleven years, nine toes and three ladles.”",
   "Nio tår": "Nine toes",
   "Kallfors var inte i omklädningsrummet under övningen. Han ljög.":
     "Kallfors was not in the changing room during the drill. He lied.",
@@ -235,9 +232,9 @@ export const CLUES: Record<string, string> = {
   "En dikt till ”fröken S.” med prydlig handstil, om hundrafyrtiotre torsdagar.":
     "A poem to “Miss S.” in neat handwriting, about a hundred and forty-three Thursdays.",
   "Dikten till fröken S.": "The poem to Miss S.",
-  "Det var Andreas som skrev dikterna. Det är samma handstil som på bullpappret. Han var ingen spion, han var kär.":
-    "It was Andreas who wrote the poems. The handwriting is the same as on the bun paper. He was no spy, he was in love.",
-  "Andreas skrev dikterna": "Andreas wrote the poems",
+  "Det var Attila som skrev dikterna. Det är samma handstil som på bullpappret. Han var ingen spion, han var kär.":
+    "It was Attila who wrote the poems. The handwriting is the same as on the bun paper. He was no spy, he was in love.",
+  "Attila skrev dikterna": "Attila wrote the poems",
   "Varje torsdag ligger det en dikt i Vivis skåp. Hon vet inte vem den är från.":
     "Every Thursday there is a poem in Vivi’s locker. She doesn’t know who it is from.",
   "Dikter i Vivis skåp": "Poems in Vivi’s locker",
@@ -253,9 +250,6 @@ export const CLUES: Record<string, string> = {
   "Kullberg letade igenom skåpen under hela övningen. Det var ingen annan i omklädningsrummet.":
     "Kullberg was going through the lockers for the whole drill. There was nobody else in the changing room.",
   "Kullberg var ensam där": "Kullberg was alone there",
-  "En returbiljett från Andreas rockficka, Hornstull–Sätra, stämplad i kväll.":
-    "A return ticket from Andreas’s coat pocket, Hornstull–Sätra, stamped this evening.",
-  "Biljett till Sätra": "A ticket to Sätra",
   "21:41 · Någon står vid stegen och fäller lugnt ihop ett par glasögon.":
     "21:41 · Someone is standing by the ladder, calmly folding a pair of glasses.",
   "21:41 Någon fäller glasögonen": "21:41 Someone folds the glasses",
@@ -263,12 +257,9 @@ export const CLUES: Record<string, string> = {
     "Agda’s scarf is written in Morse: “11 OVER”. Eleven people got across the bay tonight.",
   "Halsduken är morse": "The scarf is Morse code",
   "”Sluta förfölja mig”": "“Stop following me”",
-  "Andreas säger att hans svåger badar i Sätra, tar sju skopor och ändå måste ha kofta på sig.":
-    "Andreas says that his brother-in-law goes to the sauna in Sätra, takes seven ladles and still has to wear a cardigan.",
-  "Svågern i Sätra": "The brother-in-law in Sätra",
-  "Andreas kör Tesla. Han säger att han köpte den innan man visste. I kväll står den hemma på laddning. Det är 1943, och ingen annan verkar tycka att det är konstigt.":
-    "Andreas drives a Tesla. He says he bought it before anyone knew. Tonight it is at home, charging. It’s 1943, and nobody else seems to find that odd.",
-  "Andreas kör Tesla": "Andreas drives a Tesla",
+  "Attila kör Tesla. Han säger att han köpte den innan man visste. I kväll står den hemma på laddning. Det är 1943, och ingen annan verkar tycka att det är konstigt.":
+    "Attila drives a Tesla. He says he bought it before anyone knew. Tonight it is at home, charging. It’s 1943, and nobody else seems to find that odd.",
+  "Attila kör Tesla": "Attila drives a Tesla",
   "Kullbergs handduk låg på däcket vid stegen. Därifrån gick färska spår av bara fötter mot vedboden.":
     "Kullberg’s towel was lying on the deck by the ladder. From there, fresh prints of bare feet led towards the woodshed.",
   "Handduken vid stegen": "The towel by the ladder",
@@ -281,21 +272,21 @@ export const CLUES: Record<string, string> = {
   "Vivi hörde någon i träskor klockan 21:33. Stegen kom från omklädningsrummet och gick ut, inte in.":
     "Vivi heard someone in clogs at 21:33. The steps came from the changing room and went out, not in.",
   "Vivi hörde träskor": "Vivi heard clogs",
-  "Du höll pontonen mörk för en krona, och när Andreas ropade på dig gick du in igen.":
-    "You kept the pontoon dark for a krona, and when Andreas called for you, you went back inside.",
+  "Du höll pontonen mörk för en krona, och när Attila ropade på dig gick du in igen.":
+    "You kept the pontoon dark for a krona, and when Attila called for you, you went back inside.",
   "Din egen del": "Your own part",
   "Före klockan åtta gick Agda barfota till stegen och tillbaka. Hon säger att hon bara tittade till isen.":
     "Before eight, Agda walked barefoot to the ladder and back. She says she was only checking on the ice.",
   "Agda var vid stegen": "Agda was at the ladder",
-  "Andreas hade märkt att Pertti kastar på i takt: kort, kort, långt. ”Räkna inte”, sa Pertti.":
-    "Andreas had noticed that Pertti throws water in a rhythm: short, short, long. “Don’t count,” said Pertti.",
-  "Andreas räknade Perttis kast": "Andreas counted Pertti’s throws",
-  "Andreas skötte Kullbergs böcker och hade frågat om femhundra kronor som Kullberg inte kunde förklara.":
-    "Andreas kept Kullberg’s books, and had asked about five hundred kronor that Kullberg could not explain.",
+  "Attila hade märkt att Pertti kastar på i takt: kort, kort, långt. ”Räkna inte”, sa Pertti.":
+    "Attila had noticed that Pertti throws water in a rhythm: short, short, long. “Don’t count,” said Pertti.",
+  "Attila räknade Perttis kast": "Attila counted Pertti’s throws",
+  "Attila skötte Kullbergs böcker och hade frågat om femhundra kronor som Kullberg inte kunde förklara.":
+    "Attila kept Kullberg’s books, and had asked about five hundred kronor that Kullberg could not explain.",
   "Femhundra kronor för mycket": "Five hundred kronor too many",
   "Kullberg går i ett par lånade träskor som är alldeles för stora för honom.":
     "Kullberg goes about in a pair of borrowed clogs that are far too big for him.",
   "Lånade träskor": "Borrowed clogs",
-  "Klockan 20:30 sa Vivi till Andreas att han skulle sluta förfölja henne, annars skulle hon se till att han slutade.":
-    "At 20:30 Vivi told Andreas to stop following her, or she would see to it that he did.",
+  "Klockan 20:30 sa Vivi till Attila att han skulle sluta förfölja henne, annars skulle hon se till att han slutade.":
+    "At 20:30 Vivi told Attila to stop following her, or she would see to it that he did.",
 }

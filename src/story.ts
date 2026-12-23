@@ -19,6 +19,7 @@ import { GAME_TITLE, THURSDAY, type Chapter } from "./chapters.ts"
 import { Apron } from "./apron.ts"
 import { Clock } from "./clock.ts"
 import { Deduction } from "./deduction.ts"
+import { bridgeAt } from "./bridge.ts"
 import { Ear, type Faint, type Place } from "./ear.ts"
 import { Heat } from "./heat.ts"
 import { handful, nextStep, type Step } from "./help.ts"
@@ -157,7 +158,7 @@ export const NOBODY = "Badmästarn"
 
 const PEOPLE: Record<Speaker, Person> = {
   agda: { color: "#3d5a9a", frame: "agda_stand", name: "Agda" },
-  andreas: { color: "#c8a040", frame: "andreas_stand", name: "Andreas" },
+  andreas: { color: "#c8a040", frame: "andreas_stand", name: "Attila" },
   // The id is from before he was renamed, and is kept since saves use it.
   gustav: { color: "#c9c6bd", frame: "swan_0", name: "Gunde" },
   kallfors: {
@@ -758,6 +759,7 @@ export class Story {
 
   clock(time: string) {
     $(this.root, "[data-clock]").textContent = time
+    this.scene.setBridge(bridgeAt(time))
   }
 
   date(text: string) {

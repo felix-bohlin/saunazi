@@ -30,9 +30,11 @@ export class Journal {
       this.add(document.hidden ? "-- page hidden" : "-- page shown")
       if (document.hidden) this.save()
     })
-    window.addEventListener("error", (event) =>
-      this.error(event.error ?? event.message),
-    )
+    window.addEventListener("error", (event) => {
+      // Only says that a size is reported a frame late, which does no harm.
+      if (event.message.startsWith("ResizeObserver loop")) return
+      this.error(event.error ?? event.message)
+    })
     window.addEventListener("unhandledrejection", (event) =>
       this.error(event.reason),
     )

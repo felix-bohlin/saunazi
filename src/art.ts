@@ -161,9 +161,9 @@ const pixels = (rows: string[], colors: Record<string, string>) =>
     )
     .join("")
 
-/** What is behind the steam on Andreas's glasses. */
+/** What is behind the steam on Attila's glasses. */
 export const glasses = `
-<svg viewBox="0 0 44 24" shape-rendering="crispEdges" role="img" aria-label="${t("Andreas runda glasögon, nära")}">
+<svg viewBox="0 0 44 24" shape-rendering="crispEdges" role="img" aria-label="${t("Attilas runda glasögon, nära")}">
   <rect width="44" height="24" fill="#e6b48c"/>
   <rect y="21" width="44" height="3" fill="#d79f78"/>
   <rect x="20" y="13" width="4" height="9" fill="#d79f78"/>

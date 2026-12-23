@@ -53,7 +53,7 @@ export const ch4 = async (ctx: Ctx) => {
     searched = true
     await story.task("Gå till skåp 7", SPOT.locker7, { pose: "stand" })
     await story.narrate(
-      "Det är ingen i omklädningsrummet. I skåp 7 ligger Andreas saker kvar, en vikt skjorta och ett paket i papper från bageriet.",
+      "Det är ingen i omklädningsrummet. I skåp 7 ligger Attilas saker kvar, en vikt skjorta och ett paket i papper från bageriet.",
     )
     await story.narrate(
       "Det står ditt namn på paketet. Det var tänkt till nästa torsdag.",
@@ -171,7 +171,7 @@ export const ch4 = async (ctx: Ctx) => {
     "kariRuhig",
     ["printsClogs", "bareAndreas"],
     "germanKiller",
-    "Vilket språk talade mannen som gick med Andreas till stegen?",
+    "Vilket språk talade mannen som gick med Attila till stegen?",
   )
   await story.say("kullberg", "Tyska. Herregud. Då är… då är det ju mitt fel.")
   const questions = [
@@ -357,17 +357,17 @@ export const ch5 = async (ctx: Ctx) => {
     "Det här är Radiotjänst. Klockan är tre. Ångaren Birgitta har kommit loss, och klockan sex stängs Liljeholmsbron så att trafiken kan komma i gång igen.",
   )
   await story.thought(
-    "Mannen vid stegen letade efter Schwalbe, en stammis som svarar något om tre skopor. Det gjorde ju Andreas varje torsdag.",
+    "Mannen vid stegen letade efter Schwalbe, en stammis som svarar något om tre skopor. Det gjorde ju Attila varje torsdag.",
   )
   await story.deduce(
     "Vad trodde han att han hade hört? Välj två ledtrådar.",
     "kullbergTip",
     "kallforsAsks",
     "countersign",
-    "Vem frågar ”Får jag kasta på?” varje torsdag, och vad brukar Andreas svara?",
+    "Vem frågar ”Får jag kasta på?” varje torsdag, och vad brukar Attila svara?",
   )
   await story.thought(
-    "Andreas har fått kodfrågan hundra gånger och svarat rätt varje gång, utan att veta om det. Men någon måste ha hittat på koden.",
+    "Attila har fått kodfrågan hundra gånger och svarat rätt varje gång, utan att veta om det. Men någon måste ha hittat på koden.",
   )
   await story.thought(
     "Fråga dem om du får kasta på, så får du höra vad de svarar.",
@@ -411,7 +411,7 @@ export const ch5 = async (ctx: Ctx) => {
     ["agda", "kullberg", "pertti", "vivi"],
     "agda",
     "agdaCode",
-    "Vem lärde Andreas regeln den där första vintern? Och vem svarade precis likadant nyss?",
+    "Vem lärde Attila regeln den där första vintern? Och vem svarade precis likadant nyss?",
   )
   await story.say(
     "agda",
@@ -463,7 +463,7 @@ export const ch5 = async (ctx: Ctx) => {
   )
   const blame = await story.choose([
     "”Du utnyttjade honom.”",
-    "”Varför just Andreas?”",
+    "”Varför just Attila?”",
   ])
   await story.say(
     "agda",
@@ -474,7 +474,7 @@ export const ch5 = async (ctx: Ctx) => {
   await story.wait(700)
   await story.say(
     "agda",
-    "I år har jag hjälpt fyrtioåtta människor över fjärden. I natt kom elva till över, medan den där mannen höll på med stackars Andreas.",
+    "I år har jag hjälpt fyrtioåtta människor över fjärden. I natt kom elva till över, medan den där mannen höll på med stackars Attila.",
   )
   await story.say("keeper", "Är du ens åttioett år?")
   await story.say(
@@ -497,8 +497,8 @@ export const ch5 = async (ctx: Ctx) => {
   await story.say(
     "agda",
     story.flags.voice
-      ? "Du var bara tre steg ifrån honom, och han hade redan hört dig. Hade du gått fram hade du legat bredvid Andreas nu."
-      : "Han ropade på dig. Hade du gått dit hade du gått rakt på den där mannen, och då hade du legat bredvid Andreas nu.",
+      ? "Du var bara tre steg ifrån honom, och han hade redan hört dig. Hade du gått fram hade du legat bredvid Attila nu."
+      : "Han ropade på dig. Hade du gått dit hade du gått rakt på den där mannen, och då hade du legat bredvid Attila nu.",
   )
   await story.wait(1400)
   await story.say("agda", "Förlåt mig, lilla vän. Men jag skulle göra om det.")
@@ -525,7 +525,7 @@ export const ch5 = async (ctx: Ctx) => {
     "Badmästarn och fru Wallin! Vad är det ni tittar på där ute?",
   )
   await story.thought(
-    "Hon har räddat fyrtioåtta människor. Men Andreas fick aldrig veta vad han hjälpte till med.",
+    "Hon har räddat fyrtioåtta människor. Men Attila fick aldrig veta vad han hjälpte till med.",
   )
   const secret = await story.choose([
     "”Vi tittar på stjärnorna.”",
@@ -542,7 +542,7 @@ export const ch5 = async (ctx: Ctx) => {
   } else {
     await story.say(
       "keeper",
-      "Det är hon som är Schwalbe. Det där med tre skopor var hennes kod, och det visste inte Andreas om.",
+      "Det är hon som är Schwalbe. Det där med tre skopor var hennes kod, och det visste inte Attila om.",
     )
     await story.wait(1400)
     await story.say("kallfors", "Schwalbe.")
@@ -589,7 +589,7 @@ export const ch6 = async (ctx: Ctx) => {
       "Pertti och Vivi har satt sig så långt från dig som de kan. Agda är vaken och sitter med händerna i knät. Stickningen har hon lagt undan.",
     )
   await story.thought(
-    "Nu är det bara en sak kvar. Vem var det i träskor som gick med Andreas till stegen?",
+    "Nu är det bara en sak kvar. Vem var det i träskor som gick med Attila till stegen?",
   )
   const PLACES = [
     "Träskostället",
@@ -743,7 +743,7 @@ export const ch6 = async (ctx: Ctx) => {
   await story.darkness(2)
   story.gain("yourPart", true)
   await story.thought(
-    "Du höll pontonen mörk för en krona, och när Andreas ropade på dig gick du in igen.",
+    "Du höll pontonen mörk för en krona, och när Attila ropade på dig gick du in igen.",
   )
   await story.wait(1200)
   await story.narrate(

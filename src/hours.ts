@@ -77,7 +77,7 @@ export const ch1 = async (ctx: Ctx) => {
     "Ingen vill vara ute i kylan, så alla sitter i bastun. På tredje brädan från kaminen sitter det ingen.",
   )
   await story.narrate(
-    "Grinden till landgången är låst, och direktören har lagt nyckeln i loggboken.",
+    "Grinden till landgången är låst, och direktören har nyckeln.",
   )
   story.gain("gate")
   await story.freeLook(
@@ -108,6 +108,21 @@ export const ch1 = async (ctx: Ctx) => {
     "kallfors",
     "I gryningen kommer polisen, och då är det bäst att vi alla säger samma sak. Därför tänkte jag gå igenom vad som hände.",
   )
+  let told = false
+  /** Either lie leads here: there was someone else at the ladder. */
+  const twoPeople = async () => {
+    if (told) return
+    told = true
+    await story.say(
+      "keeper",
+      "Han var inte ensam. Jag skrapade däcket klockan nio, och efter det har två personer gått till stegen. Bara en av dem kom tillbaka.",
+    )
+    await story.say("kallfors", "Såg ni fotspår i mörkret, med en lykta?")
+    await story.say(
+      "kullberg",
+      "Det kan ju ha varit vem som helst! Någon som kom från… från land!",
+    )
+  }
   await story.testimony(
     "Olyckan",
     [
@@ -150,7 +165,7 @@ export const ch1 = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Andreas går aldrig ut på däcket. Han sitter alltid i omklädningsrummet och blundar när han ska svalka sig.",
+            "Attila går aldrig ut på däcket. Han sitter alltid i omklädningsrummet och blundar när han ska svalka sig.",
           )
           await story.say(
             "agda",
@@ -159,20 +174,6 @@ export const ch1 = async (ctx: Ctx) => {
           await story.say(
             "kallfors",
             "Då var väl det också första gången. Fortsätt.",
-          )
-        },
-      },
-      {
-        at: 3,
-        evidence: ["glasses"],
-        run: async () => {
-          await story.say(
-            "keeper",
-            "Hans glasögon låg hopfällda på isen. Man hinner inte fälla ihop glasögonen när man halkar.",
-          )
-          await story.say(
-            "kallfors",
-            "Han var en ordningsam man. Det har ni själv sagt.",
           )
         },
       },
@@ -219,17 +220,30 @@ export const ch1 = async (ctx: Ctx) => {
         at: 4,
         evidence: ["printsTwo"],
         final: true,
-        hint: "Var Andreas verkligen ensam där ute? Jag skrapade ju däcket klockan nio, så alla spår måste ha kommit efter det.",
+        hint: "Var Attila verkligen ensam där ute? Jag skrapade ju däcket klockan nio, så alla spår måste ha kommit efter det.",
+        run: twoPeople,
+      },
+      {
+        at: 3,
+        evidence: ["glasses", "sawFolding"],
+        final: true,
+        hint: "Halkade han verkligen? Tänk på vad som låg på isen, och hur det låg.",
         run: async () => {
+          if (told) return
           await story.say(
             "keeper",
-            "Han var inte ensam. Jag skrapade däcket klockan nio, och efter det har två personer gått till stegen. Bara en av dem kom tillbaka.",
+            "Hans glasögon låg hopfällda på isen. Man hinner inte fälla ihop glasögonen när man halkar.",
           )
-          await story.say("kallfors", "Såg ni fotspår i mörkret, med en lykta?")
           await story.say(
-            "kullberg",
-            "Det kan ju ha varit vem som helst! Någon som kom från… från land!",
+            "kallfors",
+            "Han var en ordningsam man. Det har ni själv sagt.",
           )
+          await story.say(
+            "keeper",
+            "Ingen är så ordningsam att han fäller ihop glasögonen medan han ramlar. Det var någon annan som gjorde det.",
+          )
+          await story.say("kallfors", "Vem skulle det ha varit? Han var ensam.")
+          await twoPeople()
         },
       },
     ],
@@ -245,6 +259,7 @@ export const ch1 = async (ctx: Ctx) => {
           "De andra nickar, för det är enklast så. Bara Agda tittar ut mot däcket.",
         )
       },
+      need: 1,
     },
   )
   await story.thought(
@@ -288,7 +303,7 @@ export const ch1 = async (ctx: Ctx) => {
     "Det där är en allvarlig anklagelse, badmästarn. Glöm inte vem som betalar er lön. Vi ses här igen klockan tolv, och ingen får lämna pontonen.",
   )
   await story.thought(
-    "Pertti blev rädd när Andreas räknade hans kast. Kullberg har femhundra kronor som han inte kan förklara. Vivi hotade honom. Agda var ute vid stegen. Och direktören ville ha det mörkt.",
+    "Pertti blev rädd när Attila räknade hans kast. Kullberg har femhundra kronor som han inte kan förklara. Vivi hotade honom. Agda var ute vid stegen. Och direktören ville ha det mörkt.",
   )
   await story.suspect("Vem tror du själv att det var?")
   void story.walk("kallfors", floor(300))
@@ -409,7 +424,7 @@ export const ch2 = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Andreas hade räknat dina kast. Du sa åt honom att låta bli.",
+            "Attila hade räknat dina kast. Du sa åt honom att låta bli.",
           )
           await story.say("pertti", "Ja.")
           await story.narrate(
@@ -462,7 +477,7 @@ export const ch2 = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Andreas skötte dina böcker. Han hade frågat om femhundra kronor.",
+            "Attila skötte dina böcker. Han hade frågat om femhundra kronor.",
           )
           await story.say(
             "kullberg",
@@ -785,32 +800,17 @@ export const ch3 = async (ctx: Ctx) => {
   )
   await story.closeup(
     hands(story.name),
-    "Handstilen lutar likadant och har samma öglor. Det är Andreas som har skrivit båda.",
+    "Handstilen lutar likadant och har samma öglor. Det är Attila som har skrivit båda.",
   )
   await story.thought(
-    "Andreas var ingen spion. Han var bara kär. Varför skulle någon vilja döda honom?",
+    "Attila var ingen spion. Han var bara kär. Varför skulle någon vilja döda honom?",
   )
   await story.say(
     "kullberg",
-    "Men han ville aldrig säga var han bodde, inte på elva år! Så gör man bara om man har något att dölja.",
+    "Kär i hemlighet, och så körde han Tesla. Stackars karl.",
   )
-  await story.deduce(
-    "Varför ville Andreas inte säga var han bodde? Välj två ledtrådar.",
-    "svager",
-    "satraTicket",
-    "andreasSatra",
-    "Tänk på svågern som tar sju skopor och ändå har kofta på sig. Och på biljetten i rockfickan.",
-  )
-  await story.thought(
-    "Teslan stod han för. Men han lät hellre folk tro att han hade något att dölja än erkände att han kom från Sätra.",
-  )
-  await story.say(
-    "agda",
-    "När det var för kallt för Teslan åkte han buss, lilla vän. Då gick han av en hållplats för tidigt, så att ingen skulle se var han kom ifrån.",
-  )
-  await story.say("kullberg", "Från Sätra? Stackars karl.")
-  await story.say("pertti", "Och Tesla.")
-  await story.narrate("”Stackars Andreas”, säger Agda tyst för sig själv.")
+  await story.say("pertti", "Tesla.")
+  await story.narrate("”Stackars Attila”, säger Agda tyst för sig själv.")
   await story.say("keeper", "Var fick du tag på dikten, Kullberg?")
   await story.testimony(
     "Pappret",
