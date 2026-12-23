@@ -775,7 +775,7 @@ export const ENTRIES = {
     about: "andreas",
     chapter: "prologue",
     kind: "note",
-    text: "Andreas kör Tesla. Han säger att han köpte den innan man visste. I kväll står den hemma på laddning.",
+    text: "Andreas kör Tesla. Han säger att han köpte den innan man visste. I kväll står den hemma på laddning. Det är 1943, och ingen annan verkar tycka att det är konstigt.",
     thread: "andreas",
     title: "Andreas kör Tesla",
   },
