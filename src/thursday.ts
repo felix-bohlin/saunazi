@@ -62,35 +62,39 @@ export const secretKrona = ({ story }: Ctx) =>
       : "Kronan ligger kvar i förklädet. Du har tänkt göra dig av med den hela veckan, men då måste du berätta för någon var den kommer ifrån.",
   )
 
-/** Olsson comes back for a signature. He reads the name, but does not say it. */
+/** Kling comes back for a signature. He reads the name, but does not say it. */
 const signature = async ({ scene, story }: Ctx) => {
-  scene.cast("olsson", SPOT.saunaDoor, "stand", true)
-  await story.walk("olsson", floor(SPOT.bucket.x + 24), "stand", true)
+  scene.cast("kling", SPOT.saunaDoor, "stand", true)
+  await story.walk("kling", floor(SPOT.bucket.x + 24), "stand", true)
   await story.say(
-    "olsson",
+    "kling",
     "Jag ska inte störa. Men badmästarn glömde visst att skriva under.",
   )
+  scene.hold("kling", "paper")
   await story.narrate(
     "Han håller fram ett papper. ”En krona”, står det, och under det är det en tom rad.",
   )
   if (story.flags.krona) {
     await story.say("keeper", "Kronan ligger på botten av vaken.")
-    await story.say("olsson", "Då skriver jag det.")
+    await story.say("kling", "Då skriver jag det.")
   } else {
     await story.narrate("Du håller fram kronan, men han skakar på huvudet.")
-    await story.say("olsson", "Behåll den. Den är redan uppskriven.")
+    await story.say("kling", "Behåll den. Den är redan uppskriven.")
   }
   await story.narrate(
     "Du skriver ditt namn. Han läser det tyst för sig själv och nickar.",
   )
-  await story.say("olsson", "Så där. Då finns ni.")
-  await story.walk("olsson", SPOT.saunaDoor)
-  scene.remove("olsson")
+  await story.say("kling", "Så där. Då finns ni.")
+  await story.walk("kling", SPOT.saunaDoor)
+  scene.remove("kling")
 }
 
 /** Agda's crate on the deck, when she is not the one who comes in. */
 const crate = async ({ scene, story }: Ctx, agda: "gone" | "named") => {
-  if (agda === "named") scene.cast("agda", SPOT.agdaCrate, "sit", true)
+  if (agda === "named") {
+    scene.cast("agda", SPOT.agdaCrate, "sit", true)
+    scene.hold("agda", "knitting")
+  }
   scene.focus({ x: SPOT.agdaCrate.x, y: 122 })
   await story.wait(900)
   await story.narrate(

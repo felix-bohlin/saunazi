@@ -1,5 +1,6 @@
 import { copyText } from "./clipboard.ts"
 import { t } from "./language.ts"
+import { updatedLine } from "./renamed.ts"
 import { soundState } from "./sound.ts"
 
 const KEY = "ladles-log"
@@ -21,7 +22,8 @@ export class Journal {
   constructor() {
     try {
       const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]")
-      if (Array.isArray(saved)) this.lines = saved.map(String)
+      if (Array.isArray(saved))
+        this.lines = saved.map((line) => updatedLine(String(line)))
     } catch {
       this.lines = []
     }
@@ -55,7 +57,7 @@ export class Journal {
   /** Gives the text back if it could not be copied, so it can be shown. */
   async copy(state: object, replay: string, button: HTMLElement) {
     const text = [
-      "Three Ladles log",
+      "Saunazi log",
       `build ${BUILD_ID}, ${innerWidth}x${innerHeight}@${devicePixelRatio}`,
       navigator.userAgent,
       `audio ${soundState()}`,

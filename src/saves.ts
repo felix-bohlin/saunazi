@@ -1,5 +1,6 @@
 import { CHAPTERS } from "./chapters.ts"
 import type { Crossroad, Ending } from "./paths.ts"
+import { updated } from "./renamed.ts"
 import type { Run } from "./tape.ts"
 
 export const SAVE = "ladles-save"
@@ -27,11 +28,11 @@ const write = (key: string, value: unknown) => {
 /** The chapter the player is in, and the ones they played before it. */
 export const saved = () => {
   const run = read<Run | null>(SAVE, null)
-  return run && CHAPTERS.includes(run.chapter) ? run : null
+  return run && CHAPTERS.includes(run.chapter) ? updated(run) : null
 }
 export const save = (run: Run) => write(SAVE, run)
 
-export const past = () => read<Run[]>(PAST, [])
+export const past = () => read<Run[]>(PAST, []).map(updated)
 export const savePast = (runs: Run[]) => write(PAST, runs)
 
 /** Forgets the night, but not the crossroads and endings that were reached. */
@@ -67,7 +68,12 @@ export const resumes = () => {
 }
 
 /** How things stood at each crossroads, to go back to. */
-export const crossroads = () => read<Partial<Record<Crossroad, Run>>>(MARKS, {})
+export const crossroads = () =>
+  Object.fromEntries(
+    Object.entries(read<Partial<Record<Crossroad, Run>>>(MARKS, {})).map(
+      ([at, run]) => [at, updated(run)],
+    ),
+  ) as Partial<Record<Crossroad, Run>>
 export const saveCrossroad = (at: Crossroad, run: Run) =>
   write(MARKS, { ...crossroads(), [at]: run })
 

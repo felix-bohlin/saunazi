@@ -5,11 +5,11 @@ export type Kind = "dark" | "deduction" | "item" | "note"
 /** Who or what a clue is about. */
 export type About =
   | "agda"
-  | "andreas"
+  | "attila"
   | "dark"
-  | "gustav"
+  | "gunde"
   | "kallfors"
-  | "kari"
+  | "elseMarie"
   | "keeper"
   | "kullberg"
   | "ladder"
@@ -20,7 +20,7 @@ export type About =
 export const THREADS = {
   ladder: "Vad hände vid stegen?",
   dark: "Vad hörde jag i mörkret?",
-  andreas: "Vem är Attila egentligen?",
+  attila: "Vem är Attila egentligen?",
   alibi: "Vad gjorde de andra under övningen?",
   schwalbe: "Vem är Schwalbe?",
   paid: "Varför fick jag betalt?",
@@ -100,7 +100,7 @@ export const ENTRIES = {
     chapter: "prologue",
     kind: "note",
     text: "Det var Agda som lärde Attila regeln om tre skopor, redan hans första vinter.",
-    thread: "andreas",
+    thread: "attila",
     title: "Agdas regel",
   },
   agdaSaw: {
@@ -134,7 +134,7 @@ export const ENTRIES = {
     text: "Det var Agda som fick dig att gå in igen när Attila ropade.",
     title: "Agda höll dig inne",
   },
-  andreasCounts: {
+  attilaCounts: {
     about: "pertti",
     chapter: "prologue",
     kind: "note",
@@ -142,35 +142,35 @@ export const ENTRIES = {
     thread: "others",
     title: "Attila räknade Perttis kast",
   },
-  andreasGlasses: {
-    about: "andreas",
+  attilaGlasses: {
+    about: "attila",
     chapter: "prologue",
     kind: "note",
     text: "Attilas glasögon immar igen hela tiden. Han torkar av dem var fjärde minut.",
-    thread: "andreas",
+    thread: "attila",
     title: "Immiga glasögon",
   },
-  andreasToes: {
-    about: "andreas",
+  attilaToes: {
+    about: "attila",
     chapter: "prologue",
     kind: "note",
     text: "Attila har fyra tår på vänsterfoten. Den femte blev han av med i en skridskoolycka 1909.",
-    thread: "andreas",
+    thread: "attila",
     title: "Bara fyra tår",
   },
-  bareAndreas: {
-    about: "andreas",
+  bareAttila: {
+    about: "attila",
     chapter: "ch1",
     kind: "deduction",
     text: "Det var Attila som gick barfota till stegen, och någon i träskor gick med honom.",
     title: "Attila gick barfota",
   },
   bun: {
-    about: "andreas",
+    about: "attila",
     chapter: "prologue",
     kind: "item",
     text: "En kanelbulle från bageriet. Attila har skrivit ditt namn på papperet med sin fina handstil.",
-    thread: "andreas",
+    thread: "attila",
     title: "Kanelbullen",
   },
   buyer: {
@@ -195,11 +195,11 @@ export const ENTRIES = {
     title: "Kallfors var vid stegen",
   },
   coolsInside: {
-    about: "andreas",
+    about: "attila",
     chapter: "prologue",
     kind: "note",
     text: "Efter sina tre skopor sätter sig Attila alltid i omklädningsrummet och blundar medan han svalkar sig.",
-    thread: "andreas",
+    thread: "attila",
     title: "Svalkar sig alltid inne",
   },
   countedGerman: {
@@ -211,7 +211,7 @@ export const ENTRIES = {
     title: "Köparen räknade på tyska",
   },
   countersign: {
-    about: "andreas",
+    about: "attila",
     chapter: "ch5",
     kind: "deduction",
     text: "”Får jag kasta på?” och ”Tre skopor, inte fler” är en kod. Den som hörde Attila svara trodde att han var Schwalbe.",
@@ -413,8 +413,8 @@ export const ENTRIES = {
     thread: "ladder",
     title: "Hopfällda glasögon",
   },
-  gustavClogs: {
-    about: "gustav",
+  gundeClogs: {
+    about: "gunde",
     chapter: "prologue",
     kind: "note",
     text: "Gunde avskyr alla, men allra mest avskyr han träskor.",
@@ -451,7 +451,7 @@ export const ENTRIES = {
     chapter: "prologue",
     kind: "note",
     text: "Varje torsdag frågar Kallfors ”Får jag kasta på?” och Attila svarar ”Tre skopor, inte fler”.",
-    thread: "andreas",
+    thread: "attila",
     title: "Kallfors fasta fråga",
   },
   kallforsCold: {
@@ -502,8 +502,8 @@ export const ENTRIES = {
     thread: "others",
     title: "Kastar om orden",
   },
-  kariRuhig: {
-    about: "kari",
+  elseMarieRuhig: {
+    about: "elseMarie",
     chapter: "ch4",
     kind: "note",
     text: "Else-Marie hörde en man säga vid stegen: ”Ruhig, Herr Empsson. Ganz ruhig.”",
@@ -614,27 +614,27 @@ export const ENTRIES = {
     title: "Finskt mynt från Pertti",
   },
   neverFaints: {
-    about: "andreas",
+    about: "attila",
     chapter: "prologue",
     kind: "note",
     text: "Attila har inte svimmat en enda gång på elva år, inte sedan han lärde sig Agdas regel.",
-    thread: "andreas",
+    thread: "attila",
     title: "Har aldrig svimmat",
   },
   neverSwims: {
-    about: "andreas",
+    about: "attila",
     chapter: "prologue",
     kind: "note",
     text: "Attila doppar sig aldrig. ”Jag är ingen säl”, brukar han säga.",
-    thread: "andreas",
+    thread: "attila",
     title: "Doppar sig aldrig",
   },
   nineToes: {
-    about: "andreas",
+    about: "attila",
     chapter: "prologue",
     kind: "note",
     text: "Attila brukar säga: ”Elva år, nio tår och tre skopor.”",
-    thread: "andreas",
+    thread: "attila",
     title: "Nio tår",
   },
   notInRoom: {
@@ -674,11 +674,11 @@ export const ENTRIES = {
     chapter: "ch3",
     kind: "item",
     text: "En dikt till ”fröken S.” med prydlig handstil, om hundrafyrtiotre torsdagar.",
-    thread: "andreas",
+    thread: "attila",
     title: "Dikten till fröken S.",
   },
-  poemsAndreas: {
-    about: "andreas",
+  poemsAttila: {
+    about: "attila",
     chapter: "ch3",
     kind: "deduction",
     text: "Det var Attila som skrev dikterna. Det är samma handstil som på bullpappret. Han var ingen spion, han var kär.",
@@ -689,7 +689,7 @@ export const ENTRIES = {
     chapter: "prologue",
     kind: "note",
     text: "Varje torsdag ligger det en dikt i Vivis skåp. Hon vet inte vem den är från.",
-    thread: "andreas",
+    thread: "attila",
     title: "Dikter i Vivis skåp",
   },
   printsBare: {
@@ -745,15 +745,15 @@ export const ENTRIES = {
     chapter: "prologue",
     kind: "note",
     text: "Klockan 20:30 sa Vivi till Attila att han skulle sluta förfölja henne, annars skulle hon se till att han slutade.",
-    thread: "andreas",
+    thread: "attila",
     title: "”Sluta förfölja mig”",
   },
   tesla: {
-    about: "andreas",
+    about: "attila",
     chapter: "prologue",
     kind: "note",
     text: "Attila kör Tesla. Han säger att han köpte den innan man visste. I kväll står den hemma på laddning. Det är 1943, och ingen annan verkar tycka att det är konstigt.",
-    thread: "andreas",
+    thread: "attila",
     title: "Attila kör Tesla",
   },
   towelFound: {
@@ -811,16 +811,16 @@ export const entry = (id: EntryId): Spec => ENTRIES[id]
 export const SAYS_IT_ALL: Partial<Record<EntryId, EntryId[]>> = {
   agdaCode: ["agdaRule", "agdaAnswers"],
   agdaVoice: ["d2141", "agdaSaw"],
-  bareAndreas: ["printsBare", "nineToes", "andreasToes"],
+  bareAttila: ["printsBare", "nineToes", "attilaToes"],
   buyer: ["kallforsCounts", "countedGerman"],
   cameBack: ["gate"],
   clogs46: ["frozenClogs", "floatingClog", "kallfors46", "printsClogs"],
   countersign: ["kullbergTip", "kallforsAsks"],
   fencingScar: ["kallforsScar", "legationScar"],
-  germanKiller: ["kariRuhig"],
+  germanKiller: ["elseMarieRuhig"],
   ledgerEarly: ["ledgerTime", "kallforsAlibi"],
   notInRoom: ["roomEmpty"],
-  poemsAndreas: ["poem", "bun"],
+  poemsAttila: ["poem", "bun"],
   scarfMorse: ["agdaScarf"],
   yourPart: ["krona", "d2140"],
 }

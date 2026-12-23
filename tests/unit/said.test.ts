@@ -26,7 +26,7 @@ describe("recap", () => {
 
   it("never names the killer before the keeper has worked it out", () => {
     for (const chapter of CHAPTERS.slice(0, CHAPTERS.indexOf("dawn")))
-      for (const flags of [{}, { exposed: 1, hold: 1, kariIn: 1 }])
+      for (const flags of [{}, { exposed: 1, hold: 1, elseMarieIn: 1 }])
         for (const line of recap(chapter, flags))
           expect(line).not.toMatch(/Kallfors (som )?(gick|dödade)/)
   })

@@ -64,7 +64,7 @@ In English:
 
 ### Attila Empsson, the victim
 
-He was called Andreas at first, and still is in the code, so that saved nights keep working.
+He was called Andreas at first. `src/renamed.ts` keeps nights that were saved then working.
 
 - **Who he is:** 46, a bookkeeper at Hornstulls Bryggeri, with eleven years of Thursdays here. He always sits in the same spot: upper bench, third board from the stove.
 - **His ritual:** when anyone asks "Får jag kasta på?" (may I throw water?), he answers "Tre skopor, inte fler." (Three ladles, no more.) He takes exactly three, then rests in the cooling room with his eyes closed. It's "Agda's rule": she gave it to him his first winter, and he has never broken it.
@@ -92,7 +92,7 @@ He was called Andreas at first, and still is in the code, so that saved nights k
   - rope burns on her palms (she rows too)
   - her scarf, knitted in knit and purl that spell Morse code
   - she watches the ice all night
-- **Her age:** she gives everyone a different one, so nobody can let slip a true detail about her. She tells you 81, Kullberg 68 and Olsson 72. It looks suspicious at midnight and she explains it at 03:00, so at dawn you know she is lying to the police. Nobody, the narrator included, ever states her real age.
+- **Her age:** she gives everyone a different one, so nobody can let slip a true detail about her. She tells you 81, Kullberg 68 and Kling 72. It looks suspicious at midnight and she explains it at 03:00, so at dawn you know she is lying to the police. Nobody, the narrator included, ever states her real age.
 - **How she helps you:** her hints are always true. She just chooses which truths.
 
 ### Direktör Sten Kallfors, really Oberst von Kaltfuß
@@ -156,7 +156,7 @@ He was called Andreas at first, and still is in the code, so that saved nights k
 - A Stockholm mute swan who lives under the pontoon and hates everyone, clogs most of all.
 - In the finale he bites Kallfors.
 
-### Konstapel Olsson
+### Konstapel Kling
 
 - He arrives at dawn, once the bridge closes again. He's cold and sleepy and would very much like this to be an accident.
 
@@ -321,15 +321,15 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 
 - **You make three decisions:**
   1. **Kallfors:**
-     - Hand him to Konstapel Olsson: the law, but the German legation will have him on a train by Monday.
+     - Hand him to Konstapel Kling: the law, but the German legation will have him on a train by Monday.
      - Hand him to Agda's people: he disappears.
      - Hand him to Vivi's.
   2. **Agda:** expose her, and the network ends, or keep her secret, and she keeps saving people while you keep looking away, for a different side this time.
-  3. **Yourself:** tell Olsson about the krona, or stay invisible.
+  3. **Yourself:** tell Kling about the krona, or stay invisible.
 - **The next Thursday shows what you chose**, before someone brings you a bun and says your name:
   - **Kallfors:** the legation sends for his bathrobe, a postcard comes from the other side, or a man in a grey coat asks if "three ladles" is a code.
   - **Agda:** she brings the bun, or sits on her crate without calling you "lilla vän", or the crate is empty. When she doesn't come in, Pertti brings the bun.
-  - **Yourself:** Olsson comes for your signature. He reads your name but doesn't say it, since the name belongs to whoever brings the bun. If you kept quiet, you still have the krona to live with.
+  - **Yourself:** Kling comes for your signature. He reads your name but doesn't say it, since the name belongs to whoever brings the bun. If you kept quiet, you still have the krona to live with.
   - **If you forced Vivi and Pertti,** nobody comes, but the letters do.
   - **If Kallfors walked free,** he has read what you told the police, or he pays you another krona.
 
@@ -433,7 +433,7 @@ The whole night is playable on the index page.
 - **URL parameters:**
   - `?from=ch1` … `ch6`, `dawn`, `epilogue`: jump to a chapter with the notebook seeded from earlier chapters
   - `?from=21:30`: jump to a beat of the prologue
-  - `?flags=voice,hold,released,kariIn,kariFree,exposed,krona,proved,doubt=2`: set what happened when jumping to a chapter
+  - `?flags=voice,hold,released,elseMarieIn,elseMarieFree,exposed,krona,proved,doubt=2`: set what happened when jumping to a chapter
   - `?auto`: auto mode solves every puzzle, for testing
   - `?speed=N`: shortens the waits
 

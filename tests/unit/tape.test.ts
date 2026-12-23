@@ -63,9 +63,9 @@ describe("tape", () => {
       name: "Åsa",
       words: 4,
     }
-    const log = `Three Ladles log\r\nnow {}\r\n  ${writeRuns([run])}\r\n\r\n0:01.0 == ch2`
+    const log = `Saunazi log\r\nnow {}\r\n  ${writeRuns([run])}\r\n\r\n0:01.0 == ch2`
     expect(readRuns(log)).toEqual([run])
-    expect(() => readRuns("Three Ladles log")).toThrow("no replay line")
+    expect(() => readRuns("Saunazi log")).toThrow("no replay line")
   })
 })
 

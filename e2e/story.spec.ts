@@ -208,7 +208,7 @@ test("the apron is sorted by question, for reading and for picking", async ({
   const clue = (id: string) => page.locator(`[data-entry="${id}"]`)
 
   await page.getByRole("button", { name: /Förklädet/ }).click()
-  await section("andreas").locator("summary").click()
+  await section("attila").locator("summary").click()
   await expect(page.locator(".book-section[open]")).toHaveCount(1)
   await expect(clue("neverSwims").locator(".book-text")).toBeHidden()
   await clue("neverSwims").click()
@@ -218,13 +218,13 @@ test("the apron is sorted by question, for reading and for picking", async ({
   await page.locator("[data-done]").click()
   await tapOn(page, ".choices .think")
   await page.getByRole("button", { name: "Det stämmer inte!" }).click()
-  await expect(section("andreas")).toHaveAttribute("open")
+  await expect(section("attila")).toHaveAttribute("open")
   await clue("neverSwims").click()
-  await expect(section("andreas").locator(".book-count")).toHaveText("1 vald")
+  await expect(section("attila").locator(".book-count")).toHaveText("1 vald")
   await section("dark").locator("summary").click()
   await clue("d2135").click()
   await expect(page.locator('[data-entry][aria-pressed="true"]')).toHaveCount(1)
-  await expect(section("andreas").locator(".book-count")).not.toContainText(
+  await expect(section("attila").locator(".book-count")).not.toContainText(
     "vald",
   )
   await expect(
@@ -260,10 +260,10 @@ test("a changed story stops where the old moves no longer fit", async ({
 })
 
 for (const [flags, heading] of [
-  ["kariIn", "Tre röster"],
+  ["elseMarieIn", "Tre röster"],
   ["exposed", "Svalan flyger"],
   ["exposed,hold", "Tom lave"],
-  ["kariIn,doubt=3", "En olycka"],
+  ["elseMarieIn,doubt=3", "En olycka"],
   ["doubt=3", "Tre röster"],
 ] as const)
   test(`dawn ends in "${heading}" with ${flags}`, async ({ page }, info) => {
@@ -451,7 +451,7 @@ test("a log that cannot be copied is shown instead", async ({ page }) => {
   await page.getByRole("button", { exact: true, name: "Meny" }).click()
   await page.getByRole("button", { name: "Kopiera logg" }).click()
   const log = page.getByRole("textbox", { name: /Det gick inte att kopiera/ })
-  await expect(log).toHaveValue(/Three Ladles log[^]*== ch2/)
+  await expect(log).toHaveValue(/Saunazi log[^]*== ch2/)
   await page.getByRole("button", { name: "Markera allt" }).click()
   expect(
     await log.evaluate((area: HTMLTextAreaElement) =>
@@ -868,6 +868,16 @@ test("heat shows who is lying, and too much of it drives them out", async ({
   await expect(task).toContainText("1/5 ●●●")
   await pour("Mycket vatten")
   await expect(page.locator(".dialog.is-sweating")).toBeVisible()
+  // The box is only light while they talk, or a narration cannot be read.
+  const again = page.getByText("Vi tar det från början igen.")
+  const next = page.getByRole("button", { exact: true, name: "Nästa" })
+  await expect(async () => {
+    if (await next.isVisible()) await next.click({ timeout: 500 })
+    await expect(again).toBeVisible({ timeout: 100 })
+  }).toPass({ intervals: [50] })
+  await expect(page.locator(".dialog.is-sweating")).toHaveCount(0)
+  await tapOn(page, ".choices .warm")
+  await pour("Lite vatten")
   await pour("Lite vatten")
   await expect(task).toContainText("1/5 ●●○")
   await expect(page.locator(".dialog.is-sweating")).toHaveCount(0)
@@ -951,6 +961,14 @@ test("the clock is set to when the line was written", async ({
   await skipTo(page, ".hands")
   const hands = page.locator("[data-hands]")
   await expect(hands).toHaveText("21:45")
+  // The hint says where it is, and the apron opens there with the time in view.
+  await page.getByRole("button", { name: "Tänk efter" }).click()
+  await tapOn(page, ".hands")
+  await page.getByRole("button", { name: /Förklädet/ }).click()
+  const clue = page.locator('[data-entry="ledgerTime"]')
+  await expect(clue).toBeInViewport()
+  await expect(clue).toContainText("slog igen den klockan 21:28")
+  await page.getByRole("button", { name: "Stäng" }).click()
   for (let turn = 0; turn < 3; turn++)
     await page
       .getByRole("button", { exact: true, name: "5 min tidigare" })
@@ -1014,7 +1032,7 @@ test("the swan flaps and quacks when he is poked", async ({ page }) => {
         }
       ).ladles
       scene.swanTo(150)
-      return scene.anchor("gustav").x
+      return scene.anchor("gunde").x
     })
     expect(Math.abs(x - 150)).toBeLessThan(12)
   }).toPass()
@@ -1030,7 +1048,7 @@ test("the swan flaps and quacks when he is poked", async ({ page }) => {
           }
         }
       ).ladles
-      const { x } = scene.anchor("gustav")
+      const { x } = scene.anchor("gunde")
       const point = scene.project(x, 162)
       const box = document
         .querySelector("#ladles-game canvas")!
@@ -1042,7 +1060,7 @@ test("the swan flaps and quacks when he is poked", async ({ page }) => {
     })
     await page.mouse.click(at.x, at.y)
   }
-  const bubble = page.locator('.bubble[data-kind="gustav"]')
+  const bubble = page.locator('.bubble[data-kind="gunde"]')
   await poke()
   await expect(bubble).toHaveText("KVACK!")
   // The first time, he is also told about.

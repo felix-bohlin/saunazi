@@ -138,16 +138,16 @@ describe("Testimony", () => {
   })
 })
 
-const deduce = () => new Deduction("printsBare", ["nineToes", "andreasToes"])
+const deduce = () => new Deduction("printsBare", ["nineToes", "attilaToes"])
 
 describe("Deduction", () => {
   it("takes the two halves in either order", () => {
-    expect(deduce().join(["printsBare", "andreasToes"])).toBe("right")
+    expect(deduce().join(["printsBare", "attilaToes"])).toBe("right")
     expect(deduce().join(["nineToes", "printsBare"])).toBe("right")
   })
 
   it("does not take two of the same half", () => {
-    expect(deduce().join(["nineToes", "andreasToes"])).toBe("same")
+    expect(deduce().join(["nineToes", "attilaToes"])).toBe("same")
   })
 
   it("tells when one of the two is right", () => {

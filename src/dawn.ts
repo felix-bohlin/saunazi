@@ -3,7 +3,7 @@ import { FRIDAY, NEXT_THURSDAY } from "./chapters.ts"
 import {
   ending,
   forced,
-  kariLocked,
+  elseMarieLocked,
   standing,
   VOICES,
   voices,
@@ -18,7 +18,9 @@ const BENCH = ["agda", "kullberg", "pertti", "vivi"] as const
 export const dawn = async (ctx: Ctx) => {
   const { scene, story } = ctx
   const stands = standing(story.flags)
+  const clogs = story.flags.voice ? "swan" : "rack"
   await openChapter(ctx, "dawn", {
+    clogs,
     people: {
       agda: upper(0),
       kallfors: lower(4),
@@ -35,7 +37,7 @@ export const dawn = async (ctx: Ctx) => {
     "kallfors",
     "Nå, badmästarn? Polisen är på väg över bron. Jag utgår från att ni vet vad ni ska säga.",
   )
-  if (story.flags.kariFree) {
+  if (story.flags.elseMarieFree) {
     await story.say(
       "kallfors",
       "Jag ser att omklädningsrummet är tomt. Någon har låst upp, och det är bara en här som har fickor att gömma en nyckel i.",
@@ -54,9 +56,11 @@ export const dawn = async (ctx: Ctx) => {
   else if (!stands.agda) {
     await story.say("kallfors", "Fru Wallin har något att berätta.")
     await story.say("agda", "Det var en olycka. Jag såg det själv.")
+    scene.setPose("agda", "down")
     await story.narrate(
       "Hon tittar i golvet när hon säger det. Under handen har hon nyckeln till omklädningsrummet. Agdas ledtrådar har alltid stämt, men inte den här gången.",
     )
+    scene.setPose("agda", "sit")
   }
   await story.say(
     "keeper",
@@ -174,7 +178,7 @@ export const dawn = async (ctx: Ctx) => {
       },
       {
         at: 3,
-        evidence: ["poemsAndreas", "poem", "poemsVivi"],
+        evidence: ["poemsAttila", "poem", "poemsVivi"],
         final: true,
         hint: "Attila hade sina hemligheter, men han var ingen spion. Vad var det han skrev varje torsdag?",
         run: async () => {
@@ -266,6 +270,7 @@ export const dawn = async (ctx: Ctx) => {
           "kallfors",
           "Är badmästarn färdig nu? Det var mycket prat och lite bevis.",
         )
+        scene.setPose("kullberg", "down")
         await story.narrate(
           "Kullberg tittar i golvet. Han vill gärna tro på dig, men ännu hellre vill han komma hem.",
         )
@@ -308,6 +313,7 @@ export const dawn = async (ctx: Ctx) => {
   const held = forced(story.flags)
   if (speakers.pertti) await story.say("pertti", "Jag.")
   if (held) {
+    scene.turn("left", "pertti")
     await story.narrate(
       "Han tittar på dig när han säger det, inte på Kallfors.",
     )
@@ -331,6 +337,7 @@ export const dawn = async (ctx: Ctx) => {
   const bench = BENCH.filter((id) => speakers[id])
   if (speakers.agda) await story.say("agda", "Kasta på, lilla vän.")
   else {
+    scene.cast("agda", { ...upper(0), x: upper(0).x + 7 }, "sit")
     await story.narrate(
       "Agda säger ingenting. Men hon flyttar sig lite, så att du kommer åt hinken.",
     )
@@ -354,7 +361,7 @@ export const dawn = async (ctx: Ctx) => {
   await story.choose(["”Får jag kasta på?”"])
   for (const who of bench) story.bubble(who, "KASTA PÅ!", 1600)
   await story.throwWater("megaSteam")
-  const agdaLeft = kariLocked(story.flags) && !story.flags.exposed
+  const agdaLeft = elseMarieLocked(story.flags) && !story.flags.exposed
   if (agdaLeft) scene.remove("agda")
   await story.cutIn("TRE SKOPOR IST KEINE BASTU!", "crack")
   await story.say("kallfors", "Tre skopor ist keine Bastu, ihr Schwächlinge!")
@@ -405,6 +412,7 @@ export const epilogue = async (ctx: Ctx) => {
   story.mode("play")
   stage(ctx, {
     clock: "06:30",
+    clogs: story.flags.voice ? "swan" : "rack",
     date: FRIDAY,
     keeper: floor(SPOT.ladder.x - 32),
     people: {
@@ -421,14 +429,15 @@ export const epilogue = async (ctx: Ctx) => {
   scene.setFrost(SPOT.ladder.x + 4)
   scene.swanTo(SPOT.ladder.x + 22)
   scene.setBase({ x: SPOT.ladder.x + 22, y: 122 })
-  scene.cast("olsson", SPOT.gangway, "stand", true)
+  scene.cast("kling", SPOT.gangway, "stand", true)
+  scene.hold("kling", "lamp")
   await story.narrate(
     "En ensam polis kommer över landgången med en cykellykta i handen. Han är illröd om näsan.",
   )
-  await story.walk("olsson", floor(SPOT.ladder.x + 75), "stand", true)
+  await story.walk("kling", floor(SPOT.ladder.x + 75), "stand", true)
   await story.say(
-    "olsson",
-    "Konstapel Olsson från Söderpolisen. På telefon sa de att det var en olycka, och det hoppas jag verkligen. Vem är det som sitter fastfrusen där?",
+    "kling",
+    "Konstapel Kling från Söderpolisen. På telefon sa de att det var en olycka, och det hoppas jag verkligen. Vem är det som sitter fastfrusen där?",
   )
   const reply = await story.choose([
     "”Vår ordförande.”",
@@ -441,11 +450,11 @@ export const epilogue = async (ctx: Ctx) => {
   )
   scene.hiss()
   await story.wait(600)
-  await story.say("olsson", "Det där låter inte som en olycka.")
-  if (exposed) await swim(ctx)
+  await story.say("kling", "Det där låter inte som en olycka.")
+  if (exposed) await swim(ctx, SPOT.ladder.x - 15)
   await story.thought("Nu är det du som bestämmer vad polisen får veta.")
   const pick = await story.choose([
-    "Överlämna Kallfors till konstapel Olsson",
+    "Överlämna Kallfors till konstapel Kling",
     ...(agdaHere ? ["Överlämna Kallfors till Agdas vänner"] : []),
     "Överlämna Kallfors till Vivis vänner",
   ])
@@ -455,8 +464,9 @@ export const epilogue = async (ctx: Ctx) => {
       "keeper",
       "Det var han som gick med Attila till stegen, konstapeln. Han har erkänt på två språk.",
     )
+    scene.hold("kallfors", "cuffs")
     await story.narrate(
-      "Olsson sätter handbojor på Kallfors, men han sitter fortfarande fast. Det krävs en hink varmt vatten och en god stund innan han kommer loss.",
+      "Kling sätter handbojor på Kallfors, men han sitter fortfarande fast. Det krävs en hink varmt vatten och en god stund innan han kommer loss.",
     )
     await story.narrate(
       "På måndagen hämtar legationen honom med bil, och redan samma kväll sitter han på ett tåg söderut. Men i polisens papper står hans namn, och bredvid det står det ”mord”.",
@@ -468,7 +478,7 @@ export const epilogue = async (ctx: Ctx) => {
       "Vi har en båt som ändå ska över i kväll, konstapeln. Han kan få åka med.",
     )
     await story.say(
-      "olsson",
+      "kling",
       "Det där hörde jag inte. Jag har väl frusit om öronen.",
     )
     await story.narrate(
@@ -484,9 +494,10 @@ export const epilogue = async (ctx: Ctx) => {
       "En svart bil väntar vid Hornstull. Direktör Kallfors får skjuts till en adress på Östermalm. Där pratar han länge, på ett språk som han inte trodde att han kunde.",
     )
   }
+  if (!exposed) scene.hold("kling", "pad")
   if (!exposed)
     await story.say(
-      "olsson",
+      "kling",
       agdaHere
         ? "Och damen där borta, såg hon något?"
         : "Det ligger en stickning på laven. Var det inte en dam till här?",
@@ -499,9 +510,10 @@ export const epilogue = async (ctx: Ctx) => {
       ])
   if (exposed) {
     await story.narrate(
-      "Olsson har fortfarande handduken över armen. Han frågar ingenting mer om Agda.",
+      "Kling har fortfarande handduken över armen. Han frågar ingenting mer om Agda.",
     )
   } else if (!agdaHere) {
+    if (agda === 0) scene.hold("keeper", "scarf")
     await story.say(
       "keeper",
       agda === 0
@@ -510,16 +522,17 @@ export const epilogue = async (ctx: Ctx) => {
     )
     await story.narrate(
       agda === 0
-        ? "Olsson tittar på halsduken, som är fyra meter lång. ”Vad duktig du är”, säger han."
-        : "Olsson tittar ut över isen. Där syns inte en människa. ”Har hon gått över där?” säger han.",
+        ? "Kling tittar på halsduken, som är fyra meter lång. ”Vad duktig du är”, säger han."
+        : "Kling tittar ut över isen. Där syns inte en människa. ”Har hon gått över där?” säger han.",
     )
   } else if (agda === 0) {
     await story.say(
       "agda",
       "Jag är sjuttiotvå år, konstapeln. Jag ser ingenting när det är mörkt.",
     )
+    scene.hold("agda", "knitting")
     await story.narrate(
-      "Olsson nickar och skriver ”72 år, såg ingenting” i sitt block. Agda fortsätter att sticka.",
+      "Kling nickar och skriver ”72 år, såg ingenting” i sitt block. Agda fortsätter att sticka.",
     )
     await story.thought(
       "Åttioett, sextioåtta och nu sjuttiotvå. Du har låtit bli att säga saker förut, men den här gången vet du varför.",
@@ -529,15 +542,16 @@ export const epilogue = async (ctx: Ctx) => {
       "keeper",
       "Hon hjälper människor över fjärden, konstapeln. I natt var det elva stycken.",
     )
-    await story.narrate("Olsson skriver länge. Agda tittar på dig.")
+    await story.narrate("Kling skriver länge. Agda tittar på dig.")
     await story.say(
       "agda",
       "Du gjorde nog rätt, lilla vän. Men bra blev det inte.",
     )
     await story.narrate("Efter den natten tänds aldrig den blå lampan igen.")
   }
+  scene.hold("kling", "pad")
   await story.say(
-    "olsson",
+    "kling",
     "Och badmästarn själv? Var höll ni hus under övningen?",
   )
   const self = await story.choose(["Berätta om kronan", "Säg ingenting"])
@@ -546,12 +560,12 @@ export const epilogue = async (ctx: Ctx) => {
       "keeper",
       "Jag fick en krona för att hålla det mörkt. Och när någon ropade mitt namn gick jag in igen.",
     )
-    await story.say("olsson", "En krona.")
+    await story.say("kling", "En krona.")
     await story.narrate(
       "Han skriver ner det noga. Nu står det i polisens papper, och där står du också.",
     )
     await story.say(
-      "olsson",
+      "kling",
       "Det är inte olagligt att släcka en lampa, badmästarn. Men det är bra att ni berättar.",
     )
   } else {
@@ -603,11 +617,13 @@ export const epilogue = async (ctx: Ctx) => {
   await aWeekLater(ctx, decided)
   const who = kept ? "agda" : "pertti"
   scene.cast(who, SPOT.saunaDoor, "stand", true)
+  scene.hold(who, "bun")
   await story.walk(who, floor(SPOT.bucket.x + 18), "stand", true)
   await story.closeup(
     bun(story.name),
     "En kanelbulle i papper från bageriet, med ditt namn i den där fina handstilen. Den låg kvar i skåp 7.",
   )
+  if (kept) scene.hold(who, null)
   if (kept) {
     await story.say(
       "agda",
@@ -616,6 +632,8 @@ export const epilogue = async (ctx: Ctx) => {
     await story.wait(900)
     await story.say("agda", "God afton, {name}.")
   } else {
+    scene.hold(who, null)
+    scene.hold("keeper", "bun")
     await story.narrate(
       "Pertti lägger bullen i din hand och tittar länge på den.",
     )
@@ -623,6 +641,7 @@ export const epilogue = async (ctx: Ctx) => {
     await story.say("pertti", "{name}.")
   }
   await story.wait(1200)
+  scene.hold("keeper", null)
   await story.say(who, "Får jag kasta på?")
   await story.choose(["”Tre skopor, inte fler.”"])
   await story.say("keeper", "Tre skopor, inte fler.")
