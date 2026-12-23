@@ -147,7 +147,12 @@ describe("Deduction", () => {
   })
 
   it("does not take two of the same half", () => {
-    expect(deduce().join(["nineToes", "andreasToes"])).toBe("wrong")
+    expect(deduce().join(["nineToes", "andreasToes"])).toBe("same")
+  })
+
+  it("tells when one of the two is right", () => {
+    expect(deduce().join(["bun", "printsBare"])).toBe("half")
+    expect(deduce().join(["bun", "krona"])).toBe("wrong")
   })
 
   it("gives the hint after two wrong pairs, not after backing out", () => {

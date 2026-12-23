@@ -1803,6 +1803,8 @@ export class Story {
     second: EntryId | EntryId[],
     gives: EntryId,
     hint: string,
+    /** Good ideas that prove nothing yet, and what to say of them. */
+    hunches: Partial<Record<EntryId, string>> = {},
   ) {
     const deduction = new Deduction(first, second)
     const [a, b] = deduction.halves
@@ -1822,13 +1824,24 @@ export class Story {
         continue
       }
       if (picked === "skip") break
+      const hunch = picked.map((id) => hunches[id]).find(Boolean)
+      if (hunch) {
+        await this.thought(hunch)
+        continue
+      }
       const result = deduction.join(picked)
       if (result === "right") break
       if (result === "none") {
         await this.thought("Jag ska välja två saker som hör ihop.")
         continue
       }
-      await this.guessed("Nej, de där två hör inte ihop.")
+      await this.guessed(
+        result === "half"
+          ? "Den ena har med saken att göra, men inte den andra."
+          : result === "same"
+            ? "Båda har med saken att göra, men något fattas."
+            : "Nej, de där två hör inte ihop.",
+      )
       if (deduction.stuck) await this.thought(hint)
     }
     await this.concluded(gives)

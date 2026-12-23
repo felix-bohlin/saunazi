@@ -320,8 +320,8 @@ export const STORY: Record<string, string> = {
     "This is Radiotjänst. A cold front is moving in over Lake Mälaren. The Liljeholm bridge will stay open all night for the steamer Birgitta, which is frozen in at Långholmen. Traffic is expected to resume at dawn.",
   "Ingen vill vara ute i kylan, så alla sitter i bastun. På tredje brädan från kaminen sitter det ingen.":
     "Nobody wants to be out in the cold, so everyone is in the sauna. On the third board from the stove, nobody is sitting.",
-  "Grinden till landgången är låst, och direktören har nyckeln.":
-    "The gate to the gangway is locked, and the Director has the key.",
+  "Grinden till landgången har varit låst sedan före övningen, och direktören har nyckeln.":
+    "The gate to the gangway has been locked since before the drill, and the director has the key.",
   "Tryck på någon för att titta närmare på dem, eller gå vidare.":
     "Tap someone to take a closer look at them, or carry on.",
   "Gå vidare": "Carry on",
@@ -389,8 +389,8 @@ export const STORY: Record<string, string> = {
   "Ni hörde ju dörren till vedboden, direktörn. Då var det någon som hörde något.":
     "But you heard the woodshed door, Director. So someone did hear something.",
   "En dörr är inget vittne, badmästarn.": "A door is not a witness, keeper.",
-  "Jag var vaken hela tiden. Det var någon där ute i mörkret.":
-    "I was awake the whole time. There was somebody out there in the dark.",
+  "Jag var vaken hela tiden. Det hände saker där ute i mörkret, och de hördes.":
+    "I was awake the whole time. Things were happening out there in the dark, and they could be heard.",
   "Någon i träskor gick till stegen. Du har träskor, Kullberg.":
     "Someone in clogs walked to the ladder. You have clogs, Kullberg.",
   "De är lånade! Och så stora att jag knappt kan gå i dem!":
@@ -459,8 +459,8 @@ export const STORY: Record<string, string> = {
     "Whoever was barefoot had four toes on the left foot. Who here likes to boast about how many toes he has?",
   "Den som hade träskor gick tillbaka. Var är den personen nu? Välj två ledtrådar.":
     "The one in clogs walked back. Where is that person now? Choose two clues.",
-  "Grinden är låst, så ingen har kunnat gå i land.":
-    "The gate is locked, so nobody can have gone ashore.",
+  "Grinden var låst under hela övningen, så ingen har kunnat gå i land.":
+    "The gate was locked for the whole drill, so nobody can have gone ashore.",
   "Säg det så att alla hör.": "Say it so that everyone hears.",
   "Viska det till Agda.": "Whisper it to Agda.",
   "Säg det så att alla hör, lilla vän. Annars är det ingen idé.":
@@ -757,10 +757,10 @@ export const STORY: Record<string, string> = {
     "You ask about everything except what you are afraid of. Greit. I heard a man.",
   "Han snakket lavt og pent, som til et barn. ”Ruhig, Herr Empsson. Ganz ruhig.” Og så isen.":
     "He spoke softly and kindly, as if to et barn, a child. “Ruhig, Herr Empsson. Ganz ruhig.” Og så, the ice.",
-  "Vad säger det om mannen vid stegen? Välj två ledtrådar.":
-    "What does that say about the man by the ladder? Choose two clues.",
-  "Vilket språk talade mannen som gick med Attila till stegen?":
-    "What language did the man who walked Attila to the ladder speak?",
+  "Vem var det som talade tyska vid stegen? Välj två ledtrådar.":
+    "Who was speaking German by the ladder? Choose two clues.",
+  "En ledtråd ska säga vad som sades vid stegen. Den andra ska säga att Attila inte var ensam där.":
+    "One clue should say what was said by the ladder. The other should say that Attila wasn’t alone there.",
   "Tyska. Herregud. Då är… då är det ju mitt fel.":
     "German. Good God. Then it’s… then it’s my fault.",
   "”Vad var det du sålde?”": "“What did you sell?”",
@@ -774,8 +774,8 @@ export const STORY: Record<string, string> = {
     "We met in a pitch-dark sauna at Centralbadet, so I never saw what he looked like. But he counted the money twice, out loud and in German.",
   "Sådana herrar jobbar på tyska legationen. De har likadana hattar, hälsar likadant och har likadana ärr på kinden. De fick dem när de fäktades på universitetet, och de är så stolta över dem.":
     "Gentlemen like that work at the German legation. They have the same hats, the same way of saluting and the same scars on their cheeks. They got them fencing at university, and they’re so proud of them.",
-  "Jag var i omklädningsrummet. Jag letade igenom skåpen efter hennes meddelanden, för dem tänkte jag också sälja. Det var ingen annan där, badmästarn, inte på hela övningen.":
-    "I was in the changing room. I was going through the lockers for her messages, because I was going to sell those too. There was nobody else there, keeper, not for the whole drill.",
+  "Jag var i omklädningsrummet. Jag letade igenom skåpen efter hennes meddelanden, för dem tänkte jag också sälja. Någon kom och hämtade Empsson, och jag vågade inte ens andas. Efter det var det ingen annan där, inte på hela övningen.":
+    "I was in the changing room. I was going through the lockers for her messages, because I was going to sell those too. Someone came and fetched Empsson, and I didn’t even dare to breathe. After that there was nobody else there, not for the rest of the drill.",
   "Du er en usling, Kullberg.": "You are en usling, Kullberg. A wretch.",
   "Ja, men jag lever i alla fall.": "Yes, but at least I’m alive.",
   "Foreløpig.": "Foreløpig. For now.",
@@ -786,6 +786,14 @@ export const STORY: Record<string, string> = {
   "Vær så snill.": "Vær så snill. Please.",
   "Hon är den enda som hörde mördaren. Och ingen får veta att hon är här.":
     "She is the only one who heard the murderer. And nobody must know that she’s here.",
+  "”Varmt det är i kväll.” Så säger man på tyska. Men det bevisar inte vem som stod vid stegen. Vad vet jag säkert om den som var där med Attila?":
+    "“Warm it is tonight.” That is how you say it in German. But it doesn’t prove who was standing by the ladder. What do I know for certain about the one who was there with Attila?",
+  "Den ena har med saken att göra, men inte den andra.":
+    "One of them has something to do with it, but not the other.",
+  "Båda har med saken att göra, men något fattas.":
+    "Both have something to do with it, but something is missing.",
+  "Jag hörde röster här ute när det var mörkt, genom en stängd dörr. Då måste du också ha hört dem.":
+    "I heard voices out here in the dark, through a closed door. Then you must have heard them too.",
   "Göm Else-Marie.": "Hide Else-Marie.",
   "Ta med Else-Marie in som vittne.": "Bring Else-Marie in as a witness.",
   "Med herr Kullberg, direktörn. Han är genomfrusen.":
@@ -817,8 +825,8 @@ export const STORY: Record<string, string> = {
     "Mr Kullberg! What a relief to see you. We were worried.",
   "Berätta vem som var i omklädningsrummet.":
     "Tell them who was in the changing room.",
-  "Ni var inte i omklädningsrummet under övningen, direktörn. Herr Kullberg var där, och han var ensam.":
-    "You weren’t in the changing room during the drill, Director. Mr Kullberg was there, and he was alone.",
+  "Ni satt inte i omklädningsrummet under övningen, direktörn. Herr Kullberg var där, och när Attila hade gått var han ensam.":
+    "You weren’t sitting in the changing room during the drill, Director. Mr Kullberg was there, and once Attila had left he was alone.",
   "Då satt jag väl på bänken utanför. Man ser dåligt när det är mörkt, badmästarn. Det borde ni om någon veta.":
     "Then I must have been on the bench outside. One sees poorly in the dark, keeper. You if anyone should know.",
   "Jag har sålt ett tips om en av stammisarna. Han som tar tre skopor.":
@@ -1047,8 +1055,8 @@ export const STORY: Record<string, string> = {
     "I am a Swedish businessman. I got the scar in a sledging accident in Falun in 1911.",
   "Satt Kallfors verkligen i omklädningsrummet? Det var ju någon annan där under övningen.":
     "Was Kallfors really in the changing room? Someone else was there during the drill.",
-  "Ni var inte där, direktörn. Herr Kullberg letade igenom skåpen under hela övningen, och han var ensam.":
-    "You weren’t there, Director. Mr Kullberg was going through the lockers for the whole drill, and he was alone.",
+  "Ni satt inte där, direktörn. Herr Kullberg letade igenom skåpen, och när Attila hade hämtats var han ensam.":
+    "You weren’t sitting there, Director. Mr Kullberg was going through the lockers, and once Attila had been fetched he was alone.",
   "Det är sant! Tyvärr!": "It’s true! Unfortunately!",
   "Klockan 21:45 var det kolmörkt på pontonen. När var det egentligen han skrev i loggboken?":
     "At 21:45 it was pitch dark on the pontoon. So when did he really write in the logbook?",
@@ -1059,10 +1067,10 @@ export const STORY: Record<string, string> = {
     "But nobody can know ahead of time that all went well.",
   "Han säger att han inte var ute på däcket. Men någon gick där i stora träskor.":
     "He says he wasn’t out on the deck. But somebody walked there in big clogs.",
-  "Ni slängde era träskor i vaken i natt, direktörn. Men trä flyter, och Gunde har legat på den ena. Den är i storlek 46, precis som spåren till stegen.":
-    "You threw your clogs into the water last night, Director. But wood floats, and Gunde has been sitting on one of them. It’s a size 46, just like the prints to the ladder.",
-  "Era träskor står längst in i träskostället, med is under sulorna. De är i storlek 46, precis som spåren till stegen.":
-    "Your clogs are at the far end of the rack, with ice under the soles. They’re a size 46, just like the prints to the ladder.",
+  "Ni slängde era träskor i vaken i natt, direktörn. Men trä flyter, och Gunde har legat på den ena. Den är i storlek 46, och spåren till stegen kom från stora träskor.":
+    "You threw your clogs in the hole last night, Director. But wood floats, and Gunde has been lying on one of them. It is a size 46, and the prints to the ladder came from big clogs.",
+  "Era träskor står längst in i träskostället, med is under sulorna. De är i storlek 46, och spåren till stegen kom från stora träskor.":
+    "Your clogs are at the very back of the clog rack, with ice under the soles. They are a size 46, and the prints to the ladder came from big clogs.",
   "Det finns många i Stockholm som har stora fötter.":
     "There are many people in Stockholm with big feet.",
   "Inte här.": "Not here.",
@@ -1458,8 +1466,8 @@ export const STORY: Record<string, string> = {
     "Someone knocks on the bench: long, short, long, long. Vivi looks at her own hand as if it belonged to somebody else.",
   "Nu börjar jag förstå vad det var jag hörde. Pertti och Vivi satt i bastun. Kullberg stod vid skåpen.":
     "I’m beginning to understand what it was I heard. Pertti and Vivi were in the sauna. Kullberg was at the lockers.",
-  "Kallfors säger att han satt i omklädningsrummet hela tiden. Men där var det bara Kullberg. Kallfors ljuger.":
-    "Kallfors says he sat in the changing room the whole time. But only Kullberg was in there. Kallfors is lying.",
+  "Kallfors säger att han satt i omklädningsrummet hela tiden. Men när Attila hade hämtats var det bara Kullberg där. Kallfors ljuger.":
+    "Kallfors says he sat in the changing room the whole time. But once Attila had been fetched, only Kullberg was there. Kallfors is lying.",
   "Vem hittade på koden?": "Who came up with the code?",
   "Vem lärde Attila regeln den där första vintern? Och vem svarade precis likadant nyss?":
     "Who taught Attila the rule that first winter? And who gave exactly the same answer just now?",

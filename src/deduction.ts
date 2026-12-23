@@ -24,7 +24,7 @@ export class Deduction {
   }
 
   /** Puts two things together. Changing your mind is not a miss. */
-  join(picked: EntryId[]): "none" | "right" | "wrong" {
+  join(picked: EntryId[]): "half" | "none" | "right" | "same" | "wrong" {
     const [x, y] = picked
     if (!x) return "none"
     const [a, b] = this.halves
@@ -34,6 +34,8 @@ export class Deduction {
     )
       return "right"
     this.misses++
-    return "wrong"
+    const known = [...a, ...b]
+    if (y && known.includes(x) && known.includes(y)) return "same"
+    return known.includes(x) || (y && known.includes(y)) ? "half" : "wrong"
   }
 }

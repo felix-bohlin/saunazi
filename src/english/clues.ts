@@ -58,11 +58,11 @@ export const CLUES: Record<string, string> = {
   "Det var Kallfors som köpte tipset av Kullberg. Mannen i den mörka bastun räknade högt, och på tyska.":
     "It was Kallfors who bought the tip from Kullberg. The man in the dark sauna counted out loud, and in German.",
   "Kallfors köpte tipset": "Kallfors bought the tip",
-  "Den som gick tillbaka från stegen är kvar på pontonen, för grinden är låst.":
-    "Whoever walked back from the ladder is still on the pontoon, because the gate is locked.",
+  "Den som gick tillbaka från stegen är kvar på pontonen, för grinden var låst hela tiden.":
+    "Whoever walked back from the ladder is still on the pontoon, because the gate was locked the whole time.",
   "Den andre är kvar här": "The other one is still here",
-  "Den som gick på däcket hade träskor i storlek 46. Det var Kallfors som gick med Attila till stegen.":
-    "Whoever walked on the deck wore size 46 clogs. It was Kallfors who walked Attila to the ladder.",
+  "Träskorna i storlek 46 är Kallfors. Bara han och Kullberg går i träskor, och Kullberg var vid skåpen. Alltså var det Kallfors som gick med Attila till stegen.":
+    "The size 46 clogs belong to Kallfors. Only he and Kullberg wear clogs, and Kullberg was at the lockers. So it was Kallfors who walked with Attila to the ladder.",
   "Kallfors var vid stegen": "Kallfors was by the ladder",
   "Efter sina tre skopor sätter sig Attila alltid i omklädningsrummet och blundar medan han svalkar sig.":
     "After his three ladles Attila always sits in the changing room with his eyes closed and cools off.",
@@ -132,11 +132,11 @@ export const CLUES: Record<string, string> = {
   "Ett par träskor i storlek 46 med is under sulorna. De stod längst in i träskostället.":
     "A pair of size 46 clogs with ice under the soles. They were at the far end of the clog rack.",
   "Träskor med is under": "Clogs with ice on the soles",
-  "Kallfors har låst grinden till landgången och har själv nyckeln.":
-    "Kallfors has locked the gate to the gangway and has the key himself.",
+  "Kallfors låste grinden till landgången före övningen och har själv nyckeln.":
+    "Kallfors locked the gate to the gangway before the drill, and he has the key himself.",
   "Grinden är låst": "The gate is locked",
-  "Mannen som gick med Attila till stegen talade tyska.":
-    "The man who walked Attila to the ladder spoke German.",
+  "Attila var inte ensam vid stegen. Mannen som var där med honom är den som Else-Marie hörde, och han talade tyska.":
+    "Attila wasn’t alone by the ladder. The man who was there with him is the one Else-Marie heard, and he spoke German.",
   "Mannen talade tyska": "The man spoke German",
   "Attilas glasögon låg hopfällda på isen vid stegen.":
     "Attila’s glasses were lying folded on the ice by the ladder.",
@@ -247,8 +247,8 @@ export const CLUES: Record<string, string> = {
   "Två personer gick till stegen efter klockan nio, när du hade skrapat däcket. Bara en kom tillbaka.":
     "Two people walked to the ladder after nine o’clock, when you had scraped the deck. Only one came back.",
   "Två dit, en tillbaka": "Two there, one back",
-  "Kullberg letade igenom skåpen under hela övningen. Det var ingen annan i omklädningsrummet.":
-    "Kullberg was going through the lockers for the whole drill. There was nobody else in the changing room.",
+  "Kullberg letade igenom skåpen under övningen. Någon kom och hämtade Attila, och efter det var det ingen annan i omklädningsrummet.":
+    "Kullberg went through the lockers during the drill. Someone came and fetched Attila, and after that there was nobody else in the changing room.",
   "Kullberg var ensam där": "Kullberg was alone there",
   "21:41 · Någon står vid stegen och fäller lugnt ihop ett par glasögon.":
     "21:41 · Someone is standing by the ladder, calmly folding a pair of glasses.",
