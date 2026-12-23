@@ -530,7 +530,7 @@ test("a toast stays long enough to read, not counting time away", async ({
   await page.goto("/?from=ch1")
   await tapOn(page, "[data-done]")
   const toast = page.locator("[data-toast]")
-  await expect(toast).toContainText("Kallfors har låst grinden")
+  await expect(toast).toContainText("Kallfors låste grinden")
 
   const setHidden = (hidden: boolean) =>
     page.evaluate((value) => {

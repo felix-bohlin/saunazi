@@ -77,7 +77,7 @@ export const ch1 = async (ctx: Ctx) => {
     "Ingen vill vara ute i kylan, så alla sitter i bastun. På tredje brädan från kaminen sitter det ingen.",
   )
   await story.narrate(
-    "Grinden till landgången är låst, och direktören har nyckeln.",
+    "Grinden till landgången har varit låst sedan före övningen, och direktören har nyckeln.",
   )
   story.gain("gate")
   await story.freeLook(
@@ -211,7 +211,7 @@ export const ch1 = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Jag var vaken hela tiden. Det var någon där ute i mörkret.",
+            "Jag var vaken hela tiden. Det hände saker där ute i mörkret, och de hördes.",
           )
           await story.say(
             "kallfors",
@@ -327,7 +327,7 @@ export const ch1 = async (ctx: Ctx) => {
     ["printsClogs", "d2142", "printsTwo"],
     "gate",
     "cameBack",
-    "Grinden är låst, så ingen har kunnat gå i land.",
+    "Grinden var låst under hela övningen, så ingen har kunnat gå i land.",
   )
   const aloud = await story.choose([
     "Säg det så att alla hör.",

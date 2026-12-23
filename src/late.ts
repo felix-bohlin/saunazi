@@ -133,10 +133,12 @@ export const ch4 = async (ctx: Ctx) => {
         evidence: ["d2137", "d2133", "faintBookkeeper", "d2140", "d2141"],
         final: true,
         hint: "Else-Marie säger att hon inte hörde några röster. Men jag hörde ju själv något borta vid stegen.",
-        run: async () => {
+        run: async (shown) => {
           await story.say(
             "keeper",
-            "Jag hörde att några pratade vid stegen. Du låg ju mycket närmare än jag.",
+            shown === "d2137" || shown === "faintBookkeeper"
+              ? "Jag hörde att några pratade vid stegen. Du låg ju mycket närmare än jag."
+              : "Jag hörde röster här ute när det var mörkt, genom en stängd dörr. Då måste du också ha hört dem.",
           )
           await story.wait(700)
           await story.say("kari", "…Ja.")
@@ -168,7 +170,7 @@ export const ch4 = async (ctx: Ctx) => {
     },
   )
   await story.deduce(
-    "Vad säger det om mannen vid stegen? Välj två ledtrådar.",
+    "Vem var det som talade tyska vid stegen? Välj två ledtrådar.",
     "kariRuhig",
     [
       "printsClogs",
@@ -183,7 +185,11 @@ export const ch4 = async (ctx: Ctx) => {
       "faintBookkeeper",
     ],
     "germanKiller",
-    "Vilket språk talade mannen som gick med Attila till stegen?",
+    "En ledtråd ska säga vad som sades vid stegen. Den andra ska säga att Attila inte var ensam där.",
+    {
+      kallforsWords:
+        "”Varmt det är i kväll.” Så säger man på tyska. Men det bevisar inte vem som stod vid stegen. Vad vet jag säkert om den som var där med Attila?",
+    },
   )
   await story.say("kullberg", "Tyska. Herregud. Då är… då är det ju mitt fel.")
   const questions = [
@@ -221,7 +227,7 @@ export const ch4 = async (ctx: Ctx) => {
     if (question === questions[2]) {
       await story.say(
         "kullberg",
-        "Jag var i omklädningsrummet. Jag letade igenom skåpen efter hennes meddelanden, för dem tänkte jag också sälja. Det var ingen annan där, badmästarn, inte på hela övningen.",
+        "Jag var i omklädningsrummet. Jag letade igenom skåpen efter hennes meddelanden, för dem tänkte jag också sälja. Någon kom och hämtade Empsson, och jag vågade inte ens andas. Efter det var det ingen annan där, inte på hela övningen.",
       )
       story.gain("roomEmpty")
       await story.say("kari", "Du er en usling, Kullberg.")
@@ -235,7 +241,7 @@ export const ch4 = async (ctx: Ctx) => {
   await story.darkness(1)
   story.gain("notInRoom", true)
   await story.thought(
-    "Kallfors säger att han satt i omklädningsrummet hela tiden. Men där var det bara Kullberg. Kallfors ljuger.",
+    "Kallfors säger att han satt i omklädningsrummet. Men där var bara Kullberg kvar. Kallfors ljuger.",
   )
   story.sound("click", 0.4)
   await story.narrate(
@@ -319,7 +325,7 @@ export const ch4 = async (ctx: Ctx) => {
   if (tell === 0) {
     await story.say(
       "keeper",
-      "Ni var inte i omklädningsrummet under övningen, direktörn. Herr Kullberg var där, och han var ensam.",
+      "Ni satt inte i omklädningsrummet under övningen, direktörn. Herr Kullberg var där, och när Attila hade gått var han ensam.",
     )
     await story.say(
       "kallfors",

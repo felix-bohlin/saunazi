@@ -113,7 +113,7 @@ export const dawn = async (ctx: Ctx) => {
           if (shown === "heardDoor") await story.say("keeper", heard)
           await story.say(
             "keeper",
-            "Ni var inte där, direktörn. Herr Kullberg letade igenom skåpen under hela övningen, och han var ensam.",
+            "Ni satt inte där, direktörn. Herr Kullberg letade igenom skåpen, och när Attila hade hämtats var han ensam.",
           )
           await story.say("kullberg", "Det är sant! Tyvärr!")
         },
@@ -148,8 +148,8 @@ export const dawn = async (ctx: Ctx) => {
           await story.say(
             "keeper",
             story.flags.voice
-              ? "Ni slängde era träskor i vaken i natt, direktörn. Men trä flyter, och Gunde har legat på den ena. Den är i storlek 46, precis som spåren till stegen."
-              : "Era träskor står längst in i träskostället, med is under sulorna. De är i storlek 46, precis som spåren till stegen.",
+              ? "Ni slängde era träskor i vaken i natt, direktörn. Men trä flyter, och Gunde har legat på den ena. Den är i storlek 46, och spåren till stegen kom från stora träskor."
+              : "Era träskor står längst in i träskostället, med is under sulorna. De är i storlek 46, och spåren till stegen kom från stora träskor.",
           )
           await story.say(
             "kallfors",
@@ -174,7 +174,7 @@ export const dawn = async (ctx: Ctx) => {
       },
       {
         at: 3,
-        evidence: ["poemsAndreas", "poem", "poemsVivi", "countersign"],
+        evidence: ["poemsAndreas", "poem", "poemsVivi"],
         final: true,
         hint: "Attila hade sina hemligheter, men han var ingen spion. Vad var det han skrev varje torsdag?",
         run: async () => {
@@ -207,7 +207,8 @@ export const dawn = async (ctx: Ctx) => {
       },
       {
         at: 3,
-        evidence: ["agdaCode"],
+        // That Attila gave the answer by chance says whose code it was.
+        evidence: ["agdaCode", "countersign"],
         run: () => story.thought(hush),
       },
       {
