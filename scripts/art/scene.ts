@@ -309,15 +309,23 @@ const railing = (c: Canvas) => {
   }
 }
 
+/** Below the surface the ladder is only made out dimly, and then not at all. */
 const ladder = (c: Canvas) => {
   const x = PLUNGE_X - 4
+  const surface = FLOOR_Y + 11
   for (const rail of [x, x + 8]) {
-    c.vline(rail, 136, FLOOR_Y - 136 + 30, "#b8bcc6")
+    c.vline(rail, 136, surface - 136, "#b8bcc6")
     c.set(rail, 135, "#d8dce6")
+    c.vline(rail, surface, 4, "#5b6f9c")
+    c.vline(rail, surface + 4, 4, "#3f5285")
+    c.vline(rail, surface + 8, 3, p.water3)
+    c.hline(rail - 1, surface, 3, "#cfe2ee")
   }
   c.hline(x, 136, 9, "#b8bcc6")
-  for (let y = FLOOR_Y + 12; y < FLOOR_Y + 30; y += 5)
-    c.hline(x, y, 9, "#9a9eaa")
+  c.hline(x + 1, surface + 3, 7, "#4d618f")
+  c.hline(x + 1, surface + 8, 7, p.water3)
+  c.hline(x - 4, surface + 1, 3, p.water3)
+  c.hline(x + 10, surface + 1, 4, p.water3)
 }
 
 const pergola = (c: Canvas) => {

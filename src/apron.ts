@@ -1,3 +1,4 @@
+import { t } from "./language.ts"
 import {
   entry,
   SAYS_IT_ALL,
@@ -93,7 +94,9 @@ export class Apron {
         el(
           "p",
           "book-empty",
-          "Här är det tomt än så länge. Tryck på någon för att titta närmare på dem.",
+          t(
+            "Här är det tomt än så länge. Tryck på någon för att titta närmare på dem.",
+          ),
         ),
       )
       return
@@ -123,7 +126,7 @@ export class Apron {
       count.classList.toggle("is-picked", on > 0)
       count.textContent =
         on > 0
-          ? `${on} ${on === 1 ? "vald" : "valda"}`
+          ? t(on === 1 ? "1 vald" : "{count} valda", { count: on })
           : `${box.querySelectorAll("[data-entry]").length}`
     }
   }
@@ -137,14 +140,17 @@ export class Apron {
     box.dataset.section = id
     box.open = open
     const head = el("summary", "")
-    head.append(el("span", "", title), el("b", "book-count", `${ids.length}`))
+    head.append(
+      el("span", "", t(title)),
+      el("b", "book-count", `${ids.length}`),
+    )
     box.append(head)
     if (id === "used")
       box.append(
         el(
           "p",
           "book-why",
-          "De här ledtrådarna har redan lett fram till något annat du vet.",
+          t("De här ledtrådarna har redan lett fram till något annat du vet."),
         ),
       )
     box.append(...ids.map((each) => this.clue(each, options)))

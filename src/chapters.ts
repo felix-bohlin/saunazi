@@ -1,3 +1,5 @@
+import { t } from "./language.ts"
+
 export const CHAPTERS = [
   "prologue",
   "ch1",
@@ -56,5 +58,5 @@ export const when = (chapter: Chapter) =>
 /** What to call a chapter in the menu. */
 export const chapterName = (chapter: Chapter) => {
   const opens = card(chapter)
-  return opens ? `${opens.name}, ${opens.time}` : when(chapter)
+  return opens ? `${t(opens.name)}, ${opens.time}` : t(when(chapter))
 }

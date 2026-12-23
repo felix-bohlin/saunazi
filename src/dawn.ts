@@ -333,7 +333,7 @@ export const dawn = async (ctx: Ctx) => {
   await story.say("pertti", "Kaltfuß.")
   story.heat(null)
   story.sound("achtung")
-  scene.swanTo(SPOT.ladder.x + 14)
+  scene.swanTo(SPOT.ladder.x + 22)
   void story.walk("kallfors", floor(SPOT.saunaDoor.x + 30))
   await story.task("Följ efter honom ut", SPOT.saunaDoor, { pose: "stand" })
   scene.setBase(null)
@@ -389,7 +389,7 @@ export const epilogue = async (ctx: Ctx) => {
   for (const id of ["kullberg", "pertti", "vivi"] as const)
     scene.setPose(id, "stand", true)
   scene.setFrost(SPOT.ladder.x + 4)
-  scene.swanTo(SPOT.ladder.x + 14)
+  scene.swanTo(SPOT.ladder.x + 22)
   scene.focus({ x: SPOT.ladder.x + 26, y: 122 })
   scene.cast("olsson", SPOT.gangway, "stand", true)
   await story.narrate(

@@ -573,3 +573,51 @@ test("water is thrown with a swipe, or with the button", async ({
   await page.getByRole("button", { exact: true, name: "Kasta på" }).click()
   await expect.poll(throws).toHaveLength(2)
 })
+
+test.describe("in a browser that is not Swedish", () => {
+  test.use({ locale: "en-GB" })
+
+  test("the night plays in English, with nothing left untranslated", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "one device is enough")
+    test.setTimeout(240_000)
+    await page.goto("/?auto&speed=12&from=ch1")
+    await expect(page.locator("html")).toHaveAttribute("lang", "en")
+    await expect(page.locator(".end-card h1")).toHaveText(
+      "Everyone throws water",
+      { timeout: 220_000 },
+    )
+    const missing = await page.evaluate(() => [
+      ...(window as unknown as { ladles: { untranslated: Set<string> } }).ladles
+        .untranslated,
+    ])
+    expect(missing).toEqual([])
+  })
+
+  test("the language can be switched without losing the spot", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "one device is enough")
+    await page.goto("/")
+    await expect(page.locator(".title-card")).toContainText("Top Bench")
+    await page.getByRole("button", { name: "Svenska" }).click()
+    await expect(page.locator(".title-card")).toContainText("översta bänken")
+    await page.getByRole("button", { name: "English" }).click()
+    await expect(page.locator(".title-card")).toContainText("Top Bench")
+
+    await page.goto("/?from=ch1")
+    await tapOn(page, "[data-done]")
+    await page.locator("[data-done]").click()
+    await tapOn(page, ".choices .think")
+    await page.getByRole("button", { name: "Next" }).click()
+    const text = page.locator("[data-text]")
+    await expect(text).toHaveText(/^But tonight the heat was too much/)
+    const before = await saved(page)
+
+    await page.getByRole("button", { name: "Menu" }).click()
+    await page.getByRole("button", { name: "Svenska" }).click()
+    await expect(text).toHaveText(/^Men i kväll tålde han inte värmen/)
+    expect(await saved(page)).toEqual(before)
+  })
+})

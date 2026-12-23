@@ -1,0 +1,258 @@
+/** Swedish to English, in the order it comes in the files named. */
+export const MENUS: Record<string, string> = {
+  // chapters.ts
+  "Döden på översta bänken": "Death on the Top Bench",
+  "Tors 25 nov 1943": "Thu 25 Nov 1943",
+  "Fre 26 nov 1943": "Fri 26 Nov 1943",
+  "Tors 2 dec 1943": "Thu 2 Dec 1943",
+  "Kapitel I": "Chapter I",
+  "En olycklig händelse": "An unfortunate event",
+  "Kapitel II": "Chapter II",
+  "Alla ljuger": "Everyone lies",
+  "Kapitel III": "Chapter III",
+  Dikter: "Poems",
+  "Kapitel IV": "Chapter IV",
+  "Den försvunne": "The missing man",
+  "Kapitel V": "Chapter V",
+  "Tre skopor": "Three ladles",
+  "Kapitel VI": "Chapter VI",
+  Ordnung: "Order",
+  Gryning: "Dawn",
+  "Kasta på": "Throw water",
+  Torsdag: "Thursday",
+  Epilog: "Epilogue",
+
+  // paths.ts
+  "En olycka": "An accident",
+  "Alla kastar på": "Everyone throws water",
+  "Tom lave": "The empty bench",
+  "Svalan flyger": "The swallow flies",
+  "Tre röster": "Three voices",
+  "00:00 · Du hotade Vivi och Pertti, men lät dem slippa sedan.":
+    "00:00 · You threatened Vivi and Pertti, but let them off later.",
+  "00:00 · Du hotade Vivi och Pertti.":
+    "00:00 · You threatened Vivi and Pertti.",
+  "00:00 · Du lovade att glömma det du hörde i mörkret.":
+    "00:00 · You promised to forget what you heard in the dark.",
+  "02:00 · Du tog med Kari in som vittne, men släppte ut henne sedan.":
+    "02:00 · You brought Kari in as a witness, but let her out later.",
+  "02:00 · Du tog med Kari in som vittne.":
+    "02:00 · You brought Kari in as a witness.",
+  "02:00 · Du gömde Kari.": "02:00 · You hid Kari.",
+  "03:00 · Du avslöjade Agda.": "03:00 · You exposed Agda.",
+  "03:00 · Du avslöjade inte Agda.": "03:00 · You did not expose Agda.",
+  "21:40 · Du gick ut mot rösten.": "21:40 · You went towards the voice.",
+  "21:40 · Du stannade där du var.": "21:40 · You stayed where you were.",
+
+  // recap.ts
+  "Det är torsdag den 25 november 1943, och du är badmästare på Hornstulls Bad & Bastu.":
+    "It is Thursday 25 November 1943, and you are the keeper of Hornstull Baths & Sauna.",
+  "Andreas Empsson är död. Hans glasögon låg hopfällda på isen vid stegen.":
+    "Andreas Empsson is dead. His glasses were lying folded on the ice by the ladder.",
+  "Direktör Kallfors säger att det var en olycka, och polisen kommer inte förrän i gryningen.":
+    "Director Kallfors says it was an accident, and the police won’t be here until dawn.",
+  "Men Andreas doppade sig aldrig, och någon gick med honom till stegen.":
+    "But Andreas never went in the water, and someone walked with him to the ladder.",
+  "Andreas gick barfota till stegen, och någon i träskor gick med honom.":
+    "Andreas walked barefoot to the ladder, and someone in clogs walked with him.",
+  "Den personen är kvar på pontonen, för grinden är låst.":
+    "That person is still on the pontoon, because the gate is locked.",
+  "Nu vill du veta vad alla gjorde när det var mörkt.":
+    "Now you want to know what everyone was doing in the dark.",
+  "Pertti och Vivi satt i bastun när det var mörkt och skickade morse genom att kasta på.":
+    "Pertti and Vivi sat in the sauna in the dark and sent Morse code by throwing water.",
+  "Du har hotat att berätta vad de sa om de inte vittnar.":
+    "You have threatened to reveal what they said if they don’t testify.",
+  "Du har sagt till Vivi att du inte minns vad de sa.":
+    "You have told Vivi that you don’t remember what they said.",
+  "Det prasslar i Kullbergs handduk när han rör sig.":
+    "Kullberg’s towel rustles when he moves.",
+  "Andreas var ingen spion. Han skrev dikter till Vivi, och han skämdes för att han bodde i Sätra.":
+    "Andreas was no spy. He wrote poems to Vivi, and he was ashamed of living in Sätra.",
+  "Kullberg tog en av dikterna när han letade igenom skåpen i mörkret.":
+    "Kullberg took one of the poems when he searched the lockers in the dark.",
+  "När han förstod att det bara var en dikt gick han rakt ut i kylan.":
+    "When he realised that it was only a poem, he walked straight out into the cold.",
+  "Kari låg gömd under däcket och hörde en man säga: ”Ruhig, Herr Empsson.”":
+    "Kari was hiding under the deck and heard a man say: “Ruhig, Herr Empsson.”",
+  "Kullberg har sålt ett tips om att någon som kallas Schwalbe svarar något om tre skopor.":
+    "Kullberg sold a tip that someone called Schwalbe answers something about three ladles.",
+  "Du tog med Kari in som vittne, och nu sitter hon inlåst i omklädningsrummet.":
+    "You brought Kari in as a witness, and now she is locked in the changing room.",
+  "Du gömde Kari, så de andra vet inte att hon är här.":
+    "You hid Kari, so the others don’t know that she is here.",
+  "Det är Agda som är Schwalbe. Hon har hjälpt fyrtioåtta människor över fjärden.":
+    "Agda is Schwalbe. She has helped forty-eight people across the bay.",
+  "Mannen vid stegen trodde att det var Andreas, för han svarade alltid rätt på hennes kod.":
+    "The man by the ladder thought it was Andreas, because he always gave the right answer to her code.",
+  "Du har berättat för Kallfors vem hon är.":
+    "You have told Kallfors who she is.",
+  "Du har inte berättat för Kallfors vem hon är.":
+    "You haven’t told Kallfors who she is.",
+  "Det var Kallfors som gick med Andreas till stegen, och du höll pontonen mörk åt honom för en krona.":
+    "It was Kallfors who walked Andreas to the ladder, and you kept the pontoon dark for him for a krona.",
+  "Kari sitter fortfarande inlåst i omklädningsrummet.":
+    "Kari is still locked in the changing room.",
+  "Kallfors skrev ”allt i ordning” i loggboken innan det ens hade blivit mörkt.":
+    "Kallfors wrote “all in order” in the logbook before it had even gone dark.",
+  "Nu är klockan sex, och polisen är på väg.":
+    "Now it is six o’clock, and the police are on their way.",
+  "Natten är över, och polisen är här.":
+    "The night is over, and the police are here.",
+
+  // story.ts
+  "NU LJUGER DU!": "THAT’S A LIE!",
+  "Tänk efter": "Think it over",
+  "Det här stämmer inte: ”{lie}”": "This isn’t true: “{lie}”",
+  "Vad motbevisar det här: ”{lie}”": "What disproves this: “{lie}”",
+  Andreas: "Andreas",
+  Gustav: "Gustav",
+  "Direktör Kallfors": "Director Kallfors",
+  Kari: "Kari",
+  Du: "You",
+  "Herr Kullberg": "Mr Kullberg",
+  "Konstapel Olsson": "Constable Olsson",
+  "Vivi Strand": "Vivi Strand",
+  "Och vad har det med saken att göra?":
+    "And what does that have to do with anything?",
+  "Ni är trött, badmästarn. Det förstår vi ju.":
+    "You are tired, keeper. We quite understand.",
+  "Det där bevisar ingenting.": "That proves nothing.",
+  "Jaså, och?": "I see. And?",
+  Värme: "Heat",
+  "Förklädet, {count} saker": "The apron, {count} items",
+  Förklädet: "The apron",
+  Meny: "Menu",
+  "Läs tillbaka": "Read back",
+  "Vad är fel här?": "What is wrong here?",
+  "En bugg, en rad som inte sitter, något som känns segt …":
+    "A bug, a line that doesn’t work, something that drags …",
+  Spara: "Save",
+  Avbryt: "Cancel",
+  "Sparat i loggen. Fortsätt spela, eller kopiera loggen och klistra in den hos Claude.":
+    "Saved in the log. Keep playing, or copy the log and paste it to Claude.",
+  "Fortsätt spela": "Keep playing",
+  "Kopiera logg": "Copy log",
+  "Förklädet, 1 sak": "The apron, 1 item",
+  Stäng: "Close",
+  Ljud: "Sound",
+  "Lägg till på hemskärmen": "Add to home screen",
+  "Något är fel här": "Something is wrong here",
+  "Ljudet är av": "Sound is off",
+  "Ljudet är på": "Sound is on",
+  "Det här har sagts": "What has been said",
+  "Ingen har sagt något än.": "Nobody has said anything yet.",
+  "Jag förstår": "I understand",
+  Radiotjänst: "Radiotjänst",
+  "Du tänker": "You think",
+  "Du valde": "You chose",
+  "Inte än": "Not yet",
+  "Något är fel": "Something is wrong",
+  Visa: "Show",
+  "Lägg ihop (1 av 2)": "Combine (1 of 2)",
+  "Lägg ihop": "Combine",
+  "Vi tar det från början igen.": "Let’s take it from the beginning again.",
+  "Det här stämmer inte: ”{lie}” Tänk på det här: {clue}":
+    "This isn’t true: “{lie}” Think of this: {clue}",
+  "Vittnesmål: {title}": "Testimony: {title}",
+  "Lyssna noga. Tryck på ”Det stämmer inte!” när någon säger något som inte går ihop med det du vet.":
+    "Listen carefully. Tap “That’s not true!” when someone says something that doesn’t fit with what you know.",
+  "Vittnesmål: {title} · {count} · redan bemött":
+    "Testimony: {title} · {count} · already answered",
+  "Vittnesmål: {title} · {count}": "Testimony: {title} · {count}",
+  Nästa: "Next",
+  "Det stämmer inte!": "That’s not true!",
+  "Det räckte inte. Jag behöver något som de inte kan bortförklara. Vi hör på resten.":
+    "That wasn’t enough. I need something they can’t explain away. Let’s hear the rest.",
+  "Det har jag redan sagt, och det räckte inte.":
+    "I’ve already said that, and it wasn’t enough.",
+  "Jaså.": "I see.",
+  "Nu har jag haft fel tre gånger, och ingen lyssnar på mig längre. Vi får gå vidare.":
+    "I’ve been wrong three times now, and nobody is listening to me any more. We’ll have to move on.",
+  "De börjar tröttna på mig. Har jag fel tre gånger slutar de lyssna.":
+    "They’re getting tired of me. If I’m wrong three times, they’ll stop listening.",
+  "Jag ska välja två saker som hör ihop.":
+    "I need to choose two things that belong together.",
+  "Nej, de där två hör inte ihop.": "No, those two don’t belong together.",
+  "Du minns: {clue}": "You remember: {clue}",
+  "Pertti: {count} ord i kväll": "Pertti: {count} words tonight",
+  "Gnugga bort imman": "Rub away the steam",
+  "Torka av": "Wipe it off",
+  "Svep uppåt för att kasta på": "Swipe up to throw water",
+  "Dra genom mörkret för att höra bättre":
+    "Drag through the dark to hear better",
+  "Det här har hänt": "What has happened so far",
+  "Börja från början": "Start from the beginning",
+  "Fortsätt: {chapter}": "Continue: {chapter}",
+  "Du är badmästare på Hornstulls Bad & Bastu. Du ser till att kaminen är varm, att vattnet är kallt och att alla följer reglerna.":
+    "You are the keeper of Hornstull Baths & Sauna. You see to it that the stove is hot, that the water is cold and that everyone follows the rules.",
+  "Det är aldrig någon som frågar vad du heter.":
+    "Nobody ever asks what your name is.",
+  "Vad heter du?": "What is your name?",
+  "Ditt namn": "Your name",
+  "Det är jag": "That’s me",
+  Vägskälen: "The crossroads",
+  "Det här är en prototyp. Berätta för Claude vilken väg du tog, vem du misstänkte och var det blev segt.":
+    "This is a prototype. Tell Claude which path you took, who you suspected and where it dragged.",
+  "Börja om från början": "Start again from the beginning",
+  "Du har sett {seen} av {all} slut.": "You have seen {seen} of {all} endings.",
+  "{count} av {all}": "{count} of {all}",
+  "Gå tillbaka hit": "Go back here",
+
+  // apron.ts
+  "Det här vet jag säkert": "What I know for certain",
+  Avklarat: "Dealt with",
+  "Här är det tomt än så länge. Tryck på någon för att titta närmare på dem.":
+    "It’s empty here so far. Tap someone to take a closer look at them.",
+  "1 vald": "1 picked",
+  "{count} valda": "{count} picked",
+  "De här ledtrådarna har redan lett fram till något annat du vet.":
+    "These clues have already led to something else you know.",
+
+  // art.ts
+  "En kanelbulle i bryggeripapper med ditt namn på":
+    "A cinnamon bun in brewery paper with your name on it",
+  "HORNSTULLS BRYGGERI": "HORNSTULL BREWERY",
+  "Frusna fotspår på däcket fram till stegen":
+    "Frozen footprints on the deck, leading to the ladder",
+  "Empsson. Tre skopor. Kör Tesla.": "Empsson. Three ladles. Drives a Tesla.",
+  "Kullberg. Två skopor. Pratar.": "Kullberg. Two ladles. Talks.",
+  "Mäkelä. Fyra skopor. Tiger.": "Mäkelä. Four ladles. Silent.",
+  "Strand. Inga skopor.": "Strand. No ladles.",
+  "Empsson. Tre.": "Empsson. Three.",
+  "Övning genomförd. Allt i ordning.": "Drill completed. All in order.",
+  "En sida ur sällskapets loggbok": "A page from the society’s logbook",
+  "HORNSTULLS BADSÄLLSKAP · LOGGBOK": "HORNSTULL BATHING SOCIETY · LOGBOOK",
+  "Till fröken S.": "To Miss S.",
+  "När du sjunger på Albatross": "When you sing at Albatross",
+  "slutar jag räkna.": "I stop counting.",
+  "Jag, som räknar allt:": "I, who count everything:",
+  "öl, ören, torsdagar.": "beers, öre, Thursdays.",
+  "Hundrafyrtiotre torsdagar": "A hundred and forty-three",
+  "har jag inte vågat.": "Thursdays I did not dare.",
+  "Den hundrafyrtiofjärde": "On the next one after that",
+  "tar jag tre skopor": "I take my three ladles",
+  "och tänker på dig.": "and think of you.",
+  "En dikt i prydlig handstil": "A poem in neat handwriting",
+  "Två handstilar sida vid sida": "Two samples of handwriting side by side",
+  BULLPAPPRET: "THE BUN PAPER",
+  DIKTEN: "THE POEM",
+  "fröken S.": "Miss S.",
+  "samma lutning · samma öglor": "same slant · same loops",
+  "Agdas halsduk, läst som morse": "Agda’s scarf, read as Morse code",
+  "rät = kort · avig = lång": "knit = short · purl = long",
+  "Ett par träskor med is i sulorna, storlek 46":
+    "A pair of clogs with ice under the soles, size 46",
+  "Andreas runda glasögon, nära": "Andreas’s round glasses, up close",
+  stegen: "the ladder",
+
+  // install.ts
+  "Tryck på dela-knappen i webbläsaren och välj ”Lägg till på hemskärmen”. Där börjar du en ny natt, för det du har spelat här följer inte med.":
+    "Tap the share button in your browser and choose “Add to Home Screen”. You will start a new night there, because what you have played here doesn’t come along.",
+  "Öppna webbläsarens meny och välj ”Installera” eller ”Lägg till på startskärmen”.":
+    "Open your browser’s menu and choose “Install” or “Add to Home screen”.",
+
+  // journal.ts
+  "Kopierad!": "Copied!",
+  "Kunde inte kopiera": "Could not copy",
+}

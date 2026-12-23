@@ -1408,6 +1408,11 @@ span.book-icon {
   font-weight: 700;
 }
 
+.title-card[data-kind="cover"] [data-language] {
+  margin-block-start: 1.5rem;
+  justify-self: center;
+}
+
 .title-card[data-kind="chapter"] p:first-child {
   color: #b9c4dd;
   font-size: 1rem;

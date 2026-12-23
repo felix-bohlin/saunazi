@@ -1,14 +1,15 @@
+import { language, t } from "./language.ts"
 import { escape } from "./story.ts"
 
 const HAND = `font-family="'Brush Script MT', 'Segoe Script', cursive" font-style="italic"`
 
 export const bun = (name: string) => `
-<svg viewBox="0 0 120 80" role="img" aria-label="En kanelbulle i bryggeripapper med ditt namn på">
+<svg viewBox="0 0 120 80" role="img" aria-label="${t("En kanelbulle i bryggeripapper med ditt namn på")}">
   <rect x="8" y="10" width="104" height="62" rx="3" fill="#c9a877"/>
   <rect x="8" y="10" width="104" height="62" rx="3" fill="none" stroke="#7a5a32" stroke-width="2"/>
   <circle cx="92" cy="26" r="9" fill="none" stroke="#9c3c2c" stroke-width="1.5"/>
   <text x="92" y="29" font-size="6" text-anchor="middle" fill="#9c3c2c" font-family="serif">HB</text>
-  <text x="18" y="24" font-size="6" fill="#7a5a32" font-family="serif" letter-spacing="1">HORNSTULLS BRYGGERI</text>
+  <text x="18" y="24" font-size="6" fill="#7a5a32" font-family="serif" letter-spacing="1">${t("HORNSTULLS BRYGGERI")}</text>
   <text x="60" y="54" font-size="15" text-anchor="middle" fill="#2b2a4c" ${HAND}>${escape(name)}</text>
   <path d="M30 60 Q60 64 90 60" stroke="#2b2a4c" stroke-width="0.8" fill="none"/>
 </svg>`
@@ -25,7 +26,7 @@ const clog = (x: number, y: number, left: boolean) =>
   `<g fill="#f4f6f8" stroke="#9fc4d4" stroke-width="0.4"><rect x="${x - 8}" y="${y - 3.5}" width="16" height="7" rx="3"/><rect x="${left ? x + 5 : x - 8}" y="${y - 3}" width="3" height="6" fill="#c7dce6"/></g>`
 
 export const prints = `
-<svg viewBox="0 0 160 90" role="img" aria-label="Frusna fotspår på däcket fram till stegen">
+<svg viewBox="0 0 160 90" role="img" aria-label="${t("Frusna fotspår på däcket fram till stegen")}">
   <rect width="160" height="90" fill="#5a3c28"/>
   ${[0, 1, 2, 3, 4, 5].map((index) => `<rect y="${index * 15}" width="160" height="1" fill="#3e2a1c"/>`).join("")}
   <rect x="4" y="6" width="3" height="80" fill="#c9d2da"/><rect x="16" y="6" width="3" height="80" fill="#c9d2da"/>
@@ -33,24 +34,24 @@ export const prints = `
   ${[34, 64, 94, 124].map((x, index) => foot(x, index % 2 ? 22 : 16, index % 2 ? 5 : 4)).join("")}
   ${[40, 72, 104, 136].map((x, index) => clog(x, index % 2 ? 46 : 40, true)).join("")}
   ${[46, 78, 110, 142].map((x, index) => clog(x, index % 2 ? 70 : 64, false)).join("")}
-  <text x="24" y="86" font-size="6" fill="#e8f4ff" font-family="sans-serif">stegen</text>
+  <text x="24" y="86" font-size="6" fill="#e8f4ff" font-family="sans-serif">${t("stegen")}</text>
 </svg>`
 
 const LEDGER_LINES = [
-  ["19:00", "Empsson. Tre skopor. Kör Tesla."],
-  ["19:20", "Kullberg. Två skopor. Pratar."],
-  ["19:40", "Mäkelä. Fyra skopor. Tiger."],
-  ["20:00", "Strand. Inga skopor."],
-  ["21:00", "Empsson. Tre."],
-  ["21:45", "Övning genomförd. Allt i ordning."],
+  ["19:00", t("Empsson. Tre skopor. Kör Tesla.")],
+  ["19:20", t("Kullberg. Två skopor. Pratar.")],
+  ["19:40", t("Mäkelä. Fyra skopor. Tiger.")],
+  ["20:00", t("Strand. Inga skopor.")],
+  ["21:00", t("Empsson. Tre.")],
+  ["21:45", t("Övning genomförd. Allt i ordning.")],
 ]
 
 export const ledger = `
-<svg viewBox="0 0 160 100" role="img" aria-label="En sida ur sällskapets loggbok">
+<svg viewBox="0 0 160 100" role="img" aria-label="${t("En sida ur sällskapets loggbok")}">
   <rect width="160" height="100" fill="#f1e7cf"/>
   <rect x="0" y="0" width="160" height="12" fill="#2b3d66"/>
-  <text x="80" y="8.5" font-size="6" fill="#f1e7cf" text-anchor="middle" font-family="serif" letter-spacing="1">HORNSTULLS BADSÄLLSKAP · LOGGBOK</text>
-  <text x="10" y="22" font-size="5.5" fill="#6a5a40" font-family="serif">Torsdagen den 25 november 1943</text>
+  <text x="80" y="8.5" font-size="6" fill="#f1e7cf" text-anchor="middle" font-family="serif" letter-spacing="1">${t("HORNSTULLS BADSÄLLSKAP · LOGGBOK")}</text>
+  <text x="10" y="22" font-size="5.5" fill="#6a5a40" font-family="serif">${t("Torsdagen den 25 november 1943")}</text>
   ${LEDGER_LINES.map(
     ([time, text], index) =>
       `<line x1="8" x2="152" y1="${34 + index * 11}" y2="${34 + index * 11}" stroke="#d2c4a2" stroke-width="0.5"/><text x="10" y="${32 + index * 11}" font-size="6" fill="#2a2118" font-family="'Courier Prime', monospace">${time}</text><text x="34" y="${32 + index * 11}" font-size="7" fill="${index === 5 ? "#1c2a50" : "#2a2118"}" ${HAND}>${text}</text>`,
@@ -59,20 +60,20 @@ export const ledger = `
 </svg>`
 
 const POEM_LINES = [
-  "Till fröken S.",
-  "När du sjunger på Albatross",
-  "slutar jag räkna.",
-  "Jag, som räknar allt:",
-  "öl, ören, torsdagar.",
-  "Hundrafyrtiotre torsdagar",
-  "har jag inte vågat.",
-  "Den hundrafyrtiofjärde",
-  "tar jag tre skopor",
-  "och tänker på dig.",
+  t("Till fröken S."),
+  t("När du sjunger på Albatross"),
+  t("slutar jag räkna."),
+  t("Jag, som räknar allt:"),
+  t("öl, ören, torsdagar."),
+  t("Hundrafyrtiotre torsdagar"),
+  t("har jag inte vågat."),
+  t("Den hundrafyrtiofjärde"),
+  t("tar jag tre skopor"),
+  t("och tänker på dig."),
 ]
 
 export const poem = `
-<svg viewBox="0 0 120 130" role="img" aria-label="En dikt i prydlig handstil">
+<svg viewBox="0 0 120 130" role="img" aria-label="${t("En dikt i prydlig handstil")}">
   <rect x="4" y="4" width="112" height="122" fill="#f4eedc"/>
   <path d="M4 44 H116 M4 86 H116" stroke="#e0d6bc" stroke-width="0.8"/>
   ${POEM_LINES.map(
@@ -82,22 +83,24 @@ export const poem = `
 </svg>`
 
 export const hands = (name: string) => `
-<svg viewBox="0 0 160 90" role="img" aria-label="Två handstilar sida vid sida">
+<svg viewBox="0 0 160 90" role="img" aria-label="${t("Två handstilar sida vid sida")}">
   <rect x="2" y="4" width="76" height="82" fill="#c9a877"/>
   <rect x="82" y="4" width="76" height="82" fill="#f4eedc"/>
-  <text x="40" y="16" font-size="5" fill="#7a5a32" text-anchor="middle" font-family="serif" letter-spacing="0.6">BULLPAPPRET</text>
-  <text x="120" y="16" font-size="5" fill="#8a7a5a" text-anchor="middle" font-family="serif" letter-spacing="0.6">DIKTEN</text>
+  <text x="40" y="16" font-size="5" fill="#7a5a32" text-anchor="middle" font-family="serif" letter-spacing="0.6">${t("BULLPAPPRET")}</text>
+  <text x="120" y="16" font-size="5" fill="#8a7a5a" text-anchor="middle" font-family="serif" letter-spacing="0.6">${t("DIKTEN")}</text>
   <text x="40" y="50" font-size="14" fill="#2b2a4c" text-anchor="middle" ${HAND}>${escape(name)}</text>
-  <text x="120" y="50" font-size="14" fill="#2b2a4c" text-anchor="middle" ${HAND}>fröken S.</text>
+  <text x="120" y="50" font-size="14" fill="#2b2a4c" text-anchor="middle" ${HAND}>${t("fröken S.")}</text>
   <circle cx="40" cy="44" r="16" fill="none" stroke="#9c3c2c" stroke-width="0.8" stroke-dasharray="2 2"/>
   <circle cx="120" cy="44" r="16" fill="none" stroke="#9c3c2c" stroke-width="0.8" stroke-dasharray="2 2"/>
-  <text x="80" y="78" font-size="6" fill="#2a2118" text-anchor="middle" font-family="serif">samma lutning · samma öglor</text>
+  <text x="80" y="78" font-size="6" fill="#2a2118" text-anchor="middle" font-family="serif">${t("samma lutning · samma öglor")}</text>
 </svg>`
 
 const MORSE = [
   { code: "·−−−−", letter: "1" },
   { code: "·−−−−", letter: "1" },
-  { code: "−−−·", letter: "Ö" },
+  language === "sv"
+    ? { code: "−−−·", letter: "Ö" }
+    : { code: "−−−", letter: "O" },
   { code: "···−", letter: "V" },
   { code: "·", letter: "E" },
   { code: "·−·", letter: "R" },
@@ -120,15 +123,15 @@ export const scarf = (shown: number) => {
     return `<rect x="${x - 2}" y="12" width="22" height="46" fill="#7c6a8a"/>${marks}${label}`
   }).join("")
   return `
-<svg viewBox="0 0 170 84" role="img" aria-label="Agdas halsduk, läst som morse">
+<svg viewBox="0 0 170 84" role="img" aria-label="${t("Agdas halsduk, läst som morse")}">
   <rect width="170" height="84" fill="#efe4cc"/>
   ${cells}
-  <text x="85" y="82" font-size="5" fill="#6a5a40" text-anchor="middle" font-family="serif">rät = kort · avig = lång</text>
+  <text x="85" y="82" font-size="5" fill="#6a5a40" text-anchor="middle" font-family="serif">${t("rät = kort · avig = lång")}</text>
 </svg>`
 }
 
 export const clogs = `
-<svg viewBox="0 0 140 80" role="img" aria-label="Ett par träskor med is i sulorna, storlek 46">
+<svg viewBox="0 0 140 80" role="img" aria-label="${t("Ett par träskor med is i sulorna, storlek 46")}">
   <rect width="140" height="80" fill="#4c3220"/>
   ${[0, 1, 2, 3].map((index) => `<rect x="${8 + index * 32}" y="10" width="26" height="60" rx="2" fill="#3c2618"/>`).join("")}
   <g transform="translate(76 14)">
@@ -160,7 +163,7 @@ const pixels = (rows: string[], colors: Record<string, string>) =>
 
 /** What is behind the steam on Andreas's glasses. */
 export const glasses = `
-<svg viewBox="0 0 44 24" shape-rendering="crispEdges" role="img" aria-label="Andreas runda glasögon, nära">
+<svg viewBox="0 0 44 24" shape-rendering="crispEdges" role="img" aria-label="${t("Andreas runda glasögon, nära")}">
   <rect width="44" height="24" fill="#e6b48c"/>
   <rect y="21" width="44" height="3" fill="#d79f78"/>
   <rect x="20" y="13" width="4" height="9" fill="#d79f78"/>

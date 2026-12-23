@@ -25,7 +25,11 @@ export default defineConfig({
   reporter: process.env["CI"] ? "github" : "list",
   testDir: "e2e",
   timeout: 60_000,
-  use: { baseURL: `http://localhost:${PORT}`, trace: "off" },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    locale: "sv-SE",
+    trace: "off",
+  },
   webServer: {
     command: `pnpm build:sprites && pnpm exec vite dev --port ${PORT} --strictPort`,
     reuseExistingServer: !process.env["CI"],
