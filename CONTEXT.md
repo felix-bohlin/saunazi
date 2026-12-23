@@ -42,6 +42,14 @@ _Avoid_: Observe, inspect
 Everything the keeper has found, heard and worked out. "Förklädet" in the game.
 _Avoid_: Inventory, notebook
 
+**Thread**:
+An open question that clues in the apron are sorted under, such as "Vad hände vid stegen?".
+_Avoid_: Category, filter, group
+
+**Put away**:
+Said of a clue that something else the keeper knows now covers. "Avklarat" in the game. It can still be read and picked.
+_Avoid_: Archived, solved, removed
+
 **Testimony**:
 Statements told in turn, which the keeper can contradict with something from the apron.
 _Avoid_: Interrogation, trial
