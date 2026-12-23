@@ -266,8 +266,8 @@ export const CLUES: Record<string, string> = {
   "Andreas säger att hans svåger badar i Sätra, tar sju skopor och ändå måste ha kofta på sig.":
     "Andreas says that his brother-in-law goes to the sauna in Sätra, takes seven ladles and still has to wear a cardigan.",
   "Svågern i Sätra": "The brother-in-law in Sätra",
-  "Andreas kör Tesla. Han säger att han köpte den innan man visste. I kväll står den hemma på laddning.":
-    "Andreas drives a Tesla. He says he bought it before anyone knew. Tonight it is at home, charging.",
+  "Andreas kör Tesla. Han säger att han köpte den innan man visste. I kväll står den hemma på laddning. Det är 1943, och ingen annan verkar tycka att det är konstigt.":
+    "Andreas drives a Tesla. He says he bought it before anyone knew. Tonight it is at home, charging. It’s 1943, and nobody else seems to find that odd.",
   "Andreas kör Tesla": "Andreas drives a Tesla",
   "Kullbergs handduk låg på däcket vid stegen. Därifrån gick färska spår av bara fötter mot vedboden.":
     "Kullberg’s towel was lying on the deck by the ladder. From there, fresh prints of bare feet led towards the woodshed.",

@@ -109,6 +109,8 @@ export const STORY: Record<string, string> = {
     "Andreas drives a Tesla. Everyone on the pontoon knows, and no one has quite forgiven him.",
   "Jag köpte den innan man visste.": "I bought it before anyone knew.",
   "Det säger de allihop, lilla vän.": "That’s what they all say, dear.",
+  "Det är 1943. Jag är ganska säker på att det inte borde finnas några Teslor än. Men ingen annan säger något, och jag är bara badmästare.":
+    "It’s 1943. I’m fairly sure there shouldn’t be any Teslas yet. But nobody else is saying anything, and I’m only the keeper.",
   "Elva år, nio tår och tre skopor, så brukar jag säga. Ska vi gå in?":
     "Eleven years, nine toes and three ladles, as I like to say. Shall we go in?",
   "Blir det inget dopp i kväll heller, herr Empsson?":

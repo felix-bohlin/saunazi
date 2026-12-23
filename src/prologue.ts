@@ -347,6 +347,9 @@ export const prologue = (ctx: Ctx) => {
         )
         await story.say("andreas", "Jag köpte den innan man visste.")
         await story.say("agda", "Det säger de allihop, lilla vän.")
+        await story.thought(
+          "Det är 1943. Jag är ganska säker på att det inte borde finnas några Teslor än. Men ingen annan säger något, och jag är bara badmästare.",
+        )
         story.gain("tesla", true)
         await story.say(
           "andreas",
