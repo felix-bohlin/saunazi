@@ -695,7 +695,114 @@ const boombox = make(14, 9, (c) => {
   c.vline(10, 0, 2, "#5a5e6a")
 })
 
+/** Agda's scarf, in the wool that it has up close. */
+const WOOL = ["#8d7a9c", "#5f4f70"] as const
+
+/** A piece of scarf, with a row of purl here and there. */
+const knitted = (c: Canvas, x: number, y: number, w: number, h: number) => {
+  c.rect(x, y, w, h, WOOL[0])
+  c.vline(x, y, h, WOOL[1])
+  for (let row = y + 1; row < y + h; row += 3)
+    c.hline(x + 1, row, w - 1, "#d8cce0")
+}
+
+/** What people can have in their hands. The hand is at the middle. */
+const HELD: Record<string, Canvas> = {
+  book: make(9, 7, (c) => {
+    c.rect(1, 1, 7, 5, "#8a3a30")
+    c.vline(1, 1, 5, "#5e241e")
+    c.hline(2, 5, 6, P.white)
+    c.hline(3, 2, 3, P.brass)
+  }),
+  bun: make(9, 8, (c) => {
+    c.rect(1, 3, 7, 4, P.white)
+    c.hline(1, 6, 7, P.whiteShade)
+    c.rect(2, 1, 5, 3, "#c07a34")
+    c.hline(3, 2, 3, "#7a4a1c")
+    c.set(3, 1, "#e8b068")
+  }),
+  cuffs: make(9, 5, (c) => {
+    c.rect(1, 1, 3, 3, P.steelLight)
+    c.rect(5, 1, 3, 3, P.steelLight)
+    c.set(2, 2, P.outline)
+    c.set(6, 2, P.outline)
+    c.set(4, 2, P.steel)
+  }),
+  knitting: make(13, 12, (c) => {
+    c.line(1, 1, 8, 5, "#e8dcc0")
+    c.line(11, 1, 5, 5, "#e8dcc0")
+    knitted(c, 4, 4, 5, 7)
+  }),
+  ladle: make(12, 7, (c) => {
+    c.line(1, 1, 7, 3, "#a87a44")
+    c.rect(7, 3, 4, 3, P.brass)
+    c.hline(7, 3, 4, "#ffe08a")
+  }),
+  lamp: make(8, 7, (c) => {
+    c.rect(1, 2, 4, 4, "#4a4e5a")
+    c.rect(5, 2, 2, 4, "#ffe9a0")
+    c.hline(2, 1, 2, P.steelLight)
+  }),
+  lantern: make(8, 12, (c) => {
+    c.hline(3, 1, 2, P.steel)
+    c.set(2, 2, P.steel)
+    c.set(5, 2, P.steel)
+    c.hline(1, 3, 6, P.steelDark)
+    c.rect(2, 4, 4, 5, "#ffd36b")
+    c.rect(3, 5, 2, 3, "#fff6c0")
+    c.hline(1, 9, 6, P.steelDark)
+  }),
+  pad: make(7, 8, (c) => {
+    c.rect(1, 1, 5, 6, P.white)
+    c.hline(1, 1, 5, P.steelDark)
+    c.hline(2, 3, 3, P.whiteShade)
+    c.hline(2, 5, 3, P.whiteShade)
+  }),
+  paper: make(7, 9, (c) => {
+    c.rect(1, 1, 5, 7, P.white)
+    c.vline(1, 1, 7, P.whiteShade)
+    for (const y of [2, 4, 6]) c.hline(2, y, 3, "#5a6a9a")
+  }),
+  scarf: make(7, 17, (c) => knitted(c, 1, 1, 5, 15)),
+  thermos: make(6, 11, (c) => {
+    c.rect(1, 3, 4, 7, "#b8403a")
+    c.vline(1, 3, 7, "#7d2622")
+    c.hline(1, 5, 4, P.white)
+    c.rect(1, 1, 4, 2, P.steelLight)
+  }),
+  towel: make(8, 12, (c) => {
+    c.rect(1, 1, 6, 10, P.white)
+    c.vline(1, 1, 10, P.whiteShade)
+    c.hline(1, 8, 6, "#3f6fb0")
+  }),
+}
+
+/** A pair of clogs side by side, or one that floats. */
+const clogs = (pair: boolean) =>
+  make(pair ? 14 : 11, 6, (c) => {
+    for (const x of pair ? [1, 7] : [1]) {
+      const w = pair ? 6 : 9
+      c.rect(x, 3, w, 2, "#b8803f")
+      c.rect(x + w - 4, 1, 4, 3, "#d09a58")
+      c.hline(x, 4, w, "#7d5426")
+      c.set(x + 1, 3, "#3c2618")
+    }
+  })
+
+const blanket = make(15, 6, (c) => {
+  c.rect(1, 1, 13, 4, "#a05a4a")
+  c.hline(1, 2, 13, "#e8dcc0")
+  c.hline(1, 4, 13, "#6e3a30")
+})
+
 export const propFrames = (): Frame[] => [
+  ...Object.entries(HELD).map(([name, canvas]) => ({
+    canvas,
+    name: `held_${name}`,
+  })),
+  { canvas: blanket, name: "blanket" },
+  { canvas: clogs(false), name: "clog" },
+  { canvas: clogs(true), name: "clogs" },
   { canvas: basket(0), name: "basket_0" },
   { canvas: basket(2), name: "basket_1" },
   { canvas: basket(4), name: "basket_2" },

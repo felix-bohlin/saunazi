@@ -16,7 +16,7 @@ import {
 } from "./paths.ts"
 import type Phaser from "phaser"
 import { GAME_TITLE, THURSDAY, type Chapter } from "./chapters.ts"
-import { Apron } from "./apron.ts"
+import { Apron, sectionOf, type Section } from "./apron.ts"
 import { Clock } from "./clock.ts"
 import { Deduction } from "./deduction.ts"
 import { bridgeAt } from "./bridge.ts"
@@ -69,7 +69,7 @@ import { moments, Timeline, type Moment, type Who } from "./timeline.ts"
 /** What the swan has to say about being poked, in turn. */
 const SQUAWKS = ["KVACK!", "KVACK! KVACK!", "HSSSS!"]
 
-export type Speaker = Cast | "gustav"
+export type Speaker = Cast | "gunde"
 
 export type Observation = {
   id: EntryId
@@ -119,9 +119,9 @@ const RECALL = {
 
 const EVERYONE: Who[] = [
   "agda",
-  "andreas",
+  "attila",
   "kallfors",
-  "kari",
+  "elseMarie",
   "kullberg",
   "pertti",
   "vivi",
@@ -159,15 +159,14 @@ export const NOBODY = "Badmästarn"
 
 const PEOPLE: Record<Speaker, Person> = {
   agda: { color: "#3d5a9a", frame: "agda_stand", name: "Agda" },
-  andreas: { color: "#c8a040", frame: "andreas_stand", name: "Attila" },
-  // The id is from before he was renamed, and is kept since saves use it.
-  gustav: { color: "#c9c6bd", frame: "swan_0", name: "Gunde" },
+  attila: { color: "#c8a040", frame: "attila_stand", name: "Attila" },
+  gunde: { color: "#c9c6bd", frame: "swan_0", name: "Gunde" },
   kallfors: {
     color: "#5d6f8a",
     frame: "kallfors_stand",
     name: "Direktör Kallfors",
   },
-  kari: { color: "#5b7a52", frame: "kari_stand", name: "Else-Marie" },
+  elseMarie: { color: "#5b7a52", frame: "elseMarie_stand", name: "Else-Marie" },
   keeper: { color: "#4f7f9a", frame: "keeper_stand", name: "Du" },
   kullberg: {
     color: "#d9a43c",
@@ -208,6 +207,12 @@ const TOAST_FADE = 0.4
 
 /** Seconds a toast stays: time to notice it, and then to read it slowly. */
 const readingTime = (text: string) => 3 + text.length * 0.06
+
+/** Milliseconds it takes to read a short line that goes away by itself. */
+const glance = (text: string) => 900 + text.length * 45
+
+/** And big letters across the screen, which come as a surprise. */
+const shout = (text: string) => Math.max(1300, text.length * 110)
 
 export const escape = (text: string) =>
   text.replace(
@@ -295,6 +300,8 @@ export class Story {
   private readonly root: HTMLElement
   private readonly scene: LadlesScene
   private readonly apron = new Apron()
+  /** Where in the apron the open question sends the player to look. */
+  private sought: EntryId | Section["id"] | undefined
   private textures: Phaser.Textures.TextureManager | null = null
   private bubbles: Bubble[] = []
   private captions: Caption[] = []
@@ -686,7 +693,7 @@ export class Story {
       return ""
     canvas.width = 16
     canvas.height = 16
-    const crop = id === "gustav" ? { x: 1, y: 1 } : faceCrop(frame, 16)
+    const crop = id === "gunde" ? { x: 1, y: 1 } : faceCrop(frame, 16)
     context.drawImage(
       source,
       frame.cutX + crop.x,
@@ -877,7 +884,12 @@ export class Story {
     return image
   }
 
-  private showBook(card: HTMLElement, picked?: EntryId[], few?: EntryId[]) {
+  private showBook(
+    card: HTMLElement,
+    sought: EntryId | Section["id"] | undefined,
+    picked?: EntryId[],
+    few?: EntryId[],
+  ) {
     const list = $(card, "[data-book]")
     this.apron.render(list, this.book, {
       few,
@@ -885,8 +897,12 @@ export class Story {
       icon: (about) => this.icon(about),
       opened: () => sfx("click", 0.3),
       picked,
+      sought,
     })
     if (picked) this.apron.mark(list, picked)
+    list
+      .querySelector('[aria-expanded="true"]')
+      ?.scrollIntoView({ block: "center" })
   }
 
   /** Opens a sheet to read, unless one is open. Gives the sheet if it did. */
@@ -916,7 +932,7 @@ export class Story {
   private sheet() {
     const sheet = this.open("Förklädet", "<div data-book></div>")
     if (!sheet) return
-    this.showBook(sheet)
+    this.showBook(sheet, this.sought)
     if (this.has("d2143")) {
       const back = html(
         `<button class="ui-button ui-tonal" type="button" data-dark-again>${t("Tillbaka till mörkret")}</button>`,
@@ -1091,8 +1107,11 @@ export class Story {
       this.moves.answer("evidence", this.impatient ? SKIPS : ASKS),
     )
     const few = help.step === "few" || help.step === "answer"
+    const [first] = answer
     this.showBook(
       sheet,
+      // A hint opens the right section, but does not say which clue it is.
+      help.step === "hint" && first ? sectionOf(this.book, first) : undefined,
       picked,
       few ? handful(this.book, answer, prompt) : undefined,
     )
@@ -1147,7 +1166,10 @@ export class Story {
   async cutIn(text = LIAR, kind = "objection") {
     const cut = $(this.root, "[data-cutin]")
     cut.dataset.kind = kind
-    $(cut, "b").textContent = this.fill(text)
+    const shown = this.fill(text)
+    $(cut, "b").textContent = shown
+    const ms = shout(shown)
+    cut.style.setProperty("--shown", `${Math.round(ms / this.pace)}ms`)
     cut.hidden = false
     cut.classList.remove("is-in")
     void cut.offsetWidth
@@ -1156,7 +1178,7 @@ export class Story {
     void this.root.offsetWidth
     this.root.classList.add("is-shaking")
     slam()
-    await this.wait(1300)
+    await this.wait(ms)
     cut.hidden = true
   }
 
@@ -1263,7 +1285,7 @@ export class Story {
       this.showLine(statement.who, this.fill(statement.text), "testimony")
       $(this.root, "[data-dialog]").classList.toggle("is-sweating", sweats)
       if (sweats) this.bubble(statement.who, SLIPS[statement.who] ?? "Puh!")
-      this.scene.speaker = statement.who === "gustav" ? null : statement.who
+      this.scene.speaker = statement.who === "gunde" ? null : statement.who
       this.lookCloser(statement.who)
       const { help } = testimony
       const lit = testimony.stuck && !help
@@ -1362,7 +1384,7 @@ export class Story {
   private async tooHot(who: Speaker) {
     this.heat(5)
     this.sound("megaSteam")
-    const cast = who === "gustav" ? null : who
+    const cast = who === "gunde" ? null : who
     const seat = cast && this.scene.position(cast)
     if (cast && seat) void this.walk(cast, SPOT.saunaDoor)
     await this.narrate(
@@ -1460,12 +1482,20 @@ export class Story {
   }
 
   /** Has the player set the clock to when something happened. */
-  async setHands(prompt: string, answer: string, gives: EntryId, hint: string) {
+  async setHands(
+    prompt: string,
+    answer: string,
+    /** Where it says what the time was. */
+    clue: EntryId,
+    gives: EntryId,
+    hint: string,
+  ) {
     this.arrive()
     this.closeLine()
     const box = $(this.root, "[data-choices]")
     let minute = HANDS.start
     let step: Step | undefined
+    this.sought = sectionOf(this.book, clue)
     for (;;) {
       this.wonder(prompt)
       this.journal.add(`clock: ${prompt}`)
@@ -1507,10 +1537,18 @@ export class Story {
       if (set === answer || set === SKIPS) break
       if (set === ASKS) {
         step = nextStep(step)
-        if (step !== "answer") await this.thought(hint)
-      } else await this.guessed("Nej, det stämmer inte med det jag såg.")
+        this.sought = clue
+        if (step === "hint") await this.thought(hint)
+        if (step === "few") await this.thought(ENTRIES[clue].text)
+      } else
+        await this.guessed(
+          set > "21:30"
+            ? "Nej, då var det redan mörkt. Han måste ha skrivit det tidigare."
+            : "Nej, det stämmer inte med det jag såg.",
+        )
       this.closeLine()
     }
+    this.sought = undefined
     await this.concluded(gives)
   }
 
@@ -1684,6 +1722,7 @@ export class Story {
     const prompt = WHOSE
     const timeline = new Timeline(moments(this.book, part), part)
     const sheet = $(this.root, "[data-sheet]")
+    this.sought = part === 1 ? "alibi" : "known"
     this.arrive()
     this.closeLine()
     while (timeline.open.length > 0) {
@@ -1785,6 +1824,7 @@ export class Story {
         }
       }
     }
+    this.sought = undefined
     this.happened("placedPeople")
     this.setTask("")
   }
@@ -1867,7 +1907,8 @@ export class Story {
       face.style.setProperty("--who", PEOPLE[who].color)
     }
     this.spoken = text
-    dialog.classList.remove("is-asking")
+    // Whoever sweated is done talking. Their light box would hide a narration.
+    dialog.classList.remove("is-asking", "is-sweating")
     this.split()
     this.reached = 0
     this.turnTo(0)
@@ -1980,7 +2021,7 @@ export class Story {
     const said = place(text, values)
     this.journal.add(`${who ?? kind}: ${said}`)
     this.showLine(who, this.fill(text, values), kind)
-    this.scene.speaker = who && who !== "gustav" ? who : null
+    this.scene.speaker = who && who !== "gunde" ? who : null
     this.lookCloser(about)
     if (who === "pertti") this.countWords(this.fill(text))
     this.autoplay(() => {
@@ -1993,7 +2034,7 @@ export class Story {
 
   /** Moves in on whoever speaks. The keeper is heard, not looked at. */
   private lookCloser(who: Speaker | null) {
-    if (who !== "keeper") this.scene.closeUp = who === "gustav" ? null : who
+    if (who !== "keeper") this.scene.closeUp = who === "gunde" ? null : who
   }
 
   say(who: Speaker, text: string) {
@@ -2186,12 +2227,12 @@ export class Story {
     const squawk = SQUAWKS[this.pokes++ % SQUAWKS.length] ?? ""
     this.journal.add("> pokes the swan")
     this.bubbles = this.bubbles.filter((bubble) => {
-      if (bubble.who === "gustav") bubble.element.remove()
-      return bubble.who !== "gustav"
+      if (bubble.who === "gunde") bubble.element.remove()
+      return bubble.who !== "gunde"
     })
     this.scene.flap()
     sfx(squawk === "HSSSS!" ? "honk" : "quack")
-    this.bubble("gustav", squawk, 1300)
+    this.bubble("gunde", squawk, 1300)
   }
 
   private touch(event: MouseEvent) {
@@ -2257,7 +2298,7 @@ export class Story {
     this.taskLabel = label
     this.setTask(label)
     this.journal.add(`look at ${id}: ${label}`)
-    if (id !== "gustav") this.scene.speaker = id
+    if (id !== "gunde") this.scene.speaker = id
     this.looking = id
     this.autoplay(() => void this.study(id), 200)
     await this.moves.ask("look", id)
@@ -2285,7 +2326,7 @@ export class Story {
     const caption = { at, element }
     this.captions.push(caption)
     this.frameUpdate()
-    await this.wait(ms)
+    await this.wait(Math.max(ms, glance(this.fill(text))))
     element.classList.add("is-gone")
     void this.clockwork.wait(600).then(() => {
       element.remove()
@@ -2610,7 +2651,7 @@ export class Story {
       all: Object.keys(ENTRIES).length,
       count: this.book.length,
     })
-    this.showBook(screen)
+    this.showBook(screen, undefined)
     screen.hidden = false
     $(screen, "[data-again]").addEventListener("click", () => {
       saves.forget()

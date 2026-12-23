@@ -279,6 +279,8 @@ export const MENUS: Record<string, string> = {
     "When they have sat down again they are quiet, and tired of you.",
   "Nej, det går inte ihop med det jag vet.":
     "No, that doesn’t fit with what I know.",
+  "Nej, då var det redan mörkt. Han måste ha skrivit det tidigare.":
+    "No, it was already dark by then. He must have written it earlier.",
   "Nej, det stämmer inte med det jag såg.":
     "No, that doesn’t match what I saw.",
   "Det är nästan rätt. Men en av dem kan inte ha varit där.":

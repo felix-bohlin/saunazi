@@ -53,7 +53,6 @@ const TEXTS = new Set([
 /** Put together as the game runs. */
 const MADE = [
   "[krasch]",
-  "zzz",
   ...["Agda", "Kallfors", "Kullberg", "Pertti", "Vivi"].map(
     (name) => `Fråga ${name}`,
   ),

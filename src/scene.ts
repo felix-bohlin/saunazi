@@ -19,9 +19,9 @@ export const VIEW_WIDTH = 450
 
 export type Cast =
   | "agda"
-  | "andreas"
+  | "attila"
   | "kallfors"
-  | "kari"
+  | "elseMarie"
   | "keeper"
   | "kullberg"
   | "olsson"
@@ -29,10 +29,50 @@ export type Cast =
   | "vivi"
 
 export type Pose =
-  "doze" | "drink" | "sit" | "sleep" | "stand" | "swim" | "work"
+  | "bow"
+  | "doze"
+  | "down"
+  | "drink"
+  | "hide"
+  | "lean"
+  | "rest"
+  | "sit"
+  | "sleep"
+  | "stand"
+  | "swim"
+  | "wipe"
+  | "work"
 
-/** What Kullberg wears for want of a towel. He only stands and walks in it. */
-export type Outfit = "bare" | "sack"
+/**
+ * What someone has changed into. Kullberg goes "bare" or in a "sack" for want
+ * of a towel, and Vivi has a "shawl" on, or is "teary". They only have the
+ * poses they need.
+ */
+export type Outfit = "bare" | "sack" | "shawl" | "teary"
+
+/** What someone has in their hands. */
+export type Held =
+  | "book"
+  | "bun"
+  | "cuffs"
+  | "knitting"
+  | "ladle"
+  | "lamp"
+  | "lantern"
+  | "pad"
+  | "paper"
+  | "scarf"
+  | "thermos"
+  | "towel"
+
+/** What someone has put down. */
+type Thing = "blanket" | "held_scarf" | "held_thermos"
+
+/**
+ * Where Kallfors has his clogs: on his feet, or by the door while he is in the
+ * sauna. By morning they are in the rack, or under the swan.
+ */
+export type Clogs = "rack" | "swan" | "worn"
 
 export type { Point }
 
@@ -47,8 +87,10 @@ export const SPOT = {
   agdaCorner: { x: 378, y: FLOOR_Y },
   agdaCrate: { x: 267, y: 141 },
   agdaSwim: { x: 254, y: 167 },
-  andreasSeat: { x: 132, y: SEAT_Y[1] },
+  attilaSeat: { x: 132, y: SEAT_Y[1] },
   bucket: { x: 84, y: FLOOR_Y },
+  clogRack: { x: 284, y: FLOOR_Y },
+  clogsInside: { x: 179, y: FLOOR_Y },
   deck: { x: 232, y: FLOOR_Y },
   gangway: { x: 400, y: FLOOR_Y },
   hutBench: { x: 320, y: 142 },
@@ -106,6 +148,7 @@ export type Shade = "folded" | "folding" | "open" | "turned"
 const BEYOND = 240
 
 class Actor extends Walker {
+  held: { image: Phaser.GameObjects.Image; what: Held } | null = null
   outfit: Outfit | "" = ""
 
   constructor(
@@ -118,8 +161,36 @@ class Actor extends Walker {
   }
 }
 
-const isSeated = ({ pose }: Actor) =>
-  pose === "sit" || pose === "drink" || pose === "doze"
+const SEATED: Pose[] = [
+  "doze",
+  "down",
+  "drink",
+  "hide",
+  "lean",
+  "rest",
+  "sit",
+  "wipe",
+]
+
+const isSeated = ({ pose }: Actor) => SEATED.includes(pose)
+
+const isAsleep = ({ pose, walking }: Actor) =>
+  !walking && (pose === "doze" || pose === "sleep")
+
+const isInside = ({ x }: Actor) => x < DOOR.x
+
+/** How long a sleeper takes to breathe in and out, in seconds. */
+const BREATH = 3.2
+/** A z, a pixel at a time. */
+const LETTER_Z = [
+  [0, 0],
+  [1, 0],
+  [2, 0],
+  [1, 1],
+  [0, 2],
+  [1, 2],
+  [2, 2],
+] as const
 
 const sits = (actor: Actor) =>
   actor.x < 190 && !actor.walking && isSeated(actor)
@@ -144,7 +215,7 @@ type Print = {
 }
 
 export type Pick =
-  { kind: "actor"; id: Cast | "gustav" } | { kind: "hotspot" } | null
+  { kind: "actor"; id: Cast | "gunde" } | { kind: "hotspot" } | null
 
 export class LadlesScene extends Phaser.Scene {
   ready: () => void = () => {}
@@ -185,6 +256,11 @@ export class LadlesScene extends Phaser.Scene {
   private haze!: Phaser.GameObjects.Rectangle
   private props!: Phaser.GameObjects.Graphics
   private towel: Point | null = null
+  private clogs: Clogs = "worn"
+  private clogPair!: Phaser.GameObjects.Image
+  private door!: Phaser.GameObjects.Image
+  private snores!: Phaser.GameObjects.Graphics
+  private things: Phaser.GameObjects.Image[] = []
   private hatch = false
   private frost: number | null = null
   private switchBox!: Phaser.GameObjects.Graphics
@@ -247,7 +323,7 @@ export class LadlesScene extends Phaser.Scene {
       .image(BUCKET.x, BUCKET.y, ATLAS, "bucket_full")
       .setOrigin(0.5, 1)
       .setDepth(DEPTH.props)
-    this.add
+    this.door = this.add
       .image(DOOR.x, DOOR.y, ATLAS, "door_closed")
       .setOrigin(0, 0)
       .setDepth(DEPTH.props)
@@ -276,6 +352,11 @@ export class LadlesScene extends Phaser.Scene {
       .setDepth(DEPTH.lower + 0.45)
       .setAlpha(0)
     this.markers = this.add.graphics().setDepth(DEPTH.marker)
+    this.snores = this.add.graphics().setDepth(DEPTH.marker - 0.1)
+    this.clogPair = this.add
+      .image(0, 0, ATLAS, "clogs")
+      .setOrigin(0.5, 1)
+      .setVisible(false)
     this.night = this.add
       .rectangle(0, -BEYOND, WIDTH, HEIGHT + BEYOND * 2, 0x020308)
       .setOrigin(0, 0)
@@ -396,7 +477,7 @@ export class LadlesScene extends Phaser.Scene {
     let actor = this.actors.get(id)
     if (!actor) {
       const image = this.add
-        .image(at.x, at.y, ATLAS, `${id}_${pose}`)
+        .image(at.x, at.y, ATLAS, `${id}_stand`)
         .setOrigin(0.5, 1)
         .setDepth(DEPTH.moving)
       actor = new Actor(id, image, at, pose)
@@ -404,6 +485,7 @@ export class LadlesScene extends Phaser.Scene {
     }
     actor.place(at, flip)
     actor.outfit = ""
+    this.drop(actor)
     actor.pose = pose
     actor.image.setVisible(true)
     return actor
@@ -415,9 +497,82 @@ export class LadlesScene extends Phaser.Scene {
     if (actor) actor.outfit = outfit
   }
 
+  /** Puts something in someone's hands, until they are next placed. */
+  hold(id: Cast, what: Held | null) {
+    const actor = this.actors.get(id)
+    if (!actor) return
+    this.drop(actor)
+    if (what)
+      actor.held = { image: this.add.image(0, 0, ATLAS, `held_${what}`), what }
+  }
+
+  private drop(actor: Actor) {
+    actor.held?.image.destroy()
+    actor.held = null
+  }
+
+  /** Puts something down, for as long as the set stands. */
+  put(what: Thing, at: Point) {
+    this.things.push(
+      this.add
+        .image(at.x, at.y, ATLAS, what)
+        .setOrigin(0.5, 1)
+        .setDepth(DEPTH.props + 0.7),
+    )
+  }
+
+  clearThings() {
+    for (const thing of this.things) thing.destroy()
+    this.things = []
+  }
+
+  setClogs(clogs: Clogs) {
+    this.clogs = clogs
+  }
+
+  setDoor(open: boolean) {
+    this.door.setFrame(open ? "door_open" : "door_closed")
+  }
+
+  /** Has people look one way or the other. */
+  turn(way: "left" | "right", ...ids: Cast[]) {
+    for (const id of ids) {
+      const actor = this.actors.get(id)
+      if (actor && !actor.walking) actor.flip = way === "left"
+    }
+  }
+
+  /** The steam that rises from someone who has come out in the cold. */
+  fume(id: Cast) {
+    if (this.frozen) return
+    for (let puff = 0; puff < 12; puff++)
+      this.time.delayedCall(puff * 550, () => {
+        const actor = this.actors.get(id)
+        if (!actor) return
+        const wisp = this.add
+          .image(
+            actor.x - 5 + (puff % 3) * 5,
+            actor.y - 24,
+            ATLAS,
+            `steam_${puff % 2}`,
+          )
+          .setDepth(DEPTH.moving + 0.3)
+          .setAlpha(0.5)
+          .setScale(0.6)
+        this.tweens.add({
+          alpha: 0,
+          duration: 1500,
+          onComplete: () => wisp.destroy(),
+          targets: wisp,
+          y: wisp.y - 20,
+        })
+      })
+  }
+
   remove(id: Cast) {
     const actor = this.actors.get(id)
     if (!actor) return
+    this.drop(actor)
     actor.stop()
     actor.image.destroy()
     this.actors.delete(id)
@@ -749,6 +904,8 @@ export class LadlesScene extends Phaser.Scene {
       )
       .setY(SWAN_Y - (this.flapping ? beat % 2 : 0))
     this.renderSweat()
+    this.renderSnores()
+    this.renderClogs()
     this.renderIce()
     this.renderSmoke()
     this.renderPrints()
@@ -793,12 +950,21 @@ export class LadlesScene extends Phaser.Scene {
     for (const actor of this.actors.values()) {
       const moving = actor.walking
       const walk = Math.floor(this.time0 * 6) % 2
-      const look = actor.outfit ? `${actor.look}-${actor.outfit}` : actor.look
+      const outfit = actor.outfit || this.footwear(actor)
+      const look = outfit ? `${actor.look}-${outfit}` : actor.look
+      // Hands that hold something out are not at the sides.
+      const pose =
+        actor.held && actor.pose === "stand"
+          ? "work"
+          : // To look down at the floor is to doze, but without a sound.
+            actor.pose === "down"
+            ? "doze"
+            : actor.pose
       const frame = actor.waiting
         ? `${look}_stand`
         : moving
           ? `${look}_walk${walk}`
-          : `${look}_${actor.pose}`
+          : `${look}_${pose}${isAsleep(actor) && this.breathesOut ? "1" : ""}`
       const tier =
         actor.y <= SEAT_Y[1] + 0.5 && actor.x < 190
           ? DEPTH.upper
@@ -813,12 +979,75 @@ export class LadlesScene extends Phaser.Scene {
         )
         .setFlipX(actor.flip)
         .setDepth(actor.pose === "swim" && !moving ? DEPTH.water - 0.05 : tier)
+      if (actor.held) this.renderHeld(actor, actor.held.image)
     }
+  }
+
+  /** Clogs are for the deck. Kullberg has borrowed a pair of his own. */
+  private footwear(actor: Actor) {
+    if (actor.look === "kallfors")
+      return this.clogs !== "worn" || isInside(actor) ? "barefoot" : ""
+    return actor.look === "kullberg" && !isInside(actor) ? "clogs" : ""
+  }
+
+  private get breathesOut() {
+    return !this.still.matches && this.time0 % BREATH > BREATH / 2
+  }
+
+  private renderHeld(actor: Actor, held: Phaser.GameObjects.Image) {
+    const { depth, x, y } = actor.image
+    const lap = isSeated(actor) && !actor.walking
+    const [dx, up] = lap ? [6, 7] : actor.walking ? [6, 9] : [9, 13]
+    held
+      .setPosition(x + (actor.flip ? -dx : dx), y - up)
+      .setFlipX(actor.flip)
+      .setDepth(depth + 0.05)
+  }
+
+  /** Small z's that drift up from whoever is asleep. */
+  private renderSnores() {
+    const g = this.snores.clear()
+    for (const actor of this.actors.values()) {
+      if (!isAsleep(actor)) continue
+      const from = above(actor, 20, 30, 12)
+      for (const part of [0, 0.5]) {
+        const age = this.still.matches
+          ? 0.3 + part
+          : (this.time0 / BREATH / 1.5 + actor.x * 0.13 + part) % 1
+        const left = Math.round(from.x + 5 + age * 5)
+        const top = Math.round(from.y - age * 14)
+        g.fillStyle(0x15131c, 0.8 * (1 - age))
+        for (const [x, y] of LETTER_Z) g.fillRect(left + x, top + y + 1, 1, 1)
+        g.fillStyle(0xf4f1e8, 1 - age * 0.8)
+        for (const [x, y] of LETTER_Z) g.fillRect(left + x, top + y, 1, 1)
+      }
+    }
+  }
+
+  /** Kallfors's clogs, when they are not on his feet. */
+  private renderClogs() {
+    const kallfors = this.actors.get("kallfors")
+    const at =
+      this.clogs === "rack"
+        ? SPOT.clogRack
+        : this.clogs === "swan"
+          ? { x: this.swan.x + (this.swan.flipX ? -9 : 9), y: SWAN_Y + 2 }
+          : kallfors && isInside(kallfors)
+            ? SPOT.clogsInside
+            : null
+    this.clogPair.setVisible(!!at)
+    if (at)
+      this.clogPair
+        .setFrame(this.clogs === "swan" ? "clog" : "clogs")
+        .setPosition(Math.round(at.x), at.y)
+        .setDepth(
+          this.clogs === "swan" ? DEPTH.water + 0.07 : DEPTH.bench + 0.5,
+        )
   }
 
   /** Drops that run down everyone in the sauna once it gets hot in there. */
   private renderSweat() {
-    const hot = this.heat < 2 ? [] : [...this.actors.values()].filter(sits)
+    const hot = this.heat < 1 ? [] : [...this.actors.values()].filter(sits)
     while (this.sweat.length < hot.length)
       this.sweat.push(
         this.add.image(0, 0, ATLAS, "fx_sweat").setDepth(DEPTH.lower + 0.4),
@@ -959,8 +1188,8 @@ export class LadlesScene extends Phaser.Scene {
     if (target) this.cameras.main.centerOn(target.x, target.y + this.lift)
   }
 
-  anchor(id: Cast | "gustav") {
-    if (id === "gustav")
+  anchor(id: Cast | "gunde") {
+    if (id === "gunde")
       return { x: this.swan.x, y: SWAN_Y - (this.flapping ? 28 : 16) }
     const actor = this.actors.get(id)
     return actor ? above(actor, 24, 30, 14) : null
@@ -987,7 +1216,7 @@ export class LadlesScene extends Phaser.Scene {
     const view = this.cameras.main.worldView
     const x = view.x + fx * view.width
     const y = view.y + fy * view.height
-    if (this.onSwan(fx, fy)) return { id: "gustav", kind: "actor" }
+    if (this.onSwan(fx, fy)) return { id: "gunde", kind: "actor" }
     if (this.hotspot) {
       const spot = this.hotspot
       if (Math.abs(spot.x - x) < 16 && y > spot.y - 44 && y < spot.y + 8)
@@ -1003,7 +1232,7 @@ export class LadlesScene extends Phaser.Scene {
     }
     if (best) return { id: best.id, kind: "actor" }
     if (Math.hypot(this.swan.x - x, this.swan.y - 8 - y) < 12)
-      return { id: "gustav", kind: "actor" }
+      return { id: "gunde", kind: "actor" }
     return null
   }
 }

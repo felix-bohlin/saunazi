@@ -17,14 +17,14 @@ export type Section = {
 const ORDER: About[] = [
   "ladder",
   "dark",
-  "andreas",
+  "attila",
   "agda",
   "kallfors",
   "kullberg",
   "vivi",
   "pertti",
-  "kari",
-  "gustav",
+  "elseMarie",
+  "gunde",
   "keeper",
 ]
 
@@ -60,6 +60,10 @@ export const sections = (book: EntryId[]): Section[] => {
   ].filter(({ ids }) => ids.length > 0)
 }
 
+/** Where in the apron something is. */
+export const sectionOf = (book: EntryId[], id: EntryId) =>
+  sections(book).find(({ ids }) => ids.includes(id))?.id
+
 type Options = {
   fill: (text: string) => string
   /** The few that are left to choose from. They are shown in full. */
@@ -67,6 +71,8 @@ type Options = {
   icon: (about: About) => HTMLElement
   /** Called when the player opens a section or a clue. */
   opened: () => void
+  /** What the open question is about: a section, or a clue to lay open. */
+  sought?: EntryId | Section["id"] | undefined
   /** What the player has picked, when there is something to pick. */
   picked?: EntryId[] | undefined
 }
@@ -107,7 +113,11 @@ export class Apron {
     }
     const all = sections(book)
     const newest = all.find(({ ids }) => ids.includes(book.at(-1)!))
-    const start = all.find(({ id }) => id === this.last) ?? newest
+    const sought = all.find(
+      ({ id, ids }) =>
+        id === options.sought || ids.some((each) => each === options.sought),
+    )
+    const start = sought ?? all.find(({ id }) => id === this.last) ?? newest
     for (const section of all)
       list.append(this.section(section, section === start, options))
   }
@@ -168,8 +178,8 @@ export class Apron {
 
   private clue(
     id: EntryId,
-    { fill, icon, opened, picked }: Options,
-    full = false,
+    { fill, icon, opened, picked, sought }: Options,
+    full = id === sought,
   ) {
     const { about, kind, text, title } = entry(id)
     const button = el("button", "book-entry")
@@ -187,7 +197,10 @@ export class Apron {
         detail.hidden = !detail.hidden
         button.setAttribute("aria-expanded", `${!detail.hidden}`)
       })
-    button.setAttribute(picked ? "aria-pressed" : "aria-expanded", "false")
+    button.setAttribute(
+      picked ? "aria-pressed" : "aria-expanded",
+      `${!picked && full}`,
+    )
     return button
   }
 }

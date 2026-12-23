@@ -14,8 +14,8 @@ const FLAGS = [
   "exposed",
   "guesses",
   "hold",
-  "kariFree",
-  "kariIn",
+  "elseMarieFree",
+  "elseMarieIn",
   "krona",
   "objected",
   "placed",
@@ -70,7 +70,7 @@ const EVENTS = {
   /** Only told apart from a proof the first time. */
   dented: () => ({ dented: 1 }),
   exposedAgda: () => ({ exposed: 1 }),
-  freedKari: (flags) => ({ doubt: doubt(flags) + 1, kariFree: 1 }),
+  freedElseMarie: (flags) => ({ doubt: doubt(flags) + 1, elseMarieFree: 1 }),
   lostTestimony: (flags) => ({ doubt: doubt(flags) + 1 }),
   /** The last testimony, where Kullberg gives up on the keeper for good. */
   lostTheDawn: (flags) => ({ doubt: Math.max(DOUBTED, doubt(flags)) }),
@@ -79,7 +79,7 @@ const EVENTS = {
   sankTheKrona: () => ({ krona: 1 }),
   taughtTestimony: () => ({ taught: 1 }),
   threatenedViviAndPertti: () => ({ hold: 1 }),
-  tookKariIn: () => ({ kariIn: 1 }),
+  tookElseMarieIn: () => ({ elseMarieIn: 1 }),
   /** A wrong guess at something. Every third adds to the doubt. */
   guessed: (flags) => {
     const guesses = (flags.guesses ?? 0) + 1
@@ -91,7 +91,7 @@ const EVENTS = {
   /** Another part of the dark has someone in every place. */
   placedPeople: (flags) => ({ placed: (flags.placed ?? 0) + 1 }),
   /** Else-Marie's story makes Vivi believe the keeper. */
-  viviBelievesKari: (flags) => ({ doubt: Math.max(0, doubt(flags) - 1) }),
+  viviBelievesElseMarie: (flags) => ({ doubt: Math.max(0, doubt(flags) - 1) }),
   warnedOfMisses: () => ({ warned: 1 }),
   wentToTheVoice: () => ({ voice: 1 }),
   /** Every lie Kallfors told at dawn is proved, which wins some trust back. */
@@ -111,7 +111,8 @@ export const suspecting = (flags: Flags, index: number): Flags => ({
   suspect: index + 1,
 })
 
-export const kariLocked = (flags: Flags) => !!flags.kariIn && !flags.kariFree
+export const elseMarieLocked = (flags: Flags) =>
+  !!flags.elseMarieIn && !flags.elseMarieFree
 
 /** Whom the keeper suspected at eleven, if they have said. */
 export const suspected = ({ suspect }: Flags) =>
@@ -121,7 +122,7 @@ export const suspected = ({ suspect }: Flags) =>
 export const forced = (flags: Flags) => !!flags.hold && !flags.released
 
 export const standing = (flags: Flags) => ({
-  agda: !flags.exposed && !kariLocked(flags),
+  agda: !flags.exposed && !elseMarieLocked(flags),
   kullberg: !doubted(flags),
   pertti: forced(flags) || !flags.exposed,
   vivi: forced(flags) || !flags.exposed,
@@ -144,8 +145,8 @@ export const crossroadText = (at: Crossroad, flags: Flags) =>
         ? "00:00 · Du hotade Vivi och Pertti, men lät dem slippa sedan."
         : "00:00 · Du hotade Vivi och Pertti."
       : "00:00 · Du lovade att glömma det du hörde i mörkret.",
-    ch4: flags.kariIn
-      ? flags.kariFree
+    ch4: flags.elseMarieIn
+      ? flags.elseMarieFree
         ? "02:00 · Du tog med Else-Marie in som vittne, men släppte ut henne sedan."
         : "02:00 · Du tog med Else-Marie in som vittne."
       : "02:00 · Du gömde Else-Marie.",

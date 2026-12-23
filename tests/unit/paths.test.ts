@@ -20,12 +20,12 @@ describe("paths through the night", () => {
   })
 
   it("loses Agda while Else-Marie is locked in", () => {
-    expect(standing(night("tookKariIn")).agda).toBe(false)
-    expect(ending(night("tookKariIn"))).toBe("three")
+    expect(standing(night("tookElseMarieIn")).agda).toBe(false)
+    expect(ending(night("tookElseMarieIn"))).toBe("three")
   })
 
   it("wins Agda back when Else-Marie is let out", () => {
-    expect(ending(night("tookKariIn", "freedKari"))).toBe("all")
+    expect(ending(night("tookElseMarieIn", "freedElseMarie"))).toBe("all")
   })
 
   it("has everyone stand only behind a keeper who proves it", () => {
@@ -52,16 +52,16 @@ describe("paths through the night", () => {
   })
 
   it("survives a doubted keeper only with Agda", () => {
-    expect(ending(night("tookKariIn", "lostTestimony", "lostTestimony"))).toBe(
-      "accident",
-    )
+    expect(
+      ending(night("tookElseMarieIn", "lostTestimony", "lostTestimony")),
+    ).toBe("accident")
   })
 
   it("lets Kallfors walk when Agda is exposed", () => {
     expect(ending(night("exposedAgda"))).toBe("swallow")
-    expect(ending(night("tookKariIn", "exposedAgda", "freedKari"))).toBe(
-      "swallow",
-    )
+    expect(
+      ending(night("tookElseMarieIn", "exposedAgda", "freedElseMarie")),
+    ).toBe("swallow")
   })
 
   it("empties the bench when Vivi and Pertti are forced to speak", () => {
@@ -93,11 +93,13 @@ describe("paths through the night", () => {
     const kullberg = (...what: Happening[]) => standing(night(...what)).kullberg
     expect(kullberg("caughtOutside")).toBe(true)
     expect(kullberg("caughtOutside", "lostTestimony")).toBe(false)
-    expect(kullberg("caughtOutside", "viviBelievesKari", "lostTestimony")).toBe(
-      true,
+    expect(
+      kullberg("caughtOutside", "viviBelievesElseMarie", "lostTestimony"),
+    ).toBe(true)
+    expect(kullberg("viviBelievesElseMarie", "lostTestimony")).toBe(true)
+    expect(kullberg("tookElseMarieIn", "lostTestimony", "freedElseMarie")).toBe(
+      false,
     )
-    expect(kullberg("viviBelievesKari", "lostTestimony")).toBe(true)
-    expect(kullberg("tookKariIn", "lostTestimony", "freedKari")).toBe(false)
     expect(
       night("lostTestimony", "lostTestimony", "lostTestimony", "lostTheDawn")
         .doubt,

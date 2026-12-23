@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { parseArgs } from "node:util"
 import { chromium } from "@playwright/test"
 import { SAVE } from "../src/saves.ts"
+import { updated } from "../src/renamed.ts"
 import { readRuns } from "../src/tape.ts"
 
 const { positionals, values } = parseArgs({
@@ -29,7 +30,7 @@ if (!file) {
 }
 
 const log = readFileSync(file, "utf8")
-const runs = readRuns(log)
+const runs = readRuns(log).map(updated)
 const run = values.chapter
   ? runs.findLast((each) => each.chapter === values.chapter)
   : runs.at(-1)

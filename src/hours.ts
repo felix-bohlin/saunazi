@@ -22,10 +22,12 @@ export const ch1 = async (ctx: Ctx) => {
       agda: upper(0),
       kallfors: lower(4),
       kullberg: lower(1),
-      pertti: upper(1),
+      // He keeps his eyes on the stones.
+      pertti: { ...upper(1), flip: true },
       vivi: upper(3),
     },
   })
+  scene.dress("vivi", "teary")
   story.observe = {
     agda: [
       {
@@ -100,9 +102,12 @@ export const ch1 = async (ctx: Ctx) => {
     )
     story.gain("heardDoor", true)
     story.happened("caughtOutside")
+    const all = ["kallfors", "kullberg", "vivi", "agda"] as const
+    scene.turn("left", ...all)
     await story.narrate(
       "Alla tittar på dig. Det har aldrig hänt på sex år, och du tycker inte om det.",
     )
+    scene.turn("right", ...all)
   }
   await story.say(
     "kallfors",
@@ -318,8 +323,8 @@ export const ch1 = async (ctx: Ctx) => {
   await story.deduce(
     "Vem var det som gick barfota? Välj två ledtrådar.",
     "printsBare",
-    ["nineToes", "andreasToes", "glasses", "faintBookkeeper"],
-    "bareAndreas",
+    ["nineToes", "attilaToes", "glasses", "faintBookkeeper"],
+    "bareAttila",
     "Den som gick barfota hade fyra tår på vänsterfoten. Vem här brukar skryta med hur många tår han har?",
   )
   await story.deduce(
@@ -369,11 +374,12 @@ export const ch2 = async (ctx: Ctx) => {
   const { scene, story } = ctx
   await openChapter(ctx, "ch2", {
     people: {
-      agda: upper(0),
+      agda: { ...upper(0), hold: "knitting" },
       kallfors: lower(4),
       kullberg: lower(0),
-      pertti: upper(3),
-      vivi: upper(1),
+      // Next to Vivi, and careful not to look at her.
+      pertti: { ...upper(3), flip: true },
+      vivi: upper(4),
     },
   })
   story.observe = {
@@ -470,16 +476,18 @@ export const ch2 = async (ctx: Ctx) => {
     [
       {
         at: 0,
-        evidence: ["andreasCounts"],
+        evidence: ["attilaCounts"],
         run: async () => {
           await story.say(
             "keeper",
             "Attila hade räknat dina kast. Du sa åt honom att låta bli.",
           )
           await story.say("pertti", "Ja.")
+          scene.turn("left", "kallfors", "vivi")
           await story.narrate(
             "Han säger inget mer. Men nu tittar alla på honom.",
           )
+          scene.turn("right", "kallfors", "vivi")
         },
       },
       {
@@ -801,14 +809,18 @@ export const ch2 = async (ctx: Ctx) => {
     }
   }
   story.heat(null)
+  scene.setPose("kullberg", "wipe")
   await story.narrate(
     "Kullberg torkar sig i pannan med handduken, och då prasslar det i den. Han trycker den snabbt mot magen igen.",
   )
+  scene.setPose("kullberg", "sit")
   story.gain("kullbergRustle")
   scene.setBase(null)
   await story.task("Fyll hinken vid stegen", SPOT.ladder, { ms: 900 })
   story.sound("drip")
   scene.cast("vivi", floor(SPOT.saunaDoor.x + 20))
+  scene.dress("vivi", "shawl")
+  scene.fume("vivi")
   await story.walk("vivi", floor(SPOT.ladder.x - 16))
   await story.narrate(
     "Vivi har följt efter dig ut. Hon har sjalen om axlarna och det ryker om henne i kylan.",
@@ -857,13 +869,14 @@ export const ch3 = async (ctx: Ctx) => {
   const { scene, story } = ctx
   await openChapter(ctx, "ch3", {
     people: {
-      agda: upper(0),
+      agda: { ...upper(0), hold: "knitting" },
       kallfors: lower(4),
       kullberg: { ...lower(1), pose: "sleep" },
       pertti: upper(1),
       vivi: upper(4),
     },
   })
+  scene.dress("vivi", "teary")
   story.observe = {
     agda: [
       {
@@ -881,7 +894,6 @@ export const ch3 = async (ctx: Ctx) => {
   await story.radio(
     "Det här är Radiotjänst. Isbrytaren Atle är på väg från Norrköping. I Stockholm är det fjorton minusgrader, och det väntas bli ännu kallare.",
   )
-  story.bubble("kullberg", "zzz", 3600)
   await story.narrate(
     "Kullberg har somnat på den nedre laven med öppen mun. Handduken har glidit ner, och ett hopvikt papper sticker fram.",
   )
@@ -891,6 +903,7 @@ export const ch3 = async (ctx: Ctx) => {
   })
   story.sound("scratch", 0.5)
   scene.setPose("kullberg", "sit")
+  scene.hold("keeper", "paper")
   await story.say("kullberg", "Va? Det där är mitt! Eller… jag hittade det!")
   await story.narrate(
     "Det är en dikt på ett hopvikt papper. Överst står det ”Till fröken S.”",
@@ -907,14 +920,18 @@ export const ch3 = async (ctx: Ctx) => {
     "Hundrafyrtiotre torsdagar. Det var inga hot. Det var ju… det här.",
   )
   await story.say("vivi", "Och jag sa åt honom att sluta förfölja mig.")
+  scene.hold("keeper", null)
+  scene.setPose("vivi", "hide")
+  scene.turn("left", "agda", "kullberg", "pertti")
   await story.narrate(
     "Vivi drar handduken över ansiktet. Alla tittar åt ett annat håll.",
   )
+  scene.turn("right", "agda", "kullberg", "pertti")
   await story.deduce(
     "Vem har skrivit dikten? Välj två ledtrådar.",
     "poem",
     "bun",
-    "poemsAndreas",
+    "poemsAttila",
     "Titta på handstilen. Var brukar du se den varje torsdag?",
   )
   await story.closeup(
@@ -924,6 +941,7 @@ export const ch3 = async (ctx: Ctx) => {
   await story.thought(
     "Attila var ingen spion. Han var bara kär. Varför skulle någon vilja döda honom?",
   )
+  scene.setPose("vivi", "sit")
   await story.say(
     "kullberg",
     "Kär i hemlighet, och så körde han Tesla. Stackars karl.",

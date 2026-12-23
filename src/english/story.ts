@@ -14,7 +14,7 @@ export const STORY: Record<string, string> = {
     "His round glasses keep steaming up. Every four minutes he wipes them on his towel, regular as clockwork.",
   "Gunde är svanen som bor under pontonen. Han avskyr alla människor, men allra mest avskyr han träskor.":
     "Gunde is the swan who lives under the pontoon. He hates everyone, but most of all he hates clogs.",
-  "”Jag fryser om fötterna”, säger han och slår ihop träskorna. ”Kalla fötter har jag haft i hela mitt liv. Det är därför jag går i de här.” Det låter som om han läser ur ett läkarintyg.":
+  "”Jag fryser om fötterna”, säger han och slår ihop träskorna. ”Kalla fötter har jag haft i hela mitt liv. Det är därför jag går i de här.” Det låter som om han läser ur ett läelseMarientyg.":
     "“My feet are cold,” he says, and clacks his clogs together. “I have had cold feet all my life. That is why I wear these.” It sounds as if he is reading from a doctor’s note.",
   "Han har ett långt, snett ärr på vänster kind. ”Kälkolycka”, säger han innan du hinner fråga. Det gör han alltid.":
     "He has a long, slanting scar on his left cheek. “Sledging accident,” he says before you can ask. He always does.",
@@ -299,7 +299,6 @@ export const STORY: Record<string, string> = {
   "Någon gick med honom till stegen.": "Someone walked with him to the ladder.",
 
   // hours.ts
-  zzz: "zzz",
   "Agda stickar inte längre. Hon sitter med händerna i knät och tittar mot dörren.":
     "Agda has stopped knitting. She sits with her hands in her lap and looks towards the door.",
   "Agda har brännsår efter ett rep i båda handflatorna. De ser värre ut än i eftermiddags.":
@@ -1480,8 +1479,8 @@ export const STORY: Record<string, string> = {
   "Klockan 21:45 var det kolmörkt här. Ingen skriver så prydligt i mörker. Han måste ha skrivit det tidigare.":
     "At 21:45 it was pitch dark here. Nobody writes that neatly in the dark. He must have written it earlier.",
   "När skrev han det egentligen?": "When did he really write it?",
-  "Jag såg honom slå igen boken, strax innan jag gick till vedboden. Klockslaget står i förklädet.":
-    "I saw him close the book, just before I went to the woodshed. The time is in the apron.",
+  "Jag såg honom slå igen boken innan det blev mörkt. Det står i förklädet, under ”Vad gjorde de andra under övningen?”":
+    "I saw him close the book before it got dark. It’s in the apron, under “What did the others do during the drill?”",
   "Kalla fötter har han, och regler för allting. Och så klampar han. Det har Gunde aldrig kunnat förlåta.":
     "Cold feet he has, and rules for everything. And he stomps. Gunde has never been able to forgive that.",
   "Han lutar sig fram och sänker rösten, fast det inte är någon annan i närheten.":

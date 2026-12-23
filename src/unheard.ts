@@ -1,6 +1,6 @@
 import { bun } from "./art.ts"
 import { FRIDAY, NEXT_THURSDAY } from "./chapters.ts"
-import { forced, kariLocked, voices, type Ending } from "./paths.ts"
+import { forced, elseMarieLocked, voices, type Ending } from "./paths.ts"
 import { SPOT } from "./scene.ts"
 import { floor, stage, type Ctx } from "./stage.ts"
 import { onRecord, secretKrona, wordOfKallfors, type Dawn } from "./thursday.ts"
@@ -11,15 +11,17 @@ const HEARD = [
   "Det är bara två som svarar.",
 ]
 
-export const unheard = async ({ story }: Ctx) => {
+export const unheard = async ({ scene, story }: Ctx) => {
   if (forced(story.flags))
     await story.narrate(
       "Vivi och Pertti gör som de har lovat, men det hörs att de inte gör det frivilligt.",
     )
-  else if (story.flags.exposed)
+  else if (story.flags.exposed) {
+    scene.turn("left", "pertti")
     await story.narrate(
       "Pertti tittar på stenarna och Vivi tittar på dörren. De har sett vad du gör med andras hemligheter.",
     )
+  }
   await story.choose(["”Får jag kasta på?”"])
   await story.say("keeper", "Får jag kasta på?")
   await story.narrate(HEARD[voices(story.flags)] ?? "")
@@ -46,7 +48,11 @@ export const unheard = async ({ story }: Ctx) => {
 }
 
 /** Agda, once named, leaves the way she always has. */
-export const swim = async ({ scene, story }: Ctx) => {
+export const swim = async (
+  { scene, story }: Ctx,
+  /** Where she stood, by the ladder. */
+  left: number,
+) => {
   await story.say(
     "kallfors",
     "Sedan har vi en människosmugglare också. Det är fru Wallin där borta. Badmästarn kan intyga det.",
@@ -61,13 +67,18 @@ export const swim = async ({ scene, story }: Ctx) => {
   scene.cast("agda", SPOT.agdaSwim, "swim")
   await story.wait(1400)
   scene.remove("agda")
+  void story.walk("olsson", floor(left), "stand", false)
+  scene.hold("olsson", "towel")
   await story.narrate(
     "Olsson står vid stegen med en handduk och väntar i en kvart. Kallfors räknar sekunderna, men till slut ger han upp.",
   )
-  if (kariLocked(story.flags))
+  if (elseMarieLocked(story.flags)) {
+    scene.cast("vivi", SPOT.keyBoard, "work")
     await story.narrate(
       "Medan alla tittar på vaken står Vivi vid nyckelskåpet. En stund senare är omklädningsrummet tomt.",
     )
+    scene.setPose("vivi", "stand", true)
+  }
   story.dark("city")
   await story.wait(600)
   scene.flashBlue(SPOT.ladder.x + 54, 156, 2800)
@@ -99,10 +110,12 @@ export const empty = async (
     bun(story.name),
     "En kanelbulle i papper från bageriet. Den låg i skåp 7. Attila hade beställt den i förväg, och han ville aldrig ha något i gengäld.",
   )
-  if (kept)
+  if (kept) {
+    scene.put("held_scarf", { x: SPOT.saunaDoor.x + 12, y: SPOT.deck.y - 14 })
     await story.narrate(
       "Agda har hängt en halsduk på dörren, men hon kom aldrig in. Hon har stickat in ett ord i den. Det står TACK, eller om det är TAKT. Du är inte säker.",
     )
+  }
   await story.choose(["”Får jag kasta på?”"])
   await story.say("keeper", "Får jag kasta på?")
   await story.wait(1500)
@@ -155,6 +168,7 @@ export const accident = async (
   story.mode("play")
   stage(ctx, {
     clock: "06:30",
+    clogs: story.flags.voice ? "swan" : "rack",
     date: FRIDAY,
     keeper: floor(SPOT.ladder.x - 40),
     people: {
@@ -167,6 +181,7 @@ export const accident = async (
   })
   scene.setBase({ x: SPOT.ladder.x + 13, y: 122 })
   scene.cast("olsson", SPOT.gangway, "stand", true)
+  scene.hold("olsson", "lamp")
   await story.narrate(
     "En ensam polis kommer över landgången med en cykellykta i handen. Han är illröd om näsan.",
   )
@@ -175,20 +190,24 @@ export const accident = async (
     "olsson",
     "Konstapel Olsson från Söderpolisen. På telefon sa de att det var en olycka.",
   )
+  scene.hold("kallfors", "book")
   await story.say(
     "kallfors",
     "En fruktansvärd olycka, konstapeln. Jag har skrivit ner alltihop, med klockslag.",
   )
+  scene.hold("kallfors", null)
+  scene.hold("olsson", "book")
   await story.narrate(
     "Han räcker över loggboken, där raden är rak och utan en enda bläckplump. Olsson ser så lättad ut att man kunde tro att han hade fått en varm filt.",
   )
   if (exposed) {
-    await swim(ctx)
+    await swim(ctx, SPOT.ladder.x - 23)
   } else {
     await story.narrate(
       "Agda är borta. Omklädningsrummet står öppet, och två personer har gått ut på isen, sida vid sida. Hon ljög för Kallfors, och i gengäld släppte han Else-Marie.",
     )
   }
+  scene.hold("olsson", "pad")
   await story.say("olsson", "Och badmästarn, då? Var det en olycka?")
   const self = await story.choose(["Berätta allt", "”Det var en olycka.”"])
   if (self === 0) {

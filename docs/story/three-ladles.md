@@ -64,7 +64,7 @@ In English:
 
 ### Attila Empsson, the victim
 
-He was called Andreas at first, and still is in the code, so that saved nights keep working.
+He was called Andreas at first. `src/renamed.ts` keeps nights that were saved then working.
 
 - **Who he is:** 46, a bookkeeper at Hornstulls Bryggeri, with eleven years of Thursdays here. He always sits in the same spot: upper bench, third board from the stove.
 - **His ritual:** when anyone asks "Får jag kasta på?" (may I throw water?), he answers "Tre skopor, inte fler." (Three ladles, no more.) He takes exactly three, then rests in the cooling room with his eyes closed. It's "Agda's rule": she gave it to him his first winter, and he has never broken it.
@@ -433,7 +433,7 @@ The whole night is playable on the index page.
 - **URL parameters:**
   - `?from=ch1` … `ch6`, `dawn`, `epilogue`: jump to a chapter with the notebook seeded from earlier chapters
   - `?from=21:30`: jump to a beat of the prologue
-  - `?flags=voice,hold,released,kariIn,kariFree,exposed,krona,proved,doubt=2`: set what happened when jumping to a chapter
+  - `?flags=voice,hold,released,elseMarieIn,elseMarieFree,exposed,krona,proved,doubt=2`: set what happened when jumping to a chapter
   - `?auto`: auto mode solves every puzzle, for testing
   - `?speed=N`: shortens the waits
 

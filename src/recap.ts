@@ -1,5 +1,5 @@
 import type { Chapter } from "./chapters.ts"
-import { kariLocked, type Flags } from "./paths.ts"
+import { elseMarieLocked, type Flags } from "./paths.ts"
 
 /**
  * What to remember when coming back to a chapter: only what the player knew
@@ -35,7 +35,7 @@ export const recap = (chapter: Chapter, flags: Flags): string[] =>
     ch5: [
       "Else-Marie låg gömd under däcket och hörde en man säga: ”Ruhig, Herr Empsson.”",
       "Kullberg har sålt ett tips om att någon som kallas Schwalbe svarar något om tre skopor.",
-      flags.kariIn
+      flags.elseMarieIn
         ? "Du tog med Else-Marie in som vittne, och nu sitter hon inlåst i omklädningsrummet."
         : "Du gömde Else-Marie, så de andra vet inte att hon är här.",
     ],
@@ -48,7 +48,7 @@ export const recap = (chapter: Chapter, flags: Flags): string[] =>
     ],
     dawn: [
       "Det var Kallfors som gick med Attila till stegen, och du höll pontonen mörk åt honom för en krona.",
-      kariLocked(flags)
+      elseMarieLocked(flags)
         ? "Else-Marie sitter fortfarande inlåst i omklädningsrummet."
         : "Kallfors skrev ”allt i ordning” i loggboken innan det ens hade blivit mörkt.",
       "Nu är klockan sex, och polisen är på väg.",

@@ -70,6 +70,7 @@ const signature = async ({ scene, story }: Ctx) => {
     "olsson",
     "Jag ska inte störa. Men badmästarn glömde visst att skriva under.",
   )
+  scene.hold("olsson", "paper")
   await story.narrate(
     "Han håller fram ett papper. ”En krona”, står det, och under det är det en tom rad.",
   )
@@ -90,7 +91,10 @@ const signature = async ({ scene, story }: Ctx) => {
 
 /** Agda's crate on the deck, when she is not the one who comes in. */
 const crate = async ({ scene, story }: Ctx, agda: "gone" | "named") => {
-  if (agda === "named") scene.cast("agda", SPOT.agdaCrate, "sit", true)
+  if (agda === "named") {
+    scene.cast("agda", SPOT.agdaCrate, "sit", true)
+    scene.hold("agda", "knitting")
+  }
   scene.focus({ x: SPOT.agdaCrate.x, y: 122 })
   await story.wait(900)
   await story.narrate(

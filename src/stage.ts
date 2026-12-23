@@ -5,6 +5,8 @@ import {
   INSIDE,
   SPOT,
   type Cast,
+  type Clogs,
+  type Held,
   type LadlesScene,
   type Point,
   type Pose,
@@ -13,7 +15,7 @@ import type { Dark, Story } from "./story.ts"
 
 export type Ctx = { scene: LadlesScene; story: Story }
 
-type Place = Point & { flip?: boolean; pose?: Pose }
+type Place = Point & { flip?: boolean; hold?: Held; pose?: Pose }
 
 /**
  * The set as a chapter or beat opens. Whoever is not in `people` is taken off
@@ -21,6 +23,8 @@ type Place = Point & { flip?: boolean; pose?: Pose }
  */
 export type Setting = {
   clock?: string
+  /** Where Kallfors has his clogs. */
+  clogs?: Clogs
   dark?: Dark
   date?: string
   fire?: boolean
@@ -39,9 +43,9 @@ export type Setting = {
 
 const CAST: Cast[] = [
   "agda",
-  "andreas",
+  "attila",
   "kallfors",
-  "kari",
+  "elseMarie",
   "kullberg",
   "olsson",
   "pertti",
@@ -57,6 +61,7 @@ export const arrange = (
   { scene, story }: Ctx,
   {
     clock,
+    clogs = "worn",
     dark = "none",
     date,
     fire = true,
@@ -73,14 +78,20 @@ export const arrange = (
   if (date) story.date(date)
   if (clock) story.clock(clock)
   for (const id of CAST) if (!people[id]) scene.remove(id)
-  for (const [id, at] of Object.entries(people) as [Cast, Place][])
+  for (const [id, at] of Object.entries(people) as [Cast, Place][]) {
     scene.cast(
       id,
       at,
       at.pose ?? (at.y < FLOOR_Y - 1 ? "sit" : "stand"),
       at.flip,
     )
+    if (at.hold) scene.hold(id, at.hold)
+  }
   scene.cast("keeper", keeper, "stand", keeper.flip)
+  if (keeper.hold) scene.hold("keeper", keeper.hold)
+  scene.setClogs(clogs)
+  scene.setDoor(false)
+  scene.clearThings()
   scene.setBase(inside ? INSIDE : null)
   scene.lightFire(fire)
   scene.setSwitch(power)
@@ -142,7 +153,7 @@ export const backdrop = (ctx: Ctx, raised = 0) => {
     keeper: SPOT.stove,
     people: {
       agda: upper(4),
-      andreas: upper(2),
+      attila: upper(2),
       kullberg: lower(3),
       pertti: upper(0),
       vivi: lower(1),

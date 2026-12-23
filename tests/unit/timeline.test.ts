@@ -26,7 +26,7 @@ describe("Timeline", () => {
     const timeline = new Timeline(moments(HEARD, 2), 2)
     expect(timeline.placed.get("d2131")).toBe("pertti")
     expect(timeline.open.map(({ who }) => who)).toEqual([
-      "andreas",
+      "attila",
       "kallfors",
       "keeper",
     ])
@@ -40,7 +40,7 @@ describe("Timeline", () => {
   })
 
   it("takes either of two who walked together", () => {
-    for (const who of ["kallfors", "andreas"] as const) {
+    for (const who of ["kallfors", "attila"] as const) {
       const timeline = new Timeline(moments(["d2134"], 2), 2)
       expect(timeline.place([who, "keeper"])).toBe(0)
       expect(timeline.placed.get("d2134")).toBe(who)
