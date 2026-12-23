@@ -1356,7 +1356,8 @@ span.book-icon {
 }
 
 /* Lit when the keeper has got nowhere for a while. */
-.ladles .think.is-lit {
+.ladles .think.is-lit,
+.ladles [data-throw].is-lit {
   animation: think 1.6s ease-in-out infinite;
   background: var(--amber);
   color: #2a2118;
@@ -1369,7 +1370,8 @@ span.book-icon {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ladles .think.is-lit {
+  .ladles .think.is-lit,
+  .ladles [data-throw].is-lit {
     animation: none;
   }
 }

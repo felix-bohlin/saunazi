@@ -744,9 +744,13 @@ export const ch2 = async (ctx: Ctx) => {
   await story.thought(
     "Det var någon som svarade honom. Om jag frågar på samma sätt kanske den personen svarar igen.",
   )
-  await story.morse("..-", async () => {
-    await story.say("pertti", "Nej. Kort. Kort. Långt.")
-  })
+  await story.morse(
+    "..-",
+    "Hur kastade Pertti när han undrade om de var ensamma?",
+    async () => {
+      await story.say("pertti", "Nej. Kort. Kort. Långt.")
+    },
+  )
   await story.wait(700)
   for (const knock of "-.--") {
     story.sound("thud", knock === "-" ? 1 : 0.4)

@@ -53,6 +53,12 @@ export class Ladle {
     this.lifted = 0
   }
 
+  /** Takes the ladle away without throwing it. */
+  putDown() {
+    this.done = true
+    this.grip.remove()
+  }
+
   /** The ladle flies off towards the stones. */
   close() {
     const { grip } = this

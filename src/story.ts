@@ -1522,23 +1522,27 @@ export class Story {
   }
 
   /** Has the player throw water in morse: a little for short, a lot for long. */
-  async morse(code: string, wrong: () => Promise<void>) {
+  async morse(code: string, hint: string, wrong: () => Promise<void>) {
     this.arrive()
     this.closeLine()
     const box = $(this.root, "[data-choices]")
     const view = $(this.root, "[data-view]")
     let misses = 0
-    let shown = false
+    let made = ""
+    let step: Step | undefined
     for (;;) {
-      let made = ""
       let ladle: Ladle | null = null
       let over = false
       const show = () => {
         this.setTask("Kort svep är kort, långt svep är långt", "hint")
         $(box, "[data-made]").textContent = signs(made) || "…"
+        // In the end the keeper is shown what to throw next.
+        const next = step === "answer" ? code[made.length] : undefined
+        for (const button of box.querySelectorAll<HTMLElement>("[data-throw]"))
+          button.classList.toggle("is-lit", button.dataset.throw === next)
       }
       const lift = () => {
-        if (over) return
+        if (over || ladle) return
         ladle = new Ladle(view, this.picture("ladle"), (force) =>
           add(force > 1 ? "-" : "."),
         )
@@ -1561,31 +1565,36 @@ export class Story {
       box.dataset.count = ""
       box.dataset.kind = "morse"
       box.innerHTML = `
-        <p class="morse">${shown ? `<small>${signs(code)}</small>` : ""}<b data-made></b></p>
+        <p class="morse">${step ? `<small data-hint></small>` : ""}<b data-made></b></p>
         <button class="ui-button ui-tonal" type="button" data-throw=".">${t("Kort")}</button>
         <button class="ui-button ui-tonal" type="button" data-throw="-">${t("Långt")}</button>
-        ${this.aside(misses > 1 && !shown)}`
+        ${step === "answer" ? "" : this.aside(misses > 1 && !step)}`
+      if (step)
+        $(box, "[data-hint]").textContent =
+          step === "hint" ? t(hint) : signs(code)
       show()
       for (const button of box.querySelectorAll<HTMLElement>("[data-throw]"))
         button.addEventListener("click", () => add(button.dataset.throw ?? "."))
-      const aside = $(box, "[data-aside]")
-      aside.addEventListener("click", () =>
+      const aside = box.querySelector<HTMLElement>("[data-aside]")
+      aside?.addEventListener("click", () =>
         this.moves.answer("evidence", aside.dataset.aside),
       )
       lift()
       this.autoplay(() => this.moves.answer("evidence", code), 200)
       const thrown = await this.moves.ask("evidence", `morse ${code}`)
       over = true
-      // Set again by `add`, which the type checker cannot see.
-      ;(ladle as Ladle | null)?.close()
+      // Set again by `add`, which the type checker cannot see. It is only
+      // thrown when there is water in it, and not when the keeper thinks.
+      ;(ladle as Ladle | null)?.putDown()
       this.journal.add(`> throws ${thrown}`)
       box.innerHTML = ""
       this.setTask("")
       if (thrown === code || thrown === SKIPS) return
       if (thrown === ASKS) {
-        shown = true
+        step = nextStep(step)
         continue
       }
+      made = ""
       misses++
       await wrong()
       this.closeLine()

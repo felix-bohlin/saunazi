@@ -119,9 +119,13 @@ export const empty = async (
   ])
   if (answer === 0) {
     scene.cast("keeper", SPOT.stove, "work", true)
-    await story.morse("-.--", async () => {
-      await story.narrate("Handen tvekar. Långt, kort, långt, långt.")
-    })
+    await story.morse(
+      "-.--",
+      "Hur svarade Vivi när Pertti undrade om de var ensamma?",
+      async () => {
+        await story.narrate("Handen tvekar. Långt, kort, långt, långt.")
+      },
+    )
     scene.cast("keeper", SPOT.bucket)
     await story.wait(900)
     await story.narrate("Ja.")

@@ -1448,6 +1448,10 @@ export const STORY: Record<string, string> = {
   "Det var någon som svarade honom. Om jag frågar på samma sätt kanske den personen svarar igen.":
     "Someone answered him. If I ask in the same way, perhaps that person will answer again.",
   "Nej. Kort. Kort. Långt.": "No. Short. Short. Long.",
+  "Hur svarade Vivi när Pertti undrade om de var ensamma?":
+    "How did Vivi answer when Pertti wondered if they were alone?",
+  "Hur kastade Pertti när han undrade om de var ensamma?":
+    "How did Pertti throw when he wondered if they were alone?",
   "Någon knackar på laven: långt, kort, långt, långt. Vivi tittar på sin egen hand som om den tillhörde någon annan.":
     "Someone knocks on the bench: long, short, long, long. Vivi looks at her own hand as if it belonged to somebody else.",
   "Nu börjar jag förstå vad det var jag hörde. Pertti och Vivi satt i bastun. Kullberg stod vid skåpen.":
