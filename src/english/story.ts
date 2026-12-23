@@ -12,8 +12,8 @@ export const STORY: Record<string, string> = {
     "He has only four toes on his left foot. He lost the fifth in a skating accident in 1909, and he is happy to tell anyone who asks.",
   "Hans runda glasögon immar igen hela tiden. Var fjärde minut torkar han av dem på handduken, punktligt som ett urverk.":
     "His round glasses keep steaming up. Every four minutes he wipes them on his towel, regular as clockwork.",
-  "Gunde är svanen som bor under pontonen. Han avskyr alla människor, men allra mest avskyr han träskor. Han kläcktes i Sätra och har aldrig kommit över det.":
-    "Gunde is the swan who lives under the pontoon. He hates everyone, but most of all he hates clogs. He was hatched in Sätra and has never got over it.",
+  "Gunde är svanen som bor under pontonen. Han avskyr alla människor, men allra mest avskyr han träskor.":
+    "Gunde is the swan who lives under the pontoon. He hates everyone, but most of all he hates clogs.",
   "”Jag fryser om fötterna”, säger han och slår ihop träskorna. ”Kalla fötter har jag haft i hela mitt liv. Det är därför jag går i de här.” Det låter som om han läser ur ett läkarintyg.":
     "“My feet are cold,” he says, and clacks his clogs together. “I have had cold feet all my life. That is why I wear these.” It sounds as if he is reading from a doctor’s note.",
   "Han har ett långt, snett ärr på vänster kind. ”Kälkolycka”, säger han innan du hinner fråga. Det gör han alltid.":
@@ -58,8 +58,6 @@ export const STORY: Record<string, string> = {
     "There are a great many things one shouldn’t do, dear. I’ve been doing them for eighty-one years.",
   "Man tar armbågen först, det gör man alltid. Kom ihåg det om du skulle få för dig att börja.":
     "Elbow first, always. Remember that, if you ever take it into your head to start.",
-  "De vinterbadar i Sätra också, ska du veta. Fast de gör det i augusti, och med badvakt.":
-    "They swim in winter in Sätra too, you know. Only they do it in August, with a lifeguard.",
   "Blöta fotspår fryser fast i däcket och blir vita av frost. Du skrapar däcket en gång i timmen, så hittar du spår efter det vet du att de är nya.":
     "Wet footprints freeze to the deck and turn white with frost. You scrape the deck once an hour, so any prints you find after that must be new.",
   "Skrapa däcket": "Scrape the deck",
@@ -94,19 +92,19 @@ export const STORY: Record<string, string> = {
   "Du är den enda här som har kläder på dig, och därför den enda med fickor. Allt du får hamnar i förklädet.":
     "You are the only one here with clothes on, and so the only one with pockets. Whatever you are given ends up in your apron.",
   "God afton, {name}.": "Good evening, {name}.",
-  "God afton, Andreas.": "Good evening, Andreas.",
+  "God afton, Attila.": "Good evening, Attila.",
   "God afton, herr Empsson.": "Good evening, Mr Empsson.",
-  "Andreas räcker bra, det vet du.": "Andreas will do, you know that.",
-  "Ingen annan här kallar dig vid namn. Andreas Empsson har gjort det varje torsdag i sex år.":
-    "Nobody else here calls you by your name. Andreas Empsson has done it every Thursday for six years.",
+  "Attila räcker bra, det vet du.": "Attila will do, you know that.",
+  "Ingen annan här kallar dig vid namn. Attila Empsson har gjort det varje torsdag i sex år.":
+    "Nobody else here calls you by your name. Attila Empsson has done it every Thursday for six years.",
   "De hade kardemummabullar också, men jag vet ju att du helst vill ha kanel.":
     "They had cardamom buns too, but I know you like cinnamon best.",
-  "En kanelbulle från bageriet. Andreas har skrivit ditt namn på papperet. Han har den finaste handstilen på hela Söder.":
-    "A cinnamon bun from the bakery. Andreas has written your name on the paper. He has the finest handwriting on all of Söder.",
+  "En kanelbulle från bageriet. Attila har skrivit ditt namn på papperet. Han har den finaste handstilen på hela Söder.":
+    "A cinnamon bun from the bakery. Attila has written your name on the paper. He has the finest handwriting on all of Söder.",
   "Teslan fick stå hemma på laddning i kväll. Den tål inte kylan.":
     "The Tesla had to stay at home and charge tonight. It can’t take the cold.",
-  "Andreas kör Tesla. Alla på pontonen vet om det, och ingen har riktigt förlåtit honom.":
-    "Andreas drives a Tesla. Everyone on the pontoon knows, and no one has quite forgiven him.",
+  "Attila kör Tesla. Alla på pontonen vet om det, och ingen har riktigt förlåtit honom.":
+    "Attila drives a Tesla. Everyone on the pontoon knows, and no one has quite forgiven him.",
   "Jag köpte den innan man visste.": "I bought it before anyone knew.",
   "Det säger de allihop, lilla vän.": "That’s what they all say, dear.",
   "Det är 1943. Jag är ganska säker på att det inte borde finnas några Teslor än. Men ingen annan säger något, och jag är bara badmästare.":
@@ -117,22 +115,16 @@ export const STORY: Record<string, string> = {
     "No swim tonight either, Mr Empsson?",
   "Då går vi in, herr Empsson.": "In we go, then, Mr Empsson.",
   "Jag badar bastu. Jag är ingen säl.": "I’m a sauna man, not a seal.",
-  "Ge Andreas skopan": "Give Andreas the ladle",
-  "Min svåger badar i Sätra, och han tar sju skopor. Sju! Och ändå måste han ha kofta på sig.":
-    "My brother-in-law goes to the sauna in Sätra, and he takes seven ladles. Seven! And he still has to wear a cardigan.",
-  "Han säger ”Sätra” lite för snabbt och tittar ner på sina tår.":
-    "He says “Sätra” a little too quickly and looks down at his toes.",
+  "Ge Attila skopan": "Give Attila the ladle",
   "Nu får du fråga mig.": "Now you’re supposed to ask me.",
   "”Får jag kasta på?”": "“May I throw water?”",
   "Tre skopor, inte fler.": "Three ladles, no more.",
-  "Det är Agda som har lärt mig det. Första vintern svimmade jag två gånger, och då sa hon: ”Tre skopor, Andreas, inte fler, så svimmar du aldrig mer.” Och det har jag inte gjort heller, inte på elva år.":
-    "It was Agda who taught me that. My first winter I fainted twice, and she said: “Three ladles, Andreas, no more, and you’ll never faint again.” And I haven’t, not in eleven years.",
+  "Det är Agda som har lärt mig det. Första vintern svimmade jag två gånger, och då sa hon: ”Tre skopor, Attila, inte fler, så svimmar du aldrig mer.” Och det har jag inte gjort heller, inte på elva år.":
+    "It was Agda who taught me that. My first winter I fainted twice, and she said: “Three ladles, Attila, no more, and you’ll never faint again.” And I haven’t, not in eleven years.",
   "Badmästarn! Den enda i hela Stockholm som har fickor! Jag är riktigt avundsjuk.":
     "Keeper! The only person in all of Stockholm with pockets! I’m green with envy.",
-  "Och ångan är mycket bättre än i Sätra. Jag var där en gång, och jag har blivit varmare mottagen på skattekontoret.":
-    "And the steam’s so much better than in Sätra. I went there once, and I’ve had a warmer welcome at the tax office.",
-  "Inne i bastun hör du Andreas hosta. Han håller på länge.":
-    "Inside the sauna you hear Andreas cough. He goes on for quite a while.",
+  "Inne i bastun hör du Attila nynna för sig själv.":
+    "Inside the sauna you hear Attila humming to himself.",
   "Är det Empsson, han med Teslan? Jag säljer kullager till vem som helst, men någonstans får man dra gränsen.":
     "Is that Empsson, the one with the Tesla? I’ll sell ball bearings to anyone, but one has to draw the line somewhere.",
   "Jag skulle vilja be om en liten tjänst. Kan du låta bli att låsa nyckelskåpet under övningen? Jag tappar alltid bort min nyckel, och när det dessutom är mörkt… ja, du förstår. Du får två kronor.":
@@ -145,20 +137,19 @@ export const STORY: Record<string, string> = {
   "Innan du hinner säga ifrån har han stoppat ner mynten i ditt förkläde.":
     "Before you can object, he has dropped the coins into your apron.",
   "Halv tio. Släpp inte in någon.": "Half past nine. Let nobody in.",
-  "Han trycker ett finskt femmarksmynt i handen på dig. Det går inte att handla för här, och det ser han ut att veta.":
+  "Han trycker ett finskt femmarksmynt i handen på dig. Här i Sverige går det inte att handla för, och det ser han ut att veta.":
     "He presses a Finnish five-mark coin into your hand. You can’t spend it here, and he looks as if he knows it.",
   "Jag ska se till att ingen går in efter halv tio.":
     "I’ll see to it that nobody goes in after half past nine.",
-  "Har herr Mäkelä provat bastun i Sätra?":
-    "Have you tried the sauna in Sätra, Mr Mäkelä?",
-  "Sätra.": "Sätra.",
-  "Han säger det som andra finländare säger ”Moskva”.":
-    "He says it the way other Finns say “Moscow”.",
+  "Varför just halv tio, herr Mäkelä?": "Why half past nine, Mr Mäkelä?",
+  "Mörkt.": "Dark.",
+  "Han säger det som om det förklarade allt.":
+    "He says it as if that explained everything.",
   "Så mycket har Pertti inte sagt sedan vinterkriget.":
     "Pertti hasn’t said that much since the Winter War.",
   "Fyll hinken vid stegen": "Fill the bucket by the ladder",
-  "Klockan är åtta. Andreas har kastat på sina tre skopor och sitter nu i omklädningsrummet och svalkar sig. Han blundar, som han alltid gör.":
-    "It is eight o’clock. Andreas has thrown his three ladles and is cooling off in the changing room, with his eyes closed as always.",
+  "Klockan är åtta. Attila har kastat på sina tre skopor och sitter nu i omklädningsrummet och svalkar sig. Han blundar, som han alltid gör.":
+    "It is eight o’clock. Attila has thrown his three ladles and is cooling off in the changing room, with his eyes closed as always.",
   "Hör på det här. Det låg i mitt skåp nu igen.":
     "Listen to this. It was in my locker again.",
   "”Din röst är bryggeriets lunchvissla. / Den säger mig att det är dags för lunch, / och för dig.”":
@@ -199,7 +190,7 @@ export const STORY: Record<string, string> = {
     "That pleases me. That you always the same thing answer.",
   "Han sitter alltid på den nedre laven. ”Det är hjärtat. Läkaren har sagt till mig.” En svettdroppe rinner längs ärret.":
     "He always sits on the lower bench. “It is my heart. Doctor’s orders.” A drop of sweat runs along the scar.",
-  "Han skriver långsamt en rad i sällskapets loggbok. Sedan läskar han den, slår igen boken och tittar på klockan.":
+  "Han skriver långsamt en rad i sällskapets loggbok. Sedan torkar han bläcket med läskpapper, slår igen boken och tittar på klockan.":
     "He slowly writes a line in the society’s logbook. Then he blots it, shuts the book and looks at the clock.",
   "Tack ska ni ha, badmästarn. Allt är i sin ordning.":
     "Thank you, keeper. All is in order.",
@@ -265,10 +256,8 @@ export const STORY: Record<string, string> = {
   "Mina damer och herrar, nu stänger vi. Ni har tolv minuter på er att klä på er. Jag räknar in alla innan jag låser.":
     "Ladies and gentlemen, we are closing. You have twelve minutes to get dressed. I will count everyone before I lock up.",
   "Lås omklädningsrummet": "Lock the changing room",
-  "I skåp 7 hänger Andreas kläder kvar. Där är rocken, hatten och de välputsade skorna med snörena instoppade. Han brukar vara först med att klä på sig.":
-    "Andreas’s clothes are still in locker 7: his coat, his hat and his well-polished shoes with the laces tucked in. He is usually the first to get dressed.",
-  "En returbiljett sticker upp ur rockfickan. Det står Hornstull–Sätra på den, och den är stämplad i kväll.":
-    "A return ticket is sticking out of the coat pocket. It says Hornstull–Sätra, and it was stamped this evening.",
+  "I skåp 7 hänger Attilas kläder kvar. Där är rocken, hatten och de välputsade skorna med snörena instoppade. Han brukar vara först med att klä på sig.":
+    "Attila’s clothes are still in locker 7: his coat, his hat and his well-polished shoes with the laces tucked in. He is usually the first to get dressed.",
   "Han har aldrig gått sist härifrån förut.":
     "He has never been the last to leave before.",
   "Se efter om han är kvar i bastun": "See if he is still in the sauna",
@@ -288,11 +277,11 @@ export const STORY: Record<string, string> = {
     "On the ice by the ladder lie his glasses, neatly folded, as if he were only going to wash his face. In the light of your lantern you see a white towel with a gold border, under the ice.",
   "Säg hans namn.": "Say his name.",
   "Säg ingenting.": "Say nothing.",
-  "Andreas?": "Andreas?",
+  "Attila?": "Attila?",
   "Det var alltid han som sa andras namn.":
     "It was always he who said other people’s names.",
-  "Andreas badar ju aldrig. ”Jag är ingen säl”, brukar han säga.":
-    "But Andreas never swims. “I’m a sauna man, not a seal,” he likes to say.",
+  "Attila badar ju aldrig. ”Jag är ingen säl”, brukar han säga.":
+    "But Attila never swims. “I’m a sauna man, not a seal,” he likes to say.",
   "Backa, allihop! Ni också, badmästarn. Gå bort från däcket.":
     "Stand back, everyone! You too, keeper. Get away from the deck.",
   "Alla fem går rakt över spåren.":
@@ -331,8 +320,8 @@ export const STORY: Record<string, string> = {
     "This is Radiotjänst. A cold front is moving in over Lake Mälaren. The Liljeholm bridge will stay open all night for the steamer Birgitta, which is frozen in at Långholmen. Traffic is expected to resume at dawn.",
   "Ingen vill vara ute i kylan, så alla sitter i bastun. På tredje brädan från kaminen sitter det ingen.":
     "Nobody wants to be out in the cold, so everyone is in the sauna. On the third board from the stove, nobody is sitting.",
-  "Grinden till landgången är låst, och direktören har lagt nyckeln i loggboken.":
-    "The gate to the gangway is locked, and the Director has put the key in the logbook.",
+  "Grinden till landgången är låst, och direktören har nyckeln.":
+    "The gate to the gangway is locked, and the Director has the key.",
   "Tryck på någon för att titta närmare på dem, eller gå vidare.":
     "Tap someone to take a closer look at them, or carry on.",
   "Gå vidare": "Carry on",
@@ -361,8 +350,8 @@ export const STORY: Record<string, string> = {
     "He hasn’t fainted in eleven years. That’s why he always stopped at three ladles.",
   "Någon gång ska vara den första, badmästarn.":
     "There is a first time for everything, keeper.",
-  "Andreas går aldrig ut på däcket. Han sitter alltid i omklädningsrummet och blundar när han ska svalka sig.":
-    "Andreas never goes out on the deck. When he wants to cool off he always sits in the changing room with his eyes closed.",
+  "Attila går aldrig ut på däcket. Han sitter alltid i omklädningsrummet och blundar när han ska svalka sig.":
+    "Attila never goes out on the deck. When he wants to cool off he always sits in the changing room with his eyes closed.",
   "Han doppade sig aldrig, inte en enda gång på elva år.":
     "He never went in the water, not once in eleven years.",
   "Då var väl det också första gången. Fortsätt.":
@@ -383,8 +372,8 @@ export const STORY: Record<string, string> = {
     "I heard someone shout my name in the dark.",
   "Ni hörde flyglarmet, badmästarn. Man hör så mycket konstigt när det är mörkt.":
     "You heard the siren, keeper. One hears so many strange things in the dark.",
-  "Var Andreas verkligen ensam där ute? Jag skrapade ju däcket klockan nio, så alla spår måste ha kommit efter det.":
-    "Was Andreas really alone out there? I scraped the deck at nine, so any prints must have come after that.",
+  "Var Attila verkligen ensam där ute? Jag skrapade ju däcket klockan nio, så alla spår måste ha kommit efter det.":
+    "Was Attila really alone out there? I scraped the deck at nine, so any prints must have come after that.",
   "Han var inte ensam. Jag skrapade däcket klockan nio, och efter det har två personer gått till stegen. Bara en av dem kom tillbaka.":
     "He wasn’t alone. I scraped the deck at nine, and after that two people walked to the ladder. Only one of them came back.",
   "Såg ni fotspår i mörkret, med en lykta?":
@@ -585,24 +574,15 @@ export const STORY: Record<string, string> = {
     "Who wrote the poem? Choose two clues.",
   "Titta på handstilen. Var brukar du se den varje torsdag?":
     "Look at the handwriting. Where do you see it every Thursday?",
-  "Handstilen lutar likadant och har samma öglor. Det är Andreas som har skrivit båda.":
-    "The writing slants the same way and has the same loops. Andreas wrote them both.",
-  "Andreas var ingen spion. Han var bara kär. Varför skulle någon vilja döda honom?":
-    "Andreas wasn’t a spy. He was just in love. Why would anyone want to kill him?",
-  "Men han ville aldrig säga var han bodde, inte på elva år! Så gör man bara om man har något att dölja.":
-    "But he would never say where he lived, not in eleven years! You only do that if you’ve got something to hide.",
-  "Varför ville Andreas inte säga var han bodde? Välj två ledtrådar.":
-    "Why wouldn’t Andreas say where he lived? Choose two clues.",
-  "Tänk på svågern som tar sju skopor och ändå har kofta på sig. Och på biljetten i rockfickan.":
-    "Think of the brother-in-law who takes seven ladles and still wears a cardigan. And of the ticket in the coat pocket.",
-  "Teslan stod han för. Men han lät hellre folk tro att han hade något att dölja än erkände att han kom från Sätra.":
-    "He owned up to the Tesla. But he would rather let people think he had something to hide than admit that he came from Sätra.",
-  "När det var för kallt för Teslan åkte han buss, lilla vän. Då gick han av en hållplats för tidigt, så att ingen skulle se var han kom ifrån.":
-    "When it was too cold for the Tesla he took the bus, dear. And he got off one stop early, so that nobody would see where he’d come from.",
-  "Från Sätra? Stackars karl.": "From Sätra? Poor fellow.",
-  "Och Tesla.": "And Tesla.",
-  "”Stackars Andreas”, säger Agda tyst för sig själv.":
-    "“Poor Andreas,” Agda says quietly to herself.",
+  "Handstilen lutar likadant och har samma öglor. Det är Attila som har skrivit båda.":
+    "The writing slants the same way and has the same loops. Attila wrote them both.",
+  "Attila var ingen spion. Han var bara kär. Varför skulle någon vilja döda honom?":
+    "Attila wasn’t a spy. He was just in love. Why would anyone want to kill him?",
+  "Kär i hemlighet, och så körde han Tesla. Stackars karl.":
+    "Secretly in love, and he drove a Tesla. Poor fellow.",
+  "Tesla.": "Tesla.",
+  "”Stackars Attila”, säger Agda tyst för sig själv.":
+    "“Poor Attila,” Agda says quietly to herself.",
   "Var fick du tag på dikten, Kullberg?":
     "Where did you get hold of the poem, Kullberg?",
   Pappret: "The paper",
@@ -662,8 +642,8 @@ export const STORY: Record<string, string> = {
   "Följ spåren till vedboden": "Follow the prints to the woodshed",
   "Titta i omklädningsrummet först": "Look in the changing room first",
   "Gå till skåp 7": "Go to locker 7",
-  "Det är ingen i omklädningsrummet. I skåp 7 ligger Andreas saker kvar, en vikt skjorta och ett paket i papper från bageriet.":
-    "There is nobody in the changing room. Andreas’s things are still in locker 7, a folded shirt and a parcel in bakery paper.",
+  "Det är ingen i omklädningsrummet. I skåp 7 ligger Attilas saker kvar, en vikt skjorta och ett paket i papper från bageriet.":
+    "There is nobody in the changing room. Attila’s things are still in locker 7, a folded shirt and a parcel in bakery paper.",
   "Det står ditt namn på paketet. Det var tänkt till nästa torsdag.":
     "Your name is on the parcel. It was meant for next Thursday.",
   "Öppna luckan i vedboden": "Open the hatch in the woodshed",
@@ -712,8 +692,8 @@ export const STORY: Record<string, string> = {
     "He spoke softly and kindly, as if to et barn, a child. “Ruhig, Herr Empsson. Ganz ruhig.” Og så, the ice.",
   "Vad säger det om mannen vid stegen? Välj två ledtrådar.":
     "What does that say about the man by the ladder? Choose two clues.",
-  "Vilket språk talade mannen som gick med Andreas till stegen?":
-    "What language did the man who walked Andreas to the ladder speak?",
+  "Vilket språk talade mannen som gick med Attila till stegen?":
+    "What language did the man who walked Attila to the ladder speak?",
   "Tyska. Herregud. Då är… då är det ju mitt fel.":
     "German. Good God. Then it’s… then it’s my fault.",
   "”Vad var det du sålde?”": "“What did you sell?”",
@@ -788,14 +768,14 @@ export const STORY: Record<string, string> = {
     "Agda has rope burns on both palms. You get those from hauling a boat.",
   "Det här är Radiotjänst. Klockan är tre. Ångaren Birgitta har kommit loss, och klockan sex stängs Liljeholmsbron så att trafiken kan komma i gång igen.":
     "This is Radiotjänst. It is three o’clock. The steamer Birgitta has broken free, and at six the Liljeholm bridge will close so that traffic can resume.",
-  "Mannen vid stegen letade efter Schwalbe, en stammis som svarar något om tre skopor. Det gjorde ju Andreas varje torsdag.":
-    "The man by the ladder was looking for Schwalbe, a regular who answers something about three ladles. And that is what Andreas did every Thursday.",
+  "Mannen vid stegen letade efter Schwalbe, en stammis som svarar något om tre skopor. Det gjorde ju Attila varje torsdag.":
+    "The man by the ladder was looking for Schwalbe, a regular who answers something about three ladles. And that is what Attila did every Thursday.",
   "Vad trodde han att han hade hört? Välj två ledtrådar.":
     "What did he think he had heard? Choose two clues.",
-  "Vem frågar ”Får jag kasta på?” varje torsdag, och vad brukar Andreas svara?":
-    "Who asks “May I throw water?” every Thursday, and what does Andreas always answer?",
-  "Andreas har fått kodfrågan hundra gånger och svarat rätt varje gång, utan att veta om det. Men någon måste ha hittat på koden.":
-    "Andreas has been asked the code question a hundred times and given the right answer every time, without knowing it. But someone must have made up the code.",
+  "Vem frågar ”Får jag kasta på?” varje torsdag, och vad brukar Attila svara?":
+    "Who asks “May I throw water?” every Thursday, and what does Attila always answer?",
+  "Attila har fått kodfrågan hundra gånger och svarat rätt varje gång, utan att veta om det. Men någon måste ha hittat på koden.":
+    "Attila has been asked the code question a hundred times and given the right answer every time, without knowing it. But someone must have made up the code.",
   "Fråga dem om du får kasta på, så får du höra vad de svarar.":
     "Ask them if you may throw water, and hear what they answer.",
   Pertti: "Pertti",
@@ -830,23 +810,23 @@ export const STORY: Record<string, string> = {
   "För elva år sedan gav jag honom regeln för att han skulle sluta svimma. Sedan började jag använda den som kod.":
     "Eleven years ago I gave him the rule so that he would stop fainting. Then I started using it as a code.",
   "”Du utnyttjade honom.”": "“You used him.”",
-  "”Varför just Andreas?”": "“Why Andreas?”",
+  "”Varför just Attila?”": "“Why Attila?”",
   "Ja. Jag gömde mig bakom honom utan att fråga om lov. Det är mitt fel, och det får jag leva med.":
     "Yes. I hid behind him without asking his leave. That is my fault, and I’ll have to live with it.",
   "Det är ju ingen som lägger märke till en bokhållare som tar tre skopor. Jag frågade honom aldrig om lov, och det får jag leva med.":
     "Nobody notices a bookkeeper who takes three ladles. I never asked his leave, and I’ll have to live with that.",
-  "I år har jag hjälpt fyrtioåtta människor över fjärden. I natt kom elva till över, medan den där mannen höll på med stackars Andreas.":
-    "This year I’ve helped forty-eight people across the bay. Eleven more got over tonight, while that man was busy with poor Andreas.",
+  "I år har jag hjälpt fyrtioåtta människor över fjärden. I natt kom elva till över, medan den där mannen höll på med stackars Attila.":
+    "This year I’ve helped forty-eight people across the bay. Eleven more got over tonight, while that man was busy with poor Attila.",
   "Är du ens åttioett år?": "Are you even eighty-one?",
   "Det säger jag bara till dig. Alla här har fått höra olika saker om mig, lilla vän. Då kan ingen råka berätta något som stämmer.":
     "That’s only what I’ve told you. Everyone here has heard something different about me, dear. That way nobody can let slip anything true.",
   "Jag stod här i hörnet med min blå lampa och såg två personer gå mot stegen. Den ena hade träskor. Jag trodde att de letade efter mig, så jag släckte lampan och stod alldeles stilla.":
     "I stood here in the corner with my blue lamp and saw two people walking to the ladder. One of them wore clogs. I thought they were looking for me, so I put out the lamp and stood quite still.",
   "Ja, det var jag.": "Yes, that was me.",
-  "Du var bara tre steg ifrån honom, och han hade redan hört dig. Hade du gått fram hade du legat bredvid Andreas nu.":
-    "You were only three steps away from him, and he had already heard you. If you’d gone any closer, you would be lying next to Andreas now.",
-  "Han ropade på dig. Hade du gått dit hade du gått rakt på den där mannen, och då hade du legat bredvid Andreas nu.":
-    "He was calling for you. If you’d gone there you would have walked straight into that man, and you would be lying next to Andreas now.",
+  "Du var bara tre steg ifrån honom, och han hade redan hört dig. Hade du gått fram hade du legat bredvid Attila nu.":
+    "You were only three steps away from him, and he had already heard you. If you’d gone any closer, you would be lying next to Attila now.",
+  "Han ropade på dig. Hade du gått dit hade du gått rakt på den där mannen, och då hade du legat bredvid Attila nu.":
+    "He was calling for you. If you’d gone there you would have walked straight into that man, and you would be lying next to Attila now.",
   "Förlåt mig, lilla vän. Men jag skulle göra om det.":
     "Forgive me, dear. But I would do it again.",
   "”Jag vet.”": "“I know.”",
@@ -857,8 +837,8 @@ export const STORY: Record<string, string> = {
     "At dawn I’ll say whatever it takes to get her out. Remember that, dear.",
   "Badmästarn och fru Wallin! Vad är det ni tittar på där ute?":
     "Keeper and Mrs Wallin! What are you looking at out there?",
-  "Hon har räddat fyrtioåtta människor. Men Andreas fick aldrig veta vad han hjälpte till med.":
-    "She has saved forty-eight people. But Andreas never got to know what he was helping with.",
+  "Hon har räddat fyrtioåtta människor. Men Attila fick aldrig veta vad han hjälpte till med.":
+    "She has saved forty-eight people. But Attila never got to know what he was helping with.",
   "”Vi tittar på stjärnorna.”": "“We’re looking at the stars.”",
   "”Det är hon som är Schwalbe.”": "“She is Schwalbe.”",
   "Vi tittar på stjärnorna, direktörn.":
@@ -869,8 +849,8 @@ export const STORY: Record<string, string> = {
     "You see more of them the longer you stand here, Director.",
   "Han tittar på dig, på henne och på dig igen. Sedan går han, och för en gångs skull glömmer han att räkna stegen.":
     "He looks at you, at her and at you again. Then he leaves, and for once he forgets to count his steps.",
-  "Det är hon som är Schwalbe. Det där med tre skopor var hennes kod, och det visste inte Andreas om.":
-    "She is Schwalbe. The three ladles were her code, and Andreas didn’t know about it.",
+  "Det är hon som är Schwalbe. Det där med tre skopor var hennes kod, och det visste inte Attila om.":
+    "She is Schwalbe. The three ladles were her code, and Attila didn’t know about it.",
   "Schwalbe.": "Schwalbe.",
   "Han säger det mjukt, med perfekt tyskt uttal. Det är inte första gången han säger det ordet.":
     "He says it softly, with a perfect German accent. It isn’t the first time he has said that word.",
@@ -887,8 +867,8 @@ export const STORY: Record<string, string> = {
     "The others have fallen asleep in the warmth. Even Pertti’s snores go short, short, long. You have an hour.",
   "Pertti och Vivi har satt sig så långt från dig som de kan. Agda är vaken och sitter med händerna i knät. Stickningen har hon lagt undan.":
     "Pertti and Vivi have sat as far away from you as they can. Agda is awake, with her hands in her lap. She has put her knitting away.",
-  "Nu är det bara en sak kvar. Vem var det i träskor som gick med Andreas till stegen?":
-    "There’s only one thing left now. Who was it in clogs that walked Andreas to the ladder?",
+  "Nu är det bara en sak kvar. Vem var det i träskor som gick med Attila till stegen?":
+    "There’s only one thing left now. Who was it in clogs that walked Attila to the ladder?",
   Träskostället: "The clog rack",
   Loggboken: "The logbook",
   "Kallfors sover": "Kallfors is asleep",
@@ -981,8 +961,8 @@ export const STORY: Record<string, string> = {
     "It was an accident. I saw it myself.",
   "Hon tittar i golvet när hon säger det. Under handen har hon nyckeln till omklädningsrummet. Agdas ledtrådar har alltid stämt, men inte den här gången.":
     "She looks at the floor as she says it. Under her hand is the key to the changing room. Agda’s hints have always been true, but not this time.",
-  "Nej, direktörn. Det var ni som gick med Andreas till stegen.":
-    "No, Director. You were the one who walked Andreas to the ladder.",
+  "Nej, direktörn. Det var ni som gick med Attila till stegen.":
+    "No, Director. You were the one who walked Attila to the ladder.",
   "Alla håller andan. Det knäpper i kaminen.":
     "Everyone holds their breath. The stove crackles.",
   "Jaså. Då får vi ta det från början, och ordentligt den här gången.":
@@ -994,8 +974,8 @@ export const STORY: Record<string, string> = {
     "At 21:45 I wrote that the drill was completed and that all was in order.",
   "Jag har inte satt min fot på däcket i natt. Mina fötter tål inte kylan.":
     "I have not set foot on the deck tonight. My feet cannot take the cold.",
-  "Herr Empsson var spion. Han ville aldrig säga var han bodde, och alla förstår väl varför.":
-    "Mr Empsson was a spy. He would never say where he lived, and I think we all understand why.",
+  "Herr Empsson var spion. Varje torsdag smög han omkring med hemliga papper, och alla förstår väl varför.":
+    "Mr Empsson was a spy. Every Thursday he crept about with secret papers, and I think we all understand why.",
   "Jag är en svensk affärsman. Ärret fick jag i en kälkolycka i Falun 1911.":
     "I am a Swedish businessman. I got the scar in a sledging accident in Falun in 1911.",
   "Satt Kallfors verkligen i omklädningsrummet? Det var ju någon annan där under övningen.":
@@ -1023,17 +1003,10 @@ export const STORY: Record<string, string> = {
     "I was only three steps away. I saw you fold his glasses.",
   "Ni såg en skugga, badmästarn. Det kunde ha varit vem som helst.":
     "You saw a shadow, keeper. It could have been anyone.",
-  "Han ville inte säga var han bodde, för han bodde i Sätra.":
-    "He wouldn’t say where he lived because he lived in Sätra.",
-  "Det blir alldeles tyst i bastun.": "The sauna goes completely silent.",
-  "I Sätra? Det gör honom knappast mindre misstänkt.":
-    "In Sätra? That hardly makes him less suspicious.",
-  "Det betyder att han hade god smak, direktörn. Han åkte ju hela vägen hit.":
-    "It means he had good taste, Director. He came all the way here, after all.",
-  "Andreas hade sina hemligheter, men han var ingen spion. Vad var det han skrev varje torsdag?":
-    "Andreas had his secrets, but he was no spy. What was it he wrote every Thursday?",
-  "Andreas var ingen spion. Han skrev dikter, varje torsdag i hundrafyrtiotre veckor.":
-    "Andreas wasn’t a spy. He wrote poems, every Thursday for a hundred and forty-three weeks.",
+  "Attila hade sina hemligheter, men han var ingen spion. Vad var det han skrev varje torsdag?":
+    "Attila had his secrets, but he was no spy. What was it he wrote every Thursday?",
+  "Attila var ingen spion. Han skrev dikter, varje torsdag i hundrafyrtiotre veckor.":
+    "Attila wasn’t a spy. He wrote poems, every Thursday for a hundred and forty-three weeks.",
   "Till mig.": "To me.",
   "Har han verkligen fått ärret i en kälkolycka? Vad var det Kullberg berättade om herrarna på legationen?":
     "Did he really get the scar in a sledging accident? What was it Kullberg said about the gentlemen at the legation?",
@@ -1076,7 +1049,7 @@ export const STORY: Record<string, string> = {
     "Me too. That was what we agreed, wasn’t it?",
   "Kom överens? Jaså, badmästarn håller också reda på vad folk har för sig. Då har ni lärt er något av mig.":
     "Agreed? I see, so the keeper also keeps track of what people get up to. Then you have learned something from me.",
-  "Jag med. För Andreas skull.": "Me too. For Andreas.",
+  "Jag med. För Attilas skull.": "Me too. For Attila.",
   "Jag har ändå inget kvar att sälja. Jag med.":
     "I’ve nothing left to sell anyway. Me too.",
   "Kullberg säger ingenting. Han drar handduken tätare om sig.":
@@ -1127,8 +1100,8 @@ export const STORY: Record<string, string> = {
     "Hand Kallfors over to Agda’s friends",
   "Överlämna Kallfors till Vivis vänner":
     "Hand Kallfors over to Vivi’s friends",
-  "Det var han som gick med Andreas till stegen, konstapeln. Han har erkänt på två språk.":
-    "He’s the one who walked Andreas to the ladder, Constable. He has confessed in two languages.",
+  "Det var han som gick med Attila till stegen, konstapeln. Han har erkänt på två språk.":
+    "He’s the one who walked Attila to the ladder, Constable. He has confessed in two languages.",
   "Olsson sätter handbojor på Kallfors, men han sitter fortfarande fast. Det krävs en hink varmt vatten och en god stund innan han kommer loss.":
     "Olsson puts handcuffs on Kallfors, but he is still stuck. It takes a bucket of hot water and quite some time to get him loose.",
   "På måndagen hämtar legationen honom med bil, och redan samma kväll sitter han på ett tåg söderut. Men i polisens papper står hans namn, och bredvid det står det ”mord”.":
@@ -1202,8 +1175,8 @@ export const STORY: Record<string, string> = {
     "Kallfors talked for a long time in Östermalm, in a language he didn’t think he knew.",
   "En kanelbulle i papper från bageriet, med ditt namn i den där fina handstilen. Den låg kvar i skåp 7.":
     "A cinnamon bun in bakery paper, with your name in that fine handwriting. It was still in locker 7.",
-  "Han beställde alltid en vecka i förväg. Bageriet visste inte vad som hade hänt. Och Teslan står kvar i Sätra och laddar. Det är ingen som vill ha den.":
-    "He always ordered a week in advance. The bakery didn’t know what had happened. And the Tesla is still in Sätra, charging. Nobody wants it.",
+  "Han beställde alltid en vecka i förväg. Bageriet visste inte vad som hade hänt. Och Teslan står kvar hemma hos honom och laddar. Det är ingen som vill ha den.":
+    "He always ordered a week in advance. The bakery didn’t know what had happened. And the Tesla is still at his house, charging. Nobody wants it.",
   "Pertti lägger bullen i din hand och tittar länge på den.":
     "Pertti puts the bun in your hand and looks at it for a long time.",
   "{name}.": "{name}.",
@@ -1301,8 +1274,8 @@ export const STORY: Record<string, string> = {
     "An envelope has come from the Söder Police as well. In it is a receipt for one krona, made out to you. They have misspelt your name.",
   "Klockan blir sex och sedan sju. Bastun är varm, men det kommer ingen.":
     "Six o’clock comes, and then seven. The sauna is hot, but nobody turns up.",
-  "En kanelbulle i papper från bageriet. Den låg i skåp 7. Andreas hade beställt den i förväg, och han ville aldrig ha något i gengäld.":
-    "A cinnamon bun in bakery paper. It was in locker 7. Andreas had ordered it in advance, and he never wanted anything in return.",
+  "En kanelbulle i papper från bageriet. Den låg i skåp 7. Attila hade beställt den i förväg, och han ville aldrig ha något i gengäld.":
+    "A cinnamon bun in bakery paper. It was in locker 7. Attila had ordered it in advance, and he never wanted anything in return.",
   "Agda har hängt en halsduk på dörren, men hon kom aldrig in. Hon har stickat in ett ord i den. Det står TACK, eller om det är TAKT. Du är inte säker.":
     "Agda has hung a scarf on the door, but she never came in. She has knitted a word into it. It says THANKS, or possibly TANKS. You aren’t sure.",
   "Handen gör det av sig själv. Kort, kort, långt. Det betyder: är vi ensamma?":
@@ -1332,8 +1305,8 @@ export const STORY: Record<string, string> = {
     "And you, keeper? Was it an accident?",
   "Berätta allt": "Tell him everything",
   "”Det var en olycka.”": "“It was an accident.”",
-  "Han gick med Andreas till stegen. Jag fick en krona för att hålla det mörkt.":
-    "He walked Andreas to the ladder. I was given a krona to keep it dark.",
+  "Han gick med Attila till stegen. Jag fick en krona för att hålla det mörkt.":
+    "He walked Attila to the ladder. I was given a krona to keep it dark.",
   "Då står badmästarns ord mot direktörens. Men jag skriver ner det i alla fall, och med bläck.":
     "Then it’s the keeper’s word against the Director’s. But I’ll write it down all the same, and in ink.",
   "Kallfors ler. Men han släpper inte pennan med blicken förrän Olsson har skrivit klart.":
@@ -1376,8 +1349,8 @@ export const STORY: Record<string, string> = {
     "The police report says it was an accident. You have signed it.",
   "Någon har sagt nej till direktören. Hela Söder pratar om det.":
     "Someone has said no to the Director. All of Söder is talking about it.",
-  "Andreas regel gäller fortfarande. Direktören har aldrig klarat den tredje skopan.":
-    "Andreas’s rule still stands. The Director has never managed the third ladle.",
+  "Attilas regel gäller fortfarande. Direktören har aldrig klarat den tredje skopan.":
+    "Attila’s rule still stands. The Director has never managed the third ladle.",
   "Kullberg sa aldrig något. Han hade slutat tro på dig långt före gryningen.":
     "Kullberg never said a word. He had stopped believing you long before dawn.",
   "Du håller ett öga på Agda. Hon märker det, och flyttar stickningen så att du ska se bättre.":
@@ -1390,17 +1363,17 @@ export const STORY: Record<string, string> = {
     "You keep an eye on Pertti. He looks back until you are the one who looks away.",
   "Du håller ett öga på Vivi Strand. Hon är van vid att folk tittar, men inte på det här sättet.":
     "You keep an eye on Vivi Strand. She is used to being looked at, but not like this.",
-  "Pertti blev rädd när Andreas räknade hans kast. Kullberg har femhundra kronor som han inte kan förklara. Vivi hotade honom. Agda var ute vid stegen. Och direktören ville ha det mörkt.":
-    "Pertti was frightened when Andreas counted his throws. Kullberg has five hundred kronor he can’t explain. Vivi threatened him. Agda was out by the ladder. And the director wanted it dark.",
+  "Pertti blev rädd när Attila räknade hans kast. Kullberg har femhundra kronor som han inte kan förklara. Vivi hotade honom. Agda var ute vid stegen. Och direktören ville ha det mörkt.":
+    "Pertti was frightened when Attila counted his throws. Kullberg has five hundred kronor he can’t explain. Vivi threatened him. Agda was out by the ladder. And the director wanted it dark.",
   "Vem tror du själv att det var?": "Who do you think it was?",
   "Folk har svårare att ljuga när det är varmt. Men blir det för varmt går de sin väg.":
     "People find it harder to lie when it’s hot. But if it gets too hot, they leave.",
-  "Andreas hade räknat dina kast. Du sa åt honom att låta bli.":
-    "Andreas had counted your throws. You told him not to.",
+  "Attila hade räknat dina kast. Du sa åt honom att låta bli.":
+    "Attila had counted your throws. You told him not to.",
   "Han säger inget mer. Men nu tittar alla på honom.":
     "He says no more. But now everyone is looking at him.",
-  "Andreas skötte dina böcker. Han hade frågat om femhundra kronor.":
-    "Andreas kept your books. He had asked about five hundred kronor.",
+  "Attila skötte dina böcker. Han hade frågat om femhundra kronor.":
+    "Attila kept your books. He had asked about five hundred kronor.",
   "Frågat, ja! Man slår väl inte ihjäl sin bokhållare för en fråga! Då skulle det inte finnas några kvar!":
     "Asked, yes! You don’t kill your bookkeeper over a question! There would be none left!",
   "Du var ute vid stegen redan före åtta. Jag såg dina spår.":
@@ -1417,8 +1390,8 @@ export const STORY: Record<string, string> = {
   "Kallfors säger att han satt i omklädningsrummet hela tiden. Men där var det bara Kullberg. Kallfors ljuger.":
     "Kallfors says he sat in the changing room the whole time. But only Kullberg was in there. Kallfors is lying.",
   "Vem hittade på koden?": "Who came up with the code?",
-  "Vem lärde Andreas regeln den där första vintern? Och vem svarade precis likadant nyss?":
-    "Who taught Andreas the rule that first winter? And who gave exactly the same answer just now?",
+  "Vem lärde Attila regeln den där första vintern? Och vem svarade precis likadant nyss?":
+    "Who taught Attila the rule that first winter? And who gave exactly the same answer just now?",
   "”Det var din röst jag hörde.”": "“It was your voice I heard.”",
   "Det är bara någon som tar sig ett dopp, lilla vän. Det var du som sa det.":
     "It’s only someone taking a dip, dear. You were the one who said it.",

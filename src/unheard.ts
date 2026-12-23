@@ -97,7 +97,7 @@ export const empty = async (
   story.clock("19:00")
   await story.closeup(
     bun(story.name),
-    "En kanelbulle i papper från bageriet. Den låg i skåp 7. Andreas hade beställt den i förväg, och han ville aldrig ha något i gengäld.",
+    "En kanelbulle i papper från bageriet. Den låg i skåp 7. Attila hade beställt den i förväg, och han ville aldrig ha något i gengäld.",
   )
   if (kept)
     await story.narrate(
@@ -190,7 +190,7 @@ export const accident = async (
   if (self === 0) {
     await story.say(
       "keeper",
-      "Han gick med Andreas till stegen. Jag fick en krona för att hålla det mörkt.",
+      "Han gick med Attila till stegen. Jag fick en krona för att hålla det mörkt.",
     )
     await story.say(
       "olsson",
@@ -274,6 +274,6 @@ export const accident = async (
       : "I polisens papper står det att det var en olycka. Du har skrivit under.",
     answer === 0
       ? "Någon har sagt nej till direktören. Hela Söder pratar om det."
-      : "Andreas regel gäller fortfarande. Direktören har aldrig klarat den tredje skopan.",
+      : "Attilas regel gäller fortfarande. Direktören har aldrig klarat den tredje skopan.",
   ])
 }

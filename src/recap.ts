@@ -11,12 +11,12 @@ export const recap = (chapter: Chapter, flags: Flags): string[] =>
       "Det är torsdag den 25 november 1943, och du är badmästare på Hornstulls Bad & Bastu.",
     ],
     ch1: [
-      "Andreas Empsson är död. Hans glasögon låg hopfällda på isen vid stegen.",
+      "Attila Empsson är död. Hans glasögon låg hopfällda på isen vid stegen.",
       "Direktör Kallfors säger att det var en olycka, och polisen kommer inte förrän i gryningen.",
-      "Men Andreas doppade sig aldrig, och någon gick med honom till stegen.",
+      "Men Attila doppade sig aldrig, och någon gick med honom till stegen.",
     ],
     ch2: [
-      "Andreas gick barfota till stegen, och någon i träskor gick med honom.",
+      "Attila gick barfota till stegen, och någon i träskor gick med honom.",
       "Den personen är kvar på pontonen, för grinden är låst.",
       "Nu vill du veta vad alla gjorde när det var mörkt.",
     ],
@@ -28,7 +28,7 @@ export const recap = (chapter: Chapter, flags: Flags): string[] =>
       "Det prasslar i Kullbergs handduk när han rör sig.",
     ],
     ch4: [
-      "Andreas var ingen spion. Han skrev dikter till Vivi, och han skämdes för att han bodde i Sätra.",
+      "Attila var ingen spion. Han skrev dikter till Vivi varje torsdag.",
       "Kullberg tog en av dikterna när han letade igenom skåpen i mörkret.",
       "När han förstod att det bara var en dikt gick han rakt ut i kylan.",
     ],
@@ -41,13 +41,13 @@ export const recap = (chapter: Chapter, flags: Flags): string[] =>
     ],
     ch6: [
       "Det är Agda som är Schwalbe. Hon har hjälpt fyrtioåtta människor över fjärden.",
-      "Mannen vid stegen trodde att det var Andreas, för han svarade alltid rätt på hennes kod.",
+      "Mannen vid stegen trodde att det var Attila, för han svarade alltid rätt på hennes kod.",
       flags.exposed
         ? "Du har berättat för Kallfors vem hon är."
         : "Du har inte berättat för Kallfors vem hon är.",
     ],
     dawn: [
-      "Det var Kallfors som gick med Andreas till stegen, och du höll pontonen mörk åt honom för en krona.",
+      "Det var Kallfors som gick med Attila till stegen, och du höll pontonen mörk åt honom för en krona.",
       kariLocked(flags)
         ? "Kari sitter fortfarande inlåst i omklädningsrummet."
         : "Kallfors skrev ”allt i ordning” i loggboken innan det ens hade blivit mörkt.",

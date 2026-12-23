@@ -8,8 +8,10 @@ import {
   SEAT_Y,
   STONES,
 } from "./scenery.ts"
+import type { BridgeState } from "./bridge.ts"
+import { iceStrips, type IceState } from "./ice.ts"
 import { FLOOR_Y, HEIGHT, WIDTH } from "./layout.ts"
-import { nearestFree, Walker, type Point } from "./walker.ts"
+import { nearestFree, stepAll, Walker, type Point } from "./walker.ts"
 
 export const ATLAS = "sprites"
 /** How wide the canvas is. The camera zooms by whole canvas pixels in this. */
@@ -80,10 +82,14 @@ const CLOSE_ZOOM = 5
 const ELBOW_ROOM = 14
 /** Those on the upper bench sit high enough to be seen over a shoulder. */
 const LEG_ROOM = 8
+/** How far someone steps out on the deck to walk around another. */
+const ASIDE = 4
 const SHADE_X = 246
 /** The swan keeps to the water between the sauna and the ladder. */
-const SWAN_X = 208
-const SWAN_ROAM = 22
+/** The funnel of the steamer that is stuck at the bridge. */
+const FUNNEL = { x: 237, y: 93 }
+const SWAN_X = 194
+const SWAN_ROAM = 14
 const SWAN_Y = 168
 /** How long he flaps, in seconds, and the wings up, out, down and out again. */
 const FLAP = 1.3
@@ -135,7 +141,12 @@ export class LadlesScene extends Phaser.Scene {
   private glasses!: Phaser.GameObjects.Graphics
   private hotspot: Point | null = null
   private ice!: Phaser.GameObjects.Graphics
-  private iceState: "broken" | "hole" | "whole" = "whole"
+  private iceState: IceState = "whole"
+  /** What the ice was last drawn as. It is only drawn again if it changes. */
+  private iceDrawn = ""
+  private bridge: BridgeState = "closed"
+  private land!: Phaser.GameObjects.Image
+  private smoke!: Phaser.GameObjects.Graphics
   private lit = false
   private markers!: Phaser.GameObjects.Graphics
   private prints: Print[] = []
@@ -188,7 +199,8 @@ export class LadlesScene extends Phaser.Scene {
     image(0, 0, "sky_night", -10)
     image(0, -60, "stars", -9.5).setAlpha(0.5).setFlipY(true)
     image(0, 0, "stars", -9.5).setAlpha(0.8)
-    image(0, 0, "land_dusk", -5).setTint(0xb8c0e0)
+    this.land = image(0, 0, "land_dusk", -5).setTint(0xb8c0e0)
+    this.smoke = this.add.graphics().setDepth(-4.78)
     this.add
       .rectangle(0, HEIGHT, WIDTH, BEYOND, 0x0e142d)
       .setOrigin(0, 0)
@@ -488,7 +500,14 @@ export class LadlesScene extends Phaser.Scene {
     camera.centerOn(x, camera.scrollY + camera.height / 2)
   }
 
-  setIce(state: "broken" | "hole" | "whole") {
+  setBridge(state: BridgeState) {
+    this.bridge = state
+    const suffix = state === "closed" ? "" : `_${state}`
+    this.land.setFrame(`land_dusk${suffix}`)
+    this.cityLights.setFrame(`lights${suffix}`)
+  }
+
+  setIce(state: IceState) {
     this.iceState = state
   }
 
@@ -701,6 +720,7 @@ export class LadlesScene extends Phaser.Scene {
       .setY(SWAN_Y - (this.flapping ? beat % 2 : 0))
     this.renderSweat()
     this.renderIce()
+    this.renderSmoke()
     this.renderPrints()
     this.renderMarkers()
   }
@@ -722,7 +742,7 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   private simulate(dt: number) {
-    for (const actor of this.actors.values()) actor.step(dt * this.pace)
+    stepAll([...this.actors.values()], dt * this.pace)
     if (this.swanTarget !== null) {
       const dx = this.swanTarget - this.swan.x
       if (Math.abs(dx) > 0.5)
@@ -743,18 +763,23 @@ export class LadlesScene extends Phaser.Scene {
     for (const actor of this.actors.values()) {
       const moving = actor.walking
       const walk = Math.floor(this.time0 * 6) % 2
-      const frame = moving
-        ? `${actor.look}_walk${walk}`
-        : `${actor.look}_${actor.pose}`
+      const frame = actor.waiting
+        ? `${actor.look}_stand`
+        : moving
+          ? `${actor.look}_walk${walk}`
+          : `${actor.look}_${actor.pose}`
       const tier =
         actor.y <= SEAT_Y[1] + 0.5 && actor.x < 190
           ? DEPTH.upper
           : actor.y <= SEAT_Y[0] + 0.5 && actor.x < 190
             ? DEPTH.lower
-            : DEPTH.moving
+            : DEPTH.moving + actor.aside * 0.1
       actor.image
         .setFrame(frame)
-        .setPosition(Math.round(actor.x), Math.round(actor.y))
+        .setPosition(
+          Math.round(actor.x),
+          Math.round(actor.y + actor.aside * ASIDE),
+        )
         .setFlipX(actor.flip)
         .setDepth(actor.pose === "swim" && !moving ? DEPTH.water - 0.05 : tier)
     }
@@ -779,23 +804,32 @@ export class LadlesScene extends Phaser.Scene {
     }
   }
 
-  private renderIce() {
-    const g = this.ice.clear()
-    for (let x = 196; x < 384; x += 9) {
-      if (this.iceState !== "whole" && x > 232 && x < 262) continue
-      if (this.iceState === "broken" && x > 222 && x < 270) continue
-      const w = 6 + ((x * 7) % 4)
-      g.fillStyle(0xd8ecf2, 0.55).fillRect(x, 157, w, 2)
-      g.fillStyle(0x9fc4d4, 0.5).fillRect(x + 1, 159, w - 2, 1)
+  /** Smoke from the steamer, for as long as she is stuck. */
+  private renderSmoke() {
+    const g = this.smoke.clear()
+    if (this.bridge !== "stuck") return
+    for (let puff = 0; puff < 5; puff++) {
+      const age = (this.time0 * 0.14 + puff / 5) % 1
+      const size = 2 + Math.round(age * 3)
+      g.fillStyle(0x8a94b4, 0.5 * (1 - age)).fillRect(
+        Math.round(FUNNEL.x - age * 13 + Math.sin(age * 7 + puff)),
+        Math.round(FUNNEL.y - age * 24) - size,
+        size + 1,
+        size,
+      )
     }
-    if (this.iceState === "broken")
-      for (const [x, y, w] of [
-        [226, 158, 4],
-        [233, 160, 3],
-        [258, 159, 5],
-        [265, 161, 3],
-      ] as const)
-        g.fillStyle(0xd8ecf2, 0.75).fillRect(x, y, w, 2)
+  }
+
+  private renderIce() {
+    const roam = Math.abs(this.swan.x - SWAN_X) <= SWAN_ROAM
+    const x = roam ? SWAN_X : Math.round(this.swan.x)
+    const drawn = `${this.iceState} ${x}`
+    if (drawn === this.iceDrawn) return
+    this.iceDrawn = drawn
+    const g = this.ice.clear()
+    const pool = { rx: roam ? SWAN_ROAM + 15 : 18, ry: 9, x, y: SWAN_Y }
+    for (const strip of iceStrips(this.iceState, pool))
+      g.fillStyle(strip.color).fillRect(strip.x, strip.y, strip.w, 1)
   }
 
   private renderPrints() {

@@ -60,7 +60,7 @@ export const dawn = async (ctx: Ctx) => {
   }
   await story.say(
     "keeper",
-    "Nej, direktörn. Det var ni som gick med Andreas till stegen.",
+    "Nej, direktörn. Det var ni som gick med Attila till stegen.",
   )
   await story.narrate("Alla håller andan. Det knäpper i kaminen.")
   await story.say(
@@ -83,7 +83,7 @@ export const dawn = async (ctx: Ctx) => {
         who: "kallfors",
       },
       {
-        text: "Herr Empsson var spion. Han ville aldrig säga var han bodde, och alla förstår väl varför.",
+        text: "Herr Empsson var spion. Varje torsdag smög han omkring med hemliga papper, och alla förstår väl varför.",
         who: "kallfors",
       },
       {
@@ -160,32 +160,13 @@ export const dawn = async (ctx: Ctx) => {
       },
       {
         at: 3,
-        evidence: ["andreasSatra", "satraTicket"],
-        run: async () => {
-          await story.say(
-            "keeper",
-            "Han ville inte säga var han bodde, för han bodde i Sätra.",
-          )
-          await story.narrate("Det blir alldeles tyst i bastun.")
-          await story.say(
-            "kallfors",
-            "I Sätra? Det gör honom knappast mindre misstänkt.",
-          )
-          await story.say(
-            stands.agda ? "agda" : "kullberg",
-            "Det betyder att han hade god smak, direktörn. Han åkte ju hela vägen hit.",
-          )
-        },
-      },
-      {
-        at: 3,
         evidence: ["poemsAndreas", "poem"],
         final: true,
-        hint: "Andreas hade sina hemligheter, men han var ingen spion. Vad var det han skrev varje torsdag?",
+        hint: "Attila hade sina hemligheter, men han var ingen spion. Vad var det han skrev varje torsdag?",
         run: async () => {
           await story.say(
             "keeper",
-            "Andreas var ingen spion. Han skrev dikter, varje torsdag i hundrafyrtiotre veckor.",
+            "Attila var ingen spion. Han skrev dikter, varje torsdag i hundrafyrtiotre veckor.",
           )
           await story.wait(800)
           await story.say("vivi", "Till mig.")
@@ -285,7 +266,7 @@ export const dawn = async (ctx: Ctx) => {
       "Kom överens? Jaså, badmästarn håller också reda på vad folk har för sig. Då har ni lärt er något av mig.",
     )
   } else if (speakers.vivi)
-    await story.say("vivi", "Jag med. För Andreas skull.")
+    await story.say("vivi", "Jag med. För Attilas skull.")
   if (speakers.kullberg)
     await story.say("kullberg", "Jag har ändå inget kvar att sälja. Jag med.")
   else
@@ -421,7 +402,7 @@ export const epilogue = async (ctx: Ctx) => {
   if (fate === 0) {
     await story.say(
       "keeper",
-      "Det var han som gick med Andreas till stegen, konstapeln. Han har erkänt på två språk.",
+      "Det var han som gick med Attila till stegen, konstapeln. Han har erkänt på två språk.",
     )
     await story.narrate(
       "Olsson sätter handbojor på Kallfors, men han sitter fortfarande fast. Det krävs en hink varmt vatten och en god stund innan han kommer loss.",
@@ -579,7 +560,7 @@ export const epilogue = async (ctx: Ctx) => {
   if (kept) {
     await story.say(
       "agda",
-      "Han beställde alltid en vecka i förväg. Bageriet visste inte vad som hade hänt. Och Teslan står kvar i Sätra och laddar. Det är ingen som vill ha den.",
+      "Han beställde alltid en vecka i förväg. Bageriet visste inte vad som hade hänt. Och Teslan står kvar hemma hos honom och laddar. Det är ingen som vill ha den.",
     )
     await story.wait(900)
     await story.say("agda", "God afton, {name}.")

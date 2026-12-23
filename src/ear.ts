@@ -22,6 +22,17 @@ export const FROM = {
 /** How long the ear has to rest on a faint sound to make it out. */
 const REST = 0.45
 
+/** How far a finger hides things to each side of it, and above it. */
+const FINGER = 52
+/** How far below the finger the hand goes on. */
+const HAND = 150
+const MARGIN = 8
+
+type Box = { h: number; w: number; x: number; y: number }
+
+const overlap = (a: Box, b: Box) =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+
 type Spot = {
   at: Place
   element: HTMLElement
@@ -39,6 +50,10 @@ export class Ear {
   private readonly caught: (faint: Faint) => void
   private readonly touch: HTMLElement
   private spots: Spot[] = []
+  /** Everything that sounds now, including what has been caught. */
+  private sounding: Spot[] = []
+  /** True for a finger, which hides what is under it. A mouse does not. */
+  private hides = false
   private point: { x: number; y: number } | null = null
 
   constructor(
@@ -60,6 +75,7 @@ export class Ear {
   private readonly follow = (event: PointerEvent) => {
     const box = this.layer.getBoundingClientRect()
     this.point = { x: event.clientX - box.left, y: event.clientY - box.top }
+    this.hides = event.pointerType !== "mouse"
     this.ring.hidden = false
     this.ring.style.translate = `${this.point.x}px ${this.point.y}px`
     this.listen(0)
@@ -75,7 +91,9 @@ export class Ear {
     element.style.setProperty("--side", `${-at[0] * 100}%`)
     ;(element.lastElementChild as HTMLElement).textContent = text
     this.layer.append(element)
-    this.spots.push({ at, element, faint, rested: 0 })
+    const spot = { at, element, faint, rested: 0 }
+    this.spots.push(spot)
+    this.sounding.push(spot)
     return element
   }
 
@@ -108,6 +126,47 @@ export class Ear {
     for (const old of this.layer.querySelectorAll<HTMLElement>(".heard"))
       this.fade(old)
     this.spots = []
+    this.sounding = []
+  }
+
+  /** Moves what can be read out from under the finger. */
+  private uncover() {
+    const { point } = this
+    if (!point || !this.hides) return
+    const { clientHeight, clientWidth } = this.layer
+    const hand = {
+      h: FINGER + HAND,
+      w: FINGER * 2,
+      x: point.x - FINGER,
+      y: point.y - FINGER,
+    }
+    const taken: Box[] = []
+    for (const { at, element } of this.sounding) {
+      if (!element.classList.contains("is-clear")) continue
+      const text = element.lastElementChild as HTMLElement
+      const [w, h] = [text.offsetWidth, text.offsetHeight]
+      const home = {
+        h,
+        w,
+        x: element.offsetLeft - at[0] * element.offsetWidth + text.offsetLeft,
+        y: element.offsetTop + text.offsetTop,
+      }
+      const box = { ...home }
+      if (overlap(box, hand)) {
+        box.y = hand.y - h
+        for (const other of taken)
+          if (overlap(box, other)) box.y = other.y - h - MARGIN
+        // There is no room above it, so it goes to the side with more room.
+        if (box.y < MARGIN) {
+          box.y = Math.max(MARGIN, Math.min(home.y, clientHeight - h - MARGIN))
+          box.x =
+            point.x > clientWidth / 2 ? hand.x - w - MARGIN : hand.x + hand.w
+          box.x = Math.max(MARGIN, Math.min(box.x, clientWidth - w - MARGIN))
+        }
+      }
+      taken.push(box)
+      text.style.translate = `${box.x - home.x}px ${box.y - home.y}px`
+    }
   }
 
   private fade(element: HTMLElement) {
@@ -117,6 +176,11 @@ export class Ear {
 
   /** Called every frame, with the time since the last. */
   listen(seconds: number) {
+    this.attend(seconds)
+    this.uncover()
+  }
+
+  private attend(seconds: number) {
     const { point } = this
     if (!point) return
     const { clientHeight, clientWidth } = this.layer

@@ -1,4 +1,5 @@
 import { DOOR_X, FLOOR_Y, HEIGHT, PLUNGE_X, WIDTH } from "../../src/layout.ts"
+import type { BridgeState } from "../../src/bridge.ts"
 import {
   BRIDGE_LAMPS,
   BRIDGE_Y,
@@ -138,21 +139,83 @@ const skyline = (c: Canvas) => {
   c.rect(0, HORIZON_Y - 6, WIDTH, 6, p.skylineDark)
 }
 
-const bridge = (c: Canvas) => {
+/** Where the bridge opens, between the woodshed and the hut. */
+const SPAN = { from: 221, to: 265 }
+
+/** A half of the bridge, raised, with a red light at the end. */
+const leaf = (c: Canvas, x: number, way: -1 | 1) => {
+  for (let step = 0; step < 21; step++) {
+    const at = x + way * Math.round(step * 0.42)
+    const y = BRIDGE_Y + 3 - step
+    c.hline(Math.min(at, at + way * 3), y, 4, p.bridgeDark)
+    c.set(at, y, p.bridgeLight)
+    if (step % 4 === 0) c.set(at - way, y, p.bridgeLight)
+  }
+  const tip = x + way * 9
+  if (lit) glow(c, tip, BRIDGE_Y - 19, "#ff6b6b")
+}
+
+/** The steamer Birgitta, fast in the ice right where the bridge has opened. */
+const steamer = (c: Canvas) => {
+  const [x, y] = [225, HORIZON_Y - 3]
+  // The hull, with the bow to the right.
+  for (let row = 0; row < 8; row++)
+    c.hline(
+      x + (row > 5 ? 1 : 0),
+      y + row,
+      37 - Math.ceil(row * 0.7),
+      "#0d1120",
+    )
+  c.hline(x, y, 37, "#7d86a4")
+  c.hline(x + 1, y + 6, 32, "#7a2f36")
+  // The deckhouse, the wheelhouse and the funnel.
+  c.rect(x + 5, y - 5, 20, 5, "#a9a698")
+  c.hline(x + 4, y - 6, 22, "#d6d2c0")
+  c.rect(x + 19, y - 11, 6, 5, "#a9a698")
+  c.hline(x + 18, y - 12, 8, "#d6d2c0")
+  c.rect(x + 11, y - 15, 5, 9, "#1a1c2a")
+  c.rect(x + 11, y - 13, 5, 3, "#b8453f")
+  // The masts.
+  c.vline(x + 3, y - 16, 16, "#5a6388")
+  c.vline(x + 30, y - 18, 18, "#5a6388")
+  c.line(x + 30, y - 17, x + 36, y - 1, "#3d4870")
+  if (lit) {
+    glow(c, x + 30, y - 18, "#fff2c8")
+    for (const dx of [7, 10, 13, 16, 19, 22]) glow(c, x + dx, y - 3, "#f6d58a")
+    for (const dx of [20, 22, 23]) glow(c, x + dx, y - 9, "#f6d58a")
+    for (const dx of [5, 11, 17, 23, 29]) glow(c, x + dx, y + 3, "#e8b865")
+  }
+  // The ice has closed around her.
+  c.hline(x - 7, y + 8, 50, "#a9c4d6")
+  c.hline(x - 12, y + 9, 24, "#7d9fba")
+  c.hline(x + 16, y + 9, 34, "#7d9fba")
+  c.hline(x - 4, y + 10, 13, "#56779a")
+  c.hline(x + 24, y + 10, 16, "#56779a")
+}
+
+const bridge = (c: Canvas, state: BridgeState) => {
   for (let px = 30; px < WIDTH; px += 92) {
     c.rect(px, BRIDGE_Y + 4, 6, HORIZON_Y - BRIDGE_Y - 4, p.bridgeDark)
     c.vline(px, BRIDGE_Y + 4, HORIZON_Y - BRIDGE_Y - 4, p.bridgeLight)
   }
+  const gone = (x: number) =>
+    state !== "closed" && x >= SPAN.from && x < SPAN.to
   for (let x = 0; x < WIDTH; x++) {
+    if (gone(x)) continue
     const phase = ((x - 30) % 92) / 92
     const sag = Math.round(Math.sin(phase * Math.PI) * 6)
     c.vline(x, BRIDGE_Y + 4, 2 + sag, p.bridgeDark)
+    c.vline(x, BRIDGE_Y, 4, p.bridge)
+    c.set(x, BRIDGE_Y, p.bridgeLight)
+    c.set(x, BRIDGE_Y - 2, p.bridgeDark)
+    if (x % 4 === 0) c.set(x, BRIDGE_Y - 1, p.bridgeDark)
   }
-  c.rect(0, BRIDGE_Y, WIDTH, 4, p.bridge)
-  c.hline(0, BRIDGE_Y, WIDTH, p.bridgeLight)
-  c.hline(0, BRIDGE_Y - 2, WIDTH, p.bridgeDark)
-  for (let x = 0; x < WIDTH; x += 4) c.set(x, BRIDGE_Y - 1, p.bridgeDark)
+  if (state !== "closed") {
+    leaf(c, SPAN.from, 1)
+    leaf(c, SPAN.to - 1, -1)
+  }
   for (const lamp of BRIDGE_LAMPS) {
+    if (gone(lamp.x)) continue
     c.vline(lamp.x, lamp.y, BRIDGE_Y - lamp.y, p.bridgeDark)
     if (lit) glow(c, lamp.x + 1, lamp.y, p.amber)
     else c.set(lamp.x + 1, lamp.y, p.bridgeLight)
@@ -496,14 +559,18 @@ export const weatherFrames = () => [
 
 export const INTERIOR = { h: FLOOR_Y - 81, w: DOOR_X - 44, x: 40, y: 81 }
 
-export const drawScene = (time: "day" | "dusk") => {
+export const drawScene = (
+  time: "day" | "dusk",
+  state: BridgeState = "closed",
+) => {
   p = time === "day" ? DAY : P
   lit = time === "dusk"
   lights = new Canvas(WIDTH, HEIGHT)
   const c = new Canvas(WIDTH, HEIGHT)
   skyline(c)
-  bridge(c)
+  bridge(c, state)
   farWater(c)
+  if (state === "stuck") steamer(c)
   nearWater(c)
   platform(c)
   interior(c)
@@ -534,10 +601,18 @@ export const drawScene = (time: "day" | "dusk") => {
 export const sceneFrames = () => {
   const dusk = drawScene("dusk")
   const day = drawScene("day")
+  const nights = (["open", "stuck"] as const).flatMap((state) => {
+    const { land, lights: lamps } = drawScene("dusk", state)
+    return [
+      { canvas: land, name: `land_dusk_${state}` },
+      { canvas: lamps, name: `lights_${state}` },
+    ]
+  })
   return [
     { canvas: day.land, name: "land_day" },
     { canvas: dusk.land, name: "land_dusk" },
     { canvas: dusk.lights, name: "lights" },
+    ...nights,
     { canvas: dusk.interior, name: "interior" },
     { canvas: starsFrame(), name: "stars" },
     { canvas: moonFrame(), name: "moon" },

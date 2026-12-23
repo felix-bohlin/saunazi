@@ -11,8 +11,9 @@ const tapOn = async (page: Page, until: string) => {
   await expect(async () => {
     if (await goal.isVisible()) return
     const title = page.locator(".title-card")
-    if (await title.isVisible()) await title.click()
-    else await page.locator("[data-panel]").click()
+    // A title can come up in between, and then the panel cannot be clicked.
+    if (await title.isVisible()) await title.click({ timeout: 1000 })
+    else await page.locator("[data-panel]").click({ timeout: 1000 })
     await expect(goal).toBeVisible({ timeout: 50 })
   }).toPass({ intervals: [50], timeout: 30_000 })
 }
@@ -171,7 +172,7 @@ test("thinking it over leads to the answer, and survives a reload", async ({
   await think.click()
   await expect(think).toBeHidden()
   await join.click()
-  await expect(page.locator("[data-text]")).toContainText("Det var Andreas")
+  await expect(page.locator("[data-text]")).toContainText("Det var Attila")
   expect((await saved(page)).flags.doubt).toBeUndefined()
 })
 
@@ -563,12 +564,17 @@ test("lines can be read again, and coming back tells what has happened", async (
   await page.getByRole("button", { name: "Läs tillbaka" }).click()
   await expect(page.locator(".said")).toContainText("Radiotjänst")
   await expect(page.locator(".said")).toContainText("Grinden till landgången")
+  // The text can be selected, so that it can be copied.
+  await page.locator(".said p").last().dblclick()
+  expect(
+    await page.evaluate(() => getSelection()?.toString().trim()),
+  ).toBeTruthy()
   await page.getByRole("button", { name: "Stäng" }).click()
   expect((await saved(page)).moves).toBe(before)
 
   await page.goto("/")
   await expect(page.locator(".menu-recap p")).toHaveCount(3)
-  await expect(page.locator(".menu-recap")).toContainText("Andreas Empsson")
+  await expect(page.locator(".menu-recap")).toContainText("Attila Empsson")
 })
 
 test("what is faint in the dark is heard by listening there", async ({
@@ -601,6 +607,52 @@ test("what is faint in the dark is heard by listening there", async ({
   await page.goto("/")
   await page.getByRole("button", { name: /Fortsätt/ }).click()
   await expect.poll(book).toContain("faintSneeze")
+})
+
+test("a finger does not hide what is heard under it", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=21:30")
+  await playOn(page, "[data-ear]")
+  const sounds = page.locator(".heard:not(.is-gone)")
+  await expect(sounds.first()).toBeAttached({ timeout: 20_000 })
+  const hidden = await page.evaluate(async () => {
+    const seen = new Map<string, boolean>()
+    const touch = document.querySelector("[data-touch]")!
+    const layer = document.querySelector("[data-ear]")!
+    for (const start = Date.now(); Date.now() - start < 14_000;) {
+      const sound = layer.querySelector<HTMLElement>(".heard:not(.is-gone)")
+      const box = layer.getBoundingClientRect()
+      if (sound) {
+        const clientX =
+          box.left + (parseFloat(sound.style.left) / 100) * box.width
+        const clientY =
+          box.top + (parseFloat(sound.style.top) / 100) * box.height
+        const type = "pointermove"
+        touch.dispatchEvent(
+          new PointerEvent(type, { clientX, clientY, pointerType: "touch" }),
+        )
+        await new Promise((resolve) => setTimeout(resolve, 400))
+        const text = sound.querySelector("span")!
+        const { bottom, left, right, top } = text.getBoundingClientRect()
+        if (sound.isConnected && !sound.classList.contains("is-gone"))
+          seen.set(
+            text.textContent,
+            (left < clientX + 30 &&
+              right > clientX - 30 &&
+              bottom > clientY - 30) ||
+              left < box.left ||
+              right > box.right ||
+              top < box.top,
+          )
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+    return [...seen]
+  })
+  expect(hidden.length).toBeGreaterThan(3)
+  expect(hidden.filter(([, under]) => under)).toEqual([])
 })
 
 test("steam is rubbed away before the story goes on", async ({
