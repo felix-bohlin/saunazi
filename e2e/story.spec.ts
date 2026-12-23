@@ -134,6 +134,28 @@ test("continuing puts the player back at the same line", async ({
   expect(readRuns(log).at(-1)).toMatchObject(await saved(page))
 })
 
+test("the folded glasses are enough to prove that he did not slip", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch1")
+  await tapOn(page, "[data-done]")
+  await page.locator("[data-done]").click()
+  const task = page.locator("[data-task]")
+  for (const count of ["1/5", "2/5", "3/5"]) {
+    await tapOn(page, ".choices .think")
+    await expect(task).toContainText(count)
+    await page.getByRole("button", { name: "Nästa" }).click()
+  }
+  await tapOn(page, ".choices .think")
+  await page.getByRole("button", { name: "Det stämmer inte!" }).click()
+  await page.locator('[data-entry="glasses"]').click()
+  await page.getByRole("button", { exact: true, name: "Visa" }).click()
+  await tapOn(page, ".sheet-actions .think")
+  await expect(task).not.toContainText("Vittnesmål")
+  await expect(page.locator("[data-sheet]")).toContainText("barfota")
+})
+
 test("thinking it over leads to the answer, and survives a reload", async ({
   page,
 }, info) => {

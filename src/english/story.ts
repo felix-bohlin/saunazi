@@ -358,6 +358,12 @@ export const STORY: Record<string, string> = {
     "Then that was a first time too, I suppose. Go on.",
   "Hans glasögon låg hopfällda på isen. Man hinner inte fälla ihop glasögonen när man halkar.":
     "His glasses were lying folded on the ice. Nobody has time to fold their glasses when they slip.",
+  "Ingen är så ordningsam att han fäller ihop glasögonen medan han ramlar. Det var någon annan som gjorde det.":
+    "Nobody is so tidy that he folds his glasses while he’s falling. Someone else did that.",
+  "Vem skulle det ha varit? Han var ensam.":
+    "Who would that have been? He was alone.",
+  "Halkade han verkligen? Tänk på vad som låg på isen, och hur det låg.":
+    "Did he really slip? Think about what was lying on the ice, and how it lay.",
   "Han var en ordningsam man. Det har ni själv sagt.":
     "He was an orderly man. You have said so yourself.",
   "Jag gick ut. Det stod någon vid stegen och fällde ihop hans glasögon.":

@@ -108,6 +108,21 @@ export const ch1 = async (ctx: Ctx) => {
     "kallfors",
     "I gryningen kommer polisen, och då är det bäst att vi alla säger samma sak. Därför tänkte jag gå igenom vad som hände.",
   )
+  let told = false
+  /** Either lie leads here: there was someone else at the ladder. */
+  const twoPeople = async () => {
+    if (told) return
+    told = true
+    await story.say(
+      "keeper",
+      "Han var inte ensam. Jag skrapade däcket klockan nio, och efter det har två personer gått till stegen. Bara en av dem kom tillbaka.",
+    )
+    await story.say("kallfors", "Såg ni fotspår i mörkret, med en lykta?")
+    await story.say(
+      "kullberg",
+      "Det kan ju ha varit vem som helst! Någon som kom från… från land!",
+    )
+  }
   await story.testimony(
     "Olyckan",
     [
@@ -163,20 +178,6 @@ export const ch1 = async (ctx: Ctx) => {
         },
       },
       {
-        at: 3,
-        evidence: ["glasses"],
-        run: async () => {
-          await story.say(
-            "keeper",
-            "Hans glasögon låg hopfällda på isen. Man hinner inte fälla ihop glasögonen när man halkar.",
-          )
-          await story.say(
-            "kallfors",
-            "Han var en ordningsam man. Det har ni själv sagt.",
-          )
-        },
-      },
-      {
         at: 4,
         evidence: ["sawFolding"],
         run: async () => {
@@ -220,16 +221,29 @@ export const ch1 = async (ctx: Ctx) => {
         evidence: ["printsTwo"],
         final: true,
         hint: "Var Attila verkligen ensam där ute? Jag skrapade ju däcket klockan nio, så alla spår måste ha kommit efter det.",
+        run: twoPeople,
+      },
+      {
+        at: 3,
+        evidence: ["glasses", "sawFolding"],
+        final: true,
+        hint: "Halkade han verkligen? Tänk på vad som låg på isen, och hur det låg.",
         run: async () => {
+          if (told) return
           await story.say(
             "keeper",
-            "Han var inte ensam. Jag skrapade däcket klockan nio, och efter det har två personer gått till stegen. Bara en av dem kom tillbaka.",
+            "Hans glasögon låg hopfällda på isen. Man hinner inte fälla ihop glasögonen när man halkar.",
           )
-          await story.say("kallfors", "Såg ni fotspår i mörkret, med en lykta?")
           await story.say(
-            "kullberg",
-            "Det kan ju ha varit vem som helst! Någon som kom från… från land!",
+            "kallfors",
+            "Han var en ordningsam man. Det har ni själv sagt.",
           )
+          await story.say(
+            "keeper",
+            "Ingen är så ordningsam att han fäller ihop glasögonen medan han ramlar. Det var någon annan som gjorde det.",
+          )
+          await story.say("kallfors", "Vem skulle det ha varit? Han var ensam.")
+          await twoPeople()
         },
       },
     ],
@@ -245,6 +259,7 @@ export const ch1 = async (ctx: Ctx) => {
           "De andra nickar, för det är enklast så. Bara Agda tittar ut mot däcket.",
         )
       },
+      need: 1,
     },
   )
   await story.thought(
