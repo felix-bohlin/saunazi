@@ -574,7 +574,7 @@ export const epilogue = async (ctx: Ctx) => {
   await story.walk(who, floor(SPOT.bucket.x + 18), "stand", true)
   await story.closeup(
     bun(story.name),
-    "En kanelbulle i papper från bryggeriet, med ditt namn i den där fina handstilen. Den låg kvar i skåp 7.",
+    "En kanelbulle i papper från bageriet, med ditt namn i den där fina handstilen. Den låg kvar i skåp 7.",
   )
   if (kept) {
     await story.say(

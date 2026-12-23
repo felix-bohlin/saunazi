@@ -211,9 +211,9 @@ export const MENUS: Record<string, string> = {
     "These clues have already led to something else you know.",
 
   // art.ts
-  "En kanelbulle i bryggeripapper med ditt namn på":
-    "A cinnamon bun in brewery paper with your name on it",
-  "HORNSTULLS BRYGGERI": "HORNSTULL BREWERY",
+  "En kanelbulle i papper från bageriet med ditt namn på":
+    "A cinnamon bun in bakery paper with your name on it",
+  "HORNSTULLS BAGERI": "HORNSTULL BAKERY",
   "Frusna fotspår på däcket fram till stegen":
     "Frozen footprints on the deck, leading to the ladder",
   "Empsson. Tre skopor. Kör Tesla.": "Empsson. Three ladles. Drives a Tesla.",

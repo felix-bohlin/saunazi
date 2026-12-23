@@ -335,7 +335,7 @@ export const prologue = (ctx: Ctx) => {
         )
         await story.closeup(
           bun(story.name),
-          "En kanelbulle i papper från bryggeriet, med ditt namn på. Han har den finaste handstilen på hela Söder.",
+          "En kanelbulle från bageriet. Andreas har skrivit ditt namn på papperet. Han har den finaste handstilen på hela Söder.",
         )
         story.gain("bun")
         await story.say(

@@ -176,7 +176,7 @@ export const ENTRIES = {
     about: "andreas",
     chapter: "prologue",
     kind: "item",
-    text: "En kanelbulle i papper från bryggeriet. Andreas har skrivit ditt namn på den med sin fina handstil.",
+    text: "En kanelbulle från bageriet. Andreas har skrivit ditt namn på papperet med sin fina handstil.",
     thread: "andreas",
     title: "Kanelbullen",
   },

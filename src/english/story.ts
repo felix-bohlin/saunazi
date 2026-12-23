@@ -101,8 +101,8 @@ export const STORY: Record<string, string> = {
     "Nobody else here calls you by your name. Andreas Empsson has done it every Thursday for six years.",
   "De hade kardemummabullar också, men jag vet ju att du helst vill ha kanel.":
     "They had cardamom buns too, but I know you like cinnamon best.",
-  "En kanelbulle i papper från bryggeriet, med ditt namn på. Han har den finaste handstilen på hela Söder.":
-    "A cinnamon bun in brewery paper, with your name on it. He has the finest handwriting on all of Söder.",
+  "En kanelbulle från bageriet. Andreas har skrivit ditt namn på papperet. Han har den finaste handstilen på hela Söder.":
+    "A cinnamon bun from the bakery. Andreas has written your name on the paper. He has the finest handwriting on all of Söder.",
   "Teslan fick stå hemma på laddning i kväll. Den tål inte kylan.":
     "The Tesla had to stay at home and charge tonight. It can’t take the cold.",
   "Andreas kör Tesla. Alla på pontonen vet om det, och ingen har riktigt förlåtit honom.":
@@ -662,8 +662,8 @@ export const STORY: Record<string, string> = {
   "Följ spåren till vedboden": "Follow the prints to the woodshed",
   "Titta i omklädningsrummet först": "Look in the changing room first",
   "Gå till skåp 7": "Go to locker 7",
-  "Det är ingen i omklädningsrummet. I skåp 7 ligger Andreas saker kvar, en vikt skjorta och ett paket i papper från bryggeriet.":
-    "There is nobody in the changing room. Andreas’s things are still in locker 7, a folded shirt and a parcel in brewery paper.",
+  "Det är ingen i omklädningsrummet. I skåp 7 ligger Andreas saker kvar, en vikt skjorta och ett paket i papper från bageriet.":
+    "There is nobody in the changing room. Andreas’s things are still in locker 7, a folded shirt and a parcel in bakery paper.",
   "Det står ditt namn på paketet. Det var tänkt till nästa torsdag.":
     "Your name is on the parcel. It was meant for next Thursday.",
   "Öppna luckan i vedboden": "Open the hatch in the woodshed",
@@ -1200,8 +1200,8 @@ export const STORY: Record<string, string> = {
     "Kallfors left the pontoon in a rowing boat. Nobody in Stockholm saw him again.",
   "Kallfors pratade länge på Östermalm, på ett språk som han inte trodde att han kunde.":
     "Kallfors talked for a long time in Östermalm, in a language he didn’t think he knew.",
-  "En kanelbulle i papper från bryggeriet, med ditt namn i den där fina handstilen. Den låg kvar i skåp 7.":
-    "A cinnamon bun in brewery paper, with your name in that fine handwriting. It was still in locker 7.",
+  "En kanelbulle i papper från bageriet, med ditt namn i den där fina handstilen. Den låg kvar i skåp 7.":
+    "A cinnamon bun in bakery paper, with your name in that fine handwriting. It was still in locker 7.",
   "Han beställde alltid en vecka i förväg. Bageriet visste inte vad som hade hänt. Och Teslan står kvar i Sätra och laddar. Det är ingen som vill ha den.":
     "He always ordered a week in advance. The bakery didn’t know what had happened. And the Tesla is still in Sätra, charging. Nobody wants it.",
   "Pertti lägger bullen i din hand och tittar länge på den.":
@@ -1301,8 +1301,8 @@ export const STORY: Record<string, string> = {
     "An envelope has come from the Söder Police as well. In it is a receipt for one krona, made out to you. They have misspelt your name.",
   "Klockan blir sex och sedan sju. Bastun är varm, men det kommer ingen.":
     "Six o’clock comes, and then seven. The sauna is hot, but nobody turns up.",
-  "En kanelbulle i papper från bryggeriet. Den låg i skåp 7. Andreas hade beställt den i förväg, och han ville aldrig ha något i gengäld.":
-    "A cinnamon bun in brewery paper. It was in locker 7. Andreas had ordered it in advance, and he never wanted anything in return.",
+  "En kanelbulle i papper från bageriet. Den låg i skåp 7. Andreas hade beställt den i förväg, och han ville aldrig ha något i gengäld.":
+    "A cinnamon bun in bakery paper. It was in locker 7. Andreas had ordered it in advance, and he never wanted anything in return.",
   "Agda har hängt en halsduk på dörren, men hon kom aldrig in. Hon har stickat in ett ord i den. Det står TACK, eller om det är TAKT. Du är inte säker.":
     "Agda has hung a scarf on the door, but she never came in. She has knitted a word into it. It says THANKS, or possibly TANKS. You aren’t sure.",
   "Handen gör det av sig själv. Kort, kort, långt. Det betyder: är vi ensamma?":
@@ -1343,8 +1343,8 @@ export const STORY: Record<string, string> = {
     "All in order. Now I sound just like him.",
   "Kaminen tar sig. Ingen kommer med någon bulle i dag, men du måste tömma skåp 7.":
     "The stove catches. Nobody is bringing a bun today, but you have to empty locker 7.",
-  "En kanelbulle i papper från bryggeriet, med ditt namn i den där fina handstilen. Han hade beställt den i förväg. Nu är det ingen annan som kallar dig vid namn.":
-    "A cinnamon bun in brewery paper, with your name in that fine handwriting. He had ordered it in advance. Now there is nobody left who calls you by your name.",
+  "En kanelbulle i papper från bageriet, med ditt namn i den där fina handstilen. Han hade beställt den i förväg. Nu är det ingen annan som kallar dig vid namn.":
+    "A cinnamon bun in bakery paper, with your name in that fine handwriting. He had ordered it in advance. Now there is nobody left who calls you by your name.",
   "Jag har fått läsa polisens papper. Ni har gott minne, badmästarn.":
     "I have been allowed to read the police report. You have a good memory, keeper.",
   "Han säger det vänligt, och det är det värsta med det.":
