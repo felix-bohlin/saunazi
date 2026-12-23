@@ -1,4 +1,5 @@
 import { copyText } from "./clipboard.ts"
+import { t } from "./language.ts"
 
 const KEY = "ladles-log"
 const LIMIT = 800
@@ -60,7 +61,7 @@ export class Journal {
     ].join("\n")
     const label = button.textContent
     const copied = await copyText(text, button)
-    button.textContent = copied ? "Kopierad!" : "Kunde inte kopiera"
+    button.textContent = copied ? t("Kopierad!") : t("Kunde inte kopiera")
     window.setTimeout(() => {
       button.textContent = label
     }, 2000)

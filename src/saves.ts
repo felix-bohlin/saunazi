@@ -44,6 +44,28 @@ export const forget = () => {
   }
 }
 
+const RESUME = "ladles-resume"
+
+/** Skips the start menu the next time the page is loaded. */
+export const resumeAtOnce = () => {
+  try {
+    sessionStorage.setItem(RESUME, "1")
+  } catch {
+    return
+  }
+}
+
+/** Whether to go straight back into the night, which is only asked once. */
+export const resumes = () => {
+  try {
+    const asked = sessionStorage.getItem(RESUME) !== null
+    sessionStorage.removeItem(RESUME)
+    return asked
+  } catch {
+    return false
+  }
+}
+
 /** How things stood at each crossroads, to go back to. */
 export const crossroads = () => read<Partial<Record<Crossroad, Run>>>(MARKS, {})
 export const saveCrossroad = (at: Crossroad, run: Run) =>

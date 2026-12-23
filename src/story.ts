@@ -11,7 +11,7 @@ import {
   type Happening,
 } from "./paths.ts"
 import type Phaser from "phaser"
-import { GAME_TITLE, type Chapter } from "./chapters.ts"
+import { GAME_TITLE, THURSDAY, type Chapter } from "./chapters.ts"
 import { Apron } from "./apron.ts"
 import { Clock } from "./clock.ts"
 import { Deduction } from "./deduction.ts"
@@ -20,6 +20,7 @@ import { handful, type Step } from "./help.ts"
 import { ICONS } from "./icons.ts"
 import { canInstall, install } from "./install.ts"
 import { Journal } from "./journal.ts"
+import { chooseLanguage, other, place, t, type Values } from "./language.ts"
 import { Ladle } from "./ladle.ts"
 import { Moves } from "./moves.ts"
 import { faceCrop } from "./people.ts"
@@ -72,6 +73,9 @@ export type Hit = Contradiction & { run: () => Promise<void> } & (
 type Help = { lit: boolean; note?: string; step?: Step | undefined }
 
 const HELP = "Tänk efter"
+const LIAR = "NU LJUGER DU!"
+const WRONG = "Det här stämmer inte: ”{lie}”"
+const DISPROVE = "Vad motbevisar det här: ”{lie}”"
 
 /** What the player answers when they want help rather than to pick. */
 const ASKS = "?"
@@ -139,13 +143,13 @@ export const escape = (text: string) =>
 export const MARKUP = `
 <div class="ladles" data-mode="intro">
   <header class="ladles-top">
-    <div class="ladles-date"><small data-date>Tors 25 nov 1943</small><b data-clock>16:00</b></div>
+    <div class="ladles-date"><small data-date>${t(THURSDAY)}</small><b data-clock>16:00</b></div>
     <div class="ladles-status">
       <span class="ladles-pertti" data-pertti hidden></span>
-      <span class="ladles-heat" data-heat hidden><small>Värme</small><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="ladles-heat" data-heat hidden><small>${t("Värme")}</small><i></i><i></i><i></i><i></i><i></i></span>
     </div>
-    <button class="ui-button ui-tonal ladles-apron" type="button" data-apron aria-label="Förklädet, 0 saker" title="Förklädet">${ICONS.journal}<span data-apron-count>0</span></button>
-    <button class="ui-button ui-text ladles-menu" type="button" data-menu aria-label="Meny" title="Meny">${ICONS.menu}</button>
+    <button class="ui-button ui-tonal ladles-apron" type="button" data-apron aria-label="${t("Förklädet, {count} saker", { count: 0 })}" title="${t("Förklädet")}">${ICONS.journal}<span data-apron-count>0</span></button>
+    <button class="ui-button ui-text ladles-menu" type="button" data-menu aria-label="${t("Meny")}" title="${t("Meny")}">${ICONS.menu}</button>
   </header>
   <p class="ladles-task" data-task></p>
   <main class="ladles-view" data-view>
@@ -169,7 +173,7 @@ export const MARKUP = `
         <p class="dialog-text" data-text></p>
       </div>
       <span class="dialog-next" aria-hidden="true">▼</span>
-      <button class="dialog-back" type="button" data-read-back aria-label="Läs tillbaka" title="Läs tillbaka">${ICONS.back}</button>
+      <button class="dialog-back" type="button" data-read-back aria-label="${t("Läs tillbaka")}" title="${t("Läs tillbaka")}">${ICONS.back}</button>
     </div>
     <div class="choices" data-choices></div>
   </footer>
@@ -181,6 +185,10 @@ export const MARKUP = `
 
 const menuRow = (name: string, label: string) =>
   `<button class="ui-button ui-tonal" type="button" data-${name}>${label}</button>`
+
+/** Switches to the other language, which is named in that language. */
+const languageButton = () =>
+  `<button class="ui-button ui-tonal" type="button" data-language lang="${other.id}">${other.name}</button>`
 
 type Bubble = { element: HTMLElement; until: number; who: Speaker }
 type Caption = { at: Point | null; element: HTMLElement }
@@ -278,6 +286,7 @@ export class Story {
     })
     root.addEventListener("click", (event) => {
       const target = event.target as HTMLElement
+      if (target.closest("[data-language]")) this.switchLanguage()
       if (target.closest("[data-report]")) this.report()
       if (target.closest("[data-install]")) void this.install()
       const button = target.closest<HTMLElement>("[data-copy-log]")
@@ -307,8 +316,9 @@ export class Story {
     }
   }
 
-  fill(text: string) {
-    return text
+  /** The text as the player reads it, in their language. */
+  fill(text: string, values?: Values) {
+    return t(text, values)
       .replaceAll("{name}", this.name)
       .replaceAll("{NAME}", this.name.toUpperCase())
   }
@@ -333,14 +343,14 @@ export class Story {
     box.innerHTML = `
       <form class="name-card">
         <div class="ui-field">
-          <label class="ui-label" for="wrong-note">Vad är fel här?</label>
+          <label class="ui-label" for="wrong-note">${t("Vad är fel här?")}</label>
           <span class="ui-field-container">
-            <textarea id="wrong-note" rows="3" maxlength="500" placeholder="En bugg, en rad som inte sitter, något som känns segt …" required></textarea>
+            <textarea id="wrong-note" rows="3" maxlength="500" placeholder="${t("En bugg, en rad som inte sitter, något som känns segt …")}" required></textarea>
           </span>
         </div>
         <div class="report-foot">
-          <button class="ui-button ui-filled ui-primary" type="submit" data-save>Spara</button>
-          <button class="ui-button ui-tonal" type="button" data-drop>Avbryt</button>
+          <button class="ui-button ui-filled ui-primary" type="submit" data-save>${t("Spara")}</button>
+          <button class="ui-button ui-tonal" type="button" data-drop>${t("Avbryt")}</button>
         </div>
       </form>`
     box.hidden = false
@@ -358,10 +368,10 @@ export class Story {
       input.blur()
       box.innerHTML = `
         <div class="name-card">
-          <p>Sparat i loggen. Fortsätt spela, eller kopiera loggen och klistra in den hos Claude.</p>
+          <p>${t("Sparat i loggen. Fortsätt spela, eller kopiera loggen och klistra in den hos Claude.")}</p>
           <div class="report-foot">
-            <button class="ui-button ui-filled ui-primary" type="button" data-drop>Fortsätt spela</button>
-            <button class="ui-button ui-tonal" type="button" data-copy-log>Kopiera logg</button>
+            <button class="ui-button ui-filled ui-primary" type="button" data-drop>${t("Fortsätt spela")}</button>
+            <button class="ui-button ui-tonal" type="button" data-copy-log>${t("Kopiera logg")}</button>
           </div>
         </div>`
       $(box, "[data-drop]").addEventListener("click", () => {
@@ -537,7 +547,7 @@ export class Story {
   }
 
   date(text: string) {
-    $(this.root, "[data-date]").textContent = text
+    $(this.root, "[data-date]").textContent = t(text)
   }
 
   async ticking(from: string, to: string, ms = 1000) {
@@ -596,7 +606,9 @@ export class Story {
     $(button, "[data-apron-count]").textContent = `${count}`
     button.setAttribute(
       "aria-label",
-      `Förklädet, ${count} ${count === 1 ? "sak" : "saker"}`,
+      t(count === 1 ? "Förklädet, 1 sak" : "Förklädet, {count} saker", {
+        count,
+      }),
     )
     if (!bump) return
     button.classList.remove("is-bump")
@@ -608,7 +620,7 @@ export class Story {
     const toast = $(this.root, "[data-toast]")
     const shown = this.fill(text)
     toast.innerHTML = `<small></small><span></span>`
-    $(toast, "small").textContent = label
+    $(toast, "small").textContent = t(label)
     $(toast, "span").textContent = shown
     toast.hidden = false
     toast.classList.remove("is-in", "is-out")
@@ -626,9 +638,9 @@ export class Story {
     })
   }
 
-  private setTask(label: string, kind = "task") {
+  private setTask(label: string, kind = "task", values?: Values) {
     const task = $(this.root, "[data-task]")
-    task.textContent = this.fill(label)
+    task.textContent = this.fill(label, values)
     task.dataset.kind = kind
   }
 
@@ -664,11 +676,11 @@ export class Story {
     sheet.innerHTML = `
       <div class="sheet-card">
         <header class="sheet-head">
-          <h2>${title}</h2>
+          <h2>${t(title)}</h2>
         </header>
         <div class="sheet-body">${body}</div>
         <footer class="sheet-foot">
-          <button class="ui-button ui-tonal" type="button" data-close>Stäng</button>
+          <button class="ui-button ui-tonal" type="button" data-close>${t("Stäng")}</button>
         </footer>
       </div>`
     sheet.hidden = false
@@ -690,18 +702,21 @@ export class Story {
     const sheet = this.open(
       "Meny",
       `<div class="menu-rows">
-        <button class="ui-button ui-tonal menu-sound" type="button" data-mute aria-label="Ljud" aria-pressed="${!isMuted()}">${ICONS.soundOn}${ICONS.soundOff}<span></span></button>
-        ${menuRow("lines", "Läs tillbaka")}
-        ${canInstall() ? menuRow("install", "Lägg till på hemskärmen") : ""}
-        ${menuRow("wrong", "Något är fel här")}
-        ${menuRow("copy-log", "Kopiera logg")}
+        <button class="ui-button ui-tonal menu-sound" type="button" data-mute aria-label="${t("Ljud")}" aria-pressed="${!isMuted()}">${ICONS.soundOn}${ICONS.soundOff}<span></span></button>
+        ${menuRow("lines", t("Läs tillbaka"))}
+        ${languageButton()}
+        ${canInstall() ? menuRow("install", t("Lägg till på hemskärmen")) : ""}
+        ${menuRow("wrong", t("Något är fel här"))}
+        ${menuRow("copy-log", t("Kopiera logg"))}
       </div>`,
     )
     if (!sheet) return
     const sound = $(sheet, "[data-mute]")
     const name = (muted: boolean) => {
       sound.setAttribute("aria-pressed", String(!muted))
-      $(sound, "span").textContent = muted ? "Ljudet är av" : "Ljudet är på"
+      $(sound, "span").textContent = muted
+        ? t("Ljudet är av")
+        : t("Ljudet är på")
     }
     name(isMuted())
     sound.addEventListener("click", () => name(toggleMuted()))
@@ -734,9 +749,17 @@ export class Story {
       row.append(text)
       list.append(row)
     }
-    if (!list.childElementCount) list.textContent = "Ingen har sagt något än."
+    if (!list.childElementCount)
+      list.textContent = t("Ingen har sagt något än.")
     const body = $(sheet, ".sheet-body")
     body.scrollTop = body.scrollHeight
+  }
+
+  /** Opens the page again in the other language, at the same spot. */
+  private switchLanguage() {
+    chooseLanguage(other.id)
+    if (this.root.dataset.mode === "play") saves.resumeAtOnce()
+    location.href = location.pathname
   }
 
   private async install() {
@@ -747,7 +770,7 @@ export class Story {
       <div class="name-card">
         <p></p>
         <div class="report-foot">
-          <button class="ui-button ui-filled ui-primary" type="button" data-drop>Jag förstår</button>
+          <button class="ui-button ui-filled ui-primary" type="button" data-drop>${t("Jag förstår")}</button>
         </div>
       </div>`
     $(box, "p").textContent = how
@@ -758,13 +781,13 @@ export class Story {
   }
 
   private nameOf(who: Speaker | null, kind: LineKind) {
-    if (who) return who === "keeper" ? this.name : PEOPLE[who].name
+    if (who) return who === "keeper" ? this.name : t(PEOPLE[who].name)
     return kind === "radio"
-      ? "Radiotjänst"
+      ? t("Radiotjänst")
       : kind === "thought"
-        ? "Du tänker"
+        ? t("Du tänker")
         : kind === "choice"
-          ? "Du valde"
+          ? t("Du valde")
           : ""
   }
 
@@ -774,6 +797,7 @@ export class Story {
     count: 1 | 2,
     expected: EntryId[],
     help: Help,
+    shownPrompt = this.fill(prompt),
   ): Promise<EntryId[] | "help"> {
     const sheet = $(this.root, "[data-sheet]")
     sheet.dataset.picking = "true"
@@ -789,19 +813,23 @@ export class Story {
         </div>
         <footer class="sheet-foot sheet-actions">
           <button class="ui-button ui-filled ui-primary" type="button" data-show disabled></button>
-          <button class="ui-button ui-tonal" type="button" data-cancel>Inte än</button>
-          <button class="ui-button ui-tonal ui-small think" type="button" data-think>${HELP}</button>
-          <button class="ui-button ui-text ui-small copy-log" type="button" data-report>Något är fel</button>
+          <button class="ui-button ui-tonal" type="button" data-cancel>${t("Inte än")}</button>
+          <button class="ui-button ui-tonal ui-small think" type="button" data-think>${t(HELP)}</button>
+          <button class="ui-button ui-text ui-small copy-log" type="button" data-report>${t("Något är fel")}</button>
         </footer>
       </div>`
-    $(sheet, "[data-prompt]").textContent = this.fill(prompt)
+    $(sheet, "[data-prompt]").textContent = shownPrompt
     const show = $<HTMLButtonElement>(sheet, "[data-show]")
     const answer = expected.slice(0, count)
     const picked = help.step === "answer" ? [...answer] : []
     const ready = () => {
       show.disabled = picked.length !== count
-      const half = count === 2 && picked.length === 1 ? " (1 av 2)" : ""
-      show.textContent = count === 2 ? `Lägg ihop${half}` : "Visa"
+      show.textContent =
+        count === 1
+          ? t("Visa")
+          : picked.length === 1
+            ? t("Lägg ihop (1 av 2)")
+            : t("Lägg ihop")
     }
     ready()
     if (help.note) {
@@ -863,10 +891,10 @@ export class Story {
     return result
   }
 
-  async cutIn(text = "NU LJUGER DU!", kind = "objection") {
+  async cutIn(text = LIAR, kind = "objection") {
     const cut = $(this.root, "[data-cutin]")
     cut.dataset.kind = kind
-    $(cut, "b").textContent = text
+    $(cut, "b").textContent = this.fill(text)
     cut.hidden = false
     cut.classList.remove("is-in")
     void cut.offsetWidth
@@ -898,12 +926,13 @@ export class Story {
         else if (next.kind === "hint") await options.hint()
         else {
           const known = next.evidence.find((id) => this.has(id))
-          const lead = `Det här stämmer inte: ”${this.fill(statements[next.at]?.text ?? "")}”`
-          await this.thought(
-            known
-              ? `${lead} Tänk på det här: ${this.fill(ENTRIES[known].text)}`
-              : lead,
-          )
+          const lie = statements[next.at]?.text ?? ""
+          await (known
+            ? this.thought(
+                "Det här stämmer inte: ”{lie}” Tänk på det här: {clue}",
+                { clue: ENTRIES[known].text, lie },
+              )
+            : this.thought(WRONG, { lie }))
         }
       }
     }
@@ -914,15 +943,13 @@ export class Story {
       if (!help) return false
       const { hit, step } = help
       if (step === "answer" || (picking && hit.at === at)) return true
-      await this.thought(
-        step === "hint"
-          ? (hit.hint ?? "")
-          : `Det här stämmer inte: ”${this.fill(statements[hit.at]?.text ?? "")}”`,
-      )
+      await (step === "hint"
+        ? this.thought(hit.hint ?? "")
+        : this.thought(WRONG, { lie: statements[hit.at]?.text ?? "" }))
       return false
     }
     let picking = false
-    this.setTask(`Vittnesmål: ${title}`, "testimony")
+    this.setTask("Vittnesmål: {title}", "testimony", { title })
     if (!this.flags.taught) {
       this.happened("taughtTestimony")
       await this.narrate(
@@ -934,8 +961,14 @@ export class Story {
       const statement = statements[at]
       if (!statement) break
       this.setTask(
-        `Vittnesmål: ${title} · ${at + 1}/${statements.length} ${"●".repeat(PATIENCE - misses)}${"○".repeat(misses)}${spent ? " · redan bemött" : ""}`,
+        spent
+          ? "Vittnesmål: {title} · {count} · redan bemött"
+          : "Vittnesmål: {title} · {count}",
         "testimony",
+        {
+          count: `${at + 1}/${statements.length} ${"●".repeat(PATIENCE - misses)}${"○".repeat(misses)}`,
+          title,
+        },
       )
       this.journal.add(
         `testimony ${at + 1}/${statements.length} ${statement.who}: ${statement.text}`,
@@ -963,12 +996,13 @@ export class Story {
       }
       picking = false
       const shown = await this.present(
-        `Vad motbevisar det här: ”${statement.text}”`,
+        place(DISPROVE, { lie: statement.text }),
         1,
         lie?.evidence.filter((each) => this.has(each)) ?? [],
         help && help.hit === lie
           ? { lit, note: help.hit.hint, step: help.step }
           : { lit },
+        this.fill(DISPROVE, { lie: statement.text }),
       )
       if (shown === "help") {
         picking = await think(true)
@@ -1062,7 +1096,7 @@ export class Story {
     const [id] = ids
     if (!id || ids.some((each) => this.has(each))) return
     this.gain(id, true)
-    await this.thought(`Du minns: ${ENTRIES[id].text}`)
+    await this.thought("Du minns: {clue}", { clue: ENTRIES[id].text })
   }
 
   private showLine(who: Speaker | null, text: string, kind: LineKind) {
@@ -1115,17 +1149,19 @@ export class Story {
     text: string,
     kind: LineKind,
     about = who,
+    values: Values = {},
   ) {
-    this.journal.add(`${who ?? kind}: ${text}`)
-    this.showLine(who, this.fill(text), kind)
+    const said = place(text, values)
+    this.journal.add(`${who ?? kind}: ${said}`)
+    this.showLine(who, this.fill(text, values), kind)
     this.scene.speaker = who && who !== "gustav" ? who : null
     this.lookCloser(about)
-    if (who === "pertti") this.countWords(text)
+    if (who === "pertti") this.countWords(this.fill(text))
     this.autoplay(() => {
       this.stopTyping()
       this.next()
     }, 80)
-    await this.moves.ask("tap", `${who ?? kind}: ${text}`)
+    await this.moves.ask("tap", `${who ?? kind}: ${said}`)
     this.scene.speaker = null
   }
 
@@ -1143,8 +1179,8 @@ export class Story {
     return this.line(null, text, "narration")
   }
 
-  thought(text: string) {
-    return this.line(null, text, "thought")
+  thought(text: string, values?: Values) {
+    return this.line(null, text, "thought", null, values)
   }
 
   radio(text: string) {
@@ -1184,7 +1220,7 @@ export class Story {
     if (help)
       box.insertAdjacentHTML(
         "beforeend",
-        `<button class="ui-button ui-tonal think${help.lit ? " is-lit" : ""}" type="button" data-choice="${ASKS}">${HELP}</button>`,
+        `<button class="ui-button ui-tonal think${help.lit ? " is-lit" : ""}" type="button" data-choice="${ASKS}">${t(HELP)}</button>`,
       )
     box.dataset.count = `${options.length}`
     box.dataset.kind = keepLine ? "testimony" : ""
@@ -1224,7 +1260,9 @@ export class Story {
   private showWords(bump = false) {
     const badge = $(this.root, "[data-pertti]")
     badge.hidden = false
-    badge.textContent = `Pertti: ${this.words} ord i kväll`
+    badge.textContent = t("Pertti: {count} ord i kväll", {
+      count: this.words,
+    })
     if (!bump) return
     badge.classList.remove("is-bump")
     void badge.offsetWidth
@@ -1289,7 +1327,7 @@ export class Story {
     this.journal.add(`free look: ${label}`)
     const box = $(this.root, "[data-choices]")
     box.innerHTML = `<button class="ui-button ui-tonal" type="button" data-done></button>`
-    $(box, "[data-done]").textContent = button
+    $(box, "[data-done]").textContent = this.fill(button)
     $(box, "[data-done]").addEventListener("click", () =>
       this.moves.answer("done"),
     )
@@ -1432,7 +1470,7 @@ export class Story {
     picture.replaceWith(pane)
     pane.append(picture, steam.canvas)
     const wipe = html(
-      `<div class="steam-wipe"><span>Gnugga bort imman</span><button class="ui-button ui-tonal" type="button">Torka av</button></div>`,
+      `<div class="steam-wipe"><span>${t("Gnugga bort imman")}</span><button class="ui-button ui-tonal" type="button">${t("Torka av")}</button></div>`,
     )
     wipe.addEventListener("click", (event) => {
       event.stopPropagation()
@@ -1449,7 +1487,7 @@ export class Story {
     this.setTask("Svep uppåt för att kasta på")
     this.journal.add("throw water")
     const box = $(this.root, "[data-choices]")
-    box.innerHTML = `<button class="ui-button ui-filled ui-primary" type="button" data-throw>Kasta på</button>`
+    box.innerHTML = `<button class="ui-button ui-filled ui-primary" type="button" data-throw>${t("Kasta på")}</button>`
     const toss = (force = 1) => this.moves.answer("task", `${force}`)
     $(box, "[data-throw]").addEventListener("click", () => toss())
     const ladle = new Ladle(
@@ -1533,12 +1571,15 @@ export class Story {
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `<div class="title-card" data-kind="${kind}">${lines
       .map((_, index) => `<p data-line="${index}"></p>`)
-      .join("")}<small>${escape(tap)}</small></div>`
+      .join(
+        "",
+      )}<small>${escape(t(tap))}</small>${kind === "cover" ? languageButton() : ""}</div>`
     lines.forEach((line, index) => {
       $(screen, `[data-line="${index}"]`).textContent = this.fill(line)
     })
     screen.hidden = false
-    const go = () => {
+    const go = (event: Event) => {
+      if ((event.target as Element).closest("[data-language]")) return
       unlockSound()
       this.moves.answer("title")
     }
@@ -1557,20 +1598,23 @@ export class Story {
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `
       <div class="title-card" data-kind="menu">
-        <p>${GAME_TITLE}</p>
-        <p>Ett mord på Hornstulls Bad &amp; Bastu</p>
-        <div class="menu-recap"><b>Det här har hänt</b></div>
+        <p>${t(GAME_TITLE)}</p>
+        <p>${escape(t("Ett mord på Hornstulls Bad & Bastu"))}</p>
+        <div class="menu-recap"><b>${t("Det här har hänt")}</b></div>
         <div class="menu-actions">
           <button class="ui-button ui-filled ui-primary" type="button" data-go="continue"></button>
-          <button class="ui-button ui-tonal" type="button" data-go="restart">Börja från början</button>
-          ${canInstall() ? `<button class="ui-button ui-tonal" type="button" data-install>Lägg till på hemskärmen</button>` : ""}
-          <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>Kopiera logg</button>
+          <button class="ui-button ui-tonal" type="button" data-go="restart">${t("Börja från början")}</button>
+          ${canInstall() ? `<button class="ui-button ui-tonal" type="button" data-install>${t("Lägg till på hemskärmen")}</button>` : ""}
+          ${languageButton()}
+          <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>${t("Kopiera logg")}</button>
         </div>
       </div>`
-    $(screen, '[data-go="continue"]').textContent = `Fortsätt: ${chapterName}`
+    $(screen, '[data-go="continue"]').textContent = t("Fortsätt: {chapter}", {
+      chapter: chapterName,
+    })
     for (const line of before) {
       const p = document.createElement("p")
-      p.textContent = line
+      p.textContent = t(line)
       $(screen, ".menu-recap").append(p)
     }
     screen.hidden = false
@@ -1593,15 +1637,15 @@ export class Story {
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `
       <form class="name-card">
-        <p>Du är badmästare på Hornstulls Bad &amp; Bastu. Du ser till att kaminen är varm, att vattnet är kallt och att alla följer reglerna.</p>
-        <p>Det är aldrig någon som frågar vad du heter.</p>
+        <p>${escape(t("Du är badmästare på Hornstulls Bad & Bastu. Du ser till att kaminen är varm, att vattnet är kallt och att alla följer reglerna."))}</p>
+        <p>${t("Det är aldrig någon som frågar vad du heter.")}</p>
         <div class="ui-field">
-          <label class="ui-label" for="keeper-name">Vad heter du?</label>
+          <label class="ui-label" for="keeper-name">${t("Vad heter du?")}</label>
           <span class="ui-field-container">
-            <input id="keeper-name" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ditt namn" required>
+            <input id="keeper-name" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="${t("Ditt namn")}" required>
           </span>
         </div>
-        <button class="ui-button ui-filled ui-primary" type="submit">Det är jag</button>
+        <button class="ui-button ui-filled ui-primary" type="submit">${t("Det är jag")}</button>
       </form>`
     screen.hidden = false
     const form = $<HTMLFormElement>(screen, "form")
@@ -1634,28 +1678,32 @@ export class Story {
         <div class="sheet-body">
           <p class="end-seen" data-seen></p>
           <div class="end-lines" data-lines></div>
-          <h2>Vägskälen</h2>
+          <h2>${t("Vägskälen")}</h2>
           <div class="end-roads" data-roads></div>
-          <h2>Förklädet <small data-count></small></h2>
+          <h2>${t("Förklädet")} <small data-count></small></h2>
           <div data-book></div>
-          <p class="end-note">Det här är en prototyp. Berätta för Claude vilken väg du tog, vem du misstänkte och var det blev segt.</p>
+          <p class="end-note">${t("Det här är en prototyp. Berätta för Claude vilken väg du tog, vem du misstänkte och var det blev segt.")}</p>
         </div>
         <footer class="sheet-foot">
-          <button class="ui-button ui-filled ui-primary" type="button" data-again>Börja om från början</button>
-          <button class="ui-button ui-text ui-small copy-log" type="button" data-report>Något är fel</button>
-          <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>Kopiera logg</button>
+          <button class="ui-button ui-filled ui-primary" type="button" data-again>${t("Börja om från början")}</button>
+          <button class="ui-button ui-text ui-small copy-log" type="button" data-report>${t("Något är fel")}</button>
+          <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>${t("Kopiera logg")}</button>
         </footer>
       </div>`
-    $(screen, "[data-heading]").textContent = ENDINGS[result]
-    $(screen, "[data-seen]").textContent =
-      `Du har sett ${seen.length} av ${Object.keys(ENDINGS).length} slut.`
+    $(screen, "[data-heading]").textContent = t(ENDINGS[result])
+    $(screen, "[data-seen]").textContent = t(
+      "Du har sett {seen} av {all} slut.",
+      { all: Object.keys(ENDINGS).length, seen: seen.length },
+    )
     for (const line of lines) {
       const p = document.createElement("p")
       p.textContent = this.fill(line)
       $(screen, "[data-lines]").append(p)
     }
-    $(screen, "[data-count]").textContent =
-      `${this.book.length} av ${Object.keys(ENTRIES).length}`
+    $(screen, "[data-count]").textContent = t("{count} av {all}", {
+      all: Object.keys(ENTRIES).length,
+      count: this.book.length,
+    })
     this.showBook(screen)
     screen.hidden = false
     $(screen, "[data-again]").addEventListener("click", () => {
@@ -1665,14 +1713,14 @@ export class Story {
     return new Promise<Crossroad>((resolve) => {
       for (const at of CROSSROADS) {
         const row = document.createElement("p")
-        row.textContent = crossroadText(at, this.flags)
+        row.textContent = t(crossroadText(at, this.flags))
         const mark = marks[at]
         if (mark) {
           const button = document.createElement("button")
           button.className = "ui-button ui-tonal"
           button.dataset.back = at
           button.type = "button"
-          button.textContent = "Gå tillbaka hit"
+          button.textContent = t("Gå tillbaka hit")
           button.addEventListener("click", () => {
             screen.hidden = true
             screen.innerHTML = ""

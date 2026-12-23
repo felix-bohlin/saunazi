@@ -1,6 +1,6 @@
 # Döden på översta bänken
 
-_Death on the Top Bench._ A murder mystery in pixel art, set at the floating bastu at Hornstull, Stockholm, on the night of the first ice in November 1943. You are the keeper, the one nobody notices. The game is in Swedish and made for a phone held upright.
+_Death on the Top Bench._ A murder mystery in pixel art, set at the floating bastu at Hornstull, Stockholm, on the night of the first ice in November 1943. You are the keeper, the one nobody notices. The game is in Swedish and English and made for a phone held upright.
 
 The story bible is in [docs/story/three-ladles.md](docs/story/three-ladles.md). It spoils everything.
 
@@ -25,7 +25,15 @@ pnpm dev
 | `pnpm replay`      | Plays a pasted log again and takes screenshots                       |
 | `pnpm test`        | Unit tests (Node) and Worker tests (workerd)                         |
 
-The address takes a few options for testing: `?from=ch3` starts at a chapter (`ch1` to `ch6`, `dawn` or `epilogue`), `&name=Saga` sets the keeper's name, `&auto` plays by itself and `&speed=12` shortens the waits.
+The address takes a few options for testing: `?from=ch3` starts at a chapter (`ch1` to `ch6`, `dawn` or `epilogue`), `&name=Saga` sets the keeper's name, `&lang=en` or `&lang=sv` picks the language, `&auto` plays by itself and `&speed=12` shortens the waits.
+
+## Languages
+
+The story is written in Swedish, in the code. Its English is in `src/english/`, looked up by the Swedish text, so a line that has been added or reworded in Swedish needs its English there too. `tests/unit/english.test.ts` lists what is missing and what is no longer used.
+
+Only what is shown is translated (`t` in `src/language.ts`, and `fill` in the story). Saves and logs go by the Swedish, so a night can be continued in the other language and a log looks the same in both.
+
+The game follows the browser the first time: Swedish for Swedish browsers, English for all others. The player can switch on the title screen, in the start menu and in the menu.
 
 ## Saves and the log
 

@@ -110,6 +110,7 @@ export const prologue = (ctx: Ctx) => {
         await story.title(
           [GAME_TITLE, "Ett mord på Hornstulls Bad & Bastu"],
           "Tryck för att börja",
+          "cover",
         )
         story.mode("play")
         story.siren(7)

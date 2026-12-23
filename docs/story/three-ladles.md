@@ -22,7 +22,7 @@ The murder is real, and so is the grief. The war and its victims stay offstage. 
 
 ## Language
 
-The game is written in Swedish first. English comes later, once the story works in one language.
+The game is written in Swedish first, and then translated to English.
 
 - The keeper is _badmästarn_. Guests say "badmästarn" or "du där", and only Andreas uses your name.
 - 1943 manners: titles in the third person ("Varför tio i, direktörn?", "Fröken själv"), and _god afton_.
@@ -32,6 +32,14 @@ The game is written in Swedish first. English comes later, once the story works 
 - The key board is _nyckelskåpet_.
 - Write whole sentences the way Swedes talk. Avoid clipped English-style fragments ("Badmästare. Ett ord."), and rewrite the sentence instead of swapping single words.
 - The testimony button is "Det stämmer inte!".
+
+In English:
+
+- British spelling, plain and dry, with the same manners: "Director", "Mr Kullberg", "Mrs Wallin", "keeper".
+- "Lilla vän" is always "dear", since it is a clue. "Får jag kasta på?" is "May I throw water?" and the answer is "Three ladles, no more."
+- Kallfors slips the same way: word order first ("Warm it is tonight"), then Germlish ("Three ladles ist keine Sauna!"). He says "one asks", never "you ask".
+- Kari speaks English with some Norwegian in it. Every word that matters is also said in English.
+- The scarf reads "11 OVER".
 
 ## The setting
 

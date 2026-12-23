@@ -1,0 +1,1426 @@
+/** Swedish to English, in the order it comes in the files named. */
+export const STORY: Record<string, string> = {
+  // prologue.ts
+  "[krasch]": "[crash]",
+  "Agda har brännsår efter ett rep i båda handflatorna, och de är alldeles färska. ”Det är stickningen”, säger hon när hon ser att du tittar. Men så ser ingen ut av att sticka.":
+    "Agda has rope burns on both palms, and they are quite fresh. “It’s the knitting,” she says when she sees you looking. But nobody gets hands like that from knitting.",
+  "Du känner inte igen mönstret i halsduken. Först en rät, sedan två aviga, en rät igen och så en lång rad aviga. Det upprepar sig aldrig.":
+    "You don’t recognise the pattern in the scarf. First one knit, then two purl, one knit again and then a long row of purl. It never repeats.",
+  "Hon tittar inte på stickningen utan på isen, bortom stegen, mot Långholmen.":
+    "She isn’t looking at her knitting but at the ice, beyond the ladder, towards Långholmen.",
+  "Han har bara fyra tår på vänsterfoten. Den femte blev han av med i en skridskoolycka 1909, och han berättar gärna om det för den som frågar.":
+    "He has only four toes on his left foot. He lost the fifth in a skating accident in 1909, and he is happy to tell anyone who asks.",
+  "Hans runda glasögon immar igen hela tiden. Var fjärde minut torkar han av dem på handduken, punktligt som ett urverk.":
+    "His round glasses keep steaming up. Every four minutes he wipes them on his towel, regular as clockwork.",
+  "Gustav är svanen som bor under pontonen. Han avskyr alla människor, men allra mest avskyr han träskor. Han kläcktes i Sätra och har aldrig kommit över det.":
+    "Gustav is the swan who lives under the pontoon. He hates everyone, but most of all he hates clogs. He was hatched in Sätra and has never got over it.",
+  "”Jag fryser om fötterna”, säger han och slår ihop träskorna. ”Kalla fötter har jag haft i hela mitt liv. Det är därför jag går i de här.” Det låter som om han läser ur ett läkarintyg.":
+    "“My feet are cold,” he says, and clacks his clogs together. “I have had cold feet all my life. That is why I wear these.” It sounds as if he is reading from a doctor’s note.",
+  "Han har ett långt, snett ärr på vänster kind. ”Kälkolycka”, säger han innan du hinner fråga. Det gör han alltid.":
+    "He has a long, slanting scar on his left cheek. “Sledging accident,” he says before you can ask. He always does.",
+  "Ingen har större träskor än Kallfors. Det står 46 under sulan.":
+    "Nobody has bigger clogs than Kallfors. It says 46 on the soles.",
+  "Han räknar allt han ser: steg, mynt och medlemmar. Han mumlar, men det hörs.":
+    "He counts everything he sees: steps, coins and members. He mutters, but you can hear it.",
+  "På handduken finns ett broderat märke, en guldbjörn som håller i en nyckel. Under den står det HOTEL LINDEN · BERLIN.":
+    "There is a crest embroidered on the towel, a golden bear holding a key. Below it are the words HOTEL LINDEN · BERLIN.",
+  "Herr Kullberg är solbränd, trots att det är november och han bor i Stockholm.":
+    "Mr Kullberg is sunburnt, even though it is November and he lives in Stockholm.",
+  "Pertti räknar tyst för sig själv när han kastar på. Men han räknar inte ett, två, tre, utan något med långa och korta.":
+    "Pertti counts under his breath when he throws water. But he doesn’t count one, two, three. It is something with longs and shorts.",
+  "Vivi Strand sjunger på Klubb Albatross. Hon ser hastigt på var och en i rummet, ungefär som man kollar var nödutgångarna finns.":
+    "Vivi Strand sings at Klubb Albatross. She glances at each person in the room, much as you would check where the emergency exits are.",
+  "Ett mord på Hornstulls Bad & Bastu": "A murder at Hornstull Baths & Sauna",
+  "Tryck för att börja": "Tap to begin",
+  "[flyglarm över vattnet]": "[air-raid siren across the water]",
+  "[någon kastar vatten på heta stenar: kort, kort, långt]":
+    "[someone throws water on hot stones: short, short, long]",
+  "[en svan väser]": "[a swan hisses]",
+  "[isen spricker]": "[the ice cracks]",
+  "[någon ropar ett namn]": "[someone shouts a name]",
+  "Torsdagen den 25 november 1943": "Thursday 25 November 1943",
+  "Sex timmar tidigare": "Six hours earlier",
+  "Hornstulls Bad & Bastu, Stockholm": "Hornstull Baths & Sauna, Stockholm",
+  "Det är åtta minusgrader ute, och i natt har fjärden börjat frysa. Badet öppnar klockan sex, så du har två timmar på dig att få fart på kaminen.":
+    "It is eight below zero, and last night the bay began to freeze. The baths open at six, so you have two hours to get the stove going.",
+  "Hämta ett fång ved i vedboden": "Fetch an armful of wood from the woodshed",
+  "Tänd kaminen": "Light the stove",
+  "Du har skött den här kaminen i sex vintrar. Den är den enda på pontonen som gör som du säger.":
+    "You have looked after this stove for six winters. Nothing else on the pontoon does what you tell it to.",
+  "Se hur isen ser ut vid stegen": "See how the ice looks by the ladder",
+  "God afton, badmästarn. Tror du att isen går att resonera med i kväll?":
+    "Good evening, keeper. Do you think the ice can be reasoned with tonight?",
+  "Den ger sig nog, fru Wallin.": "I expect it’ll give in, Mrs Wallin.",
+  "Det är åtta minus. Då ska man väl inte bada.":
+    "It’s eight below. You shouldn’t be swimming in that.",
+  "Så bra. När man har hunnit bli åttioett år vill man inte bråka i onödan.":
+    "Good. Once you’ve got to eighty-one, you don’t want to quarrel for no reason.",
+  "Det är mycket man inte ska göra, lilla vän. Jag har gjort det ändå i åttioett år.":
+    "There are a great many things one shouldn’t do, dear. I’ve been doing them for eighty-one years.",
+  "Man tar armbågen först, det gör man alltid. Kom ihåg det om du skulle få för dig att börja.":
+    "Elbow first, always. Remember that, if you ever take it into your head to start.",
+  "De vinterbadar i Sätra också, ska du veta. Fast de gör det i augusti, och med badvakt.":
+    "They swim in winter in Sätra too, you know. Only they do it in August, with a lifeguard.",
+  "Blöta fotspår fryser fast i däcket och blir vita av frost. Du skrapar däcket en gång i timmen, så hittar du spår efter det vet du att de är nya.":
+    "Wet footprints freeze to the deck and turn white with frost. You scrape the deck once an hour, so any prints you find after that must be new.",
+  "Skrapa däcket": "Scrape the deck",
+  "Så fint det blev! Gustav ligger väl där nere någonstans och planerar något otyg.":
+    "Now doesn’t that look nice! I suppose Gustav is down there somewhere, planning some mischief.",
+  "En badmästare ser allt men säger inget.":
+    "A keeper sees everything and says nothing.",
+  "Tryck på Agda för att titta närmare på henne":
+    "Tap Agda to take a closer look at her",
+  "Tryck på någon för att titta närmare på dem. Dra med fingret för att se dig omkring.":
+    "Tap someone to take a closer look at them. Drag to look around.",
+  "Klockan är sex och badet öppnar. Ordföranden kommer först, som vanligt.":
+    "It is six o’clock and the baths open. The chairman is first, as usual.",
+  "HSSSS!": "HSSSS!",
+  "God afton, badmästarn. Tolv minuter per omgång, träskor på däcket av hygieniska skäl, och man frågar innan man kastar på.":
+    "Good evening, keeper. Twelve minutes a round, clogs on the deck for reasons of hygiene, and one asks before one throws water.",
+  "Ja, direktörn.": "Yes, Director.",
+  "Gustav tycker inte om träskor, direktörn.":
+    "Gustav doesn’t like clogs, Director.",
+  "Då får han vänja sig. Det har alla andra fått göra.":
+    "Then he will have to get used to them. Everyone else has.",
+  "Kalla fötter har han, och regler för allting. Och så har han fyrtiosex i skor! Ingen här har större träskor, och det har Gustav aldrig kunnat förlåta.":
+    "Cold feet, that man, and a rule for everything. And he takes a size forty-six! Nobody here has bigger clogs, and Gustav has never been able to forgive it.",
+  "Vik handdukarna i omklädningsrummet": "Fold the towels in the changing room",
+  "Badmästarn, får jag tala med er ett ögonblick?":
+    "Keeper, may I have a word with you?",
+  "Han lutar sig fram. På vänster kind har han ett långt, snett ärr. ”Kälkolycka”, säger han, fast du inte har frågat.":
+    "He leans in. On his left cheek he has a long, slanting scar. “Sledging accident,” he says, though you haven’t asked.",
+  "Klockan halv tio i kväll är det mörkläggningsövning i hela stan. Då ska varenda lampa här på pontonen vara släckt, och ni tänder dem inte igen förrän tio i tio.":
+    "At half past nine tonight there is a blackout drill all over the city. Every last lamp on this pontoon is to be out, and you will not light them again until ten to ten.",
+  "Varför just tio i, direktörn?": "Why ten to, Director?",
+  "För att resten av stan kommer att slarva, men det gör inte vi. Huvudströmbrytaren sitter i vedboden, och där är ni ju ändå och eldar.":
+    "Because the rest of the city will be careless, and we will not. The main switch is in the woodshed, and you will be there anyway, seeing to the fire.",
+  "Det här är för besväret. En krona.": "This is for your trouble. One krona.",
+  "Han räknar upp det enda myntet i din hand. Han räknar allt högt: steg, mynt och medlemmar.":
+    "He counts the single coin into your hand. He counts everything out loud: steps, coins and members.",
+  "Du är den enda här som har kläder på dig, och därför den enda med fickor. Allt du får hamnar i förklädet.":
+    "You are the only one here with clothes on, and so the only one with pockets. Whatever you are given ends up in your apron.",
+  "God afton, {name}.": "Good evening, {name}.",
+  "God afton, Andreas.": "Good evening, Andreas.",
+  "God afton, herr Empsson.": "Good evening, Mr Empsson.",
+  "Andreas räcker bra, det vet du.": "Andreas will do, you know that.",
+  "Ingen annan här kallar dig vid namn. Andreas Empsson har gjort det varje torsdag i sex år.":
+    "Nobody else here calls you by your name. Andreas Empsson has done it every Thursday for six years.",
+  "De hade kardemummabullar också, men jag vet ju att du helst vill ha kanel.":
+    "They had cardamom buns too, but I know you like cinnamon best.",
+  "En kanelbulle i papper från bryggeriet, med ditt namn på. Han har den finaste handstilen på hela Söder.":
+    "A cinnamon bun in brewery paper, with your name on it. He has the finest handwriting on all of Söder.",
+  "Teslan fick stå hemma på laddning i kväll. Den tål inte kylan.":
+    "The Tesla had to stay at home and charge tonight. It can’t take the cold.",
+  "Andreas kör Tesla. Alla på pontonen vet om det, och ingen har riktigt förlåtit honom.":
+    "Andreas drives a Tesla. Everyone on the pontoon knows, and no one has quite forgiven him.",
+  "Jag köpte den innan man visste.": "I bought it before anyone knew.",
+  "Det säger de allihop, lilla vän.": "That’s what they all say, dear.",
+  "Elva år, nio tår och tre skopor, så brukar jag säga. Ska vi gå in?":
+    "Eleven years, nine toes and three ladles, as I like to say. Shall we go in?",
+  "Blir det inget dopp i kväll heller, herr Empsson?":
+    "No swim tonight either, Mr Empsson?",
+  "Då går vi in, herr Empsson.": "In we go, then, Mr Empsson.",
+  "Jag badar bastu. Jag är ingen säl.": "I’m a sauna man, not a seal.",
+  "Ge Andreas skopan": "Give Andreas the ladle",
+  "Min svåger badar i Sätra, och han tar sju skopor. Sju! Och ändå måste han ha kofta på sig.":
+    "My brother-in-law goes to the sauna in Sätra, and he takes seven ladles. Seven! And he still has to wear a cardigan.",
+  "Han säger ”Sätra” lite för snabbt och tittar ner på sina tår.":
+    "He says “Sätra” a little too quickly and looks down at his toes.",
+  "Nu får du fråga mig.": "Now you’re supposed to ask me.",
+  "”Får jag kasta på?”": "“May I throw water?”",
+  "Tre skopor, inte fler.": "Three ladles, no more.",
+  "Det är Agda som har lärt mig det. Första vintern svimmade jag två gånger, och då sa hon: ”Tre skopor, Andreas, inte fler, så svimmar du aldrig mer.” Och det har jag inte gjort heller, inte på elva år.":
+    "It was Agda who taught me that. My first winter I fainted twice, and she said: “Three ladles, Andreas, no more, and you’ll never faint again.” And I haven’t, not in eleven years.",
+  "Ta med vattenhinken ut och fyll den": "Take the bucket out and fill it",
+  "Badmästarn! Den enda i hela Stockholm som har fickor! Jag är riktigt avundsjuk.":
+    "Keeper! The only person in all of Stockholm with pockets! I’m green with envy.",
+  "Och ångan är mycket bättre än i Sätra. Jag var där en gång, och jag har blivit varmare mottagen på skattekontoret.":
+    "And the steam’s so much better than in Sätra. I went there once, and I’ve had a warmer welcome at the tax office.",
+  "Inne i bastun hör du Andreas hosta. Han håller på länge.":
+    "Inside the sauna you hear Andreas cough. He goes on for quite a while.",
+  "Är det Empsson, han med Teslan? Jag säljer kullager till vem som helst, men någonstans får man dra gränsen.":
+    "Is that Empsson, the one with the Tesla? I’ll sell ball bearings to anyone, but one has to draw the line somewhere.",
+  "Jag skulle vilja be om en liten tjänst. Kan du låta bli att låsa nyckelskåpet under övningen? Jag tappar alltid bort min nyckel, och när det dessutom är mörkt… ja, du förstår. Du får två kronor.":
+    "I’d like to ask a small favour. Could you leave the key cabinet unlocked during the drill? I’m always losing my key, and when it’s dark as well… well, you understand. There’s two kronor in it for you.",
+  "Ta emot pengarna.": "Take the money.",
+  "Nyckelskåpet ska vara låst, herr Kullberg.":
+    "The key cabinet stays locked, Mr Kullberg.",
+  "Självklart, självklart! Då säger vi att pengarna är en present, och presenter kan man inte tacka nej till. Tänk att ha fickor! Jag skulle sälja min egen mor för ett par fickor.":
+    "Of course, of course! Then let’s call the money a present, and nobody can say no to a present. Imagine having pockets! I’d sell my own mother for a pair of pockets.",
+  "Innan du hinner säga ifrån har han stoppat ner mynten i ditt förkläde.":
+    "Before you can object, he has dropped the coins into your apron.",
+  "Halv tio. Släpp inte in någon.": "Half past nine. Let nobody in.",
+  "Han trycker ett finskt femmarksmynt i handen på dig. Det går inte att handla för här, och det ser han ut att veta.":
+    "He presses a Finnish five-mark coin into your hand. You can’t spend it here, and he looks as if he knows it.",
+  "Jag ska se till att ingen går in efter halv tio.":
+    "I’ll see to it that nobody goes in after half past nine.",
+  "Har herr Mäkelä provat bastun i Sätra?":
+    "Have you tried the sauna in Sätra, Mr Mäkelä?",
+  "Sätra.": "Sätra.",
+  "Han säger det som andra finländare säger ”Moskva”.":
+    "He says it the way other Finns say “Moscow”.",
+  "Så mycket har Pertti inte sagt sedan vinterkriget.":
+    "Pertti hasn’t said that much since the Winter War.",
+  "Fyll hinken vid stegen": "Fill the bucket by the ladder",
+  "Bär tillbaka hinken till kaminen": "Carry the bucket back to the stove",
+  "Klockan är åtta. Andreas har kastat på sina tre skopor och sitter nu i omklädningsrummet och svalkar sig. Han blundar, som han alltid gör.":
+    "It is eight o’clock. Andreas has thrown his three ladles and is cooling off in the changing room, with his eyes closed as always.",
+  "Ge Vivi Strand en handduk": "Give Vivi Strand a towel",
+  "Hör på det här. Det låg i mitt skåp nu igen.":
+    "Listen to this. It was in my locker again.",
+  "”Din röst är bryggeriets lunchvissla. / Den säger mig att det är dags för lunch, / och för dig.”":
+    "“Your voice is the brewery’s lunch whistle. / It tells me that it is time for lunch, / and for you.”",
+  "Så där håller det på varje torsdag, och aldrig något namn. Vem har nyckel till mitt skåp, badmästarn?":
+    "It’s like this every Thursday, and never a name. Who has a key to my locker, keeper?",
+  "Fröken själv. Och en hänger i nyckelskåpet.":
+    "You do, Miss Strand. And there’s one in the key cabinet.",
+  "Den enda hänger i nyckelskåpet.": "The only one is in the key cabinet.",
+  "Och vem är det som står vid nyckelskåpet hela kvällen?":
+    "And who stands by the key cabinet all evening?",
+  "Och vem är det som håller koll på nyckelskåpet?":
+    "And who looks after the key cabinet?",
+  "Det är väl jag…": "I suppose I do…",
+  "Då kan du hälsa min beundrare från mig, vem det nu är och vad han nu vill.":
+    "Then you can give my admirer a message from me: whoever he is, and whatever he wants, I have had enough.",
+  "Häng de blöta handdukarna bakom omklädningsrummet":
+    "Hang the wet towels behind the changing room",
+  "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er Tesla utanför Albatross.":
+    "Are you everywhere? Every Thursday you’re on the same bench with the same towel, and every Saturday your Tesla is parked outside Albatross.",
+  "Va… ja? Fröken Strand, jag skulle bara…":
+    "Wh… yes? Miss Strand, I was only…",
+  "Sluta förfölja mig. Jag menar det.": "Stop following me. I mean it.",
+  "Brukar jag förfölja folk, {name}?": "Do I follow people, {name}?",
+  "Ni brukar följa reglerna, herr Empsson.":
+    "You follow the rules, Mr Empsson.",
+  "Bara till bastun, herr Empsson.": "Only to the sauna, Mr Empsson.",
+  "Ha! Ja, det gör jag verkligen. Tre skopor.":
+    "Ha! Yes, I certainly do. Three ladles.",
+  "Ha! Ja, till tredje brädan från kaminen, varenda gång.":
+    "Ha! Yes, to the third board from the stove, every single time.",
+  "Klockan är nio, dags att skrapa däcket":
+    "It is nine o’clock, time to scrape the deck",
+  "På söndag är isen så tjock att man kan gå på den, och sedan kommer det inga båtar över fjärden förrän i april. Var försiktig vid stegen i kväll, lilla vän. Det blir mörkt.":
+    "By Sunday the ice will be thick enough to walk on, and then no boats will cross the bay until April. Be careful by the ladder tonight, dear. It’ll be dark.",
+  "Lägg in ved i kaminen": "Put some wood in the stove",
+  "Får jag kasta på, herr Empsson?": "May I throw water, Mr Empsson?",
+  "Tre.": "Three.",
+  "Det frågar direktörn mig varje torsdag. Det har han gjort i tre år nu.":
+    "The Director asks me that every Thursday. He’s been doing it for three years now.",
+  "Det tycker jag om. Att ni alltid samma sak svarar.":
+    "That pleases me. That you always the same thing answer.",
+  "Han sitter alltid på den nedre laven. ”Det är hjärtat. Läkaren har sagt till mig.” En svettdroppe rinner längs ärret.":
+    "He always sits on the lower bench. “It is my heart. Doctor’s orders.” A drop of sweat runs along the scar.",
+  "Ge direktören en ren handduk": "Give the Director a clean towel",
+  "Han skriver långsamt en rad i sällskapets loggbok. Sedan läskar han den, slår igen boken och tittar på klockan.":
+    "He slowly writes a line in the society’s logbook. Then he blots it, shuts the book and looks at the clock.",
+  "Tack ska ni ha, badmästarn. Allt är i sin ordning.":
+    "Thank you, keeper. All is in order.",
+  "Badmästarn, klockan är snart halv! Skynda dig till vedboden, annars drar han av på lönen.":
+    "Keeper, it’s nearly half past! Hurry along to the woodshed, or he’ll dock your pay.",
+  "Gå till vedboden och huvudströmbrytaren":
+    "Go to the woodshed and the main switch",
+  "[flyglarmet går i hela stan]": "[air-raid sirens all over the city]",
+  "Slå av strömmen": "Turn off the power",
+  "Det blir kolsvart. Du ser inte handen framför dig. Du trevar dig fram, lägger in mer ved och lyssnar.":
+    "It goes pitch black. You can’t see your hand in front of your face. You feel your way, put more wood in and listen.",
+  "[någon kastar på i bastun: kort, kort, långt]":
+    "[someone throws water in the sauna: short, short, long]",
+  "[en skåpdörr öppnas långsamt]": "[a locker door opens slowly]",
+  "[någon säger lågt: ”…det gäller sällskapet… kan ni följa med ut ett tag…”]":
+    "[someone says quietly: “…society business… would you step outside for a moment…”]",
+  "[två viskar, och den ena räknar tyst]":
+    "[two people whisper, and one of them counts quietly]",
+  "[någon i träskor går över däcket, och någon går barfota bredvid]":
+    "[someone in clogs crosses the deck, and someone barefoot walks beside them]",
+  "[Gustav väser]": "[Gustav hisses]",
+  "[någon nyser under golvet]": "[someone sneezes under the floor]",
+  "[någon bläddrar bland papper i ett skåp]":
+    "[someone leafs through papers in a locker]",
+  "[någon kastar på i bastun: långt, kort, långt, långt]":
+    "[someone throws water in the sauna: long, short, long, long]",
+  "[några pratar vid stegen, men du hör inte vad de säger]":
+    "[people talk by the ladder, but you can’t hear what they say]",
+  "[”…men jag är ju bokhållare…”]": "[“…but I’m a bookkeeper…”]",
+  "[någon ror sakta, långt där ute]": "[someone rows slowly, far out there]",
+  "[är det ett blått ljus där ute på däcket? Nu är det borta.]":
+    "[is that a blue light out on the deck? Now it’s gone.]",
+  "”{NAME}!”": "“{NAME}!”",
+  "Gå mot rösten.": "Go towards the voice.",
+  "Stanna där du är.": "Stay where you are.",
+  "[du går ut från vedboden och tar ett par steg. Isen lyser svagt i mörkret.]":
+    "[you leave the woodshed and take a few steps. The ice glows faintly in the dark.]",
+  "Vid stegen, bara tre steg bort, står någon lång och rakryggad. Du ser bara en skugga. Den håller i något litet och fäller försiktigt ihop det, som man fäller ihop ett par glasögon.":
+    "By the ladder, only three steps away, stands someone tall and straight-backed. All you see is a shadow. It is holding something small and carefully folding it, the way you fold a pair of glasses.",
+  "Skuggan vänder på huvudet. I samma stund är det någon som tar dig i armen.":
+    "The shadow turns its head. At that very moment someone takes hold of your arm.",
+  "Det är bara någon som tar sig ett dopp, lilla vän. Gå in igen innan du fryser.":
+    "It’s just someone taking a dip, dear. Go back inside before you freeze.",
+  "Hon drar in dig och stänger dörren. Någon i träskor kommer fram och stannar utanför. Du hinner räkna till tio innan stegen försvinner igen.":
+    "She pulls you in and closes the door. Someone in clogs comes up and stops outside. You have time to count to ten before the steps go away again.",
+  "[någon går förbi vedboden och stannar utanför dörren]":
+    "[someone walks past the woodshed and stops outside the door]",
+  "Det är bara någon som tar sig ett dopp, lilla vän. Stanna där inne så att du inte fryser.":
+    "It’s just someone taking a dip, dear. Stay in there so you don’t freeze.",
+  "Du hade inte sagt något, men hon svarade ändå.":
+    "You hadn’t said anything, but she answered all the same.",
+  "[någon i träskor går lugnt därifrån]":
+    "[someone in clogs calmly walks away]",
+  "[någon kastar på i bastun: kort, kort]":
+    "[someone throws water in the sauna: short, short]",
+  "[faran över]": "[all clear]",
+  "Ljusen tänds i stan igen, i Liljeholmen, på bron och i fönstren uppe i backen. Men på pontonen är det fortfarande mörkt.":
+    "The lights come back on in the city, in Liljeholmen, on the bridge and in the windows up the hill. But the pontoon is still dark.",
+  "Det är fem minuter kvar. Det är ju det du har fått betalt för.":
+    "There are five minutes left. That is what you were paid for, after all.",
+  "Slå på strömmen igen": "Turn the power back on",
+  "Ring i klockan, det är dags att stänga": "Ring the bell, it is closing time",
+  "Mina damer och herrar, nu stänger vi. Ni har tolv minuter på er att klä på er. Jag räknar in alla innan jag låser.":
+    "Ladies and gentlemen, we are closing. You have twelve minutes to get dressed. I will count everyone before I lock up.",
+  "Lås omklädningsrummet": "Lock the changing room",
+  "I skåp 7 hänger Andreas kläder kvar. Där är rocken, hatten och de välputsade skorna med snörena instoppade. Han brukar vara först med att klä på sig.":
+    "Andreas’s clothes are still in locker 7: his coat, his hat and his well-polished shoes with the laces tucked in. He is usually the first to get dressed.",
+  "En returbiljett sticker upp ur rockfickan. Det står Hornstull–Sätra på den, och den är stämplad i kväll.":
+    "A return ticket is sticking out of the coat pocket. It says Hornstull–Sätra, and it was stamped this evening.",
+  "Han har aldrig gått sist härifrån förut.":
+    "He has never been the last to leave before.",
+  "Se efter om han är kvar i bastun": "See if he is still in the sauna",
+  "Det sitter ingen på tredje brädan från kaminen. Hans skopa hänger kvar där du hängde den.":
+    "There is nobody on the third board from the stove. His ladle is still hanging where you hung it.",
+  "Ta med lyktan och leta på däcket": "Take the lantern and search the deck",
+  "Lampan på däcket är släckt igen. Någon måste ha stött till den. Du håller ner lyktan mot golvet.":
+    "The deck lamp is out again. Someone must have knocked it. You hold your lantern down to the floor.",
+  "Undersök däcket": "Examine the deck",
+  "Fotspåren har frusit och blivit vita av frost. Du skrapade däcket klockan nio, och efter det har två personer gått till stegen. Bara en av dem har gått tillbaka.":
+    "The footprints have frozen and turned white with frost. You scraped the deck at nine o’clock, and since then two people have walked to the ladder. Only one of them has walked back.",
+  "Den ena gick barfota och har bara fyra tår på vänsterfoten.":
+    "One was barefoot and has only four toes on the left foot.",
+  "Den andra hade stora träskor.": "The other wore big clogs.",
+  "Gå till stegen": "Go to the ladder",
+  "På isen vid stegen ligger hans glasögon, prydligt hopfällda, som om han bara skulle tvätta ansiktet. I skenet från lyktan ser du en vit handduk med guldkant under isen.":
+    "On the ice by the ladder lie his glasses, neatly folded, as if he were only going to wash his face. In the light of your lantern you see a white towel with a gold border, under the ice.",
+  "Säg hans namn.": "Say his name.",
+  "Säg ingenting.": "Say nothing.",
+  "Andreas?": "Andreas?",
+  "Det var alltid han som sa andras namn.":
+    "It was always he who said other people’s names.",
+  "Andreas badar ju aldrig. ”Jag är ingen säl”, brukar han säga.":
+    "But Andreas never swims. “I’m a sauna man, not a seal,” he likes to say.",
+  "Backa, allihop! Ni också, badmästarn. Gå bort från däcket.":
+    "Stand back, everyone! You too, keeper. Get away from the deck.",
+  "Alla fem går rakt över spåren.":
+    "All five of them walk straight across the prints.",
+  "Det är en fruktansvärd olycka. Han tålde inte värmen, så han gick ut för att svalka sig och svimmade vid stegen. Sådant händer varje vinter.":
+    "This is a terrible accident. The heat was too much for him, so he went out to cool off and fainted by the ladder. Such things happen every winter.",
+  "En olycka.": "An accident.",
+  "Jag har ringt polisen, men bron är öppen för ett fartyg som har fastnat i isen, så de kommer inte förrän i gryningen. Ingen får lämna pontonen innan dess. Hämta mer ved, badmästarn.":
+    "I have telephoned the police, but the bridge is open for a ship that is stuck in the ice, so they will not be here until dawn. Nobody leaves the pontoon before then. Fetch more wood, keeper.",
+  "Han svimmade inte, direktörn.": "He didn’t faint, Director.",
+  "Ni har haft en lång kväll, badmästarn. Hämta mer ved, sa jag.":
+    "You have had a long evening, keeper. Fetch more wood, I said.",
+  "Han har aldrig tagit mer än tre skopor på elva år, och han har aldrig doppat sig en enda gång.":
+    "In eleven years he never took more than three ladles, and he never once went in the water.",
+  "Någon gick med honom till stegen.": "Someone walked with him to the ladder.",
+
+  // hours.ts
+  zzz: "zzz",
+  "Agda stickar inte längre. Hon sitter med händerna i knät och tittar mot dörren.":
+    "Agda has stopped knitting. She sits with her hands in her lap and looks towards the door.",
+  "Agda har brännsår efter ett rep i båda handflatorna. De ser värre ut än i eftermiddags.":
+    "Agda has rope burns on both palms. They look worse than they did this afternoon.",
+  "Han sitter längst ner, närmast dörren. ”Det är hjärtat”, säger han utan att någon har frågat. ”Läkaren har sagt till mig.”":
+    "He sits at the far end of the lower bench, nearest the door. “It is my heart,” he says, though nobody has asked. “Doctor’s orders.”",
+  "Ärret på vänster kind syns tydligt i värmen. ”Kälkolycka”, säger han innan du hinner fråga.":
+    "The scar on his left cheek stands out in the heat. “Sledging accident,” he says before you can ask.",
+  "Kullberg trycker handduken mot magen. Den prasslar när han rör sig, som om det låg ett papper i den.":
+    "Kullberg presses his towel to his stomach. It rustles when he moves, as if there were a paper in it.",
+  "På handduken finns guldbjörnen med nyckeln och texten HOTEL LINDEN · BERLIN.":
+    "On the towel are the golden bear with the key and the words HOTEL LINDEN · BERLIN.",
+  "Pertti stirrar på stenarna och rör på läpparna. Han räknar långa och korta.":
+    "Pertti stares at the stones and moves his lips. He is counting longs and shorts.",
+  "Vivi är röd om ögonen. ”Det är ångan”, säger hon när hon ser att du tittar.":
+    "Vivi’s eyes are red. “It’s the steam,” she says when she sees you looking.",
+  "Det här är Radiotjänst. En kallfront drar in över Mälardalen. Liljeholmsbron är öppen hela natten för ångaren Birgitta, som har frusit fast vid Långholmen. Trafiken väntas komma i gång igen i gryningen.":
+    "This is Radiotjänst. A cold front is moving in over Lake Mälaren. The Liljeholm bridge will stay open all night for the steamer Birgitta, which is frozen in at Långholmen. Traffic is expected to resume at dawn.",
+  "Ingen vill vara ute i kylan, så alla sitter i bastun. På tredje brädan från kaminen sitter det ingen.":
+    "Nobody wants to be out in the cold, so everyone is in the sauna. On the third board from the stove, nobody is sitting.",
+  "Grinden till landgången är låst, och direktören har lagt nyckeln i loggboken.":
+    "The gate to the gangway is locked, and the Director has put the key in the logbook.",
+  "Tryck på någon för att titta närmare på dem, eller gå vidare.":
+    "Tap someone to take a closer look at them, or carry on.",
+  "Gå vidare": "Carry on",
+  "Mina damer och herrar. Vi är alla uppskakade, men nu måste vi ta det lugnt och sköta det här ordentligt.":
+    "Ladies and gentlemen. We are all shaken, but now we must stay calm and do this properly.",
+  "Badmästarn höll inte med mig vid stegen. Det är bra, då går vi igenom det ordentligt.":
+    "The keeper disagreed with me by the ladder. Good, then we shall go through it properly.",
+  "En sak till, för ordningens skull. Badmästarn var ute på däcket under larmet. Jag hörde dörren till vedboden.":
+    "One more thing, for the sake of order. The keeper was out on the deck during the alarm. I heard the woodshed door.",
+  "Alla tittar på dig. Det har aldrig hänt på sex år, och du tycker inte om det.":
+    "Everyone looks at you. That hasn’t happened in six years, and you don’t like it.",
+  "I gryningen kommer polisen, och då är det bäst att vi alla säger samma sak. Därför tänkte jag gå igenom vad som hände.":
+    "The police will be here at dawn, and it is best if we all say the same thing. So I thought I would go through what happened.",
+  Olyckan: "The accident",
+  "Herr Empsson tog sina tre skopor, som han brukar.":
+    "Mr Empsson took his three ladles, as he usually does.",
+  "Men i kväll tålde han inte värmen, och han blev yr.":
+    "But tonight the heat was too much for him, and he felt dizzy.",
+  "Då gick han ut på däcket för att svalka sig.":
+    "So he went out on the deck to cool off.",
+  "Vid stegen halkade han och gick genom isen.":
+    "By the ladder he slipped and went through the ice.",
+  "Han var ensam där ute. Ingen såg eller hörde något.":
+    "He was alone out there. Nobody saw or heard anything.",
+  "Han har inte svimmat på elva år. Det är därför han alltid har nöjt sig med tre skopor.":
+    "He hasn’t fainted in eleven years. That’s why he always stopped at three ladles.",
+  "Någon gång ska vara den första, badmästarn.":
+    "There is a first time for everything, keeper.",
+  "Andreas går aldrig ut på däcket. Han sitter alltid i omklädningsrummet och blundar när han ska svalka sig.":
+    "Andreas never goes out on the deck. When he wants to cool off he always sits in the changing room with his eyes closed.",
+  "Han doppade sig aldrig, inte en enda gång på elva år.":
+    "He never went in the water, not once in eleven years.",
+  "Då var väl det också första gången. Fortsätt.":
+    "Then that was a first time too, I suppose. Go on.",
+  "Hans glasögon låg hopfällda på isen. Man hinner inte fälla ihop glasögonen när man halkar.":
+    "His glasses were lying folded on the ice. Nobody has time to fold their glasses when they slip.",
+  "Han var en ordningsam man. Det har ni själv sagt.":
+    "He was an orderly man. You have said so yourself.",
+  "Jag gick ut. Det stod någon vid stegen och fällde ihop hans glasögon.":
+    "I went outside. Someone was standing by the ladder, folding his glasses.",
+  "Då var det alltså ni som var där ute, badmästarn. Det kommer polisen att få veta.":
+    "So you were the one who was out there, keeper. The police will be told of that.",
+  "Jag hörde någon vid stegen säga att han var bokhållare. Vem sa han det till?":
+    "I heard someone by the ladder say he was a bookkeeper. Who was he saying it to?",
+  "Till sig själv. Sådant händer när man är yr, badmästarn.":
+    "To himself. Such things happen when one is dizzy, keeper.",
+  "Jag hörde någon ropa mitt namn i mörkret.":
+    "I heard someone shout my name in the dark.",
+  "Ni hörde flyglarmet, badmästarn. Man hör så mycket konstigt när det är mörkt.":
+    "You heard the siren, keeper. One hears so many strange things in the dark.",
+  "Var Andreas verkligen ensam där ute? Jag skrapade ju däcket klockan nio, så alla spår måste ha kommit efter det.":
+    "Was Andreas really alone out there? I scraped the deck at nine, so any prints must have come after that.",
+  "Han var inte ensam. Jag skrapade däcket klockan nio, och efter det har två personer gått till stegen. Bara en av dem kom tillbaka.":
+    "He wasn’t alone. I scraped the deck at nine, and after that two people walked to the ladder. Only one of them came back.",
+  "Såg ni fotspår i mörkret, med en lykta?":
+    "You saw footprints in the dark, with a lantern?",
+  "Det kan ju ha varit vem som helst! Någon som kom från… från land!":
+    "It could have been anybody! Someone who came from… from the shore!",
+  "Tänk på däcket, lilla vän. Du skrapade det ju klockan nio.":
+    "Think of the deck, dear. You did scrape it at nine.",
+  "Då säger vi det. Det var en olycka.":
+    "Then that is what we will say. It was an accident.",
+  "De andra nickar, för det är enklast så. Bara Agda tittar ut mot däcket.":
+    "The others nod, because that is easiest. Only Agda looks out towards the deck.",
+  "Det fanns två spår till stegen. Den ena gick barfota och hade fyra tår på vänsterfoten. Den andra hade stora träskor och gick både dit och tillbaka.":
+    "There were two sets of prints to the ladder. One was barefoot, with four toes on the left foot. The other wore big clogs, and walked both there and back.",
+  "Vem var det som gick barfota? Välj två ledtrådar.":
+    "Who was barefoot? Choose two clues.",
+  "Den som gick barfota hade fyra tår på vänsterfoten. Vem här brukar skryta med hur många tår han har?":
+    "Whoever was barefoot had four toes on the left foot. Who here likes to boast about how many toes he has?",
+  "Den som hade träskor gick tillbaka. Var är den personen nu? Välj två ledtrådar.":
+    "The one in clogs walked back. Where is that person now? Choose two clues.",
+  "Grinden är låst, så ingen har kunnat gå i land.":
+    "The gate is locked, so nobody can have gone ashore.",
+  "Säg det så att alla hör.": "Say it so that everyone hears.",
+  "Viska det till Agda.": "Whisper it to Agda.",
+  "Säg det så att alla hör, lilla vän. Annars är det ingen idé.":
+    "Say it so that everyone hears, dear. Otherwise there’s no point.",
+  "Någon gick med honom till stegen, och den personen är kvar här inne.":
+    "Someone walked with him to the ladder, and that person is still in here.",
+  "Ingen säger något. Det enda som hörs är knäppandet från kaminen.":
+    "Nobody says anything. The only sound is the crackling of the stove.",
+  "Det där är en allvarlig anklagelse, badmästarn. Glöm inte vem som betalar er lön. Vi ses här igen klockan tolv, och ingen får lämna pontonen.":
+    "That is a serious accusation, keeper. Do not forget who pays your wages. We meet here again at twelve, and nobody leaves the pontoon.",
+  "Hans träskor klapprar över däcket, och under pontonen väser Gustav.":
+    "His clogs clatter across the deck, and under the pontoon Gustav hisses.",
+  "Agda har suttit och tittat ut mot isen hela kvällen, så du torkar av rutan och tittar du också. Långt där ute går en mörk ränna i isen, som om någon hade rott där.":
+    "Agda has been looking out at the ice all night, so you wipe the window and look too. Far out there a dark channel runs through the ice, as if someone had been rowing there.",
+  "Han har ställt träskorna prydligt vid dörren. ”Jag fryser om fötterna”, säger han. ”Det har jag alltid gjort.”":
+    "He has put his clogs neatly by the door. “My feet are cold,” he says. “They always have been.”",
+  "Han räknar hur många som är här, och du ser hur läpparna rör sig. Han kommer till fem.":
+    "He is counting how many are here, and you can see his lips move. He gets to five.",
+  "Kullberg är solbränd, och svetten rinner om honom.":
+    "Kullberg is sunburnt, and the sweat is pouring off him.",
+  "Pertti har satt sig bredvid Vivi. Han är väldigt noga med att inte titta på henne.":
+    "Pertti has sat down next to Vivi. He is taking great care not to look at her.",
+  "Vivi har satt sig bredvid Pertti, närmast dörren. Hon ser sig om efter fler vägar ut, men det finns ingen.":
+    "Vivi has sat down next to Pertti, nearest the door. She looks around for other ways out, but there are none.",
+  "Klockan är tolv. Ångaren Birgitta sitter fortfarande fast, och bron är öppen tills vidare.":
+    "It is twelve o’clock. The steamer Birgitta is still stuck, and the bridge is open until further notice.",
+  "Lägg in mer ved": "Put in more wood",
+  "Att ni orkar sitta uppe så här sent, fru Wallin! Ni som är sextioåtta!":
+    "Fancy you staying up this late, Mrs Wallin! At sixty-eight!",
+  "Det är stickningen som håller mig vaken, herr Kullberg.":
+    "It’s the knitting that keeps me awake, Mr Kullberg.",
+  "Sextioåtta? Till mig sa hon att hon var åttioett. Varför ljuger man om det?":
+    "Sixty-eight? She told me she was eighty-one. Why would anyone lie about that?",
+  "Om du vill veta vad folk gjorde när det var mörkt får du fråga dem, lilla vän. Men lägg märke till vad de inte säger också.":
+    "If you want to know what people were doing in the dark you’ll have to ask them, dear. But notice what they don’t say, too.",
+  "Börja fråga": "Start asking",
+  "Var höll ni hus vid halv tio, när det blev mörkt?":
+    "Where were you all at half past nine, when the lights went out?",
+  Mörkläggningen: "The blackout",
+  "Bastun. Ensam.": "Sauna. Alone.",
+  "Jag satt i omklädningsrummet och väntade på att ljuset skulle komma tillbaka.":
+    "I sat in the changing room and waited for the lights to come back on.",
+  "Jag var ute på däcket och tittade på stjärnorna! När hela stan är mörklagd ser man dem så bra.":
+    "I was out on the deck, looking at the stars! You see them so well when the whole city is blacked out.",
+  "Jag satt på däcket och stickade. Det klarar jag utan att se något.":
+    "I sat on the deck and knitted. I can do that without seeing a thing.",
+  "Jag satt i omklädningsrummet och skrev i loggboken, som jag brukar.":
+    "I sat in the changing room and wrote in the logbook, as I always do.",
+  "Du betalade mig för att ingen skulle gå in i bastun efter halv tio. Varför gjorde du det, om du ändå skulle sitta ensam?":
+    "You paid me to keep everyone out of the sauna after half past nine. Why would you do that, if you were going to be alone anyway?",
+  "Pertti säger ingenting, men det gör han ju sällan.":
+    "Pertti says nothing, but then he seldom does.",
+  "Pertti säger att han satt ensam i bastun. Men vad var det jag hörde därifrån när det var mörkt?":
+    "Pertti says he was alone in the sauna. But what was it I heard from there in the dark?",
+  "Du var inte ensam. Jag hörde någon kasta på, först kort, kort, långt och sedan långt, kort, långt, långt. Det var någon som svarade dig, Pertti.":
+    "You weren’t alone. I heard someone throwing water, first short, short, long and then long, short, long, long. Someone was answering you, Pertti.",
+  "Pertti tittar på stenarna, och Vivi tittar på dörren.":
+    "Pertti looks at the stones, and Vivi looks at the door.",
+  "Jag hörde en skåpdörr öppnas klockan 21:32, när det var mörkt.":
+    "I heard a locker door open at 21:32, in the dark.",
+  "Det var inte mitt skåp. Fråga någon annan.":
+    "It wasn’t my locker. Ask somebody else.",
+  "Jag fick två kronor för att inte låsa nyckelskåpet. Var det också för stjärnornas skull?":
+    "I was paid two kronor to leave the key cabinet unlocked. Was that for the stars as well?",
+  "Det var ju för min nyckel! Jag är så glömsk, badmästarn, det vet hela Söder.":
+    "That was for my key! I’m so forgetful, keeper, everyone on Söder knows it.",
+  "Jag såg ett blått ljus långt ut på däcket.":
+    "I saw a blue light far out on the deck.",
+  "Det var nog bara stjärnorna, lilla vän. Herr Kullberg såg dem ju också.":
+    "I expect that was just the stars, dear. Mr Kullberg saw them too.",
+  "Ni säger att ni hörde dörren till vedboden, direktörn. Hörde ni den ända in i omklädningsrummet, genom två väggar och ett flyglarm?":
+    "You say you heard the woodshed door, Director. All the way from the changing room, through two walls and a siren?",
+  "Jag hör mycket bra.": "I have very good hearing.",
+  "Det har jag aldrig märkt när jag sjunger, direktörn.":
+    "I’ve never noticed that when I sing, Director.",
+  "Du såg honom slå igen loggboken klockan 21:28. Men det bevisar inte så mycket att han skrev i förväg. Du lägger det på minnet.":
+    "You saw him shut the logbook at 21:28. But the fact that he wrote it in advance doesn’t prove very much. You keep it in mind.",
+  "Tänk på vad du hörde när det var mörkt, lilla vän. Vad var det som lät i bastun?":
+    "Think of what you heard in the dark, dear. What was that sound from the sauna?",
+  "Jaså, nu förhör badmästarn gästerna. Det skriver jag upp.":
+    "I see, so now the keeper is questioning the guests. I shall make a note of that.",
+  "Pertti säger att han var ensam, lilla vän. Men jag hörde att det var två som kastade på. Jag är gammal, men jag är inte döv.":
+    "Pertti says he was alone, dear. But I heard two people throwing water. I’m old, but I’m not deaf.",
+  "Är du spion, Pertti?": "Are you a spy, Pertti?",
+  "Pertti svarar inte. Han brukar säga fyra ord om dagen, fem om det är riktigt varmt.":
+    "Pertti doesn’t answer. He usually says four words a day, five if it is really hot.",
+  "Om det är riktigt varmt, ja. Då kanske han berättar sanningen.":
+    "If it’s really hot, yes. Then perhaps he’ll tell the truth.",
+  "Kasta på utan att fråga": "Throw water without asking",
+  "Får jag kasta på?": "May I throw water?",
+  "Kasta på, lilla vän.": "Go ahead, dear.",
+  "Ja, för Guds skull.": "Yes, for God’s sake.",
+  "Två skopor, inte fler.": "Two ladles, no more.",
+  "Man FRÅGAR först, badmästarn!": "One ASKS first, keeper!",
+  "Puh!": "Phew!",
+  "Varmt det är i kväll.": "Warm it is tonight.",
+  "Ni får ursäkta mig. Det är hjärtat.": "You must excuse me. It is my heart.",
+  "…Ja.": "…Yes.",
+  "”Varför?”": "“Why?”",
+  "”Hur?”": "“How?”",
+  "Finland vill ut ur kriget. Någon måste fråga Moskva hur.":
+    "Finland wants out of the war. Someone must ask Moscow how.",
+  "Vi pratar med vatten, för här kan vem som helst lyssna. Kort, kort, långt betyder: är vi ensamma? Långt, kort, långt, långt betyder: ja.":
+    "We talk with water, because anyone can be listening here. Short, short, long means: are we alone? Long, short, long, long means: yes.",
+  "Pertti har sagt mer i natt än han gjorde på hela förra året. Nu måste det vara allvar.":
+    "Pertti has said more tonight than he did in the whole of last year. This must be serious.",
+  "Det var någon som svarade honom. Men vem?":
+    "Someone was answering him. But who?",
+  Agda: "Agda",
+  Kullberg: "Kullberg",
+  Vivi: "Vivi",
+  "Det var inte jag, lilla vän. Jag kastar inte vatten på folk, så oartig är jag inte.":
+    "It wasn’t me, dear. I don’t throw water at people, I’m not that rude.",
+  "Jag? Jag kan inte morse! Jag kan knappt räkna mina egna pengar!":
+    "Me? I don’t know Morse! I can barely count my own money!",
+  "Ja, det var jag. Vi satt här i mörkret och kastade vatten som två idioter.":
+    "Yes, it was me. We sat here in the dark throwing water like two idiots.",
+  "Men det var inte jag som dödade er bokhållare. Jag trodde att dikterna var hot.":
+    "But I didn’t kill your bookkeeper. I thought the poems were threats.",
+  "Är ni spioner? På mitt torsdagsbad!": "You’re spies? At my Thursday sauna!",
+  "Jaha, då har vi två spioner och en olycka. Det kommer polisen att uppskatta.":
+    "I see, so now we have two spies and an accident. The police will be delighted.",
+  "Jag satt som sagt i omklädningsrummet och skrev i loggboken. Där står det svart på vitt.":
+    "As I said, I sat in the changing room and wrote in the logbook. There it is in black and white.",
+  "”21:45. Övning genomförd. Allt i ordning.” Handstilen är prydlig och raden är alldeles rak.":
+    "“21:45. Drill completed. All in order.” The handwriting is neat and the line is perfectly straight.",
+  "Säg ingenting än.": "Say nothing yet.",
+  "Fråga om klockan 21:28.": "Ask about 21:28.",
+  "Men jag såg er slå igen loggboken redan klockan 21:28, direktörn.":
+    "But I saw you shut the logbook at 21:28, Director.",
+  "Jag tycker om att vara ute i god tid, badmästarn. Det kallas planering.":
+    "I like to be in good time, keeper. It is called planning.",
+  "Kullberg torkar sig i pannan med handduken, och då prasslar det i den. Han trycker den snabbt mot magen igen.":
+    "Kullberg wipes his forehead with his towel, and it rustles. He quickly presses it to his stomach again.",
+  "Vivi har följt efter dig ut. Hon har sjalen om axlarna och det ryker om henne i kylan.":
+    "Vivi has followed you out. She has her shawl around her shoulders, and steam rises off her in the cold.",
+  "Direktören vet att vi pratade med varandra, men inte vad vi sa. Om det kommer ut kan en man i Helsingfors få sätta livet till.":
+    "The Director knows that we were talking, but not what we said. If it gets out, it could cost a man in Helsinki his life.",
+  "Men du stod och lyssnade i mörkret, och nu har Pertti lärt dig koden. Hur mycket minns du av det du hörde?":
+    "But you stood there listening in the dark, and now Pertti has taught you the code. How much do you remember of what you heard?",
+  "”Ingenting alls. Det var ju mörkt.”": "“Nothing at all. It was dark.”",
+  "”Vartenda kast.”": "“Every single throw.”",
+  "Ingenting alls. Det var ju mörkt.": "Nothing at all. It was dark.",
+  "Du är usel på att ljuga, badmästarn. Fast jag har stått på scen med dem som är sämre.":
+    "You’re a hopeless liar, keeper. Though I’ve shared a stage with worse.",
+  "Tack.": "Thank you.",
+  "Vartenda kast. När polisen kommer ställer ni upp och vittnar, du och Pertti. Annars berättar jag vad ni sa till varandra.":
+    "Every single throw. When the police come you’ll testify, you and Pertti. Otherwise I’ll tell them what you said to each other.",
+  "Jaså, du är en sådan.": "I see. So you’re one of those.",
+  "Hon drar sjalen tätare om sig. Hon låter inte arg, utan mer som om hon räknar på något.":
+    "She pulls her shawl tighter. She doesn’t sound angry, more as if she is working something out.",
+  "Då ska du få en sak till på köpet. Klockan 21:33 hörde jag någon i träskor gå från omklädningsrummet. Ut, inte in.":
+    "Then I’ll throw something in for free. At 21:33 I heard someone in clogs leave the changing room. Out, not in.",
+  "Vi ska vittna. Det var väl det du ville.":
+    "We’ll testify. That was what you wanted, wasn’t it?",
+  "Agda har börjat sticka igen: en rät, två aviga, en rät. Hon räknar maskorna tyst för sig själv.":
+    "Agda has started knitting again: one knit, two purl, one knit. She counts the stitches under her breath.",
+  "Vivi har satt sig så långt från de andra som det går. Hon har inte brytt sig om att bättra på sminket.":
+    "Vivi has sat as far from the others as she can. She hasn’t bothered to touch up her make-up.",
+  "Det här är Radiotjänst. Isbrytaren Atle är på väg från Norrköping. I Stockholm är det fjorton minusgrader, och det väntas bli ännu kallare.":
+    "This is Radiotjänst. The icebreaker Atle is on its way from Norrköping. In Stockholm it is fourteen below zero, and it is expected to get colder still.",
+  "Kullberg har somnat på den nedre laven med öppen mun. Handduken har glidit ner, och ett hopvikt papper sticker fram.":
+    "Kullberg has fallen asleep on the lower bench with his mouth open. His towel has slipped down, and a folded paper is sticking out.",
+  "Ta pappret ur Kullbergs handduk": "Take the paper from Kullberg’s towel",
+  "Va? Det där är mitt! Eller… jag hittade det!":
+    "What? That’s mine! I mean… I found it!",
+  "Det är en dikt på ett hopvikt papper. Överst står det ”Till fröken S.”":
+    "It is a poem on a folded sheet of paper. At the top it says “To Miss S.”",
+  "Läs dikten högt.": "Read the poem aloud.",
+  "Läs dikten tyst.": "Read the poem to yourself.",
+  "Nej, läs den högt. Den är väl till mig?":
+    "No, read it aloud. It’s for me, isn’t it?",
+  "Du läser dikten högt, och ingen avbryter dig.":
+    "You read the poem aloud, and nobody interrupts you.",
+  "Hundrafyrtiotre torsdagar. Det var inga hot. Det var ju… det här.":
+    "A hundred and forty-three Thursdays. They weren’t threats. They were… this.",
+  "Och jag sa åt honom att sluta förfölja mig.":
+    "And I told him to stop following me.",
+  "Vivi drar handduken över ansiktet. Alla tittar åt ett annat håll.":
+    "Vivi pulls her towel over her face. Everyone looks the other way.",
+  "Vem har skrivit dikten? Välj två ledtrådar.":
+    "Who wrote the poem? Choose two clues.",
+  "Titta på handstilen. Var brukar du se den varje torsdag?":
+    "Look at the handwriting. Where do you see it every Thursday?",
+  "Handstilen lutar likadant och har samma öglor. Det är Andreas som har skrivit båda.":
+    "The writing slants the same way and has the same loops. Andreas wrote them both.",
+  "Andreas var ingen spion. Han var bara kär. Varför skulle någon vilja döda honom?":
+    "Andreas wasn’t a spy. He was just in love. Why would anyone want to kill him?",
+  "Men han ville aldrig säga var han bodde, inte på elva år! Så gör man bara om man har något att dölja.":
+    "But he would never say where he lived, not in eleven years! You only do that if you’ve got something to hide.",
+  "Varför ville Andreas inte säga var han bodde? Välj två ledtrådar.":
+    "Why wouldn’t Andreas say where he lived? Choose two clues.",
+  "Tänk på svågern som tar sju skopor och ändå har kofta på sig. Och på biljetten i rockfickan.":
+    "Think of the brother-in-law who takes seven ladles and still wears a cardigan. And of the ticket in the coat pocket.",
+  "Teslan stod han för. Men han lät hellre folk tro att han hade något att dölja än erkände att han kom från Sätra.":
+    "He owned up to the Tesla. But he would rather let people think he had something to hide than admit that he came from Sätra.",
+  "När det var för kallt för Teslan åkte han buss, lilla vän. Då gick han av en hållplats för tidigt, så att ingen skulle se var han kom ifrån.":
+    "When it was too cold for the Tesla he took the bus, dear. And he got off one stop early, so that nobody would see where he’d come from.",
+  "Från Sätra? Stackars karl.": "From Sätra? Poor fellow.",
+  "Och Tesla.": "And Tesla.",
+  "”Stackars Andreas”, säger Agda tyst för sig själv.":
+    "“Poor Andreas,” Agda says quietly to herself.",
+  "Var fick du tag på dikten, Kullberg?":
+    "Where did you get hold of the poem, Kullberg?",
+  Pappret: "The paper",
+  "Jag hittade pappret på golvet i omklädningsrummet.":
+    "I found the paper on the floor of the changing room.",
+  "Det var efter övningen, när ljuset hade kommit tillbaka. Det låg bara där.":
+    "It was after the drill, when the lights were back on. It was just lying there.",
+  "Jag har aldrig öppnat någon annans skåp. Aldrig!":
+    "I’ve never opened anyone else’s locker. Never!",
+  "Jag tänkte lämna tillbaka det till… den som ägde det.":
+    "I was going to give it back to… whoever it belonged to.",
+  "Dikterna ligger alltid i fröken Strands skåp på torsdagarna, inte på golvet.":
+    "The poems are always in Miss Strand’s locker on Thursdays, not on the floor.",
+  "Då… har den väl ramlat ut!": "Then… it must have fallen out!",
+  "Jag hörde en skåpdörr öppnas klockan 21:32. Då var det fortfarande mörkt.":
+    "I heard a locker door open at 21:32. It was still dark then.",
+  "Det kan väl ha varit vinden!": "It could have been the wind!",
+  "Kullberg säger att han aldrig har öppnat någon annans skåp. Men vad var det han betalade mig för?":
+    "Kullberg says he has never opened anyone else’s locker. But what was it he paid me for?",
+  "Du gav mig två kronor för att jag inte skulle låsa nyckelskåpet under övningen.":
+    "You gave me two kronor to leave the key cabinet unlocked during the drill.",
+  "Det… det var ju för min egen nyckel!": "That… that was for my own key!",
+  "Men dikten låg i fröken Strands skåp, inte i ditt.":
+    "But the poem was in Miss Strand’s locker, not in yours.",
+  "Ja, ja, jag erkänner! Jag letade igenom skåpen när det var mörkt. Det låg ett papper i samma skåp varje torsdag, så jag trodde att det var hemliga meddelanden!":
+    "Yes, yes, I admit it! I searched the lockers in the dark. There was a paper in the same locker every Thursday, so I thought it was secret messages!",
+  "Vad var det han betalade dig för, lilla vän? Folk betalar sällan för ingenting.":
+    "What was it he paid you for, dear? People seldom pay for nothing.",
+  "Låt mig ta det här, badmästarn. Det luktar ditt hårvatten i mitt skåp, Kullberg.":
+    "Let me handle this, keeper. My locker smells of your hair tonic, Kullberg.",
+  "Ja, ja, jag erkänner! Jag letade igenom skåpen när det var mörkt! Jag trodde att det var hemliga meddelanden!":
+    "Yes, yes, I admit it! I searched the lockers in the dark! I thought it was secret messages!",
+  "Men om dikterna bara var dikter… då var det ju…":
+    "But if the poems were just poems… then it was…",
+  "Kullberg bleknar. Han reser sig och går rakt ut i kylan utan handduk.":
+    "Kullberg turns pale. He gets up and walks straight out into the cold without his towel.",
+  "Gå efter honom.": "Go after him.",
+  "Låt honom gå.": "Let him go.",
+  "Låt honom vara, badmästarn. Han behöver nog lite luft.":
+    "Leave him be, keeper. I expect he needs some air.",
+  "Direktör Kallfors ser efter honom och räknar något tyst för sig själv.":
+    "Director Kallfors watches him go and counts something under his breath.",
+  "Titta på Agda": "Look at Agda",
+  "Titta på Kullberg": "Look at Kullberg",
+  "Titta på Vivi": "Look at Vivi",
+
+  // late.ts
+  "Det här är Radiotjänst. Vid Skeppsholmen är det arton minusgrader, och alla som kan uppmanas att stanna inne.":
+    "This is Radiotjänst. It is eighteen below zero at Skeppsholmen, and everyone who can is urged to stay indoors.",
+  "Kullberg har inte kommit tillbaka, och han gick utan handduk.":
+    "Kullberg hasn’t come back, and he left without his towel.",
+  "Herr Kullberg har säkert gått hem.": "I am sure Mr Kullberg has gone home.",
+  "Grinden är ju låst, direktörn. Det var ni själv som låste den.":
+    "But the gate is locked, Director. You locked it yourself.",
+  "Ingen gör något, så du torkar av rutan och tittar ut. Det ligger något vitt på däcket borta vid stegen.":
+    "Nobody does anything, so you wipe the window and look out. Something white is lying on the deck over by the ladder.",
+  "Leta efter Kullberg på däcket": "Look for Kullberg on the deck",
+  "Handduken med guldbjörnen ligger stelfrusen vid stegen. Bredvid den ser du färska spår av bara fötter. Någon har småsprungit mot vedboden.":
+    "The towel with the golden bear lies frozen stiff by the ladder. Beside it you see fresh prints of bare feet. Someone has hurried towards the woodshed.",
+  "Följ spåren till vedboden": "Follow the prints to the woodshed",
+  "Titta i omklädningsrummet först": "Look in the changing room first",
+  "Gå till skåp 7": "Go to locker 7",
+  "Det är ingen i omklädningsrummet. I skåp 7 ligger Andreas saker kvar, en vikt skjorta och ett paket i papper från bryggeriet.":
+    "There is nobody in the changing room. Andreas’s things are still in locker 7, a folded shirt and a parcel in brewery paper.",
+  "Det står ditt namn på paketet. Det var tänkt till nästa torsdag.":
+    "Your name is on the parcel. It was meant for next Thursday.",
+  "Öppna luckan i vedboden": "Open the hatch in the woodshed",
+  "Gå härifrån! Det är ingen här!": "Go away! There’s nobody here!",
+  "Det er greit. Det er bare badmesteren.":
+    "Det er greit. It is only the keeper.",
+  "En ung kvinna i grön jacka klättrar upp genom luckan. Efter henne kommer Kullberg, insvept i en säck och blå om läpparna.":
+    "A young woman in a green jacket climbs up through the hatch. After her comes Kullberg, wrapped in a sack and blue around the lips.",
+  "Kari. Jeg er ikke her. Jeg har ikke vært her siden tirsdag. Det er viktig.":
+    "Kari. I am ikke here. I have not been here since Tuesday. That is viktig.",
+  "Hon har legat här under hela kvällen, badmästarn! Rakt under oss, med en filt och en termos!":
+    "She’s been lying under here all night, keeper! Right beneath us, with a blanket and a thermos!",
+  "Kaffen er god. Det er mer enn man kan si om diktene.":
+    "The kaffe is good. That is more than one can say for the poems.",
+  "Utrymmet där nere ligger precis under stegen. Om någon har hört vad som hände så är det hon.":
+    "The space down there is right under the ladder. If anyone heard what happened, it was her.",
+  "Under däcket": "Under the deck",
+  "Jeg lå under dekket hele kvelden. Jeg så ingenting.":
+    "I lay under the deck all evening. I saw ingenting. Nothing.",
+  "Jeg hørte tresko på dekket. Tunge. Rolige.":
+    "I heard clogs on the deck. Heavy. Rolige. Calm.",
+  "Svanen hveste. Den hveser mot alle.":
+    "The swan hissed. It hisses at everyone, ja.",
+  "Jeg hørte ingen stemmer. Bare isen.":
+    "I heard no voices. Bare the ice. Only the ice.",
+  "Du såg ett blått ljus. Det gjorde jag med.":
+    "You saw a blue light. So did I.",
+  "Jeg så et lys. Det var ikke mitt lys. Spør ikke mer om lyset.":
+    "I saw a light. It was ikke my light. Ask no more about the light.",
+  "Gustav avskyr alla, men allra mest avskyr han träskor.":
+    "Gustav hates everyone, but most of all he hates clogs.",
+  "Da hveste den mot treskoene. Ja. Det passer.":
+    "Then it hissed at the clogs. Ja. That fits.",
+  "Kari säger att hon inte hörde några röster. Men jag hörde ju själv något borta vid stegen.":
+    "Kari says she heard no voices. But I heard something over by the ladder myself.",
+  "Jag hörde att några pratade vid stegen. Du låg ju mycket närmare än jag.":
+    "I heard people talking by the ladder. You were much closer than I was.",
+  "En mann. Han snakket lavt og pent, som til et barn. Han sa: ”Ruhig, Herr Empsson. Ganz ruhig.”":
+    "A man. He spoke softly and kindly, as if to et barn, a child. He said: “Ruhig, Herr Empsson. Ganz ruhig.”",
+  "Og så isen.": "Og så, the ice.",
+  "Vad hörde du själv vid stegen när det var mörkt? Titta i förklädet.":
+    "What did you hear by the ladder yourself, in the dark? Look in your apron.",
+  "Du spør om alt, unntatt det du er redd for. Greit. Jeg hørte en mann.":
+    "You ask about everything except what you are afraid of. Greit. I heard a man.",
+  "Han snakket lavt og pent, som til et barn. ”Ruhig, Herr Empsson. Ganz ruhig.” Og så isen.":
+    "He spoke softly and kindly, as if to et barn, a child. “Ruhig, Herr Empsson. Ganz ruhig.” Og så, the ice.",
+  "Vad säger det om mannen vid stegen? Välj två ledtrådar.":
+    "What does that say about the man by the ladder? Choose two clues.",
+  "Vilket språk talade mannen som gick med Andreas till stegen?":
+    "What language did the man who walked Andreas to the ladder speak?",
+  "Tyska. Herregud. Då är… då är det ju mitt fel.":
+    "German. Good God. Then it’s… then it’s my fault.",
+  "”Vad var det du sålde?”": "“What did you sell?”",
+  "”Vem var det som köpte?”": "“Who was the buyer?”",
+  "”Var var du under övningen?”": "“Where were you during the drill?”",
+  "Jag sålde ett tips i oktober, för femhundra kronor. Det var till en herre som letade efter en kurir. Schwalbe, kallas han visst.":
+    "I sold a tip in October, for five hundred kronor. It was to a gentleman who was looking for a courier. Schwalbe, I think they call him.",
+  "På hotell Linden sa de att Schwalbe går hit på torsdagarna och svarar något om tre skopor. Det var bara ett rykte, badmästarn! Bara ett rykte!":
+    "At the Hotel Linden they said that Schwalbe comes here on Thursdays and answers something about three ladles. It was only a rumour, keeper! Only a rumour!",
+  "Vi träffades i en kolsvart bastu på Centralbadet, så jag såg aldrig hur han såg ut. Men han räknade pengarna två gånger, högt och på tyska.":
+    "We met in a pitch-dark sauna at Centralbadet, so I never saw what he looked like. But he counted the money twice, out loud and in German.",
+  "Sådana herrar jobbar på tyska legationen. De har likadana hattar, hälsar likadant och har likadana ärr på kinden. De fick dem när de fäktades på universitetet, och de är så stolta över dem.":
+    "Gentlemen like that work at the German legation. They have the same hats, the same way of saluting and the same scars on their cheeks. They got them fencing at university, and they’re so proud of them.",
+  "Jag var i omklädningsrummet. Jag letade igenom skåpen efter hennes meddelanden, för dem tänkte jag också sälja. Det var ingen annan där, badmästarn, inte på hela övningen.":
+    "I was in the changing room. I was going through the lockers for her messages, because I was going to sell those too. There was nobody else there, keeper, not for the whole drill.",
+  "Du er en usling, Kullberg.": "You are en usling, Kullberg. A wretch.",
+  "Ja, men jag lever i alla fall.": "Yes, but at least I’m alive.",
+  "Foreløpig.": "Foreløpig. For now.",
+  "Någon har ljugit om omklädningsrummet. Välj två ledtrådar.":
+    "Someone has lied about the changing room. Choose two clues.",
+  "Vem påstår att han satt i omklädningsrummet under hela övningen?":
+    "Who claims to have been in the changing room for the whole drill?",
+  "Någon i träskor kommer gående över däcket och räknar sina steg högt.":
+    "Someone in clogs comes walking across the deck, counting his steps out loud.",
+  "Badmästarn? Vem är det ni pratar med?":
+    "Keeper? Who is that you are talking to?",
+  "Vær så snill.": "Vær så snill. Please.",
+  "Hon är den enda som hörde mördaren. Och ingen får veta att hon är här.":
+    "She is the only one who heard the murderer. And nobody must know that she’s here.",
+  "Göm Kari.": "Hide Kari.",
+  "Ta med Kari in som vittne.": "Bring Kari in as a witness.",
+  "Med herr Kullberg, direktörn. Han är genomfrusen.":
+    "To Mr Kullberg, Director. He’s frozen through.",
+  "Jag tyckte att jag hörde två röster.": "I thought I heard two voices.",
+  "Jag pratar med mig själv! På norska!":
+    "I’m talking to myself! In Norwegian!",
+  "Kallfors tittar länge på termosen vid dina fötter. Sedan går han tillbaka och räknar stegen en gång till.":
+    "Kallfors looks at the thermos by your feet for a long time. Then he walks back and counts the steps once more.",
+  "Takk. Jeg er fortsatt ikke her.": "Takk. I am still ikke here.",
+  "Du vet ikke hva du gjør.": "You do not know hva you are doing.",
+  "Hon låter inte arg. Hon tar med sig termosen, men filten viker hon ihop och lägger på vedtraven, som om någon annan kunde behöva den.":
+    "She doesn’t sound angry. She takes the thermos with her, but she folds the blanket and lays it on the woodpile, as if someone else might need it.",
+  "Du tar Kullberg under armen, och ni går tillbaka in i värmen.":
+    "You take Kullberg by the arm, and together you go back into the warmth.",
+  "Alla tystnar när hon kommer in. Agda slutar sticka mitt i en maska.":
+    "Everyone falls silent when she comes in. Agda stops knitting in the middle of a stitch.",
+  "Här är ett vittne. Berätta vad du hörde.":
+    "Here is a witness. Tell them what you heard.",
+  "En mann ved stigen. ”Ruhig, Herr Empsson.”":
+    "En mann by the ladder. “Ruhig, Herr Empsson.”",
+  "Det är ju tyska.": "But that’s German.",
+  "En norska utan papper som gömmer sig under vårt däck! Sådana säger vad som helst för en varm filt. Vi låser in henne i omklädningsrummet tills polisen kommer.":
+    "A Norwegian girl with no papers, hiding under our deck! That sort will say anything for a warm blanket. We will lock her in the changing room until the police come.",
+  "Du hör nyckeln vridas om. Agda tittar inte mot dörren, utan på dig.":
+    "You hear the key turn. Agda isn’t looking at the door, but at you.",
+  "Jag tror på henne. Och på dig.": "I believe her. And you.",
+  "Herr Kullberg! Så skönt att se er. Vi var oroliga.":
+    "Mr Kullberg! What a relief to see you. We were worried.",
+  "Berätta vem som var i omklädningsrummet.":
+    "Tell them who was in the changing room.",
+  "Ni var inte i omklädningsrummet under övningen, direktörn. Herr Kullberg var där, och han var ensam.":
+    "You weren’t in the changing room during the drill, Director. Mr Kullberg was there, and he was alone.",
+  "Då satt jag väl på bänken utanför. Man ser dåligt när det är mörkt, badmästarn. Det borde ni om någon veta.":
+    "Then I must have been on the bench outside. One sees poorly in the dark, keeper. You if anyone should know.",
+  "Jag har sålt ett tips om en av stammisarna. Han som tar tre skopor.":
+    "I sold a tip about one of the regulars. The one who takes three ladles.",
+  "Kallfors lutar sig fram. Det är första gången i kväll som han ser intresserad ut.":
+    "Kallfors leans forward. It is the first time tonight that he has looked interested.",
+  "Jaså, minsann. Då finns det alltså en riktig spion här. Polisen vill säkert veta vem som hittade på det där med tre skopor.":
+    "Well, well. So there is a real spy here after all. I am sure the police will want to know who came up with this business of three ladles.",
+  "Ingen säger något. Alla tittar på hinken och skopan, som om de skulle kunna svara.":
+    "Nobody says anything. Everyone looks at the bucket and the ladle, as if they might answer.",
+  "Agda stickar igen: en rät, två aviga, en rät. Halsduken har blivit lång i natt.":
+    "Agda is knitting again: one knit, two purl, one knit. The scarf has grown long tonight.",
+  "Agda har brännsår efter ett rep i båda handflatorna. Sådana får man om man drar en båt.":
+    "Agda has rope burns on both palms. You get those from hauling a boat.",
+  "Det här är Radiotjänst. Klockan är tre. Ångaren Birgitta har kommit loss, och klockan sex stängs Liljeholmsbron så att trafiken kan komma i gång igen.":
+    "This is Radiotjänst. It is three o’clock. The steamer Birgitta has broken free, and at six the Liljeholm bridge will close so that traffic can resume.",
+  "Mannen vid stegen letade efter Schwalbe, en stammis som svarar något om tre skopor. Det gjorde ju Andreas varje torsdag.":
+    "The man by the ladder was looking for Schwalbe, a regular who answers something about three ladles. And that is what Andreas did every Thursday.",
+  "Vad trodde han att han hade hört? Välj två ledtrådar.":
+    "What did he think he had heard? Choose two clues.",
+  "Vem frågar ”Får jag kasta på?” varje torsdag, och vad brukar Andreas svara?":
+    "Who asks “May I throw water?” every Thursday, and what does Andreas always answer?",
+  "Andreas har fått kodfrågan hundra gånger och svarat rätt varje gång, utan att veta om det. Men någon måste ha hittat på koden.":
+    "Andreas has been asked the code question a hundred times and given the right answer every time, without knowing it. But someone must have made up the code.",
+  "Fråga dem om du får kasta på, så får du höra vad de svarar.":
+    "Ask them if you may throw water, and hear what they answer.",
+  Pertti: "Pertti",
+  Kallfors: "Kallfors",
+  "Ja.": "Yes.",
+  "Om du måste. Det brukar du ju göra.": "If you must. You usually do.",
+  "Ja, ja, kasta på! Ta mycket! Jag fryser fortfarande!":
+    "Yes, yes, throw it on! Lots of it! I’m still freezing!",
+  "Han svarar snabbt, som om han hade väntat på frågan.":
+    "He answers quickly, as if he had been waiting for the question.",
+  "Tre skopor, inte fler, lilla vän.": "Three ladles, no more, dear.",
+  "Hon hör det själv, samtidigt som du. Hon slutar sticka.":
+    "She hears it herself, at the same moment as you. She stops knitting.",
+  "Ni får ursäkta mig. Det är värmen, och hjärtat.":
+    "You must excuse me. It is the heat, and my heart.",
+  "Vem hittade på koden? Välj två ledtrådar.":
+    "Who made up the code? Choose two clues.",
+  "Vem lärde Andreas regeln den där första vintern?":
+    "Who taught Andreas the rule that first winter?",
+  "Pertti, lilla vän, kan du hjälpa mig att räkna maskorna?":
+    "Pertti, dear, could you help me count the stitches?",
+  "Hon ger honom halsduken, och Pertti läser den som om det var en tidning.":
+    "She gives him the scarf, and Pertti reads it as if it were a newspaper.",
+  "De räta maskorna är korta och de aviga är långa.":
+    "The knit stitches are short and the purl stitches are long.",
+  "Elva. Över.": "Eleven. Over.",
+  "11 ÖVER": "11 OVER",
+  "Kom, lilla vän, så går vi ut. Jag vill titta till isen.":
+    "Come along, dear, let’s go outside. I want to see to the ice.",
+  "Elva kom över i natt. Den tolfte sitter inlåst i ditt omklädningsrum.":
+    "Eleven got over tonight. The twelfth is locked in your changing room.",
+  "Hon är tjugotre år. Hon skulle ha åkt med den sista båten, men hon stannade kvar för att hålla lampan åt de andra.":
+    "She’s twenty-three. She was supposed to go with the last boat, but she stayed behind to hold the lamp for the others.",
+  "Du är klokare än du ser ut, lilla vän. Det är menat som beröm.":
+    "You’re cleverer than you look, dear. That’s meant as a compliment.",
+  "För elva år sedan gav jag honom regeln för att han skulle sluta svimma. Sedan började jag använda den som kod.":
+    "Eleven years ago I gave him the rule so that he would stop fainting. Then I started using it as a code.",
+  "”Du utnyttjade honom.”": "“You used him.”",
+  "”Varför just Andreas?”": "“Why Andreas?”",
+  "Ja. Jag gömde mig bakom honom utan att fråga om lov. Det är mitt fel, och det får jag leva med.":
+    "Yes. I hid behind him without asking his leave. That is my fault, and I’ll have to live with it.",
+  "Det är ju ingen som lägger märke till en bokhållare som tar tre skopor. Jag frågade honom aldrig om lov, och det får jag leva med.":
+    "Nobody notices a bookkeeper who takes three ladles. I never asked his leave, and I’ll have to live with that.",
+  "I år har jag hjälpt fyrtioåtta människor över fjärden. I natt kom elva till över, medan den där mannen höll på med stackars Andreas.":
+    "This year I’ve helped forty-eight people across the bay. Eleven more got over tonight, while that man was busy with poor Andreas.",
+  "Är du ens åttioett år?": "Are you even eighty-one?",
+  "Det säger jag bara till dig. Alla här har fått höra olika saker om mig, lilla vän. Då kan ingen råka berätta något som stämmer.":
+    "That’s only what I’ve told you. Everyone here has heard something different about me, dear. That way nobody can let slip anything true.",
+  "Jag stod här i hörnet med min blå lampa och såg två personer gå mot stegen. Den ena hade träskor. Jag trodde att de letade efter mig, så jag släckte lampan och stod alldeles stilla.":
+    "I stood here in the corner with my blue lamp and saw two people walking to the ladder. One of them wore clogs. I thought they were looking for me, so I put out the lamp and stood quite still.",
+  "Någon mer var ute på däcket när det var mörkt. Välj två ledtrådar.":
+    "Someone else was out on the deck in the dark. Choose two clues.",
+  "Vem är det som säger ”lilla vän” till alla?":
+    "Who is it that calls everyone “dear”?",
+  "Ja, det var jag.": "Yes, that was me.",
+  "Du var bara tre steg ifrån honom, och han hade redan hört dig. Hade du gått fram hade du legat bredvid Andreas nu.":
+    "You were only three steps away from him, and he had already heard you. If you’d gone any closer, you would be lying next to Andreas now.",
+  "Han ropade på dig. Hade du gått dit hade du gått rakt på den där mannen, och då hade du legat bredvid Andreas nu.":
+    "He was calling for you. If you’d gone there you would have walked straight into that man, and you would be lying next to Andreas now.",
+  "Förlåt mig, lilla vän. Men jag skulle göra om det.":
+    "Forgive me, dear. But I would do it again.",
+  "”Jag vet.”": "“I know.”",
+  "Jag vet.": "I know.",
+  "Långt ute på isen blinkar ett blått ljus till. Agda är nära att vinka.":
+    "Far out on the ice a blue light flashes. Agda very nearly waves.",
+  "I gryningen kommer jag att säga vad som helst för att få ut henne. Kom ihåg det, lilla vän.":
+    "At dawn I’ll say whatever it takes to get her out. Remember that, dear.",
+  "Badmästarn och fru Wallin! Vad är det ni tittar på där ute?":
+    "Keeper and Mrs Wallin! What are you looking at out there?",
+  "Hon har räddat fyrtioåtta människor. Men Andreas fick aldrig veta vad han hjälpte till med.":
+    "She has saved forty-eight people. But Andreas never got to know what he was helping with.",
+  "”Vi tittar på stjärnorna.”": "“We’re looking at the stars.”",
+  "”Det är hon som är Schwalbe.”": "“She is Schwalbe.”",
+  "Vi tittar på stjärnorna, direktörn.":
+    "We’re looking at the stars, Director.",
+  "Det måste ni ha gjort hela natten.":
+    "You must have been doing that all night.",
+  "Man ser fler ju längre man står här, direktörn.":
+    "You see more of them the longer you stand here, Director.",
+  "Han tittar på dig, på henne och på dig igen. Sedan går han, och för en gångs skull glömmer han att räkna stegen.":
+    "He looks at you, at her and at you again. Then he leaves, and for once he forgets to count his steps.",
+  "Det är hon som är Schwalbe. Det där med tre skopor var hennes kod, och det visste inte Andreas om.":
+    "She is Schwalbe. The three ladles were her code, and Andreas didn’t know about it.",
+  "Schwalbe.": "Schwalbe.",
+  "Han säger det mjukt, med perfekt tyskt uttal. Det är inte första gången han säger det ordet.":
+    "He says it softly, with a perfect German accent. It isn’t the first time he has said that word.",
+  "Jaha, lilla vän. Då blev det så.": "Well, dear. So that’s how it was to be.",
+  "Tack ska ni ha, badmästarn. Då får polisen sin spion och vi får vår olycka. Nu är allt i sin ordning.":
+    "Thank you, keeper. The police will have their spy, and we will have our accident. Now all is in order.",
+  "Dörren till bastun står på glänt, och Pertti och Vivi har hört alltihop. De ser på dig som om du hade lämnat ytterdörren öppen i januari.":
+    "The sauna door is ajar, and Pertti and Vivi have heard everything. They look at you as if you had left the front door open in January.",
+  "Jag sa ju bara sanningen. Varför känns det som om jag har gjort något dumt?":
+    "I only told the truth. Why does it feel as if I’ve done something foolish?",
+  "Klockan är fem. Om en timme stängs Liljeholmsbron. Polisen är underrättad.":
+    "It is five o’clock. In one hour the Liljeholm bridge will close. The police have been informed.",
+  "De andra har somnat i värmen. Till och med Perttis snarkningar går kort, kort, långt. Du har en timme på dig.":
+    "The others have fallen asleep in the warmth. Even Pertti’s snores go short, short, long. You have an hour.",
+  "Pertti och Vivi har satt sig så långt från dig som de kan. Agda är vaken och sitter med händerna i knät. Stickningen har hon lagt undan.":
+    "Pertti and Vivi have sat as far away from you as they can. Agda is awake, with her hands in her lap. She has put her knitting away.",
+  "Nu är det bara en sak kvar. Vem var det i träskor som gick med Andreas till stegen?":
+    "There’s only one thing left now. Who was it in clogs that walked Andreas to the ladder?",
+  Träskostället: "The clog rack",
+  Loggboken: "The logbook",
+  "Kallfors sover": "Kallfors is asleep",
+  "Kullberg är vaken": "Kullberg is awake",
+  "Dörren till Kari": "The door to Kari",
+  "Vivi är vaken": "Vivi is awake",
+  "Titta på träskorna": "Look at the clogs",
+  "Längst in i träskostället är det tomt. I dammet ser man att det har stått ett par stora träskor där.":
+    "There is a gap at the far end of the clog rack. The dust shows that a pair of big clogs used to stand there.",
+  "Han hörde mig i mörkret. Han vet att någon har sett honom, så nu har han gjort sig av med träskorna.":
+    "He heard me in the dark. He knows that someone saw him, so now he has got rid of the clogs.",
+  "Gå ut till Gustav": "Go out to Gustav",
+  "Gustav ligger på något och är rasande. Det är en enorm träsko. Den som slängde den tänkte visst inte på att trä flyter.":
+    "Gustav is sitting on something, and he is furious. It is an enormous clog. Whoever threw it in forgot that wood floats.",
+  "Längst in i träskostället står ett par träskor med is under sulorna. De är i storlek 46.":
+    "At the far end of the clog rack is a pair of clogs with ice under the soles. They are size 46.",
+  "Vem äger träskorna? Välj två ledtrådar.":
+    "Whose clogs are they? Choose two clues.",
+  "Vem har störst träskor här?": "Who has the biggest clogs here?",
+  "Öppna loggboken": "Open the logbook",
+  "”21:45. Övning genomförd. Allt i ordning.” Raden är alldeles rak, utan en enda bläckplump.":
+    "“21:45. Drill completed. All in order.” The line is perfectly straight, without a single blot.",
+  "När skrev han det där? Välj två ledtrådar.":
+    "When did he write that? Choose two clues.",
+  "Hur mörkt var det på pontonen klockan 21:45? Och vem var det som betalade för det?":
+    "How dark was it on the pontoon at 21:45? And who paid for it to be?",
+  "Titta på Kallfors": "Look at Kallfors",
+  "Han sover sittande med rak rygg och händerna på knäna. Ärret lyser vitt i skenet från kaminen. Det är så rakt att det kunde vara draget med linjal.":
+    "He sleeps sitting up, with a straight back and his hands on his knees. The scar shines white in the light from the stove. It is so straight that it could have been drawn with a ruler.",
+  "Han sa att det var en kälkolycka, innan någon ens hade frågat.":
+    "He said it was a sledging accident before anyone had even asked.",
+  "Hur fick han ärret? Välj två ledtrådar.":
+    "How did he get the scar? Choose two clues.",
+  "Vilka har sådana ärr, enligt Kullberg?":
+    "Who has scars like that, according to Kullberg?",
+  "Sätt dig hos Kullberg": "Sit down with Kullberg",
+  "z z zzz": "z z zzz",
+  "Jag kan inte sova, badmästarn. Så fort jag blundar hör jag honom räkna pengarna. Han räknade dem två gånger, som om han inte litade på siffrorna.":
+    "I can’t sleep, keeper. The moment I close my eyes I hear him counting the money. He counted it twice, as if he didn’t trust the numbers.",
+  "Vem köpte tipset av Kullberg? Välj två ledtrådar.":
+    "Who bought the tip from Kullberg? Choose two clues.",
+  "Hur räknade köparen pengarna? Och vem här räknar allting högt?":
+    "How did the buyer count the money? And who here counts everything out loud?",
+  "Gå till Vivi": "Go to Vivi",
+  "Pertti sover inte, han låtsas bara. Han ligger och räknar hur många som dör om du pratar.":
+    "Pertti isn’t asleep, he’s only pretending. He’s lying there counting how many people will die if you talk.",
+  "”Jag har glömt vad jag hörde.”": "“I’ve forgotten what I heard.”",
+  "”Vi har kommit överens.”": "“We have an agreement.”",
+  "Jag har glömt vad jag hörde.": "I’ve forgotten what I heard.",
+  "Då gör vi som vi själva vill i morgon bitti.":
+    "Then in the morning we’ll do as we choose.",
+  "Pertti slutar snarka. En stund senare börjar han igen, på riktigt.":
+    "Pertti stops snoring. A little later he starts again, for real this time.",
+  "Vi har kommit överens.": "We have an agreement.",
+  "Så brukar direktören också säga.":
+    "That’s what the Director always says, too.",
+  "Gå till omklädningsrummet": "Go to the changing room",
+  "Direktören har tagit nyckeln. Men det finns en reservnyckel i nyckelskåpet, och ingen har kommit på tanken att fråga dig om den.":
+    "The Director has taken the key. But there is a spare one in the key cabinet, and it hasn’t occurred to anyone to ask you about it.",
+  "Lås upp dörren.": "Unlock the door.",
+  "Låt den vara låst.": "Leave it locked.",
+  "Du bruker lang tid på å tenke.": "You take lang tid to think. A long time.",
+  "Hon går ut över isen med termosen under armen. Ingen i bastun rör sig, men du hör att Agda har börjat sticka igen.":
+    "She walks out across the ice with the thermos under her arm. Nobody in the sauna moves, but you hear that Agda has started knitting again.",
+  "Du hör henne skruva på locket till termosen där inne. Du smyger därifrån utan ett ljud. Det är du bra på.":
+    "You hear her screwing the lid back on the thermos in there. You slip away without a sound. You are good at that.",
+  "Gå ut till stegen": "Go out to the ladder",
+  "Nu är det bara en sak som inte är utredd. Vad gjorde du själv klockan 21:40?":
+    "There’s only one thing left to clear up. What did I do myself at 21:40?",
+  "Vad har du själv för del i det här? Välj två ledtrådar.":
+    "What is your own part in this? Choose two clues.",
+  "Vem betalade dig för mörkret, och vad gjorde du när någon ropade?":
+    "Who paid you for the darkness, and what did you do when someone shouted?",
+  "Kronan ligger kvar i förklädet. Den är iskall, som allt annat här.":
+    "The krona is still in your apron. It is ice cold, like everything else here.",
+  "Behåll kronan.": "Keep the krona.",
+  "Släpp ner den i vaken.": "Drop it into the hole in the ice.",
+  "Den sjunker ljudlöst, och ingen ser det.":
+    "It sinks without a sound, and nobody sees it.",
+  "Det är fortfarande mörkt, för det är november. Men klockan blir sex i alla fall.":
+    "It is still dark, because it is November. But six o’clock comes all the same.",
+  "Fråga Pertti": "Ask Pertti",
+  "Fråga Vivi": "Ask Vivi",
+  "Fråga Kullberg": "Ask Kullberg",
+  "Fråga Kallfors": "Ask Kallfors",
+  "Fråga Agda": "Ask Agda",
+
+  // dawn.ts
+  "Det här är Radiotjänst. Klockan är sex. Liljeholmsbron är stängd. God morgon, Stockholm.":
+    "This is Radiotjänst. It is six o’clock. The Liljeholm bridge is closed. Good morning, Stockholm.",
+  "Nå, badmästarn? Polisen är på väg över bron. Jag utgår från att ni vet vad ni ska säga.":
+    "Well, keeper? The police are on their way across the bridge. I take it you know what to say.",
+  "Jag ser att omklädningsrummet är tomt. Någon har låst upp, och det är bara en här som har fickor att gömma en nyckel i.":
+    "I see that the changing room is empty. Someone has unlocked it, and only one person here has pockets to hide a key in.",
+  "Dörrar kan gå upp av sig själva när det är så här kallt, direktörn.":
+    "Doors can open by themselves when it’s as cold as this, Director.",
+  "Vi börjar med fru Wallin, tack vare badmästarn. Sedan tar vi olyckan.":
+    "We begin with Mrs Wallin, thanks to the keeper. Then we come to the accident.",
+  "Fru Wallin har något att berätta.": "Mrs Wallin has something to tell us.",
+  "Det var en olycka. Jag såg det själv.":
+    "It was an accident. I saw it myself.",
+  "Hon tittar i golvet när hon säger det. Under handen har hon nyckeln till omklädningsrummet. Agdas ledtrådar har alltid stämt, men inte den här gången.":
+    "She looks at the floor as she says it. Under her hand is the key to the changing room. Agda’s hints have always been true, but not this time.",
+  "Nej, direktörn. Det var ni som gick med Andreas till stegen.":
+    "No, Director. You were the one who walked Andreas to the ladder.",
+  "Alla håller andan. Det knäpper i kaminen.":
+    "Everyone holds their breath. The stove crackles.",
+  "Jaså. Då får vi ta det från början, och ordentligt den här gången.":
+    "I see. Then we shall take it from the beginning, and properly this time.",
+  "Direktörens version": "The Director’s version",
+  "Under övningen satt jag i omklädningsrummet och skrev i loggboken.":
+    "During the drill I sat in the changing room and wrote in the logbook.",
+  "Klockan 21:45 skrev jag att övningen var genomförd och att allt var i ordning.":
+    "At 21:45 I wrote that the drill was completed and that all was in order.",
+  "Jag har inte satt min fot på däcket i natt. Mina fötter tål inte kylan.":
+    "I have not set foot on the deck tonight. My feet cannot take the cold.",
+  "Herr Empsson var spion. Han ville aldrig säga var han bodde, och alla förstår väl varför.":
+    "Mr Empsson was a spy. He would never say where he lived, and I think we all understand why.",
+  "Jag är en svensk affärsman. Ärret fick jag i en kälkolycka i Falun 1911.":
+    "I am a Swedish businessman. I got the scar in a sledging accident in Falun in 1911.",
+  "Satt Kallfors verkligen i omklädningsrummet? Det var ju någon annan där under övningen.":
+    "Was Kallfors really in the changing room? Someone else was there during the drill.",
+  "Ni var inte där, direktörn. Herr Kullberg letade igenom skåpen under hela övningen, och han var ensam.":
+    "You weren’t there, Director. Mr Kullberg was going through the lockers for the whole drill, and he was alone.",
+  "Det är sant! Tyvärr!": "It’s true! Unfortunately!",
+  "Klockan 21:45 var det kolmörkt på pontonen. När var det egentligen han skrev i loggboken?":
+    "At 21:45 it was pitch dark on the pontoon. So when did he really write in the logbook?",
+  "Ni skrev det redan klockan 21:28, jag såg er. Klockan 21:45 var det kolmörkt här. Det hade ni ju betalat mig för.":
+    "You had already written it at 21:28, I saw you. At 21:45 it was pitch dark here. You had paid me to make sure of that.",
+  "En ordentlig människa planerar i förväg.": "A proper person plans ahead.",
+  "Men ingen kan veta i förväg att allt har gått bra.":
+    "But nobody can know ahead of time that all went well.",
+  "Han säger att han inte har varit ute på däcket. Men någon gick där i stora träskor.":
+    "He says he hasn’t been out on the deck. But someone walked there in big clogs.",
+  "Ni slängde era träskor i vaken i natt, direktörn. Men trä flyter, och Gustav har legat på den ena. Den är i storlek 46, precis som spåren till stegen.":
+    "You threw your clogs into the water last night, Director. But wood floats, and Gustav has been sitting on one of them. It’s a size 46, just like the prints to the ladder.",
+  "Era träskor står längst in i träskostället, med is under sulorna. De är i storlek 46, precis som spåren till stegen.":
+    "Your clogs are at the far end of the rack, with ice under the soles. They’re a size 46, just like the prints to the ladder.",
+  "Det finns många i Stockholm som har stora fötter.":
+    "There are many people in Stockholm with big feet.",
+  "Inte här.": "Not here.",
+  "Jag stod bara tre steg bort. Jag såg er fälla ihop hans glasögon.":
+    "I was only three steps away. I saw you fold his glasses.",
+  "Ni såg en skugga, badmästarn. Det kunde ha varit vem som helst.":
+    "You saw a shadow, keeper. It could have been anyone.",
+  "Han ville inte säga var han bodde, för han bodde i Sätra.":
+    "He wouldn’t say where he lived because he lived in Sätra.",
+  "Det blir alldeles tyst i bastun.": "The sauna goes completely silent.",
+  "I Sätra? Det gör honom knappast mindre misstänkt.":
+    "In Sätra? That hardly makes him less suspicious.",
+  "Det betyder att han hade god smak, direktörn. Han åkte ju hela vägen hit.":
+    "It means he had good taste, Director. He came all the way here, after all.",
+  "Andreas hade sina hemligheter, men han var ingen spion. Vad var det han skrev varje torsdag?":
+    "Andreas had his secrets, but he was no spy. What was it he wrote every Thursday?",
+  "Andreas var ingen spion. Han skrev dikter, varje torsdag i hundrafyrtiotre veckor.":
+    "Andreas wasn’t a spy. He wrote poems, every Thursday for a hundred and forty-three weeks.",
+  "Till mig.": "To me.",
+  "Har han verkligen fått ärret i en kälkolycka? Vad var det Kullberg berättade om herrarna på legationen?":
+    "Did he really get the scar in a sledging accident? What was it Kullberg said about the gentlemen at the legation?",
+  "Ni har ett långt, snett ärr på vänster kind. Det får man inte av att åka kälke. Det får man av att fäktas på ett tyskt universitet.":
+    "You have a long, slanting scar on your left cheek. You don’t get that from sledging. You get it from fencing at a German university.",
+  "Precis som herrarna på legationen!":
+    "Just like the gentlemen at the legation!",
+  "Det var en väldigt… brant backe.": "It was a very… steep hill.",
+  "Kan ni säga Schwalbe en gång till, direktörn? Ni har så fint uttal.":
+    "Could you say Schwalbe once more, Director? Your accent is so good.",
+  "Han säger det inte en gång till.": "He doesn’t say it once more.",
+  "Ta en sak i taget, lilla vän. Allt du behöver finns i förklädet.":
+    "One thing at a time, dear. Everything you need is in your apron.",
+  "Jag får ta en sak i taget. Allt jag behöver finns i förklädet.":
+    "I’ll take one thing at a time. Everything I need is in my apron.",
+  "Är badmästarn färdig nu? Det var mycket prat och lite bevis.":
+    "Is the keeper finished now? That was a great deal of talk and very little proof.",
+  "Kullberg tittar i golvet. Han vill gärna tro på dig, men ännu hellre vill han komma hem.":
+    "Kullberg looks at the floor. He would like to believe you, but he would like to go home even more.",
+  "Ni tog emot pengar, badmästarn, en hel krona. Vi är neutrala allihop, både ni och jag och hela Sverige. Här är det ingen som har rena händer.":
+    "You took money, keeper, a whole krona. We are all neutral, you and I and the whole of Sweden. Nobody here has clean hands.",
+  "”Att vara neutral är också ett val.”": "“Being neutral is a choice too.”",
+  "”Ni har rätt. Jag tog emot er krona.”": "“You’re right. I took your krona.”",
+  "Att vara neutral är också ett val, direktörn. Jag har varit det tillräckligt länge.":
+    "Being neutral is a choice too, Director. I’ve been neutral long enough.",
+  "Ni har rätt. Jag tog emot er krona och lät det vara mörkt, och när han ropade på mig gick jag in igen.":
+    "You’re right. I took your krona and kept it dark, and when he called for me I went back inside.",
+  "Kronan ligger på botten av vaken nu.":
+    "The krona is at the bottom of the bay now.",
+  "Bra. Då är vi överens.": "Good. Then we are agreed.",
+  "Nej. Då är vi båda skyldiga.": "No. Then we are both guilty.",
+  "Och ni andra då? Här har vi en finsk spion, en sångerska som har kontakt med Moskva och en man som säljer tips. Ni såg hur det gick för fru Wallin. Vem vill berätta något för badmästarn nu?":
+    "And the rest of you? Here we have a Finnish spy, a singer with contacts in Moscow and a man who sells tips. You saw what happened to Mrs Wallin. Who wants to tell the keeper anything now?",
+  "Och ni andra då? Här har vi en finsk spion, en sångerska som har kontakt med Moskva, en man som säljer tips och en tant med en blå lampa. Vem av er vill prata med polisen?":
+    "And the rest of you? Here we have a Finnish spy, a singer with contacts in Moscow, a man who sells tips and an old lady with a blue lamp. Which of you wants to talk to the police?",
+  "Jag.": "Me.",
+  "Han tittar på dig när han säger det, inte på Kallfors.":
+    "He looks at you when he says it, not at Kallfors.",
+  "Jag med. Det var ju det vi kom överens om.":
+    "Me too. That was what we agreed, wasn’t it?",
+  "Kom överens? Jaså, badmästarn håller också reda på vad folk har för sig. Då har ni lärt er något av mig.":
+    "Agreed? I see, so the keeper also keeps track of what people get up to. Then you have learned something from me.",
+  "Jag med. För Andreas skull.": "Me too. For Andreas.",
+  "Jag har ändå inget kvar att sälja. Jag med.":
+    "I’ve nothing left to sell anyway. Me too.",
+  "Kullberg säger ingenting. Han drar handduken tätare om sig.":
+    "Kullberg says nothing. He pulls his towel tighter.",
+  "Agda säger ingenting. Men hon flyttar sig lite, så att du kommer åt hinken.":
+    "Agda says nothing. But she moves over a little, so that you can reach the bucket.",
+  "Kasta på.": "Throw it.",
+  "Varmt det är. Men det gör ingenting. Ordning det måste vara.":
+    "Warm it is. But that does nothing. Order there must be.",
+  "Ni förstår inte, badmästarn. Allt jag har ordnat! Alles ist in Ordnung!":
+    "You do not understand, keeper. Everything that I have in order put! Alles ist in Ordnung!",
+  "Två skopor! Zwei! Das ist die Regel! Wer hat die dritte Skopa geworfen?":
+    "Two ladles! Zwei! Das ist die Regel! Wer hat die dritte Ladle geworfen?",
+  "Ein Buchhalter! Ein Dichter! Hundertdreiundvierzig Donnerstage! Wie sollte ich das wissen?!":
+    "Ein Buchhalter! Ein Dichter! Hundertdreiundvierzig Donnerstage! Wie sollte ich das wissen?!",
+  "KASTA PÅ!": "THROW IT!",
+  "Äsch! Kasta på, då!": "Oh, hang it! Throw it, then!",
+  "Kasta på!": "Throw it!",
+  "TRE SKOPOR IST KEINE BASTU!": "THREE LADLES IST KEINE SAUNA!",
+  "Tre skopor ist keine Bastu, ihr Schwächlinge!":
+    "Three ladles ist keine Sauna, ihr Schwächlinge!",
+  "Ich bin Oberst von Kaltfuß!": "Ich bin Oberst von Kaltfuß!",
+  "Kaltfuß.": "Kaltfuß. Cold foot.",
+  "Följ efter honom ut": "Follow him out",
+  "Gustav har väntat hela natten på en man i träskor. Nu står han där, och han har inte ens skor på sig.":
+    "All night Gustav has been waiting for a man in clogs. Now there he stands, and he isn’t even wearing shoes.",
+  "Gustav hugger till. Kallfors halkar och sätter sig på sin egen blöta handduk, och på tre sekunder har den frusit fast i däcket.":
+    "Gustav strikes. Kallfors slips and sits down on his own wet towel, and in three seconds it has frozen to the deck.",
+  "Ich… jag… jag sitter fast.": "Ich… I… I am stuck.",
+  "Nu har ni verkligen fått kalla fötter, direktörn.":
+    "Now you really have got cold feet, Director.",
+  "Agda sitter inte kvar på laven, och omklädningsrummet står öppet. Två personer har gått ut på isen, sida vid sida.":
+    "Agda is no longer on the bench, and the changing room stands open. Two people have walked out across the ice, side by side.",
+  "En ensam polis kommer över landgången med en cykellykta i handen. Han är illröd om näsan.":
+    "A lone policeman comes across the gangway with a bicycle lamp in his hand. His nose is bright red.",
+  "Konstapel Olsson från Söderpolisen. På telefon sa de att det var en olycka, och det hoppas jag verkligen. Vem är det som sitter fastfrusen där?":
+    "Constable Olsson, Söder Police. On the telephone they said it was an accident, and I certainly hope so. Who’s that frozen to the deck?",
+  "”Vår ordförande.”": "“Our chairman.”",
+  "”Fråga honom själv.”": "“Ask him yourself.”",
+  "Vår ordförande.": "Our chairman.",
+  "Direktör Sten Kallfors! Jag kräver att få tala med legationen!":
+    "Director Sten Kallfors! I demand to speak to the legation!",
+  "Det där låter inte som en olycka.": "That doesn’t sound like an accident.",
+  "Nu är det du som bestämmer vad polisen får veta.":
+    "Now it’s up to me what the police get to know.",
+  "Överlämna Kallfors till konstapel Olsson":
+    "Hand Kallfors over to Constable Olsson",
+  "Överlämna Kallfors till Agdas vänner":
+    "Hand Kallfors over to Agda’s friends",
+  "Överlämna Kallfors till Vivis vänner":
+    "Hand Kallfors over to Vivi’s friends",
+  "Det var han som gick med Andreas till stegen, konstapeln. Han har erkänt på två språk.":
+    "He’s the one who walked Andreas to the ladder, Constable. He has confessed in two languages.",
+  "Olsson sätter handbojor på Kallfors, men han sitter fortfarande fast. Det krävs en hink varmt vatten och en god stund innan han kommer loss.":
+    "Olsson puts handcuffs on Kallfors, but he is still stuck. It takes a bucket of hot water and quite some time to get him loose.",
+  "På måndagen hämtar legationen honom med bil, och redan samma kväll sitter han på ett tåg söderut. Men i polisens papper står hans namn, och bredvid det står det ”mord”.":
+    "On Monday the legation collects him by car, and that same evening he is on a train heading south. But his name is in the police files, and next to it is the word “murder”.",
+  "Vi har en båt som ändå ska över i kväll, konstapeln. Han kan få åka med.":
+    "We have a boat going across tonight anyway, Constable. He can come along.",
+  "Det där hörde jag inte. Jag har väl frusit om öronen.":
+    "I didn’t hear that. My ears must be frozen.",
+  "Direktör Kallfors lämnar pontonen i en roddbåt, insvept i en filt. Vid årorna sitter en ung kvinna i grön jacka. Ingen i Stockholm ser honom igen.":
+    "Director Kallfors leaves the pontoon in a rowing boat, wrapped in a blanket. At the oars sits a young woman in a green jacket. Nobody in Stockholm sees him again.",
+  "Jag känner några herrar som gärna vill prata med en tysk överste. Det kan nog ta ett tag.":
+    "I know some gentlemen who would love to talk to a German colonel. It may take a while.",
+  "En svart bil väntar vid Hornstull. Direktör Kallfors får skjuts till en adress på Östermalm. Där pratar han länge, på ett språk som han inte trodde att han kunde.":
+    "A black car is waiting at Hornstull. Director Kallfors is given a lift to an address in Östermalm. There he talks for a long time, in a language he didn’t think he knew.",
+  "Och damen där borta, såg hon något?":
+    "And the lady over there, did she see anything?",
+  "Det ligger en stickning på laven. Var det inte en dam till här?":
+    "There’s some knitting on the bench. Wasn’t there another lady here?",
+  "Säg ingenting om Agda": "Say nothing about Agda",
+  "Berätta om Agda och båtarna": "Tell him about Agda and the boats",
+  "Olsson har fortfarande handduken över armen. Han frågar ingenting mer om Agda.":
+    "Olsson still has the towel over his arm. He asks nothing more about Agda.",
+  "Nej, konstapeln. Det är min. Jag har börjat sticka.":
+    "No, Constable. That’s mine. I’ve taken up knitting.",
+  "Hon hjälpte människor över fjärden, konstapeln. Nu har hon gått.":
+    "She helped people across the bay, Constable. Now she’s gone.",
+  "Olsson tittar på halsduken, som är fyra meter lång. ”Vad duktig du är”, säger han.":
+    "Olsson looks at the scarf, which is four metres long. “Aren’t you clever,” he says.",
+  "Olsson tittar ut över isen. Där syns inte en människa. ”Har hon gått över där?” säger han.":
+    "Olsson looks out over the ice. There isn’t a soul in sight. “She walked across that?” he says.",
+  "Jag är sjuttiotvå år, konstapeln. Jag ser ingenting när det är mörkt.":
+    "I’m seventy-two, Constable. I can’t see a thing in the dark.",
+  "Olsson nickar och skriver ”72 år, såg ingenting” i sitt block. Agda fortsätter att sticka.":
+    "Olsson nods and writes “aged 72, saw nothing” in his notebook. Agda goes on knitting.",
+  "Åttioett, sextioåtta och nu sjuttiotvå. Du har låtit bli att säga saker förut, men den här gången vet du varför.":
+    "Eighty-one, sixty-eight and now seventy-two. You have kept things to yourself before, but this time you know why.",
+  "Hon hjälper människor över fjärden, konstapeln. I natt var det elva stycken.":
+    "She helps people across the bay, Constable. Last night there were eleven of them.",
+  "Olsson skriver länge. Agda tittar på dig.":
+    "Olsson writes for a long time. Agda looks at you.",
+  "Du gjorde nog rätt, lilla vän. Men bra blev det inte.":
+    "I expect you did the right thing, dear. But no good came of it.",
+  "Efter den natten tänds aldrig den blå lampan igen.":
+    "After that night the blue lamp is never lit again.",
+  "Och badmästarn själv? Var höll ni hus under övningen?":
+    "And you, keeper? Where were you during the drill?",
+  "Berätta om kronan": "Tell him about the krona",
+  "Säg ingenting": "Say nothing",
+  "Jag fick en krona för att hålla det mörkt. Och när någon ropade mitt namn gick jag in igen.":
+    "I was given a krona to keep it dark. And when someone called my name I went back inside.",
+  "En krona.": "One krona.",
+  "Han skriver ner det noga. Nu står det i polisens papper, och där står du också.":
+    "He writes it down carefully. Now it is in the police files, and so are you.",
+  "Det är inte olagligt att släcka en lampa, badmästarn. Men det är bra att ni berättar.":
+    "There’s no law against putting out a lamp, keeper. But it’s good that you told me.",
+  "Du säger ingenting, och ingen frågar igen. Det är aldrig någon som frågar badmästarn om något. Det har du alltid tyckt var skönt, fram till i natt.":
+    "You say nothing, and nobody asks again. Nobody ever asks the keeper about anything. You always thought that was rather nice, until tonight.",
+  "Nu är vi kvitt, badmästarn.": "Now we’re even, keeper.",
+  "Kvitt.": "Even.",
+  "De går i land utan att vända sig om. Du kan fortfarande koden utantill, men du har ingen att prata med.":
+    "They go ashore without looking back. You still know the code by heart, but you have nobody to talk to.",
+  "Torsdagen den 2 december 1943": "Thursday 2 December 1943",
+  "Tryck för att fortsätta": "Tap to continue",
+  "Kaminen tar sig, som den alltid gör. Allt annat är annorlunda.":
+    "The stove catches, as it always does. Everything else is different.",
+  "Kallfors satt på ett tåg söderut redan på måndagskvällen. Men hans namn finns kvar hos polisen.":
+    "By Monday evening Kallfors was on a train heading south. But the police still have his name.",
+  "Kallfors lämnade pontonen i en roddbåt. Ingen i Stockholm såg honom igen.":
+    "Kallfors left the pontoon in a rowing boat. Nobody in Stockholm saw him again.",
+  "Kallfors pratade länge på Östermalm, på ett språk som han inte trodde att han kunde.":
+    "Kallfors talked for a long time in Östermalm, in a language he didn’t think he knew.",
+  "En kanelbulle i papper från bryggeriet, med ditt namn i den där fina handstilen. Den låg kvar i skåp 7.":
+    "A cinnamon bun in brewery paper, with your name in that fine handwriting. It was still in locker 7.",
+  "Han beställde alltid en vecka i förväg. Bageriet visste inte vad som hade hänt. Och Teslan står kvar i Sätra och laddar. Det är ingen som vill ha den.":
+    "He always ordered a week in advance. The bakery didn’t know what had happened. And the Tesla is still in Sätra, charging. Nobody wants it.",
+  "Pertti lägger bullen i din hand och tittar länge på den.":
+    "Pertti puts the bun in your hand and looks at it for a long time.",
+  "{name}.": "{name}.",
+  "”Tre skopor, inte fler.”": "“Three ladles, no more.”",
+  "Vissa torsdagar tänds fortfarande Agdas blå lampa. Då tittar du åt ett annat håll.":
+    "Some Thursdays Agda’s blue lamp is still lit. Then you look the other way.",
+  "Agda och Kari kom över, men Agda kom aldrig tillbaka. Du lämnade ut den ena och förlorade båda.":
+    "Agda and Kari made it across, but Agda never came back. You gave one of them away and lost them both.",
+  "Det går inga båtar längre. Agda stickar fortfarande, men halsduken blir aldrig klar.":
+    "There are no more boats. Agda still knits, but the scarf is never finished.",
+  "Agda kom med bullen och sa ditt namn.":
+    "Agda brought the bun and said your name.",
+  "Pertti kom med bullen. Han sa bara ett ord, och det var ditt namn.":
+    "Pertti brought the bun. He said only one word, and it was your name.",
+
+  // thursday.ts
+  "Klockan fem kommer ett bud från tyska legationen. Han ska hämta direktör Kallfors badrock.":
+    "At five o’clock a messenger comes from the German legation. He is here to collect Director Kallfors’s bathrobe.",
+  "Ge honom badrocken.": "Give him the bathrobe.",
+  "”Här finns ingen med det namnet.”": "“There’s nobody here by that name.”",
+  "Du viker ihop den ordentligt. I fickan ligger en lapp där Kallfors har räknat sina steg. Den behåller du.":
+    "You fold it properly. In the pocket is a slip of paper where Kallfors has counted his steps. You keep that.",
+  "Här finns ingen med det namnet.": "There’s nobody here by that name.",
+  "Budet tittar på kroken bakom dig. Det står KALLFORS på den, med stora bokstäver. ”Nej, då är det väl så”, säger han och går.":
+    "The messenger looks at the hook behind you. It says KALLFORS, in capital letters. “No, I suppose not,” he says, and leaves.",
+  "Någon har stuckit in ett vykort under dörren. Det har inget frimärke.":
+    "Someone has slipped a postcard under the door. It has no stamp.",
+  "”Fremme. Han telte åretakene hele veien.” Det är inte undertecknat, men det luktar tjära och våt ylle.":
+    "“Fremme. Arrived. He counted the oar strokes the whole way.” It isn’t signed, but it smells of tar and wet wool.",
+  "Klockan fem kommer en herre i grå rock. Han betalar inträde, men han vill inte bada.":
+    "At five o’clock a gentleman in a grey coat arrives. He pays the entrance fee, but he doesn’t want to bathe.",
+  "Han undrar om det stämmer att man bara får ta tre skopor. Direktören har sagt det flera gånger nu, och de tror att det är en kod.":
+    "He wonders if it is true that you may only take three ladles. The Director has said so several times now, and they think it is a code.",
+  "Det är en regel.": "It’s a rule.",
+  "Han skriver upp det också.": "He writes that down too.",
+  "När du hugger upp vaken letar du efter kronan. Den syns inte, men du vet precis var den ligger.":
+    "When you cut open the hole in the ice you look for the krona. You can’t see it, but you know exactly where it is.",
+  "Kronan ligger kvar i förklädet. Du har tänkt göra dig av med den hela veckan, men då måste du berätta för någon var den kommer ifrån.":
+    "The krona is still in your apron. All week you have been meaning to get rid of it, but then you would have to tell someone where it came from.",
+  "Jag ska inte störa. Men badmästarn glömde visst att skriva under.":
+    "I won’t keep you. But it seems the keeper forgot to sign.",
+  "Han håller fram ett papper. ”En krona”, står det, och under det är det en tom rad.":
+    "He holds out a paper. “One krona,” it says, and below it is an empty line.",
+  "Kronan ligger på botten av vaken.": "The krona is at the bottom of the bay.",
+  "Då skriver jag det.": "Then I’ll write that.",
+  "Du håller fram kronan, men han skakar på huvudet.":
+    "You hold out the krona, but he shakes his head.",
+  "Behåll den. Den är redan uppskriven.": "Keep it. It’s already written down.",
+  "Du skriver ditt namn. Han läser det tyst för sig själv och nickar.":
+    "You write your name. He reads it silently to himself and nods.",
+  "Så där. Då finns ni.": "There. Now you exist.",
+  "Agda sitter på sin låda med stickningen i knät. Hon hälsar, men hon säger inte ”lilla vän”.":
+    "Agda is sitting on her crate with her knitting in her lap. She says hello, but she doesn’t say “dear”.",
+  "Lådan där Agda brukade sitta är tom. Du skrapar däcket runt den ändå.":
+    "The crate where Agda used to sit is empty. You scrape the deck around it all the same.",
+  "Ditt namn står i polisens papper. Det är första gången någon har skrivit upp det.":
+    "Your name is in the police files. It is the first time anyone has written it down.",
+  "Det är bara du som vet vad du gjorde under övningen.":
+    "Only you know what you did during the drill.",
+
+  // unheard.ts
+  "Ingen svarar. Det knäpper i kaminen.": "Nobody answers. The stove crackles.",
+  "Det är bara en som svarar.": "Only one person answers.",
+  "Det är bara två som svarar.": "Only two people answer.",
+  "Vivi och Pertti gör som de har lovat, men det hörs att de inte gör det frivilligt.":
+    "Vivi and Pertti do as they promised, but you can hear that they aren’t doing it willingly.",
+  "Pertti tittar på stenarna och Vivi tittar på dörren. De har sett vad du gör med andras hemligheter.":
+    "Pertti looks at the stones and Vivi looks at the door. They have seen what you do with other people’s secrets.",
+  "Man frågar först, och sedan rättar man sig efter svaret. För tre skopor borde det väl behövas minst tre som säger ja?":
+    "One asks first, and then one abides by the answer. For three ladles, surely one needs at least three who say yes?",
+  "Kasta på ändå.": "Throw it anyway.",
+  "Häng tillbaka skopan.": "Hang the ladle back up.",
+  "Genug!": "Genug!",
+  "Det räcker, menar jag.": "That is enough, I mean.",
+  "Alla hörde att det var tyska, men ingen säger något.":
+    "Everyone heard that it was German, but nobody says anything.",
+  "Skopan hänger på sin krok, och allt är i sin ordning. Det är nästan det värsta.":
+    "The ladle hangs on its hook, and all is in order. That is almost the worst part.",
+  "Jag hade rätt om alltihop. Men det hjälper inte när ingen vill stå på min sida.":
+    "I was right about everything. But that doesn’t help when nobody will stand with me.",
+  "Sedan har vi en människosmugglare också. Det är fru Wallin där borta. Badmästarn kan intyga det.":
+    "And then we have a smuggler of people as well. That is Mrs Wallin over there. The keeper can confirm it.",
+  "Jag brukar ta ett morgondopp vid den här tiden, konstapeln.":
+    "I usually take a morning dip about now, Constable.",
+  "Nu? Det är ju arton minusgrader!": "Now? It’s eighteen below!",
+  "Man tar armbågen först, lilla vän. Kom ihåg det.":
+    "Elbow first, dear. Remember that.",
+  "Olsson står vid stegen med en handduk och väntar i en kvart. Kallfors räknar sekunderna, men till slut ger han upp.":
+    "Olsson stands by the ladder with a towel and waits for a quarter of an hour. Kallfors counts the seconds, but in the end he gives up.",
+  "Medan alla tittar på vaken står Vivi vid nyckelskåpet. En stund senare är omklädningsrummet tomt.":
+    "While everyone is looking at the hole in the ice, Vivi is standing by the key cabinet. A little later the changing room is empty.",
+  "På andra sidan fjärden blinkar ett blått ljus två gånger. Ingen vet hur gammal hon är, men simma kan hon.":
+    "Across the bay a blue light flashes twice. Nobody knows how old she is, but she can certainly swim.",
+  "Det har kommit ett kuvert från Söderpolisen också. I det ligger ett kvitto på en krona, utställt på dig. De har stavat namnet fel.":
+    "An envelope has come from the Söder Police as well. In it is a receipt for one krona, made out to you. They have misspelt your name.",
+  "Klockan blir sex och sedan sju. Bastun är varm, men det kommer ingen.":
+    "Six o’clock comes, and then seven. The sauna is hot, but nobody turns up.",
+  "En kanelbulle i papper från bryggeriet. Den låg i skåp 7. Andreas hade beställt den i förväg, och han ville aldrig ha något i gengäld.":
+    "A cinnamon bun in brewery paper. It was in locker 7. Andreas had ordered it in advance, and he never wanted anything in return.",
+  "Agda har hängt en halsduk på dörren, men hon kom aldrig in. Hon har stickat in ett ord i den. Det står TACK, eller om det är TAKT. Du är inte säker.":
+    "Agda has hung a scarf on the door, but she never came in. She has knitted a word into it. It says THANKS, or possibly TANKS. You aren’t sure.",
+  "Handen gör det av sig själv. Kort, kort, långt. Det betyder: är vi ensamma?":
+    "Your hand does it by itself. Short, short, long. It means: are we alone?",
+  "Långt, kort, långt, långt.": "Long, short, long, long.",
+  "Skopan hänger rakt och allt är i ordning. Direktören skulle ha varit nöjd.":
+    "The ladle hangs straight and all is in order. The Director would have been pleased.",
+  "Vivi och Pertti vittnade som de hade lovat, men de har inte varit här sedan dess.":
+    "Vivi and Pertti testified as they had promised, but they haven’t been here since.",
+  "Agda kom över fjärden, men på den här sidan tänds hennes blå lampa aldrig mer.":
+    "Agda made it across the bay, but on this side her blue lamp is never lit again.",
+  "Ibland hänger Agda något på dörren, men hon stannar aldrig.":
+    "Sometimes Agda hangs something on the door, but she never stays.",
+  "Agda har slutat komma på torsdagarna.":
+    "Agda has stopped coming on Thursdays.",
+  "Du hade rätt om Kallfors, men du gjorde precis som han.":
+    "You were right about Kallfors, but you did just as he did.",
+  "Konstapel Olsson från Söderpolisen. På telefon sa de att det var en olycka.":
+    "Constable Olsson, Söder Police. On the telephone they said it was an accident.",
+  "En fruktansvärd olycka, konstapeln. Jag har skrivit ner alltihop, med klockslag.":
+    "A terrible accident, Constable. I have written it all down, with the times.",
+  "Han räcker över loggboken, där raden är rak och utan en enda bläckplump. Olsson ser så lättad ut att man kunde tro att han hade fått en varm filt.":
+    "He hands over the logbook, where the line is straight and without a single blot. Olsson looks so relieved that you would think someone had given him a warm blanket.",
+  "Agda är borta. Omklädningsrummet står öppet, och två personer har gått ut på isen, sida vid sida. Hon ljög för Kallfors, och i gengäld släppte han Kari.":
+    "Agda is gone. The changing room stands open, and two people have walked out across the ice, side by side. She lied for Kallfors, and in return he let Kari go.",
+  "Och badmästarn, då? Var det en olycka?":
+    "And you, keeper? Was it an accident?",
+  "Berätta allt": "Tell him everything",
+  "”Det var en olycka.”": "“It was an accident.”",
+  "Han gick med Andreas till stegen. Jag fick en krona för att hålla det mörkt.":
+    "He walked Andreas to the ladder. I was given a krona to keep it dark.",
+  "Då står badmästarns ord mot direktörens. Men jag skriver ner det i alla fall, och med bläck.":
+    "Then it’s the keeper’s word against the Director’s. But I’ll write it down all the same, and in ink.",
+  "Kallfors ler. Men han släpper inte pennan med blicken förrän Olsson har skrivit klart.":
+    "Kallfors smiles. But he doesn’t take his eyes off the pen until Olsson has finished writing.",
+  "Det var en olycka.": "It was an accident.",
+  "Allt i sin ordning. Nu låter jag precis som han.":
+    "All in order. Now I sound just like him.",
+  "Kaminen tar sig. Ingen kommer med någon bulle i dag, men du måste tömma skåp 7.":
+    "The stove catches. Nobody is bringing a bun today, but you have to empty locker 7.",
+  "En kanelbulle i papper från bryggeriet, med ditt namn i den där fina handstilen. Han hade beställt den i förväg. Nu är det ingen annan som kallar dig vid namn.":
+    "A cinnamon bun in brewery paper, with your name in that fine handwriting. He had ordered it in advance. Now there is nobody left who calls you by your name.",
+  "Jag har fått läsa polisens papper. Ni har gott minne, badmästarn.":
+    "I have been allowed to read the police report. You have a good memory, keeper.",
+  "Han säger det vänligt, och det är det värsta med det.":
+    "He says it kindly, and that is the worst of it.",
+  "Han lägger en krona på bänken. ”För besväret”, säger han.":
+    "He puts a krona on the bench. “For your trouble,” he says.",
+  "Badmästarn, får jag kasta på?": "Keeper, may I throw water?",
+  "”Nej.”": "“No.”",
+  "Nej.": "No.",
+  "Det har ingen sagt till honom förut. Det tar en stund innan han förstår att det var ett svar.":
+    "Nobody has ever said that to him before. It takes him a while to understand that it was an answer.",
+  "Han klarar två. Den tredje kastar du själv, långsamt, och hela tiden ser du honom i ögonen.":
+    "He manages two. You throw the third yourself, slowly, and look him in the eye the whole time.",
+  "Träskorna klapprar i väg över däcket. Någonstans under pontonen väser Gustav. Han har inte glömt, och det har inte du heller.":
+    "The clogs clatter away across the deck. Somewhere under the pontoon Gustav hisses. He hasn’t forgotten, and neither have you.",
+  "Kallfors är fortfarande ordförande i Hornstulls Badsällskap, och loggboken är i sin ordning.":
+    "Kallfors is still chairman of the Hornstull Bathing Society, and the logbook is in order.",
+  "Agda kom över. På den här sidan tänds aldrig hennes blå lampa mer.":
+    "Agda made it across. On this side her blue lamp is never lit again.",
+  "Agda ljög för att få ut Kari, och båda två kom över.":
+    "Agda lied to get Kari out, and they both made it across.",
+  "Du sa sanningen till fel person. Efter det var det ingen som litade på dig.":
+    "You told the truth to the wrong person. After that nobody trusted you.",
+  "Du hade rätt om allt, men det saknades en röst.":
+    "You were right about everything, but you were one voice short.",
+  "I polisens papper står ordet mord en enda gång, skrivet med bläck. Det var du som sa det.":
+    "The word murder appears once in the police report, in ink. You were the one who said it.",
+  "I polisens papper står det att det var en olycka. Du har skrivit under.":
+    "The police report says it was an accident. You have signed it.",
+  "Någon har sagt nej till direktören. Hela Söder pratar om det.":
+    "Someone has said no to the Director. All of Söder is talking about it.",
+  "Andreas regel gäller fortfarande. Direktören har aldrig klarat den tredje skopan.":
+    "Andreas’s rule still stands. The Director has never managed the third ladle.",
+}

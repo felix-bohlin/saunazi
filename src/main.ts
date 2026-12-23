@@ -7,9 +7,10 @@ import "opui-css/css/imports.css"
 import "./theme.css"
 import "./ladles.css"
 import Phaser from "phaser"
-import { CHAPTERS, chapterName, type Chapter } from "./chapters.ts"
+import { CHAPTERS, chapterName, GAME_TITLE, type Chapter } from "./chapters.ts"
 import { dawn, epilogue } from "./dawn.ts"
 import { ch1, ch2, ch3 } from "./hours.ts"
+import { language, t, untranslated } from "./language.ts"
 import { ch4, ch5, ch6 } from "./late.ts"
 import { seedBefore } from "./notebook.ts"
 import type { OnStep } from "./moves.ts"
@@ -48,6 +49,17 @@ const begun = ({ chapter, from, moves }: Run) =>
 
 const params = new URLSearchParams(location.search)
 const app = document.getElementById("app")
+
+document.documentElement.lang = language
+document.title = t(GAME_TITLE)
+if (language === "en") {
+  document
+    .querySelector('link[rel="manifest"]')
+    ?.setAttribute("href", "/app.en.webmanifest")
+  document
+    .querySelector('meta[name="apple-mobile-web-app-title"]')
+    ?.setAttribute("content", "Death")
+}
 
 if (app) {
   app.innerHTML = MARKUP
@@ -171,11 +183,13 @@ if (app) {
       await play(from)
       return
     }
+    const resumed = saves.resumes()
     const saved = from ? null : saves.saved()
     if (saved && begun(saved)) {
       if (replay) story.moves.onStep = replay
       if (
         replay ||
+        resumed ||
         (await story.startMenu(
           chapterName(saved.chapter),
           recap(saved.chapter, knownFlags(saved.flags)),
@@ -191,7 +205,7 @@ if (app) {
     saves.forget()
     await play("prologue", from)
   }
-  Object.assign(window, { ladles: { game, scene, story } })
+  Object.assign(window, { ladles: { game, scene, story, untranslated } })
 }
 
 if (import.meta.env.PROD && "serviceWorker" in navigator)
