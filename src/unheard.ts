@@ -11,7 +11,7 @@ const HEARD = [
   "Det är bara två som svarar.",
 ]
 
-export const unheard = async ({ scene, story }: Ctx) => {
+export const unheard = async ({ story }: Ctx) => {
   if (forced(story.flags))
     await story.narrate(
       "Vivi och Pertti gör som de har lovat, men det hörs att de inte gör det frivilligt.",
@@ -29,10 +29,7 @@ export const unheard = async ({ scene, story }: Ctx) => {
   )
   const way = await story.choose(["Kasta på ändå.", "Häng tillbaka skopan."])
   if (way === 0) {
-    scene.cast("keeper", SPOT.stove, "work", true)
-    story.sound("megaSteam")
-    await story.wait(700)
-    scene.cast("keeper", SPOT.bucket)
+    await story.throwWater("megaSteam")
     story.heat(3)
     await story.say("kallfors", "Genug!")
     await story.wait(1200)

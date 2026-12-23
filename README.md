@@ -31,9 +31,13 @@ The address takes a few options for testing: `?from=ch3` starts at a chapter (`c
 
 Every move the player makes is recorded in the browser: taps, choices, evidence, looks. "Fortsätt" puts the chapter's beginning back and plays the moves again, without waiting, so the player lands where they made their last one (`src/moves.ts`). Each move carries a fingerprint of what it answered. A line, title or task that has been reworded since still counts, since there was only one way to answer it. If a choice or a question about evidence has changed, or the order has, the story stops at the first move that no longer fits, and the player goes on from there.
 
-"Kopiera logg", at the bottom of Förklädet and on the start and end screens, copies a plain-text log: every line, choice, clue and tap, any errors, and what the story was waiting for. It keeps the last 800 events and survives a reload. Its `replay` line holds the moves of the whole night.
+"Kopiera logg", in the menu and on the start and end screens, copies a plain-text log: every line, choice, clue and tap, any errors, and what the story was waiting for. It keeps the last 800 events and survives a reload. Its `replay` line holds the moves of the whole night.
 
-"Fel?", in the corner of the scene, lets the player write what is wrong. The note is marked in the log at the moment they pressed the button.
+"Något är fel här", in the menu, lets the player write what is wrong. The note is marked in the log at the moment they opened the menu.
+
+## Offline
+
+The game can be put on the home screen (`public/app.webmanifest`). A build also writes a service worker (`scripts/offline.ts`) that keeps every file, so the game opens without a connection. It only runs in a build, so try it with `pnpm preview`.
 
 To see what the player saw, save a pasted log to a file and replay it:
 

@@ -146,3 +146,97 @@ export const clogs = `
   </g>
   ${[0, 1].map((index) => `<g transform="translate(${12 + index * 32} 20)"><rect width="18" height="44" rx="7" fill="#9a6a3a"/><text x="9" y="26" font-size="7" fill="#e8dcc0" text-anchor="middle" font-family="'Courier Prime', monospace">${index ? 41 : 38}</text></g>`).join("")}
 </svg>`
+
+/** A picture drawn in whole pixels, one string for each row. */
+const pixels = (rows: string[], colors: Record<string, string>) =>
+  rows
+    .flatMap((row, y) =>
+      [...row.matchAll(/([^.])\1*/g)].map(
+        ({ 0: run, 1: key, index }) =>
+          `<rect x="${index}" y="${y}" width="${run.length}" height="1" fill="${colors[key ?? ""]}"/>`,
+      ),
+    )
+    .join("")
+
+/** What is behind the steam on Andreas's glasses. */
+export const glasses = `
+<svg viewBox="0 0 44 24" shape-rendering="crispEdges" role="img" aria-label="Andreas runda glasögon, nära">
+  <rect width="44" height="24" fill="#e6b48c"/>
+  <rect y="21" width="44" height="3" fill="#d79f78"/>
+  <rect x="20" y="13" width="4" height="9" fill="#d79f78"/>
+  ${pixels(
+    [
+      "............................................",
+      "............................................",
+      "........bbbbbbb..............bbbbbbb........",
+      "......bbb....................bbb..bbb.......",
+      "............................................",
+      "........kkkkkkk..............kkkkkkk........",
+      "......kkwwwwwwwkk..........kkwwwwwwwkk......",
+      ".....kwwwwwwwwwwwk........kwwwwwwwwwwwk.....",
+      "....kwwllwwwwwwwwwk......kwwllwwwwwwwwwk....",
+      "....kwllwwwwwwwwwwk......kwllwwwwwwwwwwk....",
+      "kkkkkwwwweeeeewwwwkkkkkkkkwwwweeeeewwwwkkkkk",
+      "....kwwweeppeeewwwk......kwwweeppeeewwwk....",
+      "....kwwwweppeewwwwk......kwwwweppeewwwwk....",
+      "....kwwwwwwwwwwwwwk......kwwwwwwwwwwwwwk....",
+      ".....kwwwwwwwwwwwk........kwwwwwwwwwwwk.....",
+      "......kkwwwwwwwkk..........kkwwwwwwwkk......",
+      "........kkkkkkk..............kkkkkkk........",
+    ],
+    {
+      b: "#6e4a2e",
+      e: "#fdfaf2",
+      k: "#2a2430",
+      l: "#ffffff",
+      p: "#4a6a8a",
+      w: "#f0c8a4",
+    },
+  )}
+</svg>`
+
+const FRAME = `
+  <path d="M0 0h44v28h-44z M3 3v22h18v-22z M23 3v22h18v-22z" fill="#6e4226" fill-rule="evenodd"/>
+  <path d="M0 0h44v1h-44z M0 25h44v1h-44z" fill="#9c6438"/>`
+
+const stars = [
+  [6, 5],
+  [12, 7],
+  [18, 4],
+  [27, 6],
+  [33, 4],
+  [38, 8],
+]
+  .map(
+    ([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1" fill="#dfe5f5"/>`,
+  )
+  .join("")
+
+const outside = (label: string, view: string) => `
+<svg viewBox="0 0 44 28" shape-rendering="crispEdges" role="img" aria-label="${label}">
+  <rect width="44" height="28" fill="#141b36"/>${stars}${view}${FRAME}
+</svg>`
+
+/** The bay at midnight, with an open channel where someone has rowed. */
+export const channel = outside(
+  "Isen på fjärden, med en mörk ränna av öppet vatten",
+  `<path d="M3 11h6v-1h5v-1h8v1h7v-1h6v1h6v4h-38z" fill="#0b1024"/>
+  <path d="M8 12h1v1h-1z M17 11h1v1h-1z M30 11h1v1h-1z M36 12h1v1h-1z" fill="#ffcf7a"/>
+  <rect y="14" width="44" height="14" fill="#a9c6da"/>
+  <path d="M3 16h9v1h-9z M26 15h11v1h-11z M5 21h7v1h-7z M30 20h9v1h-9z" fill="#d8ecf2"/>
+  <path d="M27 14h2v2h-2z M25 16h3v2h-3z M22 18h4v2h-4z M18 20h5v2h-5z M14 22h6v3h-6z" fill="#16203f"/>
+  <path d="M25 16h1v2h-1z M22 18h1v2h-1z M18 20h1v2h-1z M14 22h1v3h-1z" fill="#5f86a4"/>`,
+)
+
+/** The deck by the ladder, where something white is lying. */
+export const deckWindow = outside(
+  "Däcket genom rutan. Något vitt ligger vid stegen",
+  `<rect y="13" width="44" height="6" fill="#0e142d"/>
+  <rect y="19" width="44" height="9" fill="#5a3c28"/>
+  <path d="M0 21h44v1h-44z M0 24h44v1h-44z" fill="#3e2a1c"/>
+  <path d="M30 9h1v11h-1z M35 9h1v11h-1z M30 11h6v1h-6z M30 14h6v1h-6z M30 17h6v1h-6z" fill="#c9d2da"/>
+  <path d="M10 6h1v14h-1z M10 6h4v1h-4z" fill="#26272f"/>
+  <path d="M13 7h2v3h-2z" fill="#ffcf7a"/>
+  <path d="M24 20h8v1h1v2h-10v-2h1z" fill="#f4f1e8"/>
+  <path d="M23 22h10v1h-10z" fill="#c8a040"/>`,
+)

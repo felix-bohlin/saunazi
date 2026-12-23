@@ -31,12 +31,16 @@ The bath attendant the player plays. Nobody says their name until the epilogue.
 _Avoid_: Player character, hero, user
 
 **Move**:
-One thing the player did that the story was waiting for or that changed the view, such as a tap, a choice or a look.
+One thing the player did that the story was waiting for or that changed the view, such as a tap, a choice, a look or a ladle of water.
 _Avoid_: Action, event, input
 
 **Look**:
 Studying someone in the scene, which can put something new in the apron.
 _Avoid_: Observe, inspect
+
+**Faint**:
+Said of a sound in the dark that is only heard by listening right where it is. The rest come through wherever the keeper listens.
+_Avoid_: Hidden, secret, bonus
 
 **Apron**:
 Everything the keeper has found, heard and worked out. "Förklädet" in the game.

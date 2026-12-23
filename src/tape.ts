@@ -6,6 +6,7 @@ export type MoveKind =
   | "choice"
   | "done"
   | "evidence"
+  | "hear"
   | "look"
   | "name"
   | "note"
@@ -42,6 +43,7 @@ const CODES: Record<MoveKind, string> = {
   choice: "c",
   done: "d",
   evidence: "e",
+  hear: "h",
   look: "l",
   name: "n",
   note: "x",

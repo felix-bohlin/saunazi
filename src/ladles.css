@@ -341,6 +341,237 @@ body {
   }
 }
 
+.ladles-ear {
+  inset: var(--safe-top, 0) 0 var(--safe-bottom, 0);
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+}
+
+/* The ear: a faint pool of attention that follows the finger. */
+.ear {
+  background: radial-gradient(
+    circle,
+    rgb(160 190 255 / 0.2),
+    rgb(160 190 255 / 0.07) 55%,
+    transparent 70%
+  );
+  border-radius: 50%;
+  height: 13rem;
+  left: -6.5rem;
+  position: absolute;
+  top: -6.5rem;
+  width: 13rem;
+}
+
+.heard {
+  animation: fade-in 0.4s ease-out;
+  color: #c8d2ea;
+  display: grid;
+  font-family: var(--typed);
+  font-size: 1rem;
+  font-style: italic;
+  justify-items: center;
+  line-height: 1.25;
+  max-width: 13rem;
+  position: absolute;
+  text-align: center;
+  text-shadow: 0 1px 0 #000;
+  transform: translate(var(--side, -50%), -0.6rem);
+  transition: opacity 0.5s;
+  width: max-content;
+}
+
+.heard i {
+  animation: ripple 1.1s steps(5) infinite;
+  border: 3px solid currentcolor;
+  height: 1.1rem;
+  opacity: 0.8;
+  width: 1.1rem;
+}
+
+.heard span {
+  filter: blur(6px);
+  opacity: 0.55;
+  transition:
+    filter 0.35s,
+    opacity 0.35s;
+}
+
+.heard.is-clear span,
+.heard[data-kind="light"] span {
+  filter: none;
+  opacity: 1;
+}
+
+.heard.is-clear i {
+  animation: none;
+  visibility: hidden;
+}
+
+.heard[data-kind="faint"] {
+  color: #ffcf7a;
+}
+
+.heard[data-kind="faint"] i {
+  height: 0.6rem;
+  opacity: 0.55;
+  width: 0.6rem;
+}
+
+.heard[data-kind="faint"].is-near i {
+  opacity: 1;
+}
+
+.heard[data-kind="faint"]:not(.is-clear) span {
+  display: none;
+}
+
+.heard[data-kind="light"] {
+  color: #8fb3ff;
+}
+
+.heard[data-kind="shout"] {
+  color: #fff;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.heard.is-gone {
+  opacity: 0;
+}
+
+@keyframes ripple {
+  from {
+    scale: 0.5;
+  }
+
+  to {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+
+.ladles-ladle {
+  cursor: grab;
+  inset: 0;
+  position: absolute;
+  touch-action: none;
+  z-index: 4;
+}
+
+.ladle,
+.ladle-way {
+  bottom: calc(var(--safe-bottom, 0px) + 1rem);
+  left: 50%;
+  position: absolute;
+}
+
+.ladle {
+  filter: drop-shadow(2px 0 0 #ffe2a8) drop-shadow(-2px 0 0 #ffe2a8)
+    drop-shadow(0 2px 0 #ffe2a8) drop-shadow(0 -2px 0 #ffe2a8);
+  height: 2.5rem;
+  image-rendering: pixelated;
+  pointer-events: none;
+  transform: translate(-50%, var(--lift, 0px)) rotate(-8deg);
+  transition: transform 0.2s ease-out;
+  width: 5.5rem;
+}
+
+.is-held .ladle {
+  transition: none;
+}
+
+.ladle-way {
+  animation: swipe-up 1.3s ease-in infinite;
+  color: var(--amber);
+  font-size: 1.6rem;
+  font-style: normal;
+  margin-inline-start: -0.8rem;
+  text-shadow: 0 2px 0 #000;
+}
+
+.is-held .ladle-way,
+.is-thrown .ladle-way {
+  visibility: hidden;
+}
+
+.ladles-ladle.is-thrown {
+  pointer-events: none;
+}
+
+.is-thrown .ladle {
+  opacity: 0;
+  transform: translate(-6rem, -14rem) rotate(-95deg);
+  transition:
+    opacity 0.2s 0.25s,
+    transform 0.45s ease-out;
+}
+
+@keyframes swipe-up {
+  from {
+    opacity: 0;
+    transform: translateY(-2.5rem);
+  }
+
+  40% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-7rem);
+  }
+}
+
+.steam-pane {
+  position: relative;
+}
+
+.steam {
+  cursor: grab;
+  height: 100%;
+  image-rendering: pixelated;
+  inset: 0;
+  position: absolute;
+  touch-action: none;
+  transition: opacity 0.4s;
+  width: 100%;
+}
+
+.steam.is-wiped {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.steam-wipe {
+  display: none;
+}
+
+/* Hidden, but in place, so that the card does not jump once it is wiped. */
+.is-steamy p {
+  min-height: 2.75rem;
+  visibility: hidden;
+}
+
+.is-steamy > .dialog-next {
+  visibility: hidden;
+}
+
+.is-steamy .steam-wipe {
+  align-items: center;
+  bottom: 0.6rem;
+  display: flex;
+  font-family: var(--serif);
+  font-style: italic;
+  gap: 0.6rem;
+  inset-inline: 0.8rem 0.6rem;
+  justify-content: space-between;
+  position: absolute;
+}
+
 .ladles-closeup {
   align-items: center;
   background: rgb(4 5 12 / 0.7);
@@ -349,7 +580,7 @@ body {
   justify-content: center;
   pointer-events: auto;
   position: absolute;
-  z-index: 4;
+  z-index: 7;
 }
 
 .closeup-card {
@@ -1247,6 +1478,26 @@ span.book-icon {
 
   .sheet-foot.sheet-actions .copy-log {
     grid-column: auto;
+  }
+
+  .closeup-card {
+    align-items: center;
+    display: grid;
+    gap: 0.8rem;
+    grid-template-columns: 3fr 2fr;
+  }
+
+  .closeup-card svg {
+    max-height: calc(100dvh - 9rem);
+  }
+
+  .steam-pane svg {
+    max-height: none;
+  }
+
+  .is-steamy .steam-wipe {
+    flex-wrap: wrap;
+    inset-inline-start: 62%;
   }
 
   .choices:has(> :nth-child(2)) {

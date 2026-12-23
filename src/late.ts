@@ -1,4 +1,4 @@
-import { clogs, ledger, scarf } from "./art.ts"
+import { clogs, deckWindow, ledger, scarf } from "./art.ts"
 import { forced, kariLocked } from "./paths.ts"
 import { SPOT } from "./scene.ts"
 import { floor, lower, openChapter, stage, upper, type Ctx } from "./stage.ts"
@@ -24,7 +24,11 @@ export const ch4 = async (ctx: Ctx) => {
     "vivi",
     "Grinden är ju låst, direktörn. Det var ni själv som låste den.",
   )
-  await story.narrate("Ingen gör något, så du reser dig och går ut.")
+  await story.closeup(
+    deckWindow,
+    "Ingen gör något, så du torkar av rutan och tittar ut. Det ligger något vitt på däcket borta vid stegen.",
+    true,
+  )
   scene.setBase(null)
   scene.cast("keeper", SPOT.saunaDoor)
   scene.showTowel(SPOT.ladder.x + 10)
@@ -125,7 +129,7 @@ export const ch4 = async (ctx: Ctx) => {
       },
       {
         at: 3,
-        evidence: ["d2137", "d2133"],
+        evidence: ["d2137", "d2133", "faintBookkeeper"],
         final: true,
         hint: "Kari säger att hon inte hörde några röster. Men jag hörde ju själv något borta vid stegen.",
         run: async () => {
