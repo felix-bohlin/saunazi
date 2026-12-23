@@ -97,7 +97,7 @@ export const empty = async (
   story.clock("19:00")
   await story.closeup(
     bun(story.name),
-    "En kanelbulle i papper från bryggeriet. Den låg i skåp 7. Andreas hade beställt den i förväg, och han ville aldrig ha något i gengäld.",
+    "En kanelbulle i papper från bageriet. Den låg i skåp 7. Andreas hade beställt den i förväg, och han ville aldrig ha något i gengäld.",
   )
   if (kept)
     await story.narrate(
@@ -223,7 +223,7 @@ export const accident = async (
   )
   await story.closeup(
     bun(story.name),
-    "En kanelbulle i papper från bryggeriet, med ditt namn i den där fina handstilen. Han hade beställt den i förväg. Nu är det ingen annan som kallar dig vid namn.",
+    "En kanelbulle i papper från bageriet, med ditt namn i den där fina handstilen. Han hade beställt den i förväg. Nu är det ingen annan som kallar dig vid namn.",
   )
   story.sound("click", 0.4)
   scene.cast("kallfors", SPOT.saunaDoor, "stand", true)

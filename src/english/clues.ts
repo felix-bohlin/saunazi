@@ -55,8 +55,8 @@ export const CLUES: Record<string, string> = {
   "Det var Andreas som gick barfota till stegen, och någon i träskor gick med honom.":
     "It was Andreas who walked barefoot to the ladder, and someone in clogs walked with him.",
   "Andreas gick barfota": "Andreas was barefoot",
-  "En kanelbulle i papper från bryggeriet. Andreas har skrivit ditt namn på den med sin fina handstil.":
-    "A cinnamon bun in brewery paper. Andreas has written your name on it in his fine handwriting.",
+  "En kanelbulle från bageriet. Andreas har skrivit ditt namn på papperet med sin fina handstil.":
+    "A cinnamon bun from the bakery. Andreas has written your name on the paper in his fine handwriting.",
   Kanelbullen: "The cinnamon bun",
   "Det var Kallfors som köpte tipset av Kullberg. Mannen i den mörka bastun räknade högt, och på tyska.":
     "It was Kallfors who bought the tip from Kullberg. The man in the dark sauna counted out loud, and in German.",

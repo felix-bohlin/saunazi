@@ -4,12 +4,12 @@ import { escape } from "./story.ts"
 const HAND = `font-family="'Brush Script MT', 'Segoe Script', cursive" font-style="italic"`
 
 export const bun = (name: string) => `
-<svg viewBox="0 0 120 80" role="img" aria-label="${t("En kanelbulle i bryggeripapper med ditt namn på")}">
+<svg viewBox="0 0 120 80" role="img" aria-label="${t("En kanelbulle i papper från bageriet med ditt namn på")}">
   <rect x="8" y="10" width="104" height="62" rx="3" fill="#c9a877"/>
   <rect x="8" y="10" width="104" height="62" rx="3" fill="none" stroke="#7a5a32" stroke-width="2"/>
   <circle cx="98" cy="25" r="9" fill="none" stroke="#9c3c2c" stroke-width="1.5"/>
   <text x="98" y="27" font-size="6" text-anchor="middle" fill="#9c3c2c" font-family="serif">HB</text>
-  <text x="18" y="24" font-size="6" fill="#7a5a32" font-family="serif" textLength="66" lengthAdjust="spacingAndGlyphs">${t("HORNSTULLS BRYGGERI")}</text>
+  <text x="18" y="24" font-size="6" fill="#7a5a32" font-family="serif" textLength="66" lengthAdjust="spacingAndGlyphs">${t("HORNSTULLS BAGERI")}</text>
   <text x="60" y="54" font-size="15" text-anchor="middle" fill="#2b2a4c" ${HAND}>${escape(name)}</text>
   <path d="M30 60 Q60 64 90 60" stroke="#2b2a4c" stroke-width="0.8" fill="none"/>
 </svg>`

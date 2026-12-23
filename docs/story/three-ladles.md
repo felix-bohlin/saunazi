@@ -67,7 +67,7 @@ In English:
 - **Who he is:** 46, a bookkeeper at Hornstulls Bryggeri, with eleven years of Thursdays here. He always sits in the same spot: upper bench, third board from the stove.
 - **His ritual:** when anyone asks "Får jag kasta på?" (may I throw water?), he answers "Tre skopor, inte fler." (Three ladles, no more.) He takes exactly three, then rests in the cooling room with his eyes closed. It's "Agda's rule": she gave it to him his first winter, and he has never broken it.
 - **He never swims.** "I'm a sauna man, not a seal."
-- **Every Thursday he brings the keeper a cinnamon bun** wrapped in brewery paper, with your name written on it in his tidy bookkeeper's hand.
+- **Every Thursday he brings the keeper a cinnamon bun** wrapped in bakery paper, with your name written on it in his tidy bookkeeper's hand.
 - **A running joke he tells about himself:** "Eleven years, nine toes, three ladles." He lost a toe to a skate as a boy.
 - **His secret:** he's in love with Vivi Strand, the singer. Every Thursday he leaves an unsigned poem in her locker. The poems are terrible. He has never spoken to her.
 - **His embarrassment:** he lives in Sätra, and he'd rather be taken for a man with secrets than admit it, because of their sauna. He invents a brother-in-law in Sätra ("seven ladles, and he still sits there in a cardigan") and gets off the bus one stop early so nobody sees where he came from.

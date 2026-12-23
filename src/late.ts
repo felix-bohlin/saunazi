@@ -53,7 +53,7 @@ export const ch4 = async (ctx: Ctx) => {
     searched = true
     await story.task("Gå till skåp 7", SPOT.locker7, { pose: "stand" })
     await story.narrate(
-      "Det är ingen i omklädningsrummet. I skåp 7 ligger Andreas saker kvar, en vikt skjorta och ett paket i papper från bryggeriet.",
+      "Det är ingen i omklädningsrummet. I skåp 7 ligger Andreas saker kvar, en vikt skjorta och ett paket i papper från bageriet.",
     )
     await story.narrate(
       "Det står ditt namn på paketet. Det var tänkt till nästa torsdag.",
