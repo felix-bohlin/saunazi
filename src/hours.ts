@@ -207,9 +207,12 @@ export const ch1 = async (ctx: Ctx) => {
       },
       {
         at: 4,
-        evidence: ["d2140"],
+        evidence: ["d2140", "d2133", "d2137", "d2138", "d2139", "d2141"],
         run: async () => {
-          await story.say("keeper", "Jag hörde någon ropa mitt namn i mörkret.")
+          await story.say(
+            "keeper",
+            "Jag var vaken hela tiden. Det var någon där ute i mörkret.",
+          )
           await story.say(
             "kallfors",
             "Ni hörde flyglarmet, badmästarn. Man hör så mycket konstigt när det är mörkt.",
@@ -217,8 +220,55 @@ export const ch1 = async (ctx: Ctx) => {
         },
       },
       {
+        at: 2,
+        evidence: ["d2133"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Jag hörde någon be om en pratstund ute på däcket. Han gick inte ut av sig själv.",
+          )
+          await story.say(
+            "kallfors",
+            "Folk pratar så mycket, badmästarn. Det behöver inte ha varit med honom.",
+          )
+        },
+      },
+      {
         at: 4,
-        evidence: ["printsTwo"],
+        evidence: ["glasses"],
+        run: async () => {
+          await story.say("keeper", "Hans glasögon låg hopfällda på isen.")
+          await story.say(
+            "kallfors",
+            "Det klarar man av på egen hand, badmästarn. Innan man halkar.",
+          )
+        },
+      },
+      {
+        at: 4,
+        evidence: ["d2134", "d2142"],
+        run: async () => {
+          await story.say("keeper", "Jag hörde någon i träskor gå över däcket.")
+          await story.say(
+            "kallfors",
+            "Ni hörde is, badmästarn. Den knäpper så här års.",
+          )
+        },
+      },
+      {
+        at: 4,
+        evidence: ["heardDoor"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Ni hörde ju dörren till vedboden, direktörn. Då var det någon som hörde något.",
+          )
+          await story.say("kallfors", "En dörr är inget vittne, badmästarn.")
+        },
+      },
+      {
+        at: 4,
+        evidence: ["printsTwo", "printsClogs"],
         final: true,
         hint: "Var Attila verkligen ensam där ute? Jag skrapade ju däcket klockan nio, så alla spår måste ha kommit efter det.",
         run: twoPeople,
@@ -268,13 +318,13 @@ export const ch1 = async (ctx: Ctx) => {
   await story.deduce(
     "Vem var det som gick barfota? Välj två ledtrådar.",
     "printsBare",
-    ["nineToes", "andreasToes"],
+    ["nineToes", "andreasToes", "glasses", "faintBookkeeper"],
     "bareAndreas",
     "Den som gick barfota hade fyra tår på vänsterfoten. Vem här brukar skryta med hur många tår han har?",
   )
   await story.deduce(
     "Den som hade träskor gick tillbaka. Var är den personen nu? Välj två ledtrådar.",
-    ["printsClogs", "d2142"],
+    ["printsClogs", "d2142", "printsTwo"],
     "gate",
     "cameBack",
     "Grinden är låst, så ingen har kunnat gå i land.",
@@ -462,7 +512,7 @@ export const ch2 = async (ctx: Ctx) => {
       },
       {
         at: 1,
-        evidence: ["d2132"],
+        evidence: ["d2132", "faintPaper"],
         run: async () => {
           await story.say(
             "keeper",
@@ -497,6 +547,42 @@ export const ch2 = async (ctx: Ctx) => {
             "kullberg",
             "Det var ju för min nyckel! Jag är så glömsk, badmästarn, det vet hela Söder.",
           )
+        },
+      },
+      {
+        at: 2,
+        evidence: ["kullbergClogs", "printsClogs", "d2134", "d2142"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Någon i träskor gick till stegen. Du har träskor, Kullberg.",
+          )
+          await story.say(
+            "kullberg",
+            "De är lånade! Och så stora att jag knappt kan gå i dem!",
+          )
+        },
+      },
+      {
+        at: 2,
+        evidence: ["printsTwo"],
+        run: async () => {
+          await story.say("keeper", "Jag såg inga spår efter dig på däcket.")
+          await story.say(
+            "kullberg",
+            "Jag stod alldeles stilla! Annars skakar stjärnorna!",
+          )
+        },
+      },
+      {
+        at: 3,
+        evidence: ["d2141"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Klockan 21:40 var du vid vedboden. Du pratade med mig.",
+          )
+          await story.say("agda", "Stickningen hade jag med mig, lilla vän.")
         },
       },
       {
@@ -539,6 +625,34 @@ export const ch2 = async (ctx: Ctx) => {
           await story.say(
             "vivi",
             "Det har jag aldrig märkt när jag sjunger, direktörn.",
+          )
+        },
+      },
+      {
+        at: 4,
+        evidence: ["krona"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Det var kolmörkt till tio i tio, direktörn. Det betalade ni mig för. Hur kunde ni skriva?",
+          )
+          await story.say(
+            "kallfors",
+            "Jag har skrivit i den boken i tre år, badmästarn. Handen hittar själv.",
+          )
+        },
+      },
+      {
+        at: 4,
+        evidence: ["d2132", "d2133", "faintPaper"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Jag hörde någon vid skåpen när det var mörkt. Vem var det?",
+          )
+          await story.say(
+            "kallfors",
+            "Det var mörkt, badmästarn. Då ser man ingenting.",
           )
         },
       },
@@ -857,7 +971,32 @@ export const ch3 = async (ctx: Ctx) => {
       },
       {
         at: 2,
-        evidence: ["kronor"],
+        evidence: ["d2132", "faintPaper"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Jag hörde någon vid skåpen när det var mörkt.",
+          )
+          await story.say(
+            "kullberg",
+            "Det kan ha varit mitt eget skåp! Man får väl öppna sitt eget skåp!",
+          )
+        },
+      },
+      {
+        at: 3,
+        evidence: ["kullbergRustle"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Du har haft det i handduken hela kvällen. Det prasslar om dig.",
+          )
+          await story.say("kullberg", "Jag väntade på rätt tillfälle!")
+        },
+      },
+      {
+        at: 2,
+        evidence: ["kronor", "poemsVivi"],
         final: true,
         hint: "Kullberg säger att han aldrig har öppnat någon annans skåp. Men vad var det han betalade mig för?",
         run: async () => {

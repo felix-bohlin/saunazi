@@ -129,7 +129,7 @@ export const ch4 = async (ctx: Ctx) => {
       },
       {
         at: 3,
-        evidence: ["d2137", "d2133", "faintBookkeeper"],
+        evidence: ["d2137", "d2133", "faintBookkeeper", "d2140", "d2141"],
         final: true,
         hint: "Kari säger att hon inte hörde några röster. Men jag hörde ju själv något borta vid stegen.",
         run: async () => {
@@ -169,7 +169,18 @@ export const ch4 = async (ctx: Ctx) => {
   await story.deduce(
     "Vad säger det om mannen vid stegen? Välj två ledtrådar.",
     "kariRuhig",
-    ["printsClogs", "bareAndreas"],
+    [
+      "printsClogs",
+      "bareAndreas",
+      "printsTwo",
+      "cameBack",
+      "sawFolding",
+      "d2133",
+      "d2134",
+      "d2137",
+      "d2142",
+      "faintBookkeeper",
+    ],
     "germanKiller",
     "Vilket språk talade mannen som gick med Attila till stegen?",
   )
@@ -682,7 +693,7 @@ export const ch6 = async (ctx: Ctx) => {
       )
       await story.deduce(
         "Vem köpte tipset av Kullberg? Välj två ledtrådar.",
-        "kallforsCounts",
+        ["kallforsCounts", "kallforsWords", "perfectSchwalbe", "fencingScar"],
         "countedGerman",
         "buyer",
         "Hur räknade köparen pengarna? Och vem här räknar allting högt?",

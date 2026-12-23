@@ -67,6 +67,12 @@ export const dawn = async (ctx: Ctx) => {
     "kallfors",
     "Jaså. Då får vi ta det från början, och ordentligt den här gången.",
   )
+  /** What the keeper knows of Agda is no use here, whoever knows it. */
+  const hush = story.flags.exposed
+    ? "Om Agda har jag redan sagt för mycket."
+    : "Det kan jag inte säga högt. Då förstår alla vem Agda är."
+  const heard =
+    "Ni hörde dörren till vedboden, direktörn. Den hörs bara om man är ute på däcket."
   const won = await story.testimony(
     "Direktörens version",
     [
@@ -79,7 +85,7 @@ export const dawn = async (ctx: Ctx) => {
         who: "kallfors",
       },
       {
-        text: "Jag har inte satt min fot på däcket i natt. Mina fötter tål inte kylan.",
+        text: "Jag satte inte min fot på däcket under övningen. Mina fötter tål inte kylan.",
         who: "kallfors",
       },
       {
@@ -94,10 +100,17 @@ export const dawn = async (ctx: Ctx) => {
     [
       {
         at: 0,
-        evidence: ["notInRoom", "roomEmpty", "viviHeard"],
+        evidence: [
+          "notInRoom",
+          "roomEmpty",
+          "viviHeard",
+          "kullbergLockers",
+          "heardDoor",
+        ],
         final: true,
         hint: "Satt Kallfors verkligen i omklädningsrummet? Det var ju någon annan där under övningen.",
-        run: async () => {
+        run: async (shown) => {
+          if (shown === "heardDoor") await story.say("keeper", heard)
           await story.say(
             "keeper",
             "Ni var inte där, direktörn. Herr Kullberg letade igenom skåpen under hela övningen, och han var ensam.",
@@ -107,7 +120,7 @@ export const dawn = async (ctx: Ctx) => {
       },
       {
         at: 1,
-        evidence: ["ledgerEarly", "ledgerTime"],
+        evidence: ["ledgerEarly", "ledgerTime", "krona", "yourPart"],
         final: true,
         hint: "Klockan 21:45 var det kolmörkt på pontonen. När var det egentligen han skrev i loggboken?",
         run: async () => {
@@ -127,10 +140,11 @@ export const dawn = async (ctx: Ctx) => {
       },
       {
         at: 2,
-        evidence: ["clogs46", "floatingClog", "frozenClogs"],
+        evidence: ["clogs46", "floatingClog", "frozenClogs", "heardDoor"],
         final: true,
-        hint: "Han säger att han inte har varit ute på däcket. Men någon gick där i stora träskor.",
-        run: async () => {
+        hint: "Han säger att han inte var ute på däcket. Men någon gick där i stora träskor.",
+        run: async (shown) => {
+          if (shown === "heardDoor") await story.say("keeper", heard)
           await story.say(
             "keeper",
             story.flags.voice
@@ -160,7 +174,7 @@ export const dawn = async (ctx: Ctx) => {
       },
       {
         at: 3,
-        evidence: ["poemsAndreas", "poem"],
+        evidence: ["poemsAndreas", "poem", "poemsVivi", "countersign"],
         final: true,
         hint: "Attila hade sina hemligheter, men han var ingen spion. Vad var det han skrev varje torsdag?",
         run: async () => {
@@ -184,6 +198,42 @@ export const dawn = async (ctx: Ctx) => {
           )
           await story.say("kullberg", "Precis som herrarna på legationen!")
           await story.say("kallfors", "Det var en väldigt… brant backe.")
+        },
+      },
+      {
+        at: 2,
+        evidence: ["agdaSaw"],
+        run: () => story.thought(hush),
+      },
+      {
+        at: 3,
+        evidence: ["agdaCode"],
+        run: () => story.thought(hush),
+      },
+      {
+        at: 4,
+        evidence: ["buyer", "countedGerman"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Ni köpte ett tips av herr Kullberg, och ni räknade upp pengarna på tyska.",
+          )
+          await story.say("kullberg", "Två gånger!")
+          await story.say(
+            "kallfors",
+            "En affärsman räknar på det språk som affären kräver.",
+          )
+        },
+      },
+      {
+        at: 4,
+        evidence: ["kallforsWords", "germanKiller"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Mannen vid stegen talade tyska. Och när det är varmt kastar ni om orden, direktörn.",
+          )
+          await story.say("kallfors", "Varmt det är. Mer är det inte med det.")
         },
       },
       {

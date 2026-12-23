@@ -21,7 +21,7 @@ export type Aftermath = ("again" | Nudge)[]
 
 export type Outcome<T> =
   | { hit: T; kind: "dent" | "proof"; after: Aftermath }
-  | { kind: "lost" | "miss" | "said"; after: Aftermath }
+  | { kind: "elsewhere" | "lost" | "miss" | "said"; after: Aftermath }
 
 export const PATIENCE = 3
 
@@ -121,6 +121,9 @@ export class Testimony<T extends Contradiction> {
     }
     if (known.length > 0)
       return { kind: "said", after: [...this.nudge(), ...this.next()] }
+    // It is true, only not of this. Nobody loses patience over that.
+    if (this.hits.some((each) => each.evidence.includes(id)))
+      return { kind: "elsewhere", after: [] }
     this.misses++
     return this.lost
       ? { kind: "lost", after: [] }

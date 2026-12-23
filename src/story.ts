@@ -80,9 +80,10 @@ export type Observation = {
 
 export type Statement = { text: string; who: Speaker }
 
-export type Hit = Contradiction & { run: () => Promise<void> } & (
-    { final: true; hint: string } | { final?: never; hint?: never }
-  )
+export type Hit = Contradiction & {
+  /** `shown` is what the keeper picked, unless they were just told. */
+  run: (shown?: EntryId) => Promise<void>
+} & ({ final: true; hint: string } | { final?: never; hint?: never })
 
 /** Help with what to pick from the apron. */
 type Help = { lit: boolean; note?: string; step?: Step | undefined }
@@ -1327,10 +1328,10 @@ export class Story {
       const outcome = testimony.show(id)
       if (outcome.kind === "proof") {
         await this.cutIn()
-        await outcome.hit.run()
+        await outcome.hit.run(id)
       } else if (outcome.kind === "dent") {
         sfx("tell", 0.6)
-        await outcome.hit.run()
+        await outcome.hit.run(id)
         if (!this.flags.dented) {
           this.happened("dented")
           await this.thought(
@@ -1339,6 +1340,10 @@ export class Story {
         }
       } else if (outcome.kind === "said")
         await this.thought("Det har jag redan sagt, och det räckte inte.")
+      else if (outcome.kind === "elsewhere")
+        await this.thought(
+          "Det är sant, men det biter bättre på något annat som sägs här.",
+        )
       else {
         sfx("womp", 0.5)
         await this.say(
