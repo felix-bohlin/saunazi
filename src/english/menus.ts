@@ -184,6 +184,7 @@ export const MENUS: Record<string, string> = {
   "Dra genom mörkret för att höra bättre":
     "Drag through the dark to hear better",
   "Det här har hänt": "What has happened so far",
+  Börja: "Begin",
   "Börja från början": "Start from the beginning",
   "Fortsätt: {chapter}": "Continue: {chapter}",
   "Du är badmästare på Hornstulls Bad & Bastu. Du ser till att kaminen är varm, att vattnet är kallt och att alla följer reglerna.":
