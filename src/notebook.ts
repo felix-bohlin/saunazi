@@ -739,6 +739,14 @@ export const ENTRIES = {
     thread: "andreas",
     title: "Svågern i Sätra",
   },
+  tesla: {
+    about: "andreas",
+    chapter: "prologue",
+    kind: "note",
+    text: "Andreas kör Tesla. Han säger att han köpte den innan man visste. I kväll står den hemma på laddning.",
+    thread: "andreas",
+    title: "Andreas kör Tesla",
+  },
   towelFound: {
     about: "kullberg",
     chapter: "ch4",

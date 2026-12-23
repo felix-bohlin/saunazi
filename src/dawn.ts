@@ -581,7 +581,7 @@ export const epilogue = async (ctx: Ctx) => {
   if (kept) {
     await story.say(
       "agda",
-      "Han beställde alltid en vecka i förväg. Bageriet visste inte vad som hade hänt.",
+      "Han beställde alltid en vecka i förväg. Bageriet visste inte vad som hade hänt. Och Teslan står kvar i Sätra och laddar. Det är ingen som vill ha den.",
     )
     await story.wait(900)
     await story.say("agda", "God afton, {name}.")

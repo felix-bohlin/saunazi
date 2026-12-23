@@ -345,6 +345,16 @@ export const prologue = (ctx: Ctx) => {
         story.gain("bun")
         await story.say(
           "andreas",
+          "Teslan fick stå hemma på laddning i kväll. Den tål inte kylan.",
+        )
+        await story.narrate(
+          "Andreas kör Tesla. Alla på pontonen vet om det, och ingen har riktigt förlåtit honom.",
+        )
+        await story.say("andreas", "Jag köpte den innan man visste.")
+        await story.say("agda", "Det säger de allihop, lilla vän.")
+        story.gain("tesla", true)
+        await story.say(
+          "andreas",
           "Elva år, nio tår och tre skopor, så brukar jag säga. Ska vi gå in?",
         )
         story.gain("nineToes", true)
@@ -410,6 +420,10 @@ export const prologue = (ctx: Ctx) => {
         )
         await story.narrate(
           "Inne i bastun hör du Andreas hosta. Han håller på länge.",
+        )
+        await story.say(
+          "kullberg",
+          "Är det Empsson, han med Teslan? Jag säljer kullager till vem som helst, men någonstans får man dra gränsen.",
         )
         await story.say(
           "kullberg",
@@ -559,7 +573,7 @@ export const prologue = (ctx: Ctx) => {
         scene.setPose("andreas", "stand", true)
         await story.say(
           "vivi",
-          "Är ni här jämt? Varje torsdag sitter ni på samma bänk med samma handduk.",
+          "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er Tesla utanför Albatross.",
         )
         await story.say("andreas", "Va… ja? Fröken Strand, jag skulle bara…")
         await story.say("vivi", "Sluta förfölja mig. Jag menar det.")

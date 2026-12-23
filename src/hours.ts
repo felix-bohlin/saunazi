@@ -741,13 +741,14 @@ export const ch3 = async (ctx: Ctx) => {
     "Tänk på svågern som tar sju skopor och ändå har kofta på sig. Och på biljetten i rockfickan.",
   )
   await story.thought(
-    "Han lät hellre folk tro att han hade något att dölja än erkände att han kom från Sätra.",
+    "Teslan stod han för. Men han lät hellre folk tro att han hade något att dölja än erkände att han kom från Sätra.",
   )
   await story.say(
     "agda",
-    "Han gick av en hållplats för tidigt, lilla vän. Det gjorde han varje torsdag i elva år, så att ingen skulle se var han kom ifrån.",
+    "När det var för kallt för Teslan åkte han buss, lilla vän. Då gick han av en hållplats för tidigt, så att ingen skulle se var han kom ifrån.",
   )
   await story.say("kullberg", "Från Sätra? Stackars karl.")
+  await story.say("pertti", "Och Tesla.")
   await story.narrate("”Stackars Andreas”, säger Agda tyst för sig själv.")
   await story.say("keeper", "Var fick du tag på dikten, Kullberg?")
   await story.testimony(

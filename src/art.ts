@@ -37,7 +37,7 @@ export const prints = `
 </svg>`
 
 const LEDGER_LINES = [
-  ["19:00", "Empsson. Tre skopor."],
+  ["19:00", "Empsson. Tre skopor. Kör Tesla."],
   ["19:20", "Kullberg. Två skopor. Pratar."],
   ["19:40", "Mäkelä. Fyra skopor. Tiger."],
   ["20:00", "Strand. Inga skopor."],

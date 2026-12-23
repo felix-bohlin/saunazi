@@ -62,7 +62,8 @@ The game is written in Swedish first. English comes later, once the story works 
 - **Every Thursday he brings the keeper a cinnamon bun** wrapped in brewery paper, with your name written on it in his tidy bookkeeper's hand.
 - **A running joke he tells about himself:** "Eleven years, nine toes, three ladles." He lost a toe to a skate as a boy.
 - **His secret:** he's in love with Vivi Strand, the singer. Every Thursday he leaves an unsigned poem in her locker. The poems are terrible. He has never spoken to her.
-- **His embarrassment:** he lives in Sätra, and he'd rather be taken for a man with secrets than admit it, because of their sauna. He invents a brother-in-law in Sätra ("seven ladles, and he still sits there in a cardigan") and gets off one stop early every Thursday so nobody sees where he came from.
+- **His embarrassment:** he lives in Sätra, and he'd rather be taken for a man with secrets than admit it, because of their sauna. He invents a brother-in-law in Sätra ("seven ladles, and he still sits there in a cardigan") and gets off the bus one stop early so nobody sees where he came from.
+- **His car:** he drives a Tesla, in 1943, and nobody ever remarks on the year. Everyone looks down on him for it: Agda pities him, Kullberg draws the line there, Vivi has seen it outside Albatross, Kallfors writes it in the ledger and Pertti spends two words on it. He owns up to it ("I bought it before anyone knew"), which is more than he does about Sätra. It can't take the cold, so tonight it's charging at home and he came by bus. That's why there is a ticket in his coat.
 - **He's not a spy.** That's the twist and the tragedy. Everything secretive about him was love or Sätra.
 
 ### Agda Wallin, "Schwalbe"
