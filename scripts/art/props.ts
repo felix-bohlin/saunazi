@@ -382,6 +382,16 @@ const benchFront = make(
   false,
 )
 
+/** An enamel shade on a bracket, with the bulb showing below it. */
+const deckLamp = make(9, 7, (c) => {
+  c.vline(4, 0, 2, P.steelDark)
+  c.hline(3, 1, 3, P.steel)
+  c.hline(2, 2, 5, P.steel)
+  c.hline(1, 3, 7, P.steelDark)
+  c.hline(3, 4, 3, "#ffe9a8")
+  c.set(4, 5, "#ffd36b")
+})
+
 const stoneGlow = softGlow(48, 36, "#ff8a3a", 1.4)
 const lampGlow = softGlow(32, 32, "#ffcf7a", 1.8)
 const smallGlow = softGlow(9, 9, "#ffcf7a", 1.3)
@@ -621,6 +631,7 @@ export const propFrames = (): Frame[] => [
   { canvas: crate(2), name: "crate_1" },
   { canvas: crate(4), name: "crate_2" },
   { canvas: crate(6), name: "crate_3" },
+  { canvas: deckLamp, name: "deck_lamp" },
   { canvas: dinghy, name: "dinghy" },
   { canvas: door(false), name: "door_closed" },
   { canvas: door(true), name: "door_open" },

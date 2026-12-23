@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { FLOOR_Y } from "../../src/layout.ts"
-import { Walker } from "../../src/walker.ts"
+import { nearestFree, Walker } from "../../src/walker.ts"
 
 const floor = (x: number) => ({ x, y: FLOOR_Y })
 
@@ -57,5 +57,33 @@ describe("Walker", () => {
     expect(await ended()).toBe(true)
     expect(walker.flip).toBe(false)
     expect(walker.x).toBeCloseTo(x)
+  })
+})
+
+describe("nearestFree", () => {
+  it("stays put when there is room", () => {
+    expect(nearestFree(100, [{ room: 14, x: 120 }])).toBe(100)
+  })
+
+  it("steps aside so as not to hide anyone", () => {
+    expect(nearestFree(128, [{ room: 14, x: 128 }])).toBe(142)
+    expect(
+      nearestFree(
+        176,
+        [
+          { room: 14, x: 176 },
+          { room: 8, x: 164 },
+        ],
+        (x) => x < 186,
+      ),
+    ).toBe(156)
+  })
+
+  it("gives up in a crowd", () => {
+    const crowd = Array.from({ length: 12 }, (_, i) => ({
+      room: 14,
+      x: i * 10,
+    }))
+    expect(nearestFree(50, crowd)).toBe(50)
   })
 })

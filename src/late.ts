@@ -68,7 +68,7 @@ export const ch4 = async (ctx: Ctx) => {
   await story.say("kullberg", "Gå härifrån! Det är ingen här!")
   await story.say("kari", "Det er greit. Det er bare badmesteren.")
   scene.cast("kari", floor(SPOT.woodshed.x - 6))
-  scene.cast("kullberg", floor(SPOT.woodshed.x + 28), "stand", true)
+  scene.cast("kullberg", floor(SPOT.woodshed.x + 31), "stand", true)
   await story.narrate(
     "En ung kvinna i grön jacka klättrar upp genom luckan. Efter henne kommer Kullberg, insvept i en säck och blå om läpparna.",
   )
@@ -433,7 +433,7 @@ export const ch5 = async (ctx: Ctx) => {
   scene.setBase(null)
   story.dark("lamp")
   scene.cast("agda", SPOT.ladder)
-  scene.cast("keeper", floor(SPOT.ladder.x - 14))
+  scene.cast("keeper", floor(SPOT.ladder.x - 16))
   scene.remove("kallfors")
   scene.remove("kullberg")
   scene.remove("pertti")

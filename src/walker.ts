@@ -6,6 +6,24 @@ const SPEED = 46
 
 const raised = (y: number) => y < FLOOR_Y - 1
 
+const REACH = 30
+
+/** The spot nearest to `x` with room to everyone, or `x` if it is crowded. */
+export const nearestFree = (
+  x: number,
+  others: { room: number; x: number }[],
+  allowed: (x: number) => boolean = () => true,
+) => {
+  for (let step = 0; step <= REACH; step++)
+    for (const at of [x + step, x - step])
+      if (
+        allowed(at) &&
+        others.every((other) => Math.abs(other.x - at) >= other.room)
+      )
+        return at
+  return x
+}
+
 /** Someone who stands somewhere, and can be told to walk somewhere else. */
 export class Walker {
   flip = false
@@ -21,6 +39,11 @@ export class Walker {
 
   get walking() {
     return this.path.length > 0
+  }
+
+  /** Where they are going, or where they are if they stand still. */
+  get destination(): Point {
+    return this.path.at(-1) ?? { x: this.x, y: this.y }
   }
 
   /** Puts them there at once, cutting short any walk. */

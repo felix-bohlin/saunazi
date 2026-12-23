@@ -336,8 +336,7 @@ export const dawn = async (ctx: Ctx) => {
   scene.swanTo(SPOT.ladder.x + 22)
   void story.walk("kallfors", floor(SPOT.saunaDoor.x + 30))
   await story.task("Följ efter honom ut", SPOT.saunaDoor, { pose: "stand" })
-  scene.setBase(null)
-  scene.focus({ x: SPOT.ladder.x, y: 122 })
+  scene.setBase({ x: SPOT.ladder.x, y: 122 })
   await story.walk("kallfors", floor(SPOT.ladder.x - 6))
   scene.hiss()
   story.sound("honk")
@@ -355,14 +354,13 @@ export const dawn = async (ctx: Ctx) => {
   story.sound("ice", 0.6)
   await story.say("kallfors", "Ich… jag… jag sitter fast.")
   const herald = speakers.agda ? "agda" : held ? "kullberg" : "vivi"
-  scene.cast(herald, floor(SPOT.ladder.x - 22))
-  scene.cast("keeper", floor(SPOT.ladder.x - 34))
+  scene.cast(herald, floor(SPOT.ladder.x - 15))
+  scene.cast("keeper", floor(SPOT.ladder.x - 32))
   await story.say(herald, "Nu har ni verkligen fått kalla fötter, direktörn.")
   if (agdaLeft)
     await story.narrate(
       "Agda sitter inte kvar på laven, och omklädningsrummet står öppet. Två personer har gått ut på isen, sida vid sida.",
     )
-  scene.focus(null)
 }
 
 export const epilogue = async (ctx: Ctx) => {
@@ -376,13 +374,13 @@ export const epilogue = async (ctx: Ctx) => {
   stage(ctx, {
     clock: "06:30",
     date: FRIDAY,
-    keeper: floor(SPOT.ladder.x - 22),
+    keeper: floor(SPOT.ladder.x - 32),
     people: {
-      ...((agdaHere || exposed) && { agda: floor(SPOT.ladder.x - 10) }),
+      ...((agdaHere || exposed) && { agda: floor(SPOT.ladder.x - 15) }),
       kallfors: { x: SPOT.ladder.x + 4, y: SPOT.deck.y },
       kullberg: floor(SPOT.ladder.x + 24),
-      pertti: floor(SPOT.ladder.x + 38),
-      vivi: floor(SPOT.ladder.x + 52),
+      pertti: floor(SPOT.ladder.x + 41),
+      vivi: floor(SPOT.ladder.x + 57),
     },
   })
   scene.setPose("kallfors", "sit")
@@ -390,12 +388,12 @@ export const epilogue = async (ctx: Ctx) => {
     scene.setPose(id, "stand", true)
   scene.setFrost(SPOT.ladder.x + 4)
   scene.swanTo(SPOT.ladder.x + 22)
-  scene.focus({ x: SPOT.ladder.x + 26, y: 122 })
+  scene.setBase({ x: SPOT.ladder.x + 22, y: 122 })
   scene.cast("olsson", SPOT.gangway, "stand", true)
   await story.narrate(
     "En ensam polis kommer över landgången med en cykellykta i handen. Han är illröd om näsan.",
   )
-  await story.walk("olsson", floor(SPOT.ladder.x + 68), "stand", true)
+  await story.walk("olsson", floor(SPOT.ladder.x + 75), "stand", true)
   await story.say(
     "olsson",
     "Konstapel Olsson från Söderpolisen. På telefon sa de att det var en olycka, och det hoppas jag verkligen. Vem är det som sitter fastfrusen där?",
