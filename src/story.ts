@@ -173,7 +173,7 @@ const PEOPLE: Record<Speaker, Person> = {
     frame: "kullberg_stand",
     name: "Herr Kullberg",
   },
-  olsson: { color: "#2b3d66", frame: "olsson_stand", name: "Konstapel Olsson" },
+  kling: { color: "#2b3d66", frame: "kling_stand", name: "Konstapel Kling" },
   pertti: { color: "#3466b8", frame: "pertti_stand", name: "Pertti" },
   vivi: { color: "#9a4a7a", frame: "vivi_stand", name: "Vivi Strand" },
 }

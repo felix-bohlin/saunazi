@@ -52,6 +52,7 @@ describe("a night saved before people were renamed", () => {
 
 it("puts the new names in old lines of the log", () => {
   expect(updatedLine("1:02.3 kari: Takk.")).toBe("1:02.3 elseMarie: Takk.")
+  expect(updatedLine("1:02.3 olsson: Jaha.")).toBe("1:02.3 kling: Jaha.")
   expect(updatedLine("1:02.3 look at andreas: Attila")).toBe(
     "1:02.3 look at attila: Attila",
   )

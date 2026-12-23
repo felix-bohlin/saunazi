@@ -113,7 +113,7 @@ export const MENUS: Record<string, string> = {
   "Else-Marie": "Else-Marie",
   Du: "You",
   "Herr Kullberg": "Mr Kullberg",
-  "Konstapel Olsson": "Constable Olsson",
+  "Konstapel Kling": "Constable Kling",
   "Vivi Strand": "Vivi Strand",
   "Och vad har det med saken att göra?":
     "And what does that have to do with anything?",

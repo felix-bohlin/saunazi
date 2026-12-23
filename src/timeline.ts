@@ -3,7 +3,7 @@ import { FROM } from "./ear.ts"
 import type { EntryId } from "./notebook.ts"
 import type { Cast } from "./scene.ts"
 
-export type Who = Exclude<Cast, "olsson">
+export type Who = Exclude<Cast, "kling">
 
 export type Moment = {
   from: Place

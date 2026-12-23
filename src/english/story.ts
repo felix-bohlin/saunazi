@@ -1158,8 +1158,8 @@ export const STORY: Record<string, string> = {
     "Agda is no longer on the bench, and the changing room stands open. Two people have walked out across the ice, side by side.",
   "En ensam polis kommer över landgången med en cykellykta i handen. Han är illröd om näsan.":
     "A lone policeman comes across the gangway with a bicycle lamp in his hand. His nose is bright red.",
-  "Konstapel Olsson från Söderpolisen. På telefon sa de att det var en olycka, och det hoppas jag verkligen. Vem är det som sitter fastfrusen där?":
-    "Constable Olsson, Söder Police. On the telephone they said it was an accident, and I certainly hope so. Who’s that frozen to the deck?",
+  "Konstapel Kling från Söderpolisen. På telefon sa de att det var en olycka, och det hoppas jag verkligen. Vem är det som sitter fastfrusen där?":
+    "Constable Kling, Söder Police. On the telephone they said it was an accident, and I certainly hope so. Who’s that frozen to the deck?",
   "”Vår ordförande.”": "“Our chairman.”",
   "”Fråga honom själv.”": "“Ask him yourself.”",
   "Vår ordförande.": "Our chairman.",
@@ -1168,16 +1168,16 @@ export const STORY: Record<string, string> = {
   "Det där låter inte som en olycka.": "That doesn’t sound like an accident.",
   "Nu är det du som bestämmer vad polisen får veta.":
     "Now it’s up to me what the police get to know.",
-  "Överlämna Kallfors till konstapel Olsson":
-    "Hand Kallfors over to Constable Olsson",
+  "Överlämna Kallfors till konstapel Kling":
+    "Hand Kallfors over to Constable Kling",
   "Överlämna Kallfors till Agdas vänner":
     "Hand Kallfors over to Agda’s friends",
   "Överlämna Kallfors till Vivis vänner":
     "Hand Kallfors over to Vivi’s friends",
   "Det var han som gick med Attila till stegen, konstapeln. Han har erkänt på två språk.":
     "He’s the one who walked Attila to the ladder, Constable. He has confessed in two languages.",
-  "Olsson sätter handbojor på Kallfors, men han sitter fortfarande fast. Det krävs en hink varmt vatten och en god stund innan han kommer loss.":
-    "Olsson puts handcuffs on Kallfors, but he is still stuck. It takes a bucket of hot water and quite some time to get him loose.",
+  "Kling sätter handbojor på Kallfors, men han sitter fortfarande fast. Det krävs en hink varmt vatten och en god stund innan han kommer loss.":
+    "Kling puts handcuffs on Kallfors, but he is still stuck. It takes a bucket of hot water and quite some time to get him loose.",
   "På måndagen hämtar legationen honom med bil, och redan samma kväll sitter han på ett tåg söderut. Men i polisens papper står hans namn, och bredvid det står det ”mord”.":
     "On Monday the legation collects him by car, and that same evening he is on a train heading south. But his name is in the police files, and next to it is the word “murder”.",
   "Vi har en båt som ändå ska över i kväll, konstapeln. Han kan få åka med.":
@@ -1196,26 +1196,26 @@ export const STORY: Record<string, string> = {
     "There’s some knitting on the bench. Wasn’t there another lady here?",
   "Säg ingenting om Agda": "Say nothing about Agda",
   "Berätta om Agda och båtarna": "Tell him about Agda and the boats",
-  "Olsson har fortfarande handduken över armen. Han frågar ingenting mer om Agda.":
-    "Olsson still has the towel over his arm. He asks nothing more about Agda.",
+  "Kling har fortfarande handduken över armen. Han frågar ingenting mer om Agda.":
+    "Kling still has the towel over his arm. He asks nothing more about Agda.",
   "Nej, konstapeln. Det är min. Jag har börjat sticka.":
     "No, Constable. That’s mine. I’ve taken up knitting.",
   "Hon hjälpte människor över fjärden, konstapeln. Nu har hon gått.":
     "She helped people across the bay, Constable. Now she’s gone.",
-  "Olsson tittar på halsduken, som är fyra meter lång. ”Vad duktig du är”, säger han.":
-    "Olsson looks at the scarf, which is four metres long. “Aren’t you clever,” he says.",
-  "Olsson tittar ut över isen. Där syns inte en människa. ”Har hon gått över där?” säger han.":
-    "Olsson looks out over the ice. There isn’t a soul in sight. “She walked across that?” he says.",
+  "Kling tittar på halsduken, som är fyra meter lång. ”Vad duktig du är”, säger han.":
+    "Kling looks at the scarf, which is four metres long. “Aren’t you clever,” he says.",
+  "Kling tittar ut över isen. Där syns inte en människa. ”Har hon gått över där?” säger han.":
+    "Kling looks out over the ice. There isn’t a soul in sight. “She walked across that?” he says.",
   "Jag är sjuttiotvå år, konstapeln. Jag ser ingenting när det är mörkt.":
     "I’m seventy-two, Constable. I can’t see a thing in the dark.",
-  "Olsson nickar och skriver ”72 år, såg ingenting” i sitt block. Agda fortsätter att sticka.":
-    "Olsson nods and writes “aged 72, saw nothing” in his notebook. Agda goes on knitting.",
+  "Kling nickar och skriver ”72 år, såg ingenting” i sitt block. Agda fortsätter att sticka.":
+    "Kling nods and writes “aged 72, saw nothing” in his notebook. Agda goes on knitting.",
   "Åttioett, sextioåtta och nu sjuttiotvå. Du har låtit bli att säga saker förut, men den här gången vet du varför.":
     "Eighty-one, sixty-eight and now seventy-two. You have kept things to yourself before, but this time you know why.",
   "Hon hjälper människor över fjärden, konstapeln. I natt var det elva stycken.":
     "She helps people across the bay, Constable. Last night there were eleven of them.",
-  "Olsson skriver länge. Agda tittar på dig.":
-    "Olsson writes for a long time. Agda looks at you.",
+  "Kling skriver länge. Agda tittar på dig.":
+    "Kling writes for a long time. Agda looks at you.",
   "Du gjorde nog rätt, lilla vän. Men bra blev det inte.":
     "I expect you did the right thing, dear. But no good came of it.",
   "Efter den natten tänds aldrig den blå lampan igen.":
@@ -1338,8 +1338,8 @@ export const STORY: Record<string, string> = {
   "Nu? Det är ju arton minusgrader!": "Now? It’s eighteen below!",
   "Man tar armbågen först, lilla vän. Kom ihåg det.":
     "Elbow first, dear. Remember that.",
-  "Olsson står vid stegen med en handduk och väntar i en kvart. Kallfors räknar sekunderna, men till slut ger han upp.":
-    "Olsson stands by the ladder with a towel and waits for a quarter of an hour. Kallfors counts the seconds, but in the end he gives up.",
+  "Kling står vid stegen med en handduk och väntar i en kvart. Kallfors räknar sekunderna, men till slut ger han upp.":
+    "Kling stands by the ladder with a towel and waits for a quarter of an hour. Kallfors counts the seconds, but in the end he gives up.",
   "Medan alla tittar på vaken står Vivi vid nyckelskåpet. En stund senare är omklädningsrummet tomt.":
     "While everyone is looking at the hole in the ice, Vivi is standing by the key cabinet. A little later the changing room is empty.",
   "På andra sidan fjärden blinkar ett blått ljus två gånger. Ingen vet hur gammal hon är, men simma kan hon.":
@@ -1367,12 +1367,12 @@ export const STORY: Record<string, string> = {
     "Agda has stopped coming on Thursdays.",
   "Du hade rätt om Kallfors, men du gjorde precis som han.":
     "You were right about Kallfors, but you did just as he did.",
-  "Konstapel Olsson från Söderpolisen. På telefon sa de att det var en olycka.":
-    "Constable Olsson, Söder Police. On the telephone they said it was an accident.",
+  "Konstapel Kling från Söderpolisen. På telefon sa de att det var en olycka.":
+    "Constable Kling, Söder Police. On the telephone they said it was an accident.",
   "En fruktansvärd olycka, konstapeln. Jag har skrivit ner alltihop, med klockslag.":
     "A terrible accident, Constable. I have written it all down, with the times.",
-  "Han räcker över loggboken, där raden är rak och utan en enda bläckplump. Olsson ser så lättad ut att man kunde tro att han hade fått en varm filt.":
-    "He hands over the logbook, where the line is straight and without a single blot. Olsson looks so relieved that you would think someone had given him a warm blanket.",
+  "Han räcker över loggboken, där raden är rak och utan en enda bläckplump. Kling ser så lättad ut att man kunde tro att han hade fått en varm filt.":
+    "He hands over the logbook, where the line is straight and without a single blot. Kling looks so relieved that you would think someone had given him a warm blanket.",
   "Agda är borta. Omklädningsrummet står öppet, och två personer har gått ut på isen, sida vid sida. Hon ljög för Kallfors, och i gengäld släppte han Else-Marie.":
     "Agda is gone. The changing room stands open, and two people have walked out across the ice, side by side. She lied for Kallfors, and in return he let Else-Marie go.",
   "Och badmästarn, då? Var det en olycka?":
@@ -1383,8 +1383,8 @@ export const STORY: Record<string, string> = {
     "He walked Attila to the ladder. I was given a krona to keep it dark.",
   "Då står badmästarns ord mot direktörens. Men jag skriver ner det i alla fall, och med bläck.":
     "Then it’s the keeper’s word against the Director’s. But I’ll write it down all the same, and in ink.",
-  "Kallfors ler. Men han släpper inte pennan med blicken förrän Olsson har skrivit klart.":
-    "Kallfors smiles. But he doesn’t take his eyes off the pen until Olsson has finished writing.",
+  "Kallfors ler. Men han släpper inte pennan med blicken förrän Kling har skrivit klart.":
+    "Kallfors smiles. But he doesn’t take his eyes off the pen until Kling has finished writing.",
   "Det var en olycka.": "It was an accident.",
   "Allt i sin ordning. Nu låter jag precis som han.":
     "All in order. Now I sound just like him.",

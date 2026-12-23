@@ -14,6 +14,7 @@ const RENAMED: Record<string, string> = {
   kariFree: "elseMarieFree",
   kariIn: "elseMarieIn",
   kariRuhig: "elseMarieRuhig",
+  olsson: "kling",
   poemsAndreas: "poemsAttila",
 }
 
@@ -53,7 +54,7 @@ export const updated = (run: Run): Run => ({
   ...(run.moves && { moves: moves(run.moves) }),
 })
 
-const SPEAKER = /^(\S+ (?:look at )?)(andreas|gustav|kari)(?=:)/
+const SPEAKER = /^(\S+ (?:look at )?)(andreas|gustav|kari|olsson)(?=:)/
 const CLUE = new RegExp(
   `\\b(${Object.keys(RENAMED)
     .filter((id) => /[A-Z]/.test(id))

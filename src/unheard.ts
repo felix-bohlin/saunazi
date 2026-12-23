@@ -61,16 +61,16 @@ export const swim = async (
     "agda",
     "Jag brukar ta ett morgondopp vid den här tiden, konstapeln.",
   )
-  await story.say("olsson", "Nu? Det är ju arton minusgrader!")
+  await story.say("kling", "Nu? Det är ju arton minusgrader!")
   await story.say("agda", "Man tar armbågen först, lilla vän. Kom ihåg det.")
   story.sound("splash")
   scene.cast("agda", SPOT.agdaSwim, "swim")
   await story.wait(1400)
   scene.remove("agda")
-  void story.walk("olsson", floor(left), "stand", false)
-  scene.hold("olsson", "towel")
+  void story.walk("kling", floor(left), "stand", false)
+  scene.hold("kling", "towel")
   await story.narrate(
-    "Olsson står vid stegen med en handduk och väntar i en kvart. Kallfors räknar sekunderna, men till slut ger han upp.",
+    "Kling står vid stegen med en handduk och väntar i en kvart. Kallfors räknar sekunderna, men till slut ger han upp.",
   )
   if (elseMarieLocked(story.flags)) {
     scene.cast("vivi", SPOT.keyBoard, "work")
@@ -180,15 +180,15 @@ export const accident = async (
     },
   })
   scene.setBase({ x: SPOT.ladder.x + 13, y: 122 })
-  scene.cast("olsson", SPOT.gangway, "stand", true)
-  scene.hold("olsson", "lamp")
+  scene.cast("kling", SPOT.gangway, "stand", true)
+  scene.hold("kling", "lamp")
   await story.narrate(
     "En ensam polis kommer över landgången med en cykellykta i handen. Han är illröd om näsan.",
   )
-  await story.walk("olsson", floor(SPOT.ladder.x + 66), "stand", true)
+  await story.walk("kling", floor(SPOT.ladder.x + 66), "stand", true)
   await story.say(
-    "olsson",
-    "Konstapel Olsson från Söderpolisen. På telefon sa de att det var en olycka.",
+    "kling",
+    "Konstapel Kling från Söderpolisen. På telefon sa de att det var en olycka.",
   )
   scene.hold("kallfors", "book")
   await story.say(
@@ -196,9 +196,9 @@ export const accident = async (
     "En fruktansvärd olycka, konstapeln. Jag har skrivit ner alltihop, med klockslag.",
   )
   scene.hold("kallfors", null)
-  scene.hold("olsson", "book")
+  scene.hold("kling", "book")
   await story.narrate(
-    "Han räcker över loggboken, där raden är rak och utan en enda bläckplump. Olsson ser så lättad ut att man kunde tro att han hade fått en varm filt.",
+    "Han räcker över loggboken, där raden är rak och utan en enda bläckplump. Kling ser så lättad ut att man kunde tro att han hade fått en varm filt.",
   )
   if (exposed) {
     await swim(ctx, SPOT.ladder.x - 23)
@@ -207,8 +207,8 @@ export const accident = async (
       "Agda är borta. Omklädningsrummet står öppet, och två personer har gått ut på isen, sida vid sida. Hon ljög för Kallfors, och i gengäld släppte han Else-Marie.",
     )
   }
-  scene.hold("olsson", "pad")
-  await story.say("olsson", "Och badmästarn, då? Var det en olycka?")
+  scene.hold("kling", "pad")
+  await story.say("kling", "Och badmästarn, då? Var det en olycka?")
   const self = await story.choose(["Berätta allt", "”Det var en olycka.”"])
   if (self === 0) {
     await story.say(
@@ -216,11 +216,11 @@ export const accident = async (
       "Han gick med Attila till stegen. Jag fick en krona för att hålla det mörkt.",
     )
     await story.say(
-      "olsson",
+      "kling",
       "Då står badmästarns ord mot direktörens. Men jag skriver ner det i alla fall, och med bläck.",
     )
     await story.narrate(
-      "Kallfors ler. Men han släpper inte pennan med blicken förrän Olsson har skrivit klart.",
+      "Kallfors ler. Men han släpper inte pennan med blicken förrän Kling har skrivit klart.",
     )
   } else {
     await story.say("keeper", "Det var en olycka.")

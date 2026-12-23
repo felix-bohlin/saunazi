@@ -278,7 +278,7 @@ const BASE = {
     towel: [P.red, P.redDark],
     width: 6,
   },
-  olsson: {
+  kling: {
     belly: 1,
     extras: ["walrus", "redNose"],
     feet: "boots",

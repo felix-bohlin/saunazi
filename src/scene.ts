@@ -24,7 +24,7 @@ export type Cast =
   | "elseMarie"
   | "keeper"
   | "kullberg"
-  | "olsson"
+  | "kling"
   | "pertti"
   | "vivi"
 
@@ -186,10 +186,13 @@ const LETTER_Z = [
   [0, 0],
   [1, 0],
   [2, 0],
-  [1, 1],
-  [0, 2],
+  [3, 0],
+  [2, 1],
   [1, 2],
-  [2, 2],
+  [0, 3],
+  [1, 3],
+  [2, 3],
+  [3, 3],
 ] as const
 
 const sits = (actor: Actor) =>
@@ -1016,9 +1019,7 @@ export class LadlesScene extends Phaser.Scene {
           : (this.time0 / BREATH / 1.5 + actor.x * 0.13 + part) % 1
         const left = Math.round(from.x + 5 + age * 5)
         const top = Math.round(from.y - age * 14)
-        g.fillStyle(0x15131c, 0.8 * (1 - age))
-        for (const [x, y] of LETTER_Z) g.fillRect(left + x, top + y + 1, 1, 1)
-        g.fillStyle(0xf4f1e8, 1 - age * 0.8)
+        g.fillStyle(0xfffbe8, 1 - age * 0.7)
         for (const [x, y] of LETTER_Z) g.fillRect(left + x, top + y, 1, 1)
       }
     }

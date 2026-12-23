@@ -47,7 +47,7 @@ const CAST: Cast[] = [
   "kallfors",
   "elseMarie",
   "kullberg",
-  "olsson",
+  "kling",
   "pertti",
   "vivi",
 ]
