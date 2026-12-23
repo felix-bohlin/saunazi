@@ -154,6 +154,18 @@ export class Canvas {
     return out
   }
 
+  /** Laid on its back: the top to the right, and the right side up. */
+  laid() {
+    const out = new Canvas(this.height, this.width)
+    for (let y = 0; y < this.height; y++)
+      for (let x = 0; x < this.width; x++) {
+        const from = (y * this.width + x) * 4
+        const to = ((out.height - 1 - x) * out.width + out.width - 1 - y) * 4
+        out.data.set(this.data.subarray(from, from + 4), to)
+      }
+    return out
+  }
+
   erase(x: number, y: number) {
     if (x < 0 || y < 0 || x >= this.width || y >= this.height) return
     this.data.fill(0, (y * this.width + x) * 4, (y * this.width + x) * 4 + 4)

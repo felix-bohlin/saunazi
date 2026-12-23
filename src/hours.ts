@@ -859,7 +859,7 @@ export const ch3 = async (ctx: Ctx) => {
     people: {
       agda: upper(0),
       kallfors: lower(4),
-      kullberg: lower(1),
+      kullberg: { ...lower(1), pose: "sleep" },
       pertti: upper(1),
       vivi: upper(4),
     },
@@ -890,6 +890,7 @@ export const ch3 = async (ctx: Ctx) => {
     y: SPOT.deck.y,
   })
   story.sound("scratch", 0.5)
+  scene.setPose("kullberg", "sit")
   await story.say("kullberg", "Va? Det där är mitt! Eller… jag hittade det!")
   await story.narrate(
     "Det är en dikt på ett hopvikt papper. Överst står det ”Till fröken S.”",

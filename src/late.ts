@@ -578,15 +578,16 @@ export const ch5 = async (ctx: Ctx) => {
 
 export const ch6 = async (ctx: Ctx) => {
   const { scene, story } = ctx
+  const { exposed } = story.flags
   await openChapter(ctx, "ch6", {
     inside: false,
     keeper: SPOT.hutDoor,
     people: {
-      agda: upper(0),
-      kallfors: lower(4),
+      agda: { ...upper(0), pose: exposed ? "sit" : "doze" },
+      kallfors: { ...lower(4), pose: "doze" },
       kullberg: lower(0),
-      pertti: upper(2),
-      vivi: upper(4),
+      pertti: { ...upper(2), pose: "sleep" },
+      vivi: { ...upper(4), pose: forced(story.flags) ? "sit" : "doze" },
     },
   })
   await story.radio(
@@ -595,7 +596,7 @@ export const ch6 = async (ctx: Ctx) => {
   await story.narrate(
     "De andra har somnat i värmen. Till och med Perttis snarkningar går kort, kort, långt. Du har en timme på dig.",
   )
-  if (story.flags.exposed)
+  if (exposed)
     await story.narrate(
       "Pertti och Vivi har satt sig så långt från dig som de kan. Agda är vaken och sitter med händerna i knät. Stickningen har hon lagt undan.",
     )
@@ -738,6 +739,7 @@ export const ch6 = async (ctx: Ctx) => {
         await story.say("keeper", "Ja.")
         await story.walk("kari", floor(SPOT.ladder.x), "stand", true)
         scene.remove("kari")
+        scene.setPose("agda", "sit")
         await story.narrate(
           "Hon går ut över isen med termosen under armen. Ingen i bastun rör sig, men du hör att Agda har börjat sticka igen.",
         )

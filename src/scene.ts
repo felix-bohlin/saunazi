@@ -28,7 +28,8 @@ export type Cast =
   | "pertti"
   | "vivi"
 
-export type Pose = "drink" | "sit" | "stand" | "swim" | "work"
+export type Pose =
+  "doze" | "drink" | "sit" | "sleep" | "stand" | "swim" | "work"
 
 export type { Point }
 
@@ -82,6 +83,8 @@ const CLOSE_ZOOM = 5
 const ELBOW_ROOM = 14
 /** Those on the upper bench sit high enough to be seen over a shoulder. */
 const LEG_ROOM = 8
+/** Someone asleep on their back takes up more of the bench. */
+const BED_ROOM = 20
 /** How far someone steps out on the deck to walk around another. */
 const ASIDE = 4
 const SHADE_X = 246
@@ -110,8 +113,22 @@ class Actor extends Walker {
   }
 }
 
-const sits = ({ pose, walking, x }: Actor) =>
-  x < 190 && !walking && (pose === "sit" || pose === "drink")
+const isSeated = ({ pose }: Actor) =>
+  pose === "sit" || pose === "drink" || pose === "doze"
+
+const sits = (actor: Actor) =>
+  actor.x < 190 && !actor.walking && isSeated(actor)
+
+/** Where someone's head is, or the air above it, for each way to rest. */
+const above = (
+  actor: Actor,
+  seated: number,
+  standing: number,
+  lying: number,
+) =>
+  actor.pose === "sleep"
+    ? { x: actor.x + (actor.flip ? -8 : 8), y: actor.y - lying }
+    : { x: actor.x, y: actor.y - (isSeated(actor) ? seated : standing) }
 
 type Print = {
   age: number
@@ -420,8 +437,9 @@ export class LadlesScene extends Phaser.Scene {
       .filter(({ look }) => look !== "keeper")
       .map((actor) => {
         const { x, y } = actor.destination
-        const above = y <= SEAT_Y[1] && x < DOOR.x
-        return { room: above ? LEG_ROOM : ELBOW_ROOM, x }
+        const high = y <= SEAT_Y[1] && x < DOOR.x
+        const low = actor.pose === "sleep" ? BED_ROOM : ELBOW_ROOM
+        return { room: high ? LEG_ROOM : low, x }
       })
     const indoors = to.x < DOOR.x
     const x = nearestFree(to.x, others, (at) => at < DOOR.x === indoors)
@@ -865,9 +883,9 @@ export class LadlesScene extends Phaser.Scene {
     }
     const speaker = this.speaker ? this.actors.get(this.speaker) : undefined
     if (speaker) {
-      const x = Math.round(speaker.x)
-      const seated = speaker.pose === "sit" || speaker.pose === "drink"
-      const top = Math.round(speaker.y) - (seated ? 24 : 32) + bob
+      const tip = above(speaker, 24, 32, 14)
+      const x = Math.round(tip.x)
+      const top = Math.round(tip.y) + bob
       g.fillStyle(0x140c08).fillTriangle(
         x - 4,
         top - 1,
@@ -909,9 +927,7 @@ export class LadlesScene extends Phaser.Scene {
   private get nearFace() {
     if (!this.closeUp || this.still.matches) return null
     const actor = this.actors.get(this.closeUp)
-    if (!actor) return null
-    const seated = actor.pose === "sit" || actor.pose === "drink"
-    return { x: actor.x, y: actor.y - (seated ? 10 : 18) }
+    return actor ? above(actor, 10, 18, 5) : null
   }
 
   setInsets(top: number, bottom: number) {
@@ -934,9 +950,7 @@ export class LadlesScene extends Phaser.Scene {
     if (id === "gustav")
       return { x: this.swan.x, y: SWAN_Y - (this.flapping ? 28 : 16) }
     const actor = this.actors.get(id)
-    if (!actor) return null
-    const seated = actor.pose === "sit" || actor.pose === "drink"
-    return { x: actor.x, y: actor.y - (seated ? 24 : 30) }
+    return actor ? above(actor, 24, 30, 14) : null
   }
 
   project(x: number, y: number) {
@@ -969,8 +983,8 @@ export class LadlesScene extends Phaser.Scene {
     let best: { d: number; id: Cast } | null = null
     for (const actor of this.actors.values()) {
       if (actor.look === "keeper") continue
-      const seated = actor.pose === "sit" || actor.pose === "drink"
-      const cy = actor.y - (seated ? 10 : 14)
+      const lying = actor.pose === "sleep"
+      const cy = actor.y - (lying ? 5 : isSeated(actor) ? 10 : 14)
       const d = Math.hypot(actor.x - x, (cy - y) * 0.7)
       if (d < 14 && (!best || d < best.d)) best = { d, id: actor.look }
     }
