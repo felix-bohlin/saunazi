@@ -90,7 +90,7 @@ const EVENTS = {
   },
   /** Another part of the dark has someone in every place. */
   placedPeople: (flags) => ({ placed: (flags.placed ?? 0) + 1 }),
-  /** Kari's story makes Vivi believe the keeper. */
+  /** Inger-Lise's story makes Vivi believe the keeper. */
   viviBelievesKari: (flags) => ({ doubt: Math.max(0, doubt(flags) - 1) }),
   warnedOfMisses: () => ({ warned: 1 }),
   wentToTheVoice: () => ({ voice: 1 }),
@@ -146,9 +146,9 @@ export const crossroadText = (at: Crossroad, flags: Flags) =>
       : "00:00 · Du lovade att glömma det du hörde i mörkret.",
     ch4: flags.kariIn
       ? flags.kariFree
-        ? "02:00 · Du tog med Kari in som vittne, men släppte ut henne sedan."
-        : "02:00 · Du tog med Kari in som vittne."
-      : "02:00 · Du gömde Kari.",
+        ? "02:00 · Du tog med Inger-Lise in som vittne, men släppte ut henne sedan."
+        : "02:00 · Du tog med Inger-Lise in som vittne."
+      : "02:00 · Du gömde Inger-Lise.",
     ch5: flags.exposed
       ? "03:00 · Du avslöjade Agda."
       : "03:00 · Du avslöjade inte Agda.",

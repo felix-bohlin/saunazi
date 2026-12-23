@@ -31,7 +31,7 @@ export const ch4 = async (ctx: Ctx) => {
   )
   scene.setBase(null)
   scene.cast("keeper", SPOT.saunaDoor)
-  scene.showTowel(SPOT.ladder.x + 10)
+  scene.showTowel(floor(SPOT.ladder.x + 10))
   scene.addPrints(SPOT.ladder.x + 2, SPOT.woodshed.x + 4, { toes: 5 })
   await story.task("Leta efter Kullberg på däcket", {
     x: SPOT.ladder.x + 10,
@@ -69,12 +69,13 @@ export const ch4 = async (ctx: Ctx) => {
   await story.say("kari", "Det er greit. Det er bare badmesteren.")
   scene.cast("kari", floor(SPOT.woodshed.x - 6))
   scene.cast("kullberg", floor(SPOT.woodshed.x + 31), "stand", true)
+  scene.dress("kullberg", "sack")
   await story.narrate(
     "En ung kvinna i grön jacka klättrar upp genom luckan. Efter henne kommer Kullberg, insvept i en säck och blå om läpparna.",
   )
   await story.say(
     "kari",
-    "Kari. Jeg er ikke her. Jeg har ikke vært her siden tirsdag. Det er viktig.",
+    "Inger-Lise. Jeg er ikke her. Jeg har ikke vært her siden tirsdag. Det er viktig.",
   )
   await story.say(
     "kullberg",
@@ -131,7 +132,7 @@ export const ch4 = async (ctx: Ctx) => {
         at: 3,
         evidence: ["d2137", "d2133", "faintBookkeeper", "d2140", "d2141"],
         final: true,
-        hint: "Kari säger att hon inte hörde några röster. Men jag hörde ju själv något borta vid stegen.",
+        hint: "Inger-Lise säger att hon inte hörde några röster. Men jag hörde ju själv något borta vid stegen.",
         run: async () => {
           await story.say(
             "keeper",
@@ -245,7 +246,10 @@ export const ch4 = async (ctx: Ctx) => {
   await story.thought(
     "Hon är den enda som hörde mördaren. Och ingen får veta att hon är här.",
   )
-  const kari = await story.choose(["Göm Kari.", "Ta med Kari in som vittne."])
+  const kari = await story.choose([
+    "Göm Inger-Lise.",
+    "Ta med Inger-Lise in som vittne.",
+  ])
   if (kari === 1) story.happened("tookKariIn")
   if (kari === 0) {
     scene.remove("kari")
@@ -608,7 +612,7 @@ export const ch6 = async (ctx: Ctx) => {
     "Loggboken",
     "Kallfors sover",
     "Kullberg är vaken",
-    ...(kariLocked(story.flags) ? ["Dörren till Kari"] : []),
+    ...(kariLocked(story.flags) ? ["Dörren till Inger-Lise"] : []),
     ...(forced(story.flags) ? ["Vivi är vaken"] : []),
   ]
   const left = [...PLACES]
@@ -723,7 +727,7 @@ export const ch6 = async (ctx: Ctx) => {
         await story.say("vivi", "Så brukar direktören också säga.")
       }
     }
-    if (place === "Dörren till Kari") {
+    if (place === "Dörren till Inger-Lise") {
       await story.task("Gå till omklädningsrummet", SPOT.locker7, {
         pose: "stand",
       })

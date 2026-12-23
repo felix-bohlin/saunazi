@@ -259,28 +259,42 @@ const bottle = make(3, 8, (c) => {
   c.hline(0, 5, 3, "#e8d8a0")
 })
 
+/** The sawn end of a log, so that a stack of them can't pass for bricks. */
+const logEnd = (c: Canvas, x: number, y: number, birch: boolean) => {
+  c.map(x, y, [".bbb.", "bwwwd", "bwowd", "bwwrd", ".ddd."], {
+    b: birch ? "#e4ddcc" : "#7a5030",
+    d: birch ? "#8f897c" : "#432a1a",
+    o: "#a06a38",
+    r: "#cf9c5c",
+    w: "#ecc78a",
+  })
+}
+
 const woodpile = (count: number) =>
   make(24, 20, (c) => {
     c.rect(0, 2, 24, 2, P.mintDark)
     c.hline(0, 1, 24, P.mint)
+    c.rect(2, 4, 20, 16, "#23160f")
     c.vline(1, 4, 16, P.deckDeep)
     c.vline(22, 4, 16, P.deckDeep)
+    // Every other row lies in the gaps of the one below.
     const slots = [
-      [2, 16],
-      [8, 16],
-      [14, 16],
-      [5, 13],
-      [11, 13],
-      [17, 13],
-      [2, 10],
-      [8, 10],
-      [14, 10],
-      [5, 7],
-      [11, 7],
+      [2, 15],
+      [7, 15],
+      [12, 15],
+      [17, 15],
+      [4, 11],
+      [9, 11],
+      [14, 11],
+      [2, 7],
+      [7, 7],
+      [12, 7],
       [17, 7],
     ]
     const shown = Math.ceil((count / 4) * slots.length)
-    slots.slice(0, shown).forEach(([x, y]) => log(c, x ?? 0, y ?? 0))
+    slots
+      .slice(0, shown)
+      .forEach(([x, y], index) => logEnd(c, x ?? 0, y ?? 0, index % 3 === 1))
   })
 
 const basket = (count: number) =>

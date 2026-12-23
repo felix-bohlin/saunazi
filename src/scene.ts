@@ -31,6 +31,9 @@ export type Cast =
 export type Pose =
   "doze" | "drink" | "sit" | "sleep" | "stand" | "swim" | "work"
 
+/** What Kullberg wears for want of a towel. He only stands and walks in it. */
+export type Outfit = "bare" | "sack"
+
 export type { Point }
 
 export const INSIDE = { x: 116, y: 118 }
@@ -103,6 +106,8 @@ export type Shade = "folded" | "folding" | "open" | "turned"
 const BEYOND = 240
 
 class Actor extends Walker {
+  outfit: Outfit | "" = ""
+
   constructor(
     readonly look: Cast,
     readonly image: Phaser.GameObjects.Image,
@@ -179,7 +184,7 @@ export class LadlesScene extends Phaser.Scene {
   private heat = 0
   private haze!: Phaser.GameObjects.Rectangle
   private props!: Phaser.GameObjects.Graphics
-  private towel: number | null = null
+  private towel: Point | null = null
   private hatch = false
   private frost: number | null = null
   private switchBox!: Phaser.GameObjects.Graphics
@@ -398,9 +403,16 @@ export class LadlesScene extends Phaser.Scene {
       this.actors.set(id, actor)
     }
     actor.place(at, flip)
+    actor.outfit = ""
     actor.pose = pose
     actor.image.setVisible(true)
     return actor
+  }
+
+  /** Lasts until they are next placed on the set. */
+  dress(id: Cast, outfit: Outfit) {
+    const actor = this.actors.get(id)
+    if (actor) actor.outfit = outfit
   }
 
   remove(id: Cast) {
@@ -639,8 +651,8 @@ export class LadlesScene extends Phaser.Scene {
     )
   }
 
-  showTowel(x: number | null) {
-    this.towel = x
+  showTowel(at: Point | null) {
+    this.towel = at
     this.drawProps()
   }
 
@@ -699,10 +711,10 @@ export class LadlesScene extends Phaser.Scene {
   private drawProps() {
     const g = this.props.clear()
     if (this.towel !== null) {
-      const x = this.towel
-      g.fillStyle(0xf4f1e8).fillRect(x - 6, FLOOR_Y - 2, 12, 2)
-      g.fillStyle(0xc8a040).fillRect(x - 6, FLOOR_Y - 1, 12, 1)
-      g.fillStyle(0xd9e8f0).fillRect(x - 4, FLOOR_Y - 3, 5, 1)
+      const { x, y } = this.towel
+      g.fillStyle(0xf4f1e8).fillRect(x - 6, y - 2, 12, 2)
+      g.fillStyle(0xc8a040).fillRect(x - 6, y - 1, 12, 1)
+      g.fillStyle(0xd9e8f0).fillRect(x - 4, y - 3, 5, 1)
     }
     if (this.hatch) {
       g.fillStyle(0x0b0806).fillRect(199, FLOOR_Y - 1, 12, 3)
@@ -781,11 +793,12 @@ export class LadlesScene extends Phaser.Scene {
     for (const actor of this.actors.values()) {
       const moving = actor.walking
       const walk = Math.floor(this.time0 * 6) % 2
+      const look = actor.outfit ? `${actor.look}-${actor.outfit}` : actor.look
       const frame = actor.waiting
-        ? `${actor.look}_stand`
+        ? `${look}_stand`
         : moving
-          ? `${actor.look}_walk${walk}`
-          : `${actor.look}_${actor.pose}`
+          ? `${look}_walk${walk}`
+          : `${look}_${actor.pose}`
       const tier =
         actor.y <= SEAT_Y[1] + 0.5 && actor.x < 190
           ? DEPTH.upper

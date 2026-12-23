@@ -52,7 +52,15 @@ type Hat =
   | "turban"
 
 type Top =
-  "camo" | "coat" | "none" | "robe" | "stripes" | "swimsuit" | "tank" | "vest"
+  | "camo"
+  | "coat"
+  | "none"
+  | "robe"
+  | "sack"
+  | "stripes"
+  | "swimsuit"
+  | "tank"
+  | "vest"
 
 type Extra =
   | "beard"
@@ -73,6 +81,8 @@ type Extra =
 type Look = {
   /** The linen, and its folds. It goes over whatever is worn. */
   apron?: Pair
+  /** Has left the towel behind. */
+  bare?: boolean
   belly?: number
   extras: Extra[]
   feet: "bare" | "boots" | "clogs" | "socks"
@@ -478,6 +488,16 @@ export const LOOKS: Record<string, Look> = Object.fromEntries(
     ]),
   ]),
 )
+
+/** How Kullberg goes about once he has run out without his towel. */
+const UNDRESSED: Record<string, Look> = {
+  "kullberg-bare": { ...BASE.kullberg, bare: true },
+  "kullberg-sack": {
+    ...BASE.kullberg,
+    top: "sack",
+    topColors: ["#a8834f", "#735530"],
+  },
+}
 
 type Arms =
   "down" | "drink" | "forward" | "raise" | "seated" | "swim" | "swing" | "up"
@@ -1065,7 +1085,8 @@ const sleepingHead = (c: Canvas, look: Look, at: Layout, mood: Mood) => {
 
 const lowerBody = (c: Canvas, look: Look, at: Layout, legs: Legs) => {
   const [skin, shade] = look.skin
-  const robe = look.top === "robe"
+  const sack = look.top === "sack"
+  const robe = look.top === "robe" || sack
   const swimsuit = look.top === "swimsuit"
   const [wrap, wrapShade] =
     (robe || swimsuit ? look.topColors : undefined) ?? look.towel
@@ -1101,7 +1122,12 @@ const lowerBody = (c: Canvas, look: Look, at: Layout, legs: Legs) => {
       c.set(left - flare, row, wrapShade)
     }
     c.vline(left + 3, y + 2, footY - y - 2, wrapShade)
-    if (look.trim) {
+    if (sack) {
+      // A knotted rope, and a patch.
+      c.hline(left, y, width, "#e0cc98")
+      c.vline(left + width - 3, y + 1, 2, "#e0cc98")
+      c.rect(left + 1, y + 3, 2, 2, "#c9a56c")
+    } else if (look.trim) {
       c.hline(left, y, width, P.black)
       c.set(left + width - 3, y, P.brass)
       c.hline(left - 1, footY - 1, width + 2, look.trim)
@@ -1115,14 +1141,21 @@ const lowerBody = (c: Canvas, look: Look, at: Layout, legs: Legs) => {
   }
 
   const wrapH = swimsuit ? 2 : TOWEL_H
-  c.rect(left, y, width, wrapH, wrap)
-  c.hline(left, y + wrapH - 1, width, wrapShade)
-  c.vline(left, y, wrapH, wrapShade)
-  if (!swimsuit) {
+  c.rect(left, y, width, wrapH, look.bare ? skin : wrap)
+  if (look.bare) {
+    // Seen from the side, with nothing to see but a round behind.
+    c.vline(left - 1, y, wrapH - 1, skin)
+    c.hline(left - 1, y + wrapH - 1, 3, shade)
+  } else {
+    c.hline(left, y + wrapH - 1, width, wrapShade)
+    c.vline(left, y, wrapH, wrapShade)
+  }
+  if (!swimsuit && !look.bare) {
     c.hline(left + 1, y, width - 1, light(wrap))
     c.vline(left + width - 3, y + 1, wrapH - 1, wrapShade)
   }
-  if (look.towelStripe) c.hline(left, y + 1, width, look.towelStripe)
+  if (look.towelStripe && !look.bare)
+    c.hline(left, y + 1, width, look.towelStripe)
   if (look.top === "coat") {
     const [coat, coatShade] = look.topColors ?? look.towel
     c.rect(left, y, 3, wrapH, coat)
@@ -1365,11 +1398,21 @@ const ONLY: Partial<Record<Pose, readonly string[]>> = {
   sleep: ["kullberg", "pertti"],
 }
 
-export const peopleFrames = (): Frame[] =>
-  Object.entries(LOOKS).flatMap(([name, look]) =>
-    POSES.filter((pose) => ONLY[pose]?.includes(name) ?? true).map((pose) => ({
-      canvas: drawPerson(look, pose),
-      head: headAt(look, pose),
-      name: `${name}_${pose}`,
-    })),
-  )
+const frame = (name: string, look: Look, pose: Pose): Frame => ({
+  canvas: drawPerson(look, pose),
+  head: headAt(look, pose),
+  name: `${name}_${pose}`,
+})
+
+export const peopleFrames = (): Frame[] => [
+  ...Object.entries(LOOKS).flatMap(([name, look]) =>
+    POSES.filter((pose) => ONLY[pose]?.includes(name) ?? true).map((pose) =>
+      frame(name, look, pose),
+    ),
+  ),
+  ...Object.entries(UNDRESSED).flatMap(([name, look]) =>
+    (["stand", "walk0", "walk1"] as const).map((pose) =>
+      frame(name, look, pose),
+    ),
+  ),
+]
