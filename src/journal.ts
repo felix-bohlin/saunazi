@@ -1,5 +1,6 @@
 import { copyText } from "./clipboard.ts"
 import { t } from "./language.ts"
+import { soundState } from "./sound.ts"
 
 const KEY = "ladles-log"
 const LIMIT = 800
@@ -54,6 +55,7 @@ export class Journal {
       "Three Ladles log",
       `build ${BUILD_ID}, ${innerWidth}x${innerHeight}@${devicePixelRatio}`,
       navigator.userAgent,
+      `audio ${soundState()}`,
       `now ${JSON.stringify(state)}`,
       replay,
       "",

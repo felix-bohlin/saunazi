@@ -330,6 +330,65 @@ test("the sound can be turned off, and stays off", async ({ page }, info) => {
   await expect(sound).toHaveAttribute("aria-pressed", "false")
 })
 
+test("the sound comes back on a phone that stops it", async ({ page }) => {
+  // As on an iPhone, where a call can stop the sound, sometimes for good.
+  await page.addInitScript(() => {
+    const phone = { made: 0, state: "", stuck: false }
+    Object.assign(window, { phone })
+    Object.defineProperty(navigator, "audioSession", {
+      value: { type: "auto" },
+    })
+    const Real = window.AudioContext
+    window.AudioContext = class extends Real {
+      readonly number = ++phone.made
+      override get state() {
+        return (phone.state || super.state) as AudioContextState
+      }
+      override get currentTime() {
+        return phone.stuck && this.number === 1 ? 1 : super.currentTime
+      }
+      override async resume() {
+        phone.state = ""
+        await super.resume()
+      }
+    }
+  })
+  const phone = () =>
+    page.evaluate(() => ({
+      ...(window as unknown as { phone: { made: number; state: string } })
+        .phone,
+      session: (navigator as unknown as { audioSession: { type: string } })
+        .audioSession.type,
+    }))
+  const set = (to: object) =>
+    page.evaluate(
+      (state) =>
+        Object.assign((window as unknown as { phone: object }).phone, state),
+      to,
+    )
+  await page.goto("/?from=16:00")
+  const menu = page.getByRole("button", { exact: true, name: "Meny" })
+  await menu.click()
+  expect(await phone()).toMatchObject({ made: 1, session: "playback" })
+
+  const sound = page.getByRole("button", { exact: true, name: "Ljud" })
+  await sound.click()
+  expect((await phone()).session).toBe("ambient")
+  await set({ state: "interrupted" })
+  await sound.click()
+  expect(await phone()).toMatchObject({
+    made: 1,
+    session: "playback",
+    state: "",
+  })
+
+  await set({ stuck: true })
+  await expect(async () => {
+    await sound.click()
+    expect((await phone()).made).toBe(2)
+  }).toPass({ intervals: [600] })
+})
+
 test("the menu copies a log that survives a reload", async ({
   context,
   page,
