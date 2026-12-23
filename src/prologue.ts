@@ -109,7 +109,7 @@ export const prologue = (ctx: Ctx) => {
         story.dark("black")
         await story.title(
           [GAME_TITLE, "Ett mord på Hornstulls Bad & Bastu"],
-          "Tryck för att börja",
+          "Börja",
           "cover",
         )
         story.mode("play")

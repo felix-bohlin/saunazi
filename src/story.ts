@@ -192,9 +192,12 @@ export const MARKUP = `
 const menuRow = (name: string, label: string) =>
   `<button class="ui-button ui-tonal" type="button" data-${name}>${label}</button>`
 
-/** Switches to the other language, which is named in that language. */
-const languageButton = () =>
-  `<button class="ui-button ui-tonal" type="button" data-language lang="${other.id}">${other.name}</button>`
+/**
+ * Switches to the other language, which is named in that language. On the
+ * start screens it is `quiet`, so that starting is what stands out.
+ */
+const languageButton = (quiet = false) =>
+  `<button class="ui-button ${quiet ? "ui-text ui-small" : "ui-tonal"}" type="button" data-language lang="${other.id}">${other.name}</button>`
 
 type Bubble = { element: HTMLElement; until: number; who: Speaker }
 type Caption = { at: Point | null; element: HTMLElement }
@@ -1686,9 +1689,11 @@ export class Story {
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `<div class="title-card" data-kind="${kind}">${lines
       .map((_, index) => `<p data-line="${index}"></p>`)
-      .join(
-        "",
-      )}<small>${escape(t(tap))}</small>${kind === "cover" ? languageButton() : ""}</div>`
+      .join("")}${
+      kind === "cover"
+        ? `<div class="menu-actions"><button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button>${languageButton(true)}</div>`
+        : `<small>${escape(t(tap))}</small>`
+    }</div>`
     lines.forEach((line, index) => {
       $(screen, `[data-line="${index}"]`).textContent = this.fill(line)
     })
@@ -1720,8 +1725,10 @@ export class Story {
           <button class="ui-button ui-filled ui-primary" type="button" data-go="continue"></button>
           <button class="ui-button ui-tonal" type="button" data-go="restart">${t("Börja från början")}</button>
           ${canInstall() ? `<button class="ui-button ui-tonal" type="button" data-install>${t("Lägg till på hemskärmen")}</button>` : ""}
-          ${languageButton()}
-          <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>${t("Kopiera logg")}</button>
+          <div class="menu-asides">
+            ${languageButton(true)}
+            <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>${t("Kopiera logg")}</button>
+          </div>
         </div>
       </div>`
     $(screen, '[data-go="continue"]').textContent = t("Fortsätt: {chapter}", {
