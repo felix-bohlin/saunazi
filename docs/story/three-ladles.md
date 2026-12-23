@@ -403,7 +403,7 @@ The whole night is playable on the index page.
   - `unheard.ts`: dawn and epilogue when Kallfors walks free
   - `story.ts`: the runtime
   - `art.ts`: the closeups
-- **The notebook ("förklädet")** holds items, notes, deductions and the sounds from the dark. Entries arrive as toasts. Chips filter it by kind, and notes are grouped by hour, newest first.
+- **The notebook ("förklädet")** holds items, notes, deductions and the sounds from the dark. Entries arrive as toasts. Each has a short title, and a tap shows the rest. They are sorted under open questions such as "Vad hände vid stegen?", one open at a time. Deductions come first, and the clues that a deduction has used up are put away under "Avklarat".
 - **Planting:** every clue a later deduction or cross-examination needs is planted on the prologue's main path, not only behind optional taps. In the prologue, facts from dialogue go into the notebook quietly; only things you're handed and things you choose to look at get a toast. If a clue is ever missing, the keeper remembers it ("Du minns: …") so the game can't get stuck.
 - **Pacing:** no more than about eight lines, or 45 seconds of reading, in a row without something to do. Chapter VI is a hub of four places in any order, then the deck.
 - **Cross-examination:** a testimony loops statement by statement. "Det stämmer inte!" opens the notebook to pick what contradicts it. A hit that breaks the testimony gets the "NU LJUGER DU!" cut-in. A miss gets a rebuff and then a hint that names more each time; the third miss ends the testimony (see The branches).

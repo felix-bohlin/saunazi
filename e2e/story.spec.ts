@@ -175,6 +175,40 @@ test("thinking it over leads to the answer, and survives a reload", async ({
   expect((await saved(page)).flags.doubt).toBeUndefined()
 })
 
+test("the apron is sorted by question, for reading and for picking", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch1")
+  await tapOn(page, "[data-done]")
+  const section = (id: string) => page.locator(`[data-section="${id}"]`)
+  const clue = (id: string) => page.locator(`[data-entry="${id}"]`)
+
+  await page.getByRole("button", { name: /Förklädet/ }).click()
+  await section("andreas").locator("summary").click()
+  await expect(page.locator(".book-section[open]")).toHaveCount(1)
+  await expect(clue("neverSwims").locator(".book-text")).toBeHidden()
+  await clue("neverSwims").click()
+  await expect(clue("neverSwims").locator(".book-text")).toBeVisible()
+  await page.getByRole("button", { name: "Stäng" }).click()
+
+  await page.locator("[data-done]").click()
+  await tapOn(page, ".choices .think")
+  await page.getByRole("button", { name: "Det stämmer inte!" }).click()
+  await expect(section("andreas")).toHaveAttribute("open")
+  await clue("neverSwims").click()
+  await expect(section("andreas").locator(".book-count")).toHaveText("1 vald")
+  await section("dark").locator("summary").click()
+  await clue("d2135").click()
+  await expect(page.locator('[data-entry][aria-pressed="true"]')).toHaveCount(1)
+  await expect(section("andreas").locator(".book-count")).not.toContainText(
+    "vald",
+  )
+  await expect(
+    page.getByRole("button", { exact: true, name: "Visa" }),
+  ).toBeEnabled()
+})
+
 test("a changed story stops where the old moves no longer fit", async ({
   page,
 }, info) => {

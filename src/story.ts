@@ -11,7 +11,8 @@ import {
   type Happening,
 } from "./paths.ts"
 import type Phaser from "phaser"
-import { CHAPTERS, when, type Chapter } from "./chapters.ts"
+import { type Chapter } from "./chapters.ts"
+import { Apron } from "./apron.ts"
 import { Clock } from "./clock.ts"
 import { Deduction } from "./deduction.ts"
 import { handful, type Step } from "./help.ts"
@@ -19,7 +20,7 @@ import { ICONS } from "./icons.ts"
 import { Journal } from "./journal.ts"
 import { Moves } from "./moves.ts"
 import { faceCrop } from "./people.ts"
-import { ENTRIES, KINDS, type EntryId, type Kind } from "./notebook.ts"
+import { ENTRIES, KINDS, type About, type EntryId } from "./notebook.ts"
 import {
   ATLAS,
   SPOT,
@@ -91,15 +92,6 @@ const PEOPLE: Record<Speaker, Person> = {
   olsson: { color: "#2b3d66", frame: "olsson_stand", name: "Konstapel Olsson" },
   pertti: { color: "#3466b8", frame: "pertti_stand", name: "Pertti" },
   vivi: { color: "#9a4a7a", frame: "vivi_stand", name: "Vivi Strand" },
-}
-
-const FILTERS = ["all", "deduction", "item", "note", "dark"] as const
-
-const SHORT: Record<Kind, string> = {
-  dark: "Mörkret",
-  deduction: "Slutsatser",
-  item: "Föremål",
-  note: "Det du vet",
 }
 
 const two = (digits: number) => `${digits}`.padStart(2, "0")
@@ -192,6 +184,7 @@ export class Story {
   speed = 1
   private readonly root: HTMLElement
   private readonly scene: LadlesScene
+  private readonly apron = new Apron()
   private textures: Phaser.Textures.TextureManager | null = null
   private bubbles: Bubble[] = []
   private captions: Caption[] = []
@@ -581,90 +574,26 @@ export class Story {
     task.dataset.kind = kind
   }
 
-  private groups(ids: EntryId[], filter: Kind | "all") {
-    const order: Kind[] = ["deduction", "item", "dark", "note"]
-    const newest = (a: EntryId, b: EntryId) => ids.indexOf(b) - ids.indexOf(a)
-    return order
-      .filter((kind) => filter === "all" || filter === kind)
-      .flatMap((kind) => {
-        const of = ids.filter((id) => ENTRIES[id].kind === kind)
-        if (kind === "dark")
-          return [
-            {
-              ids: of.toSorted((a, b) =>
-                ENTRIES[a].text.localeCompare(ENTRIES[b].text),
-              ),
-              label: KINDS[kind],
-            },
-          ]
-        if (kind !== "note")
-          return [{ ids: of.toSorted(newest), label: KINDS[kind] }]
-        return CHAPTERS.toReversed().map((chapter) => ({
-          ids: of
-            .filter((id) => ENTRIES[id].chapter === chapter)
-            .toSorted(newest),
-          label: `${KINDS.note} · ${when(chapter)}`,
-        }))
-      })
-      .filter((group) => group.ids.length > 0)
+  private icon(about: About) {
+    if (about === "dark" || about === "ladder")
+      return html(`<span class="book-icon">${ICONS[about]}</span>`)
+    const image = document.createElement("img")
+    image.alt = ""
+    image.className = "book-icon"
+    image.src = this.face(about)
+    return image
   }
 
-  private renderBook(
-    card: HTMLElement,
-    picked: EntryId[] | null,
-    filter: Kind | "all" = "all",
-    ids = this.book,
-  ) {
+  private showBook(card: HTMLElement, picked?: EntryId[], few?: EntryId[]) {
     const list = $(card, "[data-book]")
-    const chips = card.querySelector<HTMLElement>("[data-filter]")
-    list.innerHTML = ""
-    list.classList.add("book")
-    if (chips) {
-      chips.innerHTML = ""
-      chips.hidden = ids.length <= 6
-      const counts = new Map<Kind | "all", number>([["all", ids.length]])
-      for (const id of ids)
-        counts.set(ENTRIES[id].kind, (counts.get(ENTRIES[id].kind) ?? 0) + 1)
-      for (const kind of FILTERS) {
-        const count = counts.get(kind)
-        if (!count) continue
-        const chip = document.createElement("button")
-        chip.type = "button"
-        chip.className = "ui-chip"
-        chip.setAttribute("aria-pressed", `${kind === filter}`)
-        chip.textContent = `${kind === "all" ? "Allt" : SHORT[kind]} ${count}`
-        chip.addEventListener("click", () => {
-          sfx("click", 0.3)
-          this.renderBook(card, picked, kind, ids)
-          card.querySelector(".sheet-body")?.scrollTo({ top: 0 })
-        })
-        chips.append(chip)
-      }
-    }
-    if (ids.length === 0) {
-      const empty = document.createElement("p")
-      empty.className = "book-empty"
-      empty.textContent =
-        "Här är det tomt än så länge. Tryck på någon för att titta närmare på dem."
-      list.append(empty)
-    }
-    for (const group of this.groups(ids, filter)) {
-      const heading = document.createElement("h3")
-      heading.textContent = group.label
-      list.append(heading)
-      for (const id of group.ids) {
-        const item = document.createElement(picked ? "button" : "p")
-        item.className = "book-entry"
-        item.dataset.kind = ENTRIES[id].kind
-        item.dataset.entry = id
-        if (picked && item instanceof HTMLButtonElement) {
-          item.type = "button"
-          item.setAttribute("aria-pressed", `${picked.includes(id)}`)
-        }
-        item.textContent = this.fill(ENTRIES[id].text)
-        list.append(item)
-      }
-    }
+    this.apron.render(list, this.book, {
+      few,
+      fill: (text) => this.fill(text),
+      icon: (about) => this.icon(about),
+      opened: () => sfx("click", 0.3),
+      picked,
+    })
+    if (picked) this.apron.mark(list, picked)
   }
 
   private sheet() {
@@ -677,7 +606,6 @@ export class Story {
       <div class="sheet-card">
         <header class="sheet-head">
           <h2>Förklädet</h2>
-          <div class="book-filter" data-filter></div>
         </header>
         <div class="sheet-body"><div data-book></div></div>
         <footer class="sheet-foot">
@@ -685,7 +613,7 @@ export class Story {
           <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>Kopiera logg</button>
         </footer>
       </div>`
-    this.renderBook($(sheet, ".sheet-card"), null)
+    this.showBook(sheet)
     delete sheet.dataset.picking
     sheet.hidden = false
     this.journal.add("> opens the apron")
@@ -708,7 +636,6 @@ export class Story {
       <div class="sheet-card is-picking">
         <header class="sheet-head">
           <h2 data-prompt></h2>
-          <div class="book-filter" data-filter></div>
         </header>
         <div class="sheet-body">
           <p class="sheet-hint" data-hint hidden></p>
@@ -723,10 +650,14 @@ export class Story {
       </div>`
     $(sheet, "[data-prompt]").textContent = this.fill(prompt)
     const show = $<HTMLButtonElement>(sheet, "[data-show]")
-    show.textContent = count === 2 ? "Lägg ihop" : "Visa"
     const answer = expected.slice(0, count)
     const picked = help.step === "answer" ? [...answer] : []
-    show.disabled = picked.length !== count
+    const ready = () => {
+      show.disabled = picked.length !== count
+      const half = count === 2 && picked.length === 1 ? " (1 av 2)" : ""
+      show.textContent = count === 2 ? `Lägg ihop${half}` : "Visa"
+    }
+    ready()
     if (help.note) {
       const hint = $(sheet, "[data-hint]")
       hint.textContent = this.fill(help.note)
@@ -737,11 +668,10 @@ export class Story {
     think.hidden = help.step === "answer"
     think.addEventListener("click", () => this.moves.answer("evidence", ASKS))
     const few = help.step === "few" || help.step === "answer"
-    this.renderBook(
-      $(sheet, ".sheet-card"),
+    this.showBook(
+      sheet,
       picked,
-      "all",
-      few ? handful(this.book, answer, prompt) : this.book,
+      few ? handful(this.book, answer, prompt) : undefined,
     )
     sheet.hidden = false
     const book = $(sheet, "[data-book]")
@@ -760,18 +690,13 @@ export class Story {
         picked.push(id)
         if (picked.length > count) picked.shift()
       }
-      book.querySelectorAll<HTMLElement>("[data-entry]").forEach((entry) => {
-        entry.setAttribute(
-          "aria-pressed",
-          `${picked.includes(entry.dataset.entry as EntryId)}`,
-        )
-      })
-      show.disabled = picked.length !== count
+      this.apron.mark(book, picked)
+      ready()
       sfx("click", 0.4)
     })
     this.autoplay(() => {
       picked.splice(0, picked.length, ...answer)
-      show.disabled = false
+      ready()
       show.click()
     }, 120)
     show.addEventListener("click", () =>
@@ -1442,7 +1367,7 @@ export class Story {
     }
     $(screen, "[data-count]").textContent =
       `${this.book.length} av ${Object.keys(ENTRIES).length}`
-    this.renderBook($(screen, ".end-card"), null)
+    this.showBook(screen)
     screen.hidden = false
     $(screen, "[data-again]").addEventListener("click", () => {
       saves.forget()
