@@ -1466,8 +1466,8 @@ export const STORY: Record<string, string> = {
     "Someone knocks on the bench: long, short, long, long. Vivi looks at her own hand as if it belonged to somebody else.",
   "Nu börjar jag förstå vad det var jag hörde. Pertti och Vivi satt i bastun. Kullberg stod vid skåpen.":
     "I’m beginning to understand what it was I heard. Pertti and Vivi were in the sauna. Kullberg was at the lockers.",
-  "Kallfors säger att han satt i omklädningsrummet hela tiden. Men när Attila hade hämtats var det bara Kullberg där. Kallfors ljuger.":
-    "Kallfors says he sat in the changing room the whole time. But once Attila had been fetched, only Kullberg was there. Kallfors is lying.",
+  "Kallfors säger att han satt i omklädningsrummet. Men när Attila hade gått var bara Kullberg där. Kallfors ljuger.":
+    "Kallfors says he sat in the changing room. But once Attila had left, only Kullberg was there. Kallfors is lying.",
   "Vem hittade på koden?": "Who came up with the code?",
   "Vem lärde Attila regeln den där första vintern? Och vem svarade precis likadant nyss?":
     "Who taught Attila the rule that first winter? And who gave exactly the same answer just now?",

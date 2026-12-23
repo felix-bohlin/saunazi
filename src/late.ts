@@ -241,7 +241,7 @@ export const ch4 = async (ctx: Ctx) => {
   await story.darkness(1)
   story.gain("notInRoom", true)
   await story.thought(
-    "Kallfors säger att han satt i omklädningsrummet hela tiden. Men när Attila hade hämtats var det bara Kullberg där. Kallfors ljuger.",
+    "Kallfors säger att han satt i omklädningsrummet. Men när Attila hade gått var bara Kullberg där. Kallfors ljuger.",
   )
   story.sound("click", 0.4)
   await story.narrate(
