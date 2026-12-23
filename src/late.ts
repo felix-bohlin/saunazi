@@ -68,7 +68,7 @@ export const ch4 = async (ctx: Ctx) => {
   await story.say("kullberg", "Gå härifrån! Det är ingen här!")
   await story.say("kari", "Det er greit. Det er bare badmesteren.")
   scene.cast("kari", floor(SPOT.woodshed.x - 6))
-  scene.cast("kullberg", floor(SPOT.woodshed.x + 28), "stand", true)
+  scene.cast("kullberg", floor(SPOT.woodshed.x + 31), "stand", true)
   await story.narrate(
     "En ung kvinna i grön jacka klättrar upp genom luckan. Efter henne kommer Kullberg, insvept i en säck och blå om läpparna.",
   )
@@ -119,7 +119,7 @@ export const ch4 = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Gustav avskyr alla, men allra mest avskyr han träskor.",
+            "Gunde avskyr alla, men allra mest avskyr han träskor.",
           )
           await story.say(
             "kari",
@@ -433,7 +433,7 @@ export const ch5 = async (ctx: Ctx) => {
   scene.setBase(null)
   story.dark("lamp")
   scene.cast("agda", SPOT.ladder)
-  scene.cast("keeper", floor(SPOT.ladder.x - 14))
+  scene.cast("keeper", floor(SPOT.ladder.x - 16))
   scene.remove("kallfors")
   scene.remove("kullberg")
   scene.remove("pertti")
@@ -614,11 +614,11 @@ export const ch6 = async (ctx: Ctx) => {
         await story.thought(
           "Han hörde mig i mörkret. Han vet att någon har sett honom, så nu har han gjort sig av med träskorna.",
         )
-        await story.task("Gå ut till Gustav", SPOT.ladder, { pose: "stand" })
+        await story.task("Gå ut till Gunde", SPOT.ladder, { pose: "stand" })
         scene.hiss()
         story.sound("honk")
         await story.narrate(
-          "Gustav ligger på något och är rasande. Det är en enorm träsko. Den som slängde den tänkte visst inte på att trä flyter.",
+          "Gunde ligger på något och är rasande. Det är en enorm träsko. Den som slängde den tänkte visst inte på att trä flyter.",
         )
         story.gain("floatingClog")
       } else {

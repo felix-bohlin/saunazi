@@ -241,9 +241,10 @@ const interior = (c: Canvas) => {
   c.rect(INTERIOR_LAMP.x - 3, INTERIOR_LAMP.y - 2, 7, 5, p.interiorDeep)
   c.rect(INTERIOR_LAMP.x - 2, INTERIOR_LAMP.y - 1, 5, 3, p.amber)
   c.hline(INTERIOR_LAMP.x - 1, INTERIOR_LAMP.y - 1, 3, p.amberGlow)
-  c.rect(100, 98, 6, 10, p.interiorLight)
-  c.rect(101, 99, 4, 7, "#f0e8d8")
-  c.vline(103, 100, 5, p.red)
+  // Between the stove and the benches, clear of everyone's heads.
+  c.rect(82, 96, 6, 10, p.interiorLight)
+  c.rect(83, 97, 4, 7, "#f0e8d8")
+  c.vline(85, 98, 5, p.red)
   c.rect(x0, FLOOR_Y - 4, x1 - x0, 4, p.interiorDark)
   for (let x = x0; x < x1; x += 3) c.set(x, FLOOR_Y - 3, p.interiorDeep)
   c.hline(x0, FLOOR_Y - 4, x1 - x0, p.interiorLight)
@@ -254,15 +255,35 @@ const stove = (c: Canvas) => {
   const chimneyX = left + 6
   c.rect(chimneyX, 81, 4, top - 81, p.steelDark)
   c.vline(chimneyX + 3, 81, top - 81, p.steel)
-  c.rect(left - 2, top, width + 4, 10, p.steelDark)
-  const stones = [p.stone, p.stoneDark, p.stoneLight]
-  for (let y = top - 3; y < top + 8; y += 2)
-    for (let x = left - 1; x < left + width + 1; x += 3) {
-      if (y < top && (x < left + 2 || x > left + width - 3)) continue
-      const color = stones[(x * 3 + y) % 3] ?? p.stone
-      c.rect(x, y, 3, 2, color)
-      c.set(x, y, p.stoneLight)
-    }
+  // Round stones heaped in an iron cradle, each lit from above.
+  const heap = [
+    [4, -4, 4],
+    [9, -4, 4],
+    [1, -1, 5],
+    [6, -1, 4],
+    [11, -1, 4],
+    [-1, 2, 4],
+    [3, 2, 5],
+    [8, 2, 4],
+    [13, 2, 4],
+    [0, 5, 5],
+    [5, 5, 4],
+    [10, 5, 5],
+  ] as const
+  c.rect(left + 1, top, width - 2, 8, p.outline)
+  heap.forEach(([dx, dy, w], index) => {
+    const x = left + dx
+    const y = top + dy
+    c.rect(x, y, w, 3, index % 3 === 1 ? p.stoneDark : p.stone)
+    c.hline(x + 1, y, w - 2, p.stoneLight)
+    c.hline(x, y + 2, w, p.stoneDark)
+    c.set(x, y, p.outline)
+    c.set(x + w - 1, y + 2, p.outline)
+  })
+  c.vline(left - 2, top + 2, 8, p.steelDark)
+  c.vline(left + width + 1, top + 2, 8, p.steelDark)
+  c.rect(left - 2, top + 8, width + 4, 2, p.steelDark)
+  c.hline(left - 2, top + 8, width + 4, p.steel)
   c.rect(left, top + 10, width, FLOOR_Y - top - 10, p.steelDark)
   c.vline(left + width - 1, top + 10, FLOOR_Y - top - 10, p.steel)
   c.hline(left, top + 10, width, p.steelLight)

@@ -279,7 +279,7 @@ export const ch1 = async (ctx: Ctx) => {
   scene.hiss()
   story.sound("honk")
   await story.narrate(
-    "Hans träskor klapprar över däcket, och under pontonen väser Gustav.",
+    "Hans träskor klapprar över däcket, och under pontonen väser Gunde.",
   )
 }
 

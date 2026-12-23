@@ -23,6 +23,7 @@ export type SfxName =
   | "needle"
   | "outboard"
   | "plink"
+  | "quack"
   | "pop"
   | "sad"
   | "schhh"
@@ -370,6 +371,25 @@ export const SFX: Record<SfxName, Play> = {
         release: 0.05,
         to: 470,
         wave: "square",
+      })
+  },
+  quack: (synth, at, _amount, pan) => {
+    for (const [offset, hz] of [
+      [0, 330],
+      [0.19, 350],
+      [0.38, 300],
+    ] as const)
+      synth.tone({
+        at: at + offset,
+        attack: 0.008,
+        duration: 0.11,
+        filter: { freq: 1250, q: 3.5, type: "bandpass" },
+        from: hz,
+        gain: 0.3,
+        pan,
+        release: 0.05,
+        to: hz * 0.62,
+        wave: "sawtooth",
       })
   },
   ice: (synth, at, _amount, pan) => {

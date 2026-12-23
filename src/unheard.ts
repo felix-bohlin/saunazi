@@ -153,21 +153,21 @@ export const accident = async (
   stage(ctx, {
     clock: "06:30",
     date: FRIDAY,
-    keeper: floor(SPOT.ladder.x - 24),
+    keeper: floor(SPOT.ladder.x - 40),
     people: {
-      ...(exposed && { agda: floor(SPOT.ladder.x - 8) }),
-      kallfors: floor(SPOT.ladder.x + 48),
-      kullberg: floor(SPOT.ladder.x + 10),
-      pertti: floor(SPOT.ladder.x + 22),
-      vivi: floor(SPOT.ladder.x + 34),
+      ...(exposed && { agda: floor(SPOT.ladder.x - 23) }),
+      kallfors: floor(SPOT.ladder.x + 46),
+      kullberg: floor(SPOT.ladder.x - 4),
+      pertti: floor(SPOT.ladder.x + 13),
+      vivi: floor(SPOT.ladder.x + 29),
     },
   })
-  scene.focus({ x: SPOT.ladder.x + 26, y: 122 })
+  scene.setBase({ x: SPOT.ladder.x + 13, y: 122 })
   scene.cast("olsson", SPOT.gangway, "stand", true)
   await story.narrate(
     "En ensam polis kommer över landgången med en cykellykta i handen. Han är illröd om näsan.",
   )
-  await story.walk("olsson", floor(SPOT.ladder.x + 68), "stand", true)
+  await story.walk("olsson", floor(SPOT.ladder.x + 66), "stand", true)
   await story.say(
     "olsson",
     "Konstapel Olsson från Söderpolisen. På telefon sa de att det var en olycka.",
@@ -260,7 +260,7 @@ export const accident = async (
   scene.remove("kallfors")
   story.sound("honk")
   await story.narrate(
-    "Träskorna klapprar i väg över däcket. Någonstans under pontonen väser Gustav. Han har inte glömt, och det har inte du heller.",
+    "Träskorna klapprar i väg över däcket. Någonstans under pontonen väser Gunde. Han har inte glömt, och det har inte du heller.",
   )
   return story.end(result, [
     "Kallfors är fortfarande ordförande i Hornstulls Badsällskap, och loggboken är i sin ordning.",

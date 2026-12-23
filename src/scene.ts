@@ -9,10 +9,11 @@ import {
   STONES,
 } from "./scenery.ts"
 import { FLOOR_Y, HEIGHT, WIDTH } from "./layout.ts"
-import { Walker, type Point } from "./walker.ts"
+import { nearestFree, Walker, type Point } from "./walker.ts"
 
 export const ATLAS = "sprites"
-export const VIEW_WIDTH = 180
+/** How wide the canvas is. The camera zooms by whole canvas pixels in this. */
+export const VIEW_WIDTH = 450
 
 export type Cast =
   | "agda"
@@ -38,17 +39,18 @@ export const BENCH = {
 
 export const SPOT = {
   agdaCorner: { x: 378, y: FLOOR_Y },
-  agdaCrate: { x: 272, y: 141 },
+  agdaCrate: { x: 267, y: 141 },
   agdaSwim: { x: 254, y: 167 },
   andreasSeat: { x: 132, y: SEAT_Y[1] },
   bucket: { x: 84, y: FLOOR_Y },
   deck: { x: 232, y: FLOOR_Y },
   gangway: { x: 400, y: FLOOR_Y },
-  hutBench: { x: 336, y: 142 },
+  hutBench: { x: 320, y: 142 },
+  hutBenchLeft: { x: 304, y: 142 },
   hutDoor: { x: 288, y: FLOOR_Y },
   keyBoard: { x: 322, y: FLOOR_Y },
   ladder: { x: 240, y: FLOOR_Y },
-  ledger: { x: 350, y: FLOOR_Y },
+  ledger: { x: 354, y: FLOOR_Y },
   locker7: { x: 306, y: FLOOR_Y },
   lowerSeat: { x: 158, y: SEAT_Y[0] },
   perttiSeat: { x: 114, y: SEAT_Y[1] },
@@ -71,14 +73,22 @@ const DEPTH = {
   water: 5,
 }
 
-const ZOOM = 1.2
-/** Twice the size, so that every pixel of a face is as large as the next. */
-const CLOSE_ZOOM = 2
+/** Whole numbers, so that every pixel of the art is as large as the next. */
+const ZOOM = 3
+const CLOSE_ZOOM = 5
+/** How much room someone needs so as not to stand in front of another. */
+const ELBOW_ROOM = 14
+/** Those on the upper bench sit high enough to be seen over a shoulder. */
+const LEG_ROOM = 8
 const SHADE_X = 246
 /** The swan keeps to the water between the sauna and the ladder. */
 const SWAN_X = 208
 const SWAN_ROAM = 22
-const SHADE_ZOOM = 2.3
+const SWAN_Y = 168
+/** How long he flaps, in seconds, and the wings up, out, down and out again. */
+const FLAP = 1.3
+const WINGBEAT = [0, 1, 2, 1]
+const SHADE_ZOOM = 6
 
 export type Shade = "folded" | "folding" | "open" | "turned"
 const BEYOND = 240
@@ -133,6 +143,9 @@ export class LadlesScene extends Phaser.Scene {
   private stones!: Phaser.GameObjects.Image
   private swan!: Phaser.GameObjects.Image
   private swanHiss = 0
+  private swanFlap = 0
+  /** How long he has been swimming about, which says where he is. */
+  private swanSwum = 0
   private swanTarget: number | null = null
   private sweat: Phaser.GameObjects.Image[] = []
   private heat = 0
@@ -217,14 +230,14 @@ export class LadlesScene extends Phaser.Scene {
     this.printLayer = this.add.graphics().setDepth(DEPTH.props + 0.5)
     this.glasses = this.add.graphics().setDepth(DEPTH.water + 0.1)
     this.swan = this.add
-      .image(SWAN_X, 168, ATLAS, "swan_0")
+      .image(SWAN_X, SWAN_Y, ATLAS, "swan_0")
       .setOrigin(0.5, 1)
       .setDepth(DEPTH.water + 0.05)
     this.props = this.add.graphics().setDepth(DEPTH.props + 0.6)
     this.haze = this.add
       .rectangle(40, 81, 146, 69, 0xf4f1e8)
       .setOrigin(0, 0)
-      .setDepth(DEPTH.lower + 0.5)
+      .setDepth(DEPTH.lower + 0.45)
       .setAlpha(0)
     this.markers = this.add.graphics().setDepth(DEPTH.marker)
     this.night = this.add
@@ -309,8 +322,8 @@ export class LadlesScene extends Phaser.Scene {
     g.fillStyle(0x4c3220).fillRect(319, 110, 8, 10)
     for (let index = 0; index < 4; index++)
       g.fillStyle(0xd9a43c).fillRect(320 + index * 2, 112, 1, 2)
-    g.fillStyle(0x6e4226).fillRect(324, 141, 26, 3)
-    g.fillStyle(0x4c3220).fillRect(326, 144, 2, 6).fillRect(346, 144, 2, 6)
+    g.fillStyle(0x6e4226).fillRect(296, 141, 34, 3)
+    g.fillStyle(0x4c3220).fillRect(298, 144, 2, 6).fillRect(326, 144, 2, 6)
     g.fillStyle(0x6e4226).fillRect(342, 134, 16, 2)
     g.fillStyle(0x4c3220).fillRect(344, 136, 2, 14).fillRect(354, 136, 2, 14)
     g.fillStyle(0xf4f1e8).fillRect(346, 132, 7, 2)
@@ -318,24 +331,25 @@ export class LadlesScene extends Phaser.Scene {
     g.fillStyle(0x253050).fillRect(330, 108, 14, 10)
     g.fillStyle(0x34466f).fillRect(331, 109, 12, 8)
     g.fillStyle(0x9c6438).fillRect(336, 109, 1, 8)
+    g.fillStyle(0x26272f).fillRect(334, 103, 7, 1)
+    g.fillStyle(0xffe0a0).fillRect(335, 104, 5, 1)
     this.add
-      .image(337, 104, ATLAS, "glow_small")
+      .image(337, 106, ATLAS, "glow_lamp")
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setScale(3)
       .setAlpha(0.5)
       .setDepth(DEPTH.hut + 0.1)
   }
 
   private drawLampPost() {
     const g = this.add.graphics().setDepth(DEPTH.props)
-    g.fillStyle(0x26272f).fillRect(262, 116, 2, 34)
-    g.fillRect(262, 116, 6, 1)
+    g.fillStyle(0x26272f).fillRect(258, 98, 2, 52)
+    g.fillRect(258, 98, 10, 1)
     this.add
-      .image(267, 117, ATLAS, "lantern")
+      .image(267, 99, ATLAS, "deck_lamp")
       .setOrigin(0.5, 0)
       .setDepth(DEPTH.props + 0.1)
     this.deckLamp = this.add
-      .image(267, 122, ATLAS, "glow_lamp")
+      .image(267, 105, ATLAS, "glow_lamp")
       .setBlendMode(Phaser.BlendModes.ADD)
       .setScale(1.6)
       .setAlpha(0.45)
@@ -377,9 +391,27 @@ export class LadlesScene extends Phaser.Scene {
 
   walk(id: Cast, to: Point, pose: Pose = "stand", flip?: boolean) {
     const actor = this.actors.get(id) ?? this.cast(id, SPOT.gangway)
-    const walk = actor.walk(to, flip)
+    const at = id === "keeper" ? this.beside(to) : to
+    const walk = actor.walk(
+      at,
+      flip ?? (at.x === to.x ? undefined : to.x < at.x),
+    )
     actor.pose = pose
     return walk
+  }
+
+  /** The nearest spot to `to` where the keeper does not hide anyone. */
+  private beside(to: Point): Point {
+    const others = [...this.actors.values()]
+      .filter(({ look }) => look !== "keeper")
+      .map((actor) => {
+        const { x, y } = actor.destination
+        const above = y <= SEAT_Y[1] && x < DOOR.x
+        return { room: above ? LEG_ROOM : ELBOW_ROOM, x }
+      })
+    const indoors = to.x < DOOR.x
+    const x = nearestFree(to.x, others, (at) => at < DOOR.x === indoors)
+    return { ...to, x }
   }
 
   setPose(id: Cast, pose: Pose, flip?: boolean) {
@@ -492,6 +524,34 @@ export class LadlesScene extends Phaser.Scene {
 
   hiss() {
     this.swanHiss = this.time0 + 1.2
+  }
+
+  /** He beats his wings, and loses a feather or two. */
+  flap() {
+    this.swanFlap = this.time0 + FLAP
+    if (this.frozen || this.still.matches) return
+    const { x, y } = this.swan
+    const fly = (frame: string, dx: number, up: number, ms: number) => {
+      const bit = this.add
+        .image(x, y - 6, ATLAS, frame)
+        .setDepth(DEPTH.water + 0.06)
+      this.tweens.add({
+        duration: ms,
+        onComplete: () => bit.destroy(),
+        targets: bit,
+        x: x + dx,
+      })
+      this.tweens.chain({
+        targets: bit,
+        tweens: [
+          { duration: ms * 0.4, ease: "Quad.out", y: y - 6 - up },
+          { duration: ms * 0.6, ease: "Quad.in", y: y + 1 },
+        ],
+      })
+    }
+    for (const dx of [-15, -9, 10, 16]) fly("droplet", dx, 9, 550)
+    fly("feather", -13, 20, 1500)
+    fly("feather", 9, 24, 1800)
   }
 
   swanTo(x: number | null) {
@@ -626,14 +686,25 @@ export class LadlesScene extends Phaser.Scene {
     if (!this.frozen) this.simulate(Math.min(0.05, delta / 1000))
     this.renderActors()
     this.fire.setFrame(`fire_${Math.floor(this.time0 * 8) % 3}`)
-    this.stones.setAlpha(this.lit ? 0.45 + Math.sin(this.time0 * 3) * 0.06 : 0)
-    this.swan.setFrame(
-      this.hissing ? "swan_1" : `swan_${Math.floor(this.time0 * 1.5) % 2}`,
-    )
+    this.stones.setAlpha(this.lit ? 0.3 + Math.sin(this.time0 * 3) * 0.05 : 0)
+    const beat = Math.floor((this.swanFlap - this.time0) * 12)
+    this.swan
+      .setFrame(
+        this.flapping
+          ? `swan_flap_${WINGBEAT[beat % WINGBEAT.length]}`
+          : this.hissing
+            ? "swan_1"
+            : `swan_${Math.floor(this.time0 * 1.5) % 2}`,
+      )
+      .setY(SWAN_Y - (this.flapping ? beat % 2 : 0))
     this.renderSweat()
     this.renderIce()
     this.renderPrints()
     this.renderMarkers()
+  }
+
+  private get flapping() {
+    return this.time0 < this.swanFlap
   }
 
   private get hissing() {
@@ -656,10 +727,12 @@ export class LadlesScene extends Phaser.Scene {
         this.swan
           .setX(this.swan.x + Math.sign(dx) * Math.min(Math.abs(dx), 34 * dt))
           .setFlipX(dx < 0)
-    } else if (!this.hissing)
+    } else if (!this.hissing && !this.flapping) {
+      this.swanSwum += dt
       this.swan
-        .setX(SWAN_X + Math.sin(this.time0 * 0.25) * SWAN_ROAM)
-        .setFlipX(Math.cos(this.time0 * 0.25) < 0)
+        .setX(SWAN_X + Math.sin(this.swanSwum * 0.25) * SWAN_ROAM)
+        .setFlipX(Math.cos(this.swanSwum * 0.25) < 0)
+    }
     for (const print of this.prints) print.age += dt
     this.updateCamera(dt)
   }
@@ -745,7 +818,7 @@ export class LadlesScene extends Phaser.Scene {
     const bob = Math.round(Math.sin(this.time0 * 5) * 2)
     if (this.hotspot) {
       const { x, y } = this.hotspot
-      const top = y - 34 + bob
+      const top = y - 38 + bob
       const glow = 0.75 + Math.sin(this.time0 * 6) * 0.25
       g.fillStyle(0x140c08, 0.9)
         .fillTriangle(x - 7, top - 1, x + 7, top - 1, x, top + 9)
@@ -822,7 +895,8 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   anchor(id: Cast | "gustav") {
-    if (id === "gustav") return { x: this.swan.x, y: this.swan.y - 16 }
+    if (id === "gustav")
+      return { x: this.swan.x, y: SWAN_Y - (this.flapping ? 28 : 16) }
     const actor = this.actors.get(id)
     if (!actor) return null
     const seated = actor.pose === "sit" || actor.pose === "drink"
@@ -834,10 +908,23 @@ export class LadlesScene extends Phaser.Scene {
     return { x: (x - view.x) / view.width, y: (y - view.y) / view.height }
   }
 
+  /** Whether a tap there is on the swan, where he can be seen. */
+  onSwan(fx: number, fy: number) {
+    const view = this.cameras.main.worldView
+    const x = view.x + fx * view.width
+    const y = view.y + fy * view.height
+    return (
+      !this.night.visible &&
+      y > FLOOR_Y + 2 &&
+      Math.hypot(this.swan.x - x, this.swan.y - 7 - y) < 13
+    )
+  }
+
   pick(fx: number, fy: number): Pick {
     const view = this.cameras.main.worldView
     const x = view.x + fx * view.width
     const y = view.y + fy * view.height
+    if (this.onSwan(fx, fy)) return { id: "gustav", kind: "actor" }
     if (this.hotspot) {
       const spot = this.hotspot
       if (Math.abs(spot.x - x) < 16 && y > spot.y - 44 && y < spot.y + 8)

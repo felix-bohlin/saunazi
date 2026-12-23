@@ -382,6 +382,16 @@ const benchFront = make(
   false,
 )
 
+/** An enamel shade on a bracket, with the bulb showing below it. */
+const deckLamp = make(9, 7, (c) => {
+  c.vline(4, 0, 2, P.steelDark)
+  c.hline(3, 1, 3, P.steel)
+  c.hline(2, 2, 5, P.steel)
+  c.hline(1, 3, 7, P.steelDark)
+  c.hline(3, 4, 3, "#ffe9a8")
+  c.set(4, 5, "#ffd36b")
+})
+
 const stoneGlow = softGlow(48, 36, "#ff8a3a", 1.4)
 const lampGlow = softGlow(32, 32, "#ffcf7a", 1.8)
 const smallGlow = softGlow(9, 9, "#ffcf7a", 1.3)
@@ -510,6 +520,75 @@ const swan = (frame: number) =>
     c.set(15, 2, P.outline)
   })
 
+/** Where the feathers of a beating wing end, seen from its root. */
+const WING_TIPS = [
+  [
+    [-9, -13],
+    [-7, -15],
+    [-4, -16],
+    [-2, -14],
+  ],
+  [
+    [-13, -5],
+    [-13, -8],
+    [-10, -10],
+    [-6, -9],
+  ],
+  [
+    [-12, 3],
+    [-11, 0],
+    [-9, -2],
+    [-5, -3],
+  ],
+] as const
+
+/** An angry swan: wings up, out and down, the neck stretched, the beak open. */
+const swanFlap = (frame: number) =>
+  make(36, 28, (c) => {
+    const tips = WING_TIPS[frame] ?? []
+    const wing = (x: number, y: number, way: 1 | -1, color: string) => {
+      for (const [index, [dx, dy]] of tips.entries()) {
+        const [nx, ny] = tips[index + 1] ?? [dx, dy]
+        // Filled from the root out, so that no gaps show between feathers.
+        for (let t = 0; t <= 8; t++) {
+          const long = t < 6 ? 1 : 0.85
+          const tx = Math.round((dx + ((nx - dx) * t) / 8) * long) * way
+          const ty = Math.round((dy + ((ny - dy) * t) / 8) * long)
+          for (const root of [0, 1, 2, 3])
+            c.line(x + root * way, y, x + tx, y + ty, color)
+        }
+      }
+      for (const [dx, dy] of tips) c.set(x + dx * way, y + dy, "#aeb4c6")
+    }
+    wing(20, 21, -1, P.swanShade)
+    c.ellipse(16, 23, 6, 3, P.swan)
+    c.hline(11, 25, 10, P.swanShade)
+    c.vline(21, 12, 10, P.swan)
+    c.vline(22, 11, 4, P.swan)
+    c.rect(22, 10, 3, 2, P.swan)
+    // The neck needs an edge of its own where the far wing is behind it.
+    for (let y = 13; y < 21; y++)
+      for (const x of [20, 23]) if (c.get(x, y) > 0) c.set(x, y, P.outline)
+    c.vline(22, 15, 7, P.swan)
+    c.set(24, 10, P.outline)
+    c.set(22, 11, P.outline)
+    c.hline(25, 10, 3, "#f08a2a")
+    c.hline(25, 12, 2, "#d8701c")
+    wing(16, 22, 1, P.swan)
+  })
+
+const droplet = make(2, 2, (c) => c.rect(0, 0, 2, 2, "#9fc8f0"), false)
+
+const feather = make(
+  3,
+  2,
+  (c) => {
+    c.hline(0, 0, 2, "#ffffff")
+    c.hline(1, 1, 2, P.swanShade)
+  },
+  false,
+)
+
 const zzz = make(7, 7, (c) => {
   c.map(
     0,
@@ -621,6 +700,7 @@ export const propFrames = (): Frame[] => [
   { canvas: crate(2), name: "crate_1" },
   { canvas: crate(4), name: "crate_2" },
   { canvas: crate(6), name: "crate_3" },
+  { canvas: deckLamp, name: "deck_lamp" },
   { canvas: dinghy, name: "dinghy" },
   { canvas: door(false), name: "door_closed" },
   { canvas: door(true), name: "door_open" },
@@ -666,6 +746,12 @@ export const propFrames = (): Frame[] => [
   })),
   { canvas: swan(0), name: "swan_0" },
   { canvas: swan(1), name: "swan_1" },
+  ...[0, 1, 2].map((frame) => ({
+    canvas: swanFlap(frame),
+    name: `swan_flap_${frame}`,
+  })),
+  { canvas: droplet, name: "droplet" },
+  { canvas: feather, name: "feather" },
   { canvas: towelFlying, name: "towel" },
   { canvas: uboat, name: "uboat" },
   ...[0, 1, 2, 3, 4].map((count) => ({

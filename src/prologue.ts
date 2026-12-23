@@ -37,7 +37,7 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
   gustav: [
     {
       id: "gustavClogs",
-      text: "Gustav är svanen som bor under pontonen. Han avskyr alla människor, men allra mest avskyr han träskor. Han kläcktes i Sätra och har aldrig kommit över det.",
+      text: "Gunde är svanen som bor under pontonen. Han avskyr alla människor, men allra mest avskyr han träskor. Han kläcktes i Sätra och har aldrig kommit över det.",
     },
   ],
   kallfors: [
@@ -91,15 +91,15 @@ export const prologue = (ctx: Ctx) => {
 
   const agda = { ...SPOT.agdaCrate, flip: true }
   const kallfors = { ...SPOT.ledger, flip: true }
-  const kullberg = { x: 330, y: 142 }
-  const evening = {
+  const kullberg = SPOT.hutBenchLeft
+  const survivors = {
     agda,
-    andreas: SPOT.hutBench,
     kallfors,
     kullberg,
     pertti: SPOT.perttiSeat,
     vivi: SPOT.viviSeat,
   }
+  const evening = { ...survivors, andreas: SPOT.hutBench }
 
   const beats: Beat[] = [
     {
@@ -212,7 +212,7 @@ export const prologue = (ctx: Ctx) => {
         scene.clearPrints()
         await story.say(
           "agda",
-          "Så fint det blev! Gustav ligger väl där nere någonstans och planerar något otyg.",
+          "Så fint det blev! Gunde ligger väl där nere någonstans och planerar något otyg.",
         )
         await story.narrate("En badmästare ser allt men säger inget.")
         await story.lookAt(
@@ -230,7 +230,7 @@ export const prologue = (ctx: Ctx) => {
         arrange(ctx, {
           clock: "18:00",
           ice: "hole",
-          keeper: floor(254),
+          keeper: floor(251),
           people: { agda, kallfors: SPOT.gangway },
         })
         story.sound("chime")
@@ -239,7 +239,7 @@ export const prologue = (ctx: Ctx) => {
         )
         const going = story.walk(
           "kallfors",
-          { x: 278, y: FLOOR_Y },
+          { x: 288, y: FLOOR_Y },
           "stand",
           true,
         )
@@ -254,7 +254,7 @@ export const prologue = (ctx: Ctx) => {
         )
         const bird = await story.choose([
           "Ja, direktörn.",
-          "Gustav tycker inte om träskor, direktörn.",
+          "Gunde tycker inte om träskor, direktörn.",
         ])
         if (bird === 1)
           await story.say(
@@ -264,7 +264,7 @@ export const prologue = (ctx: Ctx) => {
         await story.walk("kallfors", SPOT.ledger, "stand", false)
         await story.say(
           "agda",
-          "Kalla fötter har han, och regler för allting. Och så har han fyrtiosex i skor! Ingen här har större träskor, och det har Gustav aldrig kunnat förlåta.",
+          "Kalla fötter har han, och regler för allting. Och så har han fyrtiosex i skor! Ingen här har större träskor, och det har Gunde aldrig kunnat förlåta.",
         )
         story.gain("kallfors46", true)
         story.gain("gustavClogs", true)
@@ -399,7 +399,7 @@ export const prologue = (ctx: Ctx) => {
         arrange(ctx, {
           clock: "19:20",
           ice: "hole",
-          keeper: floor(132),
+          keeper: floor(148),
           people: {
             agda,
             andreas: SPOT.andreasSeat,
@@ -463,7 +463,7 @@ export const prologue = (ctx: Ctx) => {
             pertti: SPOT.gangway,
           },
         })
-        await story.walk("pertti", { x: 226, y: FLOOR_Y }, "stand", true)
+        await story.walk("pertti", { x: 250, y: FLOOR_Y }, "stand", true)
         await story.say("pertti", "Halv tio. Släpp inte in någon.")
         story.sound("plink")
         await story.narrate(
@@ -516,7 +516,7 @@ export const prologue = (ctx: Ctx) => {
         story.gain("coolsInside", true)
         await story.walk("vivi", SPOT.locker7, "stand", true)
         story.sound("creak")
-        await story.walk("vivi", { x: 297, y: FLOOR_Y }, "stand", true)
+        await story.walk("vivi", { x: 290, y: FLOOR_Y }, "stand", true)
         await story.task("Ge Vivi Strand en handduk", {
           x: 304,
           y: FLOOR_Y,
@@ -570,8 +570,8 @@ export const prologue = (ctx: Ctx) => {
           { x: 362, y: FLOOR_Y },
           { ms: 1200 },
         )
-        await story.walk("vivi", { x: 322, y: FLOOR_Y }, "stand", false)
-        scene.setPose("andreas", "stand", true)
+        await story.walk("vivi", { x: 304, y: FLOOR_Y }, "stand", false)
+        scene.cast("andreas", floor(SPOT.hutBench.x), "stand", true)
         await story.say(
           "vivi",
           "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er Tesla utanför Albatross.",
@@ -592,7 +592,7 @@ export const prologue = (ctx: Ctx) => {
             ? "Ha! Ja, det gör jag verkligen. Tre skopor."
             : "Ha! Ja, till tredje brädan från kaminen, varenda gång.",
         )
-        scene.setPose("andreas", "sit", false)
+        scene.cast("andreas", SPOT.hutBench, "sit")
       },
     },
     {
@@ -601,7 +601,7 @@ export const prologue = (ctx: Ctx) => {
         arrange(ctx, {
           clock: "21:00",
           ice: "hole",
-          keeper: floor(340),
+          keeper: floor(337),
           people: {
             agda,
             andreas: SPOT.hutBench,
@@ -625,7 +625,7 @@ export const prologue = (ctx: Ctx) => {
           "På söndag är isen så tjock att man kan gå på den, och sedan kommer det inga båtar över fjärden förrän i april. Var försiktig vid stegen i kväll, lilla vän. Det blir mörkt.",
         )
         const kallforsWalk = story.walk("kallfors", SPOT.lowerSeat, "sit")
-        story.walk("kullberg", SPOT.hutBench, "sit")
+        story.walk("kullberg", kullberg, "sit")
         await story.walk("andreas", SPOT.andreasSeat, "sit")
         await kallforsWalk
         await story.task("Lägg in ved i kaminen", SPOT.stove, {
@@ -667,7 +667,7 @@ export const prologue = (ctx: Ctx) => {
           people: evening,
         })
         await story.task("Ge direktören en ren handduk", {
-          x: 340,
+          x: 337,
           y: FLOOR_Y,
         })
         const ticking = story.ticking("21:20", "21:28", 160)
@@ -766,7 +766,7 @@ export const prologue = (ctx: Ctx) => {
         window.clearInterval(clogs)
         story.sound("honk", 1, FROM.swan)
         scene.hiss()
-        await story.hear("[Gustav väser]", FROM.swan, {
+        await story.hear("[Gunde väser]", FROM.swan, {
           faint: [
             {
               at: FROM.belowFloor,
@@ -918,7 +918,7 @@ export const prologue = (ctx: Ctx) => {
           clock: "21:45",
           dark: "city",
           keeper: SPOT.switch,
-          people: evening,
+          people: survivors,
           power: false,
         })
         await story.narrate(
@@ -945,7 +945,7 @@ export const prologue = (ctx: Ctx) => {
           people: {
             agda,
             kallfors,
-            kullberg,
+            kullberg: SPOT.hutBench,
             pertti: SPOT.perttiSeat,
             vivi: SPOT.viviSeat,
           },
@@ -961,8 +961,8 @@ export const prologue = (ctx: Ctx) => {
           "kallfors",
           "Mina damer och herrar, nu stänger vi. Ni har tolv minuter på er att klä på er. Jag räknar in alla innan jag låser.",
         )
-        story.walk("pertti", SPOT.locker7, "stand")
-        story.walk("vivi", { x: 296, y: FLOOR_Y }, "stand")
+        story.walk("pertti", floor(290), "stand")
+        story.walk("vivi", floor(337), "stand", true)
         await story.task("Lås omklädningsrummet", SPOT.locker7)
         await story.narrate(
           "I skåp 7 hänger Andreas kläder kvar. Där är rocken, hatten och de välputsade skorna med snörena instoppade. Han brukar vara först med att klä på sig.",
@@ -992,9 +992,9 @@ export const prologue = (ctx: Ctx) => {
           lamp: false,
           people: {
             kallfors,
-            kullberg,
-            pertti: SPOT.locker7,
-            vivi: floor(296),
+            kullberg: SPOT.hutBench,
+            pertti: floor(290),
+            vivi: { ...floor(337), flip: true },
           },
           prints: true,
         })
@@ -1053,10 +1053,10 @@ export const prologue = (ctx: Ctx) => {
           "stand",
           true,
         )
-        story.walk("agda", { x: 272, y: FLOOR_Y }, "stand", true)
-        story.walk("pertti", { x: 286, y: FLOOR_Y }, "stand", true)
-        story.walk("vivi", { x: 298, y: FLOOR_Y }, "stand", true)
-        story.walk("kullberg", { x: 312, y: FLOOR_Y }, "stand", true)
+        story.walk("agda", { x: 274, y: FLOOR_Y }, "stand", true)
+        story.walk("pertti", { x: 290, y: FLOOR_Y }, "stand", true)
+        story.walk("vivi", { x: 306, y: FLOOR_Y }, "stand", true)
+        story.walk("kullberg", { x: 324, y: FLOOR_Y }, "stand", true)
         await story.wait(900)
         scene.hiss()
         story.sound("honk")
