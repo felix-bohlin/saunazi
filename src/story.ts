@@ -55,6 +55,9 @@ import {
   type Contradiction,
 } from "./testimony.ts"
 
+/** What the swan has to say about being poked, in turn. */
+const SQUAWKS = ["KVACK!", "KVACK! KVACK!", "HSSSS!"]
+
 export type Speaker = Cast | "gustav"
 
 export type Observation = {
@@ -224,6 +227,7 @@ export class Story {
   private taskSpot: Point | null = null
   private words = 0
   private now = 0
+  private pokes = 0
   private looked = new Map<Speaker, number>()
   private drag: { panning: boolean; x: number } | null = null
   private taskLabel = ""
@@ -281,6 +285,8 @@ export class Story {
     $(root, "[data-panel]").addEventListener("click", (event) => {
       const target = event.target as HTMLElement
       if (target.closest("[data-read-back]")) this.readBack()
+      // Where the panel is empty, the scene behind it is what was tapped.
+      else if (target === event.currentTarget) this.touch(event)
       else if (!target.closest("[data-choice]")) this.next()
     })
     new ResizeObserver(() => this.refit()).observe($(root, "[data-dialog]"))
@@ -1428,8 +1434,28 @@ export class Story {
     this.setTask("")
   }
 
-  private touch(event: PointerEvent) {
+  /** Pokes the swan. It is only for fun, so it is not one of the moves. */
+  private poke() {
+    const squawk = SQUAWKS[this.pokes++ % SQUAWKS.length] ?? ""
+    this.journal.add("> pokes the swan")
+    this.bubbles = this.bubbles.filter((bubble) => {
+      if (bubble.who === "gustav") bubble.element.remove()
+      return bubble.who !== "gustav"
+    })
+    this.scene.flap()
+    sfx(squawk === "HSSSS!" ? "honk" : "quack")
+    this.bubble("gustav", squawk, 1300)
+  }
+
+  private touch(event: MouseEvent) {
     unlockSound()
+    const game = this.root.querySelector("#ladles-game canvas")
+    if (!game) return
+    const rect = game.getBoundingClientRect()
+    const x = (event.clientX - rect.left) / rect.width
+    const y = (event.clientY - rect.top) / rect.height
+    const poked = !this.ear && this.scene.onSwan(x, y)
+    if (poked) this.poke()
     if (this.moves.asks("choice")) {
       this.journal.add("> taps the scene, but a choice is open")
       return
@@ -1443,11 +1469,6 @@ export class Story {
       this.journal.add("> taps the scene, but the story is busy")
       return
     }
-    const game = this.root.querySelector("#ladles-game canvas")
-    if (!game) return
-    const rect = game.getBoundingClientRect()
-    const x = (event.clientX - rect.left) / rect.width
-    const y = (event.clientY - rect.top) / rect.height
     const pick = this.scene.pick(x, y)
     const hit = pick?.kind === "hotspot" ? "the hotspot" : pick?.id
     this.journal.add(
@@ -1459,6 +1480,10 @@ export class Story {
       this.moves.answer("task")
       return
     }
+    // Once there is no more to learn about him, he can be poked in peace.
+    const known =
+      (this.looked.get(pick.id) ?? 0) >= (this.observe[pick.id]?.length ?? 0)
+    if (poked && known && !this.moves.asks("look")) return
     void this.study(pick.id)
   }
 

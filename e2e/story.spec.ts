@@ -685,3 +685,45 @@ test("the next statement waits until all of this one has been shown", async ({
   await next.click()
   await expect(task).toContainText("3/5")
 })
+
+test("the swan flaps and quacks when he is poked", async ({ page }) => {
+  await page.goto("/?from=16:00")
+  await tapOn(page, "[data-task]:not(:empty)")
+  const poke = async () => {
+    const at = await page.evaluate(() => {
+      const { scene } = (
+        window as unknown as {
+          ladles: {
+            scene: {
+              anchor(id: string): { x: number; y: number }
+              project(x: number, y: number): { x: number; y: number }
+            }
+          }
+        }
+      ).ladles
+      const { x } = scene.anchor("gustav")
+      const point = scene.project(x, 162)
+      const box = document
+        .querySelector("#ladles-game canvas")!
+        .getBoundingClientRect()
+      return {
+        x: box.left + point.x * box.width,
+        y: box.top + point.y * box.height,
+      }
+    })
+    await page.mouse.click(at.x, at.y)
+  }
+  const bubble = page.locator('.bubble[data-kind="gustav"]')
+  await poke()
+  await expect(bubble).toHaveText("KVACK!")
+  // The first time, he is also told about.
+  const told = page.locator("[data-dialog]")
+  await expect(told).toContainText("Gunde är svanen")
+  await expect(async () => {
+    await page.locator("[data-panel]").click()
+    await expect(told).toBeHidden({ timeout: 50 })
+  }).toPass({ intervals: [50] })
+  await poke()
+  await expect(bubble).toHaveText("KVACK! KVACK!")
+  await expect(told).toBeHidden()
+})

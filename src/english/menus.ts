@@ -107,6 +107,8 @@ export const MENUS: Record<string, string> = {
   "Vad motbevisar det här: ”{lie}”": "What disproves this: “{lie}”",
   Andreas: "Andreas",
   Gunde: "Gunde",
+  "KVACK!": "QUACK!",
+  "KVACK! KVACK!": "QUACK! QUACK!",
   "Direktör Kallfors": "Director Kallfors",
   Kari: "Kari",
   Du: "You",
