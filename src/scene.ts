@@ -75,6 +75,9 @@ const ZOOM = 1.2
 /** Twice the size, so that every pixel of a face is as large as the next. */
 const CLOSE_ZOOM = 2
 const SHADE_X = 246
+/** The swan keeps to the water between the sauna and the ladder. */
+const SWAN_X = 208
+const SWAN_ROAM = 22
 const SHADE_ZOOM = 2.3
 
 export type Shade = "folded" | "folding" | "open" | "turned"
@@ -214,9 +217,9 @@ export class LadlesScene extends Phaser.Scene {
     this.printLayer = this.add.graphics().setDepth(DEPTH.props + 0.5)
     this.glasses = this.add.graphics().setDepth(DEPTH.water + 0.1)
     this.swan = this.add
-      .image(222, 168, ATLAS, "swan_0")
+      .image(SWAN_X, 168, ATLAS, "swan_0")
       .setOrigin(0.5, 1)
-      .setDepth(DEPTH.water - 0.1)
+      .setDepth(DEPTH.water + 0.05)
     this.props = this.add.graphics().setDepth(DEPTH.props + 0.6)
     this.haze = this.add
       .rectangle(40, 81, 146, 69, 0xf4f1e8)
@@ -655,7 +658,7 @@ export class LadlesScene extends Phaser.Scene {
           .setFlipX(dx < 0)
     } else if (!this.hissing)
       this.swan
-        .setX(222 + Math.sin(this.time0 * 0.25) * 34)
+        .setX(SWAN_X + Math.sin(this.time0 * 0.25) * SWAN_ROAM)
         .setFlipX(Math.cos(this.time0 * 0.25) < 0)
     for (const print of this.prints) print.age += dt
     this.updateCamera(dt)
