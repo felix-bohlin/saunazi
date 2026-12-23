@@ -69,6 +69,8 @@ type Extra =
   | "whiteBeard"
 
 type Look = {
+  /** The linen, and its folds. It goes over whatever is worn. */
+  apron?: Pair
   belly?: number
   extras: Extra[]
   feet: "bare" | "boots" | "clogs" | "socks"
@@ -203,6 +205,7 @@ const BASE = {
     width: 6,
   },
   keeper: {
+    apron: ["#ece2c8", "#b9a67e"],
     extras: [],
     feet: "boots",
     hair: "#4a3322",
@@ -1097,6 +1100,42 @@ const lowerBody = (c: Canvas, look: Look, at: Layout, legs: Legs) => {
   }
 }
 
+/** A bib and a skirt that covers the knees, tied at the back. */
+const apron = (c: Canvas, look: Look, at: Layout, legs: Legs) => {
+  if (!look.apron) return
+  const [linen, fold] = look.apron
+  const { back, front, torsoH: h, torsoY: y, towelY } = at
+  const tie = dark(fold)
+  if (legs === "swim") return
+  if (legs === "lying") {
+    c.rect(6, y + 2, 10, 2, linen)
+    c.hline(6, y + 3, 10, fold)
+    c.vline(10, y, 3, tie)
+    return
+  }
+  const bib = front - 3
+  c.rect(bib, y + 1, 4, h - 1, linen)
+  c.vline(bib, y + 1, h - 1, fold)
+  c.set(bib, y, linen)
+  c.set(front, y, linen)
+  c.hline(back, towelY, front - back + 1, tie)
+  if (legs === "seated") {
+    // It lies in the lap and hangs over the knee.
+    c.rect(bib, towelY + 1, front + 3 - bib, 2, linen)
+    c.rect(front + 1, towelY + 3, 2, 1, fold)
+    return
+  }
+  const skirt = TOWEL_H + 1
+  c.rect(bib - 1, towelY + 1, 5, skirt, linen)
+  c.vline(bib - 1, towelY + 1, skirt, fold)
+  c.hline(bib - 1, towelY + skirt, 5, fold)
+  // The pocket, where everything ends up.
+  c.hline(bib + 1, towelY + 2, 2, tie)
+  c.rect(bib + 1, towelY + 3, 2, 1, fold)
+  // The ends of the bow stick out behind.
+  c.vline(back - 1, towelY + 1, 2, linen)
+}
+
 const arms = (c: Canvas, look: Look, at: Layout, pose: Pose) => {
   const arm = RIGS[pose].arms
   const [skin, shade] = look.skin
@@ -1230,10 +1269,13 @@ export const drawPerson = (look: Look, pose: Pose) => {
   const { legs, mood } = RIGS[pose]
   const at = layout(look, pose)
   const c = new Canvas(PERSON_W, PERSON_H)
-  if (legs === "lying") lyingBody(c, look, at)
-  else {
+  if (legs === "lying") {
+    lyingBody(c, look, at)
+    apron(c, look, at, legs)
+  } else {
     if (legs !== "swim") lowerBody(c, look, at, legs)
     torso(c, look, at)
+    apron(c, look, at, legs)
     arms(c, look, at, pose)
   }
   head(c, look, at, mood)
