@@ -1,6 +1,6 @@
-# Three Ladles, No More
+# Döden på översta bänken (Death on the Top Bench)
 
-_Saunazi story bible, draft 1. Working title. Spoils everything._
+_Saunazi story bible, draft 1. Spoils everything._
 
 ## The pitch
 
@@ -246,7 +246,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 - **The ending:**
   - At 22:00 locker 7 is still full. At 22:05 you find him, alone with your lamp, and you see the prints on the deck before anyone else arrives.
   - Kallfors takes charge.
-  - Title card: _Three Ladles, No More._
+  - Title card: _Döden på översta bänken._
 
 ### Round 1, 23:00: Ett olyckligt fall (An unfortunate fall)
 

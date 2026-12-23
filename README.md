@@ -1,6 +1,6 @@
-# Three Ladles, No More
+# Döden på översta bänken
 
-_Tre skopor, inte fler._ A murder mystery in pixel art, set at the floating bastu at Hornstull, Stockholm, on the night of the first ice in November 1943. You are the keeper, the one nobody notices. The game is in Swedish and made for a phone held upright.
+_Death on the Top Bench._ A murder mystery in pixel art, set at the floating bastu at Hornstull, Stockholm, on the night of the first ice in November 1943. You are the keeper, the one nobody notices. The game is in Swedish and made for a phone held upright.
 
 The story bible is in [docs/story/three-ladles.md](docs/story/three-ladles.md). It spoils everything.
 

@@ -1,6 +1,6 @@
 import { FLOOR_Y } from "./layout.ts"
 import { bun, glasses, prints } from "./art.ts"
-import { THURSDAY } from "./chapters.ts"
+import { GAME_TITLE, THURSDAY } from "./chapters.ts"
 import { FROM } from "./ear.ts"
 import { SPOT } from "./scene.ts"
 import { arrange, floor, stage, type Ctx } from "./stage.ts"
@@ -108,7 +108,7 @@ export const prologue = (ctx: Ctx) => {
         story.mode("intro")
         story.dark("black")
         await story.title(
-          ["Tre skopor, inte fler", "Ett mord på Hornstulls Bad & Bastu"],
+          [GAME_TITLE, "Ett mord på Hornstulls Bad & Bastu"],
           "Tryck för att börja",
         )
         story.mode("play")
@@ -1082,10 +1082,7 @@ export const prologue = (ctx: Ctx) => {
       at: "end",
       run: async () => {
         story.dark("black")
-        await story.title([
-          "Tre skopor, inte fler",
-          "Ett mord på Hornstulls Bad & Bastu",
-        ])
+        await story.title([GAME_TITLE, "Ett mord på Hornstulls Bad & Bastu"])
       },
     },
   ]

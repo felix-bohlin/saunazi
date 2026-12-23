@@ -1,4 +1,4 @@
-# Three Ladles, No More
+# Döden på översta bänken
 
 A murder mystery told in one night at a floating sauna. These are the words for how the night is told and played. Who the characters are and what happened is in the [story bible](docs/story/three-ladles.md).
 

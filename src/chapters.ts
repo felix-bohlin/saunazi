@@ -12,6 +12,8 @@ export const CHAPTERS = [
 
 export type Chapter = (typeof CHAPTERS)[number]
 
+export const GAME_TITLE = "Döden på översta bänken"
+
 export const THURSDAY = "Tors 25 nov 1943"
 export const FRIDAY = "Fre 26 nov 1943"
 export const NEXT_THURSDAY = "Tors 2 dec 1943"

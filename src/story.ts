@@ -11,7 +11,7 @@ import {
   type Happening,
 } from "./paths.ts"
 import type Phaser from "phaser"
-import { type Chapter } from "./chapters.ts"
+import { GAME_TITLE, type Chapter } from "./chapters.ts"
 import { Apron } from "./apron.ts"
 import { Clock } from "./clock.ts"
 import { Deduction } from "./deduction.ts"
@@ -1557,7 +1557,7 @@ export class Story {
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `
       <div class="title-card" data-kind="menu">
-        <p>Tre skopor, inte fler</p>
+        <p>${GAME_TITLE}</p>
         <p>Ett mord på Hornstulls Bad &amp; Bastu</p>
         <div class="menu-recap"><b>Det här har hänt</b></div>
         <div class="menu-actions">
