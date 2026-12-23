@@ -1588,6 +1588,18 @@ span.book-icon {
   width: 100%;
 }
 
+/* Text can be selected here, unlike in the rest of the game. */
+.ladles-report .log-card textarea {
+  -webkit-user-select: text;
+  font-family: monospace;
+  font-size: 0.8rem;
+  height: min(24rem, 50vh);
+  height: min(24rem, 50dvh);
+  overflow: auto;
+  resize: none;
+  user-select: text;
+}
+
 .report-foot {
   display: flex;
   flex-wrap: wrap;

@@ -255,7 +255,9 @@ export const MENUS: Record<string, string> = {
 
   // journal.ts
   "Kopierad!": "Copied!",
-  "Kunde inte kopiera": "Could not copy",
+  "Det gick inte att kopiera loggen. Markera allt och välj Kopiera.":
+    "The log could not be copied. Select all of it and choose Copy.",
+  "Markera allt": "Select all",
   "Till nästa val": "To the next choice",
   "Otåligt läge": "Impatient mode",
   "Sysslorna gör sig själva och gåtorna går att hoppa över. Du bestämmer bara det viktiga.":

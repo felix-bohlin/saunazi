@@ -395,8 +395,7 @@ export class Story {
       if (target.closest("[data-report]")) this.report()
       if (target.closest("[data-install]")) void this.install()
       const button = target.closest<HTMLElement>("[data-copy-log]")
-      if (button)
-        void this.journal.copy(this.snapshot(), this.moves.tape(), button)
+      if (button) void this.copyLog(button)
     })
     this.showImpatient()
   }
@@ -507,6 +506,44 @@ export class Story {
 
   private autoplay(act: () => void, ms: number) {
     if (this.auto && !this.clockwork.virtual) setTimeout(act, ms)
+  }
+
+  private async copyLog(button: HTMLElement) {
+    const text = await this.journal.copy(
+      this.snapshot(),
+      this.moves.tape(),
+      button,
+    )
+    if (text !== null) this.showLog(text)
+  }
+
+  /** The log for the player to copy by hand, where the browser will not. */
+  private showLog(text: string) {
+    const box = $(this.root, "[data-note]")
+    box.innerHTML = `
+      <div class="name-card log-card">
+        <div class="ui-field">
+          <label class="ui-label" for="log-text">${t("Det gick inte att kopiera loggen. Markera allt och välj Kopiera.")}</label>
+          <span class="ui-field-container">
+            <textarea id="log-text" readonly spellcheck="false"></textarea>
+          </span>
+        </div>
+        <div class="report-foot">
+          <button class="ui-button ui-filled ui-primary" type="button" data-select>${t("Markera allt")}</button>
+          <button class="ui-button ui-tonal" type="button" data-drop>${t("Stäng")}</button>
+        </div>
+      </div>`
+    const area = $<HTMLTextAreaElement>(box, "textarea")
+    area.value = text
+    box.hidden = false
+    $(box, "[data-select]").addEventListener("click", () => {
+      area.focus()
+      // An iPhone does not select what it is asked to without a range.
+      area.setSelectionRange(0, text.length)
+    })
+    $(box, "[data-drop]").addEventListener("click", () => {
+      box.hidden = true
+    })
   }
 
   /** Lets the player say what is wrong, marked at the moment they asked to. */

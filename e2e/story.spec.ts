@@ -418,6 +418,27 @@ test("the menu copies a log that survives a reload", async ({
   expect(again.match(/== ch2/g)).toHaveLength(2)
 })
 
+test("a log that cannot be copied is shown instead", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined })
+    document.execCommand = () => false
+  })
+  await page.goto("/?from=ch2")
+  await page.locator(".title-card").click()
+  await page.getByRole("button", { exact: true, name: "Meny" }).click()
+  await page.getByRole("button", { name: "Kopiera logg" }).click()
+  const log = page.getByRole("textbox", { name: /Det gick inte att kopiera/ })
+  await expect(log).toHaveValue(/Three Ladles log[^]*== ch2/)
+  await page.getByRole("button", { name: "Markera allt" }).click()
+  expect(
+    await log.evaluate((area: HTMLTextAreaElement) =>
+      area.value.slice(area.selectionStart, area.selectionEnd),
+    ),
+  ).toBe(await log.inputValue())
+  await page.locator("[data-note] [data-drop]").click()
+  await expect(log).toBeHidden()
+})
+
 test("the old address still opens the saved night", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.goto("/?from=ch2")
