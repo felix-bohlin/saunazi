@@ -12,7 +12,7 @@ import {
 } from "./tape.ts"
 
 /** What the player can do without the story having asked for it. */
-type Free = "look" | "note" | "pan"
+type Free = "hear" | "look" | "note" | "pan"
 
 type Gate = { mark: string; prompt: string; resolve: (value: string) => void }
 
@@ -29,7 +29,7 @@ export type Host = {
   catchingUp: (on: boolean) => void
   log: (text: string) => void
   /** Does what the player did, when nothing had asked for it. */
-  replay: (kind: "look" | "pan", value: string) => void
+  replay: (kind: "hear" | "look" | "pan", value: string) => void
 }
 
 /** Where only one answer fits, so rewording what was asked changes nothing. */
@@ -84,7 +84,7 @@ export class Moves {
    * Waits for the player. For a look, `prompt` is who to look at, and the
    * wait is over once they are `looked` at.
    */
-  ask(kind: Exclude<MoveKind, "note" | "pan">, prompt: string) {
+  ask(kind: Exclude<MoveKind, "hear" | "note" | "pan">, prompt: string) {
     return new Promise<string>((resolve) => {
       this.gates.set(kind, { mark: fingerprint(prompt), prompt, resolve })
     })
@@ -172,12 +172,13 @@ export class Moves {
   }
 
   private fits({ kind }: Move) {
-    if (kind === "pan" || kind === "note") return true
+    if (kind === "hear" || kind === "pan" || kind === "note") return true
     return kind === "look" ? this.canLook : this.asks(kind)
   }
 
   private play({ kind, value }: Move) {
-    if (kind === "look" || kind === "pan") this.host.replay(kind, value)
+    if (kind === "hear" || kind === "look" || kind === "pan")
+      this.host.replay(kind, value)
     else if (kind !== "note") this.answer(kind, value)
   }
 

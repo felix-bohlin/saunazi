@@ -1,4 +1,4 @@
-import { hands, ledger, poem } from "./art.ts"
+import { channel, hands, ledger, poem } from "./art.ts"
 import { SPOT } from "./scene.ts"
 import { floor, lower, openChapter, upper, type Ctx } from "./stage.ts"
 
@@ -179,6 +179,20 @@ export const ch1 = async (ctx: Ctx) => {
       },
       {
         at: 4,
+        evidence: ["faintBookkeeper"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Jag hörde någon vid stegen säga att han var bokhållare. Vem sa han det till?",
+          )
+          await story.say(
+            "kallfors",
+            "Till sig själv. Sådant händer när man är yr, badmästarn.",
+          )
+        },
+      },
+      {
+        at: 4,
         evidence: ["d2140"],
         run: async () => {
           await story.say("keeper", "Jag hörde någon ropa mitt namn i mörkret.")
@@ -284,7 +298,8 @@ export const ch2 = async (ctx: Ctx) => {
     agda: [
       {
         id: "agdaIce",
-        text: "Agda tittar ut mot isen genom dörrspringan. Det har hon gjort hela kvällen.",
+        steamy: channel,
+        text: "Agda har suttit och tittat ut mot isen hela kvällen, så du torkar av rutan och tittar du också. Långt där ute går en mörk ränna i isen, som om någon hade rott där.",
       },
     ],
     kallfors: [
@@ -381,7 +396,7 @@ export const ch2 = async (ctx: Ctx) => {
       },
       {
         at: 0,
-        evidence: ["d2131", "d2136", "d2143"],
+        evidence: ["d2131", "d2136", "d2143", "faintWhisper"],
         final: true,
         hint: "Pertti säger att han satt ensam i bastun. Men vad var det jag hörde därifrån när det var mörkt?",
         run: async () => {
@@ -502,10 +517,7 @@ export const ch2 = async (ctx: Ctx) => {
       rude = true
       await story.say("kallfors", "Man FRÅGAR först, badmästarn!")
     }
-    scene.cast("keeper", SPOT.stove, "work", true)
-    story.sound("steam")
-    await story.wait(700)
-    scene.cast("keeper", SPOT.bucket)
+    await story.throwWater()
     heat++
     story.heat(heat)
     if (heat === 2) {
@@ -772,7 +784,7 @@ export const ch3 = async (ctx: Ctx) => {
       },
       {
         at: 1,
-        evidence: ["d2132"],
+        evidence: ["d2132", "faintPaper"],
         run: async () => {
           await story.say(
             "keeper",

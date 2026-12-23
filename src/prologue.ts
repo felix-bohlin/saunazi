@@ -1,6 +1,7 @@
 import { FLOOR_Y } from "./layout.ts"
-import { bun, prints } from "./art.ts"
+import { bun, glasses, prints } from "./art.ts"
 import { THURSDAY } from "./chapters.ts"
+import { FROM } from "./ear.ts"
 import { SPOT } from "./scene.ts"
 import { arrange, floor, stage, type Ctx } from "./stage.ts"
 import { type Observation, type Speaker } from "./story.ts"
@@ -29,6 +30,7 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
     },
     {
       id: "andreasGlasses",
+      steamy: glasses,
       text: "Hans runda glasögon immar igen hela tiden. Var fjärde minut torkar han av dem på handduken, punktligt som ett urverk.",
     },
   ],
@@ -371,10 +373,7 @@ export const prologue = (ctx: Ctx) => {
         await story.say("andreas", "Nu får du fråga mig.")
         await story.choose(["”Får jag kasta på?”"])
         await story.say("andreas", "Tre skopor, inte fler.")
-        for (let throws = 0; throws < 3; throws++) {
-          story.sound("steam")
-          await story.wait(650)
-        }
+        for (let throws = 0; throws < 3; throws++) await story.throwWater()
         await story.say(
           "andreas",
           "Det är Agda som har lärt mig det. Första vintern svimmade jag två gånger, och då sa hon: ”Tre skopor, Andreas, inte fler, så svimmar du aldrig mer.” Och det har jag inte gjort heller, inte på elva år.",
@@ -703,72 +702,118 @@ export const prologue = (ctx: Ctx) => {
           "Det blir kolsvart. Du ser inte handen framför dig. Du trevar dig fram, lägger in mer ved och lyssnar.",
         )
         story.closeLine()
-        const dark = story.ticking("21:30", "21:45", 2000)
         const water = async (rhythm: string) => {
           for (const throwIt of rhythm) {
-            story.sound("schhh", throwIt === "-" ? 1 : 0.4)
+            story.sound("schhh", throwIt === "-" ? 1 : 0.4, FROM.sauna)
             await story.wait(throwIt === "-" ? 700 : 320)
           }
         }
+        story.listen(true)
         await story.wait(1500)
+        story.clock("21:31")
         void water("..-")
-        await story.caption("[någon kastar på i bastun: kort, kort, långt]", {
-          x: 110,
-          y: 110,
-        })
+        await story.hear(
+          "[någon kastar på i bastun: kort, kort, långt]",
+          FROM.sauna,
+        )
         story.gain("d2131", true)
-        story.sound("creak")
-        await story.caption("[en skåpdörr öppnas långsamt]", { x: 306, y: 118 })
+        story.clock("21:32")
+        story.sound("creak", 1, FROM.lockers)
+        await story.hear("[en skåpdörr öppnas långsamt]", FROM.lockers)
         story.gain("d2132", true)
-        await story.caption(
+        story.clock("21:33")
+        await story.hear(
           "[någon säger lågt: ”…det gäller sällskapet… kan ni följa med ut ett tag…”]",
-          { x: 320, y: 120 },
-          2800,
-        )
-        story.gain("d2133", true)
-        const clogs = window.setInterval(() => story.sound("click", 0.3), 420)
-        await story.caption(
-          "[någon i träskor går över däcket, och någon går barfota bredvid]",
-          { x: 280, y: 146 },
-          2200,
-        )
-        story.gain("d2134", true)
-        window.clearInterval(clogs)
-        story.sound("honk")
-        scene.hiss()
-        await story.caption("[Gustav väser]", { x: 230, y: 150 }, 1800)
-        story.gain("d2135", true)
-        void water("-.--")
-        await story.caption(
-          "[någon kastar på i bastun: långt, kort, långt, långt]",
+          FROM.lockers,
           {
-            x: 110,
-            y: 110,
+            faint: [
+              {
+                at: FROM.sauna,
+                id: "faintWhisper",
+                text: "[två viskar, och den ena räknar tyst]",
+              },
+            ],
+            ms: 3800,
           },
         )
+        story.gain("d2133", true)
+        story.clock("21:34")
+        const clogs = window.setInterval(
+          () => story.sound("click", 0.3, FROM.deck),
+          420,
+        )
+        await story.hear(
+          "[någon i träskor går över däcket, och någon går barfota bredvid]",
+          FROM.deck,
+        )
+        story.gain("d2134", true)
+        story.clock("21:35")
+        window.clearInterval(clogs)
+        story.sound("honk", 1, FROM.swan)
+        scene.hiss()
+        await story.hear("[Gustav väser]", FROM.swan, {
+          faint: [
+            {
+              at: FROM.belowFloor,
+              id: "faintSneeze",
+              text: "[någon nyser under golvet]",
+            },
+            {
+              at: FROM.behindLockers,
+              id: "faintPaper",
+              text: "[någon bläddrar bland papper i ett skåp]",
+            },
+          ],
+          ms: 3800,
+        })
+        story.gain("d2135", true)
+        story.clock("21:36")
+        void water("-.--")
+        await story.hear(
+          "[någon kastar på i bastun: långt, kort, långt, långt]",
+          FROM.sauna,
+        )
         story.gain("d2136", true)
-        await story.caption(
+        story.clock("21:37")
+        await story.hear(
           "[några pratar vid stegen, men du hör inte vad de säger]",
-          { x: 246, y: 140 },
-          2200,
+          FROM.deck,
+          {
+            faint: [
+              {
+                at: FROM.ladder,
+                id: "faintBookkeeper",
+                text: "[”…men jag är ju bokhållare…”]",
+              },
+              {
+                at: FROM.farOut,
+                id: "faintOars",
+                text: "[någon ror sakta, långt där ute]",
+              },
+            ],
+            ms: 3800,
+          },
         )
         story.gain("d2137", true)
+        story.clock("21:38")
         scene.setBlueLamp(true)
-        await story.caption(
+        await story.hear(
           "[är det ett blått ljus där ute på däcket? Nu är det borta.]",
-          { x: 376, y: 130 },
-          2400,
-          "light",
+          FROM.corner,
+          { kind: "light", ms: 2600 },
         )
         story.gain("d2138", true)
+        story.clock("21:39")
         scene.setBlueLamp(false)
-        story.sound("ice")
+        story.sound("ice", 1, FROM.ladder)
         scene.setIce("broken")
-        await story.caption("[isen spricker]", { x: 246, y: 152 }, 1400)
+        await story.hear("[isen spricker]", FROM.ladder, { ms: 2000 })
         story.gain("d2139", true)
-        story.sound("splash")
-        await story.caption("”{NAME}!”", { x: 246, y: 138 }, 2200, "shout")
+        story.clock("21:40")
+        story.sound("splash", 1, FROM.ladder)
+        await story.hear("”{NAME}!”", FROM.ladder, { kind: "shout", ms: 2400 })
         story.gain("d2140", true)
+        story.listen(false)
         const go = await story.choose(["Gå mot rösten.", "Stanna där du är."])
         if (go === 0) {
           story.happened("wentToTheVoice")
@@ -829,6 +874,7 @@ export const prologue = (ctx: Ctx) => {
           await story.narrate("Du hade inte sagt något, men hon svarade ändå.")
         }
         story.closeLine()
+        story.clock("21:41")
         const back = window.setInterval(() => story.sound("click", 0.25), 520)
         await story.caption(
           "[någon i träskor går lugnt därifrån]",
@@ -837,6 +883,7 @@ export const prologue = (ctx: Ctx) => {
         )
         story.gain("d2142", true)
         window.clearInterval(back)
+        story.clock("21:43")
         void water("..")
         await story.caption(
           "[någon kastar på i bastun: kort, kort]",
@@ -844,7 +891,7 @@ export const prologue = (ctx: Ctx) => {
           1800,
         )
         story.gain("d2143", true)
-        await dark
+        await story.ticking("21:43", "21:45", 900)
         story.siren(4, true)
         await story.caption("[faran över]", { x: 214, y: 90 }, 1800)
       },

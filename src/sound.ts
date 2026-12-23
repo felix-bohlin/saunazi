@@ -5,8 +5,21 @@ export type Sound = SfxName
 
 let context: AudioContext | null = null
 let synth: Synth | null = null
-let muted = false
 let hushed = false
+
+const MUTED = "ladles-muted"
+
+const wasMuted = () => {
+  try {
+    return localStorage.getItem(MUTED) !== null
+  } catch {
+    return false
+  }
+}
+
+let muted = wasMuted()
+
+export const isMuted = () => muted
 
 export const unlockSound = () => {
   if (context) {
@@ -30,6 +43,12 @@ export const hush = (on: boolean) => {
 
 export const toggleMuted = () => {
   muted = !muted
+  try {
+    if (muted) localStorage.setItem(MUTED, "1")
+    else localStorage.removeItem(MUTED)
+  } catch {
+    return muted
+  }
   return muted
 }
 

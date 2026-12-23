@@ -1,6 +1,7 @@
 import { execSync } from "node:child_process"
 import { cloudflare } from "@cloudflare/vite-plugin"
 import { defineConfig } from "vite"
+import { offline } from "./scripts/offline.ts"
 
 const build = () => {
   try {
@@ -13,7 +14,7 @@ const build = () => {
 }
 
 export default defineConfig({
-  plugins: [cloudflare()],
+  plugins: [cloudflare(), offline()],
   define: { BUILD_ID: JSON.stringify(build()) },
   build: {
     chunkSizeWarningLimit: 1600,

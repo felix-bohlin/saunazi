@@ -72,6 +72,8 @@ const DEPTH = {
 }
 
 const ZOOM = 1.2
+/** Twice the size, so that every pixel of a face is as large as the next. */
+const CLOSE_ZOOM = 2
 const SHADE_X = 246
 const SHADE_ZOOM = 2.3
 
@@ -89,6 +91,9 @@ class Actor extends Walker {
   }
 }
 
+const sits = ({ pose, walking, x }: Actor) =>
+  x < 190 && !walking && (pose === "sit" || pose === "drink")
+
 type Print = {
   age: number
   clog: boolean
@@ -103,6 +108,8 @@ export type Pick =
 export class LadlesScene extends Phaser.Scene {
   ready: () => void = () => {}
   speaker: Cast | null = null
+  /** Who the view has moved in on. */
+  closeUp: Cast | null = null
   private actors = new Map<Cast, Actor>()
   private deckLamp!: Phaser.GameObjects.Image
   private fire!: Phaser.GameObjects.Image
@@ -124,6 +131,8 @@ export class LadlesScene extends Phaser.Scene {
   private swan!: Phaser.GameObjects.Image
   private swanHiss = 0
   private swanTarget: number | null = null
+  private sweat: Phaser.GameObjects.Image[] = []
+  private heat = 0
   private haze!: Phaser.GameObjects.Rectangle
   private props!: Phaser.GameObjects.Graphics
   private towel: number | null = null
@@ -139,6 +148,7 @@ export class LadlesScene extends Phaser.Scene {
   private manual: number | null = null
   /** Time stands still in the scene, except through `advance`. */
   frozen = false
+  private readonly still = matchMedia("(prefers-reduced-motion: reduce)")
   private skew = 0
   private time0 = 0
 
@@ -486,6 +496,7 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   setHeat(level: number) {
+    this.heat = level
     this.tweens.add({
       alpha: Math.min(0.42, level * 0.08),
       duration: 900,
@@ -616,6 +627,7 @@ export class LadlesScene extends Phaser.Scene {
     this.swan.setFrame(
       this.hissing ? "swan_1" : `swan_${Math.floor(this.time0 * 1.5) % 2}`,
     )
+    this.renderSweat()
     this.renderIce()
     this.renderPrints()
     this.renderMarkers()
@@ -667,6 +679,25 @@ export class LadlesScene extends Phaser.Scene {
         .setPosition(Math.round(actor.x), Math.round(actor.y))
         .setFlipX(actor.flip)
         .setDepth(actor.pose === "swim" && !moving ? DEPTH.water - 0.05 : tier)
+    }
+  }
+
+  /** Drops that run down everyone in the sauna once it gets hot in there. */
+  private renderSweat() {
+    const hot = this.heat < 2 ? [] : [...this.actors.values()].filter(sits)
+    while (this.sweat.length < hot.length)
+      this.sweat.push(
+        this.add.image(0, 0, ATLAS, "fx_sweat").setDepth(DEPTH.lower + 0.4),
+      )
+    for (const [index, drop] of this.sweat.entries()) {
+      const actor = hot[index]
+      const fall = (this.time0 * (0.25 + this.heat * 0.07) + index * 0.37) % 1
+      drop.setVisible(!!actor && fall < 0.6)
+      if (actor)
+        drop.setPosition(
+          Math.round(actor.x) + (index % 2 ? 5 : -5),
+          Math.round(actor.y - 17 + fall * 14),
+        )
     }
   }
 
@@ -742,12 +773,17 @@ export class LadlesScene extends Phaser.Scene {
     const keeper = this.actors.get("keeper")
     if (this.manual !== null && keeper?.walking) this.manual = null
     if (this.manual !== null) return
-    if (camera.zoom !== this.zoom) {
-      const next = camera.zoom + (this.zoom - camera.zoom) * Math.min(1, dt * 2)
-      camera.setZoom(Math.abs(next - this.zoom) < 0.01 ? this.zoom : next)
+    const close = this.nearFace
+    const zoom = close ? CLOSE_ZOOM : this.zoom
+    if (camera.zoom !== zoom) {
+      const next = camera.zoom + (zoom - camera.zoom) * Math.min(1, dt * 3)
+      camera.setZoom(Math.abs(next - zoom) < 0.01 ? zoom : next)
     }
     const target =
-      this.focusPoint ?? this.base ?? (keeper ? { x: keeper.x, y: 122 } : null)
+      close ??
+      this.focusPoint ??
+      this.base ??
+      (keeper ? { x: keeper.x, y: 122 } : null)
     if (!target) return
     // Not worldView, which only follows once a frame is drawn.
     const cx = camera.scrollX + camera.width / 2
@@ -755,6 +791,15 @@ export class LadlesScene extends Phaser.Scene {
     const k = Math.min(1, dt * 3.2)
     const ty = target.y + (this.lift * ZOOM) / camera.zoom
     camera.centerOn(cx + (target.x - cx) * k, cy + (ty - cy) * k)
+  }
+
+  /** The face the view has moved in on, unless motion is unwelcome. */
+  private get nearFace() {
+    if (!this.closeUp || this.still.matches) return null
+    const actor = this.actors.get(this.closeUp)
+    if (!actor) return null
+    const seated = actor.pose === "sit" || actor.pose === "drink"
+    return { x: actor.x, y: actor.y - (seated ? 10 : 18) }
   }
 
   setInsets(top: number, bottom: number) {

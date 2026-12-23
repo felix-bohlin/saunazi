@@ -15,9 +15,12 @@ import { type Chapter } from "./chapters.ts"
 import { Apron } from "./apron.ts"
 import { Clock } from "./clock.ts"
 import { Deduction } from "./deduction.ts"
+import { Ear, type Faint, type Place } from "./ear.ts"
 import { handful, type Step } from "./help.ts"
 import { ICONS } from "./icons.ts"
+import { canInstall, install } from "./install.ts"
 import { Journal } from "./journal.ts"
+import { Ladle } from "./ladle.ts"
 import { Moves } from "./moves.ts"
 import { faceCrop } from "./people.ts"
 import { ENTRIES, KINDS, type About, type EntryId } from "./notebook.ts"
@@ -29,9 +32,11 @@ import {
   type Point,
   type Pose,
 } from "./scene.ts"
+import { Said, type LineKind } from "./said.ts"
 import * as saves from "./saves.ts"
 import {
   hush,
+  isMuted,
   sfx,
   siren,
   slam,
@@ -39,6 +44,7 @@ import {
   unlockSound,
   type Sound,
 } from "./sound.ts"
+import { Steam } from "./steam.ts"
 import type { Run } from "./tape.ts"
 import {
   PATIENCE,
@@ -49,7 +55,12 @@ import {
 
 export type Speaker = Cast | "gustav"
 
-export type Observation = { id: EntryId; text: string }
+export type Observation = {
+  id: EntryId
+  /** Something to see up close, once the steam has been wiped off it. */
+  steamy?: string
+  text: string
+}
 
 export type Statement = { text: string; who: Speaker }
 
@@ -66,8 +77,6 @@ const HELP = "Tänk efter"
 const ASKS = "?"
 
 export type Dark = "black" | "blackout" | "city" | "lamp" | "none"
-
-type LineKind = "line" | "narration" | "radio" | "testimony" | "thought"
 
 type Person = { color: string; frame: string; name: string }
 
@@ -136,7 +145,7 @@ export const MARKUP = `
       <span class="ladles-heat" data-heat hidden><small>Värme</small><i></i><i></i><i></i><i></i><i></i></span>
     </div>
     <button class="ui-button ui-tonal ladles-apron" type="button" data-apron aria-label="Förklädet, 0 saker" title="Förklädet">${ICONS.journal}<span data-apron-count>0</span></button>
-    <button class="ui-button ui-text ladles-mute" type="button" data-mute aria-label="Ljud" aria-pressed="true" title="Ljud på">${ICONS.soundOn}${ICONS.soundOff}</button>
+    <button class="ui-button ui-text ladles-menu" type="button" data-menu aria-label="Meny" title="Meny">${ICONS.menu}</button>
   </header>
   <p class="ladles-task" data-task></p>
   <main class="ladles-view" data-view>
@@ -148,7 +157,7 @@ export const MARKUP = `
       <div class="ladles-edge" data-edge hidden></div>
     </div>
     <div class="ladles-touch" data-touch></div>
-    <button class="ui-button ui-tonal ui-small ladles-wrong" type="button" data-report aria-label="Något är fel här">Fel?</button>
+    <div class="ladles-ear" data-ear hidden></div>
     <div class="ladles-closeup" data-closeup hidden></div>
     <div class="ladles-toast" data-toast hidden></div>
   </main>
@@ -156,10 +165,11 @@ export const MARKUP = `
     <div class="dialog" data-dialog hidden>
       <img class="dialog-face" alt="" data-face>
       <div class="dialog-body">
-        <b class="dialog-name" data-name></b>
+        <b class="dialog-name" data-name data-read-back></b>
         <p class="dialog-text" data-text></p>
       </div>
       <span class="dialog-next" aria-hidden="true">▼</span>
+      <button class="dialog-back" type="button" data-read-back aria-label="Läs tillbaka" title="Läs tillbaka">${ICONS.back}</button>
     </div>
     <div class="choices" data-choices></div>
   </footer>
@@ -168,6 +178,9 @@ export const MARKUP = `
   <div class="ladles-screen" data-screen hidden></div>
   <div class="ladles-report" data-note hidden></div>
 </div>`
+
+const menuRow = (name: string, label: string) =>
+  `<button class="ui-button ui-tonal" type="button" data-${name}>${label}</button>`
 
 type Bubble = { element: HTMLElement; until: number; who: Speaker }
 type Caption = { at: Point | null; element: HTMLElement }
@@ -179,6 +192,7 @@ export class Story {
   flags: Flags = {}
   readonly journal = new Journal()
   readonly moves: Moves
+  readonly said = new Said()
   name = NOBODY
   observe: Partial<Record<Speaker, Observation[]>> = {}
   speed = 1
@@ -199,6 +213,9 @@ export class Story {
   private taskLabel = ""
   private taskFocus: Point | null = null
   private toastUntil = 0
+  private ear: Ear | null = null
+  private caught = false
+  private steam: Steam | null = null
   private readonly clockwork: Clock
 
   constructor(root: HTMLElement, scene: LadlesScene) {
@@ -213,22 +230,24 @@ export class Story {
       log: (text) => this.journal.add(text),
       replay: (kind, value) => {
         if (kind === "look") void this.study(value as Speaker)
+        else if (kind === "hear") this.catchSound(value as EntryId)
         else scene.panTo(Number(value))
       },
     })
-    $(root, "[data-mute]").addEventListener("click", (event) => {
-      const button = event.currentTarget as HTMLElement
-      const muted = toggleMuted()
-      button.setAttribute("aria-pressed", String(!muted))
-      button.title = muted ? "Ljud av" : "Ljud på"
-    })
+    $(root, "[data-menu]").addEventListener("click", () => this.menu())
     const touch = $(root, "[data-touch]")
     touch.addEventListener("pointerdown", (event) => {
       this.drag = { panning: false, x: event.clientX }
     })
     touch.addEventListener("pointermove", (event) => {
       const drag = this.drag
-      if (!drag || this.moves.asks("tap") || this.moves.asks("choice")) return
+      if (
+        !drag ||
+        this.ear ||
+        this.moves.asks("tap") ||
+        this.moves.asks("choice")
+      )
+        return
       const dx = event.clientX - drag.x
       if (!drag.panning && Math.abs(dx) < 10) return
       drag.panning = true
@@ -244,12 +263,23 @@ export class Story {
     })
     $(root, "[data-apron]").addEventListener("click", () => this.sheet())
     $(root, "[data-panel]").addEventListener("click", (event) => {
-      if (!(event.target as HTMLElement).closest("[data-choice]")) this.next()
+      const target = event.target as HTMLElement
+      if (target.closest("[data-read-back]")) this.readBack()
+      else if (!target.closest("[data-choice]")) this.next()
     })
-    $(root, "[data-closeup]").addEventListener("click", () => this.next())
+    const closeup = $(root, "[data-closeup]")
+    let pressed = { x: 0, y: 0 }
+    closeup.addEventListener("pointerdown", ({ clientX: x, clientY: y }) => {
+      pressed = { x, y }
+    })
+    closeup.addEventListener("click", ({ clientX: x, clientY: y }) => {
+      // Rubbing at steam that is already gone is not a tap.
+      if (Math.hypot(x - pressed.x, y - pressed.y) < 12) this.next()
+    })
     root.addEventListener("click", (event) => {
       const target = event.target as HTMLElement
       if (target.closest("[data-report]")) this.report()
+      if (target.closest("[data-install]")) void this.install()
       const button = target.closest<HTMLElement>("[data-copy-log]")
       if (button)
         void this.journal.copy(this.snapshot(), this.moves.tape(), button)
@@ -297,10 +327,9 @@ export class Story {
   }
 
   /** Lets the player say what is wrong, marked at the moment they asked to. */
-  private report() {
+  private report(at = performance.now()) {
     const box = $(this.root, "[data-note]")
     if (!box.hidden) return
-    const at = performance.now()
     box.innerHTML = `
       <form class="name-card">
         <div class="ui-field">
@@ -379,12 +408,37 @@ export class Story {
     this.looked = new Map(
       Object.entries(saved.looked ?? {}) as [Speaker, number][],
     )
+    this.said.clear()
     this.name = saved.name
     this.words = saved.words ?? 0
     this.moves.restore(saved)
     this.updateCount()
     $(this.root, "[data-pertti]").hidden = !this.words
     if (this.words) this.showWords()
+  }
+
+  /** A sprite as a picture for the page. */
+  private picture(name: string) {
+    const frame = this.textures?.getFrame(ATLAS, name)
+    const source = this.textures?.get(ATLAS).getSourceImage()
+    const canvas = document.createElement("canvas")
+    if (!frame || !source) return ""
+    canvas.width = frame.cutWidth
+    canvas.height = frame.cutHeight
+    canvas
+      .getContext("2d")
+      ?.drawImage(
+        source as HTMLImageElement,
+        frame.cutX,
+        frame.cutY,
+        frame.cutWidth,
+        frame.cutHeight,
+        0,
+        0,
+        frame.cutWidth,
+        frame.cutHeight,
+      )
+    return canvas.toDataURL()
   }
 
   private face(id: Speaker) {
@@ -426,7 +480,10 @@ export class Story {
 
   /** Called every frame. */
   everyFrame(seconds: number) {
-    if (!this.clockwork.virtual) this.now += seconds
+    if (!this.clockwork.virtual) {
+      this.now += seconds
+      this.ear?.listen(seconds)
+    }
     this.frameUpdate()
   }
 
@@ -502,8 +559,9 @@ export class Story {
     this.scene.setDark(mode === "lamp" ? "none" : mode)
   }
 
-  sound(name: Sound, amount = 1) {
-    sfx(name, amount)
+  /** `from` is where in the dark it comes from, for those with headphones. */
+  sound(name: Sound, amount = 1, from?: Place) {
+    sfx(name, amount, from ? from[0] * 1.6 - 0.8 : 0)
     if (name === "steam") this.scene.puff(1)
     if (name === "megaSteam") this.scene.puff(2)
   }
@@ -596,30 +654,118 @@ export class Story {
     if (picked) this.apron.mark(list, picked)
   }
 
-  private sheet() {
+  /** Opens a sheet to read, unless one is open. Gives the sheet if it did. */
+  private open(title: string, body: string) {
     const sheet = $(this.root, "[data-sheet]")
     if (!sheet.hidden) {
       if (!sheet.dataset.picking) sheet.hidden = true
-      return
+      return null
     }
     sheet.innerHTML = `
       <div class="sheet-card">
         <header class="sheet-head">
-          <h2>Förklädet</h2>
+          <h2>${title}</h2>
         </header>
-        <div class="sheet-body"><div data-book></div></div>
+        <div class="sheet-body">${body}</div>
         <footer class="sheet-foot">
           <button class="ui-button ui-tonal" type="button" data-close>Stäng</button>
-          <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>Kopiera logg</button>
         </footer>
       </div>`
-    this.showBook(sheet)
-    delete sheet.dataset.picking
     sheet.hidden = false
-    this.journal.add("> opens the apron")
     $(sheet, "[data-close]").addEventListener("click", () => {
       sheet.hidden = true
     })
+    return sheet
+  }
+
+  private sheet() {
+    const sheet = this.open("Förklädet", "<div data-book></div>")
+    if (!sheet) return
+    this.showBook(sheet)
+    this.journal.add("> opens the apron")
+  }
+
+  private menu() {
+    const at = performance.now()
+    const sheet = this.open(
+      "Meny",
+      `<div class="menu-rows">
+        <button class="ui-button ui-tonal menu-sound" type="button" data-mute aria-label="Ljud" aria-pressed="${!isMuted()}">${ICONS.soundOn}${ICONS.soundOff}<span></span></button>
+        ${menuRow("lines", "Läs tillbaka")}
+        ${canInstall() ? menuRow("install", "Lägg till på hemskärmen") : ""}
+        ${menuRow("wrong", "Något är fel här")}
+        ${menuRow("copy-log", "Kopiera logg")}
+      </div>`,
+    )
+    if (!sheet) return
+    const sound = $(sheet, "[data-mute]")
+    const name = (muted: boolean) => {
+      sound.setAttribute("aria-pressed", String(!muted))
+      $(sound, "span").textContent = muted ? "Ljudet är av" : "Ljudet är på"
+    }
+    name(isMuted())
+    sound.addEventListener("click", () => name(toggleMuted()))
+    $(sheet, "[data-lines]").addEventListener("click", () => {
+      sheet.hidden = true
+      this.readBack()
+    })
+    $(sheet, "[data-wrong]").addEventListener("click", () => {
+      sheet.hidden = true
+      this.report(at)
+    })
+  }
+
+  /** Shows what has been said lately, with the latest at the bottom. */
+  private readBack() {
+    const sheet = this.open("Det här har sagts", `<div class="said"></div>`)
+    if (!sheet) return
+    this.journal.add("> reads back")
+    const list = $(sheet, ".said")
+    for (const { kind, text, who } of this.said.lines) {
+      const row = document.createElement("p")
+      row.dataset.kind = kind
+      const name = this.nameOf(who, kind)
+      if (name) {
+        const label = document.createElement("b")
+        label.textContent = name
+        if (who) label.style.setProperty("--who", PEOPLE[who].color)
+        row.append(label)
+      }
+      row.append(text)
+      list.append(row)
+    }
+    if (!list.childElementCount) list.textContent = "Ingen har sagt något än."
+    const body = $(sheet, ".sheet-body")
+    body.scrollTop = body.scrollHeight
+  }
+
+  private async install() {
+    const how = await install()
+    if (!how) return
+    const box = $(this.root, "[data-note]")
+    box.innerHTML = `
+      <div class="name-card">
+        <p></p>
+        <div class="report-foot">
+          <button class="ui-button ui-filled ui-primary" type="button" data-drop>Jag förstår</button>
+        </div>
+      </div>`
+    $(box, "p").textContent = how
+    box.hidden = false
+    $(box, "[data-drop]").addEventListener("click", () => {
+      box.hidden = true
+    })
+  }
+
+  private nameOf(who: Speaker | null, kind: LineKind) {
+    if (who) return who === "keeper" ? this.name : PEOPLE[who].name
+    return kind === "radio"
+      ? "Radiotjänst"
+      : kind === "thought"
+        ? "Du tänker"
+        : kind === "choice"
+          ? "Du valde"
+          : ""
   }
 
   /** Has the player pick from the apron, or ask for help with it. */
@@ -796,6 +942,7 @@ export class Story {
       )
       this.showLine(statement.who, this.fill(statement.text), "testimony")
       this.scene.speaker = statement.who === "gustav" ? null : statement.who
+      this.lookCloser(statement.who)
       const { help } = testimony
       const lit = testimony.stuck && !help
       if (!picking) {
@@ -923,16 +1070,12 @@ export class Story {
     const face = $<HTMLImageElement>(dialog, "[data-face]")
     dialog.hidden = false
     dialog.dataset.kind = kind
+    this.said.add({ kind, text, who })
+    $(dialog, "[data-name]").textContent = this.nameOf(who, kind)
+    face.hidden = !who
     if (who) {
       face.src = this.face(who)
-      face.hidden = false
       face.style.setProperty("--who", PEOPLE[who].color)
-      $(dialog, "[data-name]").textContent =
-        who === "keeper" ? this.name : PEOPLE[who].name
-    } else {
-      face.hidden = true
-      $(dialog, "[data-name]").textContent =
-        kind === "radio" ? "Radiotjänst" : kind === "thought" ? "Du tänker" : ""
     }
     const target = $(dialog, "[data-text]")
     this.full = text
@@ -959,7 +1102,7 @@ export class Story {
   }
 
   private next() {
-    if (this.moves.asks("choice")) return
+    if (this.moves.asks("choice") || this.steam?.covers) return
     if (this.typing) {
       this.stopTyping()
       return
@@ -967,16 +1110,16 @@ export class Story {
     this.moves.answer("tap")
   }
 
-  private async line(who: Speaker | null, text: string, kind: LineKind) {
+  private async line(
+    who: Speaker | null,
+    text: string,
+    kind: LineKind,
+    about = who,
+  ) {
     this.journal.add(`${who ?? kind}: ${text}`)
     this.showLine(who, this.fill(text), kind)
     this.scene.speaker = who && who !== "gustav" ? who : null
-    if (who && who !== "keeper") {
-      const at = who === "gustav" ? null : this.scene.position(who)
-      const keeper = this.scene.position("keeper")
-      if (at && keeper && Math.abs(at.x - keeper.x) > 70)
-        this.scene.focus({ x: (at.x * 2 + keeper.x) / 3, y: 122 })
-    }
+    this.lookCloser(about)
     if (who === "pertti") this.countWords(text)
     this.autoplay(() => {
       this.stopTyping()
@@ -984,6 +1127,11 @@ export class Story {
     }, 80)
     await this.moves.ask("tap", `${who ?? kind}: ${text}`)
     this.scene.speaker = null
+  }
+
+  /** Moves in on whoever speaks. The keeper is heard, not looked at. */
+  private lookCloser(who: Speaker | null) {
+    if (who !== "keeper") this.scene.closeUp = who === "gustav" ? null : who
   }
 
   say(who: Speaker, text: string) {
@@ -1007,6 +1155,7 @@ export class Story {
   closeLine() {
     $(this.root, "[data-dialog]").hidden = true
     this.scene.speaker = null
+    this.scene.closeUp = null
     this.scene.focus(this.taskFocus)
   }
 
@@ -1029,7 +1178,7 @@ export class Story {
     box.innerHTML = options
       .map(
         (option, index) =>
-          `<button class="ui-button ${index === 0 ? "ui-filled ui-primary" : "ui-tonal"}" type="button" data-choice="${index}">${escape(this.fill(option))}</button>`,
+          `<button class="ui-button ${index === 0 && (keepLine || options.length === 1) ? "ui-filled ui-primary" : "ui-tonal"}" type="button" data-choice="${index}">${escape(this.fill(option))}</button>`,
       )
       .join("")
     if (help)
@@ -1053,7 +1202,14 @@ export class Story {
     }
     const picked = Number(answer)
     this.journal.add(`> picks ${options[picked]}`)
-    if (!keepLine) this.closeLine()
+    if (!keepLine) {
+      this.said.add({
+        kind: "choice",
+        text: this.fill(options[picked] ?? ""),
+        who: null,
+      })
+      this.closeLine()
+    }
     return picked
   }
 
@@ -1154,6 +1310,7 @@ export class Story {
       this.next()
       return
     }
+    if (this.ear) return
     if (!this.moves.canLook) {
       this.journal.add("> taps the scene, but the story is busy")
       return
@@ -1187,7 +1344,8 @@ export class Story {
     this.looked.set(id, index + 1)
     const choices = $(this.root, "[data-choices]")
     choices.hidden = true
-    await this.narrate(look.text)
+    if (look.steamy) await this.closeup(look.steamy, look.text, true)
+    else await this.line(null, look.text, "narration", id)
     if (!this.gain(look.id)) sfx("click", 0.4)
     choices.hidden = false
     this.closeLine()
@@ -1215,6 +1373,7 @@ export class Story {
 
   async caption(text: string, at: Point | null, ms = 2400, kind = "sound") {
     this.journal.add(`${kind}: ${text}`)
+    this.said.add({ kind: "sound", text: this.fill(text), who: null })
     for (const old of this.captions) old.element.classList.add("is-gone")
     const element = html(`<div class="caption" data-kind="${kind}"></div>`)
     element.textContent = this.fill(text)
@@ -1234,16 +1393,139 @@ export class Story {
     })
   }
 
-  async closeup(svg: string, text: string) {
+  /** A picture to look at. A `steamy` one has to be wiped before it is read. */
+  async closeup(svg: string, text: string, steamy = false) {
     this.journal.add(`closeup: ${text}`)
+    if (steamy) this.closeLine()
     const box = $(this.root, "[data-closeup]")
     box.innerHTML = `<div class="closeup-card">${svg}<p></p><span class="dialog-next">▼</span></div>`
     $(box, "p").textContent = this.fill(text)
+    this.said.add({ kind: "narration", text: this.fill(text), who: null })
     box.hidden = false
     sfx("chime")
-    this.autoplay(() => this.next(), 150)
+    if (steamy) this.cover(box)
+    // A toast is behind the picture, so it waits until it can be read.
+    const left = this.toastUntil - this.now
+    this.toastUntil = Infinity
+    this.autoplay(() => {
+      this.steam?.clear(0)
+      this.next()
+    }, 150)
     await this.moves.ask("tap", `closeup: ${text}`)
+    this.steam = null
+    this.toastUntil = this.now + left
     box.hidden = true
+  }
+
+  private cover(box: HTMLElement) {
+    const card = $(box, ".closeup-card")
+    const picture = $<SVGSVGElement>(card, "svg")
+    const { height, width } = picture.viewBox.baseVal
+    card.classList.add("is-steamy")
+    const steam = new Steam(height / width, () => {
+      card.classList.remove("is-steamy")
+      sfx("sparkle", 0.4)
+    })
+    this.steam = steam
+    const pane = document.createElement("div")
+    pane.className = "steam-pane"
+    picture.replaceWith(pane)
+    pane.append(picture, steam.canvas)
+    const wipe = html(
+      `<div class="steam-wipe"><span>Gnugga bort imman</span><button class="ui-button ui-tonal" type="button">Torka av</button></div>`,
+    )
+    wipe.addEventListener("click", (event) => {
+      event.stopPropagation()
+      if (!(event.target as HTMLElement).closest("button")) return
+      steam.clear()
+      card.classList.remove("is-steamy")
+    })
+    card.append(wipe)
+  }
+
+  /** Has the player throw a ladle of water on the stones. */
+  async throwWater(sound: "megaSteam" | "steam" = "steam") {
+    this.closeLine()
+    this.setTask("Svep uppåt för att kasta på")
+    this.journal.add("throw water")
+    const box = $(this.root, "[data-choices]")
+    box.innerHTML = `<button class="ui-button ui-filled ui-primary" type="button" data-throw>Kasta på</button>`
+    const toss = (force = 1) => this.moves.answer("task", `${force}`)
+    $(box, "[data-throw]").addEventListener("click", () => toss())
+    const ladle = new Ladle(
+      $(this.root, "[data-view]"),
+      this.picture("ladle"),
+      toss,
+    )
+    this.autoplay(toss, 200)
+    const force = Number(await this.moves.ask("task", "throw water")) || 1
+    this.journal.add(`> throws ${force}`)
+    ladle.close()
+    box.innerHTML = ""
+    this.setTask("")
+    const at = this.scene.position("keeper")
+    this.scene.cast("keeper", SPOT.stove, "work", true)
+    this.sound(sound, force > 1 ? 1.3 : 1)
+    if (force > 1) this.scene.puff(2)
+    await this.wait(700)
+    if (at) this.scene.cast("keeper", at)
+  }
+
+  /** Begins or stops listening in the dark. */
+  listen(on: boolean) {
+    this.ear?.close()
+    this.ear = null
+    if (!on) {
+      this.setTask("")
+      return
+    }
+    this.setTask("Dra genom mörkret för att höra bättre", "hint")
+    this.ear = new Ear(
+      $(this.root, "[data-ear]"),
+      $(this.root, "[data-touch]"),
+      ({ id }) => {
+        if (this.clockwork.virtual || this.caught) return
+        this.moves.did("hear", id)
+        this.catchSound(id)
+      },
+    )
+  }
+
+  private catchSound(id: EntryId) {
+    this.caught = true
+    this.ear?.catch(id)
+    sfx("sparkle", 0.3)
+    const text = this.fill(ENTRIES[id].text)
+    this.said.add({ kind: "sound", text, who: null })
+    this.gain(id, true)
+  }
+
+  /**
+   * Something heard in the dark. It comes through in the end even to those who
+   * listen somewhere else. Of what is `faint`, only one can be caught.
+   */
+  async hear(
+    text: string,
+    at: Place,
+    {
+      faint = [],
+      kind = "sound",
+      ms = 3000,
+    }: {
+      faint?: Faint[]
+      kind?: string
+      ms?: number
+    } = {},
+  ) {
+    this.journal.add(`${kind}: ${text}`)
+    this.caught = false
+    this.ear?.begin(at, this.fill(text), kind, faint)
+    await this.wait(ms * 0.55)
+    this.ear?.clear()
+    this.said.add({ kind: "sound", text: this.fill(text), who: null })
+    await this.wait(ms * 0.45)
+    if (this.caught) await this.wait(1800)
+    this.ear?.hushed()
   }
 
   async title(lines: string[], tap = "Tryck för att fortsätta", kind = "") {
@@ -1271,19 +1553,26 @@ export class Story {
     return this.title([name, title, time], "Tryck för att börja", "chapter")
   }
 
-  async startMenu(chapterName: string) {
+  async startMenu(chapterName: string, before: string[]) {
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `
       <div class="title-card" data-kind="menu">
         <p>Tre skopor, inte fler</p>
         <p>Ett mord på Hornstulls Bad &amp; Bastu</p>
+        <div class="menu-recap"><b>Det här har hänt</b></div>
         <div class="menu-actions">
           <button class="ui-button ui-filled ui-primary" type="button" data-go="continue"></button>
           <button class="ui-button ui-tonal" type="button" data-go="restart">Börja från början</button>
+          ${canInstall() ? `<button class="ui-button ui-tonal" type="button" data-install>Lägg till på hemskärmen</button>` : ""}
           <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>Kopiera logg</button>
         </div>
       </div>`
     $(screen, '[data-go="continue"]').textContent = `Fortsätt: ${chapterName}`
+    for (const line of before) {
+      const p = document.createElement("p")
+      p.textContent = line
+      $(screen, ".menu-recap").append(p)
+    }
     screen.hidden = false
     this.autoplay(() => $(screen, '[data-go="continue"]').click(), 150)
     const choice = await new Promise<string>((resolve) =>

@@ -13,8 +13,9 @@ import { ch1, ch2, ch3 } from "./hours.ts"
 import { ch4, ch5, ch6 } from "./late.ts"
 import { seedBefore } from "./notebook.ts"
 import type { OnStep } from "./moves.ts"
-import type { Crossroad } from "./paths.ts"
+import { knownFlags, type Crossroad } from "./paths.ts"
 import { DARK, prologue } from "./prologue.ts"
+import { recap } from "./recap.ts"
 import * as saves from "./saves.ts"
 import { LadlesScene, VIEW_WIDTH } from "./scene.ts"
 import { stage, type Ctx } from "./stage.ts"
@@ -175,7 +176,10 @@ if (app) {
       if (replay) story.moves.onStep = replay
       if (
         replay ||
-        (await story.startMenu(chapterName(saved.chapter))) === "continue"
+        (await story.startMenu(
+          chapterName(saved.chapter),
+          recap(saved.chapter, knownFlags(saved.flags)),
+        )) === "continue"
       ) {
         story.restore(saved)
         await play(saved.chapter, saved.from ?? null)
@@ -189,3 +193,6 @@ if (app) {
   }
   Object.assign(window, { ladles: { game, scene, story } })
 }
+
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  void navigator.serviceWorker.register("/sw.js").catch(() => {})

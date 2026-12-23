@@ -316,19 +316,13 @@ export const dawn = async (ctx: Ctx) => {
       bench.push("kullberg")
     }
     for (const who of bench) story.bubble(who, "Kasta på!", 1600)
-    scene.cast("keeper", SPOT.stove, "work", true)
-    story.sound(index > 1 ? "megaSteam" : "steam")
-    await story.wait(700)
-    scene.cast("keeper", SPOT.bucket)
+    await story.throwWater(index > 1 ? "megaSteam" : "steam")
     story.heat(index + 2)
     await story.say("kallfors", line)
   }
   await story.choose(["”Får jag kasta på?”"])
   for (const who of bench) story.bubble(who, "KASTA PÅ!", 1600)
-  scene.cast("keeper", SPOT.stove, "work", true)
-  story.sound("megaSteam")
-  await story.wait(700)
-  scene.cast("keeper", SPOT.bucket)
+  await story.throwWater("megaSteam")
   const agdaLeft = kariLocked(story.flags) && !story.flags.exposed
   if (agdaLeft) scene.remove("agda")
   await story.cutIn("TRE SKOPOR IST KEINE BASTU!", "crack")
@@ -602,7 +596,7 @@ export const epilogue = async (ctx: Ctx) => {
   await story.say(who, "Får jag kasta på?")
   await story.choose(["”Tre skopor, inte fler.”"])
   await story.say("keeper", "Tre skopor, inte fler.")
-  story.sound("steam")
+  await story.throwWater()
   await story.wait(1400)
   const lines = [
     fates[fate],

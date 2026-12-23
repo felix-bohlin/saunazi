@@ -125,7 +125,7 @@ test("continuing puts the player back at the same line", async ({
   await page.locator("[data-panel]").click()
   await expect(page.locator("[data-done]")).toBeVisible()
 
-  await page.getByRole("button", { name: /Förklädet/ }).click()
+  await page.getByRole("button", { name: "Meny" }).click()
   await page.getByRole("button", { name: "Kopiera logg" }).click()
   await expect(page.getByRole("button", { name: "Kopierad!" })).toBeVisible()
   const log = await page.evaluate(() => navigator.clipboard.readText())
@@ -310,10 +310,11 @@ test("a saved hour can be continued from the start menu", async ({
   ).toBeAttached()
 })
 
-test("the sound button switches its icon", async ({ page }, info) => {
+test("the sound can be turned off, and stays off", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.goto("/?from=ch2")
   await page.locator(".title-card").click()
+  await page.getByRole("button", { name: "Meny" }).click()
   const sound = page.getByRole("button", { exact: true, name: "Ljud" })
   await expect(sound).toHaveAttribute("aria-pressed", "true")
   await expect(sound.locator(".icon-sound-on")).toBeVisible()
@@ -321,9 +322,14 @@ test("the sound button switches its icon", async ({ page }, info) => {
   await expect(sound).toHaveAttribute("aria-pressed", "false")
   await expect(sound.locator(".icon-sound-off")).toBeVisible()
   await expect(sound.locator(".icon-sound-on")).toBeHidden()
+
+  await page.reload()
+  await page.locator(".title-card").click()
+  await page.getByRole("button", { name: "Meny" }).click()
+  await expect(sound).toHaveAttribute("aria-pressed", "false")
 })
 
-test("the apron copies a log that survives a reload", async ({
+test("the menu copies a log that survives a reload", async ({
   context,
   page,
 }, info) => {
@@ -333,7 +339,7 @@ test("the apron copies a log that survives a reload", async ({
   await page.locator(".title-card").click()
   await expect(page.locator("[data-text]")).toContainText("Klockan är tolv")
   const copied = async () => {
-    await page.getByRole("button", { name: /Förklädet/ }).click()
+    await page.getByRole("button", { name: "Meny" }).click()
     await page.getByRole("button", { name: "Kopiera logg" }).click()
     await expect(page.getByRole("button", { name: "Kopierad!" })).toBeVisible()
     return page.evaluate(() => navigator.clipboard.readText())
@@ -375,6 +381,7 @@ test("a note is marked at the moment something looked wrong", async ({
     steps: 4,
   })
   await page.mouse.up()
+  await page.getByRole("button", { name: "Meny" }).click()
   await page.getByRole("button", { name: "Något är fel här" }).click()
   await page.getByLabel("Vad är fel här?").fill("Skylten hänger\nsnett")
   await page.getByRole("button", { name: "Spara" }).click()
@@ -437,4 +444,132 @@ test("a toast stays long enough to read, not counting time away", async ({
   await expect(toast).toBeVisible()
   await expect(toast).not.toHaveClass(/is-out/)
   await expect(toast).toBeHidden({ timeout: 10_000 })
+})
+
+/** Like `tapOn`, but also does what is asked, and takes the first answer. */
+const playOn = async (page: Page, until: string) => {
+  await expect(async () => {
+    await page.evaluate(() => {
+      const { moves } = (
+        window as unknown as {
+          ladles: {
+            story: { moves: { answer(kind: string, value?: string): void } }
+          }
+        }
+      ).ladles.story
+      moves.answer("task")
+      moves.answer("choice", "0")
+      moves.answer("tap")
+    })
+    await expect(page.locator(until)).toBeVisible({ timeout: 50 })
+  }).toPass({ intervals: [50], timeout: 30_000 })
+}
+
+const middle = async (page: Page, selector: string, x = 0.5, y = 0.5) => {
+  const box = (await page.locator(selector).boundingBox())!
+  return [box.x + box.width * x, box.y + box.height * y] as const
+}
+
+test("lines can be read again, and coming back tells what has happened", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch1")
+  await tapOn(page, "[data-done]")
+  await page.locator("[data-done]").click()
+  await expect(page.locator("[data-dialog]")).toBeVisible()
+  const before = (await saved(page)).moves
+  await page.getByRole("button", { name: "Läs tillbaka" }).click()
+  await expect(page.locator(".said")).toContainText("Radiotjänst")
+  await expect(page.locator(".said")).toContainText("Grinden till landgången")
+  await page.getByRole("button", { name: "Stäng" }).click()
+  expect((await saved(page)).moves).toBe(before)
+
+  await page.goto("/")
+  await expect(page.locator(".menu-recap p")).toHaveCount(3)
+  await expect(page.locator(".menu-recap")).toContainText("Andreas Empsson")
+})
+
+test("what is faint in the dark is heard by listening there", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=21:30")
+  await playOn(page, "[data-ear]")
+  const swan = page.locator(".heard", { hasText: "Gustav" })
+  await expect(swan).toBeAttached({ timeout: 20_000 })
+  await expect(swan).not.toHaveClass(/is-clear/)
+  await page.mouse.move(...(await middle(page, "[data-ear]", 0.2, 0.82)))
+  await expect(
+    page.locator(".heard.is-clear", { hasText: "nyser" }),
+  ).toBeVisible()
+  // It comes through all the same, but the other faint sound is lost.
+  await expect(swan).toHaveClass(/is-clear/)
+  await expect
+    .poll(async () => (await saved(page)).moves)
+    .toMatch(/ h\w+:faintSneeze$/)
+  const book = () =>
+    page.evaluate(
+      () =>
+        (window as unknown as { ladles: { story: { book: string[] } } }).ladles
+          .story.book,
+    )
+  await expect.poll(book).toContain("d2135")
+  expect(await book()).not.toContain("faintPaper")
+
+  await page.goto("/")
+  await page.getByRole("button", { name: /Fortsätt/ }).click()
+  await expect.poll(book).toContain("faintSneeze")
+})
+
+test("steam is rubbed away before the story goes on", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch4")
+  await tapOn(page, ".steam")
+  const text = page.locator(".closeup-card p")
+  await expect(text).toBeHidden()
+  const before = (await saved(page)).moves
+  await page.mouse.move(...(await middle(page, ".steam", 0.05, 0.1)))
+  await page.mouse.down()
+  for (const [index, y] of [0.1, 0.3, 0.5, 0.7, 0.9].entries()) {
+    const [from, to] = index % 2 ? [0.95, 0.05] : [0.05, 0.95]
+    await page.mouse.move(...(await middle(page, ".steam", from, y)))
+    await page.mouse.move(...(await middle(page, ".steam", to, y)))
+  }
+  await page.mouse.up()
+  await expect(text).toBeVisible()
+  expect((await saved(page)).moves).toBe(before)
+  await expect(async () => {
+    await text.click({ timeout: 500 })
+    await expect(text).toBeHidden({ timeout: 100 })
+  }).toPass()
+  await expect(page.locator("[data-task]")).toContainText("Leta efter Kullberg")
+})
+
+test("water is thrown with a swipe, or with the button", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=19:00")
+  const way = page.locator(".ladles-ladle:not(.is-thrown)")
+  const throws = async () =>
+    (await saved(page)).moves!.split(" ").filter((move) => /^w\w+:/.test(move))
+  await playOn(page, ".ladles-ladle")
+  const [x, y] = await middle(page, "[data-view]", 0.5, 0.6)
+  const swipe = async (by: number) => {
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, y - by, { steps: 4 })
+    await page.mouse.up()
+  }
+  await swipe(20)
+  expect(await throws()).toHaveLength(0)
+  await swipe(80)
+  await expect.poll(throws).toHaveLength(1)
+  await expect(page.locator("[data-throw]")).toHaveCount(0)
+  await expect(way).toBeVisible()
+  await page.getByRole("button", { exact: true, name: "Kasta på" }).click()
+  await expect.poll(throws).toHaveLength(2)
 })
