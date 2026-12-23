@@ -78,7 +78,7 @@ body {
   align-items: center;
   display: grid;
   gap: 0.3rem 0.6rem;
-  grid-template-areas: "date apron mute" "pertti pertti pertti";
+  grid-template-areas: "date apron menu" "pertti pertti pertti";
   grid-template-columns: 1fr auto auto;
 }
 
@@ -131,12 +131,12 @@ body {
   text-align: center;
 }
 
-.ladles-mute {
-  grid-area: mute;
+.ladles-menu {
+  grid-area: menu;
 }
 
-.ladles-mute[aria-pressed="true"] .icon-sound-off,
-.ladles-mute[aria-pressed="false"] .icon-sound-on {
+.menu-sound[aria-pressed="true"] .icon-sound-off,
+.menu-sound[aria-pressed="false"] .icon-sound-on {
   display: none;
 }
 
@@ -439,6 +439,10 @@ body {
   text-transform: uppercase;
 }
 
+.dialog-name:not(:empty) {
+  width: fit-content;
+}
+
 .dialog-name:empty {
   display: none;
 }
@@ -448,6 +452,32 @@ body {
   font-size: 1.02rem;
   line-height: 1.32;
   margin: 0;
+}
+
+/* Small to look at, but as large to hit as any other button. */
+.dialog-back {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  height: 2.75rem;
+  justify-items: end;
+  opacity: 0.55;
+  padding: 0.35rem 0.4rem;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 2.75rem;
+}
+
+.dialog-back svg {
+  height: 1.25rem;
+  width: 1.25rem;
+}
+
+.dialog-body {
+  padding-inline-end: 1.5rem;
 }
 
 .dialog-next {
@@ -481,7 +511,7 @@ body {
   font-family: var(--serif);
   font-size: 0.98rem;
   justify-content: flex-start;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   text-align: start;
   white-space: normal;
 }
@@ -839,6 +869,80 @@ body {
   }
 }
 
+/* Nothing to hit is smaller than a fingertip. */
+.ladles .ui-button {
+  min-height: 2.75rem;
+}
+
+.menu-rows {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.menu-sound svg {
+  height: 1.5rem;
+  width: 1.5rem;
+}
+
+.said {
+  display: grid;
+  font-family: var(--serif);
+  gap: 0.7rem;
+  line-height: 1.35;
+}
+
+.said p {
+  margin: 0;
+}
+
+.said b {
+  display: block;
+  font-family: var(--ui-font-family-body);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.said b[style] {
+  color: color-mix(in srgb, var(--who) 65%, #000);
+}
+
+.said p[data-kind="narration"],
+.said p[data-kind="thought"],
+.said p[data-kind="choice"] {
+  font-style: italic;
+}
+
+.said p[data-kind="radio"],
+.said p[data-kind="sound"] {
+  font-family: var(--typed);
+}
+
+.menu-recap {
+  border-inline-start: 3px solid var(--amber);
+  display: grid;
+  gap: 0.5rem;
+  line-height: 1.4;
+  margin-top: 1.5rem;
+  max-width: 22rem;
+  padding-inline-start: 0.8rem;
+  text-align: start;
+}
+
+.menu-recap b {
+  color: var(--amber);
+}
+
+.ladles .menu-recap p {
+  color: var(--ink);
+  font-size: 1rem;
+  font-style: normal;
+  letter-spacing: 0;
+  margin: 0;
+  opacity: 0.9;
+  text-transform: none;
+}
+
 .book {
   display: grid;
   gap: 0.4rem;
@@ -1055,7 +1159,6 @@ span.book-icon {
 .choices[data-count="4"] .ui-button,
 .choices[data-count="5"] .ui-button {
   font-size: 0.92rem;
-  min-height: 2.4rem;
 }
 
 .ladles .choices[data-kind="testimony"] {
@@ -1163,18 +1266,6 @@ span.book-icon {
   inset: 0;
   position: absolute;
   z-index: 100;
-}
-
-.ladles-wrong {
-  bottom: calc(var(--safe-bottom, 0px) + 0.5rem);
-  inset-inline-end: 0.5rem;
-  opacity: 0.8;
-  position: absolute;
-  z-index: 3;
-}
-
-.ladles[data-mode="intro"] .ladles-wrong {
-  display: none;
 }
 
 .ladles-report {
