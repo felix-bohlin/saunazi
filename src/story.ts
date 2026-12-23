@@ -23,6 +23,7 @@ import { Journal } from "./journal.ts"
 import { chooseLanguage, other, place, t, type Values } from "./language.ts"
 import { Ladle } from "./ladle.ts"
 import { Moves } from "./moves.ts"
+import { paginate } from "./pages.ts"
 import { faceCrop } from "./people.ts"
 import { ENTRIES, KINDS, type About, type EntryId } from "./notebook.ts"
 import {
@@ -172,6 +173,7 @@ export const MARKUP = `
         <b class="dialog-name" data-name data-read-back></b>
         <p class="dialog-text" data-text></p>
       </div>
+      <small class="dialog-page" data-page hidden></small>
       <span class="dialog-next" aria-hidden="true">▼</span>
       <button class="dialog-back" type="button" data-read-back aria-label="${t("Läs tillbaka")}" title="${t("Läs tillbaka")}">${ICONS.back}</button>
     </div>
@@ -212,7 +214,12 @@ export class Story {
   private captions: Caption[] = []
   private faces = new Map<string, string>()
   private typing: number | null = null
-  private full = ""
+  private spoken = ""
+  private pages = [""]
+  private page = 0
+  /** The furthest page of the line that has been shown. */
+  private reached = 0
+  private boxSize = ""
   private taskSpot: Point | null = null
   private words = 0
   private now = 0
@@ -275,6 +282,8 @@ export class Story {
       if (target.closest("[data-read-back]")) this.readBack()
       else if (!target.closest("[data-choice]")) this.next()
     })
+    new ResizeObserver(() => this.refit()).observe($(root, "[data-dialog]"))
+    document.fonts.addEventListener("loadingdone", () => this.refit(true))
     const closeup = $(root, "[data-closeup]")
     let pressed = { x: 0, y: 0 }
     closeup.addEventListener("pointerdown", ({ clientX: x, clientY: y }) => {
@@ -1111,8 +1120,64 @@ export class Story {
       face.src = this.face(who)
       face.style.setProperty("--who", PEOPLE[who].color)
     }
+    this.spoken = text
+    dialog.classList.remove("is-asking")
+    this.split()
+    this.reached = 0
+    this.turnTo(0)
+  }
+
+  /** Splits the line into pages that fit in the box as it is now. */
+  private split() {
+    const dialog = $(this.root, "[data-dialog]")
     const target = $(dialog, "[data-text]")
-    this.full = text
+    const room = target.clientHeight
+    this.boxSize = `${dialog.clientWidth}x${dialog.clientHeight}`
+    // Letters may reach a little below the last line without being cut off.
+    const fits = (part: string) => {
+      target.textContent = part
+      return target.scrollHeight <= room + 4
+    }
+    this.pages = room ? paginate(this.spoken, fits) : [this.spoken]
+  }
+
+  /** Splits the line again if the box or font changed, at the same words. */
+  private refit(always = false) {
+    const dialog = $(this.root, "[data-dialog]")
+    const { clientHeight, clientWidth } = dialog
+    if (!clientHeight) return
+    if (!always && this.boxSize === `${clientWidth}x${clientHeight}`) return
+    const { page, pages, reached } = this
+    this.split()
+    if (this.pages.join("\n") === pages.join("\n")) {
+      if (!this.typing) this.stopTyping()
+      return
+    }
+    const now = (old: number) => {
+      const before = pages.slice(0, old).join(" ").length
+      let end = 0
+      const at = this.pages.findIndex((part) => {
+        end += part.length + 1
+        return end > before + 1
+      })
+      return at < 0 ? this.pages.length - 1 : at
+    }
+    const done = reached === pages.length - 1 && !this.moves.asks("tap")
+    this.reached = done ? this.pages.length - 1 : now(reached)
+    this.turnTo(page === pages.length - 1 && done ? this.reached : now(page))
+    this.stopTyping()
+  }
+
+  private turnTo(page: number) {
+    const dialog = $(this.root, "[data-dialog]")
+    const target = $(dialog, "[data-text]")
+    const count = this.pages.length
+    const text = this.pages[page] ?? ""
+    const number = $(dialog, "[data-page]")
+    this.page = page
+    this.reached = Math.max(this.reached, page)
+    number.hidden = count < 2
+    number.textContent = `${page + 1}/${count}`
     target.textContent = ""
     let index = 0
     if (this.typing) clearInterval(this.typing)
@@ -1128,20 +1193,35 @@ export class Story {
     }, 28)
   }
 
+  /** Turns to a page and shows all of it at once. */
+  private showPage(page: number) {
+    this.turnTo(page)
+    this.stopTyping()
+  }
+
   private stopTyping() {
     if (this.typing) clearInterval(this.typing)
     this.typing = null
-    $(this.root, "[data-text]").textContent = this.full
+    $(this.root, "[data-text]").textContent = this.pages[this.page] ?? ""
     $(this.root, "[data-dialog]").classList.remove("is-typing")
   }
 
   private next() {
-    if (this.moves.asks("choice") || this.steam?.covers) return
+    if (this.steam?.covers) return
+    // With the answers up, a tap leafs through the line they are about.
+    if (this.moves.asks("choice")) {
+      if (this.pages.length > 1)
+        this.showPage((this.page + 1) % this.pages.length)
+      return
+    }
     if (this.typing) {
       this.stopTyping()
       return
     }
-    this.moves.answer("tap")
+    const more = this.page < this.pages.length - 1
+    const reading = $(this.root, "[data-closeup]").hidden
+    if (more && reading && this.moves.asks("tap")) this.turnTo(this.page + 1)
+    else this.moves.answer("tap")
   }
 
   private async line(
@@ -1158,7 +1238,7 @@ export class Story {
     this.lookCloser(about)
     if (who === "pertti") this.countWords(this.fill(text))
     this.autoplay(() => {
-      this.stopTyping()
+      this.showPage(this.pages.length - 1)
       this.next()
     }, 80)
     await this.moves.ask("tap", `${who ?? kind}: ${said}`)
@@ -1209,7 +1289,9 @@ export class Story {
     help?: Pick<Help, "lit">,
   ) {
     if (!keepLine) this.journal.add(`choice: ${options.join(" | ")}`)
-    this.stopTyping()
+    if (keepLine) this.stopTyping()
+    else this.showPage(this.pages.length - 1)
+    $(this.root, "[data-dialog]").classList.add("is-asking")
     const box = $(this.root, "[data-choices]")
     box.innerHTML = options
       .map(
@@ -1224,11 +1306,18 @@ export class Story {
       )
     box.dataset.count = `${options.length}`
     box.dataset.kind = keepLine ? "testimony" : ""
-    this.autoplay(() => $(box, `[data-choice="${auto}"]`).click(), 120)
+    this.autoplay(() => {
+      this.showPage(this.pages.length - 1)
+      $(box, `[data-choice="${auto}"]`).click()
+    }, 120)
     for (const button of box.querySelectorAll<HTMLElement>("[data-choice]"))
-      button.addEventListener("click", () =>
-        this.moves.answer("choice", button.dataset.choice),
-      )
+      button.addEventListener("click", () => {
+        const { choice } = button.dataset
+        // "Next" shows the rest of a statement before it goes on.
+        if (keepLine && choice === "0" && this.reached < this.pages.length - 1)
+          this.showPage(this.reached + 1)
+        else this.moves.answer("choice", choice)
+      })
     const answer = await this.moves.ask("choice", options.join(" | "))
     sfx("click")
     box.innerHTML = ""

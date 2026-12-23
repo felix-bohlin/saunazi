@@ -621,3 +621,67 @@ test.describe("in a browser that is not Swedish", () => {
     expect(await saved(page)).toEqual(before)
   })
 })
+
+test("a long line turns pages, and leaves room for the answers", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.setViewportSize({ height: 560, width: 320 })
+  await page.goto("/?from=19:20")
+  await page.waitForFunction(() => {
+    const { moves } = (
+      window as unknown as {
+        ladles: {
+          story: {
+            moves: { answer(kind: string): void; asks(kind: string): boolean }
+          }
+        }
+      }
+    ).ladles.story
+    const ready = moves.asks("task")
+    moves.answer("task")
+    return ready
+  })
+  await tapOn(page, '[data-choice="1"]')
+  const text = page.locator("[data-text]")
+  const number = page.locator("[data-page]")
+  await expect(number).toHaveText("3/3")
+  await expect(text).toHaveText("Du får två kronor.")
+  const panel = (await page.locator("[data-panel]").boundingBox())!
+  for (const answer of await page.locator("[data-choice]").all()) {
+    const box = (await answer.boundingBox())!
+    expect(box.y).toBeGreaterThanOrEqual(panel.y)
+    expect(box.y + box.height).toBeLessThanOrEqual(panel.y + panel.height)
+  }
+
+  await text.click()
+  await expect(number).toHaveText("1/3")
+  await expect(text).toContainText("Jag skulle vilja be om en liten tjänst.")
+  await page.setViewportSize({ height: 810, width: 1080 })
+  await expect(number).toHaveText("1/2")
+  await page.setViewportSize({ height: 560, width: 320 })
+  await expect(number).toHaveText("1/3")
+  await page.getByRole("button", { name: "Ta emot pengarna." }).click()
+  await expect(page.locator("[data-choice]")).toHaveCount(0)
+})
+
+test("the next statement waits until all of this one has been shown", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.setViewportSize({ height: 460, width: 320 })
+  await page.goto("/?from=dawn")
+  await tapOn(page, ".choices .think")
+  const task = page.locator("[data-task]")
+  const number = page.locator("[data-page]")
+  const next = page.getByRole("button", { name: "Nästa" })
+  await expect(task).toContainText("1/5")
+  await next.click()
+  await expect(task).toContainText("2/5")
+  await expect(number).toHaveText("1/2")
+  await next.click()
+  await expect(number).toHaveText("2/2")
+  await expect(task).toContainText("2/5")
+  await next.click()
+  await expect(task).toContainText("3/5")
+})

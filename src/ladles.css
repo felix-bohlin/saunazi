@@ -38,6 +38,9 @@ body {
 }
 
 .ladles {
+  /* A line's box: four rows of text under a name, or three on a low screen. */
+  --line-box: clamp(6.7rem, 25dvh, 8.3rem);
+
   box-sizing: border-box;
   display: grid;
   gap: 0.4rem;
@@ -618,8 +621,8 @@ body {
   flex-direction: column;
   gap: 0.4rem;
   grid-row: 4;
-  max-height: min(16rem, 50dvh);
-  min-height: 7rem;
+  max-height: min(19rem, 60dvh);
+  min-height: var(--line-box);
   overflow: hidden;
   position: relative;
   z-index: 2;
@@ -634,13 +637,15 @@ body {
   background: var(--paper);
   border-radius: 0.35rem;
   box-shadow: 0 4px 0 rgb(0 0 0 / 0.4);
+  box-sizing: border-box;
   color: var(--paper-ink);
   cursor: pointer;
   display: grid;
   gap: 0.6rem;
   grid-template-columns: auto 1fr;
+  grid-template-rows: minmax(0, 1fr);
   flex-shrink: 0;
-  min-height: 5.2rem;
+  height: var(--line-box);
   padding: 0.55rem 0.65rem;
   position: relative;
 }
@@ -679,10 +684,12 @@ body {
 }
 
 .dialog-text {
+  flex: 1;
   font-family: var(--serif);
   font-size: 1.02rem;
   line-height: 1.32;
   margin: 0;
+  min-height: 0;
 }
 
 /* Small to look at, but as large to hit as any other button. */
@@ -708,6 +715,8 @@ body {
 }
 
 .dialog-body {
+  display: flex;
+  flex-direction: column;
   padding-inline-end: 1.5rem;
 }
 
@@ -719,7 +728,17 @@ body {
   right: 0.45rem;
 }
 
-.dialog.is-typing .dialog-next {
+.dialog-page {
+  bottom: 1.25rem;
+  font-size: 0.75rem;
+  opacity: 0.65;
+  position: absolute;
+  right: 0.4rem;
+}
+
+/* The arrow means that a tap leads on, or to another page. */
+.dialog.is-typing .dialog-next,
+.dialog.is-asking .dialog-page[hidden] + .dialog-next {
   visibility: hidden;
 }
 
@@ -1385,12 +1404,14 @@ span.book-icon {
 }
 
 .choices[data-count="4"],
-.choices[data-count="5"] {
+.choices[data-count="5"],
+.choices[data-count="6"] {
   grid-template-columns: 1fr 1fr;
 }
 
 .choices[data-count="4"] .ui-button,
-.choices[data-count="5"] .ui-button {
+.choices[data-count="5"] .ui-button,
+.choices[data-count="6"] .ui-button {
   font-size: 0.92rem;
 }
 
@@ -1478,6 +1499,14 @@ span.book-icon {
 
 /* A phone on its side has no room for stacked answers under a long line. */
 @media (max-height: 30rem) and (orientation: landscape) {
+  .ladles {
+    --line-box: 5.4rem;
+  }
+
+  .dialog {
+    padding-block: 0.35rem;
+  }
+
   .sheet-foot.sheet-actions {
     grid-template-columns: 1fr auto auto auto;
     padding-block: 0.4rem;
@@ -1509,6 +1538,12 @@ span.book-icon {
 
   .choices:has(> :nth-child(2)) {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .choices[data-count="3"],
+  .choices[data-count="5"],
+  .choices[data-count="6"] {
+    grid-template-columns: 1fr 1fr 1fr;
   }
 
   .choices .ui-button {
