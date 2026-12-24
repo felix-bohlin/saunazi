@@ -1140,7 +1140,7 @@ test("a long line turns pages, and leaves room for the answers", async ({
   await tapOn(page, '[data-choice="1"]')
   const text = page.locator("[data-text]")
   const number = page.locator("[data-page]")
-  await expect(number).toHaveText("3/3")
+  await expect(number).toHaveText("5/5")
   await expect(text).toHaveText("Du får två kronor.")
   const panel = (await page.locator("[data-panel]").boundingBox())!
   for (const answer of await page.locator("[data-choice]").all()) {
@@ -1150,12 +1150,12 @@ test("a long line turns pages, and leaves room for the answers", async ({
   }
 
   await text.click()
-  await expect(number).toHaveText("1/3")
+  await expect(number).toHaveText("1/5")
   await expect(text).toContainText("Jag skulle vilja be om en liten tjänst.")
   await page.setViewportSize({ height: 810, width: 1080 })
   await expect(number).toHaveText("1/2")
   await page.setViewportSize({ height: 560, width: 320 })
-  await expect(number).toHaveText("1/3")
+  await expect(number).toHaveText("1/5")
   await page.getByRole("button", { name: "Ta emot pengarna." }).click()
   await expect(page.locator("[data-choice]")).toHaveCount(0)
 })
@@ -1170,14 +1170,14 @@ test("the next statement waits until all of this one has been shown", async ({
   const task = page.locator("[data-task]")
   const number = page.locator("[data-page]")
   const next = page.getByRole("button", { name: "Nästa" })
-  await expect(task).toContainText("1/5")
-  await next.click()
-  await expect(task).toContainText("2/5")
-  await expect(number).toHaveText("1/2")
-  await next.click()
-  await expect(number).toHaveText("2/2")
-  await expect(task).toContainText("2/5")
-  await next.click()
+  for (const statement of ["1/5", "2/5"]) {
+    await expect(task).toContainText(statement)
+    await expect(number).toHaveText("1/2")
+    await next.click()
+    await expect(number).toHaveText("2/2")
+    await expect(task).toContainText(statement)
+    await next.click()
+  }
   await expect(task).toContainText("3/5")
 })
 
@@ -1564,27 +1564,98 @@ test("the start screens fit, and leave the sauna in view", async ({ page }) => {
   await check("menu")
 })
 
-test("large text stays large", async ({ page }, info) => {
+/** Where everything in here is, and how large its text. */
+const layout = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((top) =>
+    [top, ...top.querySelectorAll("*")]
+      .filter((element) => !element.closest(".menu-sample"))
+      .map((element) => {
+        const { height, width, x, y } = element.getBoundingClientRect()
+        const box = [x, y, width, height].map((side) => side.toFixed(1))
+        const { fontSize } = getComputedStyle(element)
+        return `${element.tagName}.${element.classList} ${box} ${fontSize}`
+      }),
+  )
+
+test("the text is large in the night, and can be made smaller", async ({
+  page,
+}, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.goto("/?from=ch2")
   await page.locator(".title-card").click()
+  const line = page.locator("[data-text]")
+  const letters = () =>
+    line.evaluate((text) => parseFloat(getComputedStyle(text).fontSize))
+  await expect(line).toBeVisible()
+  const large = await letters()
   await page.getByRole("button", { name: "Meny" }).click()
-  const row = page.locator("[data-text-size]")
-  await expect(row).toContainText("av")
-  await row.click()
-  await expect(row).toContainText("på")
-  // Nothing in the menu sticks out, even so on the narrowest of phones.
-  await page.setViewportSize({ height: 568, width: 320 })
-  const wide = await page
-    .locator(
-      ".ladles-drawer :is(.menu-rows, .menu-card, .menu-row, .menu-volume)",
-    )
-    .evaluateAll((boxes) =>
-      boxes.filter((box) => box.scrollWidth > box.clientWidth),
-    )
-  expect(wide).toEqual([])
+  const size = page.getByRole("group", { name: "Text i spelet" })
+  const [small, big] = ["Liten", "Stor"].map((name) =>
+    size.getByRole("button", { exact: true, name }),
+  )
+  await expect(big!).toHaveAttribute("aria-pressed", "true")
+  await small!.click()
+  await expect(small!).toHaveAttribute("aria-pressed", "true")
+  await expect(big!).toHaveAttribute("aria-pressed", "false")
+  expect(await letters()).toBeLessThan(large)
   await page.reload()
-  await expect(page.locator("html")).toHaveClass(/is-large/)
+  await page.locator(".title-card").click()
+  await expect(line).toBeVisible()
+  expect(await letters()).toBeLessThan(large)
+})
+
+test("the size of the text leaves the menu and the start screen be", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  const same = async (selector: string) => {
+    const seen = async (small: boolean) => {
+      await page.evaluate(
+        (on) => document.documentElement.classList.toggle("is-small", on),
+        small,
+      )
+      return layout(page, selector)
+    }
+    await expect(async () =>
+      expect(await seen(false)).toEqual(await seen(true)),
+    ).toPass({ timeout: 10_000 })
+  }
+  for (const viewport of [
+    { height: 664, width: 390 },
+    { height: 390, width: 844 },
+    { height: 568, width: 320 },
+  ]) {
+    await page.setViewportSize(viewport)
+    await page.goto("/?from=ch2")
+    await page.locator(".title-card").click()
+    await page.getByRole("button", { name: "Meny" }).click()
+    await expect(page.locator(".ladles-drawer")).toBeVisible()
+    await same(".ladles-drawer")
+    // Nothing sticks out, with the larger sample too.
+    await page.evaluate(() =>
+      document.documentElement.classList.remove("is-small"),
+    )
+    const wide = await page
+      .locator(
+        ".ladles-drawer :is(.menu-rows, .menu-card, .menu-row, .menu-sample, .menu-volume)",
+      )
+      .evaluateAll((boxes) =>
+        boxes
+          .filter((box) => box.scrollWidth > box.clientWidth)
+          .map((box) => box.className),
+      )
+    expect(wide).toEqual([])
+    await page.goto("/")
+    await expect(page.locator(".title-card.start")).toBeVisible()
+    await same(".title-card.start")
+    await page.getByRole("button", { name: "Börja från början" }).click()
+    await same(".ladles-report .name-card")
+    await page.evaluate(() => localStorage.clear())
+    await page.goto("/?from=prologue")
+    await expect(page.locator('[data-kind="cover"]')).toBeVisible()
+    await same(".title-card.start")
+  }
 })
 
 test("the view fills the sides, and the scene can be tapped there", async ({

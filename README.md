@@ -35,6 +35,10 @@ Only what is shown is translated (`t` in `src/language.ts`, and `fill` in the st
 
 The game follows the browser the first time: Swedish for Swedish browsers, English for all others. The player can switch on the title screen, in the start menu and in the menu.
 
+## The size of the text
+
+The text of the night is large unless the player picks "Liten" under "Text i spelet" in the menu (`src/text-size.ts`). It sets the size of the root, so what belongs to the night is measured in `rem`. The start screens, the menu and the boxes opened from them look the same either way, so they are measured in `px`.
+
 ## Saves and the log
 
 Every move the player makes is recorded in the browser: taps, choices, evidence, looks. "Fortsätt" puts the chapter's beginning back and plays the moves again, without waiting, so the player lands where they made their last one (`src/moves.ts`). Each move carries a fingerprint of what it answered. A line, title or task that has been reworded since still counts, since there was only one way to answer it. If a choice or a question about evidence has changed, or the order has, the story stops at the first move that no longer fits, and the player goes on from there.

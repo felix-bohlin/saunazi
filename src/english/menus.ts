@@ -205,7 +205,9 @@ export const MENUS: Record<string, string> = {
     "Go back to a crossroads and choose differently, and the night may end another way.",
   "Vill du börja från början? Natten du spelar försvinner.":
     "Do you want to start over? You will lose this night.",
-  "Stor text": "Large text",
+  "Text i spelet": "Text in the game",
+  Liten: "Small",
+  Stor: "Large",
   Svårighetsgrad: "Difficulty",
   "En skopa": "One ladle",
   "Två skopor": "Two ladles",
