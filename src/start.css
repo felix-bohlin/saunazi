@@ -1,8 +1,9 @@
 /* The start screens: the title above the sauna, and what to do below it. Only
-   one thing on them is amber, and that is the button that goes on. */
+   one thing on them is amber, and that is the button that goes on. They are
+   measured in px, so that the size of the text in the night leaves them be. */
 
 .game-logo {
-  --size: min(6.6rem, 27vw, 13.5dvh);
+  --size: min(105.6px, 27vw, 13.5dvh);
 
   color: var(--amber);
   /* Lit from the stove below, in bands as if there were few colours. */
@@ -74,14 +75,14 @@
 .start-title::before {
   --to: to bottom;
 
-  bottom: -2rem;
+  bottom: -32px;
   opacity: 0.75;
 }
 
 .start-dock::before {
   --to: to top;
 
-  top: -2.5rem;
+  top: -40px;
 }
 
 .title-card.start {
@@ -104,14 +105,14 @@
 .start-title {
   z-index: 1;
   animation: start-title 0.7s ease-out backwards;
-  padding: clamp(1rem, 4.5dvh, 3rem) 1rem 0;
+  padding: clamp(16px, 4.5dvh, 48px) 16px 0;
 }
 
 .start-title p:nth-child(2) {
   font-family: var(--serif);
-  font-size: min(1.05rem, 4.6vw);
+  font-size: min(16.8px, 4.6vw);
   letter-spacing: 0.01em;
-  margin: 0.7rem 0 0;
+  margin: 11.2px 0 0;
   opacity: 0.85;
   text-shadow: 0 1px 0 #05060c;
 }
@@ -120,23 +121,23 @@
   animation: start-dock 0.5s 0.15s ease-out backwards;
   box-sizing: border-box;
   display: grid;
-  gap: 0.6rem;
+  gap: 9.6px;
   grid-template-columns: minmax(0, 1fr);
-  padding: 0 max(0.75rem, 50% - 12rem) 0.5rem;
+  padding: 0 max(12px, 50% - 192px) 8px;
   width: 100%;
 }
 
 @keyframes start-title {
   from {
     opacity: 0;
-    transform: translateY(-0.75rem);
+    transform: translateY(-12px);
   }
 }
 
 @keyframes start-dock {
   from {
     opacity: 0;
-    transform: translateY(1rem);
+    transform: translateY(16px);
   }
 }
 
@@ -145,7 +146,7 @@
   --edge: #14192a;
 
   border: 0;
-  border-radius: 0.2rem;
+  border-radius: 3.2px;
   box-shadow: 0 4px 0 var(--edge);
   margin-bottom: 4px;
   transition: filter 0.12s;
@@ -162,17 +163,17 @@
   background: var(--amber);
   color: #241405;
   display: grid;
-  font-size: 1.4rem;
+  font-size: 22.4px;
   gap: 0;
   height: auto;
   line-height: 1.15;
-  min-height: 3.6rem;
-  padding-block: 0.4rem;
+  min-height: 57.6px;
+  padding-block: 6.4px;
   place-content: center;
 }
 
 .start-dock .ui-primary small {
-  font-size: 1rem;
+  font-size: 16px;
   margin: 0;
   opacity: 0.75;
 }
@@ -180,16 +181,16 @@
 .start-pair {
   container-type: inline-size;
   display: grid;
-  gap: 0.6rem;
+  gap: 9.6px;
   grid-template-columns: 1fr 1fr;
 }
 
 .ladles .start-dock .ui-tonal {
   background: #2b344f;
   color: var(--ink);
-  font-size: min(1rem, 5.2cqi);
-  min-height: 2.9rem;
-  padding-inline: 0.3rem;
+  font-size: min(16px, 5.2cqi);
+  min-height: 46.4px;
+  padding-inline: 4.8px;
 }
 
 @media (hover: hover) {
@@ -201,9 +202,9 @@
 /* The levels are one thing with three parts, and the picked part is lit. */
 .start-dock .levels {
   background: #14192a;
-  border-radius: 0.25rem;
-  gap: 0.25rem;
-  padding: 0.25rem;
+  border-radius: 4px;
+  gap: 4px;
+  padding: 4px;
 }
 
 .ladles .start-dock .levels .ui-button {
@@ -225,10 +226,10 @@
 
 .ladles .start-dock .levels p {
   color: #d5dcec;
-  font-size: 0.95rem;
+  font-size: 15.2px;
   margin: 0;
   min-height: 4.05em;
-  padding: 0.1rem 0.4rem 0.2rem;
+  padding: 1.6px 6.4px 3.2px;
 }
 
 .start-foot {
@@ -250,9 +251,9 @@
   cursor: pointer;
   display: flex;
   font: inherit;
-  font-size: min(0.95rem, 4.5cqi);
+  font-size: min(15.2px, 4.5cqi);
   gap: 0.4em;
-  min-height: 2.75rem;
+  min-height: 44px;
   padding: 0 0.7em;
   white-space: nowrap;
 }
@@ -264,7 +265,7 @@
 }
 
 .title-card .counted-note {
-  font-size: min(0.85rem, 3.5vw);
+  font-size: min(13.6px, 3.5vw);
   line-height: 1.3;
   margin: 0;
   opacity: 0.8;
@@ -289,22 +290,22 @@
 
 @media (max-height: 50rem) {
   .start-title {
-    padding-top: 1.25rem;
+    padding-top: 20px;
   }
 
   .start-title p:nth-child(2) {
-    margin-top: 0.5rem;
+    margin-top: 8px;
   }
 }
 
 /* On a low screen the names of the levels say enough. */
 @media (max-height: 42rem) {
   .game-logo {
-    --size: min(5rem, 22vw, 17dvh);
+    --size: min(80px, 22vw, 17dvh);
   }
 
   .start-title p:nth-child(2) {
-    margin-top: 0.4rem;
+    margin-top: 6.4px;
   }
 
   .ladles .start-dock .levels p {
@@ -319,23 +320,17 @@
   }
 }
 
-@media (max-height: 50rem) and (orientation: portrait) {
-  .is-large .start-title p:nth-child(2) {
-    display: none;
-  }
-}
-
 /* A phone on its side has the sauna on the left, and the rest beside it. */
 @media (max-height: 30rem) and (orientation: landscape) {
   .title-card.start {
     box-sizing: border-box;
     margin-inline-start: auto;
     max-width: 46%;
-    width: 22rem;
+    width: 352px;
   }
 
   .start-title {
-    padding: 0.75rem 0.5rem 0;
+    padding: 12px 8px 0;
   }
 
   .start-title::before {
@@ -343,8 +338,8 @@
   }
 
   .start-dock {
-    gap: 0.4rem;
-    padding: 0 0.75rem 0.25rem;
+    gap: 6.4px;
+    padding: 0 12px 4px;
     position: static;
   }
 
@@ -355,28 +350,24 @@
       rgb(5 6 12 / 0.8) 80%,
       transparent
     );
-    inset: 0 0 0 calc(100% - min(26rem, 52vw));
+    inset: 0 0 0 calc(100% - min(416px, 52vw));
   }
 
   .game-logo {
-    --size: min(4.6rem, 12vw, 20dvh);
+    --size: min(73.6px, 12vw, 20dvh);
   }
 
   .start-title p:nth-child(2) {
-    font-size: min(1rem, 2.4vw);
-    margin-top: 0.3rem;
-  }
-
-  .is-large .start-title p:nth-child(2) {
-    display: none;
+    font-size: min(16px, 2.4vw);
+    margin-top: 4.8px;
   }
 
   .ladles .start-dock .ui-primary {
-    min-height: 3rem;
+    min-height: 48px;
   }
 
   .title-card .counted-note {
-    font-size: 0.78rem;
+    font-size: 12.5px;
     text-wrap: balance;
   }
 }
