@@ -187,7 +187,7 @@ test("thinking it over leads to the answer, and survives a reload", async ({
   await page.getByRole("button", { name: /Fortsätt: Kapitel I/ }).click()
   await page.getByRole("button", { exact: true, name: "Visa" }).click()
 
-  const join = page.getByRole("button", { name: "Lägg ihop" })
+  const join = page.locator("[data-show]")
   await tapOn(page, ".sheet-actions .think")
   await expect(join).toBeDisabled()
   await think.click()
@@ -233,6 +233,86 @@ test("the apron is sorted by question, for reading and for picking", async ({
   await expect(
     page.getByRole("button", { exact: true, name: "Visa" }),
   ).toBeEnabled()
+})
+
+test("clues are held up in the places they are asked for", async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.addInitScript(() => localStorage.setItem("ladles-level", "2"))
+  await page.goto("/?from=ch1")
+  await tapOn(page, "[data-done]")
+  await page.getByRole("button", { name: /Förklädet/ }).click()
+  await expect(page.locator(".book-use")).toContainText("lägga ihop två")
+  await page.getByRole("button", { name: "Stäng" }).click()
+  await page.locator("[data-done]").click()
+
+  // To a single clue there is one place.
+  const held = page.locator(".held")
+  const think = page.getByRole("button", { name: "Tänk efter" })
+  for (let step = 0; step < 3; step++) {
+    await tapOn(page, ".choices .think")
+    await think.click()
+  }
+  await expect(held).toHaveCount(1)
+  await expect(held).toHaveText(/×$/)
+  await page.locator("[data-show]").click()
+
+  await tapOn(page, ".sheet-actions .think")
+  await expect(held).toHaveText(["Välj en ledtråd i listan", "Välj en till"])
+  const pick = async (id: string) => {
+    const entry = page.locator(`[data-entry="${id}"]`)
+    if (!(await entry.isVisible()))
+      await page
+        .locator("details.book-section", { has: entry })
+        .locator("summary")
+        .click()
+    await entry.click()
+    await expect(entry).toBeInViewport({ ratio: 0.9 })
+  }
+  const join = page.locator("[data-show]")
+  await pick("printsBare")
+  await expect(held).toHaveText([/Spår av bara fötter/, "Välj en till"])
+  await expect(join).toBeDisabled()
+  await pick("tesla")
+  await expect(join).toBeEnabled()
+  // Another takes the last place, and the first stays where it is.
+  await pick("nineToes")
+  await expect(held).toHaveText([/Spår av bara fötter/, /Nio tår/])
+  await page.getByRole("button", { name: "Lägg tillbaka: Nio tår" }).click()
+  await expect(held.nth(1)).toHaveText("Välj en till")
+  await expect(join).toBeDisabled()
+  await pick("nineToes")
+  await join.click()
+  await expect(page.locator("[data-text]")).toContainText("Det var Attila")
+})
+
+test("a tip points at the heat, when it comes up and when it can be raised", async ({
+  page,
+}) => {
+  test.setTimeout(90_000)
+  await page.goto("/?from=ch2")
+  const tip = page.locator("[data-tip]")
+  const pointsAtHeat = async () => {
+    const at = (await page.locator("[data-heat]").boundingBox())!
+    const box = (await tip.boundingBox())!
+    const panel = (await page.locator("[data-panel]").boundingBox())!
+    expect(box.y).toBeGreaterThan(at.y + at.height)
+    expect(box.x + box.width).toBeGreaterThan(at.x + at.width / 2)
+    expect(box.y + box.height).toBeLessThanOrEqual(panel.y)
+  }
+  await tapOn(page, "[data-tip]")
+  await expect(tip).toContainText("hur varmt det är")
+  await pointsAtHeat()
+  await tip.click()
+  await expect(tip).toBeHidden()
+
+  await skipTo(page, ".choices .warm")
+  await expect(tip).toContainText("Vid tre streck")
+  await pointsAtHeat()
+  await page.getByRole("button", { exact: true, name: "Kasta på" }).click()
+  await expect(tip).toBeHidden()
+  await page.getByRole("button", { name: "Lite vatten" }).click()
+  await tapOn(page, ".choices .warm")
+  await expect(tip).toBeHidden()
 })
 
 test("a changed story stops where the old moves no longer fit", async ({

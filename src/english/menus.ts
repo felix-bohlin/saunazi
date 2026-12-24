@@ -149,8 +149,13 @@ export const MENUS: Record<string, string> = {
   "Du valde": "You chose",
   "Inte än": "Not yet",
   Visa: "Show",
-  "Lägg ihop (1 av 2)": "Combine (1 of 2)",
   "Lägg ihop": "Combine",
+  "Visa en ledtråd": "Show a clue",
+  "Lägg ihop två ledtrådar": "Combine two clues",
+  "Här ser du hur varmt det är i bastun. Ju varmare det är, desto svårare är det att ljuga.":
+    "This shows how hot it is in the sauna. The hotter it gets, the harder it is to lie.",
+  "Tryck på ”Kasta på” för att höja värmen. Vid tre streck börjar den som ljuger svettas, men vid fyra går alla ut.":
+    "Tap “Throw water” to raise the heat. At three bars whoever is lying starts to sweat, but at four everyone walks out.",
   "Vi tar det från början igen.": "Let’s take it from the beginning again.",
   "Det här stämmer inte: ”{lie}” Tänk på det här: {clue}":
     "This isn’t true: “{lie}” Think of this: {clue}",
@@ -239,6 +244,11 @@ export const MENUS: Record<string, string> = {
   Avklarat: "Dealt with",
   "Här är det tomt än så länge. Tryck på någon för att titta närmare på dem.":
     "It’s empty here so far. Tap someone to take a closer look at them.",
+  "Här samlas allt du vet. Du får välja bland ledtrådarna när någon ljuger, och lägga ihop två när du ska lista ut något.":
+    "Everything you know is kept here. You will choose from these clues when someone lies, and combine two of them when there is something to work out.",
+  "Välj en ledtråd i listan": "Choose a clue from the list",
+  "Välj en till": "Choose one more",
+  "Lägg tillbaka: {clue}": "Put back: {clue}",
   "1 vald": "1 picked",
   "{count} valda": "{count} picked",
   "De här ledtrådarna har redan lett fram till något annat du vet.":
