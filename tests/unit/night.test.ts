@@ -30,7 +30,7 @@ describe("a night", () => {
     }
   })
 
-  it.each(["Agda", "Attila", "Kallfors", "Kling", "Pertti", "Schwalbe"])(
+  it.each(["Agda", "Attila", "Kallfors", "Kling", "Pertti", "Eisvogel"])(
     "is told to the end to someone called %s",
     async (name) => {
       for (const { endings, told } of await nights(20, { name })) {

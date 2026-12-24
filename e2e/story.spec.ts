@@ -374,7 +374,7 @@ test("a changed story stops where the old moves no longer fit", async ({
 
 for (const [flags, heading] of [
   ["elseMarieIn", "Tre röster"],
-  ["exposed", "Svalan flyger"],
+  ["exposed", "Kungsfiskaren flyger"],
   ["exposed,hold", "Tom lave"],
   ["elseMarieIn,doubt=3", "En olycka"],
   ["doubt=3", "Tre röster"],
@@ -514,7 +514,7 @@ for (const [heading, flags, picks, scenes] of [
     ],
   ],
   [
-    "Svalan flyger",
+    "Kungsfiskaren flyger",
     "exposed",
     ["”Det var en olycka.”", "”Tre skopor, inte fler.”"],
     [

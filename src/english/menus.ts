@@ -26,7 +26,7 @@ export const MENUS: Record<string, string> = {
   "En olycka": "An accident",
   "Alla kastar på": "Everyone throws water",
   "Tom lave": "The empty bench",
-  "Svalan flyger": "The swallow flies",
+  "Kungsfiskaren flyger": "The kingfisher flies",
   "Tre röster": "Three voices",
   "00:00 · Du hotade Vivi och Pertti, men lät dem slippa sedan.":
     "00:00 · You threatened Vivi and Pertti, but let them off later.",
@@ -75,14 +75,14 @@ export const MENUS: Record<string, string> = {
     "When he realised that it was only a poem, he walked straight out into the cold.",
   "Else-Marie låg gömd under däcket och hörde en man säga: ”Ruhig, Herr Empsson.”":
     "Else-Marie was hiding under the deck and heard a man say: “Ruhig, Herr Empsson.”",
-  "Kullberg har sålt ett tips om att någon som kallas Schwalbe svarar något om tre skopor.":
-    "Kullberg sold a tip that someone called Schwalbe answers something about three ladles.",
+  "Kullberg har sålt ett tips om att någon som kallas Eisvogel svarar något om tre skopor.":
+    "Kullberg sold a tip that someone called Eisvogel answers something about three ladles.",
   "Du tog med Else-Marie in som vittne, och nu sitter hon inlåst i omklädningsrummet.":
     "You brought Else-Marie in as a witness, and now she is locked in the changing room.",
   "Du gömde Else-Marie, så de andra vet inte att hon är här.":
     "You hid Else-Marie, so the others don’t know that she is here.",
-  "Det är Agda som är Schwalbe. Hon har hjälpt fyrtioåtta människor över fjärden.":
-    "Agda is Schwalbe. She has helped forty-eight people across the bay.",
+  "Det är Agda som är Eisvogel. Hon har hjälpt fyrtioåtta människor över fjärden.":
+    "Agda is Eisvogel. She has helped forty-eight people across the bay.",
   "Mannen vid stegen trodde att det var Attila, för han svarade alltid rätt på hennes kod.":
     "The man by the ladder thought it was Attila, because he always gave the right answer to her code.",
   "Du har berättat för Kallfors vem hon är.":

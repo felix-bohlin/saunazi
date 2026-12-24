@@ -278,11 +278,11 @@ export const dawn = async (ctx: Ctx) => {
       },
       {
         at: 4,
-        evidence: ["perfectSchwalbe"],
+        evidence: ["perfectEisvogel"],
         run: async () => {
           await story.say(
             "keeper",
-            "Kan ni säga Schwalbe en gång till, direktörn? Ni har så fint uttal.",
+            "Kan ni säga Eisvogel en gång till, direktörn? Ni har så fint uttal.",
           )
           await story.narrate("Han säger det inte en gång till.")
         },

@@ -25,12 +25,12 @@ describe("remark", () => {
   })
 
   it("gives nothing away before the name has come up", () => {
-    for (const name of ["Schwalbe", "Kaltfuß", "Kling", "Else-Marie"]) {
+    for (const name of ["Eisvogel", "Kaltfuß", "Kling", "Else-Marie"]) {
       expect(remark("greeting", name), name).toBeUndefined()
       expect(remark("shout", name), name).toBeUndefined()
     }
-    expect(introduced("schwalbe", "Schwalbe")).toContain("letar efter")
-    expect(introduced("schwalbe", "Kling")).toBeUndefined()
+    expect(introduced("eisvogel", "Eisvogel")).toContain("letar efter")
+    expect(introduced("eisvogel", "Kling")).toBeUndefined()
   })
 })
 
