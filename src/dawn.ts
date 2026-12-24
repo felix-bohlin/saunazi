@@ -423,7 +423,7 @@ export const dawn = async (ctx: Ctx) => {
   scene.setBase({ x: SPOT.ladder.x, y: 122 })
   await story.walk("kallfors", floor(SPOT.ladder.x - 6))
   scene.hiss()
-  story.sound("honk")
+  story.sound("hiss")
   await story.caption("[Gunde väser]", { x: SPOT.ladder.x, y: 150 }, 1400)
   await story.narrate(
     "Gunde har väntat hela natten på en man i träskor. Nu står han där, och han har inte ens skor på sig.",

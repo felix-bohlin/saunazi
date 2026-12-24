@@ -2621,7 +2621,8 @@ export class Story {
       return bubble.who !== "gunde"
     })
     this.scene.flap()
-    sfx(squawk === "HSSSS!" ? "honk" : "quack")
+    if (squawk === "HSSSS!") sfx("hiss")
+    else sfx("quack", squawk.split(" ").length)
     this.bubble("gunde", squawk, 1300)
   }
 
