@@ -740,7 +740,8 @@ export const SFX: Record<SfxName, Play> = {
       attack: 0.002,
       decay: 0.04,
       duration: 0.05,
-      filter: { freq: 500 + Math.random() * 200, type: "lowpass" },
+      // High enough for a phone, which plays nothing of what is low.
+      filter: { freq: 900 + Math.random() * 300, type: "lowpass" },
       gain: 0.16 * amount,
       pan,
       sustain: 0.05,
@@ -750,11 +751,11 @@ export const SFX: Record<SfxName, Play> = {
       attack: 0.002,
       decay: 0.05,
       duration: 0.06,
-      from: 110 + Math.random() * 20,
+      from: 210 + Math.random() * 30,
       gain: 0.07 * amount,
       pan,
       sustain: 0.05,
-      to: 70,
+      to: 140,
       wave: "sine",
     })
   },

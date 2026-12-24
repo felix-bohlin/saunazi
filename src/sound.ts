@@ -64,7 +64,14 @@ const open = () => {
     return
   }
   const out = level(context, 0.8)
-  out.connect(context.destination)
+  // When a lot is heard at once it is held back, rather than left to distort.
+  const limit = context.createDynamicsCompressor()
+  limit.threshold.value = -9
+  limit.knee.value = 6
+  limit.ratio.value = 8
+  limit.attack.value = 0.003
+  limit.release.value = 0.2
+  out.connect(limit).connect(context.destination)
   synth = new Synth(context, out)
   if (music) music.use(synth)
   else music = new Music(synth, () => !muted && !noMusic && !hushed)
