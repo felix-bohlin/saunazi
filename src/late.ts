@@ -2,7 +2,7 @@ import { introduced } from "./namesake.ts"
 import { clogs, deckWindow, ledger, scarf } from "./art.ts"
 import { forced, elseMarieLocked } from "./paths.ts"
 import { give, HATCH_X, overIce, throughHatch } from "./moments.ts"
-import { SPOT } from "./scene.ts"
+import { SPOT } from "./scenery.ts"
 import { floor, lower, openChapter, stage, upper, type Ctx } from "./stage.ts"
 
 export const ch4 = async (ctx: Ctx) => {

@@ -9,34 +9,18 @@ import "./ladles.css"
 import Phaser from "phaser"
 import { keepAwake } from "./awake.ts"
 import { CHAPTERS, chapterName, GAME_TITLE, type Chapter } from "./chapters.ts"
-import { dawn, epilogue } from "./dawn.ts"
-import { ch1, ch2, ch3 } from "./hours.ts"
 import { language, t, untranslated } from "./language.ts"
-import { ch4, ch5, ch6 } from "./late.ts"
+import { tellNight } from "./night.ts"
 import { seedBefore } from "./notebook.ts"
 import type { OnStep } from "./moves.ts"
-import { knownFlags, type Crossroad } from "./paths.ts"
-import { DARK, prologue } from "./prologue.ts"
+import { knownFlags } from "./paths.ts"
 import { recap } from "./recap.ts"
 import * as saves from "./saves.ts"
 import { LadlesScene, VIEW_WIDTH, WIDEST } from "./scene.ts"
-import { backdrop, stage, type Ctx } from "./stage.ts"
-import { MARKUP, NOBODY, Story } from "./story.ts"
+import { startSound } from "./sound.ts"
+import { backdrop } from "./stage.ts"
+import { MARKUP, Story } from "./story.ts"
 import type { Run } from "./tape.ts"
-
-const RUN: Record<
-  Exclude<Chapter, "prologue">,
-  (ctx: Ctx) => Promise<Crossroad | void>
-> = {
-  ch1,
-  ch2,
-  ch3,
-  ch4,
-  ch5,
-  ch6,
-  dawn,
-  epilogue,
-}
 
 /**
  * The size of the canvas. The view is wider than the page's column where there
@@ -60,6 +44,7 @@ const begun = ({ chapter, from, moves }: Run) =>
 const params = new URLSearchParams(location.search)
 const app = document.getElementById("app")
 
+startSound()
 document.documentElement.lang = language
 document.title = t(GAME_TITLE)
 if (language === "en") {
@@ -163,37 +148,6 @@ if (app) {
     splash?.classList.add("is-gone")
     setTimeout(() => splash?.remove(), 500)
     const ctx = { scene, story }
-    const runPrologue = async (from: string | null) => {
-      const beats = prologue(ctx)
-      const start = Math.max(
-        0,
-        beats.findIndex((beat) => beat.at === from),
-      )
-      if (start > 0) {
-        if (!story.name || story.name === NOBODY)
-          story.name = params.get("name") ?? "Saga"
-        story.mode("play")
-      }
-      story.save("prologue", (start > 0 && from) || undefined)
-      for (const beat of beats.slice(start)) await beat.run()
-    }
-    const play = async (
-      first: Chapter,
-      from: string | null = null,
-    ): Promise<void> => {
-      let back: Crossroad | null = null
-      for (const chapter of CHAPTERS.slice(CHAPTERS.indexOf(first))) {
-        if (chapter === "prologue") await runPrologue(from)
-        else {
-          story.save(chapter)
-          back = (await RUN[chapter](ctx)) ?? null
-        }
-      }
-      if (!back) return
-      stage(ctx, { inside: true })
-      if (back === "dark") await play("prologue", DARK)
-      else await play(back)
-    }
     // The replay tool puts a chapter from a pasted log where the save goes.
     const replay = (window as { ladlesStep?: OnStep }).ladlesStep
     const from = replay ? null : params.get("from")
@@ -210,7 +164,7 @@ if (app) {
         ),
         name: params.get("name") ?? "Saga",
       })
-      await play(from)
+      await tellNight(ctx, from)
       return
     }
     const resumed = saves.resumes()
@@ -227,14 +181,15 @@ if (app) {
         )) === "continue"
       ) {
         story.restore(saved)
-        await play(saved.chapter, saved.from ?? null)
+        await tellNight(ctx, saved.chapter, { from: saved.from ?? null })
         return
       }
       saves.forget()
       story.journal.clear()
     }
     saves.forget()
-    await play("prologue", from)
+    const name = params.get("name") ?? "Saga"
+    await tellNight(ctx, "prologue", { from, name })
   }
   Object.assign(window, { ladles: { game, scene, story, untranslated } })
 }

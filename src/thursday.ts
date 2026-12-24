@@ -1,5 +1,5 @@
 import { remark } from "./namesake.ts"
-import { SPOT } from "./scene.ts"
+import { SPOT } from "./scenery.ts"
 import type { Outcome } from "./shots.ts"
 import { comeIn, floor, goOut, type Ctx } from "./stage.ts"
 

@@ -12,9 +12,9 @@ import {
   writeLog,
 } from "./moments.ts"
 import { remark } from "./namesake.ts"
-import { SPOT } from "./scene.ts"
+import { SPOT } from "./scenery.ts"
 import { arrange, backdrop, floor, stage, type Ctx } from "./stage.ts"
-import { type Observation, type Speaker } from "./story.ts"
+import type { Observation, Speaker } from "./story.ts"
 
 type Beat = { at: string; run: () => Promise<void> }
 
@@ -798,7 +798,7 @@ export const prologue = (ctx: Ctx) => {
         )
         story.gain("d2133", true)
         story.clock("21:34")
-        const clogs = window.setInterval(
+        const clogs = setInterval(
           () => story.sound("click", 0.3, FROM.deck),
           420,
         )
@@ -808,7 +808,7 @@ export const prologue = (ctx: Ctx) => {
         )
         story.gain("d2134", true)
         story.clock("21:35")
-        window.clearInterval(clogs)
+        clearInterval(clogs)
         story.sound("honk", 1, FROM.swan)
         scene.hiss()
         await story.hear("[Gunde väser]", FROM.swan, {
@@ -937,14 +937,14 @@ export const prologue = (ctx: Ctx) => {
         }
         story.closeLine()
         story.clock("21:41")
-        const back = window.setInterval(() => story.sound("click", 0.25), 520)
+        const back = setInterval(() => story.sound("click", 0.25), 520)
         await story.caption(
           "[någon i träskor går lugnt därifrån]",
           { x: 280, y: 146 },
           2600,
         )
         story.gain("d2142", true)
-        window.clearInterval(back)
+        clearInterval(back)
         story.clock("21:43")
         void water("..")
         await story.caption(

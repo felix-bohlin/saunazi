@@ -10,7 +10,7 @@ import {
   voices,
 } from "./paths.ts"
 import { cuff, give, slip, thaw } from "./moments.ts"
-import { SPOT } from "./scene.ts"
+import { SPOT } from "./scenery.ts"
 import { finish, type Outcome } from "./shots.ts"
 import {
   comeIn,

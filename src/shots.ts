@@ -9,7 +9,8 @@ import {
   type Flags,
   type SUSPECTS,
 } from "./paths.ts"
-import { ELSEWHERE, INSIDE, SPOT, type Elsewhere } from "./scene.ts"
+import type { Elsewhere } from "./scene.ts"
+import { ELSEWHERE, INSIDE, SPOT } from "./scenery.ts"
 import { floor, lower, stage, upper, type Ctx, type Setting } from "./stage.ts"
 
 type Suspect = (typeof SUSPECTS)[number]

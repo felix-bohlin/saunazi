@@ -26,6 +26,7 @@ import { Clock } from "./clock.ts"
 import { Deduction } from "./deduction.ts"
 import { bridgeAt } from "./bridge.ts"
 import { Ear, type Faint, type Place } from "./ear.ts"
+import { escape } from "./escape.ts"
 import type { Reel, Shot } from "./film.ts"
 import { Heat } from "./heat.ts"
 import { buzz } from "./haptics.ts"
@@ -67,12 +68,12 @@ import { faceCrop } from "./people.ts"
 import { ENTRIES, KINDS, type About, type EntryId } from "./notebook.ts"
 import {
   ATLAS,
-  SPOT,
   type Cast,
   type LadlesScene,
   type Point,
   type Pose,
 } from "./scene.ts"
+import { SPOT } from "./scenery.ts"
 import { Said, type LineKind } from "./said.ts"
 import * as saves from "./saves.ts"
 import type { Mood } from "./audio/music.ts"
@@ -202,7 +203,7 @@ export type Dark = "black" | "blackout" | "city" | "dusk" | "lamp" | "none"
 
 type Person = { color: string; frame: string; name: string }
 
-export const NOBODY = "Badmästarn"
+const NOBODY = "Badmästarn"
 
 const PEOPLE: Record<Speaker, Person> = {
   agda: { color: "#3d5a9a", frame: "agda_stand", name: "Agda" },
@@ -272,13 +273,6 @@ const glance = (text: string) => 900 + text.length * 45
 
 /** And big letters across the screen, which come as a surprise. */
 const shout = (text: string) => Math.max(1300, text.length * 110)
-
-export const escape = (text: string) =>
-  text.replace(
-    /[&<>"]/g,
-    (char) =>
-      ({ '"': "&quot;", "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char] ?? char,
-  )
 
 export const MARKUP = `
 <div class="ladles" data-mode="intro">
