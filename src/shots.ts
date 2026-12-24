@@ -81,11 +81,10 @@ const TRUTH: Record<
   kallfors: ({ scene, story }) => ({
     run: async ({ wait }) => {
       await wait(1300)
-      scene.setShade("folding")
-      story.sound("click", 0.3)
-      await wait(900)
       scene.setShade("folded")
-      await wait(1000)
+      await wait(1700)
+      story.sound("click", 0.3)
+      await wait(700)
       scene.setShade("turned")
       await wait(1300)
     },

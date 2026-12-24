@@ -1,6 +1,6 @@
 import { SPOT } from "./scene.ts"
 import type { Outcome } from "./shots.ts"
-import { floor, type Ctx } from "./stage.ts"
+import { comeIn, floor, goOut, type Ctx } from "./stage.ts"
 
 /** What the keeper decided at dawn, and has to live with a week later. */
 export type Dawn = {
@@ -64,9 +64,9 @@ export const secretKrona = ({ story }: Ctx) =>
   )
 
 /** Kling comes back for a signature. He reads the name, but does not say it. */
-const signature = async ({ scene, story }: Ctx) => {
-  scene.cast("kling", SPOT.saunaDoor, "stand", true)
-  await story.walk("kling", floor(SPOT.bucket.x + 24), "stand", true)
+const signature = async (ctx: Ctx) => {
+  const { scene, story } = ctx
+  await comeIn(ctx, "kling", floor(SPOT.bucket.x + 24))
   await story.say(
     "kling",
     "Jag ska inte störa. Men badmästarn glömde visst att skriva under.",
@@ -86,8 +86,7 @@ const signature = async ({ scene, story }: Ctx) => {
     "Du skriver ditt namn. Han läser det tyst för sig själv och nickar.",
   )
   await story.say("kling", "Så där. Då finns ni.")
-  await story.walk("kling", SPOT.saunaDoor)
-  scene.remove("kling")
+  await goOut(ctx, "kling")
 }
 
 /** Agda's crate on the deck, when she is not the one who comes in. */

@@ -1,5 +1,6 @@
 import { clogs, deckWindow, ledger, scarf } from "./art.ts"
 import { forced, elseMarieLocked } from "./paths.ts"
+import { give, HATCH_X, overIce, throughHatch } from "./moments.ts"
 import { SPOT } from "./scene.ts"
 import { floor, lower, openChapter, stage, upper, type Ctx } from "./stage.ts"
 
@@ -60,17 +61,22 @@ export const ch4 = async (ctx: Ctx) => {
     )
     await story.wait(900)
   }
-  await story.task("Öppna luckan i vedboden", SPOT.woodshed)
+  await story.task("Öppna luckan i vedboden", SPOT.woodshed, { act: "look" })
   story.sound("creak")
   scene.setHatch(true)
   scene.clearPrints()
-  scene.cast("keeper", floor(SPOT.woodshed.x + 12), "stand", true)
+  await scene.walk("keeper", floor(SPOT.woodshed.x + 14), "stand", true)
   await story.say("kullberg", "Gå härifrån! Det är ingen här!")
   await story.say("elseMarie", "Det er greit. Det er bare badmesteren.")
-  scene.cast("elseMarie", floor(SPOT.woodshed.x - 6))
+  story.closeLine()
+  scene.cast("elseMarie", { x: HATCH_X, y: SPOT.deck.y + 30 })
+  await throughHatch(scene, "elseMarie", "up")
+  await story.walk("elseMarie", floor(SPOT.woodshed.x - 10), "stand", false)
   scene.hold("elseMarie", "thermos")
-  scene.cast("kullberg", floor(SPOT.woodshed.x + 31), "stand", true)
+  scene.cast("kullberg", { x: HATCH_X, y: SPOT.deck.y + 30 })
   scene.dress("kullberg", "sack")
+  await throughHatch(scene, "kullberg", "up")
+  await story.walk("kullberg", floor(SPOT.woodshed.x + 31), "stand", true)
   await story.narrate(
     "En ung kvinna i grön jacka klättrar upp genom luckan. Efter henne kommer Kullberg, insvept i en säck och blå om läpparna.",
   )
@@ -259,12 +265,16 @@ export const ch4 = async (ctx: Ctx) => {
   ])
   if (elseMarie === 1) story.happened("tookElseMarieIn")
   if (elseMarie === 0) {
+    story.closeLine()
+    scene.hold("elseMarie", null)
+    await throughHatch(scene, "elseMarie", "down")
     scene.remove("elseMarie")
     story.sound("creak")
     scene.setHatch(false)
     // The thermos is left behind, for anyone to see.
     scene.put("held_thermos", floor(SPOT.woodshed.x + 21))
-    scene.cast("kallfors", floor(SPOT.woodshed.x + 66), "stand", true)
+    scene.cast("kallfors", SPOT.hutDoor, "stand", true)
+    void story.walk("kallfors", floor(SPOT.woodshed.x + 66), "stand", true)
     await story.say(
       "keeper",
       "Med herr Kullberg, direktörn. Han är genomfrusen.",
@@ -302,8 +312,9 @@ export const ch4 = async (ctx: Ctx) => {
     },
   })
   if (elseMarie === 1) {
-    scene.cast("elseMarie", floor(lower(2).x))
+    scene.cast("elseMarie", floor(SPOT.saunaDoor.x + 20), "stand", true)
     scene.hold("elseMarie", "thermos")
+    await story.walk("elseMarie", floor(lower(2).x))
     scene.hold("agda", null)
     await story.narrate(
       "Alla tystnar när hon kommer in. Agda slutar sticka mitt i en maska.",
@@ -454,8 +465,7 @@ export const ch5 = async (ctx: Ctx) => {
     "agda",
     "Pertti, lilla vän, kan du hjälpa mig att räkna maskorna?",
   )
-  scene.hold("agda", null)
-  scene.hold("pertti", "scarf")
+  await give(scene, "agda", "scarf", "pertti")
   await story.narrate(
     "Hon ger honom halsduken, och Pertti läser den som om det var en tidning.",
   )
@@ -470,15 +480,13 @@ export const ch5 = async (ctx: Ctx) => {
     "agda",
     "Kom, lilla vän, så går vi ut. Jag vill titta till isen.",
   )
+  story.closeLine()
   scene.setBase(null)
-  story.dark("lamp")
   story.music("ice")
-  scene.cast("agda", SPOT.ladder)
-  scene.cast("keeper", floor(SPOT.ladder.x - 16))
   scene.remove("kallfors")
-  scene.remove("kullberg")
-  scene.remove("pertti")
-  scene.remove("vivi")
+  void story.walk("agda", SPOT.ladder, "stand", false)
+  await story.walk("keeper", floor(SPOT.ladder.x - 16), "stand", false)
+  story.dark("lamp")
   scene.focus({ x: SPOT.ladder.x, y: 122 })
   story.sound("ice", 0.4)
   await story.wait(1400)
@@ -602,8 +610,9 @@ export const ch5 = async (ctx: Ctx) => {
       "Tack ska ni ha, badmästarn. Då får polisen sin spion och vi får vår olycka. Nu är allt i sin ordning.",
     )
     scene.setDoor(true)
-    scene.cast("vivi", floor(SPOT.saunaDoor.x + 5))
-    scene.cast("pertti", floor(SPOT.saunaDoor.x - 10))
+    scene.hold("pertti", null)
+    void story.walk("vivi", floor(SPOT.saunaDoor.x + 5), "stand", false)
+    await story.walk("pertti", floor(SPOT.saunaDoor.x - 10), "stand", false)
     await story.narrate(
       "Dörren till bastun står på glänt, och Pertti och Vivi har hört alltihop. De ser på dig som om du hade lämnat ytterdörren öppen i januari.",
     )
@@ -779,13 +788,19 @@ export const ch6 = async (ctx: Ctx) => {
         scene.hold("elseMarie", "thermos")
         await story.say("elseMarie", "Du bruker lang tid på å tenke.")
         await story.say("keeper", "Ja.")
-        await story.walk("elseMarie", floor(SPOT.ladder.x), "stand", true)
-        scene.remove("elseMarie")
+        // Past the hole, where the ice bears.
+        await story.walk("elseMarie", floor(292), "stand", false)
+        const away = async () => {
+          await overIce(scene, "elseMarie")
+          scene.remove("elseMarie")
+        }
+        const gone = away()
         scene.setPose("agda", "sit")
         scene.hold("agda", "knitting")
         await story.narrate(
           "Hon går ut över isen med termosen under armen. Ingen i bastun rör sig, men du hör att Agda har börjat sticka igen.",
         )
+        await gone
       } else
         await story.narrate(
           "Du hör henne skruva på locket till termosen där inne. Du smyger därifrån utan ett ljud. Det är du bra på.",
@@ -808,7 +823,13 @@ export const ch6 = async (ctx: Ctx) => {
   const keep = await story.choose(["Behåll kronan.", "Släpp ner den i vaken."])
   if (keep === 1) {
     story.happened("sankTheKrona")
-    story.sound("plink")
+    await scene.toss(
+      ["coin_0", "coin_1", "coin_2", "coin_1"],
+      { x: SPOT.ladder.x + 6, y: SPOT.deck.y - 14 },
+      { x: SPOT.ladder.x + 14, y: SPOT.deck.y + 15 },
+      { arc: 12, s: 0.7 },
+    )
+    story.sound("drip")
     await story.narrate("Den sjunker ljudlöst, och ingen ser det.")
   }
   await story.narrate(
