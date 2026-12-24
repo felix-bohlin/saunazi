@@ -1,3 +1,4 @@
+import { remark } from "./namesake.ts"
 import { SPOT } from "./scene.ts"
 import type { Outcome } from "./shots.ts"
 import { comeIn, floor, goOut, type Ctx } from "./stage.ts"
@@ -85,6 +86,8 @@ const signature = async (ctx: Ctx) => {
   await story.narrate(
     "Du skriver ditt namn. Han läser det tyst för sig själv och nickar.",
   )
+  const shared = remark("signed", story.name)
+  if (shared) await story.say("kling", shared)
   await story.say("kling", "Så där. Då finns ni.")
   await goOut(ctx, "kling")
 }

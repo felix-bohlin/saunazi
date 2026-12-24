@@ -1,3 +1,4 @@
+import { introduced } from "./namesake.ts"
 import { clogs, deckWindow, ledger, scarf } from "./art.ts"
 import { forced, elseMarieLocked } from "./paths.ts"
 import { give, HATCH_X, overIce, throughHatch } from "./moments.ts"
@@ -84,6 +85,8 @@ export const ch4 = async (ctx: Ctx) => {
     "elseMarie",
     "Else-Marie. Jeg er ikke her. Jeg har ikke vært her siden tirsdag. Det er viktig.",
   )
+  const shared = introduced("elseMarie", story.name)
+  if (shared) await story.thought(shared)
   await story.say(
     "kullberg",
     "Hon har legat här under hela kvällen, badmästarn! Rakt under oss, med en filt och en termos!",
@@ -213,6 +216,8 @@ export const ch4 = async (ctx: Ctx) => {
         "kullberg",
         "Jag sålde ett tips i oktober, för femhundra kronor. Det var till en herre som letade efter en kurir. Schwalbe, kallas han visst.",
       )
+      const mine = introduced("schwalbe", story.name)
+      if (mine) await story.thought(mine)
       await story.say(
         "kullberg",
         "På Albatross satt en kurir som hade druckit för mycket. Han sa att Schwalbe går hit på torsdagarna och svarar något om tre skopor. Det var bara fyllesnack, badmästarn! Bara fyllesnack!",

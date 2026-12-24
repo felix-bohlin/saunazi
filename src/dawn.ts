@@ -1,3 +1,4 @@
+import { introduced, remark } from "./namesake.ts"
 import { bun } from "./art.ts"
 import { FRIDAY, NEXT_THURSDAY } from "./chapters.ts"
 import {
@@ -411,6 +412,8 @@ export const dawn = async (ctx: Ctx) => {
   await story.say("kallfors", "Ich bin Oberst von Kaltfuß!")
   await story.wait(900)
   await story.say("pertti", "Kaltfuß.")
+  const mine = introduced("kaltfuss", story.name)
+  if (mine) await story.thought(mine)
   story.heat(null)
   story.music("none")
   story.sound("achtung")
@@ -482,6 +485,8 @@ export const epilogue = async (ctx: Ctx) => {
     "kling",
     "Konstapel Kling från Söderpolisen. I telefon sa de att det var en olycka, och det hoppas jag verkligen. Vem är det som sitter fastfrusen där?",
   )
+  const shared = introduced("kling", story.name)
+  if (shared) await story.thought(shared)
   const reply = await story.choose([
     "”Vår ordförande.”",
     "”Fråga honom själv.”",
@@ -689,12 +694,16 @@ export const epilogue = async (ctx: Ctx) => {
     )
     await story.wait(900)
     await story.say("agda", "God afton, {name}.")
+    const noted = remark("agdaSaysIt", story.name)
+    if (noted) await story.narrate(noted)
   } else {
     await story.narrate(
       "Pertti lägger bullen i din hand och tittar länge på den.",
     )
     await story.wait(900)
     await story.say("pertti", "{name}.")
+    const noted = remark("perttiSaysIt", story.name)
+    if (noted) await story.narrate(noted)
   }
   await story.wait(1200)
   scene.hold("keeper", null)

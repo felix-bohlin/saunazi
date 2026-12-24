@@ -11,6 +11,7 @@ const STORY = new Set([
   "dawn",
   "hours",
   "late",
+  "namesake",
   "notebook",
   "paths",
   "prologue",

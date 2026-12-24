@@ -54,6 +54,7 @@ import {
   type Chore,
 } from "./moments.ts"
 import { Moves } from "./moves.ts"
+import { mistakable } from "./namesake.ts"
 import { paginate } from "./pages.ts"
 import { faceCrop } from "./people.ts"
 import { ENTRIES, KINDS, type About, type EntryId } from "./notebook.ts"
@@ -1364,7 +1365,11 @@ export class Story {
   }
 
   private nameOf(who: Speaker | null, kind: LineKind) {
-    if (who) return who === "keeper" ? this.name : t(PEOPLE[who].name)
+    if (who === "keeper")
+      return mistakable(this.name)
+        ? t("{name} (du)").replace("{name}", this.name)
+        : this.name
+    if (who) return t(PEOPLE[who].name)
     return kind === "radio"
       ? t("Radiotjänst")
       : kind === "thought"

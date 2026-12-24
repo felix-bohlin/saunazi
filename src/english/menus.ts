@@ -145,6 +145,7 @@ export const MENUS: Record<string, string> = {
   "Ingen har sagt något än.": "Nobody has said anything yet.",
   "Jag förstår": "I understand",
   Radiotjänst: "Radiotjänst",
+  "{name} (du)": "{name} (you)",
   "Du tänker": "You think",
   "Du valde": "You chose",
   "Inte än": "Not yet",
