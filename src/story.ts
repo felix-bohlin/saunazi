@@ -3174,14 +3174,17 @@ export class Story {
       const lines = before.map((line) => `<p>${escape(t(line))}</p>`).join("")
       this.open("Det här har hänt", `<div class="said">${lines}</div>`)
     })
-    const choice = await new Promise<string>((resolve) => {
-      $(screen, '[data-go="continue"]').addEventListener("click", () =>
-        resolve("continue"),
-      )
-      $(screen, '[data-go="restart"]').addEventListener("click", () =>
-        this.askRestart(() => resolve("restart")),
-      )
-    })
+    // Listened for on the screen itself. The night goes on before a tap is
+    // done, and what comes up on the screen next would be tapped away by it.
+    const choice = await new Promise<string>((resolve) =>
+      screen.addEventListener("click", (event) => {
+        const { go } =
+          (event.target as HTMLElement).closest<HTMLElement>("[data-go]")
+            ?.dataset ?? {}
+        if (go === "continue") resolve(go)
+        else if (go === "restart") this.askRestart(() => resolve(go))
+      }),
+    )
     this.fadeScreen(rest)
     return choice
   }
