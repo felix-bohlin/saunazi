@@ -10,6 +10,8 @@ const GUST = 5
  */
 export class Ambience {
   fire = false
+  /** Indoors the wind is on the other side of a wall. */
+  sheltered = false
   private synth: Synth
   private readonly awake: () => boolean
   private crackleAt = 0
@@ -55,13 +57,14 @@ export class Ambience {
   }
 
   private gust(at: number) {
-    const low = 260 + Math.random() * 160
+    const indoors = this.sheltered
+    const low = (260 + Math.random() * 160) * (indoors ? 0.75 : 1)
     this.synth.noise({
       at,
       attack: GUST * 0.45,
       duration: GUST * 0.5,
       filter: { freq: low, q: 1.2, to: low * 1.6, type: "bandpass" },
-      gain: 0.1 + Math.random() * 0.08,
+      gain: (0.1 + Math.random() * 0.08) * (indoors ? 0.45 : 1),
       pan: Math.random() * 1.2 - 0.6,
       release: GUST * 0.5,
     })

@@ -2430,3 +2430,61 @@ span.book-icon {
     box-shadow: none;
   }
 }
+
+/* The cover's title keeps to itself, above the sign on the roof. */
+.title-card[data-kind="cover"] > p:first-child {
+  font-size: min(2rem, 9.4vw);
+}
+
+.title-card[data-kind="cover"] > p:nth-child(2) {
+  font-size: min(1.2rem, 5vw);
+}
+
+/* Where there is little room, the names of the levels say enough. */
+@media (max-height: 620px) {
+  .title-card[data-kind="cover"] .levels p {
+    display: none;
+  }
+
+  .title-card[data-kind="cover"] .counted-note {
+    font-size: 0.72rem;
+  }
+}
+
+/* A wrong answer is seen before it is read. */
+.ladles-panel.is-wrong {
+  animation: wince 0.32s ease-out;
+}
+
+@keyframes wince {
+  20% {
+    transform: translateX(-5px);
+  }
+
+  45% {
+    transform: translateX(4px);
+  }
+
+  70% {
+    transform: translateX(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ladles-panel.is-wrong {
+    animation: none;
+  }
+}
+
+/* What is new in the apron since the last look. */
+.book-entry.is-new b::after,
+.book-section.has-new:not([open]) summary span::after {
+  background: #c8452e;
+  border-radius: 50%;
+  content: "";
+  display: inline-block;
+  height: 0.45rem;
+  margin-inline-start: 0.4rem;
+  vertical-align: middle;
+  width: 0.45rem;
+}

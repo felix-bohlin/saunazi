@@ -11,7 +11,7 @@ import {
 import type { BridgeState } from "./bridge.ts"
 import { iceStrips, type IceState } from "./ice.ts"
 import { FLOOR_Y, HEIGHT, WIDTH } from "./layout.ts"
-import { crackle, sfx } from "./sound.ts"
+import { crackle, sfx, shelter } from "./sound.ts"
 import { nearestFree, stepAll, Walker, type Point } from "./walker.ts"
 
 export const ATLAS = "sprites"
@@ -1135,6 +1135,7 @@ export class LadlesScene extends Phaser.Scene {
     let steps = afoot && !this.listening ? 2 : 0
     this.stride = stride
     const view = this.cameras.main.worldView
+    shelter(view.centerX < DOOR.x)
     for (const actor of this.actors.values()) {
       const moving = actor.walking
       const walk = stride % 2

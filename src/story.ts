@@ -370,6 +370,20 @@ const fetchButton = () =>
     ? ""
     : `<button class="ui-button ui-text ui-small" type="button" data-fetch>${t("Hämta en natt")}</button>`
 
+/** How high each of them speaks, where 1 is the keeper. */
+const VOICES: Record<Speaker, number> = {
+  agda: 1.18,
+  attila: 0.92,
+  elseMarie: 1.42,
+  gunde: 0.86,
+  kallfors: 0.68,
+  keeper: 1,
+  kling: 0.8,
+  kullberg: 1.08,
+  pertti: 0.74,
+  vivi: 1.6,
+}
+
 type Bubble = { element: HTMLElement; until: number; who: Speaker }
 type Caption = { at: Point | null; element: HTMLElement }
 
@@ -401,6 +415,8 @@ export class Story {
   private captions: Caption[] = []
   private faces = new Map<string, string>()
   private typing: number | null = null
+  /** How high whoever is talking speaks, if someone is. */
+  private voice = 0
   private spoken = ""
   private pages = [""]
   private page = 0
@@ -513,6 +529,12 @@ export class Story {
       if (button) void this.copyLog(button)
     })
     document.addEventListener("keydown", (event) => this.key(event))
+    // A sheet is heard when it is picked up and when it is put down.
+    const sheet = $(root, "[data-sheet]")
+    new MutationObserver(() => sfx("paper", sheet.hidden ? 0 : 1)).observe(
+      sheet,
+      { attributeFilter: ["hidden"], attributes: true },
+    )
   }
 
   /** Everything a tap can do that a keyboard does not do by itself. */
@@ -1642,6 +1664,7 @@ export class Story {
         )
       else {
         sfx("womp", 0.5)
+        this.wince()
         await this.say(
           statement.who,
           REBUFFS[testimony.misses % REBUFFS.length] ?? "Jaså.",
@@ -1688,10 +1711,20 @@ export class Story {
     )
   }
 
+  /** Shows at a glance that something was wrong, before it is said. */
+  private wince() {
+    const panel = $(this.root, "[data-panel]")
+    panel.classList.remove("is-wrong")
+    void panel.offsetWidth
+    panel.classList.add("is-wrong")
+    this.buzz([30, 50, 30])
+  }
+
   /** A wrong guess. The others notice when there are too many. */
   private async guessed(text: string, values?: Values) {
     this.stats.missed()
     sfx("womp", 0.5)
+    this.wince()
     if (this.level > 1) this.happened("guessed")
     await this.thought(text, values)
     if (this.level === 1) return
@@ -2227,6 +2260,8 @@ export class Story {
       face.style.setProperty("--who", PEOPLE[who].color)
     }
     this.spoken = text
+    this.voice =
+      who && (kind === "line" || kind === "testimony") ? VOICES[who] : 0
     // Whoever sweated is done talking. Their light box would hide a narration.
     dialog.classList.remove("is-asking", "is-sweating")
     this.split()
@@ -2296,6 +2331,7 @@ export class Story {
     rest.textContent = text
     target.append(shown, rest)
     let pause = 0
+    let ticks = 0
     if (this.clockwork.virtual) {
       this.stopTyping()
       return
@@ -2311,6 +2347,8 @@ export class Story {
         pause = stop[0] === "," ? 3 : 7
       }
       shown.data = text.slice(0, index)
+      if (this.voice && ticks++ % 3 === 0 && /\p{L}/u.test(text[from] ?? ""))
+        sfx("voice", this.voice)
       rest.textContent = text.slice(index)
       if (index >= text.length) this.stopTyping()
     }, 28)
@@ -2434,6 +2472,8 @@ export class Story {
     box.dataset.count = `${options.length}`
     box.dataset.kind = keepLine ? "testimony" : faces ? "people" : ""
     this.settle(box)
+    // Answers that are new are heard. A testimony's are always the same.
+    if (!keepLine) sfx("pop", 0.25)
     this.autoplay(() => {
       this.showPage(this.pages.length - 1)
       $(box, `[data-choice="${auto}"]`).click()
