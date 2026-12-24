@@ -2707,6 +2707,7 @@ export class Story {
     for (const old of this.captions) old.element.classList.add("is-gone")
     const element = html(`<div class="caption" data-kind="${kind}"></div>`)
     element.textContent = this.fill(text)
+    element.style.setProperty("--letters", `${element.textContent.length}`)
     if (!at) {
       element.style.left = "50%"
       element.style.top = "45%"
@@ -3049,8 +3050,8 @@ export class Story {
     const screen = this.openScreen()
     screen.innerHTML = `
       <form class="name-card">
-        <p>${escape(t("Du är badmästare på Hornstulls Bad & Bastu. Du ser till att kaminen är varm, att vattnet är kallt och att alla följer reglerna."))}</p>
-        <p>${t("Det är aldrig någon som frågar vad du heter.")}</p>
+        <p>${t("Du är badmästare, och det är aldrig någon som frågar vad du heter.")}</p>
+        <p>${t("Men i natt kommer någon att ropa ditt namn.")}</p>
         <div class="ui-field">
           <label class="ui-label" for="keeper-name">${t("Vad heter du?")}</label>
           <span class="ui-field-container">

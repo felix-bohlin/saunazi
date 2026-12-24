@@ -33,19 +33,20 @@ export const STORY: Record<string, string> = {
   "Ett mord på Hornstulls Bad & Bastu": "A murder at Hornstull Baths & Sauna",
   "Tryck för att börja": "Tap to begin",
   "[flyglarm över vattnet]": "[air-raid siren across the water]",
-  "[någon kastar vatten på heta stenar: kort, kort, långt]":
-    "[someone throws water on hot stones: short, short, long]",
   "[en svan väser]": "[a swan hisses]",
   "[isen spricker]": "[the ice cracks]",
-  "[någon ropar ett namn]": "[someone shouts a name]",
+  "Släck ljuset": "Put out the light",
+  "Gå ut och se efter.": "Go out and look.",
+  "Stanna i vedboden.": "Stay in the woodshed.",
+  "En av de här fem är en mördare, och det är bara du som har fickor.":
+    "One of these five is a murderer, and you are the only one with pockets.",
   "Torsdagen den 25 november 1943": "Thursday 25 November 1943",
-  "Sex timmar tidigare": "Six hours earlier",
-  "Hornstulls Bad & Bastu, Stockholm": "Hornstull Baths & Sauna, Stockholm",
-  "Det är åtta minusgrader ute, och i natt har fjärden börjat frysa. Badet öppnar klockan sex, så du har två timmar på dig att få fart på kaminen.":
-    "It is eight below zero, and last night the bay began to freeze. The baths open at six, so you have two hours to get the stove going.",
+  "Sju timmar tidigare": "Seven hours earlier",
+  "Klockan 21:40 får du välja på riktigt":
+    "At 21:40 you get to choose for real",
   "Tänd kaminen": "Light the stove",
-  "Du har skött den här kaminen i sex vintrar. Den är den enda på pontonen som gör som du säger.":
-    "You have looked after this stove for six winters. Nothing else on the pontoon does what you tell it to.",
+  "Efter sex vintrar är kaminen fortfarande den enda på pontonen som gör som du säger.":
+    "After six winters, the stove is still the only one on the pontoon that does what you tell it to.",
   "Se hur isen ser ut vid stegen": "See how the ice looks by the ladder",
   "God afton, badmästarn. Tror du att isen går att resonera med i kväll?":
     "Good evening, keeper. Do you think the ice can be reasoned with tonight?",
