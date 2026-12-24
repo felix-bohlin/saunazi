@@ -1786,6 +1786,61 @@ test.describe("how hard it is", () => {
   })
 })
 
+test("Kallfors is heard once for each step, and from out of view", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch1")
+  await page.locator(".title-card").click()
+  await expect(page.locator("[data-dialog]")).toBeVisible()
+  const heard = await page.evaluate(async () => {
+    type Spot = { x: number; y: number }
+    const { scene, story } = (
+      window as unknown as {
+        ladles: {
+          scene: {
+            cast: (id: string, at: Spot) => void
+            setBase: (at: Spot) => void
+            snapCamera: () => void
+          }
+          story: { walk: (id: string, to: Spot) => Promise<void> }
+        }
+      }
+    ).ladles
+    const file = "/src/audio/sfx.ts"
+    const { SFX } = (await import(file)) as {
+      SFX: Record<string, (...how: unknown[]) => void>
+    }
+    let sounds = new Set<string>()
+    for (const name of ["click", "clog", "step"]) {
+      const play = SFX[name]!
+      SFX[name] = (...how) => {
+        sounds.add(name)
+        play(...how)
+      }
+    }
+    const walk = async (from: number, to: number, view: number) => {
+      scene.cast("kallfors", { x: from, y: 150 })
+      scene.setBase({ x: view, y: 118 })
+      scene.snapCamera()
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      sounds = new Set()
+      await story.walk("kallfors", { x: to, y: 150 })
+      return [...sounds]
+    }
+    return {
+      barefoot: await walk(90, 150, 116),
+      outOfView: await walk(300, 360, 116),
+      seen: await walk(220, 280, 250),
+    }
+  })
+  expect(heard).toEqual({
+    barefoot: ["step"],
+    outOfView: ["clog"],
+    seen: ["clog"],
+  })
+})
+
 test("they walk to where the next scene has them, and do not jump", async ({
   page,
 }, info) => {
