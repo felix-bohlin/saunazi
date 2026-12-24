@@ -48,11 +48,13 @@ const status = async (saved: string, sent: string) => {
   return (await worker.fetch(request, { ...env, DEV_KEY: saved })).status
 }
 
-const reported = async () => (await ask("report")).json<Report>()
+const reported = async (asked = "") =>
+  (await ask(`report?${asked}`)).json<Report>()
 
 beforeEach(async () => {
   await tables(env.DB)
   await env.DB.batch([
+    env.DB.prepare("DELETE FROM play_mine"),
     env.DB.prepare("DELETE FROM play_events"),
     env.DB.prepare("DELETE FROM play_visits"),
   ])
@@ -72,17 +74,26 @@ it("tells which questions are hard", async () => {
   })
   expect(sent.status).toBe(204)
   const { chapters, choices, questions, totals } = await reported()
-  expect(totals).toEqual({ finished: 0, seconds: 70, visits: 1 })
-  expect(chapters).toEqual([{ chapter: "ch1", seconds: 70, started: 1 }])
+  expect(totals).toEqual({
+    finished: 0,
+    returned: 0,
+    seconds: 70,
+    visits: 1,
+  })
+  expect(chapters).toEqual([
+    { chapter: "ch1", left: 0, seconds: 70, started: 1, visits: 1 },
+  ])
   expect(questions).toEqual([
     {
+      answers: [{ near: false, times: 1, value: "Ladan" }],
       chapter: "ch1",
-      help: 1,
-      level: null,
+      helped: 1,
+      levels: [{ level: null, struggled: 1, visits: 1 }],
       lost: 0,
       near: 0,
       prompt: QUESTION,
       seconds: 40,
+      struggled: 1,
       tries: 2,
       visits: 1,
       wrong: 1,
@@ -104,6 +115,7 @@ it("tells where unfinished nights stopped, once they are over", async () => {
   expect((await reported()).stops).toEqual([
     { chapter: "ch1", prompt: QUESTION, visits: 1 },
   ])
+  expect((await reported()).chapters[0]?.left).toBe(1)
   await send({ events: events({}, {}, { kind: "end", value: "three" }) })
   await env.DB.prepare(
     "UPDATE play_visits SET last_at = last_at - 7200000",
@@ -111,6 +123,79 @@ it("tells where unfinished nights stopped, once they are over", async () => {
   const { endings, stops } = await reported()
   expect(stops).toEqual([])
   expect(endings).toEqual([{ ending: "three", times: 1 }])
+})
+
+/** Another visit, told apart by one letter or number. */
+const other = (letter: string) => letter + VISIT.slice(1)
+
+it("tells what is typical, and not what one long night does to it", async () => {
+  await send({ events: events({ kind: "start", seconds: 10 }) })
+  await send({ events: events({ seconds: 20 }), visit: other("a") })
+  await send({
+    events: events({ kind: "resume", seconds: 9000 }),
+    visit: other("b"),
+  })
+  const { chapters, totals } = await reported()
+  expect(totals).toEqual({ finished: 0, returned: 1, seconds: 20, visits: 3 })
+  expect(chapters[0]).toMatchObject({ seconds: 20, started: 1, visits: 3 })
+})
+
+it("tells about some of the visits", async () => {
+  await send({ events: events({ level: 2 }) })
+  await send({
+    device: "computer",
+    events: events({ kind: "end", value: "three" }),
+    language: "en",
+    visit: other("a"),
+  })
+  const { crowd, totals } = await reported("device=phone&language=sv")
+  expect(totals.visits).toBe(1)
+  expect(crowd).toEqual([
+    { finished: 0, kind: "device", name: "phone", visits: 1 },
+    { finished: 0, kind: "language", name: "sv", visits: 1 },
+    { finished: 0, kind: "level", name: "2", visits: 1 },
+  ])
+  expect((await reported("device=phone&language=en")).totals.visits).toBe(0)
+  expect(await (await ask("report.md?device=phone")).text()).toContain(
+    "only phone",
+  )
+})
+
+it("tells when they play, and how that was before", async () => {
+  await send({ events: events({ kind: "end", value: "three" }) })
+  await send({ events: events({}), visit: other("a") })
+  const day = 86_400_000
+  await env.DB.prepare(
+    "UPDATE play_visits SET started_at = started_at - ? WHERE id = ?",
+  )
+    .bind(8 * day, other("a"))
+    .run()
+  const week = await reported("days=7&zone=60")
+  expect(week.previous?.visits).toBe(1)
+  expect(week.times).toHaveLength(1)
+  expect(week.times[0]).toMatchObject({ finished: 1, visits: 1 })
+  // The day starts at midnight where the reader is, which is 23:00 in UTC.
+  expect((week.times[0]!.at + 3_600_000) % day).toBe(0)
+  expect((await reported("days=90")).previous).toBeNull()
+})
+
+it("leaves out the visits that were the maker's own", async () => {
+  await send({ events: events({ kind: "start" }) })
+  const mark = (method: string, key = "test-key-for-vitest") =>
+    exports.default.fetch(`http://x/api/dev/visits/${VISIT}/mine`, {
+      headers: { authorization: `Bearer ${key}` },
+      method,
+    })
+  expect((await mark("PUT", "wrong")).status).toBe(401)
+  expect((await mark("PUT")).status).toBe(204)
+  const without = await reported()
+  expect(without.totals.visits).toBe(0)
+  expect(without.chapters).toEqual([])
+  expect(without.times).toEqual([])
+  expect(without.visits).toMatchObject([{ id: VISIT, mine: 1 }])
+  expect(await (await ask("report.md")).text()).not.toContain("## Visit")
+  expect((await mark("DELETE")).status).toBe(204)
+  expect((await reported()).totals.visits).toBe(1)
 })
 
 it("counts what is sent twice only once", async () => {

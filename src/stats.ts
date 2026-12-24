@@ -9,22 +9,28 @@ import {
 const OFF = "ladles-stats-off"
 const EVERY = 15_000
 
-export const isCounted = () => {
+const wish = () => {
   try {
-    return localStorage.getItem(OFF) === null
+    return localStorage.getItem(OFF)
   } catch {
-    return true
+    return null
   }
 }
 
-/** Only the wish not to be counted is kept in the browser. */
+export const isCounted = () => wish() !== "1"
+
+/** Only the wish to be counted or not is kept in the browser. */
 export const setCounted = (on: boolean) => {
   try {
-    if (on) localStorage.removeItem(OFF)
-    else localStorage.setItem(OFF, "1")
+    localStorage.setItem(OFF, on ? "0" : "1")
   } catch {
     return
   }
+}
+
+/** Whoever opens /dev makes the game, so they only count if they ask to. */
+export const leaveOutMaker = () => {
+  if (wish() === null) setCounted(false)
 }
 
 /** Nights that nobody plays, or that are only a test, say nothing. */
