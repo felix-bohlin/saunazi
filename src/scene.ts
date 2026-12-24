@@ -11,7 +11,7 @@ import {
 import type { BridgeState } from "./bridge.ts"
 import { iceStrips, type IceState } from "./ice.ts"
 import { FLOOR_Y, HEIGHT, WIDTH } from "./layout.ts"
-import { crackle } from "./sound.ts"
+import { crackle, sfx } from "./sound.ts"
 import { nearestFree, stepAll, Walker, type Point } from "./walker.ts"
 
 export const ATLAS = "sprites"
@@ -268,6 +268,7 @@ export class LadlesScene extends Phaser.Scene {
   private deckLamp!: Phaser.GameObjects.Image
   private fire!: Phaser.GameObjects.Image
   private listening = false
+  private stride = 0
   private focusPoint: Point | null = null
   private base: Point | null = null
   private lift = 0
@@ -1128,10 +1129,31 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   private renderActors() {
+    // A foot comes down each time the walk is back at its first picture.
+    const stride = Math.floor(this.time0 * 6)
+    const afoot = stride !== this.stride && stride % 2 === 0
+    let steps = afoot && !this.listening ? 2 : 0
+    this.stride = stride
+    const view = this.cameras.main.worldView
     for (const actor of this.actors.values()) {
       const moving = actor.walking
-      const walk = Math.floor(this.time0 * 6) % 2
+      const walk = stride % 2
       const outfit = actor.outfit || this.footwear(actor)
+      if (
+        steps &&
+        moving &&
+        !actor.waiting &&
+        view.contains(actor.x, actor.y)
+      ) {
+        steps--
+        const shod =
+          outfit === "clogs" || (actor.look === "kallfors" && !outfit)
+        sfx(
+          shod ? "clog" : "step",
+          0.5 + Math.random() * 0.3,
+          ((actor.x - view.x) / view.width) * 1.2 - 0.6,
+        )
+      }
       const look = outfit ? `${actor.look}-${outfit}` : actor.look
       // Hands that hold something out are not at the sides.
       const pose =
