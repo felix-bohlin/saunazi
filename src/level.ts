@@ -10,6 +10,12 @@ export type Level = (typeof LEVELS)[number]
 /** Nights from before there was a choice were as hard as the hardest is now. */
 export const OLD_LEVEL: Level = 3
 
+/** Whether those who guess wrong are helped without asking. */
+export const helps = (level: Level) => level < 3
+
+/** Whether a wrong guess costs anything. */
+export const counts = (level: Level) => level > 1
+
 const LEVEL = "ladles-level"
 const USUAL: Level = 2
 

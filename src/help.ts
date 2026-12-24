@@ -9,6 +9,23 @@ export type Step = (typeof STEPS)[number]
 export const nextStep = (step?: Step): Step =>
   STEPS[step ? STEPS.indexOf(step) + 1 : 0] ?? "answer"
 
+/** A step closer for those who did not ask, which never goes as far as telling. */
+export const nudged = (step?: Step, least: "few" | "hint" = "hint"): Step =>
+  step === "answer" ? step : step || least === "few" ? "few" : "hint"
+
+/** What to ask for from the apron, and how much help there is with it. */
+export type Asking = {
+  /** What is right, best first, of what the keeper has. */
+  expected: EntryId[]
+  /** What was right the last time, which is picked already. */
+  kept?: EntryId
+  /** Whether to point out that there is help. */
+  lit: boolean
+  /** What has been tried in vain, which is not worth choosing among. */
+  ruledOut?: ReadonlySet<EntryId>
+  step?: Step
+}
+
 const FEW = 6
 
 /**
