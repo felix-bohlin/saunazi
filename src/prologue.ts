@@ -13,7 +13,15 @@ import {
 } from "./moments.ts"
 import { remark } from "./namesake.ts"
 import { SPOT } from "./scenery.ts"
-import { arrange, backdrop, floor, stage, type Ctx } from "./stage.ts"
+import {
+  arrange,
+  backdrop,
+  floor,
+  lower,
+  stage,
+  upper,
+  type Ctx,
+} from "./stage.ts"
 import type { Observation, Speaker } from "./story.ts"
 
 type Beat = { at: string; run: () => Promise<void> }
@@ -123,29 +131,62 @@ export const prologue = (ctx: Ctx) => {
           "Börja",
           "cover",
         )
-        story.dark("black")
-        story.music("none")
-        story.mode("play")
-        story.siren(7)
-        await story.caption("[flyglarm över vattnet]", null, 2200)
-        story.sound("schhh")
-        await story.caption(
-          "[någon kastar vatten på heta stenar: kort, kort, långt]",
-          null,
-          2200,
-        )
-        story.sound("hiss")
-        await story.caption("[en svan väser]", null, 1400)
-        story.sound("ice")
-        await story.caption("[isen spricker]", null, 1400)
-        await story.caption("[någon ropar ett namn]", null, 2200, "shout")
-        await story.wait(600)
-        await story.title([
-          "Torsdagen den 25 november 1943",
-          "Sex timmar tidigare",
-          "Hornstulls Bad & Bastu, Stockholm",
-        ])
         await story.askName()
+        // The keeper puts out the light, and only learns at 21:30 what for.
+        stage(ctx, {
+          clock: DARK,
+          date: THURSDAY,
+          ice: "hole",
+          keeper: SPOT.switch,
+          people: evening,
+        })
+        story.mode("play")
+        story.music("none")
+        story.siren(5)
+        await story.caption("[flyglarm över vattnet]", { x: 214, y: 46 }, 1400)
+        await story.task("Släck ljuset", SPOT.switch, { act: "pull" })
+        story.sound("thud")
+        scene.setSwitch(false)
+        scene.setCityLights(false)
+        story.dark("blackout")
+        void story.ticking(DARK, "21:40", 380)
+        await story.wait(900)
+        scene.hiss()
+        story.sound("hiss")
+        await story.caption("[en svan väser]", { x: 240, y: 150 }, 1300)
+        story.sound("ice")
+        await story.caption("[isen spricker]", { x: 240, y: 140 }, 1300)
+        story.sound("splash")
+        scene.shake(0.4)
+        await story.caption("”{NAME}!”", null, 1900, "name")
+        // Not the choice at 21:40. That one is made when it counts.
+        await story.choose(["Gå ut och se efter.", "Stanna i vedboden."])
+        story.dark("black")
+        await story.wait(500)
+        // The five that are left, with nobody in the seat Attila always takes.
+        stage(ctx, {
+          clock: "23:00",
+          inside: true,
+          keeper: SPOT.stove,
+          people: {
+            agda: upper(4),
+            kallfors: lower(2),
+            kullberg: lower(4),
+            pertti: upper(0),
+            vivi: upper(3),
+          },
+        })
+        story.music("none")
+        await story.narrate(
+          "En av de här fem är en mördare, och det var du som släckte ljuset.",
+        )
+        story.closeLine()
+        story.dark("black")
+        await story.title([
+          "Sju timmar tidigare",
+          "Klockan 21:40 får du välja på riktigt",
+          "Torsdagen den 25 november 1943",
+        ])
       },
     },
     {
@@ -157,9 +198,6 @@ export const prologue = (ctx: Ctx) => {
           ice: "whole",
           keeper: SPOT.woodshed,
         })
-        await story.narrate(
-          "Det är åtta minusgrader ute, och i natt har fjärden börjat frysa. Badet öppnar klockan sex, så du har två timmar på dig att få fart på kaminen.",
-        )
         await story.task("Tänd kaminen", SPOT.stove, {
           act: "light",
           flip: true,
@@ -167,7 +205,7 @@ export const prologue = (ctx: Ctx) => {
         scene.lightFire()
         story.sound("ignite")
         await story.narrate(
-          "Du har skött den här kaminen i sex vintrar. Den är den enda på pontonen som gör som du säger.",
+          "Efter sex vintrar är kaminen fortfarande den enda på pontonen som gör som du säger.",
         )
       },
     },
@@ -178,10 +216,10 @@ export const prologue = (ctx: Ctx) => {
           clock: "16:30",
           ice: "whole",
           keeper: SPOT.stove,
-          people: { agda: SPOT.gangway },
+          people: { agda: { ...SPOT.hutDoor, flip: true } },
         })
+        void story.walk("agda", { x: 262, y: FLOOR_Y }, "stand", true)
         await story.task("Se hur isen ser ut vid stegen", SPOT.ladder)
-        await story.walk("agda", { x: 262, y: FLOOR_Y }, "stand", true)
         await story.say(
           "agda",
           "God afton, badmästarn. Tror du att isen går att resonera med i kväll?",

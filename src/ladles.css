@@ -359,6 +359,26 @@ body {
   letter-spacing: 0.04em;
 }
 
+/* The keeper's own name fills the dark, however long it is. */
+.caption[data-kind="name"] {
+  animation: shouted 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+  color: #fff;
+  font-family: var(--serif);
+  font-size: clamp(16px, min(24vw, 112vw / var(--letters)), 160px);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  max-width: none;
+  white-space: nowrap;
+}
+
+@keyframes shouted {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
 .caption[data-kind="light"] {
   color: #8fb3ff;
 }

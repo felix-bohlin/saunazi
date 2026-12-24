@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest"
 import { ENTRIES } from "../../src/notebook.ts"
-import { askedBefore, updated, updatedLine } from "../../src/renamed.ts"
-import { decode, encode, fingerprint, type Run } from "../../src/tape.ts"
+import {
+  askedBefore,
+  OPENING,
+  updated,
+  updatedLine,
+} from "../../src/renamed.ts"
+import {
+  decode,
+  encode,
+  fingerprint,
+  type Move,
+  type Run,
+} from "../../src/tape.ts"
 
 const move = (kind: "evidence" | "look" | "name" | "note", value: string) =>
   encode({ after: 1, kind, mark: fingerprint(kind), value })
@@ -54,6 +65,45 @@ describe("a night saved before people were renamed", () => {
 
   it("does nothing to a new one", () => {
     expect(updated(now)).toEqual(now)
+  })
+})
+
+/** A night in the prologue, with moves of these kinds. */
+const night = (kinds: Move["kind"][], more: Partial<Run> = {}): Run => ({
+  book: [],
+  chapter: "prologue",
+  flags: {},
+  moves: kinds
+    .map((kind) => encode({ after: 5, kind, mark: "abc", value: "" }))
+    .join(" "),
+  name: "",
+  words: 0,
+  ...more,
+})
+
+const kindsOf = (run: Run) => decode(run.moves!).map(({ kind }) => kind)
+
+describe("a night saved while it still opened with only sounds", () => {
+  const opening = ["name", "task", "choice", "tap", "title"]
+
+  it("goes on from the same spot", () => {
+    const old = night(["level", "title", "title", "name", "tap", "task", "tap"])
+    const now = updated(old)
+    expect(kindsOf(now)).toEqual(["level", "title", ...opening, "task", "tap"])
+    expect(decode(now.moves!)[4]!.mark).toBe(fingerprint(OPENING))
+    expect(updated(now)).toEqual(now)
+  })
+
+  it("goes on if it had only come to the name", () => {
+    const now = updated(night(["title", "title", "name"]))
+    expect(kindsOf(now)).toEqual(["title", ...opening])
+  })
+
+  it("is left alone if it began later or has the new opening", () => {
+    const later = night(["title", "title", "name"], { from: "19:00" })
+    expect(updated(later)).toEqual(later)
+    const fresh = night(["title", "name", "task", "choice", "tap", "title"])
+    expect(updated(fresh)).toEqual(fresh)
   })
 })
 

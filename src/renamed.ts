@@ -1,5 +1,5 @@
 import type { EntryId } from "./notebook.ts"
-import { decode, encode, type Run } from "./tape.ts"
+import { decode, encode, fingerprint, type Move, type Run } from "./tape.ts"
 
 /** Ids from before people were renamed, which saves and old logs still have. */
 const RENAMED: Record<string, string> = {
@@ -46,13 +46,56 @@ const moves = (made: string) => {
   }
 }
 
-/** A run with the names that everyone has now. */
+/** The opening asks this before it goes back to the afternoon. */
+export const OPENING = "Gå ut och se efter. | Stanna i vedboden."
+
+const step = (kind: Move["kind"], asked = "", value = ""): Move => ({
+  after: 0,
+  kind,
+  mark: fingerprint(asked),
+  value,
+})
+
+/**
+ * The night used to open with the sounds in the dark and a second title, and
+ * only then ask for the name. Whoever got past that has seen the new opening
+ * as far as the story knows, and goes on from where they were.
+ */
+const reopened = (made: Move[]) => {
+  const name = made.findIndex(({ kind }) => kind === "name")
+  const before = made.slice(0, Math.max(0, name))
+  const title = before.findLastIndex(({ kind }) => kind === "title")
+  if (before.findIndex(({ kind }) => kind === "title") === title) return made
+  const rest = made.slice(name + 1)
+  // The line about the cold, which is no longer there.
+  const cold = rest.findIndex(({ kind }) => kind === "tap")
+  return [
+    ...before.toSpliced(title, 1),
+    made[name]!,
+    step("task"),
+    step("choice", OPENING, "0"),
+    step("tap"),
+    step("title"),
+    ...(cold < 0 ? rest : rest.toSpliced(cold, 1)),
+  ]
+}
+
+const opening = (run: Run, made: string) => {
+  if (run.chapter !== "prologue" || run.from) return made
+  try {
+    return reopened(decode(made)).map(encode).join(" ")
+  } catch {
+    return made
+  }
+}
+
+/** A run as it would have been saved now. */
 export const updated = (run: Run): Run => ({
   ...run,
   book: run.book.map((id) => renamed(id) as EntryId),
   flags: keys(run.flags),
   ...(run.looked && { looked: keys(run.looked) }),
-  ...(run.moves && { moves: moves(run.moves) }),
+  ...(run.moves && { moves: opening(run, moves(run.moves)) }),
 })
 
 /** What has been reworded where the answer matters, with the latest first. */

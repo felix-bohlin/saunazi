@@ -246,12 +246,14 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 
 ### Cold open
 
-- **What the player sees and hears:** a black screen. Sirens, a water throw, a swan hissing, ice cracking, and a voice shouting something muffled. Then a title card: "Torsdag 25 november 1943, 16:00."
-- **Why it works:** the player now knows something happens in the dark, and the prologue makes them wait for it.
+- **What the player does:** gives the keeper a name ("Men i natt kommer någon att ropa ditt namn"), and puts out the light at 21:30. The swan hisses, the ice cracks, and the name fills the dark. The player chooses to go out or stay, but is not told what comes of it.
+- **What it shows:** the five suspects on the benches at 23:00, with nobody in Attila's seat, and that one of them is a murderer. Then a title card: "Sju timmar tidigare. Klockan 21:40 får du välja på riktigt."
+- **Why it works:** the first thing the player does is what makes the murder possible, and at 21:30 they have to do it again, knowing what follows. When Attila says the name at 19:00, they can guess who will shout it. It works without sound.
+- **What it must not do:** say who dies, or count the first choice as the real one.
 
 ### Prologue: Torsdag (about 15–20 minutes)
 
-- **An ordinary shift, played slowly and cosily.** You name the keeper. You light the stove, scrape the frozen prints (this teaches the deck rule), hand out ladles and take tips. Attila brings your bun and says your name. Everything in the clue map gets planted here as normal life.
+- **An ordinary shift, played slowly and cosily.** You light the stove, scrape the frozen prints (this teaches the deck rule), hand out ladles and take tips. Attila brings your bun and says your name. Everything in the clue map gets planted here as normal life.
 - **The drill:**
   - The lights go out and the player sits through the fifteen minutes as sound, with a few lit details.
   - Your name comes out of the dark, and you choose: go and see, or stay at your post.

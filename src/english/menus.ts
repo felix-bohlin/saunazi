@@ -193,10 +193,10 @@ export const MENUS: Record<string, string> = {
   "Börja från början": "Start over",
   Fortsätt: "Continue",
   "Fortsätt: {chapter}": "Continue: {chapter}",
-  "Du är badmästare på Hornstulls Bad & Bastu. Du ser till att kaminen är varm, att vattnet är kallt och att alla följer reglerna.":
-    "You are the keeper of Hornstull Baths & Sauna. You see to it that the stove is hot, that the water is cold and that everyone follows the rules.",
-  "Det är aldrig någon som frågar vad du heter.":
-    "Nobody ever asks what your name is.",
+  "Du är badmästare, och det är aldrig någon som frågar vad du heter.":
+    "You are the keeper of a sauna, and nobody ever asks what your name is.",
+  "Men i natt kommer någon att ropa ditt namn.":
+    "But tonight someone will shout it.",
   "Vad heter du?": "What is your name?",
   "Ditt namn": "Your name",
   "Det är jag": "That’s me",
