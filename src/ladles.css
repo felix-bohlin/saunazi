@@ -1890,41 +1890,6 @@ span.book-icon {
   flex: 1;
 }
 
-/* For the impatient. */
-.ladles-hurry.ui-button {
-  bottom: calc(var(--safe-bottom, 0px) + 0.5rem);
-  display: none;
-  position: absolute;
-  right: 0.5rem;
-  z-index: 5;
-}
-
-.ladles.is-impatient[data-mode="play"]:not(
-    :has(
-      .choices:not(:empty),
-      .ladles-sheet:not([hidden]),
-      .ladles-closeup:not([hidden])
-    )
-  )
-  .ladles-hurry {
-  display: inline-flex;
-}
-
-[data-impatient] b {
-  color: var(--amber);
-}
-
-.impatient-note {
-  color: var(--amber);
-  font-family: var(--serif);
-  font-size: 0.9rem;
-  line-height: 1.35;
-}
-
-.sheet-card .impatient-note {
-  color: inherit;
-}
-
 .menu-asides {
   flex-wrap: wrap;
 }
@@ -2110,7 +2075,7 @@ span.book-icon {
     min-height: 2.7em;
   }
 
-  .menu-rows :is(.impatient-note, .levels, .menu-help) {
+  .menu-rows :is(.levels, .menu-help) {
     grid-column: 1 / -1;
   }
 }

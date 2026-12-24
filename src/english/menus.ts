@@ -294,10 +294,6 @@ export const MENUS: Record<string, string> = {
   "Det gick inte att kopiera loggen. Markera allt och välj Kopiera.":
     "The log could not be copied. Select all of it and choose Copy.",
   "Markera allt": "Select all",
-  "Till nästa val": "To the next choice",
-  "Otåligt läge": "Impatient mode",
-  "Sysslorna gör sig själva och gåtorna går att hoppa över. Du bestämmer bara det viktiga.":
-    "The chores do themselves and the puzzles can be skipped. You only decide what matters.",
   på: "on",
   av: "off",
   "Tillbaka till mörkret": "Back to the dark",

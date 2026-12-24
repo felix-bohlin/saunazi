@@ -57,8 +57,8 @@ export const lower = (index: number) => BENCH.lower[index] ?? BENCH.lower[0]!
 export const upper = (index: number) => BENCH.upper[index] ?? BENCH.upper[0]!
 export const floor = (x: number) => ({ x, y: FLOOR_Y })
 
-/** The week after sounds lighter only if someone is there to share it with. */
-const after = (flags: Flags) => {
+/** What comes after sounds lighter only with someone to share it with. */
+export const after = (flags: Flags) => {
   const result = ending(flags)
   return result === "all" || result === "three" ? "dawn" : "ice"
 }

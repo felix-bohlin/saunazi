@@ -1172,42 +1172,6 @@ test("the clock is set to when the line was written", async ({
   await expect(page.locator("[data-text]")).toContainText("redan klockan 21:28")
 })
 
-test("the impatient go from choice to choice", async ({ page }, info) => {
-  test.skip(info.project.name !== "phone", "one device is enough")
-  // The wide view is slow to draw here, where there is no graphics card.
-  test.setTimeout(240_000)
-  const errors: string[] = []
-  page.on("pageerror", (error) => errors.push(String(error)))
-  await page.goto("/")
-  await page.getByRole("button", { name: "Otåligt läge" }).click()
-  await expect(page.locator("[data-impatient-note]")).toBeVisible()
-  await page.getByRole("button", { exact: true, name: "Börja" }).click()
-  const card = page.locator(".title-card:visible, .closeup-card:visible")
-  // The sheet comes up over the last title card, once that has been tapped.
-  await expect(async () => {
-    if (await card.count()) await card.click({ timeout: 300 })
-    else await page.locator("[data-panel]").click({ timeout: 300 })
-    await expect(page.locator("#keeper-name")).toBeVisible({ timeout: 50 })
-  }).toPass({ intervals: [50], timeout: 30_000 })
-  await page.getByLabel("Vad heter du?").fill("Saga")
-  await page.getByRole("button", { name: "Det är jag" }).click()
-  const end = page.locator(".end-card h1")
-  const choice = page.locator(
-    '[data-aside="!"]:visible, [data-think]:visible, [data-choice="!"]:visible, [data-choice="0"]:visible, [data-done]:visible, [data-throw]:visible',
-  )
-  const hurry = page.locator("[data-hurry]")
-  await expect(async () => {
-    if (await end.isVisible()) return
-    if (await card.count()) await card.click({ timeout: 300 })
-    else if (await hurry.isVisible()) await hurry.click({ timeout: 300 })
-    else if (await choice.count()) await choice.last().click({ timeout: 300 })
-    await expect(end).toBeVisible({ timeout: 20 })
-  }).toPass({ intervals: [20], timeout: 120_000 })
-  await expect(end).toHaveText("Alla kastar på")
-  expect(errors).toEqual([])
-  await playAgain(page, await recorded(page))
-})
-
 test("the swan flaps and quacks when he is poked", async ({ page }) => {
   await page.goto("/?from=16:00")
   await tapOn(page, "[data-task]:not(:empty)")

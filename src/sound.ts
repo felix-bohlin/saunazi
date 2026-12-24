@@ -1,3 +1,4 @@
+import { Ambience } from "./audio/ambience.ts"
 import { Music, type Mood } from "./audio/music.ts"
 import { SFX, type SfxName } from "./audio/sfx.ts"
 import { level, Synth } from "./audio/synth.ts"
@@ -7,6 +8,8 @@ export type Sound = SfxName
 let context: AudioContext | null = null
 let synth: Synth | null = null
 let music: Music | null = null
+let ambience: Ambience | null = null
+let fire = false
 let mood: Mood = "none"
 let stakes = 0
 let hushed = false
@@ -66,6 +69,10 @@ const open = () => {
   if (music) music.use(synth)
   else music = new Music(synth, () => !muted && !noMusic && !hushed)
   music.play(mood, stakes)
+  if (ambience) ambience.use(synth)
+  else
+    ambience = new Ambience(synth, () => !muted && !hushed && !document.hidden)
+  ambience.fire = fire
 }
 
 /** Where the context was the last time it was checked on. */
@@ -122,6 +129,12 @@ export const playMusic = (next: Mood, at = 0) => {
   mood = next
   stakes = at
   music?.play(next, at)
+}
+
+/** Whether the stove is lit, and can be heard. */
+export const crackle = (on: boolean) => {
+  fire = on
+  if (ambience) ambience.fire = on
 }
 
 /** Silence while the story catches up, whatever the player's own setting. */
