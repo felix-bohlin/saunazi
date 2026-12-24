@@ -1275,7 +1275,6 @@ test("the story can be played with the keyboard", async ({ page }, info) => {
     await page.keyboard.press("Space")
     await expect(page.locator("[data-done]")).toBeVisible({ timeout: 50 })
   }).toPass({ intervals: [50], timeout: 30_000 })
-  await page.waitForTimeout(300)
   await page.keyboard.press("Escape")
   const sheet = page.locator("[data-sheet]")
   await expect(sheet).toBeVisible()
@@ -1373,4 +1372,43 @@ test("the view fills the sides, and the scene can be tapped there", async ({
       timeout: 200,
     })
   }).toPass({ timeout: 10_000 })
+})
+
+test.describe("on a phone held upright", () => {
+  test.use({ viewport: { height: 844, width: 390 } })
+
+  test("a tap meant for the line does not land on what comes up under it", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "one device is enough")
+    await page.goto("/?from=ch1")
+    await expect(page.locator("#splash")).toHaveCount(0)
+    await tapOn(page, "[data-done]")
+    const first = await page.evaluate(() => {
+      const button = document.querySelector("[data-done]")!
+      const box = button.getBoundingClientRect()
+      return {
+        arriving: button.parentElement!.classList.contains("is-arriving"),
+        hit:
+          document.elementFromPoint(
+            box.left + box.width / 2,
+            box.top + box.height / 2,
+          ) === button,
+      }
+    })
+    expect(first).toEqual({ arriving: true, hit: false })
+    // Once it has arrived it is there to be hit, like any other button.
+    await page.locator("[data-done]").click()
+    await expect(page.locator("[data-done]")).toBeHidden()
+  })
+
+  test("a tap beside the menu closes it", async ({ page }, info) => {
+    test.skip(info.project.name !== "phone", "one device is enough")
+    await page.goto("/?from=ch1")
+    await page.locator(".title-card").click()
+    await page.getByRole("button", { name: "Meny" }).click()
+    await expect(page.locator(".sheet-card")).toBeVisible()
+    await page.locator("[data-sheet]").click({ position: { x: 20, y: 20 } })
+    await expect(page.locator(".sheet-card")).toBeHidden()
+  })
 })

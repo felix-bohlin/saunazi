@@ -28,6 +28,7 @@ import { bridgeAt } from "./bridge.ts"
 import { Ear, type Faint, type Place } from "./ear.ts"
 import type { Reel, Shot } from "./film.ts"
 import { Heat } from "./heat.ts"
+import { buzz } from "./haptics.ts"
 import { handful, nextStep, type Step } from "./help.ts"
 import { ICONS } from "./icons.ts"
 import { canInstall, install } from "./install.ts"
@@ -218,8 +219,11 @@ const FILM_CUT = 420
 /** How long a screen takes to fade, in ms, as in `.ladles-screen`. */
 const SCREEN_FADE = 450
 
-/** An answer this soon after a tap, in ms, is the same finger still tapping. */
-const SLIP = 250
+/** How soon after a tap what comes up under the finger is its own, in ms. */
+const HASTE = 600
+
+/** How long answers take to come up, in ms, as in `.choices.is-arriving`. */
+const ARRIVAL = 320
 
 /** Seconds a toast takes to fade, as in `.ladles-toast.is-out`. */
 const TOAST_FADE = 0.4
@@ -345,8 +349,6 @@ export class Story {
   /** The furthest page of the line that has been shown. */
   private reached = 0
   private boxSize = ""
-  /** When the player last tapped to go on. */
-  private tappedAt = -Infinity
   /** Takes away the screen that is fading, if one is. */
   private fading: (() => void) | null = null
   private taskSpot: Point | null = null
@@ -367,6 +369,8 @@ export class Story {
   /** Whether the story waits for something only the player should do. */
   private byHand = false
   private looking: Speaker | null = null
+  /** When the player last tapped to go on, by the page's clock. */
+  private tappedAt = -Infinity
   /** The scene that is playing, and whether it has come to its end. */
   private showing: { ended: boolean } | null = null
   private readonly clockwork: Clock
@@ -467,9 +471,9 @@ export class Story {
     if ((target as HTMLElement).closest("button, input, textarea, summary"))
       return
     if (!box.hidden || !sheet.hidden) return
-    const buttons = [
-      ...this.root.querySelectorAll<HTMLElement>("[data-choices] button"),
-    ]
+    const choices = $(this.root, "[data-choices]")
+    if (choices.classList.contains("is-arriving")) return
+    const buttons = [...choices.querySelectorAll<HTMLElement>("button")]
     if (/^[1-9]$/.test(key)) {
       buttons[Number(key) - 1]?.click()
       return
@@ -591,6 +595,25 @@ export class Story {
       },
       this.hurrying ? 10 : 250,
     )
+  }
+
+  /** Whether the player went on so lately that the finger is still there. */
+  private get hasty() {
+    return (
+      !this.auto &&
+      !this.clockwork.virtual &&
+      performance.now() - this.tappedAt < HASTE
+    )
+  }
+
+  /**
+   * Answers that come up right after a tap are not to be hit by the next one,
+   * which was meant for the line. They arrive first, and can be hit then.
+   */
+  private settle(box: HTMLElement) {
+    if (!this.hasty) return
+    box.classList.add("is-arriving")
+    setTimeout(() => box.classList.remove("is-arriving"), ARRIVAL)
   }
 
   private autoplay(act: () => void, ms: number) {
@@ -881,6 +904,11 @@ export class Story {
     playMusic(mood, stakes)
   }
 
+  /** Lets it be felt in the hand, but only what the player is there for. */
+  private buzz(pattern: number | number[]) {
+    if (!this.auto && !this.clockwork.virtual && !this.hurrying) buzz(pattern)
+  }
+
   /** `from` is where in the dark it comes from, for those with headphones. */
   sound(name: Sound, amount = 1, from?: Place) {
     sfx(name, amount, from ? from[0] * 1.6 - 0.8 : 0)
@@ -909,6 +937,7 @@ export class Story {
     const spec = ENTRIES[id]
     this.toast(KINDS[spec.kind], spec.text)
     sfx(spec.kind === "deduction" ? "star" : "sparkle", 0.5)
+    this.buzz(spec.kind === "deduction" ? [20, 60, 30] : 20)
     return true
   }
 
@@ -1311,6 +1340,7 @@ export class Story {
     void this.root.offsetWidth
     this.root.classList.add("is-shaking")
     slam()
+    this.buzz([35, 40, 90])
     await this.wait(ms)
     cut.hidden = true
   }
@@ -2247,14 +2277,13 @@ export class Story {
       )
     box.dataset.count = `${options.length}`
     box.dataset.kind = keepLine ? "testimony" : faces ? "people" : ""
+    this.settle(box)
     this.autoplay(() => {
       this.showPage(this.pages.length - 1)
       $(box, `[data-choice="${auto}"]`).click()
     }, 120)
     for (const button of box.querySelectorAll<HTMLElement>("[data-choice]"))
       button.addEventListener("click", () => {
-        // An answer that came up under a finger was not what it meant to tap.
-        if (!this.auto && performance.now() - this.tappedAt < SLIP) return
         const { choice } = button.dataset
         // "Next" shows the rest of a statement before it goes on.
         if (keepLine && choice === "0" && this.reached < this.pages.length - 1)
@@ -2263,6 +2292,7 @@ export class Story {
       })
     const answer = await this.moves.ask("choice", options.join(" | "))
     sfx("click")
+    this.buzz(8)
     box.innerHTML = ""
     if (answer === ASKS) {
       this.journal.add("> thinks it over")
@@ -2364,6 +2394,7 @@ export class Story {
     const box = $(this.root, "[data-choices]")
     box.innerHTML = `<button class="ui-button ui-tonal" type="button" data-done></button>`
     $(box, "[data-done]").textContent = this.fill(button)
+    this.settle(box)
     $(box, "[data-done]").addEventListener("click", () =>
       this.moves.answer("done"),
     )
@@ -2555,7 +2586,11 @@ export class Story {
     box.innerHTML = measured
       ? `<button class="ui-button ui-tonal" type="button" data-throw="1">${t("Lite vatten")}</button><button class="ui-button ui-tonal" type="button" data-throw="2">${t("Mycket vatten")}</button>`
       : `<button class="ui-button ui-filled ui-primary" type="button" data-throw="1">${t("Kasta på")}</button>`
-    const toss = (force = 1) => this.moves.answer("task", `${force}`)
+    this.settle(box)
+    const toss = (force = 1) => {
+      this.buzz(force > 1 ? 30 : 15)
+      this.moves.answer("task", `${force}`)
+    }
     for (const button of box.querySelectorAll<HTMLElement>("[data-throw]"))
       button.addEventListener("click", () => toss(Number(button.dataset.throw)))
     const ladle = new Ladle(
@@ -2651,6 +2686,9 @@ export class Story {
       $(screen, `[data-line="${index}"]`).textContent = this.fill(line)
     })
     this.showImpatient()
+    // A title that came up under a tapping finger stays to be read.
+    const hasty = this.hasty
+    const shownAt = performance.now()
     const go = (event: Event) => {
       if (
         (event.target as Element).closest(
@@ -2658,6 +2696,9 @@ export class Story {
         )
       )
         return
+      if (hasty && event.isTrusted && performance.now() - shownAt < ARRIVAL)
+        return
+      this.tappedAt = performance.now()
       this.moves.answer("title")
     }
     screen.addEventListener("click", go)
@@ -2767,7 +2808,7 @@ export class Story {
         <div class="ui-field">
           <label class="ui-label" for="keeper-name">${t("Vad heter du?")}</label>
           <span class="ui-field-container">
-            <input id="keeper-name" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="${t("Ditt namn")}" required>
+            <input id="keeper-name" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" enterkeyhint="done" spellcheck="false" placeholder="${t("Ditt namn")}" required>
           </span>
         </div>
         <button class="ui-button ui-filled ui-primary" type="submit">${t("Det är jag")}</button>

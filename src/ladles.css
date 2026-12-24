@@ -2099,8 +2099,7 @@ span.book-icon {
   animation: rise 0.2s ease-out;
 }
 
-.dialog,
-.choices > * {
+.dialog {
   animation: rise 0.16s ease-out;
 }
 
@@ -2114,8 +2113,7 @@ span.book-icon {
 @media (prefers-reduced-motion: reduce) {
   .sheet-card,
   .name-card,
-  .dialog,
-  .choices > * {
+  .dialog {
     animation: none;
   }
 }
@@ -2233,5 +2231,101 @@ span.book-icon {
 @media (prefers-reduced-motion: reduce) {
   .film-paper {
     animation: none;
+  }
+}
+
+/* Answers that came up under a tapping finger are seen first and hit after. */
+.choices.is-arriving {
+  animation: arrive 0.32s ease-out;
+  pointer-events: none;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choices.is-arriving {
+    animation: none;
+  }
+}
+
+/* A line that is tapped gives a little, like the buttons do. */
+.dialog:active {
+  transform: translateY(1px);
+}
+
+/* Two lines of about the same length, not a long one and a stray word. */
+.ladles-task,
+.title-card > p,
+.caption,
+.heard,
+.film-slug,
+.end-card h1,
+.sheet-card.is-picking h2 {
+  text-wrap: balance;
+}
+
+/* A phone's keyboard covers the bottom, so the card moves up out of it. */
+.ladles-screen {
+  padding-bottom: calc(1.5rem + var(--keyboard, 0px));
+}
+
+/* A shade at the edge of a list says that there is more that way. */
+@supports (timeline-scope: --sheet) {
+  .sheet-card,
+  .end-card {
+    --shade: rgb(42 33 24 / 0.45);
+
+    timeline-scope: --sheet;
+  }
+
+  .sheet-card.is-dark {
+    --shade: #000;
+  }
+
+  .sheet-body {
+    scroll-timeline: --sheet block;
+  }
+
+  .sheet-head,
+  .sheet-foot {
+    animation: linear both;
+    animation-timeline: --sheet;
+    position: relative;
+    z-index: 1;
+  }
+
+  .sheet-head {
+    animation-name: more-above;
+  }
+
+  .sheet-foot {
+    animation-name: more-below;
+  }
+}
+
+@keyframes more-above {
+  0% {
+    box-shadow: none;
+  }
+
+  4%,
+  100% {
+    box-shadow: 0 0.7rem 0.6rem -0.6rem var(--shade);
+  }
+}
+
+@keyframes more-below {
+  0%,
+  96% {
+    box-shadow: 0 -0.7rem 0.6rem -0.6rem var(--shade);
+  }
+
+  100% {
+    box-shadow: none;
   }
 }
