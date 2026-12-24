@@ -141,8 +141,6 @@ export const MENUS: Record<string, string> = {
   "Lägg till på hemskärmen": "Add to home screen",
   Felsökning: "Troubleshooting",
   "Något är fel här": "Something is wrong here",
-  "Ljudet är av": "Sound is off",
-  "Ljudet är på": "Sound is on",
   "Det här har sagts": "What has been said",
   "Ingen har sagt något än.": "Nobody has said anything yet.",
   "Jag förstår": "I understand",
@@ -298,8 +296,6 @@ export const MENUS: Record<string, string> = {
   av: "off",
   "Tillbaka till mörkret": "Back to the dark",
   Musik: "Music",
-  "Musiken är på": "The music is on",
-  "Musiken är av": "The music is off",
   "Hoppa över": "Skip",
   "Nu har de slutat lyssna på mig, och någon annan får ta över.":
     "Now they have stopped listening to me, and someone else has to take over.",

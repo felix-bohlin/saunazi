@@ -523,23 +523,44 @@ test("a saved hour can be continued from the start menu", async ({
   ).toBeAttached()
 })
 
-test("the sound can be turned off, and stays off", async ({ page }, info) => {
+test("the sound is turned down with a slider, and stays there", async ({
+  page,
+}, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.goto("/?from=ch2")
   await page.locator(".title-card").click()
   await page.getByRole("button", { name: "Meny" }).click()
-  const sound = page.getByRole("button", { exact: true, name: "Ljud" })
-  await expect(sound).toHaveAttribute("aria-pressed", "true")
-  await expect(sound.locator(".icon-sound-on")).toBeVisible()
-  await sound.click()
-  await expect(sound).toHaveAttribute("aria-pressed", "false")
-  await expect(sound.locator(".icon-sound-off")).toBeVisible()
-  await expect(sound.locator(".icon-sound-on")).toBeHidden()
+  const sound = page.getByRole("slider", { name: "Ljud" })
+  const music = page.getByRole("slider", { name: "Musik" })
+  const field = page.locator(".menu-volume", { has: sound })
+  await expect(sound).toHaveValue("100")
+  await expect(field.locator(".icon-sound-on")).toBeVisible()
+  await music.press("ArrowLeft")
+  await music.press("ArrowLeft")
+  await expect(music).toHaveValue("90")
+  await expect(music).toHaveAttribute("aria-valuetext", "90 %")
+  await sound.press("Home")
+  await expect(sound).toHaveValue("0")
+  await expect(field.locator(".icon-sound-off")).toBeVisible()
+  await expect(field.locator(".icon-sound-on")).toBeHidden()
 
   await page.reload()
   await page.locator(".title-card").click()
   await page.getByRole("button", { name: "Meny" }).click()
-  await expect(sound).toHaveAttribute("aria-pressed", "false")
+  await expect(sound).toHaveValue("0")
+  await expect(music).toHaveValue("90")
+})
+
+test("a phone where the sound was off still has it off", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.addInitScript(() => localStorage.setItem("ladles-muted", "1"))
+  await page.goto("/?from=ch2")
+  await page.locator(".title-card").click()
+  await page.getByRole("button", { name: "Meny" }).click()
+  await expect(page.getByRole("slider", { name: "Ljud" })).toHaveValue("0")
+  await expect(page.getByRole("slider", { name: "Musik" })).toHaveValue("100")
 })
 
 test("the sound comes back on a phone that stops it", async ({ page }) => {
@@ -583,11 +604,11 @@ test("the sound comes back on a phone that stops it", async ({ page }) => {
   await menu.click()
   expect(await phone()).toMatchObject({ made: 1, session: "playback" })
 
-  const sound = page.getByRole("button", { exact: true, name: "Ljud" })
-  await sound.click()
+  const sound = page.getByRole("slider", { name: "Ljud" })
+  await sound.press("Home")
   expect((await phone()).session).toBe("ambient")
   await set({ state: "interrupted" })
-  await sound.click()
+  await sound.press("End")
   expect(await phone()).toMatchObject({
     made: 1,
     session: "playback",
@@ -596,7 +617,7 @@ test("the sound comes back on a phone that stops it", async ({ page }) => {
 
   await set({ stuck: true })
   await expect(async () => {
-    await sound.click()
+    await sound.press("End")
     expect((await phone()).made).toBe(2)
   }).toPass({ intervals: [600] })
 })
