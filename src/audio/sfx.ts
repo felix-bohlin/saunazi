@@ -1,6 +1,8 @@
 import { midiToHz, type Synth } from "./synth.ts"
 
 export type SfxName =
+  | "paper"
+  | "voice"
   | "clog"
   | "step"
   | "achtung"
@@ -234,6 +236,41 @@ export const SFX: Record<SfxName, Play> = {
   chime: (synth, at, _amount, pan) => {
     bell(synth, at, 88, 0.12, pan)
     bell(synth, at + 0.09, 95, 0.1, pan)
+  },
+  /** A sheet of paper, picked up or put down. */
+  paper: (synth, at, amount) => {
+    synth.noise({
+      at,
+      attack: 0.03,
+      decay: 0.09,
+      duration: 0.12,
+      filter: {
+        freq: amount > 0.5 ? 1800 : 3200,
+        q: 0.8,
+        to: amount > 0.5 ? 3600 : 1500,
+        type: "bandpass",
+      },
+      gain: 0.09,
+      release: 0.05,
+      sustain: 0.2,
+    })
+  },
+  /** One syllable of someone talking. The amount is how high they speak. */
+  voice: (synth, at, amount) => {
+    const hz = 260 * amount * (0.96 + Math.random() * 0.08)
+    synth.tone({
+      at,
+      attack: 0.004,
+      decay: 0.04,
+      duration: 0.05,
+      filter: { freq: 1800, type: "lowpass" },
+      from: hz,
+      gain: 0.035,
+      release: 0.02,
+      sustain: 0.3,
+      to: hz * 0.94,
+      wave: "square",
+    })
   },
   /** A wooden sole on a wooden floor. */
   clog: (synth, at, amount, pan) =>
@@ -487,14 +524,14 @@ export const SFX: Record<SfxName, Play> = {
     }
   },
   plink: (synth, at, _amount, pan) => bell(synth, at, 91, 0.12, pan),
-  pop: (synth, at, _amount, pan) => {
+  pop: (synth, at, amount, pan) => {
     synth.tone({
       at,
       attack: 0.002,
       decay: 0.05,
       duration: 0.06,
       from: 520,
-      gain: 0.12,
+      gain: 0.12 * Math.min(1, 0.4 + amount),
       pan,
       sustain: 0.05,
       to: 1100,

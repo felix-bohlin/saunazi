@@ -11,7 +11,8 @@ import {
 import type { BridgeState } from "./bridge.ts"
 import { iceStrips, type IceState } from "./ice.ts"
 import { FLOOR_Y, HEIGHT, WIDTH } from "./layout.ts"
-import { crackle, sfx } from "./sound.ts"
+import { headAt } from "./people.ts"
+import { crackle, sfx, shelter } from "./sound.ts"
 import { nearestFree, stepAll, Walker, type Point } from "./walker.ts"
 
 export const ATLAS = "sprites"
@@ -304,6 +305,9 @@ export class LadlesScene extends Phaser.Scene {
   private clogPair!: Phaser.GameObjects.Image
   private door!: Phaser.GameObjects.Image
   private snores!: Phaser.GameObjects.Graphics
+  private lids!: Phaser.GameObjects.Graphics
+  /** How each picture shuts its eyes, or nothing if it cannot. */
+  private skins = new Map<string, { row: number; skin: number } | null>()
   private things: Phaser.GameObjects.Image[] = []
   private hatch = false
   private frost: number | null = null
@@ -402,6 +406,7 @@ export class LadlesScene extends Phaser.Scene {
       .setAlpha(0)
     this.markers = this.add.graphics().setDepth(DEPTH.marker)
     this.snores = this.add.graphics().setDepth(DEPTH.marker - 0.1)
+    this.lids = this.add.graphics().setDepth(DEPTH.marker - 0.1)
     this.clogPair = this.add
       .image(0, 0, ATLAS, "clogs")
       .setOrigin(0.5, 1)
@@ -1071,7 +1076,13 @@ export class LadlesScene extends Phaser.Scene {
     if (!this.frozen) this.simulate(Math.min(0.05, delta / 1000))
     this.renderActors()
     this.fire.setFrame(`fire_${Math.floor(this.time0 * 8) % 3}`)
-    this.stones.setAlpha(this.lit ? 0.3 + Math.sin(this.time0 * 3) * 0.05 : 0)
+    // The hotter it is, the more the stones glow.
+    this.stones.setAlpha(
+      this.lit
+        ? Math.min(0.7, 0.3 + this.heat * 0.07) +
+            Math.sin(this.time0 * 3) * 0.05
+        : 0,
+    )
     const beat = Math.floor((this.swanFlap - this.time0) * 12)
     this.swan
       .setFrame(
@@ -1084,6 +1095,7 @@ export class LadlesScene extends Phaser.Scene {
       .setY(SWAN_Y - (this.flapping ? beat % 2 : 0))
     this.renderSweat()
     this.renderSnores()
+    this.renderBlinks()
     this.renderClogs()
     this.renderIce()
     this.renderSmoke()
@@ -1135,6 +1147,7 @@ export class LadlesScene extends Phaser.Scene {
     let steps = afoot && !this.listening ? 2 : 0
     this.stride = stride
     const view = this.cameras.main.worldView
+    shelter(view.centerX < DOOR.x)
     for (const actor of this.actors.values()) {
       const moving = actor.walking
       const walk = stride % 2
@@ -1205,6 +1218,57 @@ export class LadlesScene extends Phaser.Scene {
       .setPosition(x + (actor.flip ? -dx : dx), y - up)
       .setFlipX(actor.flip)
       .setDepth(depth + 0.05)
+  }
+
+  /** The skin beside an eye and the row to shut, if the eyes can shut. */
+  private lidOf(frame: Phaser.Textures.Frame) {
+    const known = this.skins.get(frame.name)
+    if (known !== undefined) return known
+    const head = headAt(frame)
+    const at = (x: number, y: number) =>
+      this.textures.getPixel(head.x + x, head.y + y, ATLAS, frame.name)
+    const [top, low, other, skin] = [at(3, 2), at(3, 3), at(6, 3), at(5, 3)]
+    // Two dark dots with skin between them. Shades and shut eyes are not.
+    const open =
+      low && other && skin && skin.alpha > 0 && low.color === other.color
+        ? skin.color !== low.color
+        : false
+    // An eye of two dots is half shut. Under a brow there is one, so all of it.
+    const found = open
+      ? { row: top?.color === low!.color ? 2 : 3, skin: skin!.color }
+      : null
+    this.skins.set(frame.name, found)
+    return found
+  }
+
+  /** Now and then everyone who is awake shuts their eyes for a moment. */
+  private renderBlinks() {
+    const g = this.lids.clear()
+    if (this.still.matches) return
+    for (const actor of this.actors.values()) {
+      const { image } = actor
+      if (!image.visible || actor.walking || isAsleep(actor)) continue
+      // Each of them in their own time, so that they never do it together.
+      const seed = actor.look.length * 1.7 + actor.look.charCodeAt(0) * 0.31
+      if ((this.time0 + seed) % (3.4 + (seed % 2.6)) > 0.13) continue
+      const lid = this.lidOf(image.frame)
+      if (!lid) continue
+      const head = headAt(image.frame)
+      const left = image.x - image.displayWidth * image.originX
+      const top = image.y - image.displayHeight * image.originY
+      g.fillStyle(lid.skin, 1)
+      for (const eye of [3, 6]) {
+        const x = image.flipX
+          ? image.frame.width - 1 - head.x - eye
+          : head.x + eye
+        g.fillRect(
+          Math.round(left + x),
+          Math.round(top + head.y + lid.row),
+          1,
+          1,
+        )
+      }
+    }
   }
 
   /** Small z's that drift up from whoever is asleep. */

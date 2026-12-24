@@ -91,6 +91,8 @@ const el = <K extends keyof HTMLElementTagNameMap>(
 /** Shows the apron. It stays at the section the player last had open. */
 export class Apron {
   private last: Section["id"] | null = null
+  /** What was there the last time it was shown, to tell what is new. */
+  private seen: Set<EntryId> | null = null
 
   render(list: HTMLElement, book: EntryId[], options: Options) {
     list.classList.add("book")
@@ -120,6 +122,14 @@ export class Apron {
     const start = sought ?? all.find(({ id }) => id === this.last) ?? newest
     for (const section of all)
       list.append(this.section(section, section === start, options))
+    // What has come since the last look has a dot, and so has its section.
+    const { seen } = this
+    for (const clue of seen ? list.querySelectorAll("[data-entry]") : []) {
+      if (seen!.has((clue as HTMLElement).dataset.entry as EntryId)) continue
+      clue.classList.add("is-new")
+      clue.closest(".book-section")?.classList.add("has-new")
+    }
+    this.seen = new Set(book)
   }
 
   /** Shows what is picked, also in sections that are closed. */

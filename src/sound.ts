@@ -55,6 +55,10 @@ let muted = volume === 0
 let noMusic = musicVolume === 0
 let master: GainNode | null = null
 let band: GainNode | null = null
+let fade: GainNode | null = null
+let sheltered = false
+/** A change of music that waits for the old one to fade. */
+let turning: number | null = null
 
 /** How loud everything is, and how loud the music is in it, from 0 to 1. */
 export const soundVolume = () => volume
@@ -96,7 +100,9 @@ const open = () => {
   limit.release.value = 0.2
   out.connect(limit).connect(context.destination)
   synth = new Synth(context, out)
-  const players = new Synth(context, band)
+  fade = level(context, 1)
+  fade.connect(band)
+  const players = new Synth(context, fade)
   if (music) music.use(players)
   else music = new Music(players, () => !muted && !noMusic && !hushed)
   music.play(mood, stakes)
@@ -104,6 +110,7 @@ const open = () => {
   else
     ambience = new Ambience(synth, () => !muted && !hushed && !document.hidden)
   ambience.fire = fire
+  ambience.sheltered = sheltered
 }
 
 /** Where the context was the last time it was checked on. */
@@ -157,9 +164,28 @@ export const soundState = () => {
 
 /** What to play. In a trial, the `at` stake says how tense it is, up to 3. */
 export const playMusic = (next: Mood, at = 0) => {
+  const changed = next !== mood
   mood = next
   stakes = at
-  music?.play(next, at)
+  if (turning !== null) return
+  const node = fade
+  if (!changed || !music || !node || hushed) {
+    music?.play(next, at)
+    return
+  }
+  // What was playing fades out first, so that the two are not heard at once.
+  node.gain.setTargetAtTime(0, node.context.currentTime, 0.12)
+  turning = window.setTimeout(() => {
+    turning = null
+    music?.play(mood, stakes)
+    fade?.gain.setTargetAtTime(1, fade.context.currentTime, 0.04)
+  }, 450)
+}
+
+/** Whether what is looked at is indoors, where the wind is fainter. */
+export const shelter = (on: boolean) => {
+  sheltered = on
+  if (ambience) ambience.sheltered = on
 }
 
 /** Whether the stove is lit, and can be heard. */
