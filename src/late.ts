@@ -691,7 +691,7 @@ export const ch6 = async (ctx: Ctx) => {
         )
         await story.task("Gå ut till Gunde", SPOT.ladder, { pose: "stand" })
         scene.hiss()
-        story.sound("honk")
+        story.sound("hiss")
         await story.narrate(
           "Gunde ligger på något och är rasande. Det är en enorm träsko, och under sulan står det 46. Den som slängde den tänkte visst inte på att trä flyter.",
         )

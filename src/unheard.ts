@@ -306,7 +306,7 @@ export const accident = async (
     )
   }
   await goOut(ctx, "kallfors")
-  story.sound("honk")
+  story.sound("hiss")
   await story.narrate(
     "Träskorna klapprar i väg över däcket. Någonstans under pontonen väser Gunde. Han har inte glömt, och det har inte du heller.",
   )
