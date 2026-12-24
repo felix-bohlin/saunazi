@@ -1094,10 +1094,10 @@ test("Vivi answers the code when it is thrown right", async ({
   await send("Långt", "Kort", "Kort")
   await expect(text).toContainText("Nej. Kort.")
   await tapOn(page, ".morse")
-  // Thinking it over helps a little more each time, and throws nothing.
+  // A wrong throw comes with a hint. Thinking it over helps a little more each
+  // time, and throws nothing.
   const think = page.getByRole("button", { name: "Tänk efter" })
   const hint = page.locator(".morse [data-hint]")
-  await think.click()
   await expect(hint).toContainText("ensamma")
   await expect(page.locator(".ladles-ladle")).toHaveCount(1)
   await expect(page.locator(".ladles-ladle.is-thrown")).toHaveCount(0)
