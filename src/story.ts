@@ -61,15 +61,15 @@ import { Said, type LineKind } from "./said.ts"
 import * as saves from "./saves.ts"
 import type { Mood } from "./audio/music.ts"
 import {
-  hasMusic,
+  musicLevel,
   hush,
-  isMuted,
   playMusic,
   sfx,
   siren,
   slam,
-  toggleMusic,
-  toggleMuted,
+  setMusicVolume,
+  setSoundVolume,
+  soundVolume,
   type Sound,
 } from "./sound.ts"
 import { isCounted, setCounted, Stats } from "./stats.ts"
@@ -322,6 +322,13 @@ const menuRow = (name: string, label: string) =>
  * Switches to the other language, which is named in that language. On the
  * start screens it is `quiet`, so that starting is what stands out.
  */
+/** A slider for how loud something is, from nothing to all of it. */
+const volumeRow = (name: string, label: string, value: number) =>
+  `<div class="ui-field menu-volume">
+    <label class="ui-label" for="volume-${name}">${ICONS.soundOn}${ICONS.soundOff}<span>${label}</span><output for="volume-${name}"></output></label>
+    <span class="ui-field-container"><input id="volume-${name}" type="range" min="0" max="100" step="5" value="${Math.round(value * 100)}" data-volume="${name}" /></span>
+  </div>`
+
 const languageButton = (quiet = false) =>
   `<button class="ui-button ${quiet ? "ui-text ui-small" : "ui-tonal"}" type="button" data-language lang="${other.id}">${other.name}</button>`
 
@@ -1105,8 +1112,8 @@ export class Story {
     const sheet = this.open(
       "Meny",
       `<div class="menu-rows">
-        <button class="ui-button ui-tonal menu-sound" type="button" data-mute aria-label="${t("Ljud")}" aria-pressed="${!isMuted()}">${ICONS.soundOn}${ICONS.soundOff}<span></span></button>
-        <button class="ui-button ui-tonal menu-sound" type="button" data-music aria-label="${t("Musik")}" aria-pressed="${hasMusic()}">${ICONS.soundOn}${ICONS.soundOff}<span></span></button>
+        ${volumeRow("sound", t("Ljud"), soundVolume())}
+        ${volumeRow("music", t("Musik"), musicLevel())}
         ${levelPicker()}
         ${menuRow("text-size", `${t("Stor text")}<b></b>`)}
         ${menuRow("lines", t("Läs tillbaka"))}
@@ -1126,24 +1133,27 @@ export class Story {
     )
     if (!sheet) return
     this.showLevel()
-    const sound = $(sheet, "[data-mute]")
-    const name = (muted: boolean) => {
-      sound.setAttribute("aria-pressed", String(!muted))
-      $(sound, "span").textContent = muted
-        ? t("Ljudet är av")
-        : t("Ljudet är på")
+    for (const [name, set] of [
+      ["sound", setSoundVolume],
+      ["music", setMusicVolume],
+    ] as const) {
+      const range = $(sheet, `[data-volume="${name}"]`) as HTMLInputElement
+      const field = range.closest<HTMLElement>(".menu-volume")!
+      const tell = () => {
+        const percent = Number(range.value)
+        range.setAttribute("aria-valuetext", `${percent} %`)
+        $(field, "output").textContent = `${percent} %`
+        field.classList.toggle("is-off", percent === 0)
+      }
+      tell()
+      range.addEventListener("input", () => {
+        set(Number(range.value) / 100)
+        tell()
+      })
+      // Once it is let go of, how loud that is can be heard.
+      if (name === "sound")
+        range.addEventListener("change", () => sfx("plink", 0.6))
     }
-    name(isMuted())
-    sound.addEventListener("click", () => name(toggleMuted()))
-    const music = $(sheet, "[data-music]")
-    const tell = (on: boolean) => {
-      music.setAttribute("aria-pressed", String(on))
-      $(music, "span").textContent = on
-        ? t("Musiken är på")
-        : t("Musiken är av")
-    }
-    tell(hasMusic())
-    music.addEventListener("click", () => tell(toggleMusic()))
     const size = $(sheet, "[data-text-size]")
     const measure = (large: boolean) => {
       size.setAttribute("aria-pressed", String(large))

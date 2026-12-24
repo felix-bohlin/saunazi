@@ -34,11 +34,31 @@ const note = (key: string, on: boolean) => {
   }
 }
 
-let muted = was(MUTED)
-let noMusic = was(NO_MUSIC)
+const VOLUME = "ladles-volume"
+const MUSIC_VOLUME = "ladles-music-volume"
 
-export const isMuted = () => muted
-export const hasMusic = () => !noMusic
+/** How loud it was left, from 0 to 1, or what an older on or off says. */
+const left = (key: string, off: string) => {
+  try {
+    const value = localStorage.getItem(key)
+    if (value !== null && Number.isFinite(Number(value)))
+      return Math.max(0, Math.min(1, Number(value)))
+  } catch {
+    return 1
+  }
+  return was(off) ? 0 : 1
+}
+
+let volume = left(VOLUME, MUTED)
+let musicVolume = left(MUSIC_VOLUME, NO_MUSIC)
+let muted = volume === 0
+let noMusic = musicVolume === 0
+let master: GainNode | null = null
+let band: GainNode | null = null
+
+/** How loud everything is, and how loud the music is in it, from 0 to 1. */
+export const soundVolume = () => volume
+export const musicLevel = () => musicVolume
 
 /** An iPhone counts these as asking for sound, but not that a finger lands. */
 const GESTURES = ["click", "keydown", "touchend"] as const
@@ -63,7 +83,10 @@ const open = () => {
   } catch {
     return
   }
-  const out = level(context, 0.8)
+  const out = level(context, 0.8 * volume)
+  master = out
+  band = level(context, musicVolume)
+  band.connect(out)
   // When a lot is heard at once it is held back, rather than left to distort.
   const limit = context.createDynamicsCompressor()
   limit.threshold.value = -9
@@ -73,8 +96,9 @@ const open = () => {
   limit.release.value = 0.2
   out.connect(limit).connect(context.destination)
   synth = new Synth(context, out)
-  if (music) music.use(synth)
-  else music = new Music(synth, () => !muted && !noMusic && !hushed)
+  const players = new Synth(context, band)
+  if (music) music.use(players)
+  else music = new Music(players, () => !muted && !noMusic && !hushed)
   music.play(mood, stakes)
   if (ambience) ambience.use(synth)
   else
@@ -126,8 +150,8 @@ export const soundState = () => {
       ? `${context.state} at ${context.currentTime.toFixed(1)}s`
       : "not started",
     `session ${session ?? "unknown"}`,
-    `sound ${muted ? "off" : "on"}`,
-    `music ${noMusic ? "off" : "on"}`,
+    `sound ${Math.round(volume * 100)}`,
+    `music ${Math.round(musicVolume * 100)}`,
   ].join(", ")
 }
 
@@ -149,17 +173,35 @@ export const hush = (on: boolean) => {
   hushed = on
 }
 
-export const toggleMuted = () => {
-  muted = !muted
-  note(MUTED, muted)
-  claimSpeaker()
-  return muted
+const keep = (key: string, value: number) => {
+  try {
+    localStorage.setItem(key, `${value}`)
+  } catch {
+    return
+  }
 }
 
-export const toggleMusic = () => {
-  noMusic = !noMusic
+/** Glides there, since a jump in loudness is heard as a click. */
+const glide = (node: GainNode | null, to: number) => {
+  if (!node) return
+  node.gain.setTargetAtTime(to, node.context.currentTime, 0.03)
+}
+
+export const setSoundVolume = (to: number) => {
+  volume = Math.max(0, Math.min(1, to))
+  muted = volume === 0
+  keep(VOLUME, volume)
+  note(MUTED, muted)
+  glide(master, 0.8 * volume)
+  claimSpeaker()
+}
+
+export const setMusicVolume = (to: number) => {
+  musicVolume = Math.max(0, Math.min(1, to))
+  noMusic = musicVolume === 0
+  keep(MUSIC_VOLUME, musicVolume)
   note(NO_MUSIC, noMusic)
-  return !noMusic
+  glide(band, musicVolume)
 }
 
 export const sfx = (name: SfxName, amount = 1, pan = 0) => {
