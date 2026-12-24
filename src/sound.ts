@@ -139,15 +139,17 @@ const wake = () => {
     seen = { at: performance.now(), time: context.currentTime }
 }
 
-for (const gesture of GESTURES)
-  document.addEventListener(gesture, wake, { capture: true, passive: true })
-
-// A phone goes on playing for a page that is out of sight, unless it is told.
-document.addEventListener("visibilitychange", () => {
-  seen = null
-  if (document.hidden) void context?.suspend().catch(() => {})
-  else void context?.resume().catch(() => {})
-})
+/** Has the page make sound, from the first tap or key and while it is seen. */
+export const startSound = () => {
+  for (const gesture of GESTURES)
+    document.addEventListener(gesture, wake, { capture: true, passive: true })
+  // A phone goes on playing for a page that is out of sight, unless told.
+  document.addEventListener("visibilitychange", () => {
+    seen = null
+    if (document.hidden) void context?.suspend().catch(() => {})
+    else void context?.resume().catch(() => {})
+  })
+}
 
 /** How the sound is doing, for the log. */
 export const soundState = () => {
