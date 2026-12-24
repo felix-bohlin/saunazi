@@ -425,7 +425,10 @@ test("scenes show what happened before the end card tells it", async ({
   // A reload comes back to the scene, which then plays to its end by itself.
   await page.goto("/")
   await page.getByRole("button", { name: /Fortsätt/ }).click()
-  await expect(slug).toHaveText("Fredag morgon, vid landgången")
+  // The whole chapter is played again first, which takes a slow machine a while.
+  await expect(slug).toHaveText("Fredag morgon, vid landgången", {
+    timeout: 30_000,
+  })
   await expect(slug).toHaveText("Fredag, hos Söderpolisen", {
     timeout: 15_000,
   })
