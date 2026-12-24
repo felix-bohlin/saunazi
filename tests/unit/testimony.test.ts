@@ -138,6 +138,43 @@ describe("Testimony", () => {
   })
 })
 
+describe("Testimony for those who find it hard", () => {
+  it("narrows down the lie at hand, but never gives it away", () => {
+    const testimony = hear()
+    testimony.narrow()
+    expect(testimony.help).toBeUndefined()
+    testimony.next()
+    const steps = Array.from({ length: 3 }, () => {
+      testimony.narrow()
+      return testimony.help?.step
+    })
+    expect(steps).toEqual(["hint", "few", "few"])
+  })
+
+  it("does not mind what is at least about the right person", () => {
+    const testimony = hear()
+    expect(testimony.show(WRONG, { near: true }).kind).toBe("near")
+    expect(testimony.misses).toBe(0)
+  })
+
+  it("is never lost when guesses do not count", () => {
+    const testimony = hear()
+    for (let times = 0; times < 9; times++)
+      expect(testimony.show(WRONG, { counts: false }).kind).toBe("miss")
+    expect(testimony.overheat(false).kind).toBe("miss")
+    expect(testimony.lost).toBe(false)
+  })
+
+  it("knows when everyone has been heard", () => {
+    const testimony = hear()
+    testimony.next()
+    testimony.next()
+    expect(testimony.heard).toBe(false)
+    testimony.next()
+    expect(testimony.heard).toBe(true)
+  })
+})
+
 const deduce = () => new Deduction("printsBare", ["nineToes", "attilaToes"])
 
 describe("Deduction", () => {
@@ -173,5 +210,16 @@ describe("Deduction", () => {
     })
     expect(steps).toEqual(["hint", "few", "answer", "answer"])
     expect(deduction.stuck).toBe(false)
+  })
+
+  it("keeps what was right, and narrows down the rest", () => {
+    const deduction = deduce()
+    deduction.join(["bun", "printsBare"])
+    expect(deduction.kept).toBe("printsBare")
+    const steps = Array.from({ length: 3 }, () => {
+      deduction.narrow()
+      return deduction.step
+    })
+    expect(steps).toEqual(["hint", "few", "few"])
   })
 })

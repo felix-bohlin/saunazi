@@ -1,4 +1,5 @@
 import type { Chapter } from "./chapters.ts"
+import type { Level } from "./level.ts"
 import type { EntryId } from "./notebook.ts"
 
 /** One thing the player did. The story only ever waits for these. */
@@ -7,6 +8,7 @@ export type MoveKind =
   | "done"
   | "evidence"
   | "hear"
+  | "level"
   | "look"
   | "name"
   | "note"
@@ -31,6 +33,8 @@ export type Run = {
   flags: Record<string, number>
   /** Tenths of a second from the last move to when the log was copied. */
   idle?: number
+  /** How hard it was as the chapter began. */
+  level?: Level
   looked?: Record<string, number>
   moves?: string
   name: string
@@ -44,6 +48,7 @@ const CODES: Record<MoveKind, string> = {
   done: "d",
   evidence: "e",
   hear: "h",
+  level: "v",
   look: "l",
   name: "n",
   note: "x",

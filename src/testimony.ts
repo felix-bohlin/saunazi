@@ -21,7 +21,7 @@ export type Aftermath = ("again" | Nudge)[]
 
 export type Outcome<T> =
   | { hit: T; kind: "dent" | "proof"; after: Aftermath }
-  | { kind: "elsewhere" | "lost" | "miss" | "said"; after: Aftermath }
+  | { kind: "elsewhere" | "lost" | "miss" | "near" | "said"; after: Aftermath }
 
 export const PATIENCE = 3
 
@@ -89,14 +89,33 @@ export class Testimony<T extends Contradiction> {
     return this.thought
   }
 
+  /** Helps with the lie at hand without being asked, short of telling. */
+  narrow(least: "few" | "hint" = "hint") {
+    const hit = this.lie
+    if (!hit) return
+    const step = this.help?.hit === hit ? this.help.step : undefined
+    if (step === "few" || step === "answer") return
+    this.thought = { hit, step: least === "few" || step ? "few" : "hint" }
+  }
+
+  /** Whether everyone has been heard once. */
+  get heard() {
+    return this.rounds > 0 || this.done.size > 0
+  }
+
+  /** Whether anything can be said against this statement. */
+  get doubtful() {
+    return this.here.length > 0
+  }
+
   /** Every lie that still stands, for those who would rather be told. */
   get untold() {
     return this.standing
   }
 
   /** The room got too hot to listen in, which is as bad as being wrong. */
-  overheat(): Outcome<T> {
-    this.misses++
+  overheat(counts = true): Outcome<T> {
+    if (counts) this.misses++
     return { kind: this.lost ? "lost" : "miss", after: [] }
   }
 
@@ -106,8 +125,11 @@ export class Testimony<T extends Contradiction> {
     return this.at === 0 ? ["again", ...this.nudge()] : []
   }
 
-  /** Holds something from the apron against the statement. */
-  show(id: EntryId): Outcome<T> {
+  /**
+   * Holds something from the apron against the statement. If it is `near`, it
+   * is at least about the right person, and nobody minds.
+   */
+  show(id: EntryId, { counts = true, near = false } = {}): Outcome<T> {
     const known = this.here.filter((hit) => hit.evidence.includes(id))
     const hit = known.find((each) => !this.done.has(each))
     if (hit) {
@@ -124,7 +146,8 @@ export class Testimony<T extends Contradiction> {
     // It is true, only not of this. Nobody loses patience over that.
     if (this.hits.some((each) => each.evidence.includes(id)))
       return { kind: "elsewhere", after: [] }
-    this.misses++
+    if (near) return { kind: "near", after: [] }
+    if (counts) this.misses++
     return this.lost
       ? { kind: "lost", after: [] }
       : { kind: "miss", after: this.nudge() }

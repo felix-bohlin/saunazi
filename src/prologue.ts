@@ -77,7 +77,7 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
   vivi: [
     {
       id: "viviExits",
-      text: "Vivi Strand sjunger på Klubb Albatross. Hon ser hastigt på var och en i rummet, ungefär som man kollar var nödutgångarna finns.",
+      text: "Vivi Stern sjunger på Klubb Albatross. Hon ser hastigt på var och en i rummet, ungefär som man kollar var nödutgångarna finns.",
     },
   ],
 }
@@ -588,7 +588,7 @@ export const prologue = (ctx: Ctx) => {
           "vivi",
           "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er Tesla utanför Albatross.",
         )
-        await story.say("attila", "Va… ja? Fröken Strand, jag skulle bara…")
+        await story.say("attila", "Va… ja? Fröken Stern, jag skulle bara…")
         await story.say(
           "vivi",
           "Sluta förfölja mig. Annars ser jag till att ni slutar, och det vill ni inte vara med om.",
