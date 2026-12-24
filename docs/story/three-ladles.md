@@ -59,6 +59,7 @@ In English:
 - You light the stove, carry water and wood, hand out ladles and towels, enforce the society's rules and lock up.
 - **You're the only clothed person on the pontoon, so you're the only one with pockets.** In a room full of naked spies, the person with pockets is the most useful person in Stockholm. People tip you for small favours and hand you things to hold, and you never ask why.
 - **The player names the keeper at the start.** Attila is the only character who uses the name. Everyone else says "keeper", "du där" (you there) or nothing.
+- **A keeper who shares a name with someone in the story** is noticed (`src/namesake.ts`). Attila remarks on it when he says good evening, and it comes back at the shout in the dark and on the last Thursday. The others don't know the keeper's name, so they say nothing. Where names are listed, the keeper's own then says "(du)".
 
 ## The cast
 
@@ -75,10 +76,10 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 - **His car:** he drives a Tesla, in 1943, and only the keeper finds the year odd, once, in a thought nobody hears (19:00). Nobody ever says it out loud. Everyone looks down on him for it: Agda pities him, Kullberg draws the line there, Vivi has seen it outside Albatross, Kallfors writes it in the ledger and Pertti spends one precious word on it. He owns up to it ("I bought it before anyone knew"). It can't take the cold, so tonight it's charging at home and he came by bus.
 - **He's not a spy.** That's the twist and the tragedy. Everything secretive about him was love.
 
-### Agda Wallin, "Schwalbe"
+### Agda Wallin, "Eisvogel"
 
 - **Who she seems to be:** a sea captain's widow of about eighty who swims every day of the year and breaks the ice with her elbow. Between rounds she knits on the deck in a towel and a fur hat. She's warm, nosy, funny and the best company on the pontoon. From the first hour she helps you investigate. She is our Miss Marple, and that's the trap.
-- **The truth:** she runs a British-backed network that moves people the Nazis are hunting out of the city. German intelligence doesn't know who runs it. They call the unknown spymaster _die Schwalbe_ (the Swallow), because the people keep flying away before winter. Tonight is the last crossing before the bay freezes: a rowing boat carrying eleven Norwegians from Långholmen to a truck waiting at Liljeholmen, timed for the darkness of the drill.
+- **The truth:** she runs a British-backed network that moves people the Nazis are hunting out of the city. German intelligence doesn't know who runs it. They call the unknown spymaster _der Eisvogel_ (the Kingfisher, literally the ice bird), because whoever it is keeps to cold water and is gone before anyone gets a proper look. Tonight is the last crossing before the bay freezes: a rowing boat carrying eleven Norwegians from Långholmen to a truck waiting at Liljeholmen, timed for the darkness of the drill.
 - **Attila was her decoy:**
   - Years ago she built her network's recognition sign on Attila's habit. The sign is "Får jag kasta på?" and the countersign is "Tre skopor, inte fler."
   - Anyone watching the bathhouse would see the man who says it every week and decide he was the contact.
@@ -103,10 +104,10 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
   - always ask before throwing water
   - clogs on the deck, for hygiene
 - **The ledger:** he records every member's habits in the society ledger "for the society". He counts everything out loud.
-- **The truth:** he is Oberst von Kaltfuß of German military intelligence. He has spent eight years in Stockholm under a Swedish name that is his German one, translated and blurred (Kalt-fuß becomes Kall-fors). The ledger is his dossier. He's hunting Schwalbe.
+- **The truth:** he is Oberst von Kaltfuß of German military intelligence. He has spent eight years in Stockholm under a Swedish name that is his German one, translated and blurred (Kalt-fuß becomes Kall-fors). The ledger is his dossier. He's hunting Eisvogel.
 - **The name joke:** Kaltfuß means cold foot. In Swedish he always has "kalla fötter", which is his excuse for the clogs, and Agda calls him "kalla fötter och varma regler". In Swedish, getting cold feet also means losing your nerve, which is what happens to him at dawn. The full name, Oberst von Kaltfuß, is only said out loud at the unmasking.
 - **What he did:**
-  - He bought a tip from Kullberg: "Schwalbe is a Thursday regular who answers with three ladles."
+  - He bought a tip from Kullberg: "Eisvogel is a Thursday regular who answers with three ladles."
   - Attila fits. In the dark of the drill, Kallfors walked him to the ladder for questioning, and Attila kept saying he was a bookkeeper.
   - When Attila said "I'm telling the keeper", Kallfors pushed him through the ice and held him under.
 - **His tells:**
@@ -132,7 +133,7 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 ### Torsten Kullberg, the salesman
 
 - **Who he seems to be:** sales director at Nordkula AB, a ball-bearing maker. Loud, sweaty, generous with jokes, and he tips the keeper too much.
-- **The truth:** he sells ball bearings to Germany and information to anyone who pays. He picked up Schwalbe's countersign from a drunk courier at Klubb Albatross and sold Kallfors the "three ladles" tip for 500 kronor.
+- **The truth:** he sells ball bearings to Germany and information to anyone who pays. He picked up Eisvogel's countersign from a drunk courier at Klubb Albatross and sold Kallfors the "three ladles" tip for 500 kronor.
   - They met in a pitch-dark sauna, so he never saw the buyer's face.
   - He remembers the man counting the money twice, out loud, in German.
   - The script keeps it so: the rumour came from the courier at Albatross, never from the Berlin hotel, or nobody would have had to pay for it.
@@ -204,7 +205,7 @@ Each time you place someone, their part of the dark lights up. The last part to 
 
 | Clue                                                                  | Where you find it                                                                   | What it proves                                                                                                                    |
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| "Tre skopor, inte fler"                                               | Prologue: you hand Attila the ladle                                                 | Later: it's Schwalbe's countersign. Who built a code on his habit?                                                                |
+| "Tre skopor, inte fler"                                               | Prologue: you hand Attila the ladle                                                 | Later: it's Eisvogel's countersign. Who built a code on his habit?                                                                |
 | Attila never swims                                                    | Prologue joke; Agda and Vivi in round 1                                             | He didn't go to the ladder on his own. Someone took him.                                                                          |
 | Frozen footprints: two sets to the ladder, one back                   | You see them at 22:05, alone with your lamp; you work out what they mean in round 1 | The deck was scraped at 21:00, so two people went to the ladder after that, and only one came back.                               |
 | A four-toed left foot                                                 | The prints, plus "nine toes" from the prologue                                      | One set is Attila.                                                                                                                |
@@ -346,7 +347,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 6. **Liars are loud and the truth is quiet.** Contradictions get the jarring cut-ins. The two biggest reveals, Attila's poems and Agda on the ice, get silence.
 7. **Guard the name.** Nobody but Attila says the keeper's name until the epilogue.
 8. **What is set up is used.** The last thing Attila says to you is "Vi ses när det blir ljust igen". "En badmästare ser allt men säger inget" comes back when you accuse Kallfors, and at dawn you throw with Attila's own ladle.
-9. **Kallfors never learns who Schwalbe is unless you tell him.** He can sneer at Agda's ages, never at her lamp.
+9. **Kallfors never learns who Eisvogel is unless you tell him.** He can sneer at Agda's ages, never at her lamp.
 10. **Thoughts are the keeper's own, in "jag".** Narration and the notebook say "du".
 11. **A line about the past is true on every path,** or it is only said on the path where it is true. End-card lines most of all.
 12. **The scarf spells what it is read as.** "11" is one knit and four purl, twice.
@@ -390,20 +391,20 @@ Kallfors is the killer on every path, so the clues stay fair. What branches is w
 | 02:00, Else-Marie | Hide her                  | Agda stays your ally.                                                                                                                                                                           |
 |                   | Bring her in as a witness | Vivi believes you (doubt −1), but Kallfors locks Else-Marie in. Agda will lie at dawn to get her out, unless you unlock the door at 05:00 (doubt +1).                                           |
 | 03:00, Agda       | Keep her secret           | Nothing is lost.                                                                                                                                                                                |
-|                   | Name her as Schwalbe      | Kallfors has what he came for. Agda, Pertti and Vivi stop trusting you.                                                                                                                         |
+|                   | Name her as Eisvogel      | Kallfors has what he came for. Agda, Pertti and Vivi stop trusting you.                                                                                                                         |
 
 - **Doubt:** a testimony allows three wrong objections. The third ends it, adds doubt, and someone else brings out what you missed, so the night always moves on. At two doubt, Kullberg stays silent. Losing the dawn testimony always silences him.
 - **Wrong guesses:** every third wrong guess in a deduction over the whole night adds doubt. Thinking it over never does.
 - **Winning at dawn:** proving that Kallfors lied takes one doubt away. The end card lets the player go back to that testimony.
 - **Three voices:** dawn needs three people to say "kasta på", like the three ladles.
 
-| Ending         | When                                                                                                                               |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Alla kastar på | Three or more voices, Agda and Kullberg among them. Kullberg only stands up if the doubt is low, so the detective work decides it. |
-| Tom lave       | Three or more voices, with Vivi and Pertti forced. Kallfors falls, and nobody comes back.                                          |
-| Tre röster     | Three voices, but Agda has left with Else-Marie or Kullberg has stopped believing you                                              |
-| En olycka      | Agda lied for Else-Marie and Kullberg stays silent. Kallfors walks free.                                                           |
-| Svalan flyger  | You named Agda. Kallfors walks free, and Agda swims across the bay.                                                                |
+| Ending               | When                                                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Alla kastar på       | Three or more voices, Agda and Kullberg among them. Kullberg only stands up if the doubt is low, so the detective work decides it. |
+| Tom lave             | Three or more voices, with Vivi and Pertti forced. Kallfors falls, and nobody comes back.                                          |
+| Tre röster           | Three voices, but Agda has left with Else-Marie or Kullberg has stopped believing you                                              |
+| En olycka            | Agda lied for Else-Marie and Kullberg stays silent. Kallfors walks free.                                                           |
+| Kungsfiskaren flyger | You named Agda. Kallfors walks free, and Agda swims across the bay.                                                                |
 
 Before the end card come short scenes, one for each of its lines and one for whom the keeper suspected at 23:00. They play in the order that things happened. A tap goes on to the next scene, and "Hoppa över" goes past them all.
 

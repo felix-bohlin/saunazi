@@ -559,7 +559,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
     told: () => ({
       past: true,
       run: async ({ say, wait, walk }) => {
-        await say("keeper", "Det är hon som är Schwalbe.")
+        await say("keeper", "Det är hon som är Eisvogel.")
         await wait(700)
         scene.turn("left", "vivi", "pertti")
         await wait(800)

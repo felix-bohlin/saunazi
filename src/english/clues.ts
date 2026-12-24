@@ -6,7 +6,7 @@ export const CLUES: Record<string, string> = {
   "Vem är Attila egentligen?": "Who is Attila really?",
   "Vad gjorde de andra under övningen?":
     "What did the others do during the drill?",
-  "Vem är Schwalbe?": "Who is Schwalbe?",
+  "Vem är Eisvogel?": "Who is Eisvogel?",
   "Varför fick jag betalt?": "Why was I paid?",
   "Vad är det med de andra?": "What’s going on with the others?",
   "I mörkret, 21:30–21:45": "In the dark, 21:30–21:45",
@@ -70,8 +70,8 @@ export const CLUES: Record<string, string> = {
   "Köparen räknade pengarna två gånger, högt och på tyska.":
     "The buyer counted the money twice, out loud and in German.",
   "Köparen räknade på tyska": "The buyer counted in German",
-  "”Får jag kasta på?” och ”Tre skopor, inte fler” är en kod. Den som hörde Attila svara trodde att han var Schwalbe.":
-    "“May I throw water?” and “Three ladles, no more” are a code. Whoever heard Attila answer thought that he was Schwalbe.",
+  "”Får jag kasta på?” och ”Tre skopor, inte fler” är en kod. Den som hörde Attila svara trodde att han var Eisvogel.":
+    "“May I throw water?” and “Three ladles, no more” are a code. Whoever heard Attila answer thought that he was Eisvogel.",
   "Frågan och svaret är en kod": "The question and answer are a code",
   "21:31 · Någon kastar på i bastun: kort, kort, långt.":
     "21:31 · Someone throws water in the sauna: short, short, long.",
@@ -192,8 +192,8 @@ export const CLUES: Record<string, string> = {
   "Kullberg är solbränd, trots att det är november.":
     "Kullberg is sunburnt, even though it is November.",
   "Solbränd i november": "Sunburnt in November",
-  "Kullberg sålde ett tips för 500 kronor: att Schwalbe går hit på torsdagarna och svarar något om tre skopor.":
-    "Kullberg sold a tip for 500 kronor: that Schwalbe comes here on Thursdays and answers something about three ladles.",
+  "Kullberg sålde ett tips för 500 kronor: att Eisvogel går hit på torsdagarna och svarar något om tre skopor.":
+    "Kullberg sold a tip for 500 kronor: that Eisvogel comes here on Thursdays and answers something about three ladles.",
   "Kullberg sålde ett tips": "Kullberg sold a tip",
   "På Kullbergs handduk finns en guldbjörn med en nyckel och texten HOTEL LINDEN · BERLIN.":
     "Kullberg’s towel has a golden bear with a key and the words HOTEL LINDEN · BERLIN.",
@@ -222,8 +222,8 @@ export const CLUES: Record<string, string> = {
   "Kallfors var inte i omklädningsrummet under övningen. Han ljög.":
     "Kallfors was not in the changing room during the drill. He lied.",
   "Kallfors ljög om rummet": "Kallfors lied about the room",
-  "Kallfors sa ”Schwalbe” med perfekt tyskt uttal, som om han hade sagt det många gånger förut.":
-    "Kallfors said “Schwalbe” with a perfect German accent, as if he had said it many times before.",
+  "Kallfors sa ”Eisvogel” med perfekt tyskt uttal, som om han hade sagt det många gånger förut.":
+    "Kallfors said “Eisvogel” with a perfect German accent, as if he had said it many times before.",
   "Perfekt tyskt uttal": "A perfect German accent",
   "Pertti räknar tyst när han kastar på. Han räknar långa och korta, inte ett, två, tre.":
     "Pertti counts quietly when he throws water. He counts longs and shorts, not one, two, three.",

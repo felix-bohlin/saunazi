@@ -315,6 +315,36 @@ test("a tip points at the heat, when it comes up and when it can be raised", asy
   await expect(tip).toBeHidden()
 })
 
+test("someone who shares a name with a guest is told apart from them", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=19:00&name=Attila")
+  const text = page.locator("[data-text]")
+  const name = page.locator("[data-name]")
+  await expect(async () => {
+    if (!(await text.textContent())?.includes("Attila och Attila"))
+      await page.locator("[data-panel]").click({ timeout: 500 })
+    await expect(text).toContainText("Attila och Attila", { timeout: 50 })
+  }).toPass({ intervals: [50], timeout: 30_000 })
+  await expect(name).toHaveText("Attila")
+
+  await page.goto("/?from=22:00&name=Attila&auto&speed=12")
+  const lines = () =>
+    page.evaluate(() =>
+      (
+        window as unknown as {
+          ladles: {
+            story: { said: { lines: { text: string; who: string | null }[] } }
+          }
+        }
+      ).ladles.story.said.lines.map((line) => line.text),
+    )
+  await expect
+    .poll(lines, { timeout: 40_000 })
+    .toContain("Det är mitt namn också. Nu är det bara jag som svarar på det.")
+})
+
 test("a changed story stops where the old moves no longer fit", async ({
   page,
 }, info) => {
@@ -344,7 +374,7 @@ test("a changed story stops where the old moves no longer fit", async ({
 
 for (const [flags, heading] of [
   ["elseMarieIn", "Tre röster"],
-  ["exposed", "Svalan flyger"],
+  ["exposed", "Kungsfiskaren flyger"],
   ["exposed,hold", "Tom lave"],
   ["elseMarieIn,doubt=3", "En olycka"],
   ["doubt=3", "Tre röster"],
@@ -395,7 +425,10 @@ test("scenes show what happened before the end card tells it", async ({
   // A reload comes back to the scene, which then plays to its end by itself.
   await page.goto("/")
   await page.getByRole("button", { name: /Fortsätt/ }).click()
-  await expect(slug).toHaveText("Fredag morgon, vid landgången")
+  // The whole chapter is played again first, which takes a slow machine a while.
+  await expect(slug).toHaveText("Fredag morgon, vid landgången", {
+    timeout: 30_000,
+  })
   await expect(slug).toHaveText("Fredag, hos Söderpolisen", {
     timeout: 15_000,
   })
@@ -484,7 +517,7 @@ for (const [heading, flags, picks, scenes] of [
     ],
   ],
   [
-    "Svalan flyger",
+    "Kungsfiskaren flyger",
     "exposed",
     ["”Det var en olycka.”", "”Tre skopor, inte fler.”"],
     [
@@ -1078,6 +1111,8 @@ test.describe("in a browser that is not Swedish", () => {
     const before = await saved(page)
 
     await page.getByRole("button", { name: "Menu" }).click()
+    const picked = page.getByRole("button", { name: "English" })
+    await expect(picked).toHaveAttribute("aria-pressed", "true")
     await page.getByRole("button", { name: "Svenska" }).click()
     await expect(text).toHaveText(/^Men i kväll tålde han inte värmen/)
     expect(await saved(page)).toEqual(before)
@@ -1418,10 +1453,18 @@ test("the story can be played with the keyboard", async ({ page }, info) => {
     await expect(page.locator("[data-done]")).toBeVisible({ timeout: 50 })
   }).toPass({ intervals: [50], timeout: 30_000 })
   await page.keyboard.press("Escape")
-  const sheet = page.locator("[data-sheet]")
-  await expect(sheet).toBeVisible()
+  const drawer = page.locator("[data-drawer]")
+  await expect(drawer).toBeVisible()
+  // It comes in all the way to the edge of the screen.
+  const { width } = page.viewportSize()!
+  await expect
+    .poll(async () => {
+      const box = await drawer.boundingBox()
+      return box && box.x + box.width
+    })
+    .toBe(width)
   await page.keyboard.press("Escape")
-  await expect(sheet).toBeHidden()
+  await expect(drawer).toBeHidden()
   await page.locator("[data-done]").click()
   const task = page.locator("[data-task]")
   await expect(async () => {
@@ -1491,6 +1534,16 @@ test("large text stays large", async ({ page }, info) => {
   await expect(row).toContainText("av")
   await row.click()
   await expect(row).toContainText("på")
+  // Nothing in the menu sticks out, even so on the narrowest of phones.
+  await page.setViewportSize({ height: 568, width: 320 })
+  const wide = await page
+    .locator(
+      ".ladles-drawer :is(.menu-rows, .menu-card, .menu-row, .menu-volume)",
+    )
+    .evaluateAll((boxes) =>
+      boxes.filter((box) => box.scrollWidth > box.clientWidth),
+    )
+  expect(wide).toEqual([])
   await page.reload()
   await expect(page.locator("html")).toHaveClass(/is-large/)
 })
@@ -1563,6 +1616,8 @@ test.describe("on a phone held upright", () => {
     await page.locator(".title-card").click()
     await page.getByRole("button", { name: "Meny" }).click()
     const music = page.getByRole("slider", { name: "Musik" })
+    // Where it is, once the drawer has come in.
+    await music.click({ trial: true })
     const box = (await music.boundingBox())!
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
     const value = Number(await music.inputValue())
@@ -1617,9 +1672,12 @@ test.describe("on a phone held upright", () => {
     await page.goto("/?from=ch1")
     await page.locator(".title-card").click()
     await page.getByRole("button", { name: "Meny" }).click()
-    await expect(page.locator(".sheet-card")).toBeVisible()
-    await page.locator("[data-sheet]").click({ position: { x: 20, y: 20 } })
-    await expect(page.locator(".sheet-card")).toBeHidden()
+    const drawer = page.locator("[data-drawer]")
+    await expect(drawer).toBeVisible()
+    await page.mouse.click(300, 700)
+    await expect(drawer).toBeVisible()
+    await page.mouse.click(15, 300)
+    await expect(drawer).toBeHidden()
   })
 })
 

@@ -11,6 +11,7 @@ import {
   surface,
   writeLog,
 } from "./moments.ts"
+import { remark } from "./namesake.ts"
 import { SPOT } from "./scenery.ts"
 import { arrange, backdrop, floor, stage, type Ctx } from "./stage.ts"
 import type { Observation, Speaker } from "./story.ts"
@@ -349,6 +350,8 @@ export const prologue = (ctx: Ctx) => {
         })
         await story.walk("attila", { x: 318, y: FLOOR_Y }, "stand", true)
         await story.say("attila", "God afton, {name}.")
+        const shared = remark("greeting", story.name)
+        if (shared) await story.say("attila", shared)
         const greet = await story.choose([
           "God afton, Attila.",
           "God afton, herr Empsson.",
@@ -871,6 +874,8 @@ export const prologue = (ctx: Ctx) => {
         await story.hear("”{NAME}!”", FROM.ladder, { kind: "shout", ms: 2400 })
         story.gain("d2140", true)
         story.listen(false)
+        const whose = remark("shout", story.name)
+        if (whose) await story.thought(whose)
         const go = await story.choose(["Gå mot rösten.", "Stanna där du är."])
         if (go === 0) {
           story.happened("wentToTheVoice")
@@ -1067,6 +1072,8 @@ export const prologue = (ctx: Ctx) => {
           await story.say("keeper", "Attila?")
           await story.wait(900)
           await story.narrate("Det var alltid han som sa andras namn.")
+          const mine = remark("called", story.name)
+          if (mine) await story.thought(mine)
         } else await story.wait(1200)
         await story.narrate(
           "Attila badar ju aldrig. ”Jag är ingen säl”, brukar han säga.",
