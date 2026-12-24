@@ -1174,7 +1174,8 @@ test("the clock is set to when the line was written", async ({
 
 test("the impatient go from choice to choice", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
-  test.setTimeout(150_000)
+  // The wide view is slow to draw here, where there is no graphics card.
+  test.setTimeout(240_000)
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(String(error)))
   await page.goto("/")
