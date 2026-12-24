@@ -37,11 +37,13 @@ const SHOWS = new Set([
   "wonder",
 ])
 const TEXTS = new Set([
+  "COUNTED",
   "DISPROVE",
   "EYES",
   "HELP",
   "LADLES",
   "LIAR",
+  "LISTENS",
   "PEOPLE",
   "REBUFFS",
   "RECALL",

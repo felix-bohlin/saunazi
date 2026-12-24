@@ -32,6 +32,7 @@ jobs:
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      DEV_KEY: ${{ secrets.DEV_KEY }}
       PIN_PEPPER: ${{ secrets.PIN_PEPPER }}
     steps:
       - name: Check secrets
@@ -48,6 +49,12 @@ jobs:
             echo "::error::PIN_PEPPER must be at least 16 characters"
             exit 1
           fi
+          if [ -z "$DEV_KEY" ]; then
+            echo "::warning::Add the repository secret DEV_KEY to open /dev"
+          elif [ "${#DEV_KEY}" -lt 16 ]; then
+            echo "::error::DEV_KEY must be at least 16 characters"
+            exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -58,5 +65,5 @@ jobs:
       - run: pnpm build
       - name: Deploy
         run: |
-          node -e 'require("node:fs").writeFileSync(`${process.env.RUNNER_TEMP}/secrets.json`, JSON.stringify({ PIN_PEPPER: process.env.PIN_PEPPER }))'
+          node -e 'require("node:fs").writeFileSync(`${process.env.RUNNER_TEMP}/secrets.json`, JSON.stringify({ PIN_PEPPER: process.env.PIN_PEPPER, ...(process.env.DEV_KEY && { DEV_KEY: process.env.DEV_KEY }) }))'
           pnpm exec cf deploy --prebuilt --secrets-file "$RUNNER_TEMP/secrets.json"

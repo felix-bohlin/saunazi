@@ -1,0 +1,118 @@
+body {
+  background: var(--ui-surface);
+  margin: 0;
+}
+
+#dev {
+  display: grid;
+  font-size: 1.125rem;
+  gap: 3rem;
+  margin-inline: auto;
+  max-width: 64rem;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1rem 4rem;
+}
+
+#dev > *,
+section > * {
+  min-width: 0;
+}
+
+section {
+  display: grid;
+  gap: 1rem;
+}
+
+:is(h1, h2, h3, p) {
+  margin: 0;
+}
+
+h3 {
+  margin-top: 1rem;
+}
+
+.row {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.quiet {
+  color: var(--ui-text);
+}
+
+.tiles {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.scroll table {
+  margin: 0;
+}
+
+.scroll :is(th, td) {
+  text-align: start;
+  vertical-align: top;
+}
+
+.scroll .number {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.scroll .short {
+  white-space: nowrap;
+}
+
+.scroll .long {
+  min-width: 16rem;
+  overflow-wrap: anywhere;
+}
+
+/* How many began each chapter, as a bar with its number beside it. */
+.bars {
+  display: grid;
+  gap: 0.5rem 0.75rem;
+  grid-template-columns: auto 1fr auto;
+}
+
+.bars > div {
+  align-items: center;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.bars i {
+  background: var(--ui-primary);
+  border-radius: 0 0.25rem 0.25rem 0;
+  height: 0.75rem;
+}
+
+.bars small {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+summary {
+  cursor: pointer;
+  padding-block: 0.5rem;
+}
+
+.steps {
+  font-size: 1rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding-inline-start: 1rem;
+}
+
+.steps [data-kind="wrong"],
+.steps [data-kind="error"] {
+  color: var(--ui-primary);
+}

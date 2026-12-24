@@ -15,7 +15,12 @@ export default defineConfig({
         plugins: [
           cloudflareTest({
             config: true,
-            miniflare: { bindings: { PIN_PEPPER: "test-pepper-for-vitest" } },
+            miniflare: {
+              bindings: {
+                DEV_KEY: "test-key-for-vitest",
+                PIN_PEPPER: "test-pepper-for-vitest",
+              },
+            },
           }),
         ],
         test: {
