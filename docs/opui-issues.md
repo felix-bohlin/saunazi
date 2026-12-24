@@ -56,3 +56,11 @@ Problems and gaps found while building Saunazi on `opui-css` from the `feat/new-
 **Reproduce.** Render `<div class="ui-card"><hgroup class="ui-header"><h3><button class="ui-card-link" type="button">Night 2</button></h3></hgroup></div>`. The heading shows a grey native button.
 
 **Suggested fix.** Reset `background`, `border`, `font`, `padding` and `text-align` in `:where(.ui-card-link)`. Then style `.ui-card:has(.ui-card-link:disabled)` like other disabled controls. Document that a button is fine for actions that aren't navigation.
+
+## 7. An open drawer leaves an empty strip at the edge of a page that never scrolls
+
+**What happened.** While a modal dialog or drawer is open, `css/utils.css` sets `scrollbar-gutter: stable` on `html`, so that a page with a scrollbar doesn't move when it is locked. Saunazi has `overflow: hidden` on `html` and never shows a scrollbar. With classic scrollbars, as on Windows, opening the drawer then makes room for one: the page moves to the side, and a `.ui-inline-end` drawer stops short of the edge of the screen.
+
+**Reproduce.** Set `html { overflow: hidden }` and open a `.ui-drawer.ui-inline-end` in a browser with classic scrollbars.
+
+**Suggested fix.** Mention in the drawer and dialog docs that a page that never scrolls needs `html { scrollbar-gutter: auto }`, which is what Saunazi does. Or read the value from a token that such a page can set.
