@@ -1,6 +1,8 @@
 import { midiToHz, type Synth } from "./synth.ts"
 
 export type SfxName =
+  | "clog"
+  | "step"
   | "achtung"
   | "airship"
   | "bellow"
@@ -233,6 +235,9 @@ export const SFX: Record<SfxName, Play> = {
     bell(synth, at, 88, 0.12, pan)
     bell(synth, at + 0.09, 95, 0.1, pan)
   },
+  /** A wooden sole on a wooden floor. */
+  clog: (synth, at, amount, pan) =>
+    knock(synth, at, 300 + Math.random() * 60, 0.12 * amount, pan),
   click: (synth, at) => {
     synth.tone({
       at,
@@ -727,6 +732,32 @@ export const SFX: Record<SfxName, Play> = {
         sustain: 0.5,
         wave: "square",
       })
+  },
+  /** A bare foot on a wooden floor. */
+  step: (synth, at, amount, pan) => {
+    synth.noise({
+      at,
+      attack: 0.002,
+      decay: 0.04,
+      duration: 0.05,
+      // High enough for a phone, which plays nothing of what is low.
+      filter: { freq: 900 + Math.random() * 300, type: "lowpass" },
+      gain: 0.16 * amount,
+      pan,
+      sustain: 0.05,
+    })
+    synth.tone({
+      at,
+      attack: 0.002,
+      decay: 0.05,
+      duration: 0.06,
+      from: 210 + Math.random() * 30,
+      gain: 0.07 * amount,
+      pan,
+      sustain: 0.05,
+      to: 140,
+      wave: "sine",
+    })
   },
   thud: (synth, at, _amount, pan) => knock(synth, at, 95, 0.3, pan),
   toggle: (synth, at, amount) => {
