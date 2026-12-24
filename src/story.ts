@@ -32,7 +32,6 @@ import { Heat } from "./heat.ts"
 import { buzz } from "./haptics.ts"
 import { handful, nextStep, type Step } from "./help.ts"
 import { ICONS } from "./icons.ts"
-import { canInstall, install } from "./install.ts"
 import {
   chooseLevel,
   chosenLevel,
@@ -42,7 +41,6 @@ import {
   type Level,
 } from "./level.ts"
 import { isLarge, toggleLarge } from "./text-size.ts"
-import { copyText } from "./clipboard.ts"
 import { Journal } from "./journal.ts"
 import {
   chooseLanguage,
@@ -400,25 +398,10 @@ const logo = () => {
   return `<b>${escape(first)}</b> <span>${escape(rest.join(" "))}</span>`
 }
 
-/** Something small to do, with a picture and a name. */
-const startAside = (name: string, label: string, icon: string, lang = "") =>
-  `<button class="start-aside" type="button" data-${name}${lang && ` lang="${lang}"`}>${icon}<span>${label}</span></button>`
-
-/**
- * What is seldom needed on the start screens. A night begun in the browser can
- * be fetched once the game is on the home screen, and until then there is a
- * way to get it there.
- */
+/** What is seldom needed on the start screens, small and at the bottom. */
 const startFoot = () =>
   `<footer class="start-foot">
-    <div class="start-asides">
-      ${
-        canInstall()
-          ? startAside("install", t("Lägg till på hemskärmen"), ICONS.home)
-          : startAside("fetch", t("Hämta en natt"), ICONS.journal)
-      }
-      ${startAside("language", other.name, ICONS.language, other.id)}
-    </div>
+    <button class="start-aside" type="button" data-language lang="${other.id}">${ICONS.language}<span>${other.name}</span></button>
     ${countedNote()}
   </footer>`
 
@@ -586,10 +569,8 @@ export class Story {
         target.closest<HTMLElement>("[data-level]")?.dataset.level,
       )
       if (level) this.setLevel(level)
-      if (target.closest("[data-fetch]")) this.fetchNight()
       if (target.matches("[data-sheet]") && !target.dataset.picking)
         target.hidden = true
-      if (target.closest("[data-install]")) void this.install()
       const button = target.closest<HTMLElement>("[data-copy-log]")
       if (button) void this.copyLog(button)
     })
@@ -1309,14 +1290,11 @@ export class Story {
         )}
         ${menuGroup(
           t("Övrigt"),
-          (canInstall()
-            ? menuRow("install", t("Lägg till på hemskärmen"), true)
-            : "") +
-            menuFold(
-              t("Felsökning"),
-              menuRow("wrong", t("Något är fel här")) +
-                menuRow("copy-log", t("Kopiera logg")),
-            ) +
+          menuFold(
+            t("Felsökning"),
+            menuRow("wrong", t("Något är fel här")) +
+              menuRow("copy-log", t("Kopiera logg")),
+          ) +
             menuFold(
               t("Statistik"),
               `<p>${t(COUNTED)}</p>${menuSwitch("counted", t("Dela hur det går"))}`,
@@ -1408,63 +1386,6 @@ export class Story {
     chooseLanguage(other.id)
     if (this.root.dataset.mode === "play") saves.resumeAtOnce()
     location.href = location.pathname
-  }
-
-  private async install() {
-    // Made before it is asked for, since an iPhone only copies during a tap.
-    const night = saves.saved() ? await saves.pack() : null
-    const how = await install()
-    if (!how) return
-    this.drawer.close()
-    const box = $(this.root, "[data-note]")
-    box.innerHTML = `
-      <div class="name-card">
-        <p data-how></p>
-        ${night ? `<p>${t("Där börjar en ny natt. Vill du fortsätta på den här kopierar du den först. Tryck sedan på ”Hämta en natt” när du har öppnat spelet från hemskärmen.")}</p>` : ""}
-        <div class="report-foot">
-          ${night ? `<button class="ui-button ui-filled ui-primary" type="button" data-pack>${t("Kopiera natten")}</button>` : ""}
-          <button class="ui-button ${night ? "ui-tonal" : "ui-filled ui-primary"}" type="button" data-drop>${t("Jag förstår")}</button>
-        </div>
-      </div>`
-    $(box, "[data-how]").textContent = how
-    box.hidden = false
-    const pack = box.querySelector<HTMLElement>("[data-pack]")
-    pack?.addEventListener("click", async () => {
-      if (await copyText(night ?? "", pack)) pack.textContent = t("Kopierad!")
-    })
-    $(box, "[data-drop]").addEventListener("click", () => {
-      box.hidden = true
-    })
-  }
-
-  /** Lets the player bring a night they copied somewhere else. */
-  private fetchNight() {
-    const box = $(this.root, "[data-note]")
-    box.innerHTML = `
-      <form class="name-card">
-        <div class="ui-field">
-          <label class="ui-label" for="night-code">${t("Klistra in natten som du har kopierat")}</label>
-          <span class="ui-field-container">
-            <textarea id="night-code" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" required></textarea>
-          </span>
-        </div>
-        <p data-wrong-night hidden>${t("Det där är ingen natt. Kopiera den en gång till och försök igen.")}</p>
-        <div class="report-foot">
-          <button class="ui-button ui-filled ui-primary" type="submit">${t("Hämta")}</button>
-          <button class="ui-button ui-tonal" type="button" data-drop>${t("Avbryt")}</button>
-        </div>
-      </form>`
-    box.hidden = false
-    const input = $<HTMLTextAreaElement>(box, "textarea")
-    input.focus()
-    $(box, "[data-drop]").addEventListener("click", () => {
-      box.hidden = true
-    })
-    $(box, "form").addEventListener("submit", async (event) => {
-      event.preventDefault()
-      if (await saves.unpack(input.value)) location.href = location.pathname
-      else $(box, "[data-wrong-night]").hidden = false
-    })
   }
 
   private nameOf(who: Speaker | null, kind: LineKind) {

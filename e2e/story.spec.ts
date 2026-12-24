@@ -1477,44 +1477,6 @@ test("the story can be played with the keyboard", async ({ page }, info) => {
   await expect(task).toContainText("1/5")
 })
 
-test("a night is copied and fetched in another browser", async ({
-  browser,
-  page,
-}, info) => {
-  test.skip(info.project.name !== "phone", "one device is enough")
-  await page.goto("/?from=ch3")
-  await expect(page.locator(".title-card")).toBeVisible()
-  const text = await page.evaluate(
-    async (path) =>
-      ((await import(path)) as { pack: () => Promise<string> }).pack(),
-    "/src/saves.ts",
-  )
-  expect(text).toMatch(/^BASTU-/)
-
-  const other = await browser.newContext({ locale: "sv-SE" })
-  const app = await other.newPage()
-  await app.addInitScript(() => {
-    const { matchMedia } = window
-    window.matchMedia = (query) =>
-      query.includes("standalone")
-        ? matchMedia.call(window, "all")
-        : matchMedia.call(window, query)
-  })
-  await app.goto(page.url().replace(/\?.*/, ""))
-  await app.getByRole("button", { name: "Hämta en natt" }).click()
-  const box = app.locator("textarea")
-  await box.fill("BASTU-inte en natt")
-  await app.getByRole("button", { exact: true, name: "Hämta" }).click()
-  await expect(app.getByText("Det där är ingen natt.")).toBeVisible()
-  await box.fill(text)
-  await app.getByRole("button", { exact: true, name: "Hämta" }).click()
-  await expect(
-    app.getByRole("button", { name: /Fortsätt: Kapitel III/ }),
-  ).toBeVisible()
-  expect(await saved(app)).toEqual(await saved(page))
-  await other.close()
-})
-
 test("starting over is asked about first", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.goto("/?from=ch3")

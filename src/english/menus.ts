@@ -138,7 +138,6 @@ export const MENUS: Record<string, string> = {
   "Förklädet, 1 sak": "The apron, 1 item",
   Stäng: "Close",
   Ljud: "Sound",
-  "Lägg till på hemskärmen": "Add to home screen",
   Felsökning: "Troubleshooting",
   "I kväll": "Tonight",
   "Se vad som har sagts": "See what has been said",
@@ -149,7 +148,6 @@ export const MENUS: Record<string, string> = {
   "Något är fel här": "Something is wrong here",
   "Det här har sagts": "What has been said",
   "Ingen har sagt något än.": "Nobody has said anything yet.",
-  "Jag förstår": "I understand",
   Radiotjänst: "Radiotjänst",
   "{name} (du)": "{name} (you)",
   "Du tänker": "You think",
@@ -236,14 +234,6 @@ export const MENUS: Record<string, string> = {
     "That is probably true. I’ll have to look for the lie in something else they say.",
   "”{clue}” har med saken att göra, men den andra har inte det.":
     "“{clue}” has to do with it, but the other one doesn’t.",
-  "Hämta en natt": "Load a night",
-  "Kopiera natten": "Copy the night",
-  "Där börjar en ny natt. Vill du fortsätta på den här kopierar du den först. Tryck sedan på ”Hämta en natt” när du har öppnat spelet från hemskärmen.":
-    "A new night begins there. To go on with this one, copy it first. Then tap “Load a night” once you have opened the game from the home screen.",
-  "Klistra in natten som du har kopierat": "Paste the night you copied",
-  "Det där är ingen natt. Kopiera den en gång till och försök igen.":
-    "That is not a night. Copy it once more and try again.",
-  Hämta: "Load",
   "Börja om från början": "Start again from the beginning",
   "Du har sett {seen} av {all} slut.": "You have seen {seen} of {all} endings.",
   "{count} av {all}": "{count} of {all}",
@@ -300,12 +290,6 @@ export const MENUS: Record<string, string> = {
     "A pair of clogs with ice under the soles, size 46",
   "Attilas runda glasögon, nära": "Attila’s round glasses, up close",
   stegen: "the ladder",
-
-  // install.ts
-  "Tryck på dela-knappen i webbläsaren och välj ”Lägg till på hemskärmen”.":
-    "Tap the share button in your browser and choose “Add to Home Screen”.",
-  "Öppna webbläsarens meny och välj ”Installera” eller ”Lägg till på startskärmen”.":
-    "Open your browser’s menu and choose “Install” or “Add to Home screen”.",
 
   // journal.ts
   "Kopierad!": "Copied!",

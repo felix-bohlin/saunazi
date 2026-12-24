@@ -234,12 +234,7 @@
 .start-foot {
   color: #b9c4dd;
   display: grid;
-}
-
-.start-asides {
-  container-type: inline-size;
-  display: flex;
-  justify-content: center;
+  justify-items: center;
 }
 
 .start-aside {
@@ -250,7 +245,7 @@
   cursor: pointer;
   display: flex;
   font: inherit;
-  font-size: min(0.95rem, 4.5cqi);
+  font-size: 0.95rem;
   gap: 0.4em;
   min-height: 2.75rem;
   padding: 0 0.7em;
