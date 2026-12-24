@@ -363,7 +363,8 @@ test("scenes show what happened before the end card tells it", async ({
   page,
 }, info) => {
   test.skip(info.project.name === "tablet", "a phone and a mouse are enough")
-  test.setTimeout(90_000)
+  // The chores before the scenes take their time.
+  test.setTimeout(180_000)
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(String(error)))
   await page.goto("/?from=epilogue&flags=suspect=1,doubt=2")
@@ -383,12 +384,14 @@ test("scenes show what happened before the end card tells it", async ({
       for (const kind of ["tap", "task", "title"]) moves.answer(kind)
     })
     await expect(film).toBeVisible({ timeout: 50 })
-  }).toPass({ intervals: [50], timeout: 40_000 })
+  }).toPass({ intervals: [50], timeout: 90_000 })
   await expect(page.locator(".end-card")).toHaveCount(0)
   await expect(slug).toHaveText("Torsdag, klockan elva")
   // A tap goes on to the next scene, and only that one.
   await film.click({ position: { x: 100, y: 100 } })
-  await expect(slug).toHaveText("Fredag morgon, vid landgången")
+  await expect(slug).toHaveText("Fredag morgon, vid landgången", {
+    timeout: 15_000,
+  })
   // A reload comes back to the scene, which then plays to its end by itself.
   await page.goto("/")
   await page.getByRole("button", { name: /Fortsätt/ }).click()

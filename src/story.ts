@@ -1138,7 +1138,13 @@ export class Story {
     const list = $(card, "[data-book]")
     this.apron.render(list, this.book, {
       few,
-      fill: (text) => this.fill(text),
+      // A krona that has been sunk is no longer in the apron.
+      fill: (text) =>
+        text === ENTRIES.krona.text && this.flags.krona
+          ? this.fill(
+              "En krona från direktör Kallfors. Du fick den för att hålla pontonen mörk till 21:50. Nu ligger den på botten av vaken.",
+            )
+          : this.fill(text),
       icon: (about) => this.icon(about),
       opened: () => sfx("click", 0.3),
       picked,
@@ -1568,9 +1574,7 @@ export class Story {
       this.stats.missed("lost")
       this.happened("lostTestimony")
       this.setTask("")
-      await this.thought(
-        "Nu har de slutat lyssna på mig, och någon annan får ta över.",
-      )
+      await this.thought("Nu har de slutat lyssna på mig.")
       await options.lost()
       return finish(false)
     }

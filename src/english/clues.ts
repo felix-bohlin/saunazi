@@ -34,8 +34,8 @@ export const CLUES: Record<string, string> = {
   "Agda såg två personer gå mot stegen när det var mörkt. Den ena hade träskor.":
     "Agda saw two people walking to the ladder in the dark. One of them wore clogs.",
   "Agda såg två personer": "Agda saw two people",
-  "Agdas halsduk har ett mönster som aldrig upprepar sig: en rät, två aviga, en rät.":
-    "Agda’s scarf has a pattern that never repeats: one knit, two purl, one knit.",
+  "Agdas halsduk har ett mönster du inte känner igen: en rät, fyra aviga, en rät, fyra aviga, och sedan något helt annat.":
+    "Agda’s scarf has a pattern you don’t recognise: one knit, four purl, one knit, four purl, and then something else entirely.",
   "Agdas halsduk": "Agda’s scarf",
   "Agda stickar inte längre. Hon sitter med händerna i knät.":
     "Agda has stopped knitting. She sits with her hands in her lap.",
@@ -177,6 +177,8 @@ export const CLUES: Record<string, string> = {
   "”Ruhig, Herr Empsson”": "“Ruhig, Herr Empsson”",
   "En krona från direktör Kallfors. Du fick den för att hålla pontonen mörk till 21:50.":
     "One krona from Director Kallfors. He gave it to you to keep the pontoon dark until 21:50.",
+  "En krona från direktör Kallfors. Du fick den för att hålla pontonen mörk till 21:50. Nu ligger den på botten av vaken.":
+    "One krona from Director Kallfors. He gave it to you to keep the pontoon dark until 21:50. Now it lies at the bottom of the hole in the ice.",
   "En krona från Kallfors": "One krona from Kallfors",
   "Två kronor från herr Kullberg. Du fick dem för att inte låsa nyckelskåpet under övningen.":
     "Two kronor from Mr Kullberg. He gave them to you to leave the key cabinet unlocked during the drill.",
