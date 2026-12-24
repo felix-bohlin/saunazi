@@ -2488,3 +2488,15 @@ span.book-icon {
   vertical-align: middle;
   width: 0.45rem;
 }
+
+/* The end card begins with the last that was seen of the night. */
+.end-picture {
+  aspect-ratio: 2 / 1;
+  border-radius: 0.3rem;
+  display: block;
+  image-rendering: pixelated;
+  margin-bottom: 0.7rem;
+  object-fit: cover;
+  object-position: 50% 52%;
+  width: 100%;
+}

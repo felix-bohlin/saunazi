@@ -3132,9 +3132,25 @@ export class Story {
     this.bubbles = []
   }
 
+  /** The last thing that was seen, as a picture for the end card. */
+  private portray() {
+    try {
+      this.scene.game.renderer.snapshot((shot) => {
+        const picture =
+          this.root.querySelector<HTMLImageElement>("[data-picture]")
+        if (!picture || !(shot instanceof HTMLImageElement)) return
+        picture.src = shot.src
+        picture.hidden = false
+      })
+    } catch {
+      // Without it the card is as it was.
+    }
+  }
+
   end(result: Ending, lines: string[]) {
     this.journal.add(`end: ${result}`)
     this.stats.end(result)
+    this.portray()
     const suspect = suspected(this.flags)
     const seen = saves.see(result)
     const marks = saves.crossroads()
@@ -3145,6 +3161,7 @@ export class Story {
           <h1 data-heading></h1>
         </header>
         <div class="sheet-body">
+          <img class="end-picture" data-picture alt="" hidden />
           <p class="end-seen" data-seen></p>
           <div class="end-lines" data-lines></div>
           <h2>${t("Vägskälen")}</h2>

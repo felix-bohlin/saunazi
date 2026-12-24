@@ -1363,6 +1363,59 @@ test("the view fills the sides, and the scene can be tapped there", async ({
 test.describe("on a phone held upright", () => {
   test.use({ viewport: { height: 844, width: 390 } })
 
+  test("the night plays to its end without anything out of place", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "one device is enough")
+    test.setTimeout(240_000)
+    const errors: string[] = []
+    page.on("pageerror", (error) => errors.push(String(error)))
+    await page.goto("/?auto&speed=12&from=ch3")
+    const end = page.locator(".end-card")
+    // Whatever can be pressed along the way is all of it on the screen.
+    const astray = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>("button")]
+          .filter((button) => button.checkVisibility())
+          .map((button) => ({
+            box: button.getBoundingClientRect(),
+            name: button.textContent?.trim() ?? "",
+          }))
+          .filter(
+            ({ box }) =>
+              box.width > 0 &&
+              (box.left < -1 || box.right > window.innerWidth + 1),
+          )
+          .map(({ name }) => name),
+      )
+    await expect(async () => {
+      expect(await astray()).toEqual([])
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      ).toBe(true)
+      await expect(end).toBeVisible({ timeout: 400 })
+    }).toPass({ intervals: [400], timeout: 220_000 })
+    await expect(page.locator(".end-picture")).toBeVisible()
+    expect(errors).toEqual([])
+  })
+
+  test("a finger on a slider sets how loud it is", async ({ page }, info) => {
+    test.skip(info.project.name !== "phone", "one device is enough")
+    await page.goto("/?from=ch1")
+    await page.locator(".title-card").click()
+    await page.getByRole("button", { name: "Meny" }).click()
+    const music = page.getByRole("slider", { name: "Musik" })
+    const box = (await music.boundingBox())!
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+    const value = Number(await music.inputValue())
+    expect(value).toBeGreaterThan(35)
+    expect(value).toBeLessThan(65)
+    // The thumb is big enough for one.
+    expect(box.height).toBeGreaterThanOrEqual(28)
+  })
+
   test("a tap meant for the line does not land on what comes up under it", async ({
     page,
   }, info) => {
