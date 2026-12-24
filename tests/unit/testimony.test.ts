@@ -153,7 +153,9 @@ describe("Testimony for those who find it hard", () => {
 
   it("does not mind what is at least about the right person", () => {
     const testimony = hear()
+    testimony.next()
     expect(testimony.show(WRONG, { near: true }).kind).toBe("near")
+    expect([...testimony.ruledOut]).toEqual([WRONG])
     expect(testimony.misses).toBe(0)
   })
 
@@ -216,6 +218,7 @@ describe("Deduction", () => {
     const deduction = deduce()
     deduction.join(["bun", "printsBare"])
     expect(deduction.kept).toBe("printsBare")
+    expect([...deduction.ruledOut]).toEqual(["bun"])
     const steps = Array.from({ length: 3 }, () => {
       deduction.narrow()
       return deduction.step

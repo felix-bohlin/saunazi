@@ -86,9 +86,9 @@ _Avoid_: Accused, culprit
 One opening of the page, from which the statistics are counted. Someone who comes back is a new visit.
 _Avoid_: User, session, player
 
-**Impatient mode**:
-"Otåligt läge" in the game. Everything moves faster, and the keeper can skip to the next choice and past puzzles. The story, the choices and the endings are the same.
-_Avoid_: Easy mode, fast forward, speedrun
+**Level**:
+How hard the night is, counted in ladles from one to three. It changes how much help the clue puzzles give and what a wrong guess costs, never the story.
+_Avoid_: Mode, difficulty setting
 
 **Doubt**:
 How much the others have stopped believing the keeper. A lost testimony adds to it, and so do every third wrong guess and some choices. Proving at dawn that Kallfors lied takes some away.

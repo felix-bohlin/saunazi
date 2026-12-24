@@ -73,7 +73,6 @@ it("tells which questions are hard", async () => {
       near: 0,
       prompt: QUESTION,
       seconds: 40,
-      skip: 0,
       tries: 2,
       visits: 1,
       wrong: 1,

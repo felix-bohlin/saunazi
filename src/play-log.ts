@@ -13,7 +13,6 @@ export const LOGGED = [
   "near",
   "wrong",
   "help",
-  "skip",
   /** Too many wrong answers in a testimony. */
   "lost",
   "end",

@@ -14,7 +14,6 @@ export type Report = {
     near: number
     prompt: string
     seconds: number
-    skip: number
     tries: number
     visits: number
     wrong: number

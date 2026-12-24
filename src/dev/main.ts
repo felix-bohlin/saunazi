@@ -238,7 +238,6 @@ const show = (report: Report) => {
         { is: "number", name: "Wrong", show: (row) => `${row.wrong}` },
         { is: "number", name: "Almost", show: ({ near }) => `${near}` },
         { is: "number", name: "Help", show: ({ help }) => `${help}` },
-        { is: "number", name: "Skipped", show: ({ skip }) => `${skip}` },
         { is: "number", name: "Lost", show: ({ lost }) => `${lost}` },
         {
           is: "number",
