@@ -20,6 +20,15 @@ const tapOn = async (page: Page, until: string) => {
   }).toPass({ intervals: [50], timeout: 30_000 })
 }
 
+/** Goes on with a night that has begun, past what has happened so far. */
+const goOn = async (page: Page, name: RegExp = /Fortsätt/) => {
+  await page.getByRole("button", { name }).click()
+  const recap = page.locator("[data-sheet]")
+  await expect(recap).toContainText("Det här har hänt")
+  await recap.getByRole("button", { name: "Fortsätt" }).click()
+  await expect(recap).toBeHidden()
+}
+
 const recorded = (page: Page) =>
   page.evaluate(
     () =>
@@ -122,7 +131,7 @@ test("continuing puts the player back at the same line", async ({
   expect(before.moves).toMatch(/ l\w+:pertti$/)
 
   await page.goto("/")
-  await page.getByRole("button", { name: /Fortsätt: Kapitel I/ }).click()
+  await goOn(page, /Fortsätt: Kapitel I/)
   await expect(page.locator("[data-text]")).toHaveText(line!)
   expect(await saved(page)).toEqual(before)
   await page.locator("[data-panel]").click()
@@ -184,7 +193,7 @@ test("thinking it over leads to the answer, and survives a reload", async ({
   await expect(page.locator('[aria-pressed="true"][data-entry]')).toHaveCount(1)
 
   await page.goto("/")
-  await page.getByRole("button", { name: /Fortsätt: Kapitel I/ }).click()
+  await goOn(page, /Fortsätt: Kapitel I/)
   await page.getByRole("button", { exact: true, name: "Visa" }).click()
 
   const join = page.locator("[data-show]")
@@ -359,7 +368,7 @@ test("a changed story stops where the old moves no longer fit", async ({
       JSON.stringify({ ...run, moves: changed.join(" ") }),
     )
     await page.goto("/")
-    await page.getByRole("button", { name: /Fortsätt: Kapitel I/ }).click()
+    await goOn(page, /Fortsätt: Kapitel I/)
   }
   // A line that has been reworded since is still one the player has read.
   await resume(moves.with(1, "t0001"))
@@ -424,7 +433,7 @@ test("scenes show what happened before the end card tells it", async ({
   })
   // A reload comes back to the scene, which then plays to its end by itself.
   await page.goto("/")
-  await page.getByRole("button", { name: /Fortsätt/ }).click()
+  await goOn(page)
   // The whole chapter is played again first, which takes a slow machine a while.
   await expect(slug).toHaveText("Fredag morgon, vid landgången", {
     timeout: 30_000,
@@ -631,9 +640,7 @@ test("a saved hour can be continued from the start menu", async ({
     ),
   )
   await page.reload()
-  const resume = page.getByRole("button", { name: /Fortsätt: Kapitel III/ })
-  await expect(resume).toBeVisible()
-  await resume.click()
+  await goOn(page, /Fortsätt: Kapitel III/)
   await expect(page.locator(".title-card")).toContainText("Dikter")
   await expect(page.locator("[data-apron-count]")).toHaveText("2")
   await expect(
@@ -835,7 +842,7 @@ test("a note is marked at the moment something looked wrong", async ({
   expect(before.moves).toMatch(/ p\w{4,}:\d+ x\w{4,}:Skylten%20h\S+ d\w+$/)
 
   await page.goto("/")
-  await page.getByRole("button", { name: /Fortsätt: Kapitel I/ }).click()
+  await goOn(page, /Fortsätt: Kapitel I/)
   await expect(page.locator("[data-dialog]")).toBeVisible()
   expect(await saved(page)).toEqual(before)
   await playAgain(page, [before])
@@ -847,7 +854,7 @@ test("a note is marked at the moment something looked wrong", async ({
     JSON.stringify({ ...before, moves: old }),
   )
   await page.goto("/")
-  await page.getByRole("button", { name: /Fortsätt: Kapitel I/ }).click()
+  await goOn(page, /Fortsätt: Kapitel I/)
   await expect.poll(async () => (await saved(page)).moves).toBe(before.moves)
 })
 
@@ -935,8 +942,13 @@ test("lines can be read again, and coming back tells what has happened", async (
   expect((await saved(page)).moves).toBe(before)
 
   await page.goto("/")
-  await expect(page.locator(".menu-recap p")).toHaveCount(3)
-  await expect(page.locator(".menu-recap")).toContainText("Attila Empsson")
+  await page.getByRole("button", { name: /Fortsätt/ }).click()
+  await expect(page.locator(".said p")).toHaveCount(3)
+  await expect(page.locator(".said")).toContainText("Attila Empsson")
+  await page.getByRole("button", { exact: true, name: "Fortsätt" }).click()
+  await expect(page.locator(".said")).toBeHidden()
+  await expect(page.locator("[data-screen]")).toBeHidden()
+  await expect(page.locator("[data-text]")).toBeVisible()
 })
 
 test("what is faint in the dark is heard by listening there", async ({
@@ -1474,55 +1486,82 @@ test("the story can be played with the keyboard", async ({ page }, info) => {
   await expect(task).toContainText("1/5")
 })
 
-test("a night is copied and fetched in another browser", async ({
-  browser,
-  page,
-}, info) => {
-  test.skip(info.project.name !== "phone", "one device is enough")
-  await page.goto("/?from=ch3")
-  await expect(page.locator(".title-card")).toBeVisible()
-  const text = await page.evaluate(
-    async (path) =>
-      ((await import(path)) as { pack: () => Promise<string> }).pack(),
-    "/src/saves.ts",
-  )
-  expect(text).toMatch(/^BASTU-/)
-
-  const other = await browser.newContext({ locale: "sv-SE" })
-  const app = await other.newPage()
-  await app.addInitScript(() => {
-    const { matchMedia } = window
-    window.matchMedia = (query) =>
-      query.includes("standalone")
-        ? matchMedia.call(window, "all")
-        : matchMedia.call(window, query)
-  })
-  await app.goto(page.url().replace(/\?.*/, ""))
-  await app.getByRole("button", { name: "Hämta en natt" }).click()
-  const box = app.locator("textarea")
-  await box.fill("BASTU-inte en natt")
-  await app.getByRole("button", { exact: true, name: "Hämta" }).click()
-  await expect(app.getByText("Det där är ingen natt.")).toBeVisible()
-  await box.fill(text)
-  await app.getByRole("button", { exact: true, name: "Hämta" }).click()
-  await expect(
-    app.getByRole("button", { name: /Fortsätt: Kapitel III/ }),
-  ).toBeVisible()
-  expect(await saved(app)).toEqual(await saved(page))
-  await other.close()
-})
-
 test("starting over is asked about first", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.goto("/?from=ch3")
   await expect(page.locator(".title-card")).toBeVisible()
   await page.goto("/")
-  await page.getByRole("button", { name: "Börja från början" }).click()
+  const restart = page.getByRole("button", { name: "Börja från början" })
+  await restart.click()
+  await page.getByRole("button", { name: "Avbryt" }).click()
+  await expect(restart).toBeVisible()
   expect((await saved(page)).chapter).toBe("ch3")
-  await page.getByRole("button", { name: /^Säkert\?/ }).click()
+  await restart.click()
+  await page.getByRole("button", { name: "Börja om" }).click()
   await expect
     .poll(async () => (await saved(page))?.chapter ?? "prologue")
     .toBe("prologue")
+})
+
+test("the start screens fit, and leave the sauna in view", async ({ page }) => {
+  const sizes = [
+    { height: 568, width: 320 },
+    { height: 320, width: 568 },
+    page.viewportSize()!,
+  ]
+  const check = async (kind: string) => {
+    const card = page.locator(`.title-card[data-kind="${kind}"]`)
+    for (const size of sizes) {
+      await page.setViewportSize(size)
+      await expect(card.locator(".ui-primary")).toBeInViewport({ ratio: 1 })
+      await expect(card.locator(".game-logo")).toBeInViewport({ ratio: 1 })
+      await expect(card.locator("[data-language]")).toBeInViewport({
+        ratio: 1,
+      })
+      // Everyone on the benches can be seen, clear of what lies over them.
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const { scene } = (
+              window as unknown as {
+                ladles: {
+                  scene: {
+                    anchor(id: string): { x: number; y: number }
+                    project(x: number, y: number): { x: number; y: number }
+                  }
+                }
+              }
+            ).ladles
+            const canvas = document
+              .querySelector("canvas")!
+              .getBoundingClientRect()
+            const over = [".start-title", ".start-dock"].map((selector) =>
+              document.querySelector(selector)!.getBoundingClientRect(),
+            )
+            return ["attila", "pertti", "vivi", "kullberg"].filter((id) => {
+              const { x, y } = scene.anchor(id)
+              const at = scene.project(x, y + 12)
+              const left = canvas.left + at.x * canvas.width
+              const top = canvas.top + at.y * canvas.height
+              return over.some(
+                (box) =>
+                  left > box.left &&
+                  left < box.right &&
+                  top > box.top &&
+                  top < box.bottom,
+              )
+            })
+          }),
+        )
+        .toEqual([])
+    }
+  }
+  await page.goto("/")
+  await check("cover")
+  await page.goto("/?from=ch3")
+  await expect(page.locator(".title-card")).toBeVisible()
+  await page.goto("/")
+  await check("menu")
 })
 
 test("large text stays large", async ({ page }, info) => {
@@ -1659,8 +1698,6 @@ test.describe("on a phone held upright", () => {
     await expect(begin).toBeVisible()
     await cover.locator("p").first().click()
     await page.locator("[data-screen]").click({ position: { x: 8, y: 8 } })
-    const note = cover.locator(".counted-note")
-    if (await note.isVisible()) await note.click()
     await page.waitForTimeout(900)
     await expect(begin).toBeVisible()
     await begin.click()
@@ -1785,7 +1822,7 @@ test.describe("how hard it is", () => {
     const before = await saved(page)
     expect(before.level).toBe(2)
     await page.goto("/")
-    await page.getByRole("button", { name: /Fortsätt: Kapitel I/ }).click()
+    await goOn(page, /Fortsätt: Kapitel I/)
     await expect(page.locator('[data-entry="printsBare"]')).toBeAttached()
     expect(await saved(page)).toEqual(before)
   })
@@ -1815,7 +1852,7 @@ test.describe("how hard it is", () => {
       [JSON.stringify(before)],
     )
     await page.goto("/")
-    await page.getByRole("button", { name: /Fortsätt: Kapitel I/ }).click()
+    await goOn(page, /Fortsätt: Kapitel I/)
     await expect(page.locator("[data-entry]").first()).toBeAttached()
     await expect
       .poll(async () => (await saved(page)).moves)

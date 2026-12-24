@@ -32,7 +32,6 @@ import { buzz } from "./haptics.ts"
 import { Hands, timeOf } from "./hands.ts"
 import { handful, type Asking, type Step } from "./help.ts"
 import { ICONS } from "./icons.ts"
-import { canInstall, install } from "./install.ts"
 import {
   chooseLevel,
   chosenLevel,
@@ -44,7 +43,6 @@ import {
 } from "./level.ts"
 import { isLarge, toggleLarge } from "./text-size.ts"
 import { Lineup } from "./lineup.ts"
-import { copyText } from "./clipboard.ts"
 import { Journal } from "./journal.ts"
 import {
   chooseLanguage,
@@ -372,10 +370,6 @@ const volumeRow = (name: string, label: string, value: number) =>
     <output for="volume-${name}"></output>
   </div>`
 
-/** Switches to the other language, which is named in that language. */
-const languageButton = () =>
-  `<button class="ui-button ui-text ui-small" type="button" data-language lang="${other.id}">${other.name}</button>`
-
 /** What each level is called, and what it changes. */
 const LADLES: Record<Level, { ladles: string; name: string; text: string }> = {
   1: {
@@ -402,17 +396,25 @@ const levelPicker = () =>
       `<button class="ui-button ui-tonal" type="button" data-level="${level}" aria-pressed="false"><b>${t(LADLES[level].ladles)}</b><small>${t(LADLES[level].name)}</small></button>`,
   ).join("")}<p data-level-note></p></div>`
 
-/** Tells the player that the night is counted, where a night begins. */
-const countedNote = () =>
-  isCounted()
-    ? `<small class="counted-note">${t("Spelet samlar anonym statistik. Du kan stänga av den i menyn.")}</small>`
-    : ""
+/** The title of the game as a sign: one big word, and the rest below it. */
+const logo = () => {
+  const [first = "", ...rest] = t(GAME_TITLE).split(" ")
+  return `<b>${escape(first)}</b> <span>${escape(rest.join(" "))}</span>`
+}
 
-/** For a night begun in the browser, once the game is on the home screen. */
-const fetchButton = () =>
-  canInstall()
-    ? ""
-    : `<button class="ui-button ui-text ui-small" type="button" data-fetch>${t("Hämta en natt")}</button>`
+/** The way to the other language, small and at the bottom. */
+const otherLanguage = () =>
+  `<button class="start-aside" type="button" data-language lang="${other.id}">${ICONS.language}<span>${other.name}</span></button>`
+
+/** The start screens: the title above the sauna, and what to do below it. */
+const startCard = (kind: "cover" | "menu", actions: string) =>
+  `<div class="title-card start" data-kind="${kind}">
+    <header class="start-title">
+      <p class="game-logo">${logo()}</p>
+      <p>${escape(t("Ett mord på Hornstulls Bad & Bastu"))}</p>
+    </header>
+    <div class="start-dock">${actions}${otherLanguage()}</div>
+  </div>`
 
 /** How high each of them speaks, where 1 is the keeper. */
 const VOICES: Record<Speaker, number> = {
@@ -568,10 +570,8 @@ export class Story {
         target.closest<HTMLElement>("[data-level]")?.dataset.level,
       )
       if (level) this.setLevel(level)
-      if (target.closest("[data-fetch]")) this.fetchNight()
       if (target.matches("[data-sheet]") && !target.dataset.picking)
         target.hidden = true
-      if (target.closest("[data-install]")) void this.install()
       const button = target.closest<HTMLElement>("[data-copy-log]")
       if (button) void this.copyLog(button)
     })
@@ -639,6 +639,12 @@ export class Story {
     } else if (buttons.length === 1) buttons[0]?.click()
     else if (this.moves.asks("task") && !this.byHand) this.moves.answer("task")
   }
+
+  /** What the start screen has over the sauna, while it is up. */
+  startScreen: { dock: HTMLElement; title: HTMLElement } | null = null
+
+  /** Told when the start screen comes up, changes size or goes away. */
+  onStart: (() => void) | null = null
 
   attach(textures: Phaser.Textures.TextureManager) {
     this.textures = textures
@@ -1284,14 +1290,11 @@ export class Story {
         )}
         ${menuGroup(
           t("Övrigt"),
-          (canInstall()
-            ? menuRow("install", t("Lägg till på hemskärmen"), true)
-            : "") +
-            menuFold(
-              t("Felsökning"),
-              menuRow("wrong", t("Något är fel här")) +
-                menuRow("copy-log", t("Kopiera logg")),
-            ) +
+          menuFold(
+            t("Felsökning"),
+            menuRow("wrong", t("Något är fel här")) +
+              menuRow("copy-log", t("Kopiera logg")),
+          ) +
             menuFold(
               t("Statistik"),
               `<p>${t(COUNTED)}</p>${menuSwitch("counted", t("Dela hur det går"))}`,
@@ -1383,63 +1386,6 @@ export class Story {
     chooseLanguage(other.id)
     if (this.root.dataset.mode === "play") saves.resumeAtOnce()
     location.href = location.pathname
-  }
-
-  private async install() {
-    // Made before it is asked for, since an iPhone only copies during a tap.
-    const night = saves.saved() ? await saves.pack() : null
-    const how = await install()
-    if (!how) return
-    this.drawer.close()
-    const box = $(this.root, "[data-note]")
-    box.innerHTML = `
-      <div class="name-card">
-        <p data-how></p>
-        ${night ? `<p>${t("Där börjar en ny natt. Vill du fortsätta på den här kopierar du den först. Tryck sedan på ”Hämta en natt” när du har öppnat spelet från hemskärmen.")}</p>` : ""}
-        <div class="report-foot">
-          ${night ? `<button class="ui-button ui-filled ui-primary" type="button" data-pack>${t("Kopiera natten")}</button>` : ""}
-          <button class="ui-button ${night ? "ui-tonal" : "ui-filled ui-primary"}" type="button" data-drop>${t("Jag förstår")}</button>
-        </div>
-      </div>`
-    $(box, "[data-how]").textContent = how
-    box.hidden = false
-    const pack = box.querySelector<HTMLElement>("[data-pack]")
-    pack?.addEventListener("click", async () => {
-      if (await copyText(night ?? "", pack)) pack.textContent = t("Kopierad!")
-    })
-    $(box, "[data-drop]").addEventListener("click", () => {
-      box.hidden = true
-    })
-  }
-
-  /** Lets the player bring a night they copied somewhere else. */
-  private fetchNight() {
-    const box = $(this.root, "[data-note]")
-    box.innerHTML = `
-      <form class="name-card">
-        <div class="ui-field">
-          <label class="ui-label" for="night-code">${t("Klistra in natten som du har kopierat")}</label>
-          <span class="ui-field-container">
-            <textarea id="night-code" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" required></textarea>
-          </span>
-        </div>
-        <p data-wrong-night hidden>${t("Det där är ingen natt. Kopiera den en gång till och försök igen.")}</p>
-        <div class="report-foot">
-          <button class="ui-button ui-filled ui-primary" type="submit">${t("Hämta")}</button>
-          <button class="ui-button ui-tonal" type="button" data-drop>${t("Avbryt")}</button>
-        </div>
-      </form>`
-    box.hidden = false
-    const input = $<HTMLTextAreaElement>(box, "textarea")
-    input.focus()
-    $(box, "[data-drop]").addEventListener("click", () => {
-      box.hidden = true
-    })
-    $(box, "form").addEventListener("submit", async (event) => {
-      event.preventDefault()
-      if (await saves.unpack(input.value)) location.href = location.pathname
-      else $(box, "[data-wrong-night]").hidden = false
-    })
   }
 
   private nameOf(who: Speaker | null, kind: LineKind) {
@@ -2939,16 +2885,19 @@ export class Story {
   async title(lines: string[], tap = "Tryck för att fortsätta", kind = "") {
     this.journal.add(`title: ${lines.join(" / ")}`)
     const screen = this.openScreen()
-    screen.innerHTML = `<div class="title-card" data-kind="${kind}">${lines
-      .map((_, index) => `<p data-line="${index}"></p>`)
-      .join("")}${
+    screen.innerHTML =
       kind === "cover"
-        ? `<div class="menu-actions">${levelPicker()}<button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button><div class="menu-asides">${languageButton()}${fetchButton()}</div>${countedNote()}</div>`
-        : `<small>${escape(t(tap))}</small>`
-    }</div>`
-    lines.forEach((line, index) => {
-      $(screen, `[data-line="${index}"]`).textContent = this.fill(line)
-    })
+        ? startCard(
+            "cover",
+            `${levelPicker()}<button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button>`,
+          )
+        : `<div class="title-card" data-kind="${kind}">${lines
+            .map((line) =>
+              line === GAME_TITLE
+                ? `<p class="game-logo">${logo()}</p>`
+                : `<p>${escape(this.fill(line))}</p>`,
+            )
+            .join("")}<small>${escape(t(tap))}</small></div>`
     this.showLevel()
     // A title that came up under a tapping finger stays to be read.
     const hasty = this.hasty
@@ -2987,6 +2936,9 @@ export class Story {
       screen.hidden = true
     }
     this.fading = gone
+    // The view goes back to following the story before the next set opens.
+    this.startScreen = null
+    this.onStart?.()
     if (this.auto || this.clockwork.virtual) {
       gone()
       return
@@ -2998,10 +2950,19 @@ export class Story {
   /** Lets the sauna be seen behind the screen, with steam now and then. */
   private simmer(screen: HTMLElement) {
     screen.dataset.open = ""
+    const title = $(screen, ".start-title")
+    const dock = $(screen, ".start-dock")
+    this.startScreen = { dock, title }
+    // How tall they are depends on the language, the font and the level.
+    const watch = new ResizeObserver(() => this.onStart?.())
+    watch.observe(title)
+    watch.observe(dock)
+    this.onStart?.()
     this.scene.puff(1)
     const steam = window.setInterval(() => this.scene.puff(1), 3200)
     return () => {
       clearInterval(steam)
+      watch.disconnect()
       delete screen.dataset.open
     }
   }
@@ -3012,48 +2973,76 @@ export class Story {
 
   async startMenu(chapterName: string, before: string[]) {
     const screen = this.openScreen()
-    screen.innerHTML = `
-      <div class="title-card" data-kind="menu">
-        <p>${t(GAME_TITLE)}</p>
-        <p>${escape(t("Ett mord på Hornstulls Bad & Bastu"))}</p>
-        <div class="menu-recap"><b>${t("Det här har hänt")}</b></div>
-        <div class="menu-actions">
-          <button class="ui-button ui-filled ui-primary" type="button" data-go="continue"></button>
-          <button class="ui-button ui-tonal" type="button" data-go="restart">${t("Börja från början")}</button>
-          ${canInstall() ? `<button class="ui-button ui-tonal" type="button" data-install>${t("Lägg till på hemskärmen")}</button>` : ""}
-          <div class="menu-asides">
-            ${languageButton()}
-          </div>
-          ${countedNote()}
-        </div>
-      </div>`
-    $(screen, '[data-go="continue"]').textContent = t("Fortsätt: {chapter}", {
-      chapter: chapterName,
-    })
-    for (const line of before) {
-      const p = document.createElement("p")
-      p.textContent = t(line)
-      $(screen, ".menu-recap").append(p)
-    }
+    const name = escape(chapterName)
+    screen.innerHTML = startCard(
+      "menu",
+      `<button class="ui-button ui-filled ui-primary" type="button" data-go="continue" aria-label="${t("Fortsätt: {chapter}", { chapter: name })}"><b>${t("Fortsätt")}</b><small>${name}</small></button>
+      <button class="ui-button ui-tonal" type="button" data-go="restart">${t("Börja från början")}</button>`,
+    )
     this.autoplay(() => $(screen, '[data-go="continue"]').click(), 150)
     const rest = this.simmer(screen)
+    // Listened for on the screen itself. The night goes on before a tap is
+    // done, and what comes up on the screen next would be tapped away by it.
     const choice = await new Promise<string>((resolve) =>
       screen.addEventListener("click", (event) => {
-        const button = (event.target as HTMLElement).closest<HTMLElement>(
-          "[data-go]",
-        )
-        if (!button) return
-        const { go = "" } = button.dataset
-        if (go === "restart" && !button.dataset.sure) {
-          button.dataset.sure = "true"
-          button.textContent = t("Säkert? Natten du spelar försvinner.")
-          return
-        }
-        resolve(go)
+        const { go } =
+          (event.target as HTMLElement).closest<HTMLElement>("[data-go]")
+            ?.dataset ?? {}
+        if (go === "continue") resolve(go)
+        else if (go === "restart") this.askRestart(() => resolve(go))
       }),
     )
+    if (choice === "continue" && before.length > 0 && !this.auto)
+      await this.tellBefore(screen, before)
     this.fadeScreen(rest)
     return choice
+  }
+
+  /** Reminds the player of what has happened, before the night goes on. */
+  private async tellBefore(screen: HTMLElement, before: string[]) {
+    const lines = before.map((line) => `<p>${escape(t(line))}</p>`).join("")
+    const sheet = this.open(
+      "Det här har hänt",
+      `<div class="said">${lines}</div>`,
+    )
+    if (!sheet) return
+    // What was chosen on it is chosen, so it does not come back below.
+    $(screen, ".start-dock").classList.add("is-done")
+    const go = $(sheet, "[data-close]")
+    go.textContent = t("Fortsätt")
+    go.classList.replace("ui-tonal", "ui-filled")
+    go.classList.add("ui-primary")
+    go.focus()
+    // It can be put down in more ways than with its button.
+    await new Promise<void>((resolve) => {
+      const watch = new MutationObserver(() => {
+        if (!sheet.hidden) return
+        watch.disconnect()
+        resolve()
+      })
+      watch.observe(sheet, { attributeFilter: ["hidden"], attributes: true })
+    })
+  }
+
+  /** A night that is under way is not thrown away by a stray tap. */
+  private askRestart(restart: () => void) {
+    const box = $(this.root, "[data-note]")
+    box.innerHTML = `
+      <div class="name-card">
+        <p>${t("Vill du börja från början? Natten du spelar försvinner.")}</p>
+        <div class="report-foot">
+          <button class="ui-button ui-filled ui-primary" type="button" data-sure>${t("Börja om")}</button>
+          <button class="ui-button ui-tonal" type="button" data-drop>${t("Avbryt")}</button>
+        </div>
+      </div>`
+    box.hidden = false
+    $(box, "[data-sure]").addEventListener("click", () => {
+      box.hidden = true
+      restart()
+    })
+    $(box, "[data-drop]").addEventListener("click", () => {
+      box.hidden = true
+    })
   }
 
   async askName() {

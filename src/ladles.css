@@ -1520,13 +1520,6 @@ body {
   white-space: nowrap;
 }
 
-/* On the title screen it lies over the ice, where text is hard to read. */
-.title-card .levels {
-  background: rgb(5 6 12 / 0.82);
-  border-radius: 0.4rem;
-  padding: 0.4rem;
-}
-
 .levels small {
   font-size: min(0.8rem, 3.4vw);
   font-weight: 400;
@@ -1593,31 +1586,6 @@ body {
 .said p[data-kind="radio"],
 .said p[data-kind="sound"] {
   font-family: var(--typed);
-}
-
-.menu-recap {
-  border-inline-start: 3px solid var(--amber);
-  display: grid;
-  gap: 0.5rem;
-  line-height: 1.4;
-  margin-top: 1.5rem;
-  max-width: 22rem;
-  padding-inline-start: 0.8rem;
-  text-align: start;
-}
-
-.menu-recap b {
-  color: var(--amber);
-}
-
-.ladles .menu-recap p {
-  color: var(--ink);
-  font-size: 1rem;
-  font-style: normal;
-  letter-spacing: 0;
-  margin: 0;
-  opacity: 0.9;
-  text-transform: none;
 }
 
 .book {
@@ -1964,26 +1932,6 @@ span.book-icon {
   font-weight: 700;
 }
 
-.title-card[data-kind="cover"] {
-  cursor: auto;
-}
-
-.title-card[data-kind="cover"] .menu-actions {
-  margin-inline: auto;
-  margin-top: 2.5rem;
-  max-width: 21rem;
-}
-
-.title-card[data-kind="cover"] [data-language] {
-  justify-self: center;
-}
-
-.menu-asides {
-  display: flex;
-  justify-content: center;
-  gap: 0.6rem;
-}
-
 .title-card[data-kind="chapter"] p:first-child {
   color: #b9c4dd;
   font-size: 1rem;
@@ -2003,18 +1951,6 @@ span.book-icon {
   font-size: 1.2rem;
   letter-spacing: 0.1em;
   opacity: 0.8;
-}
-
-.title-card[data-kind="menu"] {
-  cursor: default;
-  display: grid;
-  gap: 0.4rem;
-}
-
-.menu-actions {
-  display: grid;
-  gap: 0.6rem;
-  margin-top: 2rem;
 }
 
 .end-card [data-lines] {
@@ -2372,20 +2308,6 @@ span.book-icon {
   flex: 1;
 }
 
-.title-card .counted-note {
-  line-height: 1.35;
-  margin-top: 0;
-  opacity: 0.9;
-  text-shadow:
-    0 0 0.25rem #0b0f1c,
-    0 0 0.5rem #0b0f1c;
-  text-wrap: balance;
-}
-
-.menu-asides {
-  flex-wrap: wrap;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .dialog.is-sweating .dialog-face {
     animation: none;
@@ -2413,154 +2335,6 @@ span.book-icon {
 @media (min-width: 40rem), (max-height: 30rem) and (orientation: landscape) {
   .ladles .choices[data-kind="testimony"]:has(.warm) {
     grid-template-columns: auto 1fr auto auto;
-  }
-}
-
-/* The start screens rest on the sauna, title above it and buttons below. */
-.ladles-screen[data-open] {
-  align-items: stretch;
-  background: none;
-  border-image: linear-gradient(
-      rgb(5 6 12 / 0.75),
-      rgb(5 6 12 / 0.35) 24%,
-      transparent 38%,
-      transparent 58%,
-      rgb(5 6 12 / 0.8) 82%
-    )
-    fill 0 / 0 / 0 100vw;
-}
-
-/* The story so far covers the sauna anyway, so the sign gives way to it. */
-.ladles-screen[data-open]:has([data-kind="menu"]) {
-  border-image: linear-gradient(
-      rgb(5 6 12 / 0.92) 26%,
-      rgb(5 6 12 / 0.6) 40%,
-      rgb(5 6 12 / 0.6) 60%,
-      rgb(5 6 12 / 0.9) 82%
-    )
-    fill 0 / 0 / 0 100vw;
-}
-
-[data-open] .title-card {
-  align-content: space-between;
-  display: grid;
-  gap: 0.4rem;
-  grid-template-rows: auto auto 1fr auto;
-  min-height: 100%;
-  text-shadow: 0 2px 0 #05060c;
-  width: 100%;
-}
-
-[data-open] .title-card .menu-actions {
-  margin-top: 0;
-  text-shadow: none;
-  width: 100%;
-}
-
-[data-open] .title-card[data-kind="cover"] .menu-actions {
-  grid-row: 4;
-}
-
-[data-open] .menu-recap {
-  align-self: end;
-  background: rgb(5 6 12 / 0.88);
-  margin-bottom: 0.4rem;
-  max-width: none;
-  padding-block: 0.6rem;
-  padding-inline-end: 0.8rem;
-  text-shadow: none;
-}
-
-@media (max-height: 40rem) {
-  .ladles-screen[data-open] {
-    border-image: linear-gradient(rgb(5 6 12 / 0.75), rgb(5 6 12 / 0.55)) fill
-      0 / 0 / 0 100vw;
-  }
-}
-
-/* On a small phone the story so far scrolls, so that the buttons stay put. */
-@media (max-height: 40rem) and (orientation: portrait) {
-  .ladles-screen[data-open]:has([data-kind="menu"]) {
-    padding-block: 0.75rem;
-  }
-
-  .title-card[data-kind="menu"] {
-    grid-template-rows: auto auto minmax(4rem, 1fr) auto;
-    height: 100%;
-  }
-
-  .title-card[data-kind="menu"] p:first-child {
-    font-size: 1.5rem;
-    margin-block: 0;
-  }
-
-  .title-card[data-kind="menu"] > p:nth-child(2) {
-    font-size: 1rem;
-    margin-block: 0;
-  }
-
-  .menu-recap {
-    align-content: start;
-    margin-top: 0.5rem;
-    max-height: 100%;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    touch-action: pan-y;
-  }
-
-  .title-card[data-kind="menu"] .ui-button {
-    min-height: 2.75rem;
-  }
-}
-
-/* The start screens on a phone on its side: the story beside the buttons. */
-@media (max-height: 30rem) and (orientation: landscape) {
-  .ladles-screen[data-open]:has([data-kind="menu"]) {
-    inset: 0 auto 0 50%;
-    padding: 0.75rem;
-    transform: translateX(-50%);
-    width: min(100dvw, 44rem);
-  }
-
-  .title-card[data-kind="menu"] {
-    column-gap: 1.2rem;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto minmax(0, 1fr);
-    height: 100%;
-  }
-
-  .title-card[data-kind="menu"] > p {
-    grid-column: 1 / -1;
-  }
-
-  .title-card[data-kind="menu"] .menu-recap {
-    align-content: start;
-    align-self: start;
-    margin-top: 0;
-    max-height: 100%;
-    overflow-y: auto;
-    touch-action: pan-y;
-  }
-
-  .ladles-screen[data-open]:has([data-kind="cover"]) {
-    padding: 0.6rem;
-  }
-
-  .title-card[data-kind="cover"] {
-    gap: 0;
-  }
-
-  .title-card[data-kind="cover"] > p {
-    margin: 0;
-  }
-
-  .title-card[data-kind="cover"] .menu-actions {
-    gap: 0.3rem;
-    max-width: 26rem;
-  }
-
-  .title-card .levels p {
-    min-height: 2.7em;
   }
 }
 
@@ -2857,26 +2631,6 @@ span.book-icon {
 
   100% {
     box-shadow: none;
-  }
-}
-
-/* The cover's title keeps to itself, above the sign on the roof. */
-.title-card[data-kind="cover"] > p:first-child {
-  font-size: min(2rem, 9.4vw);
-}
-
-.title-card[data-kind="cover"] > p:nth-child(2) {
-  font-size: min(1.2rem, 5vw);
-}
-
-/* Where there is little room, the names of the levels say enough. */
-@media (max-height: 620px) {
-  .title-card[data-kind="cover"] .levels p {
-    display: none;
-  }
-
-  .title-card[data-kind="cover"] .counted-note {
-    font-size: 0.72rem;
   }
 }
 

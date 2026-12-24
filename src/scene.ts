@@ -135,7 +135,7 @@ const LAYERS: Record<Layer, number> = {
 }
 
 /** Whole numbers, so that every pixel of the art is as large as the next. */
-const ZOOM = 3
+export const ZOOM = 3
 /** A canvas as wide as this shows the whole pontoon from side to side. */
 export const WIDEST = WIDTH * ZOOM
 const CLOSE_ZOOM = 5

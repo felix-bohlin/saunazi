@@ -7,9 +7,8 @@ import { elseMarieLocked, type Flags } from "./paths.ts"
  */
 export const recap = (chapter: Chapter, flags: Flags): string[] =>
   ({
-    prologue: [
-      "Det är torsdag den 25 november 1943, och du är badmästare på Hornstulls Bad & Bastu.",
-    ],
+    // Nothing has happened yet that the player could have forgotten.
+    prologue: [],
     ch1: [
       "Attila Empsson är död. Hans glasögon låg hopfällda på isen vid stegen.",
       "Direktör Kallfors säger att det var en olycka, och polisen kommer inte förrän i gryningen.",

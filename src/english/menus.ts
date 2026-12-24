@@ -45,8 +45,6 @@ export const MENUS: Record<string, string> = {
   "21:40 · Du stannade där du var.": "21:40 · You stayed where you were.",
 
   // recap.ts
-  "Det är torsdag den 25 november 1943, och du är badmästare på Hornstulls Bad & Bastu.":
-    "It is Thursday 25 November 1943, and you are the keeper of Hornstull Baths & Sauna.",
   "Attila Empsson är död. Hans glasögon låg hopfällda på isen vid stegen.":
     "Attila Empsson is dead. His glasses were lying folded on the ice by the ladder.",
   "Direktör Kallfors säger att det var en olycka, och polisen kommer inte förrän i gryningen.":
@@ -138,7 +136,6 @@ export const MENUS: Record<string, string> = {
   "Förklädet, 1 sak": "The apron, 1 item",
   Stäng: "Close",
   Ljud: "Sound",
-  "Lägg till på hemskärmen": "Add to home screen",
   Felsökning: "Troubleshooting",
   "I kväll": "Tonight",
   "Se vad som har sagts": "See what has been said",
@@ -149,7 +146,6 @@ export const MENUS: Record<string, string> = {
   "Något är fel här": "Something is wrong here",
   "Det här har sagts": "What has been said",
   "Ingen har sagt något än.": "Nobody has said anything yet.",
-  "Jag förstår": "I understand",
   Radiotjänst: "Radiotjänst",
   "{name} (du)": "{name} (you)",
   "Du tänker": "You think",
@@ -191,9 +187,11 @@ export const MENUS: Record<string, string> = {
   "Svep uppåt för att kasta på": "Swipe up to throw water",
   "Dra genom mörkret för att höra bättre":
     "Drag through the dark to hear better",
-  "Det här har hänt": "What has happened so far",
+  "Det här har hänt": "The story so far",
   Börja: "Begin",
-  "Börja från början": "Start from the beginning",
+  "Börja om": "Start over",
+  "Börja från början": "Start over",
+  Fortsätt: "Continue",
   "Fortsätt: {chapter}": "Continue: {chapter}",
   "Du är badmästare på Hornstulls Bad & Bastu. Du ser till att kaminen är varm, att vattnet är kallt och att alla följer reglerna.":
     "You are the keeper of Hornstull Baths & Sauna. You see to it that the stove is hot, that the water is cold and that everyone follows the rules.",
@@ -205,7 +203,8 @@ export const MENUS: Record<string, string> = {
   Vägskälen: "The crossroads",
   "Gå tillbaka till ett vägskäl och välj annorlunda, så slutar natten kanske på ett annat sätt.":
     "Go back to a crossroads and choose differently, and the night may end another way.",
-  "Säkert? Natten du spelar försvinner.": "Sure? You will lose this night.",
+  "Vill du börja från början? Natten du spelar försvinner.":
+    "Do you want to start over? You will lose this night.",
   "Stor text": "Large text",
   Svårighetsgrad: "Difficulty",
   "En skopa": "One ladle",
@@ -233,14 +232,6 @@ export const MENUS: Record<string, string> = {
     "That is probably true. I’ll have to look for the lie in something else they say.",
   "”{clue}” har med saken att göra, men den andra har inte det.":
     "“{clue}” has to do with it, but the other one doesn’t.",
-  "Hämta en natt": "Load a night",
-  "Kopiera natten": "Copy the night",
-  "Där börjar en ny natt. Vill du fortsätta på den här kopierar du den först. Tryck sedan på ”Hämta en natt” när du har öppnat spelet från hemskärmen.":
-    "A new night begins there. To go on with this one, copy it first. Then tap “Load a night” once you have opened the game from the home screen.",
-  "Klistra in natten som du har kopierat": "Paste the night you copied",
-  "Det där är ingen natt. Kopiera den en gång till och försök igen.":
-    "That is not a night. Copy it once more and try again.",
-  Hämta: "Load",
   "Börja om från början": "Start again from the beginning",
   "Du har sett {seen} av {all} slut.": "You have seen {seen} of {all} endings.",
   "{count} av {all}": "{count} of {all}",
@@ -298,12 +289,6 @@ export const MENUS: Record<string, string> = {
   "Attilas runda glasögon, nära": "Attila’s round glasses, up close",
   stegen: "the ladder",
 
-  // install.ts
-  "Tryck på dela-knappen i webbläsaren och välj ”Lägg till på hemskärmen”.":
-    "Tap the share button in your browser and choose “Add to Home Screen”.",
-  "Öppna webbläsarens meny och välj ”Installera” eller ”Lägg till på startskärmen”.":
-    "Open your browser’s menu and choose “Install” or “Add to Home screen”.",
-
   // journal.ts
   "Kopierad!": "Copied!",
   "Det gick inte att kopiera loggen. Markera allt och välj Kopiera.":
@@ -360,8 +345,6 @@ export const MENUS: Record<string, string> = {
   "Det du skriver skickas till den som gör spelet.":
     "What you write is sent to the maker of the game.",
   "Dela hur det går": "Share how it goes",
-  "Spelet samlar anonym statistik. Du kan stänga av den i menyn.":
-    "The game collects anonymous statistics. You can turn them off in the menu.",
   "Vad du väljer och var du kör fast skickas till den som gör spelet, liksom fel och det du skriver under ”Något är fel här”. Inget namn skickas, och allt raderas efter 90 dagar.":
     "What you choose and where you get stuck is sent to the maker of the game, and so are errors and what you write under “Something is wrong here”. No name is sent, and it is all deleted after 90 days.",
   "Oj, oj.": "Dear, dear.",
