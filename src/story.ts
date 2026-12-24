@@ -400,24 +400,27 @@ const logo = () => {
   return `<b>${escape(first)}</b> <span>${escape(rest.join(" "))}</span>`
 }
 
-/** What is seldom needed on the start screens, small and at the bottom. */
-const startFoot = () => {
-  const aside = (name: string, label: string, icon: string, lang = "") =>
-    `<button class="start-aside" type="button" data-${name}${lang && ` lang="${lang}"`}>${icon}<span>${label}</span></button>`
-  // A night begun in the browser can be fetched once the game is on the home
-  // screen. Until then there is a way to get it there.
-  return `<footer class="start-foot">
+/** Something small to do, with a picture and a name. */
+const startAside = (name: string, label: string, icon: string, lang = "") =>
+  `<button class="start-aside" type="button" data-${name}${lang && ` lang="${lang}"`}>${icon}<span>${label}</span></button>`
+
+/**
+ * What is seldom needed on the start screens. A night begun in the browser can
+ * be fetched once the game is on the home screen, and until then there is a
+ * way to get it there.
+ */
+const startFoot = () =>
+  `<footer class="start-foot">
     <div class="start-asides">
       ${
         canInstall()
-          ? aside("install", t("Lägg till på hemskärmen"), ICONS.home)
-          : aside("fetch", t("Hämta en natt"), ICONS.journal)
+          ? startAside("install", t("Lägg till på hemskärmen"), ICONS.home)
+          : startAside("fetch", t("Hämta en natt"), ICONS.journal)
       }
-      ${aside("language", other.name, ICONS.language, other.id)}
+      ${startAside("language", other.name, ICONS.language, other.id)}
     </div>
     ${countedNote()}
   </footer>`
-}
 
 /** The start screens: the title above the sauna, and what to do below it. */
 const startCard = (kind: "cover" | "menu", actions: string) =>
