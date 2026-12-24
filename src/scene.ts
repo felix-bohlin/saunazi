@@ -11,6 +11,7 @@ import {
 import type { BridgeState } from "./bridge.ts"
 import { iceStrips, type IceState } from "./ice.ts"
 import { FLOOR_Y, HEIGHT, WIDTH } from "./layout.ts"
+import { crackle } from "./sound.ts"
 import { nearestFree, stepAll, Walker, type Point } from "./walker.ts"
 
 export const ATLAS = "sprites"
@@ -266,6 +267,7 @@ export class LadlesScene extends Phaser.Scene {
   private actors = new Map<Cast, Actor>()
   private deckLamp!: Phaser.GameObjects.Image
   private fire!: Phaser.GameObjects.Image
+  private listening = false
   private focusPoint: Point | null = null
   private base: Point | null = null
   private lift = 0
@@ -685,6 +687,7 @@ export class LadlesScene extends Phaser.Scene {
   lightFire(on = true) {
     this.lit = on
     this.fire.setVisible(on)
+    crackle(on && !this.listening)
   }
 
   setSwitch(on: boolean) {
@@ -705,6 +708,9 @@ export class LadlesScene extends Phaser.Scene {
     this.night.setVisible(mode !== "none").setAlpha(DARKNESS[mode])
     this.cityAbove.setVisible(mode === "city")
     this.ember.setVisible((mode === "blackout" || mode === "city") && this.lit)
+    // In the dark there is listening to do, and the stove keeps out of it.
+    this.listening = mode === "blackout"
+    crackle(this.lit && !this.listening)
   }
 
   setBlueLamp(on: boolean) {
