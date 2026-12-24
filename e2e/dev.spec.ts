@@ -34,6 +34,14 @@ test("the dev page asks for the right key", async ({ page }) => {
   await page.getByLabel("Key").fill("wrong")
   await page.getByRole("button", { name: "Open", exact: true }).click()
   await expect(page.getByText("That is not the key.")).toBeVisible()
+  // What was typed is still there, to look at and put right.
+  const key = page.getByLabel("Key")
+  await expect(key).toHaveValue("wrong")
+  await page.getByRole("button", { name: "Show" }).click()
+  await expect(key).toHaveAttribute("type", "text")
+  await key.fill(` ${KEY} `)
+  await page.getByRole("button", { name: "Open", exact: true }).click()
+  await expect(page.getByRole("button", { name: "Copy the key" })).toBeVisible()
 })
 
 /** Puts the page away, which sends what has not been sent. */

@@ -2,6 +2,7 @@ import { env, exports } from "cloudflare:workers"
 import { beforeEach, expect, it } from "vitest"
 import type { PlayBatch, PlayEvent } from "../../src/play-log.ts"
 import type { Report } from "../../src/report-format.ts"
+import worker from "../../worker/index.ts"
 import { tables } from "../../worker/play.ts"
 
 const VISIT = "0123456789abcdef01234567"
@@ -37,6 +38,15 @@ const ask = (path: string, key = "test-key-for-vitest") =>
   exports.default.fetch(`http://x/api/dev/${path}`, {
     headers: { authorization: `Bearer ${key}` },
   })
+
+/** What someone who sends a key is told, when another one was saved. */
+const status = async (saved: string, sent: string) => {
+  const request = new Request<unknown, IncomingRequestCfProperties>(
+    "http://x/api/dev/report",
+    { headers: { authorization: `Bearer ${sent}` } },
+  )
+  return (await worker.fetch(request, { ...env, DEV_KEY: saved })).status
+}
 
 const reported = async () => (await ask("report")).json<Report>()
 
@@ -134,6 +144,15 @@ it("opens the statistics only with the key", async () => {
   expect((await exports.default.fetch("http://x/api/dev/report")).status).toBe(
     401,
   )
+})
+
+it("takes the key however it was saved or typed", async () => {
+  const key = "på bryggan 100% 🔥"
+  expect(await status(`${key}\n`, encodeURIComponent(key))).toBe(200)
+  expect(await status(key, encodeURIComponent(key.normalize("NFD")))).toBe(200)
+  expect(await status("a-100%-secret-key", "a-100%-secret-key")).toBe(200)
+  expect(await status(key, encodeURIComponent(`${key}x`))).toBe(401)
+  expect(await status(" ".repeat(20), "")).toBe(503)
 })
 
 it("writes a report for a language model", async () => {

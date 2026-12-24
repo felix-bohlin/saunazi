@@ -131,7 +131,9 @@ class Refused extends Error {
 
 const ask = async (path: string) => {
   const answer = await fetch(`/api/dev/${path}`, {
-    headers: { authorization: `Bearer ${localStorage.getItem(KEY) ?? ""}` },
+    headers: {
+      authorization: `Bearer ${encodeURIComponent(localStorage.getItem(KEY) ?? "")}`,
+    },
   })
   if (!answer.ok) throw new Refused(answer.status)
   return answer
@@ -318,11 +320,17 @@ const statistics = () => {
   let forModel = ""
   let asked = 0
 
-  const gate = (why: string) => {
+  const gate = (why: string, tried = "") => {
     const input = el("input", {
       autocomplete: "current-password",
       required: "",
       type: "password",
+      value: tried,
+    })
+    const look = button("Show", () => {
+      const hidden = input.type === "password"
+      input.type = hidden ? "text" : "password"
+      look.textContent = hidden ? "Hide" : "Show"
     })
     const form = el(
       "form",
@@ -333,6 +341,7 @@ const statistics = () => {
         { class: "ui-button ui-filled ui-primary", type: "submit" },
         "Open",
       ),
+      look,
     )
     form.addEventListener("submit", (event) => {
       event.preventDefault()
@@ -342,6 +351,11 @@ const statistics = () => {
     section.replaceChildren(
       el("h2", {}, "How players are doing"),
       el("p", { role: "status" }, why || "The statistics need the key."),
+      el(
+        "p",
+        { class: "quiet" },
+        "Every address and browser asks for it once. Where this page is already open, “Copy the key” gives it to you.",
+      ),
       form,
     )
   }
@@ -369,8 +383,9 @@ const statistics = () => {
     } catch (error) {
       if (turn !== asked) return
       if (error instanceof Refused && error.status !== 429) {
+        const tried = localStorage.getItem(KEY) ?? ""
         if (error.status === 401) localStorage.removeItem(KEY)
-        gate(error.message)
+        gate(error.message, tried)
       } else
         status.textContent =
           error instanceof Refused ? error.message : "There is no connection."
@@ -404,6 +419,12 @@ const statistics = () => {
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
   })
+  const copyKey = button("Copy the key", async () => {
+    const key = localStorage.getItem(KEY) ?? ""
+    status.textContent = (await copyText(key, copyKey))
+      ? "Copied. Paste it where the page asks for the key."
+      : "The key could not be copied."
+  })
   const open = () => {
     section.replaceChildren(
       el("h2", {}, "How players are doing"),
@@ -414,6 +435,7 @@ const statistics = () => {
         copy,
         save,
         button("Reload", () => load(range.value)),
+        copyKey,
       ),
       status,
       body,
