@@ -114,7 +114,7 @@ export const MENUS: Record<string, string> = {
   Du: "You",
   "Herr Kullberg": "Mr Kullberg",
   "Konstapel Kling": "Constable Kling",
-  "Vivi Strand": "Vivi Strand",
+  "Vivi Stern": "Vivi Stern",
   "Och vad har det med saken att göra?":
     "And what does that have to do with anything?",
   "Ni är trött, badmästarn. Det förstår vi ju.":
@@ -197,6 +197,32 @@ export const MENUS: Record<string, string> = {
     "Go back to a crossroads and choose differently, and the night may end another way.",
   "Säkert? Natten du spelar försvinner.": "Sure? You will lose this night.",
   "Stor text": "Large text",
+  Svårighetsgrad: "Difficulty",
+  "En skopa": "One ladle",
+  "Två skopor": "Two ladles",
+  Lätt: "Easy",
+  Lagom: "Medium",
+  Svårt: "Hard",
+  "Du väljer bara bland de viktigaste ledtrådarna. Den som ljuger börjar svettas, och du får gissa hur mycket du vill.":
+    "You only choose among the clues that matter most. Whoever is lying starts to sweat, and you can guess as often as you like.",
+  "Du har hela förklädet att leta i. Gissar du fel får du hjälp, men gissar du fel för ofta tröttnar de andra.":
+    "You have the whole apron to search. If you guess wrong you get help, but guess wrong too often and the others lose patience.",
+  "Du har hela förklädet att leta i, och du får bara hjälp om du ber om den.":
+    "You have the whole apron to search, and you only get help if you ask for it.",
+  "Lyssna på alla först. Sedan börjar den som ljuger svettas. Tryck då på ”Det stämmer inte!” och välj det som motbevisar lögnen.":
+    "Listen to everything first. After that, whoever is lying starts to sweat. Then press “That’s not true!” and choose what disproves the lie.",
+  "Lyssna noga. Tryck på ”Det stämmer inte!” när någon säger något som inte går ihop med det du vet. Kör du fast trycker du på ”Tänk efter”. Det kostar ingenting.":
+    "Listen carefully. Press “That’s not true!” when someone says something that doesn’t fit with what you know. If you get stuck, press “Think it over”. It costs nothing.",
+  "Det där kan jag inte motbevisa. Jag får lyssna vidare.":
+    "I can’t disprove that. I’ll have to keep listening.",
+  "Det säger något om {who}, men det motbevisar inte det här.":
+    "It says something about {who}, but it doesn’t disprove this.",
+  "Det är något konstigt med det här, men det var inte det jag visade som avslöjar det.":
+    "There is something odd about this, but what I showed isn’t what gives it away.",
+  "Det där stämmer nog. Jag får leta efter lögnen i något annat som sägs.":
+    "That is probably true. I’ll have to look for the lie in something else they say.",
+  "”{clue}” har med saken att göra, men den andra har inte det.":
+    "“{clue}” has to do with it, but the other one doesn’t.",
   "Hämta en natt": "Fetch a night",
   "Kopiera natten": "Copy the night",
   "Där börjar en ny natt. Vill du fortsätta på den här kopierar du den först. Tryck sedan på ”Hämta en natt” när du har öppnat spelet från hemskärmen.":
@@ -229,7 +255,7 @@ export const MENUS: Record<string, string> = {
   "Empsson. Tre skopor. Kör Tesla.": "Empsson. Three ladles. Drives a Tesla.",
   "Kullberg. Två skopor. Pratar.": "Kullberg. Two ladles. Talks.",
   "Mäkelä. Fyra skopor. Tiger.": "Mäkelä. Four ladles. Silent.",
-  "Strand. Inga skopor.": "Strand. No ladles.",
+  "Stern. Inga skopor.": "Stern. No ladles.",
   "Empsson. Tre.": "Empsson. Three.",
   "Övning genomförd. Allt i ordning.": "Drill completed. All in order.",
   "En sida ur sällskapets loggbok": "A page from the society’s logbook",

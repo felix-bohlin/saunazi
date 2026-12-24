@@ -1,4 +1,5 @@
 import type { Clock } from "./clock.ts"
+import { askedBefore } from "./renamed.ts"
 import * as saves from "./saves.ts"
 import {
   decode,
@@ -12,7 +13,7 @@ import {
 } from "./tape.ts"
 
 /** What the player can do without the story having asked for it. */
-type Free = "hear" | "look" | "note" | "pan"
+type Free = "hear" | "level" | "look" | "note" | "pan"
 
 type Gate = { mark: string; prompt: string; resolve: (value: string) => void }
 
@@ -33,7 +34,7 @@ export type Host = {
   catchingUp: (on: boolean) => void
   log: (text: string) => void
   /** Does what the player did, when nothing had asked for it. */
-  replay: (kind: "hear" | "look" | "pan", value: string) => void
+  replay: (kind: "hear" | "level" | "look" | "pan", value: string) => void
 }
 
 /** Where only one answer fits, so rewording what was asked changes nothing. */
@@ -94,7 +95,10 @@ export class Moves {
    * Waits for the player. For a look, `prompt` is who to look at, and the
    * wait is over once they are `looked` at.
    */
-  ask(kind: Exclude<MoveKind, "hear" | "note" | "pan">, prompt: string) {
+  ask(
+    kind: Exclude<MoveKind, "hear" | "level" | "note" | "pan">,
+    prompt: string,
+  ) {
     return new Promise<string>((resolve) => {
       this.gates.set(kind, { mark: fingerprint(prompt), prompt, resolve })
       this.tell(kind)
@@ -203,12 +207,17 @@ export class Moves {
   }
 
   private fits({ kind }: Move) {
-    if (kind === "hear" || kind === "pan" || kind === "note") return true
+    if (["hear", "level", "note", "pan"].includes(kind)) return true
     return kind === "look" ? this.canLook : this.asks(kind)
   }
 
   private play({ kind, value }: Move) {
-    if (kind === "hear" || kind === "look" || kind === "pan")
+    if (
+      kind === "hear" ||
+      kind === "level" ||
+      kind === "look" ||
+      kind === "pan"
+    )
       this.host.replay(kind, value)
     else if (kind !== "note") this.answer(kind, value)
   }
@@ -231,7 +240,11 @@ export class Moves {
         const gate =
           move.kind === "look" ? undefined : this.gates.get(move.kind)
         const mark = gate?.mark ?? move.mark
-        if (!there || (mark !== move.mark && !REWORDABLE.has(move.kind))) {
+        const same =
+          mark === move.mark ||
+          REWORDABLE.has(move.kind) ||
+          fingerprint(askedBefore(gate?.prompt ?? "")) === move.mark
+        if (!there || !same) {
           lost = `${move.kind} ${move.value}`
           break
         }
@@ -258,8 +271,8 @@ export class Moves {
       }
     } finally {
       clock.stop()
-      this.host.catchingUp(false)
       this.last = performance.now()
+      this.host.catchingUp(false)
       this.save()
     }
     this.host.log(
