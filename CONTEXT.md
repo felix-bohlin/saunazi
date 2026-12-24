@@ -82,6 +82,10 @@ _Avoid_: Temperature, pressure
 Whom the keeper says at 23:00 that they believe did it. It colours the night but is never a wrong guess.
 _Avoid_: Accused, culprit
 
+**Visit**:
+One opening of the page, from which the statistics are counted. Someone who comes back is a new visit.
+_Avoid_: User, session, player
+
 **Level**:
 How hard the night is, counted in ladles from one to three. It changes how much help the clue puzzles give and what a wrong guess costs, never the story.
 _Avoid_: Mode, difficulty setting

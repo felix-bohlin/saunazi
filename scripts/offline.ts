@@ -71,6 +71,8 @@ export const offline = (): Plugin => ({
     // Every font is there as woff2 too, which is what browsers here pick.
     const hashed = Object.keys(bundle)
       .filter((name) => !/\.(html|map|woff)$/.test(name))
+      // The page for the maker of the game is nothing a player needs.
+      .filter((name) => !name.startsWith("assets/dev-"))
       .map((name) => `/${name}`)
       .toSorted()
     const files = publicFiles()

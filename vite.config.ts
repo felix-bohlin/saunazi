@@ -21,6 +21,13 @@ export default defineConfig({
     cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"],
     target: "es2022",
   },
+  environments: {
+    client: {
+      build: {
+        rolldownOptions: { input: { dev: "dev.html", index: "index.html" } },
+      },
+    },
+  },
   server: {
     host: true,
   },

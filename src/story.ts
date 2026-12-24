@@ -72,6 +72,7 @@ import {
   toggleMuted,
   type Sound,
 } from "./sound.ts"
+import { isCounted, setCounted, Stats } from "./stats.ts"
 import { Steam } from "./steam.ts"
 import type { MoveKind, Run } from "./tape.ts"
 import {
@@ -115,7 +116,11 @@ type Help = {
 const HELP = "Tänk efter"
 const LIAR = "NU LJUGER DU!"
 const WRONG = "Det här stämmer inte: ”{lie}”"
+const LISTENS = ["Nästa", "Det stämmer inte!"]
 const DISPROVE = "Vad motbevisar det här: ”{lie}”"
+
+const COUNTED =
+  "Vad du väljer och var du kör fast skickas till den som gör spelet, liksom fel och det du skriver under ”Något är fel här”. Inget namn skickas, och allt raderas efter 90 dagar."
 
 /** What the player answers when they want help rather than to pick. */
 const ASKS = "?"
@@ -346,6 +351,12 @@ const levelPicker = () =>
       `<button class="ui-button ui-tonal" type="button" data-level="${level}" aria-pressed="false"><b>${t(LADLES[level].ladles)}</b><small>${t(LADLES[level].name)}</small></button>`,
   ).join("")}<p data-level-note></p></div>`
 
+/** Tells the player that the night is counted, where a night begins. */
+const countedNote = () =>
+  isCounted()
+    ? `<small class="counted-note">${t("Spelet samlar anonym statistik. Du kan stänga av den i menyn.")}</small>`
+    : ""
+
 /** For a night begun in the browser, once the game is on the home screen. */
 const fetchButton = () =>
   canInstall()
@@ -362,6 +373,13 @@ export class Story {
   flags: Flags = {}
   readonly journal = new Journal()
   readonly moves: Moves
+  readonly stats = new Stats(() => ({
+    chapter: this.chapter,
+    level: this.level,
+    waitingFor: this.about || this.moves.question,
+  }))
+  /** What an open choice is about, when its options do not say. */
+  private about = ""
   readonly said = new Said()
   name = NOBODY
   observe: Partial<Record<Speaker, Observation[]>> = {}
@@ -414,7 +432,9 @@ export class Story {
       this.now += dt
       return scene.advance(dt)
     })
+    this.journal.onError = (text) => this.stats.add("error", text)
     this.moves = new Moves(this.clockwork, {
+      answered: (kind, prompt, value) => this.count(kind, prompt, value),
       asked: (kind, answer) => this.asked(kind, answer),
       catchingUp: (on) => this.catchingUp(on),
       log: (text) => this.journal.add(text),
@@ -661,6 +681,7 @@ export class Story {
             <textarea id="wrong-note" rows="3" maxlength="500" placeholder="${t("En bugg, en rad som inte sitter, något som känns segt …")}" required></textarea>
           </span>
         </div>
+        ${isCounted() ? `<p>${t("Det du skriver skickas till den som gör spelet.")}</p>` : ""}
         <div class="report-foot">
           <button class="ui-button ui-filled ui-primary" type="submit" data-save>${t("Spara")}</button>
           <button class="ui-button ui-tonal" type="button" data-drop>${t("Avbryt")}</button>
@@ -678,6 +699,7 @@ export class Story {
       if (!text) return
       this.moves.did("note", text, at)
       this.journal.add(`** NOTE: ${text}`)
+      this.stats.add("note", this.about || this.moves.question, text)
       input.blur()
       box.innerHTML = `
         <div class="name-card">
@@ -691,6 +713,25 @@ export class Story {
         box.hidden = true
       })
     })
+  }
+
+  /** Notes what the player did for the statistics, in words. */
+  private count(kind: MoveKind, asked: string, value: string) {
+    if (kind === "look" || kind === "hear") this.stats.add(kind, "", value)
+    if (kind !== "choice" && kind !== "evidence") return
+    const prompt = (kind === "choice" && this.about) || asked
+    if (value === ASKS) this.stats.answered("help", prompt, "")
+    else if (kind === "evidence") {
+      const shown = value
+        .split("+")
+        .map((id) => ENTRIES[id as EntryId]?.title ?? id)
+      this.stats.answered(kind, prompt, shown.join(" + "))
+    } else if (asked !== LISTENS.join(" | ")) {
+      const options = asked.split(" | ")
+      // With only one thing to say, nothing was chosen.
+      if (options.length > 1)
+        this.stats.answered(kind, prompt, options[Number(value)] ?? value)
+    }
   }
 
   private progress(): Run {
@@ -715,6 +756,7 @@ export class Story {
     this.chapter = chapter
     if (isCrossroad(chapter)) this.mark(chapter)
     this.moves.begin({ ...this.progress(), ...(from ? { from } : {}) })
+    this.stats.chapter(this.journal.quiet)
   }
 
   private catchingUp(on: boolean) {
@@ -726,6 +768,7 @@ export class Story {
     }
     this.scene.frozen = on
     this.journal.quiet = on
+    this.stats.quiet = on
     this.root.classList.toggle("is-catching-up", on && !this.moves.onStep)
     hush(on)
   }
@@ -1074,6 +1117,11 @@ export class Story {
           ${menuRow("wrong", t("Något är fel här"))}
           ${menuRow("copy-log", t("Kopiera logg"))}
         </details>
+        <details class="menu-help">
+          <summary>${t("Statistik")}</summary>
+          <p>${t(COUNTED)}</p>
+          ${menuRow("counted", `${t("Dela hur det går")}<b></b>`)}
+        </details>
       </div>`,
     )
     if (!sheet) return
@@ -1103,6 +1151,17 @@ export class Story {
     }
     measure(isLarge())
     size.addEventListener("click", () => measure(toggleLarge()))
+    const counted = $(sheet, "[data-counted]")
+    const share = (on: boolean) => {
+      counted.setAttribute("aria-pressed", String(on))
+      $(counted, "b").textContent = on ? t("på") : t("av")
+    }
+    share(isCounted())
+    counted.addEventListener("click", () => {
+      setCounted(!isCounted())
+      if (!isCounted()) this.stats.drop()
+      share(isCounted())
+    })
     $(sheet, "[data-lines]").addEventListener("click", () => {
       sheet.hidden = true
       this.readBack()
@@ -1395,6 +1454,7 @@ export class Story {
     const warm = !!options.warm
     let sweated = false
     const finish = (won: boolean) => {
+      this.about = ""
       this.setTask("")
       $(this.root, "[data-dialog]").classList.remove("is-sweating")
       this.music("night")
@@ -1402,6 +1462,7 @@ export class Story {
       return won
     }
     const lose = async () => {
+      this.stats.missed("lost")
       this.happened("lostTestimony")
       this.setTask("")
       await this.thought(
@@ -1438,6 +1499,8 @@ export class Story {
       this.music("trial", Math.min(3, misses + (tells ? 1 : 0)))
       const statement = statements[at]
       if (!statement) break
+      const disprove = place(DISPROVE, { lie: statement.text })
+      this.about = disprove
       this.setTask(
         spent
           ? "Vittnesmål: {title} · {count} · redan bemött"
@@ -1459,7 +1522,7 @@ export class Story {
       const { help } = testimony
       const lit = testimony.stuck && !help
       if (!picking) {
-        const pick = await this.choose(["Nästa", "Det stämmer inte!"], {
+        const pick = await this.choose(LISTENS, {
           auto: lie ? 1 : 0,
           keepLine: true,
           lit,
@@ -1474,6 +1537,7 @@ export class Story {
           continue
         }
         if (pick === "skip") {
+          this.about = ""
           for (const hit of testimony.untold) await hit.run()
           return finish(true)
         }
@@ -1490,6 +1554,7 @@ export class Story {
             }
             continue
           }
+          this.stats.add("wrong", disprove, "too hot")
           await this.tooHot(statement.who)
           if (testimony.overheat(!easy).kind === "lost") return lose()
           if (!easy) await warn()
@@ -1506,7 +1571,7 @@ export class Story {
       if (easy) testimony.narrow("few")
       const { help: known } = testimony
       const shown = await this.present(
-        place(DISPROVE, { lie: statement.text }),
+        disprove,
         1,
         lie?.evidence.filter((each) => this.has(each)) ?? [],
         known && known.hit === lie
@@ -1524,6 +1589,7 @@ export class Story {
         continue
       }
       if (shown === "skip") {
+        this.about = ""
         for (const hit of testimony.untold) await hit.run()
         return finish(true)
       }
@@ -1534,6 +1600,11 @@ export class Story {
         counts: !easy,
         near: forgiving && ENTRIES[id].about === statement.who,
       })
+      this.about = ""
+      if (outcome.kind === "miss" || outcome.kind === "lost")
+        this.stats.missed()
+      else if (outcome.kind !== "proof" && outcome.kind !== "dent")
+        this.stats.missed("near")
       if (forgiving && ["elsewhere", "miss", "near"].includes(outcome.kind))
         testimony.narrow()
       if (outcome.kind === "proof") {
@@ -1599,6 +1670,7 @@ export class Story {
   /** A question for the player to work out, and how many guesses are left. */
   private wonder(prompt: string) {
     const used = (this.flags.guesses ?? 0) % GUESSES
+    this.about = prompt
     this.setTask(prompt, "testimony")
     if (this.level === 1) return
     $(this.root, "[data-task]").append(
@@ -1608,6 +1680,7 @@ export class Story {
 
   /** A wrong guess. The others notice when there are too many. */
   private async guessed(text: string, values?: Values) {
+    this.stats.missed()
     sfx("womp", 0.5)
     if (this.level > 1) this.happened("guessed")
     await this.thought(text, values)
@@ -1625,6 +1698,7 @@ export class Story {
 
   /** The keeper knows something new. */
   private async concluded(gives: EntryId) {
+    this.about = ""
     this.setTask("")
     this.gain(gives, true)
     sfx("star", 0.5)
@@ -1679,10 +1753,12 @@ export class Story {
   /** Whom the keeper believes it was, when nobody can know yet. */
   async suspect(prompt: string) {
     this.setTask(prompt, "hint")
+    this.about = prompt
     const pick = await this.choose(
       SUSPECTS.map((id) => PEOPLE[id].name),
       { faces: [...SUSPECTS] },
     )
+    this.about = ""
     this.setTask("")
     if (typeof pick === "number") this.flags = suspecting(this.flags, pick)
   }
@@ -1842,6 +1918,7 @@ export class Story {
       }
       made = ""
       misses++
+      this.stats.missed()
       if (this.level < OLD_LEVEL && step !== "answer")
         step = step ? "few" : "hint"
       await wrong()
@@ -2036,6 +2113,7 @@ export class Story {
       }
     }
     this.sought = undefined
+    this.about = ""
     this.happened("placedPeople")
     this.setTask("")
   }
@@ -2090,6 +2168,7 @@ export class Story {
       if (picked === "skip") break
       const hunch = picked.map((id) => hunches[id]).find(Boolean)
       if (hunch) {
+        this.stats.missed("near")
         await this.thought(hunch)
         continue
       }
@@ -2745,7 +2824,7 @@ export class Story {
       .map((_, index) => `<p data-line="${index}"></p>`)
       .join("")}${
       kind === "cover"
-        ? `<div class="menu-actions">${levelPicker()}<button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button><div class="menu-asides">${languageButton(true)}${fetchButton()}</div></div>`
+        ? `<div class="menu-actions">${levelPicker()}<button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button><div class="menu-asides">${languageButton(true)}${fetchButton()}</div>${countedNote()}</div>`
         : `<small>${escape(t(tap))}</small>`
     }</div>`
     lines.forEach((line, index) => {
@@ -2830,6 +2909,7 @@ export class Story {
           <div class="menu-asides">
             ${languageButton(true)}
           </div>
+          ${countedNote()}
         </div>
       </div>`
     $(screen, '[data-go="continue"]').textContent = t("Fortsätt: {chapter}", {
@@ -3004,6 +3084,7 @@ export class Story {
 
   end(result: Ending, lines: string[]) {
     this.journal.add(`end: ${result}`)
+    this.stats.end(result)
     const suspect = suspected(this.flags)
     const seen = saves.see(result)
     const marks = saves.crossroads()

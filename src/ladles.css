@@ -1221,7 +1221,8 @@ body {
   width: 100%;
 }
 
-[data-text-size] b {
+[data-text-size] b,
+[data-counted] b {
   color: var(--amber);
 }
 
@@ -1434,6 +1435,10 @@ span.book-icon {
   grid-template-columns: 1fr auto;
 }
 
+.sheet-actions .think {
+  grid-column: 1 / -1;
+}
+
 .sheet-hint {
   border-inline-start: 3px solid #7a9cd0;
   font-family: var(--serif);
@@ -1610,6 +1615,10 @@ span.book-icon {
   .sheet-foot.sheet-actions {
     grid-template-columns: 1fr auto auto;
     padding-block: 0.4rem;
+  }
+
+  .sheet-actions .think {
+    grid-column: auto;
   }
 
   .closeup-card {
@@ -1888,6 +1897,22 @@ span.book-icon {
 
 .moment-actions .ui-primary {
   flex: 1;
+}
+
+.menu-help p {
+  font-size: 0.9rem;
+  line-height: 1.35;
+  margin: 0 0.75rem 0.75rem;
+}
+
+.title-card .counted-note {
+  line-height: 1.35;
+  margin-top: 0;
+  opacity: 0.9;
+  text-shadow:
+    0 0 0.25rem #0b0f1c,
+    0 0 0.5rem #0b0f1c;
+  text-wrap: balance;
 }
 
 .menu-asides {
