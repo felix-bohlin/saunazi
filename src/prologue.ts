@@ -12,6 +12,7 @@ import {
   writeLog,
 } from "./moments.ts"
 import { remark } from "./namesake.ts"
+import { OPENING } from "./renamed.ts"
 import { SPOT } from "./scenery.ts"
 import {
   arrange,
@@ -160,7 +161,7 @@ export const prologue = (ctx: Ctx) => {
         scene.shake(0.4)
         await story.caption("”{NAME}!”", null, 1900, "name")
         // Not the choice at 21:40. That one is made when it counts.
-        await story.choose(["Gå ut och se efter.", "Stanna i vedboden."])
+        await story.choose(OPENING)
         story.dark("black")
         await story.wait(500)
         // The five that are left, with nobody in the seat Attila always takes.
