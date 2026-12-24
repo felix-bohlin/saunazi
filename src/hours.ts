@@ -195,7 +195,7 @@ export const ch1 = async (ctx: Ctx) => {
           )
           await story.say(
             "kallfors",
-            "Då var det alltså ni som var där ute, badmästarn. Det kommer polisen att få veta.",
+            "Ni var där ute, det har jag redan sagt. Och det ni såg var en skugga. Det kommer polisen att få veta.",
           )
         },
       },
@@ -304,7 +304,7 @@ export const ch1 = async (ctx: Ctx) => {
           )
           await story.say(
             "kallfors",
-            "Han var en ordningsam man. Det har ni själv sagt.",
+            "Han var en ordningsam man. Det vet ni bättre än någon.",
           )
           await story.say(
             "keeper",
@@ -400,7 +400,7 @@ export const ch2 = async (ctx: Ctx) => {
       {
         id: "agdaIce",
         steamy: channel,
-        text: "Agda har suttit och tittat ut mot isen hela kvällen, så du torkar av rutan och tittar du också. Långt där ute går en mörk ränna i isen, som om någon hade rott där.",
+        text: "Agda har suttit och tittat ut mot isen hela kvällen, så du torkar av rutan och tittar ut, du också. Långt där ute går en mörk ränna i isen, som om någon hade rott där.",
       },
     ],
     kallfors: [
@@ -681,7 +681,7 @@ export const ch2 = async (ctx: Ctx) => {
         evidence: ["ledgerTime"],
         run: async () => {
           await story.thought(
-            "Du såg honom slå igen loggboken klockan 21:28. Men det bevisar inte så mycket att han skrev i förväg. Du lägger det på minnet.",
+            "Jag såg honom slå igen loggboken klockan 21:28. Men det bevisar inte att han skrev raden i förväg. Jag lägger det på minnet.",
           )
         },
       },
@@ -749,15 +749,17 @@ export const ch2 = async (ctx: Ctx) => {
   await story.wait(700)
   await story.say("pertti", "…Ja.")
   const why = await story.choose(["”Varför?”", "”Hur?”"])
-  if (why === 0)
-    await story.say(
+  const reason = () =>
+    story.say(
       "pertti",
       "Finland vill ut ur kriget. Någon måste fråga Moskva hur.",
     )
+  if (why === 0) await reason()
   await story.say(
     "pertti",
-    "Vi pratar med vatten, för här kan vem som helst lyssna. Kort, kort, långt betyder: är vi ensamma? Långt, kort, långt, långt betyder: ja.",
+    "Vi pratar med vatten, för här kan vem som helst lyssna. Kort, kort, långt betyder: är vi ensamma? Långt, kort, långt, långt betyder: ja. Kort, kort betyder: slut.",
   )
+  if (why === 1) await reason()
   await story.narrate(
     "Pertti har sagt mer i natt än han gjorde på hela förra året. Nu måste det vara allvar.",
   )
@@ -785,7 +787,7 @@ export const ch2 = async (ctx: Ctx) => {
   )
   await story.say(
     "vivi",
-    "Men det var inte jag som dödade er bokhållare. Jag trodde att dikterna var hot.",
+    "Men det var inte jag som dödade er bokhållare. Jag sa åt honom att hålla sig undan, och mer var det inte.",
   )
   story.gain("perttiVivi")
   await story.say("kullberg", "Är ni spioner? På mitt torsdagsbad!")
@@ -891,7 +893,7 @@ export const ch3 = async (ctx: Ctx) => {
     agda: [
       {
         id: "agdaScarf",
-        text: "Agda har börjat sticka igen: en rät, två aviga, en rät. Hon räknar maskorna tyst för sig själv.",
+        text: "Agda har börjat sticka igen: en rät, fyra aviga, en rät, fyra aviga. Hon räknar maskorna tyst för sig själv.",
       },
     ],
     vivi: [

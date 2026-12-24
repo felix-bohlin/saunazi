@@ -45,7 +45,7 @@ export const unheard = async ({ scene, story }: Ctx) => {
     )
   story.heat(null)
   await story.thought(
-    "Jag hade rätt om alltihop. Men det hjälper inte när ingen vill stå på min sida.",
+    "Jag hade rätt om alltihop. Men det räcker inte att ha rätt när för få vill stå på min sida.",
   )
 }
 
@@ -114,7 +114,7 @@ export const empty = async (
   story.clock("19:00")
   await story.closeup(
     bun(story.name),
-    "En kanelbulle i papper från bageriet. Papperet låg i skåp 7, med ditt namn på. Bullen hade Attila beställt i förväg, och han ville aldrig ha något i gengäld.",
+    "En kanelbulle i papper från bageriet. Papperet låg i skåp 7, med ditt namn på. Bullen hade Attila beställt i förväg, och bageriet skickade den ändå. Han ville aldrig ha något i gengäld.",
   )
   if (kept) {
     scene.put("held_scarf", { x: SPOT.saunaDoor.x + 12, y: SPOT.deck.y - 14 })
@@ -214,7 +214,7 @@ export const accident = async (
   await story.walk("kling", floor(SPOT.ladder.x + 66), "stand", true)
   await story.say(
     "kling",
-    "Konstapel Kling från Söderpolisen. På telefon sa de att det var en olycka.",
+    "Konstapel Kling från Söderpolisen. I telefon sa de att det var en olycka.",
   )
   scene.hold("kallfors", "book")
   await story.say(
@@ -249,7 +249,7 @@ export const accident = async (
     )
   } else {
     await story.say("keeper", "Det var en olycka.")
-    await story.narrate("Allt i sin ordning. Nu låter jag precis som han.")
+    await story.thought("Allt i sin ordning. Nu låter jag precis som han.")
   }
   story.dark("black")
   await story.title(
@@ -267,11 +267,11 @@ export const accident = async (
   story.sound("ignite")
   scene.lightFire()
   await story.narrate(
-    "Kaminen tar sig. Ingen kommer med någon bulle i dag, men du måste tömma skåp 7.",
+    "Kaminen tar sig. Ingen kommer med någon bulle i dag. Men bageriet har skickat den som var beställd, och du måste tömma skåp 7.",
   )
   await story.closeup(
     bun(story.name),
-    "En kanelbulle i papper från bageriet, med ditt namn i den där fina handstilen. Han hade beställt den i förväg. Nu är det ingen annan som kallar dig vid namn.",
+    "Du lägger bullen i papperet från skåp 7, det med ditt namn i den där fina handstilen. Nu är det ingen annan som kallar dig vid namn.",
   )
   story.sound("click", 0.4)
   await comeIn(ctx, "kallfors", floor(SPOT.bucket.x + 22))
@@ -326,7 +326,7 @@ export const accident = async (
         },
     exposed
       ? {
-          line: "Du sa sanningen till fel person. Efter det var det ingen som litade på dig.",
+          line: "Du sa sanningen till fel person. Efter det var det för få som litade på dig.",
           shot: "told",
         }
       : {

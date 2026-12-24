@@ -1508,9 +1508,7 @@ export class Story {
       this.stats.missed("lost")
       this.happened("lostTestimony")
       this.setTask("")
-      await this.thought(
-        "Nu har de slutat lyssna på mig, och någon annan får ta över.",
-      )
+      await this.thought("Nu har de slutat lyssna på mig.")
       await options.lost()
       return finish(false)
     }

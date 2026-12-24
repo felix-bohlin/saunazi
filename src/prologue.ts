@@ -25,7 +25,7 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
     },
     {
       id: "agdaScarf",
-      text: "Du känner inte igen mönstret i halsduken. Först en rät, sedan två aviga, en rät igen och så en lång rad aviga. Det upprepar sig aldrig.",
+      text: "Du känner inte igen mönstret i halsduken. Först en rät och fyra aviga, sedan en rät och fyra aviga till. Efter det blir det något helt annat.",
     },
     {
       id: "agdaIce",
@@ -914,7 +914,7 @@ export const prologue = (ctx: Ctx) => {
           )
           story.gain("d2141", true)
           await story.narrate(
-            "Hon drar in dig och stänger dörren. Någon i träskor kommer fram och stannar utanför. Du hinner räkna till tio innan stegen försvinner igen.",
+            "Hon drar in dig och stänger dörren. Någon i träskor kommer fram och stannar utanför. Du hinner räkna till tio innan fotstegen försvinner igen.",
           )
           void story.walk("agda", SPOT.agdaCrate, "sit", true)
         } else {
@@ -1038,7 +1038,7 @@ export const prologue = (ctx: Ctx) => {
           prints: true,
         })
         await story.narrate(
-          "Lampan på däcket är släckt igen. Någon måste ha stött till den. Du håller ner lyktan mot golvet.",
+          "Lampan på däcket når inte bort till stegen. Du håller ner lyktan mot golvet.",
         )
         await story.task(
           "Undersök däcket",
