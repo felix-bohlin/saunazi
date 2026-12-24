@@ -44,7 +44,14 @@ import {
 import { isLarge, toggleLarge } from "./text-size.ts"
 import { copyText } from "./clipboard.ts"
 import { Journal } from "./journal.ts"
-import { chooseLanguage, other, place, t, type Values } from "./language.ts"
+import {
+  chooseLanguage,
+  other,
+  place,
+  t,
+  type Values,
+  language,
+} from "./language.ts"
 import { Ladle } from "./ladle.ts"
 import {
   caught,
@@ -55,6 +62,7 @@ import {
   type Chore,
 } from "./moments.ts"
 import { Moves } from "./moves.ts"
+import { mistakable } from "./namesake.ts"
 import { paginate } from "./pages.ts"
 import { faceCrop } from "./people.ts"
 import { ENTRIES, KINDS, type About, type EntryId } from "./notebook.ts"
@@ -306,6 +314,7 @@ export const MARKUP = `
     <div class="choices" data-choices></div>
   </footer>
   <div class="ladles-sheet" data-sheet hidden></div>
+  <dialog class="ui-drawer ui-inline-end ui-light ladles-drawer" aria-labelledby="menu-title" closedby="any" data-drawer></dialog>
   <div class="ladles-cutin" data-cutin hidden><b></b></div>
   <div class="ladles-film" data-film hidden>
     <div class="film-frame">
@@ -318,22 +327,44 @@ export const MARKUP = `
   <div class="ladles-report" data-note hidden></div>
 </div>`
 
-const menuRow = (name: string, label: string) =>
-  `<button class="ui-button ui-tonal" type="button" data-${name}>${label}</button>`
+/** What belongs together in the menu, under a name of its own. */
+const menuGroup = (title: string, rows: string) =>
+  `<section class="menu-group"><h3>${title}</h3><div class="menu-card">${rows}</div></section>`
 
-/**
- * Switches to the other language, which is named in that language. On the
- * start screens it is `quiet`, so that starting is what stands out.
- */
+/** Something to do, which `leads` on to somewhere else or is done at once. */
+const menuRow = (name: string, label: string, leads = false) =>
+  `<button class="menu-row" type="button" data-${name}><span>${label}</span>${leads ? ICONS.next : ""}</button>`
+
+/** Something that is on or off, which is said as well as shown. */
+const menuSwitch = (name: string, label: string) =>
+  `<button class="menu-row" type="button" data-${name}><span>${label}</span><b></b><i class="menu-switch"></i></button>`
+
+/** What is seldom needed, folded away. */
+const menuFold = (label: string, rows: string) =>
+  `<details class="menu-fold"><summary class="menu-row"><span>${label}</span>${ICONS.next}</summary>${rows}</details>`
+
+/** Both languages, each named in its own, with this one picked. */
+const languageRow = () => {
+  const names = { en: "English", sv: "Svenska" }
+  const choices = (["sv", "en"] as const).map((id) =>
+    id === language
+      ? `<button type="button" lang="${id}" aria-pressed="true">${names[id]}</button>`
+      : `<button type="button" lang="${id}" aria-pressed="false" data-language>${names[id]}</button>`,
+  )
+  return `<div class="menu-row"><span>${t("Språk")}</span><div class="menu-either" role="group" aria-label="${t("Språk")}">${choices.join("")}</div></div>`
+}
+
 /** A slider for how loud something is, from nothing to all of it. */
 const volumeRow = (name: string, label: string, value: number) =>
   `<div class="ui-field menu-volume">
-    <label class="ui-label" for="volume-${name}">${ICONS.soundOn}${ICONS.soundOff}<span>${label}</span><output for="volume-${name}"></output></label>
+    <label class="ui-label" for="volume-${name}">${ICONS.soundOn}${ICONS.soundOff}<span>${label}</span></label>
     <span class="ui-field-container"><input id="volume-${name}" type="range" min="0" max="100" step="5" value="${Math.round(value * 100)}" data-volume="${name}" /></span>
+    <output for="volume-${name}"></output>
   </div>`
 
-const languageButton = (quiet = false) =>
-  `<button class="ui-button ${quiet ? "ui-text ui-small" : "ui-tonal"}" type="button" data-language lang="${other.id}">${other.name}</button>`
+/** Switches to the other language, which is named in that language. */
+const languageButton = () =>
+  `<button class="ui-button ui-text ui-small" type="button" data-language lang="${other.id}">${other.name}</button>`
 
 /** What each level is called, and what it changes. */
 const LADLES: Record<Level, { ladles: string; name: string; text: string }> = {
@@ -541,19 +572,39 @@ export class Story {
       sheet,
       { attributeFilter: ["hidden"], attributes: true },
     )
+    const { drawer } = this
+    new MutationObserver(() => sfx("paper", drawer.open ? 1 : 0)).observe(
+      drawer,
+      { attributeFilter: ["open"], attributes: true },
+    )
+    // What is beside a drawer counts as the drawer. Not every browser closes
+    // it for a tap there.
+    drawer.addEventListener("click", (event) => {
+      if (event.target === drawer && event.offsetX < 0) drawer.close()
+    })
+  }
+
+  private get drawer() {
+    return $<HTMLDialogElement>(this.root, "[data-drawer]")
   }
 
   /** Everything a tap can do that a keyboard does not do by itself. */
   private key(event: KeyboardEvent) {
     const { key, target } = event
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return
+    // The browser sees to the keys in a drawer.
+    if (this.drawer.open) return
     const box = $(this.root, "[data-note]")
     const sheet = $(this.root, "[data-sheet]")
     if (key === "Escape") {
       if (!box.hidden) box.hidden = true
       else if (!sheet.hidden)
         sheet.querySelector<HTMLElement>("[data-close], [data-cancel]")?.click()
-      else if (this.root.dataset.mode === "play") this.menu()
+      else if (this.root.dataset.mode === "play") {
+        // Or the same press would close it.
+        event.preventDefault()
+        this.menu()
+      }
       return
     }
     // A button that has the focus is pressed by the browser.
@@ -680,6 +731,7 @@ export class Story {
 
   /** The log for the player to copy by hand, where the browser will not. */
   private showLog(text: string) {
+    this.drawer.close()
     const box = $(this.root, "[data-note]")
     box.innerHTML = `
       <div class="name-card log-card">
@@ -1196,35 +1248,58 @@ export class Story {
 
   private menu() {
     const at = performance.now()
-    const sheet = this.open(
-      "Meny",
-      `<div class="menu-rows">
-        ${volumeRow("sound", t("Ljud"), soundVolume())}
-        ${volumeRow("music", t("Musik"), musicLevel())}
-        ${levelPicker()}
-        ${menuRow("text-size", `${t("Stor text")}<b></b>`)}
-        ${menuRow("lines", t("Läs tillbaka"))}
-        ${languageButton()}
-        ${canInstall() ? menuRow("install", t("Lägg till på hemskärmen")) : ""}
-        <details class="menu-help">
-          <summary>${t("Felsökning")}</summary>
-          ${menuRow("wrong", t("Något är fel här"))}
-          ${menuRow("copy-log", t("Kopiera logg"))}
-        </details>
-        <details class="menu-help">
-          <summary>${t("Statistik")}</summary>
-          <p>${t(COUNTED)}</p>
-          ${menuRow("counted", `${t("Dela hur det går")}<b></b>`)}
-        </details>
-      </div>`,
-    )
-    if (!sheet) return
+    const { drawer } = this
+    drawer.innerHTML = `
+      <div class="ui-header">
+        <h2 id="menu-title">${t("Meny")}</h2>
+        <button class="ui-button ui-text" type="button" data-close aria-label="${t("Stäng")}" title="${t("Stäng")}">${ICONS.close}</button>
+      </div>
+      <div class="ui-content menu-rows">
+        ${menuGroup(
+          t("I kväll"),
+          menuRow(
+            "lines",
+            `${t("Läs tillbaka")}<small>${t("Se vad som har sagts")}</small>`,
+            true,
+          ),
+        )}
+        ${menuGroup(t("Svårighetsgrad"), levelPicker())}
+        ${menuGroup(
+          t("Ljud och musik"),
+          volumeRow("sound", t("Ljud"), soundVolume()) +
+            volumeRow("music", t("Musik"), musicLevel()),
+        )}
+        ${menuGroup(
+          t("Text och språk"),
+          menuSwitch("text-size", t("Stor text")) + languageRow(),
+        )}
+        ${menuGroup(
+          t("Övrigt"),
+          (canInstall()
+            ? menuRow("install", t("Lägg till på hemskärmen"), true)
+            : "") +
+            menuFold(
+              t("Felsökning"),
+              menuRow("wrong", t("Något är fel här")) +
+                menuRow("copy-log", t("Kopiera logg")),
+            ) +
+            menuFold(
+              t("Statistik"),
+              `<p>${t(COUNTED)}</p>${menuSwitch("counted", t("Dela hur det går"))}`,
+            ),
+        )}
+      </div>`
+    // Or the next key would press the button that opened it once more.
+    if (document.activeElement instanceof HTMLElement)
+      document.activeElement.blur()
+    drawer.showModal()
+    $(drawer, "[data-close]").addEventListener("click", () => drawer.close())
     this.showLevel()
     for (const [name, set] of [
       ["sound", setSoundVolume],
       ["music", setMusicVolume],
     ] as const) {
-      const range = $(sheet, `[data-volume="${name}"]`) as HTMLInputElement
+      const range = $(drawer, `[data-volume="${name}"]`) as HTMLInputElement
       const field = range.closest<HTMLElement>(".menu-volume")!
       const tell = () => {
         const percent = Number(range.value)
@@ -1241,14 +1316,14 @@ export class Story {
       if (name === "sound")
         range.addEventListener("change", () => sfx("plink", 0.6))
     }
-    const size = $(sheet, "[data-text-size]")
+    const size = $(drawer, "[data-text-size]")
     const measure = (large: boolean) => {
       size.setAttribute("aria-pressed", String(large))
       $(size, "b").textContent = large ? t("på") : t("av")
     }
     measure(isLarge())
     size.addEventListener("click", () => measure(toggleLarge()))
-    const counted = $(sheet, "[data-counted]")
+    const counted = $(drawer, "[data-counted]")
     const share = (on: boolean) => {
       counted.setAttribute("aria-pressed", String(on))
       $(counted, "b").textContent = on ? t("på") : t("av")
@@ -1259,12 +1334,12 @@ export class Story {
       if (!isCounted()) this.stats.drop()
       share(isCounted())
     })
-    $(sheet, "[data-lines]").addEventListener("click", () => {
-      sheet.hidden = true
+    $(drawer, "[data-lines]").addEventListener("click", () => {
+      drawer.close()
       this.readBack()
     })
-    $(sheet, "[data-wrong]").addEventListener("click", () => {
-      sheet.hidden = true
+    $(drawer, "[data-wrong]").addEventListener("click", () => {
+      drawer.close()
       this.report(at)
     })
   }
@@ -1306,6 +1381,7 @@ export class Story {
     const night = saves.saved() ? await saves.pack() : null
     const how = await install()
     if (!how) return
+    this.drawer.close()
     const box = $(this.root, "[data-note]")
     box.innerHTML = `
       <div class="name-card">
@@ -1358,7 +1434,11 @@ export class Story {
   }
 
   private nameOf(who: Speaker | null, kind: LineKind) {
-    if (who) return who === "keeper" ? this.name : t(PEOPLE[who].name)
+    if (who === "keeper")
+      return mistakable(this.name)
+        ? t("{name} (du)").replace("{name}", this.name)
+        : this.name
+    if (who) return t(PEOPLE[who].name)
     return kind === "radio"
       ? t("Radiotjänst")
       : kind === "thought"
@@ -2961,7 +3041,7 @@ export class Story {
       .map((_, index) => `<p data-line="${index}"></p>`)
       .join("")}${
       kind === "cover"
-        ? `<div class="menu-actions">${levelPicker()}<button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button><div class="menu-asides">${languageButton(true)}${fetchButton()}</div>${countedNote()}</div>`
+        ? `<div class="menu-actions">${levelPicker()}<button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button><div class="menu-asides">${languageButton()}${fetchButton()}</div>${countedNote()}</div>`
         : `<small>${escape(t(tap))}</small>`
     }</div>`
     lines.forEach((line, index) => {
@@ -3040,7 +3120,7 @@ export class Story {
           <button class="ui-button ui-tonal" type="button" data-go="restart">${t("Börja från början")}</button>
           ${canInstall() ? `<button class="ui-button ui-tonal" type="button" data-install>${t("Lägg till på hemskärmen")}</button>` : ""}
           <div class="menu-asides">
-            ${languageButton(true)}
+            ${languageButton()}
           </div>
           ${countedNote()}
         </div>

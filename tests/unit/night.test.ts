@@ -30,6 +30,16 @@ describe("a night", () => {
     }
   })
 
+  it.each(["Agda", "Attila", "Kallfors", "Kling", "Pertti", "Eisvogel"])(
+    "is told to the end to someone called %s",
+    async (name) => {
+      for (const { endings, told } of await nights(20, { name })) {
+        expect(told).toEqual(CHAPTERS)
+        expect(endings).toHaveLength(1)
+      }
+    },
+  )
+
   it("can end in every way", () => {
     const endings = new Set(played.flatMap(({ endings: all }) => all))
     expect([...endings].toSorted()).toEqual(Object.keys(ENDINGS).toSorted())

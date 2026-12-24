@@ -34,13 +34,13 @@ export const recap = (chapter: Chapter, flags: Flags): string[] =>
     ],
     ch5: [
       "Else-Marie låg gömd under däcket och hörde en man säga: ”Ruhig, Herr Empsson.”",
-      "Kullberg har sålt ett tips om att någon som kallas Schwalbe svarar något om tre skopor.",
+      "Kullberg har sålt ett tips om att någon som kallas Eisvogel svarar något om tre skopor.",
       flags.elseMarieIn
         ? "Du tog med Else-Marie in som vittne, och nu sitter hon inlåst i omklädningsrummet."
         : "Du gömde Else-Marie, så de andra vet inte att hon är här.",
     ],
     ch6: [
-      "Det är Agda som är Schwalbe. Hon har hjälpt fyrtioåtta människor över fjärden.",
+      "Det är Agda som är Eisvogel. Hon har hjälpt fyrtioåtta människor över fjärden.",
       "Mannen vid stegen trodde att det var Attila, för han svarade alltid rätt på hennes kod.",
       flags.exposed
         ? "Du har berättat för Kallfors vem hon är."

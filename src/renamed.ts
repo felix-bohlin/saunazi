@@ -15,6 +15,7 @@ const RENAMED: Record<string, string> = {
   kariIn: "elseMarieIn",
   kariRuhig: "elseMarieRuhig",
   olsson: "kling",
+  perfectSchwalbe: "perfectEisvogel",
   poemsAndreas: "poemsAttila",
 }
 
@@ -54,8 +55,9 @@ export const updated = (run: Run): Run => ({
   ...(run.moves && { moves: moves(run.moves) }),
 })
 
-/** What has been reworded where the answer matters, as it was asked before. */
+/** What has been reworded where the answer matters, with the latest first. */
 const REWORDED: [now: string, before: string][] = [
+  ["Eisvogel", "Schwalbe"],
   ["Vivi Stern", "Vivi Strand"],
   [
     "Varför trodde mannen att Attila var Schwalbe? Välj två ledtrådar.",
@@ -63,9 +65,13 @@ const REWORDED: [now: string, before: string][] = [
   ],
 ]
 
-/** A question as it was put to those who saved before it was reworded. */
-export const askedBefore = (prompt: string) =>
-  REWORDED.reduce((text, [now, before]) => text.replaceAll(now, before), prompt)
+/** A question as it has been put, back to those who saved the longest ago. */
+export const askedBefore = (prompt: string) => {
+  const asked = [prompt]
+  for (const [now, before] of REWORDED)
+    asked.push(asked.at(-1)!.replaceAll(now, before))
+  return asked
+}
 
 const SPEAKER = /^(\S+ (?:look at )?)(andreas|gustav|kari|olsson)(?=:)/
 const CLUE = new RegExp(
