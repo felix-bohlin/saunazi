@@ -178,7 +178,7 @@ export const prologue = (ctx: Ctx) => {
         })
         story.music("none")
         await story.narrate(
-          "En av de här fem är en mördare, och det är bara du som har fickor.",
+          "En av de här fem är en mördare, och det var du som släckte ljuset.",
         )
         story.closeLine()
         story.dark("black")

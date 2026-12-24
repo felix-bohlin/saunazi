@@ -38,8 +38,8 @@ export const STORY: Record<string, string> = {
   "Släck ljuset": "Put out the light",
   "Gå ut och se efter.": "Go out and look.",
   "Stanna i vedboden.": "Stay in the woodshed.",
-  "En av de här fem är en mördare, och det är bara du som har fickor.":
-    "One of these five is a murderer, and you are the only one with pockets.",
+  "En av de här fem är en mördare, och det var du som släckte ljuset.":
+    "One of these five is a murderer, and you are the one who put out the light.",
   "Torsdagen den 25 november 1943": "Thursday 25 November 1943",
   "Sju timmar tidigare": "Seven hours earlier",
   "Klockan 21:40 får du välja på riktigt":
