@@ -44,7 +44,14 @@ import {
 import { isLarge, toggleLarge } from "./text-size.ts"
 import { copyText } from "./clipboard.ts"
 import { Journal } from "./journal.ts"
-import { chooseLanguage, other, place, t, type Values } from "./language.ts"
+import {
+  chooseLanguage,
+  other,
+  place,
+  t,
+  type Values,
+  language,
+} from "./language.ts"
 import { Ladle } from "./ladle.ts"
 import {
   caught,
@@ -55,6 +62,7 @@ import {
   type Chore,
 } from "./moments.ts"
 import { Moves } from "./moves.ts"
+import { mistakable } from "./namesake.ts"
 import { paginate } from "./pages.ts"
 import { faceCrop } from "./people.ts"
 import { ENTRIES, KINDS, type About, type EntryId } from "./notebook.ts"
@@ -318,22 +326,44 @@ export const MARKUP = `
   <div class="ladles-report" data-note hidden></div>
 </div>`
 
-const menuRow = (name: string, label: string) =>
-  `<button class="ui-button ui-tonal" type="button" data-${name}>${label}</button>`
+/** What belongs together in the menu, under a name of its own. */
+const menuGroup = (title: string, rows: string) =>
+  `<section class="menu-group"><h3>${title}</h3><div class="menu-card">${rows}</div></section>`
 
-/**
- * Switches to the other language, which is named in that language. On the
- * start screens it is `quiet`, so that starting is what stands out.
- */
+/** Something to do, which `leads` on to somewhere else or is done at once. */
+const menuRow = (name: string, label: string, leads = false) =>
+  `<button class="menu-row" type="button" data-${name}><span>${label}</span>${leads ? ICONS.next : ""}</button>`
+
+/** Something that is on or off, which is said as well as shown. */
+const menuSwitch = (name: string, label: string) =>
+  `<button class="menu-row" type="button" data-${name}><span>${label}</span><b></b><i class="menu-switch"></i></button>`
+
+/** What is seldom needed, folded away. */
+const menuFold = (label: string, rows: string) =>
+  `<details class="menu-fold"><summary class="menu-row"><span>${label}</span>${ICONS.next}</summary>${rows}</details>`
+
+/** Both languages, each named in its own, with this one picked. */
+const languageRow = () => {
+  const names = { en: "English", sv: "Svenska" }
+  const choices = (["sv", "en"] as const).map((id) =>
+    id === language
+      ? `<button type="button" lang="${id}" aria-pressed="true">${names[id]}</button>`
+      : `<button type="button" lang="${id}" aria-pressed="false" data-language>${names[id]}</button>`,
+  )
+  return `<div class="menu-row"><span>${t("Språk")}</span><div class="menu-either" role="group" aria-label="${t("Språk")}">${choices.join("")}</div></div>`
+}
+
 /** A slider for how loud something is, from nothing to all of it. */
 const volumeRow = (name: string, label: string, value: number) =>
   `<div class="ui-field menu-volume">
-    <label class="ui-label" for="volume-${name}">${ICONS.soundOn}${ICONS.soundOff}<span>${label}</span><output for="volume-${name}"></output></label>
+    <label class="ui-label" for="volume-${name}">${ICONS.soundOn}${ICONS.soundOff}<span>${label}</span></label>
     <span class="ui-field-container"><input id="volume-${name}" type="range" min="0" max="100" step="5" value="${Math.round(value * 100)}" data-volume="${name}" /></span>
+    <output for="volume-${name}"></output>
   </div>`
 
-const languageButton = (quiet = false) =>
-  `<button class="ui-button ${quiet ? "ui-text ui-small" : "ui-tonal"}" type="button" data-language lang="${other.id}">${other.name}</button>`
+/** Switches to the other language, which is named in that language. */
+const languageButton = () =>
+  `<button class="ui-button ui-text ui-small" type="button" data-language lang="${other.id}">${other.name}</button>`
 
 /** What each level is called, and what it changes. */
 const LADLES: Record<Level, { ladles: string; name: string; text: string }> = {
@@ -1199,23 +1229,39 @@ export class Story {
     const sheet = this.open(
       "Meny",
       `<div class="menu-rows">
-        ${volumeRow("sound", t("Ljud"), soundVolume())}
-        ${volumeRow("music", t("Musik"), musicLevel())}
-        ${levelPicker()}
-        ${menuRow("text-size", `${t("Stor text")}<b></b>`)}
-        ${menuRow("lines", t("Läs tillbaka"))}
-        ${languageButton()}
-        ${canInstall() ? menuRow("install", t("Lägg till på hemskärmen")) : ""}
-        <details class="menu-help">
-          <summary>${t("Felsökning")}</summary>
-          ${menuRow("wrong", t("Något är fel här"))}
-          ${menuRow("copy-log", t("Kopiera logg"))}
-        </details>
-        <details class="menu-help">
-          <summary>${t("Statistik")}</summary>
-          <p>${t(COUNTED)}</p>
-          ${menuRow("counted", `${t("Dela hur det går")}<b></b>`)}
-        </details>
+        ${menuGroup(
+          t("I kväll"),
+          menuRow(
+            "lines",
+            `${t("Läs tillbaka")}<small>${t("Se vad som har sagts")}</small>`,
+            true,
+          ),
+        )}
+        ${menuGroup(t("Svårighetsgrad"), levelPicker())}
+        ${menuGroup(
+          t("Ljud och musik"),
+          volumeRow("sound", t("Ljud"), soundVolume()) +
+            volumeRow("music", t("Musik"), musicLevel()),
+        )}
+        ${menuGroup(
+          t("Text och språk"),
+          menuSwitch("text-size", t("Stor text")) + languageRow(),
+        )}
+        ${menuGroup(
+          t("Övrigt"),
+          (canInstall()
+            ? menuRow("install", t("Lägg till på hemskärmen"), true)
+            : "") +
+            menuFold(
+              t("Felsökning"),
+              menuRow("wrong", t("Något är fel här")) +
+                menuRow("copy-log", t("Kopiera logg")),
+            ) +
+            menuFold(
+              t("Statistik"),
+              `<p>${t(COUNTED)}</p>${menuSwitch("counted", t("Dela hur det går"))}`,
+            ),
+        )}
       </div>`,
     )
     if (!sheet) return
@@ -1358,7 +1404,11 @@ export class Story {
   }
 
   private nameOf(who: Speaker | null, kind: LineKind) {
-    if (who) return who === "keeper" ? this.name : t(PEOPLE[who].name)
+    if (who === "keeper")
+      return mistakable(this.name)
+        ? t("{name} (du)").replace("{name}", this.name)
+        : this.name
+    if (who) return t(PEOPLE[who].name)
     return kind === "radio"
       ? t("Radiotjänst")
       : kind === "thought"
@@ -2961,7 +3011,7 @@ export class Story {
       .map((_, index) => `<p data-line="${index}"></p>`)
       .join("")}${
       kind === "cover"
-        ? `<div class="menu-actions">${levelPicker()}<button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button><div class="menu-asides">${languageButton(true)}${fetchButton()}</div>${countedNote()}</div>`
+        ? `<div class="menu-actions">${levelPicker()}<button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button><div class="menu-asides">${languageButton()}${fetchButton()}</div>${countedNote()}</div>`
         : `<small>${escape(t(tap))}</small>`
     }</div>`
     lines.forEach((line, index) => {
@@ -3040,7 +3090,7 @@ export class Story {
           <button class="ui-button ui-tonal" type="button" data-go="restart">${t("Börja från början")}</button>
           ${canInstall() ? `<button class="ui-button ui-tonal" type="button" data-install>${t("Lägg till på hemskärmen")}</button>` : ""}
           <div class="menu-asides">
-            ${languageButton(true)}
+            ${languageButton()}
           </div>
           ${countedNote()}
         </div>

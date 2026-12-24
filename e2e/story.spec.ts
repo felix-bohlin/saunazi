@@ -315,6 +315,36 @@ test("a tip points at the heat, when it comes up and when it can be raised", asy
   await expect(tip).toBeHidden()
 })
 
+test("someone who shares a name with a guest is told apart from them", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=19:00&name=Attila")
+  const text = page.locator("[data-text]")
+  const name = page.locator("[data-name]")
+  await expect(async () => {
+    if (!(await text.textContent())?.includes("Attila och Attila"))
+      await page.locator("[data-panel]").click({ timeout: 500 })
+    await expect(text).toContainText("Attila och Attila", { timeout: 50 })
+  }).toPass({ intervals: [50], timeout: 30_000 })
+  await expect(name).toHaveText("Attila")
+
+  await page.goto("/?from=22:00&name=Attila&auto&speed=12")
+  const lines = () =>
+    page.evaluate(() =>
+      (
+        window as unknown as {
+          ladles: {
+            story: { said: { lines: { text: string; who: string | null }[] } }
+          }
+        }
+      ).ladles.story.said.lines.map((line) => line.text),
+    )
+  await expect
+    .poll(lines, { timeout: 40_000 })
+    .toContain("Det är mitt namn också. Nu är det bara jag som svarar på det.")
+})
+
 test("a changed story stops where the old moves no longer fit", async ({
   page,
 }, info) => {
@@ -1078,6 +1108,8 @@ test.describe("in a browser that is not Swedish", () => {
     const before = await saved(page)
 
     await page.getByRole("button", { name: "Menu" }).click()
+    const picked = page.getByRole("button", { name: "English" })
+    await expect(picked).toHaveAttribute("aria-pressed", "true")
     await page.getByRole("button", { name: "Svenska" }).click()
     await expect(text).toHaveText(/^Men i kväll tålde han inte värmen/)
     expect(await saved(page)).toEqual(before)
@@ -1491,6 +1523,16 @@ test("large text stays large", async ({ page }, info) => {
   await expect(row).toContainText("av")
   await row.click()
   await expect(row).toContainText("på")
+  // Nothing in the menu sticks out, even so on the narrowest of phones.
+  await page.setViewportSize({ height: 568, width: 320 })
+  const wide = await page
+    .locator(
+      ".sheet-card :is(.sheet-body, .menu-card, .menu-row, .menu-volume)",
+    )
+    .evaluateAll((boxes) =>
+      boxes.filter((box) => box.scrollWidth > box.clientWidth),
+    )
+  expect(wide).toEqual([])
   await page.reload()
   await expect(page.locator("html")).toHaveClass(/is-large/)
 })

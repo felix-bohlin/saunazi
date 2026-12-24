@@ -28,6 +28,8 @@ export type Player = {
   listens: () => boolean
   /** Whether they look at something there is to see. */
   looks: () => boolean
+  /** What they are called. */
+  name?: string
   /** Whether they win a testimony. */
   wins: () => boolean
 }
@@ -196,7 +198,7 @@ export class StandIn implements Telling {
   }
 
   async askName() {
-    this.name = "Saga"
+    this.name = this.player.name ?? "Saga"
     return this.name
   }
 

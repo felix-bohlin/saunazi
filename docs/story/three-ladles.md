@@ -59,6 +59,7 @@ In English:
 - You light the stove, carry water and wood, hand out ladles and towels, enforce the society's rules and lock up.
 - **You're the only clothed person on the pontoon, so you're the only one with pockets.** In a room full of naked spies, the person with pockets is the most useful person in Stockholm. People tip you for small favours and hand you things to hold, and you never ask why.
 - **The player names the keeper at the start.** Attila is the only character who uses the name. Everyone else says "keeper", "du där" (you there) or nothing.
+- **A keeper who shares a name with someone in the story** is noticed (`src/namesake.ts`). Attila remarks on it when he says good evening, and it comes back at the shout in the dark and on the last Thursday. The others don't know the keeper's name, so they say nothing. Where names are listed, the keeper's own then says "(du)".
 
 ## The cast
 

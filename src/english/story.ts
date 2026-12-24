@@ -1553,4 +1553,47 @@ export const STORY: Record<string, string> = {
   "Måndag kväll, Centralen": "Monday evening, Central Station",
   "Lite tidigare, i mörkret": "A little earlier, in the dark",
   "En tidigare torsdag, vid skåpen": "An earlier Thursday, by the lockers",
+
+  // namesake.ts
+  "Det är mitt namn. Men det är någon annans också.":
+    "That is my name. But it is someone else’s too.",
+  "Ingen har sagt det namnet högt här inne på en hel vecka.":
+    "Nobody has said that name out loud in here for a whole week.",
+  "Det låter mycket bättre när det är ditt.":
+    "It sounds much better when it is yours.",
+  "Hon smakar på det. Det är länge sedan hon hade någon att dela det med.":
+    "She tries it out. It has been a long time since she had anyone to share it with.",
+  "Vi heter likadant, men det är nog inte rätt läge att säga det nu.":
+    "We have the same name, but this is probably not the moment to say so.",
+  "Det är vad jag heter också. Jag tror att jag byter.":
+    "That is my name too. I think I’ll change it.",
+  "Han heter som jag. Men en badmästare ser allt och säger inget.":
+    "He has the same name as me. But a keeper sees everything and says nothing.",
+  "Det är ju jag som heter så. Men jag är ganska säker på att det inte är mig de letar efter.":
+    "But that is my name. Still, I’m fairly sure I’m not the one they are looking for.",
+  "Vet Agda om att ni heter likadant? Säg inget, för då vill hon säkert att du ska bada också.":
+    "Does Agda know you two share a name? Don’t tell her, or she’ll want you to go swimming too.",
+  "Attila och Attila. Efter sex år tycker jag fortfarande att det är lite roligt.":
+    "Attila and Attila. After six years I still find it a little funny.",
+  "Den andra Gunde väste åt mig på landgången. Du är mycket trevligare.":
+    "The other Gunde hissed at me on the gangway. You are much nicer.",
+  "Vet direktörn om att ni heter likadant? Säg inget, för då skriver han upp det.":
+    "Does the Director know you two share a name? Don’t tell him, or he’ll write it down.",
+  "Vet Kullberg om att ni heter likadant? Säg inget, för då försöker han sälja något till dig.":
+    "Does Kullberg know you two share a name? Don’t tell him, or he’ll try to sell you something.",
+  "Pertti heter ju också så. Men det har jag bara hört honom säga en gång.":
+    "That is Pertti’s name too, of course. But I’ve only heard him say it once.",
+  "Du heter som bilen. Det är nog därför jag litar på den.":
+    "You have the same name as the car. That’s probably why I trust it.",
+  "Det är ett så fint namn. Jag vet, det säger jag varje torsdag.":
+    "It is such a lovely name. I know, I say so every Thursday.",
+  "Det är mitt namn också. Nu är det bara jag som svarar på det.":
+    "It is my name too. Now I’m the only one who answers to it.",
+  "Han menar dig, inte sig själv.": "He means you, not himself.",
+  "Det är mitt namn. Svanen heter också så, men honom är det ingen som ropar på.":
+    "That is my name. It is the swan’s too, but nobody ever calls for him.",
+  "Jaså, ni heter också så.": "I see, that is your name too.",
+  "Ni är väl inte släkt?": "No relation, I hope?",
+  "Kling? Det är ju jag som heter Kling.":
+    "Kling? But I’m the one called Kling.",
 }
