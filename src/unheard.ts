@@ -3,7 +3,7 @@ import { FRIDAY, NEXT_THURSDAY } from "./chapters.ts"
 import { forced, elseMarieLocked, voices, type Ending } from "./paths.ts"
 import { SPOT } from "./scene.ts"
 import { finish, type Outcome } from "./shots.ts"
-import { floor, stage, type Ctx } from "./stage.ts"
+import { after, floor, stage, type Ctx } from "./stage.ts"
 import { onRecord, secretKrona, wordOfKallfors, type Dawn } from "./thursday.ts"
 
 const HEARD = [
@@ -195,6 +195,7 @@ export const accident = async (
       vivi: floor(SPOT.ladder.x + 29),
     },
   })
+  story.music(after(story.flags))
   scene.setBase({ x: SPOT.ladder.x + 13, y: 122 })
   scene.cast("kling", SPOT.gangway, "stand", true)
   scene.hold("kling", "lamp")

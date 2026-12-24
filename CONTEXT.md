@@ -82,6 +82,10 @@ _Avoid_: Temperature, pressure
 Whom the keeper says at 23:00 that they believe did it. It colours the night but is never a wrong guess.
 _Avoid_: Accused, culprit
 
+**Level**:
+How hard the night is, counted in ladles from one to three. It changes how much help the clue puzzles give and what a wrong guess costs, never the story.
+_Avoid_: Mode, difficulty setting
+
 **Doubt**:
 How much the others have stopped believing the keeper. A lost testimony adds to it, and so do every third wrong guess and some choices. Proving at dawn that Kallfors lied takes some away.
 _Avoid_: Score, health

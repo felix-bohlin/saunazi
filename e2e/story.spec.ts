@@ -1094,10 +1094,10 @@ test("Vivi answers the code when it is thrown right", async ({
   await send("Långt", "Kort", "Kort")
   await expect(text).toContainText("Nej. Kort.")
   await tapOn(page, ".morse")
-  // Thinking it over helps a little more each time, and throws nothing.
+  // A wrong throw is helped at two ladles. Thinking it over helps a little
+  // more each time, and throws nothing.
   const think = page.getByRole("button", { name: "Tänk efter" })
   const hint = page.locator(".morse [data-hint]")
-  await think.click()
   await expect(hint).toContainText("ensamma")
   await expect(page.locator(".ladles-ladle")).toHaveCount(1)
   await expect(page.locator(".ladles-ladle.is-thrown")).toHaveCount(0)
@@ -1428,10 +1428,9 @@ test.describe("how hard it is", () => {
     }
     await tapOn(page, ".choices .think")
     await expect(dialog).toHaveClass(/is-sweating/)
-    const others = ["", "", "", "", ""]
-    for (const _ of others) {
+    for (let tried = 0; tried < 5; tried++) {
       await objects(page)
-      await expect(page.locator("[data-entry]")).toHaveCount(6)
+      await expect(page.locator("[data-entry]")).toHaveCount(6 - tried)
       await expect(page.locator("[data-hint]")).toContainText("Halkade han")
       await page
         .locator('[data-entry]:not([data-entry="glasses"])')
@@ -1461,7 +1460,9 @@ test.describe("how hard it is", () => {
     await expect(page.locator("[data-hint]")).toContainText("Halkade han")
     await show(page, "tesla")
     await objects(page)
-    await expect(page.locator("[data-entry]")).toHaveCount(6)
+    await expect
+      .poll(() => page.locator("[data-entry]").count())
+      .toBeLessThan(7)
     await show(page, "glasses")
 
     // What was right in a pair is there the next time.

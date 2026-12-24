@@ -9,6 +9,8 @@ export class Deduction {
   step?: Step
   /** What was right in the last pair, to go on with. */
   kept?: EntryId | undefined
+  /** What has been tried and has nothing to do with it. */
+  readonly ruledOut = new Set<EntryId>()
   private misses = 0
 
   constructor(first: EntryId | EntryId[], second: EntryId | EntryId[]) {
@@ -44,6 +46,7 @@ export class Deduction {
     this.misses++
     const known = [...a, ...b]
     this.kept = picked.find((id) => known.includes(id))
+    for (const id of picked) if (!known.includes(id)) this.ruledOut.add(id)
     if (y && known.includes(x) && known.includes(y)) return "same"
     return known.includes(x) || (y && known.includes(y)) ? "half" : "wrong"
   }

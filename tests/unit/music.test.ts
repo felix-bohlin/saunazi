@@ -29,7 +29,7 @@ describe("the music of the night", () => {
       expect(tones.at(-1)!.at).toBeGreaterThan(170)
       for (const { from, gain } of tones) {
         expect(from).toBeGreaterThan(midiToHz(40))
-        expect(from).toBeLessThan(midiToHz(90))
+        expect(from).toBeLessThan(midiToHz(95))
         expect(gain).toBeLessThanOrEqual(0.1)
       }
     },

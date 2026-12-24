@@ -37,6 +37,8 @@ export class Testimony<T extends Contradiction> {
   private readonly hits: T[]
   private readonly need: number
   private readonly done = new Set<T>()
+  /** What has been held against each lie in vain. */
+  private readonly tried = new Map<T, Set<EntryId>>()
   private rounds = 0
   private thought?: { hit: T; step: Step }
 
@@ -98,6 +100,11 @@ export class Testimony<T extends Contradiction> {
     this.thought = { hit, step: least === "few" || step ? "few" : "hint" }
   }
 
+  /** What has been tried against the lie at hand, and does not bite. */
+  get ruledOut(): ReadonlySet<EntryId> {
+    return (this.lie && this.tried.get(this.lie)) ?? new Set()
+  }
+
   /** Whether everyone has been heard once. */
   get heard() {
     return this.rounds > 0 || this.done.size > 0
@@ -141,6 +148,8 @@ export class Testimony<T extends Contradiction> {
         after: this.won ? [] : this.next(),
       }
     }
+    const { lie } = this
+    if (lie) this.tried.set(lie, new Set([...this.ruledOut, id]))
     if (known.length > 0)
       return { kind: "said", after: [...this.nudge(), ...this.next()] }
     // It is true, only not of this. Nobody loses patience over that.
