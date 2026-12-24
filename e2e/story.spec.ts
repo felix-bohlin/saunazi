@@ -644,7 +644,16 @@ test("the menu copies a log that survives a reload", async ({
   expect(log).toContain("== ch2")
   expect(log).toContain("radio: Klockan är tolv.")
 
-  await page.evaluate(() => setTimeout(() => Promise.reject(new Error("oj"))))
+  // The page is not left before what goes wrong has gone wrong.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        addEventListener("unhandledrejection", () => setTimeout(resolve), {
+          once: true,
+        })
+        setTimeout(() => Promise.reject(new Error("oj")))
+      }),
+  )
   await page.reload()
   await page.locator(".title-card").click()
   const again = await copied()
