@@ -126,6 +126,10 @@
   width: 100%;
 }
 
+.start-dock.is-done > * {
+  visibility: hidden;
+}
+
 @keyframes start-title {
   from {
     opacity: 0;
@@ -177,17 +181,10 @@
   opacity: 0.75;
 }
 
-.start-pair {
-  container-type: inline-size;
-  display: grid;
-  gap: 0.6rem;
-  grid-template-columns: 1fr 1fr;
-}
-
 .ladles .start-dock .ui-tonal {
   background: #2b344f;
   color: var(--ink);
-  font-size: min(1rem, 5.2cqi);
+  font-size: 1rem;
   min-height: 2.9rem;
   padding-inline: 0.3rem;
 }

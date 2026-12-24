@@ -45,8 +45,6 @@ export const MENUS: Record<string, string> = {
   "21:40 · Du stannade där du var.": "21:40 · You stayed where you were.",
 
   // recap.ts
-  "Det är torsdag den 25 november 1943, och du är badmästare på Hornstulls Bad & Bastu.":
-    "It is Thursday 25 November 1943, and you are the keeper of Hornstull Baths & Sauna.",
   "Attila Empsson är död. Hans glasögon låg hopfällda på isen vid stegen.":
     "Attila Empsson is dead. His glasses were lying folded on the ice by the ladder.",
   "Direktör Kallfors säger att det var en olycka, och polisen kommer inte förrän i gryningen.":

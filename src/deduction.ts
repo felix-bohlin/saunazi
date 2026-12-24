@@ -1,31 +1,62 @@
-import { nextStep, type Step } from "./help.ts"
+import { nextStep, nudged, type Asking, type Step } from "./help.ts"
+import { counts, helps, type Level } from "./level.ts"
 import type { EntryId } from "./notebook.ts"
+
+export type Joined =
+  | { kind: "none" }
+  | { kind: "right" }
+  /** A good idea that proves nothing yet. */
+  | { id: EntryId; kind: "hunch" }
+  | {
+      /** Whether the keeper has been wrong often enough to be told more. */
+      hint: boolean
+      kind: "half" | "same" | "wrong"
+      /** What was right, for those who are helped. */
+      right?: EntryId
+    }
 
 /** Two things from the apron that give something new when put together. */
 export class Deduction {
   /** What can stand for each half, best first. */
   readonly halves: readonly [EntryId[], EntryId[]]
+  private readonly hunches: readonly EntryId[]
   /** How far the keeper has thought it over. */
-  step?: Step
+  private step: Step | undefined
   /** What was right in the last pair, to go on with. */
-  kept?: EntryId | undefined
+  private kept: EntryId | undefined
   /** What has been tried and has nothing to do with it. */
-  readonly ruledOut = new Set<EntryId>()
+  private readonly ruledOut = new Set<EntryId>()
   private misses = 0
+  /** Holds until it is asked again, even if the level is changed. */
+  private helped = false
 
-  constructor(first: EntryId | EntryId[], second: EntryId | EntryId[]) {
+  constructor(
+    first: EntryId | EntryId[],
+    second: EntryId | EntryId[],
+    hunches: readonly EntryId[] = [],
+  ) {
     this.halves = [[first].flat(), [second].flat()]
+    this.hunches = hunches
   }
 
-  /** Whether the keeper has been wrong often enough to be given the hint. */
-  get stuck() {
-    return this.misses >= 2
-  }
-
-  /** Helps without being asked, short of telling. */
-  narrow(least: "few" | "hint" = "hint") {
-    if (this.step === "few" || this.step === "answer") return
-    this.step = least === "few" || this.step ? "few" : "hint"
+  /** What to ask for from the apron. */
+  ask(level: Level, book: readonly EntryId[]): Asking {
+    this.helped = helps(level)
+    if (!counts(level)) this.step = nudged(this.step, "few")
+    const { step } = this
+    const kept = this.helped ? this.kept : undefined
+    return {
+      expected: this.halves.flatMap(
+        (half) =>
+          half.find((id) => id === kept) ??
+          half.find((id) => book.includes(id)) ??
+          [],
+      ),
+      lit: this.stuck && !step,
+      ...(kept && { kept }),
+      ...(this.helped && { ruledOut: this.ruledOut }),
+      ...(step && { step }),
+    }
   }
 
   /** Thinks it over once more. Asking for help is never a miss. */
@@ -34,20 +65,30 @@ export class Deduction {
   }
 
   /** Puts two things together. Changing your mind is not a miss. */
-  join(picked: EntryId[]): "half" | "none" | "right" | "same" | "wrong" {
+  join(picked: EntryId[]): Joined {
     const [x, y] = picked
-    if (!x) return "none"
+    const hunch = picked.find((id) => this.hunches.includes(id))
+    if (hunch) return { id: hunch, kind: "hunch" }
+    if (!x) return { kind: "none" }
     const [a, b] = this.halves
     if (
       y &&
       ((a.includes(x) && b.includes(y)) || (a.includes(y) && b.includes(x)))
     )
-      return "right"
+      return { kind: "right" }
     this.misses++
-    const known = [...a, ...b]
-    this.kept = picked.find((id) => known.includes(id))
+    const known = picked.filter((id) => a.includes(id) || b.includes(id))
+    const [right] = known
+    this.kept = right
     for (const id of picked) if (!known.includes(id)) this.ruledOut.add(id)
-    if (y && known.includes(x) && known.includes(y)) return "same"
-    return known.includes(x) || (y && known.includes(y)) ? "half" : "wrong"
+    if (this.helped) this.step = nudged(this.step)
+    const hint = this.stuck && !this.helped
+    if (y && known.length === picked.length) return { hint, kind: "same" }
+    if (!right) return { hint, kind: "wrong" }
+    return { hint, kind: "half", ...(this.helped && { right }) }
+  }
+
+  private get stuck() {
+    return this.misses >= 2
   }
 }
