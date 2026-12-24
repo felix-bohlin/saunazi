@@ -4,7 +4,7 @@ import type { Point } from "./walker.ts"
 type Puff = Point & { age: number; seed: number; way: number }
 
 /** How long a breath hangs in the air, in seconds, and how far it gets. */
-const HANGS = 1.5
+const HANGS = 1.9
 const DRIFT = 9
 const RISE = 6
 /** The parts of a puff, from its middle, in the order that they show. */
@@ -45,7 +45,7 @@ export class Breath {
       const shown = Math.min(PARTS.length, 2 + Math.floor(age * 12))
       const size = age > 0.25 ? 2 : 1
       const spread = 1 + age * 0.8
-      g.fillStyle(0xe6f2f6, 0.7 * (1 - age))
+      g.fillStyle(0xe6f2f6, 0.95 * (1 - age))
       for (const [dx, dy] of PARTS.slice(0, shown))
         g.fillRect(
           Math.round(x + way * (1 + out * DRIFT + dx * spread)),
