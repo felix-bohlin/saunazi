@@ -28,9 +28,9 @@ import { bridgeAt } from "./bridge.ts"
 import { Ear, type Faint, type Place } from "./ear.ts"
 import { escape } from "./escape.ts"
 import type { Reel, Shot } from "./film.ts"
-import { Heat } from "./heat.ts"
 import { buzz } from "./haptics.ts"
-import { handful, nextStep, type Step } from "./help.ts"
+import { Hands, timeOf } from "./hands.ts"
+import { handful, type Asking, type Step } from "./help.ts"
 import { ICONS } from "./icons.ts"
 import { canInstall, install } from "./install.ts"
 import {
@@ -38,10 +38,12 @@ import {
   chosenLevel,
   LEVELS,
   levelOf,
+  counts,
   OLD_LEVEL,
   type Level,
 } from "./level.ts"
 import { isLarge, toggleLarge } from "./text-size.ts"
+import { Lineup } from "./lineup.ts"
 import { copyText } from "./clipboard.ts"
 import { Journal } from "./journal.ts"
 import {
@@ -61,6 +63,7 @@ import {
   throwLadle,
   type Chore,
 } from "./moments.ts"
+import { Morse } from "./morse.ts"
 import { Moves } from "./moves.ts"
 import { mistakable } from "./namesake.ts"
 import { paginate } from "./pages.ts"
@@ -119,22 +122,32 @@ export type Hit = Contradiction & {
   run: (shown?: EntryId) => Promise<void>
 } & ({ final: true; hint: string } | { final?: never; hint?: never })
 
-/** Help with what to pick from the apron. */
-type Help = {
-  /** What was right the last time, which is picked already. */
-  kept?: EntryId
-  lit: boolean
-  note?: string
-  /** What has been tried in vain, which is not worth choosing among. */
-  ruledOut?: ReadonlySet<EntryId>
-  step?: Step | undefined
-}
-
 const HELP = "Tänk efter"
 const LIAR = "NU LJUGER DU!"
 const WRONG = "Det här stämmer inte: ”{lie}”"
 const LISTENS = ["Nästa", "Det stämmer inte!"]
 const DISPROVE = "Vad motbevisar det här: ”{lie}”"
+
+/** How to hear a testimony, for each level. */
+const TAUGHT: Record<Level, string> = {
+  1: "Lyssna på alla först. Sedan börjar den som ljuger svettas. Tryck då på ”Det stämmer inte!” och välj det som motbevisar lögnen.",
+  2: "Lyssna noga. Tryck på ”Det stämmer inte!” när någon säger något som inte går ihop med det du vet. Kör du fast trycker du på ”Tänk efter”. Det kostar ingenting.",
+  3: "Lyssna noga. Tryck på ”Det stämmer inte!” när någon säger något som inte går ihop med det du vet.",
+}
+
+/** What to think of two things that give nothing together. */
+const UNFIT = {
+  half: "Den ena har med saken att göra, men inte den andra.",
+  same: "Båda har med saken att göra, men något fattas.",
+  wrong: "Nej, de där två hör inte ihop.",
+}
+
+/** What to think of something that is true, but proves nothing here. */
+const NEARLY = {
+  elsewhere: "Det är sant, men det biter bättre på något annat som sägs här.",
+  near: "Det säger något om {who}, men det motbevisar inte det här.",
+  said: "Det har jag redan sagt, och det räckte inte.",
+}
 
 const COUNTED =
   "Vad du väljer och var du kör fast skickas till den som gör spelet, liksom fel och det du skriver under ”Något är fel här”. Inget namn skickas, och allt raderas efter 90 dagar."
@@ -184,7 +197,6 @@ const ROWS: Partial<Record<EntryId, string>> = {
 }
 
 /** The first and last minute the hands can be set to, and where they start. */
-const HANDS = { first: 21 * 60 + 15, last: 21 * 60 + 50, start: 21 * 60 + 45 }
 
 type Choosing = {
   /** Which one the auto mode takes. */
@@ -225,8 +237,6 @@ const PEOPLE: Record<Speaker, Person> = {
   pertti: { color: "#3466b8", frame: "pertti_stand", name: "Pertti" },
   vivi: { color: "#9a4a7a", frame: "vivi_stand", name: "Vivi Stern" },
 }
-
-const two = (digits: number) => `${digits}`.padStart(2, "0")
 
 const REBUFFS = [
   "Och vad har det med saken att göra?",
@@ -1013,8 +1023,7 @@ export class Story {
     const [h, m] = from.split(":").map(Number) as [number, number]
     const [h2, m2] = to.split(":").map(Number) as [number, number]
     for (let minute = h * 60 + m; minute <= h2 * 60 + m2; minute++) {
-      const hour = Math.floor(minute / 60) % 24
-      this.clock(`${two(hour)}:${two(minute % 60)}`)
+      this.clock(timeOf(minute))
       if (minute < h2 * 60 + m2) await this.wait(ms)
     }
   }
@@ -1452,8 +1461,8 @@ export class Story {
   private async present(
     prompt: string,
     count: 1 | 2,
-    expected: EntryId[],
-    help: Help,
+    { expected, kept, lit, ruledOut, step }: Asking,
+    note?: string,
     shownPrompt = this.fill(prompt),
   ): Promise<EntryId[] | "help" | "skip"> {
     const sheet = $(this.root, "[data-sheet]")
@@ -1479,8 +1488,7 @@ export class Story {
     $(sheet, "[data-prompt]").textContent = shownPrompt
     const show = $<HTMLButtonElement>(sheet, "[data-show]")
     const answer = expected.slice(0, count)
-    const picked =
-      help.step === "answer" ? [...answer] : help.kept ? [help.kept] : []
+    const picked = step === "answer" ? [...answer] : kept ? [kept] : []
     const held = $(sheet, "[data-held-row]")
     const ready = () => {
       show.disabled = picked.length !== count
@@ -1491,28 +1499,24 @@ export class Story {
       })
     }
     ready()
-    if (help.note) {
+    if (step && note) {
       const hint = $(sheet, "[data-hint]")
-      hint.textContent = this.fill(help.note)
+      hint.textContent = this.fill(note)
       hint.hidden = false
     }
     const think = $(sheet, "[data-think]")
-    think.classList.toggle("is-lit", help.lit)
-    think.hidden = help.step === "answer"
+    think.classList.toggle("is-lit", lit)
+    think.hidden = step === "answer"
     think.addEventListener("click", () => this.moves.answer("evidence", ASKS))
-    const few = help.step === "few" || help.step === "answer"
+    const few = step === "few" || step === "answer"
     const missing = answer.find((id) => !picked.includes(id))
     this.showBook(
       sheet,
       // A hint opens the right section, but does not say which clue it is.
-      help.step === "hint" && missing
-        ? sectionOf(this.book, missing)
-        : undefined,
+      step === "hint" && missing ? sectionOf(this.book, missing) : undefined,
       picked,
       few
-        ? handful(this.book, answer, prompt).filter(
-            (id) => !help.ruledOut?.has(id),
-          )
+        ? handful(this.book, answer, prompt).filter((id) => !ruledOut?.has(id))
         : undefined,
     )
     sheet.hidden = false
@@ -1602,16 +1606,17 @@ export class Story {
     for (const hit of hits.filter((item) => item.final))
       await this.remember(hit.evidence)
     const testimony = new Testimony(statements.length, hits, options.need)
+    const warm = !!options.warm
+    const textOf = (at: number) => statements[at]?.text ?? ""
     const follow = async (aftermath: Aftermath) => {
       for (const next of aftermath) {
-        if (next === "again") {
-          heat.cool()
-          if (warm) this.heat(heat.level)
+        if (next.kind === "again") {
+          if (warm) this.heat(next.heat)
           await this.narrate("Vi tar det från början igen.")
         } else if (next.kind === "hint") await options.hint()
         else {
           const known = next.evidence.find((id) => this.has(id))
-          const lie = statements[next.at]?.text ?? ""
+          const lie = textOf(next.at)
           await (known
             ? this.thought(
                 "Det här stämmer inte: ”{lie}” Tänk på det här: {clue}",
@@ -1621,21 +1626,14 @@ export class Story {
         }
       }
     }
-    /** Gives one step of help. True if it is time to pick from the apron. */
-    const think = async (picking: boolean) => {
-      const { at } = testimony
+    const think = async () => {
       const help = testimony.think()
-      if (!help) return false
+      if (!help) return
       const { hit, step } = help
-      if (step === "answer" || (picking && hit.at === at)) return true
       await (step === "hint"
         ? this.thought(hit.hint ?? "")
-        : this.thought(WRONG, { lie: statements[hit.at]?.text ?? "" }))
-      return false
+        : this.thought(WRONG, { lie: textOf(hit.at) }))
     }
-    const heat = new Heat()
-    const warm = !!options.warm
-    let sweated = false
     const finish = (won: boolean) => {
       this.about = ""
       this.setTask("")
@@ -1652,6 +1650,12 @@ export class Story {
       await options.lost()
       return finish(false)
     }
+    /** For those who would rather be told. */
+    const skip = async () => {
+      this.about = ""
+      for (const hit of testimony.standing) await hit.run()
+      return finish(true)
+    }
     const warn = async () => {
       if (this.flags.warned) return
       this.happened("warnedOfMisses")
@@ -1659,60 +1663,51 @@ export class Story {
         "De börjar tröttna på mig. Har jag fel tre gånger slutar de lyssna.",
       )
     }
-    if (warm) this.heat(heat.level)
-    let picking = false
+    if (warm) this.heat(1)
     this.setTask("Vittnesmål: {title}", "testimony", { title })
     if (!this.flags.taught) {
       this.happened("taughtTestimony")
-      await this.narrate(
-        this.level === OLD_LEVEL
-          ? "Lyssna noga. Tryck på ”Det stämmer inte!” när någon säger något som inte går ihop med det du vet."
-          : this.level === 1
-            ? "Lyssna på alla först. Sedan börjar den som ljuger svettas. Tryck då på ”Det stämmer inte!” och välj det som motbevisar lögnen."
-            : "Lyssna noga. Tryck på ”Det stämmer inte!” när någon säger något som inte går ihop med det du vet. Kör du fast trycker du på ”Tänk efter”. Det kostar ingenting.",
-      )
+      await this.narrate(TAUGHT[this.level])
     }
     while (!testimony.won) {
-      const { at, lie, misses, spent } = testimony
-      const easy = this.level === 1
-      const tells = heat.tells || (easy && testimony.heard)
-      const sweats = tells && !!lie
-      this.music("trial", Math.min(3, misses + (tells ? 1 : 0)))
+      const turn = testimony.turn(this.level)
+      const { at, lie } = turn
+      this.music("trial", turn.tension)
       const statement = statements[at]
       if (!statement) break
-      const disprove = place(DISPROVE, { lie: statement.text })
+      const { text, who } = statement
+      const disprove = place(DISPROVE, { lie: text })
       this.about = disprove
+      const left = "●".repeat(PATIENCE - turn.misses) + "○".repeat(turn.misses)
       this.setTask(
-        spent
+        turn.spent
           ? "Vittnesmål: {title} · {count} · redan bemött"
           : "Vittnesmål: {title} · {count}",
         "testimony",
         {
-          count: `${at + 1}/${statements.length}${easy ? "" : ` ${"●".repeat(PATIENCE - misses)}${"○".repeat(misses)}`}`,
+          count: `${at + 1}/${statements.length}${turn.counts ? ` ${left}` : ""}`,
           title,
         },
       )
       this.journal.add(
-        `testimony ${at + 1}/${statements.length} ${statement.who}: ${statement.text}`,
+        `testimony ${at + 1}/${statements.length} ${who}: ${text}`,
       )
-      this.showLine(statement.who, this.fill(statement.text), "testimony")
-      $(this.root, "[data-dialog]").classList.toggle("is-sweating", sweats)
-      if (sweats) this.bubble(statement.who, SLIPS[statement.who] ?? "Puh!")
-      this.scene.speaker = statement.who === "gunde" ? null : statement.who
-      this.lookCloser(statement.who)
-      const { help } = testimony
-      const lit = testimony.stuck && !help
+      this.showLine(who, this.fill(text), "testimony")
+      $(this.root, "[data-dialog]").classList.toggle("is-sweating", turn.sweats)
+      if (turn.sweats) this.bubble(who, SLIPS[who] ?? "Puh!")
+      this.scene.speaker = who === "gunde" ? null : who
+      this.lookCloser(who)
       if (warm && !this.flags.usedHeat) {
         this.happened("couldUseTheHeat")
         this.tip(
           "Tryck på ”Kasta på” för att höja värmen. Vid tre streck börjar den som ljuger svettas, men vid fyra går alla ut.",
         )
       }
-      if (!picking) {
+      if (!turn.picking) {
         const pick = await this.choose(LISTENS, {
           auto: lie ? 1 : 0,
           keepLine: true,
-          lit,
+          lit: turn.lit,
           warm,
         })
         if (pick === 0) {
@@ -1720,88 +1715,60 @@ export class Story {
           continue
         }
         if (pick === "help") {
-          picking = await think(false)
+          await think()
           continue
         }
-        if (pick === "skip") {
-          this.about = ""
-          for (const hit of testimony.untold) await hit.run()
-          return finish(true)
-        }
+        if (pick === "skip") return skip()
         if (pick === "heat") {
-          const force = await this.throwWater("steam", true)
-          const out = heat.throw(force)
-          if (!out) {
-            this.heat(heat.level)
-            if (heat.tells && !sweated) {
-              sweated = true
+          const { heat, kind } = testimony.water(
+            await this.throwWater("steam", true),
+          )
+          if (kind === "warm" || kind === "tells") {
+            this.heat(heat)
+            if (kind === "tells")
               await this.thought(
                 "Nu är det lagom varmt. Den som ljuger börjar svettas på ett annat sätt.",
               )
-            }
             continue
           }
           this.stats.add("wrong", disprove, "too hot")
-          await this.tooHot(statement.who)
-          if (testimony.overheat(!easy).kind === "lost") return lose()
-          if (!easy) await warn()
+          await this.tooHot(who)
+          if (kind === "lost") return lose()
+          if (turn.counts) await warn()
           continue
         }
       }
-      picking = false
-      if (easy && !lie) {
+      const asking = testimony.ask(this.level, this.book)
+      if (!asking) {
         await this.thought(
           "Det där kan jag inte motbevisa. Jag får lyssna vidare.",
         )
         continue
       }
-      if (easy) testimony.narrow("few")
-      const { help: known } = testimony
       const shown = await this.present(
         disprove,
         1,
-        lie?.evidence.filter((each) => this.has(each)) ?? [],
-        known && known.hit === lie
-          ? {
-              lit,
-              note: known.hit.hint,
-              step: known.step,
-              ...(this.level < OLD_LEVEL && { ruledOut: testimony.ruledOut }),
-            }
-          : { lit },
-        this.fill(DISPROVE, { lie: statement.text }),
+        asking,
+        lie?.hint,
+        this.fill(DISPROVE, { lie: text }),
       )
       if (shown === "help") {
-        picking = await think(true)
+        await think()
         continue
       }
-      if (shown === "skip") {
-        this.about = ""
-        for (const hit of testimony.untold) await hit.run()
-        return finish(true)
-      }
+      if (shown === "skip") return skip()
       const [id] = shown
       if (!id) continue
-      const forgiving = this.level < OLD_LEVEL
-      const outcome = testimony.show(id, {
-        counts: !easy,
-        near: forgiving && ENTRIES[id].about === statement.who,
-      })
+      const outcome = testimony.show(id, this.level, ENTRIES[id].about === who)
       this.about = ""
-      if (outcome.kind === "miss" || outcome.kind === "lost")
-        this.stats.missed()
-      else if (outcome.kind !== "proof" && outcome.kind !== "dent")
-        this.stats.missed("near")
-      if (forgiving && ["elsewhere", "miss", "near"].includes(outcome.kind))
-        testimony.narrow()
       if (outcome.kind === "proof") {
         await this.cutIn()
-        if (statement.who === "gunde") this.scene.flap()
-        else await caught(this.scene, statement.who)
+        if (who === "gunde") this.scene.flap()
+        else await caught(this.scene, who)
         await outcome.hit.run(id)
       } else if (outcome.kind === "dent") {
         sfx("tell", 0.6)
-        if (statement.who !== "gunde") stung(this.scene, statement.who)
+        if (who !== "gunde") stung(this.scene, who)
         await outcome.hit.run(id)
         if (!this.flags.dented) {
           this.happened("dented")
@@ -1809,32 +1776,22 @@ export class Story {
             "Det räckte inte. Jag behöver något som de inte kan bortförklara. Vi hör på resten.",
           )
         }
-      } else if (outcome.kind === "said")
-        await this.thought("Det har jag redan sagt, och det räckte inte.")
-      else if (outcome.kind === "elsewhere")
-        await this.thought(
-          "Det är sant, men det biter bättre på något annat som sägs här.",
-        )
-      else if (outcome.kind === "near")
-        await this.thought(
-          "Det säger något om {who}, men det motbevisar inte det här.",
-          { who: PEOPLE[statement.who].name },
-        )
-      else {
+      } else if (outcome.kind === "miss" || outcome.kind === "lost") {
+        this.stats.missed()
         sfx("womp", 0.5)
         this.wince()
-        await this.say(
-          statement.who,
-          REBUFFS[testimony.misses % REBUFFS.length] ?? "Jaså.",
-        )
+        await this.say(who, REBUFFS[outcome.misses % REBUFFS.length] ?? "Jaså.")
         if (outcome.kind === "lost") return lose()
-        if (forgiving)
+        if (outcome.doubtful !== undefined)
           await this.thought(
-            testimony.doubtful
+            outcome.doubtful
               ? "Det är något konstigt med det här, men det var inte det jag visade som avslöjar det."
               : "Det där stämmer nog. Jag får leta efter lögnen i något annat som sägs.",
           )
-        if (!easy) await warn()
+        if (turn.counts) await warn()
+      } else {
+        this.stats.missed("near")
+        await this.thought(NEARLY[outcome.kind], { who: PEOPLE[who].name })
       }
       await follow(outcome.after)
     }
@@ -1863,7 +1820,7 @@ export class Story {
     const used = (this.flags.guesses ?? 0) % GUESSES
     this.about = prompt
     this.setTask(prompt, "testimony")
-    if (this.level === 1) return
+    if (!counts(this.level)) return
     $(this.root, "[data-task]").append(
       ` ${"●".repeat(GUESSES - used)}${"○".repeat(used)}`,
     )
@@ -1883,9 +1840,9 @@ export class Story {
     this.stats.missed()
     sfx("womp", 0.5)
     this.wince()
-    if (this.level > 1) this.happened("guessed")
+    if (counts(this.level)) this.happened("guessed")
     await this.thought(text, values)
-    if (this.level === 1) return
+    if (!counts(this.level)) return
     const { guesses = 0 } = this.flags
     if (guesses === 1)
       await this.thought(
@@ -1914,39 +1871,23 @@ export class Story {
     gives: EntryId,
     hint: string,
   ) {
-    let people = among
-    let step: Step | undefined
-    let misses = 0
+    const lineup = new Lineup(among, answer)
     for (;;) {
       this.wonder(prompt)
+      const { lit, people } = lineup
       const pick = await this.choose(
         people.map((id) => PEOPLE[id].name),
-        {
-          auto: people.indexOf(answer),
-          faces: people,
-          lit: misses > 1 && !step,
-        },
+        { auto: people.indexOf(answer), faces: [...people], lit },
       )
       if (pick === "skip") break
       if (pick === "help") {
-        step = nextStep(step)
-        if (step === "hint") await this.thought(hint)
-        else {
-          const others = people.filter((id) => id !== answer)
-          const left = step === "few" ? others.slice(0, 1) : []
-          people = people.filter((id) => id === answer || left.includes(id))
-        }
+        if (lineup.think()) await this.thought(hint)
         continue
       }
-      const picked = typeof pick === "number" ? people[pick] : undefined
-      if (picked === answer) break
-      misses++
+      if (lineup.point(typeof pick === "number" ? people[pick] : undefined))
+        break
       await this.guessed("Nej, det går inte ihop med det jag vet.")
-      if (this.level === OLD_LEVEL) continue
-      people = people.filter((id) => id !== picked)
-      if (step) continue
-      step = "hint"
-      await this.thought(hint)
+      if (lineup.forgive(this.level)) await this.thought(hint)
     }
     await this.concluded(gives)
   }
@@ -1975,16 +1916,11 @@ export class Story {
   ) {
     this.closeLine()
     const box = $(this.root, "[data-choices]")
-    let minute = HANDS.start
-    let step: Step | undefined
+    const hands = new Hands(answer)
     this.sought = sectionOf(this.book, clue)
     for (;;) {
       this.wonder(prompt)
       this.journal.add(`clock: ${prompt}`)
-      if (step === "answer") {
-        const [h = 0, m = 0] = answer.split(":").map(Number)
-        minute = h * 60 + m
-      }
       box.dataset.count = ""
       box.dataset.kind = "hands"
       box.innerHTML = `
@@ -1995,18 +1931,16 @@ export class Story {
         </div>
         <button class="ui-button ui-filled ui-primary" type="button" data-set>${t("Det var då")}</button>
         ${this.aside(false)}`
-      const time = () => `${two(Math.floor(minute / 60))}:${two(minute % 60)}`
-      const show = () => ($(box, "[data-hands]").textContent = time())
+      const show = () => ($(box, "[data-hands]").textContent = hands.time)
       show()
       for (const button of box.querySelectorAll<HTMLElement>("[data-turn]"))
         button.addEventListener("click", () => {
-          const to = minute + Number(button.dataset.turn)
-          minute = Math.max(HANDS.first, Math.min(HANDS.last, to))
+          hands.turn(Number(button.dataset.turn))
           sfx("click", 0.5)
           show()
         })
       $(box, "[data-set]").addEventListener("click", () =>
-        this.moves.answer("evidence", time()),
+        this.moves.answer("evidence", hands.time),
       )
       const aside = $(box, "[data-aside]")
       aside.addEventListener("click", () =>
@@ -2016,22 +1950,23 @@ export class Story {
       const set = await this.moves.ask("evidence", prompt)
       this.journal.add(`> sets ${set}`)
       box.innerHTML = ""
-      if (set === answer || set === SKIPS) break
-      if (set === ASKS) {
-        step = nextStep(step)
+      if (set === SKIPS) break
+      const tell = async (step?: Step) => {
         this.sought = clue
         if (step === "hint") await this.thought(hint)
         if (step === "few") await this.thought(ENTRIES[clue].text)
-      } else
+      }
+      if (set === ASKS) await tell(hands.think())
+      else {
+        const result = hands.set(set)
+        if (result === "right") break
         await this.guessed(
-          set > "21:30"
+          result === "dark"
             ? "Nej, då var det redan mörkt. Han måste ha skrivit det tidigare."
             : "Nej, det stämmer inte med det jag såg.",
         )
-      if (this.level < OLD_LEVEL && set !== ASKS && step !== "answer") {
-        step = step || this.level === 1 ? "few" : "hint"
-        this.sought = clue
-        await this.thought(step === "few" ? ENTRIES[clue].text : hint)
+        const step = hands.forgive(this.level)
+        if (step) await tell(step)
       }
       this.closeLine()
     }
@@ -2049,20 +1984,16 @@ export class Story {
     this.closeLine()
     const box = $(this.root, "[data-choices]")
     const view = $(this.root, "[data-view]")
-    let misses = 0
-    let made = ""
-    let step: Step | undefined
-    if (this.level === 1) step = "hint"
+    const morse = new Morse(code, this.level)
     for (;;) {
+      const { step } = morse
       let ladle: Ladle | null = null
       let over = false
       const show = () => {
         this.setTask("Kort svep är kort, långt svep är långt", "hint")
-        $(box, "[data-made]").textContent = signs(made) || "…"
-        // In the end the keeper is shown what to throw next.
-        const next = step === "answer" ? code[made.length] : undefined
+        $(box, "[data-made]").textContent = signs(morse.made) || "…"
         for (const button of box.querySelectorAll<HTMLElement>("[data-throw]"))
-          button.classList.toggle("is-lit", button.dataset.throw === next)
+          button.classList.toggle("is-lit", button.dataset.throw === morse.next)
       }
       const lift = () => {
         if (over || ladle) return
@@ -2071,15 +2002,15 @@ export class Story {
         )
       }
       const add = (sign: string) => {
-        if (made.length >= code.length) return
-        made += sign
+        if (morse.full) return
+        morse.add(sign)
         this.sound("schhh", sign === "-" ? 1 : 0.4)
         ontoStones(this.scene, sign === "-" ? 1 : 0.5)
         this.scene.puff(sign === "-" ? 2 : 1)
         ladle?.close()
         ladle = null
         show()
-        const full = made.length === code.length
+        const { full, made } = morse
         setTimeout(() => {
           if (full) this.moves.answer("evidence", made)
           else lift()
@@ -2092,7 +2023,7 @@ export class Story {
         <p class="morse">${step ? `<small data-hint></small>` : ""}<b data-made></b></p>
         <button class="ui-button ui-tonal" type="button" data-throw=".">${t("Kort")}</button>
         <button class="ui-button ui-tonal" type="button" data-throw="-">${t("Långt")}</button>
-        ${step === "answer" ? "" : this.aside(misses > 1 && !step)}`
+        ${step === "answer" ? "" : this.aside(morse.lit)}`
       if (step)
         $(box, "[data-hint]").textContent =
           step === "hint" ? t(hint) : signs(code)
@@ -2113,16 +2044,13 @@ export class Story {
       this.journal.add(`> throws ${thrown}`)
       box.innerHTML = ""
       this.setTask("")
-      if (thrown === code || thrown === SKIPS) return
+      if (thrown === SKIPS) return
       if (thrown === ASKS) {
-        step = nextStep(step)
+        morse.think()
         continue
       }
-      made = ""
-      misses++
+      if (morse.heard(thrown, this.level)) return
       this.stats.missed()
-      if (this.level < OLD_LEVEL && step !== "answer")
-        step = step ? "few" : "hint"
       await wrong()
       this.closeLine()
     }
@@ -2211,7 +2139,6 @@ export class Story {
     const prompt = WHOSE
     const timeline = new Timeline(moments(this.book, part), part)
     const sheet = $(this.root, "[data-sheet]")
-    let misses = 0
     this.sought = part === 1 ? "alibi" : "known"
     this.closeLine()
     while (timeline.open.length > 0) {
@@ -2310,7 +2237,7 @@ export class Story {
               : "Nej. Flera av dem kan inte ha varit där.",
           )
           this.closeLine()
-          if (++misses >= this.level && this.level < OLD_LEVEL) timeline.think()
+          timeline.forgive(this.level)
         }
       }
     }
@@ -2337,64 +2264,39 @@ export class Story {
     /** Good ideas that prove nothing yet, and what to say of them. */
     hunches: Partial<Record<EntryId, string>> = {},
   ) {
-    const deduction = new Deduction(first, second)
-    const [a, b] = deduction.halves
-    await this.remember(a)
-    await this.remember(b)
+    const deduction = new Deduction(
+      first,
+      second,
+      Object.keys(hunches) as EntryId[],
+    )
+    for (const half of deduction.halves) await this.remember(half)
     for (;;) {
       this.wonder(prompt)
-      const forgiving = this.level < OLD_LEVEL
-      if (this.level === 1) deduction.narrow("few")
-      const { step, stuck } = deduction
-      const kept = forgiving ? deduction.kept : undefined
-      const picked = await this.present(
-        prompt,
-        2,
-        [a, b].flatMap(
-          (half) =>
-            half.find((id) => id === kept) ??
-            half.find((id) => this.has(id)) ??
-            [],
-        ),
-        {
-          lit: stuck && !step,
-          ...(kept && { kept }),
-          ...(forgiving && { ruledOut: deduction.ruledOut }),
-          ...(step && { note: hint, step }),
-        },
-      )
+      const asking = deduction.ask(this.level, this.book)
+      const picked = await this.present(prompt, 2, asking, hint)
       if (picked === "help") {
         deduction.think()
         continue
       }
       if (picked === "skip") break
-      const hunch = picked.map((id) => hunches[id]).find(Boolean)
-      if (hunch) {
-        this.stats.missed("near")
-        await this.thought(hunch)
-        continue
-      }
       const result = deduction.join(picked)
-      if (result === "right") break
-      if (result === "none") {
+      if (result.kind === "right") break
+      if (result.kind === "none") {
         await this.thought("Jag ska välja två saker som hör ihop.")
         continue
       }
-      if (forgiving) deduction.narrow()
-      const right = forgiving && result === "half" && deduction.kept
-      await (right
+      if (result.kind === "hunch") {
+        this.stats.missed("near")
+        await this.thought(hunches[result.id] ?? "")
+        continue
+      }
+      await (result.right
         ? this.guessed(
             "”{clue}” har med saken att göra, men den andra har inte det.",
-            { clue: ENTRIES[right].title },
+            { clue: ENTRIES[result.right].title },
           )
-        : this.guessed(
-            result === "half"
-              ? "Den ena har med saken att göra, men inte den andra."
-              : result === "same"
-                ? "Båda har med saken att göra, men något fattas."
-                : "Nej, de där två hör inte ihop.",
-          ))
-      if (deduction.stuck && !forgiving) await this.thought(hint)
+        : this.guessed(UNFIT[result.kind]))
+      if (result.hint) await this.thought(hint)
     }
     await this.concluded(gives)
   }
