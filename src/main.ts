@@ -7,6 +7,7 @@ import "opui-css/css/imports.css"
 import "./theme.css"
 import "./ladles.css"
 import Phaser from "phaser"
+import { keepAwake } from "./awake.ts"
 import { CHAPTERS, chapterName, GAME_TITLE, type Chapter } from "./chapters.ts"
 import { dawn, epilogue } from "./dawn.ts"
 import { ch1, ch2, ch3 } from "./hours.ts"
@@ -18,7 +19,7 @@ import { knownFlags, type Crossroad } from "./paths.ts"
 import { DARK, prologue } from "./prologue.ts"
 import { recap } from "./recap.ts"
 import * as saves from "./saves.ts"
-import { LadlesScene, VIEW_WIDTH } from "./scene.ts"
+import { LadlesScene, VIEW_WIDTH, WIDEST } from "./scene.ts"
 import { backdrop, stage, type Ctx } from "./stage.ts"
 import { MARKUP, NOBODY, Story } from "./story.ts"
 import type { Run } from "./tape.ts"
@@ -37,8 +38,17 @@ const RUN: Record<
   epilogue,
 }
 
-const tall = (box: DOMRect) =>
-  Math.max(120, Math.round((VIEW_WIDTH * box.height) / (box.width || 1)))
+/**
+ * The size of the canvas. The view is wider than the page's column where there
+ * is room at its sides, and shows more of the pontoon there.
+ */
+const sizeOf = (box: DOMRect, column: number) => {
+  const scale = VIEW_WIDTH / (column || 1)
+  return {
+    height: Math.max(120, Math.round(box.height * scale)),
+    width: Math.min(WIDEST, Math.round(box.width * scale)) || VIEW_WIDTH,
+  }
+}
 
 const isChapter = (value: string | null): value is Chapter =>
   CHAPTERS.includes(value as Chapter)
@@ -59,6 +69,12 @@ if (language === "en") {
   document
     .querySelector('meta[name="apple-mobile-web-app-title"]')
     ?.setAttribute("content", "Death")
+  document
+    .querySelector('meta[name="description"]')
+    ?.setAttribute(
+      "content",
+      "A murder at Hornstull Baths & Sauna, one night in November 1943.",
+    )
 }
 
 if (app) {
@@ -71,25 +87,26 @@ if (app) {
   story.speed = Number(params.get("speed") ?? 1) || 1
   const panel = root.querySelector("[data-panel]") as HTMLElement
   const task = root.querySelector("[data-task]") as HTMLElement
-  const height = tall(view.getBoundingClientRect())
+  const size = sizeOf(view.getBoundingClientRect(), root.clientWidth)
   const game = new Phaser.Game({
     audio: { noAudio: true },
     backgroundColor: "#0d1222",
     banner: false,
     disableContextMenu: true,
-    height,
+    height: size.height,
     parent: "ladles-game",
     pixelArt: true,
     scale: { autoCenter: Phaser.Scale.CENTER_BOTH, mode: Phaser.Scale.FIT },
     scene: [scene],
     type: Phaser.AUTO,
-    width: VIEW_WIDTH,
+    width: size.width,
   })
   const fit = () => {
     const box = view.getBoundingClientRect()
     if (!box.width || !box.height) return
-    const size = tall(box)
-    if (size !== game.scale.height) game.scale.setGameSize(VIEW_WIDTH, size)
+    const { height, width } = sizeOf(box, root.clientWidth)
+    if (height !== game.scale.height || width !== game.scale.width)
+      game.scale.setGameSize(width, height)
     const top = task.getBoundingClientRect().bottom - box.top
     const edge = panel.getBoundingClientRect()
     const bottom =
@@ -100,7 +117,7 @@ if (app) {
       )
     root.style.setProperty("--safe-top", `${Math.round(top)}px`)
     root.style.setProperty("--safe-bottom", `${Math.round(bottom)}px`)
-    const scale = size / box.height
+    const scale = height / box.height
     scene.setInsets(top * scale, bottom * scale)
   }
   const placeFrame = () => {
@@ -121,6 +138,15 @@ if (app) {
     game.scale.refresh()
     placeFrame()
   })
+  // A keyboard on a phone covers the bottom of the page without making it
+  // any shorter, so what is being written in has to be told to move up.
+  const visible = window.visualViewport
+  const keyboard = () => {
+    const covered = visible ? window.innerHeight - visible.height : 0
+    root.style.setProperty("--keyboard", `${covered > 120 ? covered : 0}px`)
+  }
+  visible?.addEventListener("resize", keyboard)
+  keepAwake()
   watch.observe(view)
   watch.observe(task)
   watch.observe(panel)
@@ -132,6 +158,10 @@ if (app) {
     fit()
     placeFrame()
     scene.snapCamera()
+    // The first screen is about to come up, so what stood in for it can go.
+    const splash = document.getElementById("splash")
+    splash?.classList.add("is-gone")
+    setTimeout(() => splash?.remove(), 500)
     const ctx = { scene, story }
     const runPrologue = async (from: string | null) => {
       const beats = prologue(ctx)

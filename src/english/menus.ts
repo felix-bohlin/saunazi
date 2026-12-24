@@ -114,7 +114,7 @@ export const MENUS: Record<string, string> = {
   Du: "You",
   "Herr Kullberg": "Mr Kullberg",
   "Konstapel Kling": "Constable Kling",
-  "Vivi Strand": "Vivi Strand",
+  "Vivi Stern": "Vivi Stern",
   "Och vad har det med saken att göra?":
     "And what does that have to do with anything?",
   "Ni är trött, badmästarn. Det förstår vi ju.":
@@ -139,6 +139,7 @@ export const MENUS: Record<string, string> = {
   Stäng: "Close",
   Ljud: "Sound",
   "Lägg till på hemskärmen": "Add to home screen",
+  Felsökning: "Troubleshooting",
   "Något är fel här": "Something is wrong here",
   "Ljudet är av": "Sound is off",
   "Ljudet är på": "Sound is on",
@@ -149,7 +150,6 @@ export const MENUS: Record<string, string> = {
   "Du tänker": "You think",
   "Du valde": "You chose",
   "Inte än": "Not yet",
-  "Något är fel": "Something is wrong",
   Visa: "Show",
   "Lägg ihop (1 av 2)": "Combine (1 of 2)",
   "Lägg ihop": "Combine",
@@ -193,8 +193,44 @@ export const MENUS: Record<string, string> = {
   "Ditt namn": "Your name",
   "Det är jag": "That’s me",
   Vägskälen: "The crossroads",
-  "Det här är en prototyp. Berätta för Claude vilken väg du tog, vem du misstänkte och var det blev segt.":
-    "This is a prototype. Tell Claude which path you took, who you suspected and where it dragged.",
+  "Gå tillbaka till ett vägskäl och välj annorlunda, så slutar natten kanske på ett annat sätt.":
+    "Go back to a crossroads and choose differently, and the night may end another way.",
+  "Säkert? Natten du spelar försvinner.": "Sure? You will lose this night.",
+  "Stor text": "Large text",
+  Svårighetsgrad: "Difficulty",
+  "En skopa": "One ladle",
+  "Två skopor": "Two ladles",
+  Lätt: "Easy",
+  Lagom: "Medium",
+  Svårt: "Hard",
+  "Du väljer bara bland de viktigaste ledtrådarna. Den som ljuger börjar svettas, och du får gissa hur mycket du vill.":
+    "You only choose among the clues that matter most. Whoever is lying starts to sweat, and you can guess as often as you like.",
+  "Du har hela förklädet att leta i. Gissar du fel får du hjälp, men gissar du fel för ofta tröttnar de andra.":
+    "You have the whole apron to search. If you guess wrong you get help, but guess wrong too often and the others lose patience.",
+  "Du har hela förklädet att leta i, och du får bara hjälp om du ber om den.":
+    "You have the whole apron to search, and you only get help if you ask for it.",
+  "Lyssna på alla först. Sedan börjar den som ljuger svettas. Tryck då på ”Det stämmer inte!” och välj det som motbevisar lögnen.":
+    "Listen to everything first. After that, whoever is lying starts to sweat. Then press “That’s not true!” and choose what disproves the lie.",
+  "Lyssna noga. Tryck på ”Det stämmer inte!” när någon säger något som inte går ihop med det du vet. Kör du fast trycker du på ”Tänk efter”. Det kostar ingenting.":
+    "Listen carefully. Press “That’s not true!” when someone says something that doesn’t fit with what you know. If you get stuck, press “Think it over”. It costs nothing.",
+  "Det där kan jag inte motbevisa. Jag får lyssna vidare.":
+    "I can’t disprove that. I’ll have to keep listening.",
+  "Det säger något om {who}, men det motbevisar inte det här.":
+    "It says something about {who}, but it doesn’t disprove this.",
+  "Det är något konstigt med det här, men det var inte det jag visade som avslöjar det.":
+    "There is something odd about this, but what I showed isn’t what gives it away.",
+  "Det där stämmer nog. Jag får leta efter lögnen i något annat som sägs.":
+    "That is probably true. I’ll have to look for the lie in something else they say.",
+  "”{clue}” har med saken att göra, men den andra har inte det.":
+    "“{clue}” has to do with it, but the other one doesn’t.",
+  "Hämta en natt": "Fetch a night",
+  "Kopiera natten": "Copy the night",
+  "Där börjar en ny natt. Vill du fortsätta på den här kopierar du den först. Tryck sedan på ”Hämta en natt” när du har öppnat spelet från hemskärmen.":
+    "A new night begins there. To go on with this one, copy it first. Then press “Fetch a night” once you have opened the game from the home screen.",
+  "Klistra in natten som du har kopierat": "Paste the night you copied",
+  "Det där är ingen natt. Kopiera den en gång till och försök igen.":
+    "That is not a night. Copy it once more and try again.",
+  Hämta: "Fetch",
   "Börja om från början": "Start again from the beginning",
   "Du har sett {seen} av {all} slut.": "You have seen {seen} of {all} endings.",
   "{count} av {all}": "{count} of {all}",
@@ -219,7 +255,7 @@ export const MENUS: Record<string, string> = {
   "Empsson. Tre skopor. Kör Tesla.": "Empsson. Three ladles. Drives a Tesla.",
   "Kullberg. Två skopor. Pratar.": "Kullberg. Two ladles. Talks.",
   "Mäkelä. Fyra skopor. Tiger.": "Mäkelä. Four ladles. Silent.",
-  "Strand. Inga skopor.": "Strand. No ladles.",
+  "Stern. Inga skopor.": "Stern. No ladles.",
   "Empsson. Tre.": "Empsson. Three.",
   "Övning genomförd. Allt i ordning.": "Drill completed. All in order.",
   "En sida ur sällskapets loggbok": "A page from the society’s logbook",
@@ -248,8 +284,8 @@ export const MENUS: Record<string, string> = {
   stegen: "the ladder",
 
   // install.ts
-  "Tryck på dela-knappen i webbläsaren och välj ”Lägg till på hemskärmen”. Där börjar du en ny natt, för det du har spelat här följer inte med.":
-    "Tap the share button in your browser and choose “Add to Home Screen”. You will start a new night there, because what you have played here doesn’t come along.",
+  "Tryck på dela-knappen i webbläsaren och välj ”Lägg till på hemskärmen”.":
+    "Tap the share button in your browser and choose “Add to Home Screen”.",
   "Öppna webbläsarens meny och välj ”Installera” eller ”Lägg till på startskärmen”.":
     "Open your browser’s menu and choose “Install” or “Add to Home screen”.",
 
@@ -258,10 +294,6 @@ export const MENUS: Record<string, string> = {
   "Det gick inte att kopiera loggen. Markera allt och välj Kopiera.":
     "The log could not be copied. Select all of it and choose Copy.",
   "Markera allt": "Select all",
-  "Till nästa val": "To the next choice",
-  "Otåligt läge": "Impatient mode",
-  "Sysslorna gör sig själva och gåtorna går att hoppa över. Du bestämmer bara det viktiga.":
-    "The chores do themselves and the puzzles can be skipped. You only decide what matters.",
   på: "on",
   av: "off",
   "Tillbaka till mörkret": "Back to the dark",

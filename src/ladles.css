@@ -9,6 +9,10 @@
   font-size: 16px;
 }
 
+:root.is-large {
+  font-size: 18.5px;
+}
+
 html,
 body {
   background: var(--bg);
@@ -57,8 +61,10 @@ body {
   display: none !important;
 }
 
+/* The border image reaches out over the sides of the wide view. */
 .ladles::before {
-  background: linear-gradient(rgb(5 6 12 / 0.85) 55%, transparent);
+  border-image: linear-gradient(rgb(5 6 12 / 0.85) 55%, transparent) fill 0 /
+    0 / 0 100vw;
   content: "";
   height: calc(var(--safe-top, 7rem) + 1.5rem);
   inset: 0 0 auto;
@@ -216,6 +222,8 @@ body {
 
 .ladles-task[data-kind="hint"] {
   color: #b9c4dd;
+  line-height: 1.3;
+  text-wrap: balance;
   font-size: 0.9rem;
   font-weight: 400;
 }
@@ -224,9 +232,15 @@ body {
   content: "\00a0";
 }
 
+/* As wide as the whole pontoon, where there is room beside the column. */
 .ladles-view {
-  inset: 0;
+  inset: 0 auto 0 50%;
   position: absolute;
+  transform: translateX(-50%);
+  width: max(
+    100%,
+    min(100dvw - env(safe-area-inset-left) - env(safe-area-inset-right), 256%)
+  );
   z-index: 0;
 }
 
@@ -605,6 +619,7 @@ body {
 }
 
 .closeup-card p {
+  padding-inline-end: 1rem;
   font-family: var(--serif);
   font-size: 1rem;
   line-height: 1.35;
@@ -811,6 +826,7 @@ body {
 }
 
 .title-card p:nth-child(2) {
+  text-wrap: balance;
   font-size: 1.2rem;
   font-style: italic;
   opacity: 0.85;
@@ -908,11 +924,6 @@ body {
   gap: 0.25rem;
   margin: 0;
   padding-inline-start: 1.1rem;
-}
-
-.end-note {
-  font-size: 0.92rem !important;
-  opacity: 0.75;
 }
 
 .end-card,
@@ -1137,6 +1148,83 @@ body {
   gap: 0.5rem;
 }
 
+/* How hard it is: one, two or three ladles. */
+.levels {
+  display: grid;
+  gap: 0.35rem;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.levels .ui-button {
+  display: grid;
+  gap: 0;
+  height: auto;
+  line-height: 1.2;
+  min-height: 2.9rem;
+  padding: 0.35rem 0.2rem;
+}
+
+.levels b {
+  font-size: min(0.95rem, 3.9vw);
+  white-space: nowrap;
+}
+
+/* On the title screen it lies over the ice, where text is hard to read. */
+.title-card .levels {
+  background: rgb(5 6 12 / 0.82);
+  border-radius: 0.4rem;
+  padding: 0.4rem;
+}
+
+.levels small {
+  font-size: 0.8rem;
+  font-weight: 400;
+  margin: 0;
+  opacity: 0.75;
+}
+
+.levels [aria-pressed="true"] {
+  background: var(--amber);
+  color: #201608;
+}
+
+.levels [aria-pressed="true"] small {
+  opacity: 1;
+}
+
+.ladles .levels p {
+  font-size: 0.88rem;
+  font-style: normal;
+  grid-column: 1 / -1;
+  letter-spacing: 0;
+  line-height: 1.35;
+  margin: 0.1rem 0 0;
+  min-height: 4.05em;
+  opacity: 1;
+  place-content: center;
+  display: grid;
+  text-align: center;
+  text-transform: none;
+  text-wrap: balance;
+}
+
+.menu-help summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  opacity: 0.75;
+  padding: 0.75rem;
+  text-align: center;
+}
+
+.menu-help .ui-button {
+  margin-bottom: 0.5rem;
+  width: 100%;
+}
+
+[data-text-size] b {
+  color: var(--amber);
+}
+
 .menu-sound svg {
   height: 1.5rem;
   width: 1.5rem;
@@ -1346,8 +1434,8 @@ span.book-icon {
   grid-template-columns: 1fr auto;
 }
 
-.sheet-foot.sheet-actions .copy-log {
-  grid-column: 2;
+.sheet-actions .think {
+  grid-column: 1 / -1;
 }
 
 .sheet-hint {
@@ -1442,7 +1530,7 @@ span.book-icon {
 .title-card[data-kind="cover"] .menu-actions {
   margin-inline: auto;
   margin-top: 2.5rem;
-  max-width: 14rem;
+  max-width: 21rem;
 }
 
 .title-card[data-kind="cover"] [data-language] {
@@ -1513,11 +1601,6 @@ span.book-icon {
   }
 }
 
-.sheet-foot .copy-log {
-  color: var(--paper-ink);
-  grid-column: 1 / -1;
-}
-
 /* A phone on its side has no room for stacked answers under a long line. */
 @media (max-height: 30rem) and (orientation: landscape) {
   .ladles {
@@ -1529,11 +1612,11 @@ span.book-icon {
   }
 
   .sheet-foot.sheet-actions {
-    grid-template-columns: 1fr auto auto auto;
+    grid-template-columns: 1fr auto auto;
     padding-block: 0.4rem;
   }
 
-  .sheet-foot.sheet-actions .copy-log {
+  .sheet-actions .think {
     grid-column: auto;
   }
 
@@ -1588,6 +1671,7 @@ span.book-icon {
   display: flex;
   inset: 0;
   justify-content: center;
+  overflow-y: auto;
   padding: 1rem 0.5rem;
   position: absolute;
   z-index: 14;
@@ -1814,41 +1898,6 @@ span.book-icon {
   flex: 1;
 }
 
-/* For the impatient. */
-.ladles-hurry.ui-button {
-  bottom: calc(var(--safe-bottom, 0px) + 0.5rem);
-  display: none;
-  position: absolute;
-  right: 0.5rem;
-  z-index: 5;
-}
-
-.ladles.is-impatient[data-mode="play"]:not(
-    :has(
-      .choices:not(:empty),
-      .ladles-sheet:not([hidden]),
-      .ladles-closeup:not([hidden])
-    )
-  )
-  .ladles-hurry {
-  display: inline-flex;
-}
-
-[data-impatient] b {
-  color: var(--amber);
-}
-
-.impatient-note {
-  color: var(--amber);
-  font-family: var(--serif);
-  font-size: 0.9rem;
-  line-height: 1.35;
-}
-
-.sheet-card .impatient-note {
-  color: inherit;
-}
-
 .menu-asides {
   flex-wrap: wrap;
 }
@@ -1886,13 +1935,26 @@ span.book-icon {
 /* The start screens rest on the sauna, title above it and buttons below. */
 .ladles-screen[data-open] {
   align-items: stretch;
-  background: linear-gradient(
-    rgb(5 6 12 / 0.75),
-    rgb(5 6 12 / 0.35) 24%,
-    transparent 38%,
-    transparent 58%,
-    rgb(5 6 12 / 0.8) 82%
-  );
+  background: none;
+  border-image: linear-gradient(
+      rgb(5 6 12 / 0.75),
+      rgb(5 6 12 / 0.35) 24%,
+      transparent 38%,
+      transparent 58%,
+      rgb(5 6 12 / 0.8) 82%
+    )
+    fill 0 / 0 / 0 100vw;
+}
+
+/* The story so far covers the sauna anyway, so the sign gives way to it. */
+.ladles-screen[data-open]:has([data-kind="menu"]) {
+  border-image: linear-gradient(
+      rgb(5 6 12 / 0.92) 26%,
+      rgb(5 6 12 / 0.6) 40%,
+      rgb(5 6 12 / 0.6) 60%,
+      rgb(5 6 12 / 0.9) 82%
+    )
+    fill 0 / 0 / 0 100vw;
 }
 
 [data-open] .title-card {
@@ -1927,7 +1989,186 @@ span.book-icon {
 
 @media (max-height: 40rem) {
   .ladles-screen[data-open] {
-    background: linear-gradient(rgb(5 6 12 / 0.75), rgb(5 6 12 / 0.55));
+    border-image: linear-gradient(rgb(5 6 12 / 0.75), rgb(5 6 12 / 0.55)) fill
+      0 / 0 / 0 100vw;
+  }
+}
+
+/* On a small phone the story so far scrolls, so that the buttons stay put. */
+@media (max-height: 40rem) and (orientation: portrait) {
+  .ladles-screen[data-open]:has([data-kind="menu"]) {
+    padding-block: 0.75rem;
+  }
+
+  .title-card[data-kind="menu"] {
+    grid-template-rows: auto auto minmax(4rem, 1fr) auto;
+    height: 100%;
+  }
+
+  .title-card[data-kind="menu"] p:first-child {
+    font-size: 1.5rem;
+    margin-block: 0;
+  }
+
+  .title-card[data-kind="menu"] > p:nth-child(2) {
+    font-size: 1rem;
+    margin-block: 0;
+  }
+
+  .menu-recap {
+    align-content: start;
+    margin-top: 0.5rem;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+
+  .title-card[data-kind="menu"] .ui-button {
+    min-height: 2.75rem;
+  }
+}
+
+/* The start screens on a phone on its side: the story beside the buttons. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .ladles-screen[data-open]:has([data-kind="menu"]) {
+    inset: 0 auto 0 50%;
+    padding: 0.75rem;
+    transform: translateX(-50%);
+    width: min(100dvw, 44rem);
+  }
+
+  .title-card[data-kind="menu"] {
+    column-gap: 1.2rem;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: 100%;
+  }
+
+  .title-card[data-kind="menu"] > p {
+    grid-column: 1 / -1;
+  }
+
+  .title-card[data-kind="menu"] .menu-recap {
+    align-content: start;
+    align-self: start;
+    margin-top: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+
+  .menu-rows {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ladles-screen[data-open]:has([data-kind="cover"]) {
+    padding: 0.6rem;
+  }
+
+  .title-card[data-kind="cover"] {
+    gap: 0;
+  }
+
+  .title-card[data-kind="cover"] > p {
+    margin: 0;
+  }
+
+  .title-card[data-kind="cover"] .menu-actions {
+    gap: 0.3rem;
+    max-width: 26rem;
+  }
+
+  .title-card .levels p {
+    min-height: 2.7em;
+  }
+
+  .menu-rows :is(.levels, .menu-help) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Past the ends of the pontoon the night takes over. */
+@media (min-width: 77rem) {
+  .ladles:not([data-mode="film"]) .ladles-game {
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 5rem,
+      #000 calc(100% - 5rem),
+      transparent
+    );
+  }
+}
+
+/* What covers the column covers the sides of the wide view with it. */
+.ladles-screen:not([data-open]),
+.ladles-sheet,
+.ladles-report {
+  box-shadow: 0 0 0 100vmax var(--cover);
+  clip-path: inset(0 -100vmax);
+}
+
+.ladles-screen {
+  --cover: #05060c;
+}
+
+.ladles-sheet {
+  --cover: rgb(5 6 12 / 0.75);
+}
+
+.ladles-report {
+  --cover: rgb(5 6 12 / 0.7);
+}
+
+/* A film has a frame of its own. */
+.ladles[data-mode="film"] .ladles-view {
+  width: 100%;
+}
+
+.ladles-screen {
+  transition: opacity 0.45s;
+}
+
+.ladles-screen.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ladles :focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.ladles :is(.sheet-card, .end-card, .name-card) :focus-visible {
+  outline-color: #8a5a00;
+}
+
+.is-untyped {
+  visibility: hidden;
+}
+
+.sheet-card,
+.name-card {
+  animation: rise 0.2s ease-out;
+}
+
+.dialog {
+  animation: rise 0.16s ease-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-card,
+  .name-card,
+  .dialog {
+    animation: none;
   }
 }
 
@@ -2044,5 +2285,101 @@ span.book-icon {
 @media (prefers-reduced-motion: reduce) {
   .film-paper {
     animation: none;
+  }
+}
+
+/* Answers that came up under a tapping finger are seen first and hit after. */
+.choices.is-arriving {
+  animation: arrive 0.32s ease-out;
+  pointer-events: none;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choices.is-arriving {
+    animation: none;
+  }
+}
+
+/* A line that is tapped gives a little, like the buttons do. */
+.dialog:active {
+  transform: translateY(1px);
+}
+
+/* Two lines of about the same length, not a long one and a stray word. */
+.ladles-task,
+.title-card > p,
+.caption,
+.heard,
+.film-slug,
+.end-card h1,
+.sheet-card.is-picking h2 {
+  text-wrap: balance;
+}
+
+/* A phone's keyboard covers the bottom, so the card moves up out of it. */
+.ladles-screen {
+  padding-bottom: calc(1.5rem + var(--keyboard, 0px));
+}
+
+/* A shade at the edge of a list says that there is more that way. */
+@supports (timeline-scope: --sheet) {
+  .sheet-card,
+  .end-card {
+    --shade: rgb(42 33 24 / 0.45);
+
+    timeline-scope: --sheet;
+  }
+
+  .sheet-card.is-dark {
+    --shade: #000;
+  }
+
+  .sheet-body {
+    scroll-timeline: --sheet block;
+  }
+
+  .sheet-head,
+  .sheet-foot {
+    animation: linear both;
+    animation-timeline: --sheet;
+    position: relative;
+    z-index: 1;
+  }
+
+  .sheet-head {
+    animation-name: more-above;
+  }
+
+  .sheet-foot {
+    animation-name: more-below;
+  }
+}
+
+@keyframes more-above {
+  0% {
+    box-shadow: none;
+  }
+
+  4%,
+  100% {
+    box-shadow: 0 0.7rem 0.6rem -0.6rem var(--shade);
+  }
+}
+
+@keyframes more-below {
+  0%,
+  96% {
+    box-shadow: 0 -0.7rem 0.6rem -0.6rem var(--shade);
+  }
+
+  100% {
+    box-shadow: none;
   }
 }

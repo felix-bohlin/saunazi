@@ -28,8 +28,8 @@ export const STORY: Record<string, string> = {
     "Mr Kullberg is sunburnt, even though it is November and he lives in Stockholm.",
   "Pertti räknar tyst för sig själv när han kastar på. Men han räknar inte ett, två, tre, utan något med långa och korta.":
     "Pertti counts under his breath when he throws water. But he doesn’t count one, two, three. It is something with longs and shorts.",
-  "Vivi Strand sjunger på Klubb Albatross. Hon ser hastigt på var och en i rummet, ungefär som man kollar var nödutgångarna finns.":
-    "Vivi Strand sings at Klubb Albatross. She glances at each person in the room, much as you would check where the emergency exits are.",
+  "Vivi Stern sjunger på Klubb Albatross. Hon ser hastigt på var och en i rummet, ungefär som man kollar var nödutgångarna finns.":
+    "Vivi Stern sings at Klubb Albatross. She glances at each person in the room, much as you would check where the emergency exits are.",
   "Ett mord på Hornstulls Bad & Bastu": "A murder at Hornstull Baths & Sauna",
   "Tryck för att börja": "Tap to begin",
   "[flyglarm över vattnet]": "[air-raid siren across the water]",
@@ -157,7 +157,7 @@ export const STORY: Record<string, string> = {
   "Så där håller det på varje torsdag, och aldrig något namn. Vem har nyckel till mitt skåp, badmästarn?":
     "It’s like this every Thursday, and never a name. Who has a key to my locker, keeper?",
   "Fröken själv. Och en hänger i nyckelskåpet.":
-    "You do, Miss Strand. And there’s one in the key cabinet.",
+    "You do, Miss Stern. And there’s one in the key cabinet.",
   "Den enda hänger i nyckelskåpet.": "The only one is in the key cabinet.",
   "Och vem är det som står vid nyckelskåpet hela kvällen?":
     "And who stands by the key cabinet all evening?",
@@ -168,8 +168,7 @@ export const STORY: Record<string, string> = {
     "Then you can give my admirer a message from me: whoever he is, and whatever he wants, I have had enough.",
   "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er Tesla utanför Albatross.":
     "Are you everywhere? Every Thursday you’re on the same bench with the same towel, and every Saturday your Tesla is parked outside Albatross.",
-  "Va… ja? Fröken Strand, jag skulle bara…":
-    "Wh… yes? Miss Strand, I was only…",
+  "Va… ja? Fröken Stern, jag skulle bara…": "Wh… yes? Miss Stern, I was only…",
   "Brukar jag förfölja folk, {name}?": "Do I follow people, {name}?",
   "Ni brukar följa reglerna, herr Empsson.":
     "You follow the rules, Mr Empsson.",
@@ -253,8 +252,8 @@ export const STORY: Record<string, string> = {
     "There are five minutes left. That is what you were paid for, after all.",
   "Slå på strömmen igen": "Turn the power back on",
   "Ring i klockan, det är dags att stänga": "Ring the bell, it is closing time",
-  "Mina damer och herrar, nu stänger vi. Ni har tolv minuter på er att klä på er. Jag räknar in alla innan jag låser.":
-    "Ladies and gentlemen, we are closing. You have twelve minutes to get dressed. I will count everyone before I lock up.",
+  "Mina damer och herrar, nu stänger vi. Ni har tolv minuter på er att klä på er. Jag räknar in alla innan jag låser upp grinden.":
+    "Ladies and gentlemen, we are closing. You have twelve minutes to get dressed. I will count everyone before I unlock the gate.",
   "Lås omklädningsrummet": "Lock the changing room",
   "I skåp 7 hänger Attilas kläder kvar. Där är rocken, hatten och de välputsade skorna med snörena instoppade. Han brukar vara först med att klä på sig.":
     "Attila’s clothes are still in locker 7: his coat, his hat and his well-polished shoes with the laces tucked in. He is usually the first to get dressed.",
@@ -658,8 +657,8 @@ export const STORY: Record<string, string> = {
     "I’ve never opened anyone else’s locker. Never!",
   "Jag tänkte lämna tillbaka det till… den som ägde det.":
     "I was going to give it back to… whoever it belonged to.",
-  "Dikterna ligger alltid i fröken Strands skåp på torsdagarna, inte på golvet.":
-    "The poems are always in Miss Strand’s locker on Thursdays, not on the floor.",
+  "Dikterna ligger alltid i fröken Sterns skåp på torsdagarna, inte på golvet.":
+    "The poems are always in Miss Stern’s locker on Thursdays, not on the floor.",
   "Då… har den väl ramlat ut!": "Then… it must have fallen out!",
   "Jag hörde en skåpdörr öppnas klockan 21:32. Då var det fortfarande mörkt.":
     "I heard a locker door open at 21:32. It was still dark then.",
@@ -669,8 +668,8 @@ export const STORY: Record<string, string> = {
   "Du gav mig två kronor för att jag inte skulle låsa nyckelskåpet under övningen.":
     "You gave me two kronor to leave the key cabinet unlocked during the drill.",
   "Det… det var ju för min egen nyckel!": "That… that was for my own key!",
-  "Men dikten låg i fröken Strands skåp, inte i ditt.":
-    "But the poem was in Miss Strand’s locker, not in yours.",
+  "Men dikten låg i fröken Sterns skåp, inte i ditt.":
+    "But the poem was in Miss Stern’s locker, not in yours.",
   "Ja, ja, jag erkänner! Jag letade igenom skåpen när det var mörkt. Det låg ett papper i samma skåp varje torsdag, så jag trodde att det var hemliga meddelanden!":
     "Yes, yes, I admit it! I searched the lockers in the dark. There was a paper in the same locker every Thursday, so I thought it was secret messages!",
   "Vad var det han betalade dig för, lilla vän? Folk betalar sällan för ingenting.":
@@ -844,8 +843,8 @@ export const STORY: Record<string, string> = {
     "This is Radiotjänst. It is three o’clock. The steamer Birgitta has broken free, and at six the Liljeholm bridge will close so that traffic can resume.",
   "Mannen vid stegen letade efter Schwalbe, en stammis som svarar något om tre skopor. Det gjorde ju Attila varje torsdag.":
     "The man by the ladder was looking for Schwalbe, a regular who answers something about three ladles. And that is what Attila did every Thursday.",
-  "Vad trodde han att han hade hört? Välj två ledtrådar.":
-    "What did he think he had heard? Choose two clues.",
+  "Varför trodde mannen att Attila var Schwalbe? Välj två ledtrådar.":
+    "Why did the man think that Attila was Schwalbe? Choose two clues.",
   "Vem frågar ”Får jag kasta på?” varje torsdag, och vad brukar Attila svara?":
     "Who asks “May I throw water?” every Thursday, and what does Attila always answer?",
   "Attila har fått kodfrågan hundra gånger och svarat rätt varje gång, utan att veta om det. Men någon måste ha hittat på koden.":
@@ -1435,13 +1434,13 @@ export const STORY: Record<string, string> = {
     "You keep an eye on Mr Kullberg. He laughs at something, though nobody has said anything.",
   "Du håller ett öga på Pertti. Han tittar tillbaka tills det är du som tittar bort.":
     "You keep an eye on Pertti. He looks back until you are the one who looks away.",
-  "Du håller ett öga på Vivi Strand. Hon är van vid att folk tittar, men inte på det här sättet.":
-    "You keep an eye on Vivi Strand. She is used to being looked at, but not like this.",
+  "Du håller ett öga på Vivi Stern. Hon är van vid att folk tittar, men inte på det här sättet.":
+    "You keep an eye on Vivi Stern. She is used to being looked at, but not like this.",
   "Pertti blev rädd när Attila räknade hans kast. Kullberg har femhundra kronor som han inte kan förklara. Vivi hotade honom. Agda var ute vid stegen. Och direktören ville ha det mörkt.":
     "Pertti was frightened when Attila counted his throws. Kullberg has five hundred kronor he can’t explain. Vivi threatened him. Agda was out by the ladder. And the director wanted it dark.",
   "Vem tror du själv att det var?": "Who do you think it was?",
-  "Folk har svårare att ljuga när det är varmt. Men blir det för varmt går de sin väg.":
-    "People find it harder to lie when it’s hot. But if it gets too hot, they leave.",
+  "Folk har svårare att ljuga när det är varmt. Kastar jag på lagom mycket börjar den som ljuger svettas. Men blir det för varmt går de sin väg.":
+    "People find it harder to lie when it’s hot. If I throw just enough water, whoever is lying starts to sweat. But if it gets too hot, they leave.",
   "Attila hade räknat dina kast. Du sa åt honom att låta bli.":
     "Attila had counted your throws. You told him not to.",
   "Han säger inget mer. Men nu tittar alla på honom.":

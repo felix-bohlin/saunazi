@@ -7,14 +7,105 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="theme-color" content="#0d1222" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta
+      name="description"
+      content="Ett mord på Hornstulls Bad &amp; Bastu, en natt i november 1943."
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
     <meta name="apple-mobile-web-app-title" content="Döden" />
     <link rel="manifest" href="/app.webmanifest" />
     <link rel="icon" type="image/png" href="/assets/icon-192.png" />
     <link rel="apple-touch-icon" href="/assets/icon-192.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Döden på översta bänken" />
+    <meta
+      property="og:description"
+      content="Ett mord på Hornstulls Bad &amp; Bastu. En mordgåta i pixlar från november 1943."
+    />
+    <meta
+      property="og:url"
+      content="https://saunazi.felix-bohlin.workers.dev/"
+    />
+    <meta
+      property="og:image"
+      content="https://saunazi.felix-bohlin.workers.dev/preview.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Bastun vid Hornstull en vinternatt, i pixlar"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>Döden på översta bänken</title>
+    <!-- Shown until the game has loaded, which takes a while on a phone. -->
+    <style>
+      html {
+        background: #0b0f1c;
+      }
+
+      #splash {
+        align-content: center;
+        background: #0b0f1c;
+        display: grid;
+        gap: 1.5rem;
+        inset: 0;
+        justify-items: center;
+        position: fixed;
+        transition: opacity 0.4s;
+        z-index: 100;
+      }
+
+      #splash.is-gone {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      #splash img {
+        border-radius: 1rem;
+        height: 6rem;
+        image-rendering: pixelated;
+        width: 6rem;
+      }
+
+      #splash i {
+        animation: splash 1.2s ease-in-out infinite;
+        background: #ffcf7a;
+        border-radius: 50%;
+        display: inline-block;
+        height: 0.5rem;
+        margin: 0 0.25rem;
+        opacity: 0.25;
+        width: 0.5rem;
+      }
+
+      #splash i:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      #splash i:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes splash {
+        40% {
+          opacity: 1;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="app"></div>
+    <div id="splash" aria-hidden="true">
+      <img src="/assets/icon-192.png" alt="" />
+      <div><i></i><i></i><i></i></div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

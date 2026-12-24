@@ -41,7 +41,7 @@ const LEDGER_LINES = [
   ["19:00", t("Empsson. Tre skopor. Kör Tesla.")],
   ["19:20", t("Kullberg. Två skopor. Pratar.")],
   ["19:40", t("Mäkelä. Fyra skopor. Tiger.")],
-  ["20:00", t("Strand. Inga skopor.")],
+  ["20:00", t("Stern. Inga skopor.")],
   ["21:00", t("Empsson. Tre.")],
   ["21:45", t("Övning genomförd. Allt i ordning.")],
 ]

@@ -396,9 +396,9 @@ export const ch5 = async (ctx: Ctx) => {
     "Mannen vid stegen letade efter Schwalbe, en stammis som svarar något om tre skopor. Det gjorde ju Attila varje torsdag.",
   )
   await story.deduce(
-    "Vad trodde han att han hade hört? Välj två ledtrådar.",
+    "Varför trodde mannen att Attila var Schwalbe? Välj två ledtrådar.",
     "kullbergTip",
-    "kallforsAsks",
+    ["kallforsAsks", "nineToes", "agdaRule"],
     "countersign",
     "Vem frågar ”Får jag kasta på?” varje torsdag, och vad brukar Attila svara?",
   )
@@ -472,6 +472,7 @@ export const ch5 = async (ctx: Ctx) => {
   )
   scene.setBase(null)
   story.dark("lamp")
+  story.music("ice")
   scene.cast("agda", SPOT.ladder)
   scene.cast("keeper", floor(SPOT.ladder.x - 16))
   scene.remove("kallfors")
@@ -556,6 +557,7 @@ export const ch5 = async (ctx: Ctx) => {
       "I gryningen kommer jag att säga vad som helst för att få ut henne. Kom ihåg det, lilla vän.",
     )
   story.dark("none")
+  story.music("night")
   story.sound("click", 0.4)
   scene.cast("kallfors", floor(300), "stand", true)
   await story.walk("kallfors", floor(SPOT.ladder.x + 26), "stand", true)

@@ -25,6 +25,18 @@ describe("splitting a line into pages", () => {
     expect(first).toBe("Ja. Det var kallt och mörkt och ingen sa")
   })
 
+  test("the page turns at a pause when no sentence ends in time", () => {
+    expect(
+      paginate(
+        "När lampan slocknade satt han på bänken, och sedan hörde jag en dörr.",
+        within(50),
+      ),
+    ).toEqual([
+      "När lampan slocknade satt han på bänken,",
+      "och sedan hörde jag en dörr.",
+    ])
+  })
+
   test("the last page gets more than a word or two", () => {
     const text = "ett två tre fyra fem sex sju åtta nio tio elva tolv"
     expect(paginate(text, within(text.length - 1))).toEqual([

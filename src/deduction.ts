@@ -7,6 +7,10 @@ export class Deduction {
   readonly halves: readonly [EntryId[], EntryId[]]
   /** How far the keeper has thought it over. */
   step?: Step
+  /** What was right in the last pair, to go on with. */
+  kept?: EntryId | undefined
+  /** What has been tried and has nothing to do with it. */
+  readonly ruledOut = new Set<EntryId>()
   private misses = 0
 
   constructor(first: EntryId | EntryId[], second: EntryId | EntryId[]) {
@@ -16,6 +20,12 @@ export class Deduction {
   /** Whether the keeper has been wrong often enough to be given the hint. */
   get stuck() {
     return this.misses >= 2
+  }
+
+  /** Helps without being asked, short of telling. */
+  narrow(least: "few" | "hint" = "hint") {
+    if (this.step === "few" || this.step === "answer") return
+    this.step = least === "few" || this.step ? "few" : "hint"
   }
 
   /** Thinks it over once more. Asking for help is never a miss. */
@@ -35,6 +45,8 @@ export class Deduction {
       return "right"
     this.misses++
     const known = [...a, ...b]
+    this.kept = picked.find((id) => known.includes(id))
+    for (const id of picked) if (!known.includes(id)) this.ruledOut.add(id)
     if (y && known.includes(x) && known.includes(y)) return "same"
     return known.includes(x) || (y && known.includes(y)) ? "half" : "wrong"
   }

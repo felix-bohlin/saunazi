@@ -71,7 +71,7 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 - **He never swims.** "I'm a sauna man, not a seal."
 - **Every Thursday he brings the keeper a cinnamon bun** wrapped in bakery paper, with your name written on it in his tidy bookkeeper's hand.
 - **A running joke he tells about himself:** "Eleven years, nine toes, three ladles." He lost a toe to a skate as a boy.
-- **His secret:** he's in love with Vivi Strand, the singer. Every Thursday he leaves an unsigned poem in her locker. The poems are terrible. He has never spoken to her.
+- **His secret:** he's in love with Vivi Stern, the singer. Every Thursday he leaves an unsigned poem in her locker. The poems are terrible. He has never spoken to her.
 - **His car:** he drives a Tesla, in 1943, and only the keeper finds the year odd, once, in a thought nobody hears (19:00). Nobody ever says it out loud. Everyone looks down on him for it: Agda pities him, Kullberg draws the line there, Vivi has seen it outside Albatross, Kallfors writes it in the ledger and Pertti spends one precious word on it. He owns up to it ("I bought it before anyone knew"). It can't take the cold, so tonight it's charging at home and he came by bus.
 - **He's not a spy.** That's the twist and the tragedy. Everything secretive about him was love.
 
@@ -123,7 +123,7 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 - **Tonight:** during the drill he was in the black sauna with Vivi, throwing in code. He's terrified of Kallfors, so he's the first to insist it was an accident.
 - **Running gag:** a count of Pertti's words. "Pertti has said thirty words tonight. Something is very wrong."
 
-### Vivi Strand, the singer
+### Vivi Stern, the singer
 
 - **Who she seems to be:** the star of Klubb Albatross up the hill. Glamorous, quick and impatient. She has a "boring admirer" who leaves poems in her locker.
 - **The truth:** she works for Moscow and is the channel for Pertti's Finnish feelers.
@@ -414,7 +414,6 @@ The whole night is playable on the index page.
   - `paths.ts`: the crossroads, who stands with you, and the endings
   - `heat.ts`: how hot it is in a testimony
   - `timeline.ts`: who was behind each sound in the dark
-  - `pace.ts`: impatient mode
   - `thursday.ts`: what the dawn choices led to, a week later
   - `unheard.ts`: dawn and epilogue when Kallfors walks free
   - `shots.ts`: the scenes before the end card, and what is seen in them
@@ -428,10 +427,13 @@ The whole night is playable on the index page.
 - **Deductions:** most ask for two entries that belong together, and a matching pair gives a new deduction. The rest are asked in the way that fits the question: point out a person, set the hands of a clock, throw Morse with the ladle or place people in the dark.
 - **Motives:** everyone but Agda has a reason to want Attila gone, planted before the drill: he counted Pertti's throws, asked Kullberg about 500 kronor and frightened Vivi. Agda has left prints at the ladder. At 23:00 the keeper says whom they suspect.
 - **Help:** "Tänk efter" is there in every cross-examination and deduction. The first press gives a hint, the second points out the false statement and leaves a handful of entries to pick from, and the third picks the right ones. It never counts as a miss and never adds doubt. It lights up after two misses.
+- **Difficulty:** one, two or three ladles, chosen on the title screen or in the menu, also in the middle of a night. The story, the clues and the endings are the same.
+  - **One:** only a handful of entries to pick from, with the hint shown. Once everyone has been heard, the liar sweats. Wrong guesses cost nothing.
+  - **Two**, unless the player says otherwise: the whole notebook. Each wrong guess gives more help and what was right stays picked, but three misses still end a testimony.
+  - **Three:** the whole notebook, and help only for those who ask.
 - **Heat:** in some testimonies the keeper can throw a little water or a lot. At three they sweat when they lie; at four they all go out to cool off, which counts as a wrong objection. It cools each time the statements start over. In chapter II, heat is what makes Pertti talk and drives Kallfors out; at dawn it cracks him.
 - **Back in the dark:** once Kullberg has told what he knows, and again before dawn, the keeper goes through the sounds from the drill and places everyone. The last to be placed is the keeper.
-- **Music:** quiet at night, and tighter in a testimony the closer it is to being lost. It can be turned off in the menu.
-- **Impatient mode:** chosen on the start page or in the menu. Moves are recorded the same way, so a save works with it on or off.
+- **Music:** quiet at night, and tighter in a testimony the closer it is to being lost. The poem, the ice and what comes after have themes of their own. It can be turned off in the menu. Under it, and with the sound, the stove crackles and the wind blows.
 - **Saving:** the game saves at the start of every chapter. On a reload, a start menu offers to continue.
 - **URL parameters:**
   - `?from=ch1` … `ch6`, `dawn`, `epilogue`: jump to a chapter with the notebook seeded from earlier chapters

@@ -28,7 +28,7 @@ export const install = async () => {
   }
   return isApple()
     ? t(
-        "Tryck på dela-knappen i webbläsaren och välj ”Lägg till på hemskärmen”. Där börjar du en ny natt, för det du har spelat här följer inte med.",
+        "Tryck på dela-knappen i webbläsaren och välj ”Lägg till på hemskärmen”.",
       )
     : t(
         "Öppna webbläsarens meny och välj ”Installera” eller ”Lägg till på startskärmen”.",

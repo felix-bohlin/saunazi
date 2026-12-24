@@ -10,7 +10,15 @@ import {
 } from "./paths.ts"
 import { SPOT } from "./scene.ts"
 import { finish, type Outcome } from "./shots.ts"
-import { floor, lower, openChapter, stage, upper, type Ctx } from "./stage.ts"
+import {
+  after,
+  floor,
+  lower,
+  openChapter,
+  stage,
+  upper,
+  type Ctx,
+} from "./stage.ts"
 import { aWeekLater, onRecord, type Dawn } from "./thursday.ts"
 import { accident, empty, swim, unheard } from "./unheard.ts"
 
@@ -145,7 +153,16 @@ export const dawn = async (ctx: Ctx) => {
       },
       {
         at: 2,
-        evidence: ["clogs46", "floatingClog", "frozenClogs", "heardDoor"],
+        evidence: [
+          "clogs46",
+          "floatingClog",
+          "frozenClogs",
+          "heardDoor",
+          "printsClogs",
+          "kallfors46",
+          "d2134",
+          "d2142",
+        ],
         final: true,
         hint: "Han säger att han inte var ute på däcket. Men någon gick där i stora träskor.",
         run: async (shown) => {
@@ -397,10 +414,12 @@ export const dawn = async (ctx: Ctx) => {
   scene.cast(herald, floor(SPOT.ladder.x - 15))
   scene.cast("keeper", floor(SPOT.ladder.x - 32))
   await story.say(herald, "Nu har ni verkligen fått kalla fötter, direktörn.")
-  if (agdaLeft)
+  if (agdaLeft) {
+    story.music("ice")
     await story.narrate(
       "Agda sitter inte kvar på laven, och omklädningsrummet står öppet. Två personer har gått ut på isen, sida vid sida.",
     )
+  }
 }
 
 export const epilogue = async (ctx: Ctx) => {
@@ -424,6 +443,7 @@ export const epilogue = async (ctx: Ctx) => {
       vivi: floor(SPOT.ladder.x + 57),
     },
   })
+  story.music(after(story.flags))
   scene.setPose("kallfors", "sit")
   for (const id of ["kullberg", "pertti", "vivi"] as const)
     scene.setPose(id, "stand", true)

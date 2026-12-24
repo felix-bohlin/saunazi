@@ -11,12 +11,12 @@ import {
 import type { BridgeState } from "./bridge.ts"
 import { iceStrips, type IceState } from "./ice.ts"
 import { FLOOR_Y, HEIGHT, WIDTH } from "./layout.ts"
+import { crackle } from "./sound.ts"
 import { nearestFree, stepAll, Walker, type Point } from "./walker.ts"
 
 export const ATLAS = "sprites"
 /** How wide the canvas is. The camera zooms by whole canvas pixels in this. */
 export const VIEW_WIDTH = 450
-
 export type Cast =
   | "agda"
   | "attila"
@@ -123,6 +123,8 @@ const DEPTH = {
 
 /** Whole numbers, so that every pixel of the art is as large as the next. */
 const ZOOM = 3
+/** A canvas as wide as this shows the whole pontoon from side to side. */
+export const WIDEST = WIDTH * ZOOM
 const CLOSE_ZOOM = 5
 /** How much room someone needs so as not to stand in front of another. */
 const ELBOW_ROOM = 14
@@ -265,6 +267,7 @@ export class LadlesScene extends Phaser.Scene {
   private actors = new Map<Cast, Actor>()
   private deckLamp!: Phaser.GameObjects.Image
   private fire!: Phaser.GameObjects.Image
+  private listening = false
   private focusPoint: Point | null = null
   private base: Point | null = null
   private lift = 0
@@ -311,8 +314,6 @@ export class LadlesScene extends Phaser.Scene {
   private blueLamp!: Phaser.GameObjects.Image
   private ember!: Phaser.GameObjects.Image
   private manual: number | null = null
-  /** How much faster than usual people walk. */
-  pace = 1
   /** Time stands still in the scene, except through `advance`. */
   frozen = false
   /** The view is a film's: in the middle of the screen, with nothing below. */
@@ -686,6 +687,7 @@ export class LadlesScene extends Phaser.Scene {
   lightFire(on = true) {
     this.lit = on
     this.fire.setVisible(on)
+    crackle(on && !this.listening)
   }
 
   setSwitch(on: boolean) {
@@ -706,6 +708,9 @@ export class LadlesScene extends Phaser.Scene {
     this.night.setVisible(mode !== "none").setAlpha(DARKNESS[mode])
     this.cityAbove.setVisible(mode === "city")
     this.ember.setVisible((mode === "blackout" || mode === "city") && this.lit)
+    // In the dark there is listening to do, and the stove keeps out of it.
+    this.listening = mode === "blackout"
+    crackle(this.lit && !this.listening)
   }
 
   setBlueLamp(on: boolean) {
@@ -1104,7 +1109,7 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   private simulate(dt: number) {
-    stepAll([...this.actors.values()], dt * this.pace)
+    stepAll([...this.actors.values()], dt)
     if (this.swanTarget !== null) {
       const dx = this.swanTarget - this.swan.x
       if (Math.abs(dx) > 0.5)
