@@ -68,7 +68,7 @@ export const ch4 = async (ctx: Ctx) => {
   scene.clearPrints()
   await scene.walk("keeper", floor(SPOT.woodshed.x + 14), "stand", true)
   await story.say("kullberg", "Gå härifrån! Det är ingen här!")
-  await story.say("elseMarie", "Det er greit. Det er bare badmesteren.")
+  await story.say("elseMarie", "Det er greit. Det er bare badmästarn.")
   story.closeLine()
   scene.cast("elseMarie", { x: HATCH_X, y: SPOT.deck.y + 30 })
   await throughHatch(scene, "elseMarie", "up")
@@ -83,7 +83,7 @@ export const ch4 = async (ctx: Ctx) => {
   )
   await story.say(
     "elseMarie",
-    "Else-Marie. Jeg er ikke her. Jeg har ikke vært her siden tirsdag. Det er viktig.",
+    "Else-Marie. Jeg er ikke här. Jeg har ikke vært här sedan i tisdags. Det er viktigt.",
   )
   const shared = introduced("elseMarie", story.name)
   if (shared) await story.thought(shared)
@@ -93,7 +93,7 @@ export const ch4 = async (ctx: Ctx) => {
   )
   await story.say(
     "elseMarie",
-    "Kaffen er god. Det er mer enn man kan si om diktene.",
+    "Kaffet er godt. Det er mer än man kan säga om dikterna.",
   )
   await story.thought(
     "Utrymmet där nere ligger precis under stegen. Om någon har hört vad som hände så är det hon.",
@@ -102,12 +102,12 @@ export const ch4 = async (ctx: Ctx) => {
     "Under däcket",
     [
       {
-        text: "Jeg lå under dekket hele kvelden. Jeg så ingenting.",
+        text: "Jeg låg under däcket hele kvällen. Jeg såg ingenting.",
         who: "elseMarie",
       },
-      { text: "Jeg hørte tresko på dekket. Tunge. Rolige.", who: "elseMarie" },
-      { text: "Svanen hveste. Den hveser mot alle.", who: "elseMarie" },
-      { text: "Jeg hørte ingen stemmer. Bare isen.", who: "elseMarie" },
+      { text: "Jeg hørte träskor på däcket. Tunga. Lugna.", who: "elseMarie" },
+      { text: "Svanen väste. Den väser mot alle.", who: "elseMarie" },
+      { text: "Jeg hørte ingen röster. Bare isen.", who: "elseMarie" },
     ],
     [
       {
@@ -120,7 +120,7 @@ export const ch4 = async (ctx: Ctx) => {
           )
           await story.say(
             "elseMarie",
-            "Jeg så et lys. Det var ikke mitt lys. Spør ikke mer om lyset.",
+            "Jeg såg et ljus. Det var ikke mitt ljus. Spør ikke mer om ljuset.",
           )
         },
       },
@@ -134,7 +134,7 @@ export const ch4 = async (ctx: Ctx) => {
           )
           await story.say(
             "elseMarie",
-            "Da hveste den mot treskoene. Ja. Det passer.",
+            "Da väste den mot träskorna. Ja. Det stemmer.",
           )
         },
       },
@@ -154,7 +154,7 @@ export const ch4 = async (ctx: Ctx) => {
           await story.say("elseMarie", "…Ja.")
           await story.say(
             "elseMarie",
-            "En mann. Han snakket lavt og pent, som til et barn. Han sa: ”Ruhig, Herr Empsson. Ganz ruhig.”",
+            "En mann. Han pratade lågt og snällt, som til et barn. Han sa: ”Ruhig, Herr Empsson. Ganz ruhig.”",
           )
           await story.say("elseMarie", "Og så isen.")
           story.gain("elseMarieRuhig")
@@ -169,11 +169,11 @@ export const ch4 = async (ctx: Ctx) => {
       lost: async () => {
         await story.say(
           "elseMarie",
-          "Du spør om alt, unntatt det du er redd for. Greit. Jeg hørte en mann.",
+          "Du spør om allt, utom det du er rädd for. Greit. Jeg hørte en mann.",
         )
         await story.say(
           "elseMarie",
-          "Han snakket lavt og pent, som til et barn. ”Ruhig, Herr Empsson. Ganz ruhig.” Og så isen.",
+          "Han pratade lågt og snällt, som til et barn. ”Ruhig, Herr Empsson. Ganz ruhig.” Og så isen.",
         )
         story.gain("elseMarieRuhig")
       },
@@ -248,7 +248,7 @@ export const ch4 = async (ctx: Ctx) => {
       story.gain("roomEmpty")
       await story.say("elseMarie", "Du er en usling, Kullberg.")
       await story.say("kullberg", "Ja, men jag lever i alla fall.")
-      await story.say("elseMarie", "Foreløpig.")
+      await story.say("elseMarie", "Än så lenge.")
     }
   }
   await story.thought(
@@ -264,7 +264,7 @@ export const ch4 = async (ctx: Ctx) => {
     "Någon i träskor kommer gående över däcket och räknar sina steg högt.",
   )
   await story.say("kallfors", "Badmästarn? Vem är det ni pratar med?")
-  await story.say("elseMarie", "Vær så snill.")
+  await story.say("elseMarie", "Vær så snäll.")
   await story.thought(
     "Hon är den enda som hörde mördaren. Och ingen får veta att hon är här.",
   )
@@ -298,9 +298,9 @@ export const ch4 = async (ctx: Ctx) => {
     await story.narrate(
       "Kallfors tittar länge på termosen vid dina fötter. Sedan går han tillbaka och räknar stegen en gång till.",
     )
-    await story.say("elseMarie", "Takk. Jeg er fortsatt ikke her.")
+    await story.say("elseMarie", "Takk. Jeg er fortfarande ikke här.")
   } else {
-    await story.say("elseMarie", "Du vet ikke hva du gjør.")
+    await story.say("elseMarie", "Du vet ikke hva du gör.")
     scene.put("blanket", { x: SPOT.woodshed.x + 4, y: SPOT.deck.y - 14 })
     await story.narrate(
       "Hon låter inte arg. Hon tar med sig termosen, men filten viker hon ihop och lägger på vedtraven, som om någon annan kunde behöva den.",
@@ -329,7 +329,7 @@ export const ch4 = async (ctx: Ctx) => {
       "Alla tystnar när hon kommer in. Agda slutar sticka mitt i en maska.",
     )
     await story.say("keeper", "Här är ett vittne. Berätta vad du hörde.")
-    await story.say("elseMarie", "En mann ved stigen. ”Ruhig, Herr Empsson.”")
+    await story.say("elseMarie", "En mann vid stegen. ”Ruhig, Herr Empsson.”")
     await story.say("vivi", "Det är ju tyska.")
     await story.say(
       "kallfors",
@@ -802,7 +802,7 @@ export const ch6 = async (ctx: Ctx) => {
         story.sound("creak")
         scene.cast("elseMarie", floor(SPOT.locker7.x - 14), "stand", true)
         scene.hold("elseMarie", "thermos")
-        await story.say("elseMarie", "Du bruker lang tid på å tenke.")
+        await story.say("elseMarie", "Du behöver lang tid for å tänka.")
         await story.say("keeper", "Ja.")
         // Past the hole, where the ice bears.
         await story.walk("elseMarie", floor(292), "stand", false)
