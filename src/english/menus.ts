@@ -297,8 +297,7 @@ export const MENUS: Record<string, string> = {
   "Tillbaka till mörkret": "Back to the dark",
   Musik: "Music",
   "Hoppa över": "Skip",
-  "Nu har de slutat lyssna på mig, och någon annan får ta över.":
-    "Now they have stopped listening to me, and someone else has to take over.",
+  "Nu har de slutat lyssna på mig.": "Now they have stopped listening to me.",
   "Nu är det lagom varmt. Den som ljuger börjar svettas på ett annat sätt.":
     "Now it is just hot enough. Whoever is lying starts to sweat in a different way.",
   "Det blev för varmt. Alla reser sig och går ut på däcket för att svalka sig.":

@@ -34,8 +34,8 @@ export const CLUES: Record<string, string> = {
   "Agda såg två personer gå mot stegen när det var mörkt. Den ena hade träskor.":
     "Agda saw two people walking to the ladder in the dark. One of them wore clogs.",
   "Agda såg två personer": "Agda saw two people",
-  "Agdas halsduk har ett mönster som aldrig upprepar sig: en rät, två aviga, en rät.":
-    "Agda’s scarf has a pattern that never repeats: one knit, two purl, one knit.",
+  "Agdas halsduk har ett mönster du inte känner igen: en rät, fyra aviga, en rät, fyra aviga, och sedan något helt annat.":
+    "Agda’s scarf has a pattern you don’t recognise: one knit, four purl, one knit, four purl, and then something else entirely.",
   "Agdas halsduk": "Agda’s scarf",
   "Agda stickar inte längre. Hon sitter med händerna i knät.":
     "Agda has stopped knitting. She sits with her hands in her lap.",

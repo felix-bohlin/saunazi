@@ -113,7 +113,7 @@ export const ch4 = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Du såg ett blått ljus. Det gjorde jag med.",
+            "Du låg med fjärden framför dig. Jag såg ett blått ljus där ute. Det gjorde väl du också?",
           )
           await story.say(
             "elseMarie",
@@ -145,7 +145,7 @@ export const ch4 = async (ctx: Ctx) => {
             "keeper",
             shown === "d2137" || shown === "faintBookkeeper"
               ? "Jag hörde att några pratade vid stegen. Du låg ju mycket närmare än jag."
-              : "Jag hörde röster här ute när det var mörkt, genom en stängd dörr. Då måste du också ha hört dem.",
+              : "Jag hörde röster här ute när det var mörkt, ända bort till vedboden. Då måste du också ha hört dem.",
           )
           await story.wait(700)
           await story.say("elseMarie", "…Ja.")
@@ -161,7 +161,7 @@ export const ch4 = async (ctx: Ctx) => {
     {
       hint: () =>
         story.thought(
-          "Vad hörde du själv vid stegen när det var mörkt? Titta i förklädet.",
+          "Vad hörde jag själv vid stegen när det var mörkt? Det finns i förklädet.",
         ),
       lost: async () => {
         await story.say(
@@ -215,7 +215,7 @@ export const ch4 = async (ctx: Ctx) => {
       )
       await story.say(
         "kullberg",
-        "På hotell Linden sa de att Schwalbe går hit på torsdagarna och svarar något om tre skopor. Det var bara ett rykte, badmästarn! Bara ett rykte!",
+        "På Albatross satt en kurir som hade druckit för mycket. Han sa att Schwalbe går hit på torsdagarna och svarar något om tre skopor. Det var bara fyllesnack, badmästarn! Bara fyllesnack!",
       )
       story.gain("kullbergTip")
     }
@@ -361,7 +361,7 @@ export const ch4 = async (ctx: Ctx) => {
   }
   await story.say(
     "kullberg",
-    "Jag har sålt ett tips om en av stammisarna. Han som tar tre skopor.",
+    "Jag har sålt ett tips till en tysk. Det gällde en kurir som kallas Schwalbe, en av stammisarna här, som svarar något om tre skopor.",
   )
   scene.setPose("kallfors", "lean")
   await story.narrate(
@@ -396,7 +396,7 @@ export const ch5 = async (ctx: Ctx) => {
     agda: [
       {
         id: "agdaScarf",
-        text: "Agda stickar igen: en rät, två aviga, en rät. Halsduken har blivit lång i natt.",
+        text: "Agda stickar igen: en rät, fyra aviga, en rät, fyra aviga. Halsduken har blivit lång i natt.",
       },
       {
         id: "agdaRope",
@@ -421,7 +421,7 @@ export const ch5 = async (ctx: Ctx) => {
     "Attila har fått kodfrågan hundra gånger och svarat rätt varje gång, utan att veta om det. Men någon måste ha hittat på koden.",
   )
   await story.thought(
-    "Fråga dem om du får kasta på, så får du höra vad de svarar.",
+    "Jag frågar dem om jag får kasta på, så får jag höra vad de svarar.",
   )
   const people = ["Pertti", "Vivi", "Kullberg", "Kallfors", "Agda"]
   const left = [...people]
@@ -501,7 +501,7 @@ export const ch5 = async (ctx: Ctx) => {
     )
     await story.say(
       "agda",
-      "Hon är tjugotre år. Hon skulle ha åkt med den sista båten, men hon stannade kvar för att hålla lampan åt de andra.",
+      "Hon är tjugotre år. Hon skulle ha åkt med den sista båten, men hon stannade kvar under däcket för att hålla utkik åt de andra.",
     )
     await story.wait(900)
   } else
@@ -684,7 +684,7 @@ export const ch6 = async (ctx: Ctx) => {
         scene.hiss()
         story.sound("honk")
         await story.narrate(
-          "Gunde ligger på något och är rasande. Det är en enorm träsko. Den som slängde den tänkte visst inte på att trä flyter.",
+          "Gunde ligger på något och är rasande. Det är en enorm träsko, och under sulan står det 46. Den som slängde den tänkte visst inte på att trä flyter.",
         )
         story.gain("floatingClog")
       } else {
@@ -768,7 +768,10 @@ export const ch6 = async (ctx: Ctx) => {
         story.happened("releasedViviAndPertti")
         await story.say("keeper", "Jag har glömt vad jag hörde.")
         await story.wait(900)
-        await story.say("vivi", "Då gör vi som vi själva vill i morgon bitti.")
+        await story.say(
+          "vivi",
+          "Då gör vi som vi själva vill när polisen kommer.",
+        )
         await story.narrate(
           "Pertti slutar snarka. En stund senare börjar han igen, på riktigt.",
         )
@@ -782,7 +785,7 @@ export const ch6 = async (ctx: Ctx) => {
         pose: "stand",
       })
       await story.narrate(
-        "Direktören har tagit nyckeln. Men det finns en reservnyckel i nyckelskåpet, och ingen har kommit på tanken att fråga dig om den.",
+        "Direktören har tagit nyckeln. Men du har en egen i förklädet, och ingen har kommit på tanken att fråga dig om den.",
       )
       const open = await story.choose(["Lås upp dörren.", "Låt den vara låst."])
       if (open === 0) {
@@ -802,7 +805,7 @@ export const ch6 = async (ctx: Ctx) => {
         scene.setPose("agda", "sit")
         scene.hold("agda", "knitting")
         await story.narrate(
-          "Hon går ut över isen med termosen under armen. Ingen i bastun rör sig, men du hör att Agda har börjat sticka igen.",
+          "Hon går ut på isen längs kanten, där den bär, med termosen under armen. Ingen i bastun rör sig, men du hör att Agda har börjat sticka igen.",
         )
         await gone
       } else
@@ -813,12 +816,12 @@ export const ch6 = async (ctx: Ctx) => {
   }
   await story.task("Gå ut till stegen", SPOT.ladder, { pose: "stand" })
   await story.thought(
-    "Nu är det bara en sak som inte är utredd. Vad gjorde du själv klockan 21:40?",
+    "Nu är det bara en sak som inte är utredd. Vad gjorde jag själv klockan 21:40?",
   )
   await story.darkness(2)
   story.gain("yourPart", true)
   await story.thought(
-    "Du höll pontonen mörk för en krona, och när Attila ropade på dig kom du inte.",
+    "Jag höll pontonen mörk för en krona, och när Attila ropade på mig kom jag inte.",
   )
   await story.wait(1200)
   await story.narrate(

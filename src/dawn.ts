@@ -176,7 +176,7 @@ export const dawn = async (ctx: Ctx) => {
             "keeper",
             story.flags.voice
               ? "Ni slängde era träskor i vaken i natt, direktörn. Men trä flyter, och Gunde har legat på den ena. Den är i storlek 46, och spåren till stegen kom från stora träskor."
-              : "Era träskor står längst in i träskostället, med is under sulorna. De är i storlek 46, och spåren till stegen kom från stora träskor.",
+              : "Era träskor står längst in i träskostället, med is under sulorna. De är i storlek 46, och det finns inget annat par här som är så stort. Spåren till stegen kom från stora träskor.",
           )
           await story.say(
             "kallfors",
@@ -469,7 +469,7 @@ export const epilogue = async (ctx: Ctx) => {
   await story.walk("kling", floor(SPOT.ladder.x + 75), "stand", true)
   await story.say(
     "kling",
-    "Konstapel Kling från Söderpolisen. På telefon sa de att det var en olycka, och det hoppas jag verkligen. Vem är det som sitter fastfrusen där?",
+    "Konstapel Kling från Söderpolisen. I telefon sa de att det var en olycka, och det hoppas jag verkligen. Vem är det som sitter fastfrusen där?",
   )
   const reply = await story.choose([
     "”Vår ordförande.”",
@@ -484,7 +484,7 @@ export const epilogue = async (ctx: Ctx) => {
   await story.wait(600)
   await story.say("kling", "Det där låter inte som en olycka.")
   if (exposed) await swim(ctx, SPOT.ladder.x - 15)
-  await story.thought("Nu är det du som bestämmer vad polisen får veta.")
+  await story.thought("Nu är det jag som bestämmer vad polisen får veta.")
   const pick = await story.choose([
     "Överlämna Kallfors till konstapel Kling",
     ...(agdaHere ? ["Överlämna Kallfors till Agdas vänner"] : []),
@@ -574,7 +574,7 @@ export const epilogue = async (ctx: Ctx) => {
       "Kling nickar och skriver ”72 år, såg ingenting” i sitt block. Agda fortsätter att sticka.",
     )
     await story.thought(
-      "Åttioett, sextioåtta och nu sjuttiotvå. Du har låtit bli att säga saker förut, men den här gången vet du varför.",
+      "Åttioett, sextioåtta och nu sjuttiotvå. Jag har låtit bli att säga saker förut, men den här gången vet jag varför.",
     )
   } else {
     await story.say(
@@ -709,7 +709,7 @@ export const epilogue = async (ctx: Ctx) => {
             shot: "knitting",
           },
     !standing(story.flags).kullberg && {
-      line: "Kullberg sa aldrig något. Han hade slutat tro på dig långt före gryningen.",
+      line: "Kullberg ställde sig aldrig upp för dig. När det gällde ville han hellre komma hem.",
       shot: "silentKullberg",
     },
     onRecord(self === 0),
