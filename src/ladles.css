@@ -1434,6 +1434,10 @@ span.book-icon {
   grid-template-columns: 1fr auto;
 }
 
+.sheet-actions .think {
+  grid-column: 1 / -1;
+}
+
 .sheet-hint {
   border-inline-start: 3px solid #7a9cd0;
   font-family: var(--serif);
@@ -1610,6 +1614,10 @@ span.book-icon {
   .sheet-foot.sheet-actions {
     grid-template-columns: 1fr auto auto;
     padding-block: 0.4rem;
+  }
+
+  .sheet-actions .think {
+    grid-column: auto;
   }
 
   .closeup-card {
