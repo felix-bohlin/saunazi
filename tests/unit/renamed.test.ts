@@ -68,32 +68,35 @@ describe("a night saved before people were renamed", () => {
   })
 })
 
+/** A night in the prologue, with moves of these kinds. */
+const night = (kinds: Move["kind"][], more: Partial<Run> = {}): Run => ({
+  book: [],
+  chapter: "prologue",
+  flags: {},
+  moves: kinds
+    .map((kind) => encode({ after: 5, kind, mark: "abc", value: "" }))
+    .join(" "),
+  name: "",
+  words: 0,
+  ...more,
+})
+
+const kindsOf = (run: Run) => decode(run.moves!).map(({ kind }) => kind)
+
 describe("a night saved while it still opened with only sounds", () => {
-  const night = (kinds: Move["kind"][], more: Partial<Run> = {}): Run => ({
-    book: [],
-    chapter: "prologue",
-    flags: {},
-    moves: kinds
-      .map((kind) => encode({ after: 5, kind, mark: "abc", value: "" }))
-      .join(" "),
-    name: "",
-    words: 0,
-    ...more,
-  })
-  const kinds = (run: Run) => decode(run.moves!).map(({ kind }) => kind)
   const opening = ["name", "task", "choice", "tap", "title"]
 
   it("goes on from the same spot", () => {
     const old = night(["level", "title", "title", "name", "tap", "task", "tap"])
     const now = updated(old)
-    expect(kinds(now)).toEqual(["level", "title", ...opening, "task", "tap"])
-    expect(decode(now.moves!)[4]!.mark).toBe(fingerprint(OPENING.join(" | ")))
+    expect(kindsOf(now)).toEqual(["level", "title", ...opening, "task", "tap"])
+    expect(decode(now.moves!)[4]!.mark).toBe(fingerprint(OPENING))
     expect(updated(now)).toEqual(now)
   })
 
   it("goes on if it had only come to the name", () => {
     const now = updated(night(["title", "title", "name"]))
-    expect(kinds(now)).toEqual(["title", ...opening])
+    expect(kindsOf(now)).toEqual(["title", ...opening])
   })
 
   it("is left alone if it began later or has the new opening", () => {

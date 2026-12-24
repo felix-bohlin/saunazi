@@ -47,7 +47,14 @@ const moves = (made: string) => {
 }
 
 /** The opening asks this before it goes back to the afternoon. */
-export const OPENING = ["Gå ut och se efter.", "Stanna i vedboden."]
+export const OPENING = "Gå ut och se efter. | Stanna i vedboden."
+
+const step = (kind: Move["kind"], asked = "", value = ""): Move => ({
+  after: 0,
+  kind,
+  mark: fingerprint(asked),
+  value,
+})
 
 /**
  * The night used to open with the sounds in the dark and a second title, and
@@ -62,17 +69,11 @@ const reopened = (made: Move[]) => {
   const rest = made.slice(name + 1)
   // The line about the cold, which is no longer there.
   const cold = rest.findIndex(({ kind }) => kind === "tap")
-  const step = (kind: Move["kind"], asked = "", value = ""): Move => ({
-    after: 0,
-    kind,
-    mark: fingerprint(asked),
-    value,
-  })
   return [
     ...before.toSpliced(title, 1),
     made[name]!,
     step("task"),
-    step("choice", OPENING.join(" | "), "0"),
+    step("choice", OPENING, "0"),
     step("tap"),
     step("title"),
     ...(cold < 0 ? rest : rest.toSpliced(cold, 1)),
