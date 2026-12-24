@@ -7,6 +7,7 @@ import "opui-css/css/imports.css"
 import "./theme.css"
 import "./ladles.css"
 import Phaser from "phaser"
+import { keepAwake } from "./awake.ts"
 import { CHAPTERS, chapterName, GAME_TITLE, type Chapter } from "./chapters.ts"
 import { dawn, epilogue } from "./dawn.ts"
 import { ch1, ch2, ch3 } from "./hours.ts"
@@ -59,6 +60,12 @@ if (language === "en") {
   document
     .querySelector('meta[name="apple-mobile-web-app-title"]')
     ?.setAttribute("content", "Death")
+  document
+    .querySelector('meta[name="description"]')
+    ?.setAttribute(
+      "content",
+      "A murder at Hornstull Baths & Sauna, one night in November 1943.",
+    )
 }
 
 if (app) {
@@ -121,6 +128,15 @@ if (app) {
     game.scale.refresh()
     placeFrame()
   })
+  // A keyboard on a phone covers the bottom of the page without making it
+  // any shorter, so what is being written in has to be told to move up.
+  const visible = window.visualViewport
+  const keyboard = () => {
+    const covered = visible ? window.innerHeight - visible.height : 0
+    root.style.setProperty("--keyboard", `${covered > 120 ? covered : 0}px`)
+  }
+  visible?.addEventListener("resize", keyboard)
+  keepAwake()
   watch.observe(view)
   watch.observe(task)
   watch.observe(panel)
@@ -132,6 +148,10 @@ if (app) {
     fit()
     placeFrame()
     scene.snapCamera()
+    // The first screen is about to come up, so what stood in for it can go.
+    const splash = document.getElementById("splash")
+    splash?.classList.add("is-gone")
+    setTimeout(() => splash?.remove(), 500)
     const ctx = { scene, story }
     const runPrologue = async (from: string | null) => {
       const beats = prologue(ctx)
