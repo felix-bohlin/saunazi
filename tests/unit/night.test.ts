@@ -46,12 +46,7 @@ describe("a night", () => {
 
   it("lets the player look at everything there is to see", () => {
     const missed = played.flatMap(({ outOfReach }) => outOfReach)
-    // Nothing in chapter V lets the player look at anyone, so these two are a
-    // mistake. Once they can be seen, or are gone, this list is to be empty.
-    expect([...new Set(missed)]).toEqual([
-      "ch5: agdaScarf on agda",
-      "ch5: agdaRope on agda",
-    ])
+    expect([...new Set(missed)]).toEqual([])
   })
 
   it.each(CROSSROADS)("can go back to %s and end again", async (at) => {
