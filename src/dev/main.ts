@@ -31,8 +31,8 @@ const root = document.getElementById("dev")!
 const counted = quiet()
 const tellCounted = () => {
   counted.textContent = isCounted()
-    ? "What you play on this device is counted."
-    : "What you play on this device is not counted."
+    ? "This device is counted."
+    : "This device is not counted."
 }
 tellCounted()
 const top = el("header", {}, el("h1", {}, "Behind the sauna"), counted)
@@ -195,13 +195,19 @@ const open = () => {
     body.removeAttribute("aria-busy")
   }
 
-  const filter = (name: string, options: [string, string][]) => {
+  const filter = (label: string, name: string, options: [string, string][]) => {
     const made = select(options, params.get(name) ?? "")
+    // The first option says what it is about, which saves a phone a line.
+    made.setAttribute("aria-label", label)
     made.addEventListener("change", () => {
       remember(name, made.value)
       void load()
     })
-    return made
+    return el(
+      "div",
+      { class: "ui-field" },
+      el("span", { class: "ui-field-container" }, made),
+    )
   }
   const filters = el(
     "div",
@@ -215,23 +221,17 @@ const open = () => {
         void load()
       },
     ),
-    field(
-      "Device",
-      filter("device", [
-        ["", "All devices"],
-        ["phone", "Phones"],
-        ["tablet", "Tablets"],
-        ["computer", "Computers"],
-      ]),
-    ),
-    field(
-      "Language",
-      filter("language", [
-        ["", "All languages"],
-        ["sv", "Swedish"],
-        ["en", "English"],
-      ]),
-    ),
+    filter("Device", "device", [
+      ["", "All devices"],
+      ["phone", "Phones"],
+      ["tablet", "Tablets"],
+      ["computer", "Computers"],
+    ]),
+    filter("Language", "language", [
+      ["", "All languages"],
+      ["sv", "Swedish"],
+      ["en", "English"],
+    ]),
     el(
       "p",
       { class: "quiet" },

@@ -51,7 +51,11 @@ The game tells how a night goes, so that it can be made better: chapters begun, 
 - A visit is deleted 90 days after it was last heard from, the next time someone plays.
 - The player can turn it off in the menu, under "Statistik". Global Privacy Control turns it off too. Nights opened with `?from` or `?auto` are not counted, unless `&stats` is added.
 
-`/dev` shows it all, with a button that copies a report to paste into a language model. It also jumps to a chapter and stops the counting of your own browser. The same report is at `/api/dev/report.md?days=30`, with the header `Authorization: Bearer <DEV_KEY>`.
+`/dev` shows it all, for a period, a device and a language, with a button that copies a report to paste into a language model. It also jumps to a chapter.
+
+Opening `/dev` stops the counting of that browser at that address, unless it has been turned on again under Tools or in the game's menu. A visit of your own that was counted anyway can be left out under Visits. It is then listed in `play_mine`, and can be counted again.
+
+The same report is at `/api/dev/report.md?days=30`, with the header `Authorization: Bearer <DEV_KEY>`.
 
 The page needs the secret `DEV_KEY`, at least 16 characters. Add it as a repository secret and deploy. Without it the page stays closed. When developing, copy `.dev.vars.example` to `.dev.vars`.
 

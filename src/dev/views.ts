@@ -47,7 +47,7 @@ const tiles = ({ days, previous, totals }: Report) => {
   const before =
     previous && previous.visits > 0
       ? `${previous.visits} the ${days === 1 ? "day" : `${days} days`} before`
-      : "one opening of the page each"
+      : "times the game was opened"
   return el(
     "div",
     { class: "tiles" },
@@ -61,7 +61,7 @@ const tiles = ({ days, previous, totals }: Report) => {
     tile(
       "Came back",
       share(totals.returned, totals.visits),
-      `${many(totals.returned, "visit")} went on with a saved night`,
+      `${totals.returned} with a saved night`,
     ),
   )
 }
