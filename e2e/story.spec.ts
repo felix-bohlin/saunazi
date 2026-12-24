@@ -16,8 +16,6 @@ const tapOn = async (page: Page, until: string) => {
     else await page.locator("[data-panel]").click({ timeout: 1000 })
     await expect(goal).toBeVisible({ timeout: 50 })
   }).toPass({ intervals: [50], timeout: 30_000 })
-  // A tap meant for the line does not count as an answer that comes up under it.
-  await page.waitForTimeout(300)
 }
 
 const recorded = (page: Page) =>
