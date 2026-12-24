@@ -166,6 +166,18 @@ export class Canvas {
     return out
   }
 
+  /** Facing the other way. */
+  mirrored() {
+    const out = new Canvas(this.width, this.height)
+    for (let y = 0; y < this.height; y++)
+      for (let x = 0; x < this.width; x++) {
+        const from = (y * this.width + x) * 4
+        const to = (y * this.width + this.width - 1 - x) * 4
+        out.data.set(this.data.subarray(from, from + 4), to)
+      }
+    return out
+  }
+
   erase(x: number, y: number) {
     if (x < 0 || y < 0 || x >= this.width || y >= this.height) return
     this.data.fill(0, (y * this.width + x) * 4, (y * this.width + x) * 4 + 4)

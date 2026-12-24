@@ -9,6 +9,7 @@ import {
   SEAT_Y,
   STONES,
 } from "./scenery.ts"
+import { Breath } from "./breath.ts"
 import type { BridgeState } from "./bridge.ts"
 import { iceStrips, type IceState } from "./ice.ts"
 import { FLOOR_Y, HEIGHT, WIDTH } from "./layout.ts"
@@ -33,6 +34,8 @@ export type Cast =
 
 export type Pose =
   | "bow"
+  | "braced"
+  | "caught"
   | "climb0"
   | "climb1"
   | "crouch"
@@ -41,21 +44,31 @@ export type Pose =
   | "drink"
   | "elbow0"
   | "elbow1"
+  | "fog"
   | "hide"
+  | "hide0"
   | "hit"
+  | "idle"
   | "lean"
   | "leap"
   | "reach"
   | "rest"
+  | "robbed"
   | "scoop"
   | "sit"
   | "sleep"
   | "slip"
   | "stand"
+  | "startle"
+  | "stir"
   | "swim"
   | "tuck"
+  | "walk0"
+  | "walk1"
+  | "walk2"
   | "wipe"
   | "work"
+  | "write"
 
 /**
  * What someone has changed into. Kallfors leaves in a "blanket" or a "coat",
@@ -68,6 +81,7 @@ export type Outfit = "bare" | "blanket" | "coat" | "sack" | "shawl" | "teary"
 export type Held =
   | "book"
   | "bucket"
+  | "bucket_tipped"
   | "bun"
   | "cuffs"
   | "knitting"
@@ -82,7 +96,7 @@ export type Held =
   | "towel"
 
 /** What someone has put down. */
-type Thing = "blanket" | "held_bun" | "held_scarf" | "held_thermos"
+type Thing = "blanket" | "coin_1" | "held_bun" | "held_scarf" | "held_thermos"
 
 /**
  * Where Kallfors has his clogs: on his feet, or by the door while he is in the
@@ -165,8 +179,11 @@ const SWAN_Y = 168
 const FLAP = 1.3
 const WINGBEAT = [0, 1, 2, 1]
 const SHADE_ZOOM = 6
+/** How long he takes to fold a pair of glasses, and to turn his head. */
+const FOLDS = 1.9
+const TURNS = 0.8
 
-export type Shade = "folded" | "folding" | "open" | "turned"
+export type Shade = "folded" | "open" | "turned"
 const BEYOND = 240
 
 /** Where the places away from the sauna are put up, one at a time. */
@@ -214,6 +231,10 @@ class Actor extends Walker {
   clip: number | null = null
   /** How long they go on dripping, in seconds. */
   wet = 0
+  /** How long until they have pulled themselves together, in seconds. */
+  shaken = 0
+  /** Which breath they are on, so that each is only seen once. */
+  breaths = 0
   private act: Act<Pose> | null = null
 
   constructor(
@@ -240,9 +261,14 @@ class Actor extends Walker {
     this.act?.step(dt)
   }
 
-  override stop() {
+  /** Cuts short what they are doing, and leaves them where it would end. */
+  rest() {
     this.act?.stop()
     this.act = null
+  }
+
+  override stop() {
+    this.rest()
     super.stop()
   }
 }
@@ -269,14 +295,34 @@ const HANDS: Partial<Record<Pose, readonly [number, number]>> = {
 /** How near the door someone on foot has to be for it to be open. */
 const DOORWAY = 12
 
+/** How long each needle takes, in seconds, and when Agda counts instead. */
+const STITCH = 0.17
+const COUNTS = 0.2
+/** How often someone who has nothing to do gets restless, and for how long. */
+const RESTLESS = { every: 11, s: 2.6 }
+/** Pertti's finger keeps the code going: short, short, long. */
+const CODE = [1, 0, 1, 0, 1, 1, 1, 0, 0, 0]
+/** The hut on the deck, where the cold does not get in. */
+const HUT = { left: 279, right: 361 }
+/** The places away from the sauna that are out in the cold. */
+const OUTDOORS: Elsewhere[] = ["bay", "ice"]
+
+/** Attila's glasses fog over, and he wipes them, as often as this. */
+const POLISH = { every: 15, fog: 2.4, wipe: 2.2 }
+
 const SEATED: Pose[] = [
+  "caught",
   "doze",
   "down",
   "drink",
+  "fog",
   "hide",
+  "hide0",
+  "idle",
   "lean",
   "rest",
   "sit",
+  "startle",
   "wipe",
 ]
 
@@ -340,6 +386,9 @@ export class LadlesScene extends Phaser.Scene {
   talking = false
   private readonly spray = new Spray()
   private sprayLayer!: Phaser.GameObjects.Graphics
+  private readonly breath = new Breath()
+  private breathLayer!: Phaser.GameObjects.Graphics
+  private place: Elsewhere | null = null
   private ripples!: Phaser.GameObjects.Graphics
   private flights: Flight[] = []
   private floating: Phaser.GameObjects.Image | null = null
@@ -362,6 +411,7 @@ export class LadlesScene extends Phaser.Scene {
   private focusZoom: number | null = null
   private base: Point | null = null
   private lift = 0
+  private shadow: { fold: number; pose: Shade; turn: number } | null = null
   private shade!: Phaser.GameObjects.Graphics
   private shadeGlow!: Phaser.GameObjects.Graphics
   private zoom = ZOOM
@@ -485,6 +535,7 @@ export class LadlesScene extends Phaser.Scene {
     this.ice = this.add.graphics().setDepth(DEPTH.water)
     this.printLayer = this.add.graphics().setDepth(DEPTH.props + 0.5)
     this.ripples = this.add.graphics().setDepth(DEPTH.water - 0.06)
+    this.breathLayer = this.add.graphics().setDepth(DEPTH.water + 0.3)
     this.sprayLayer = this.add.graphics().setDepth(DEPTH.water + 0.2)
     this.bell = this.add
       .image(BELL.x, BELL.y, ATLAS, "bell_1")
@@ -639,6 +690,7 @@ export class LadlesScene extends Phaser.Scene {
     actor.outfit = ""
     actor.clip = null
     actor.wet = 0
+    actor.shaken = 0
     this.drop(actor)
     actor.pose = pose
     this.tweens.killTweensOf(actor.image)
@@ -683,6 +735,7 @@ export class LadlesScene extends Phaser.Scene {
     this.flights = []
     this.float(null)
     this.spray.clear()
+    this.breath.clear()
     this.scraping = false
     this.lunge = null
     this.hatchAt = 0
@@ -881,6 +934,17 @@ export class LadlesScene extends Phaser.Scene {
     return this.actors.has(id)
   }
 
+  isSeated(id: Cast) {
+    const actor = this.actors.get(id)
+    return !!actor && isSeated(actor)
+  }
+
+  /** Whoever has been caught in a lie pulls themselves together in a while. */
+  unsettle(id: Cast, seconds: number) {
+    const actor = this.actors.get(id)
+    if (actor) actor.shaken = seconds
+  }
+
   position(id: Cast) {
     const actor = this.actors.get(id)
     return actor ? { x: actor.x, y: actor.y } : null
@@ -915,6 +979,7 @@ export class LadlesScene extends Phaser.Scene {
   setPose(id: Cast, pose: Pose, flip?: boolean) {
     const actor = this.actors.get(id)
     if (!actor) return
+    actor.rest()
     actor.pose = pose
     if (flip !== undefined) actor.flip = flip
   }
@@ -1043,6 +1108,7 @@ export class LadlesScene extends Phaser.Scene {
   /** Puts up a place away from the sauna, or goes back there. */
   goTo(place: Elsewhere | null) {
     this.drift = null
+    this.place = place
     for (const image of [...this.sets, ...(this.ride?.images ?? [])])
       image.destroy()
     this.ride?.oar?.destroy()
@@ -1253,19 +1319,46 @@ export class LadlesScene extends Phaser.Scene {
 
   /** The figure at the ladder, black against the light of the ice. */
   setShade(pose: Shade | null) {
-    const g = this.shade.clear()
+    // Whoever is not there yet is seen as they are, and not on the way to it.
+    if (!pose || !this.shadow)
+      this.shadow = pose && {
+        fold: pose === "open" ? 0 : 1,
+        pose,
+        turn: pose === "turned" ? 1 : 0,
+      }
+    if (this.shadow && pose) this.shadow.pose = pose
     this.shadeGlow.setVisible(pose !== null)
     this.zoom = pose ? SHADE_ZOOM : ZOOM
-    if (!pose) return
+    this.drawShade()
+  }
+
+  private moveShade(dt: number) {
+    const { shadow } = this
+    if (!shadow || shadow.pose === "open") return
+    if (shadow.fold < 1) shadow.fold = Math.min(1, shadow.fold + dt / FOLDS)
+    else if (shadow.pose === "turned" && shadow.turn < 1)
+      shadow.turn = Math.min(1, shadow.turn + dt / TURNS)
+    else return
+    this.drawShade()
+  }
+
+  private drawShade() {
+    const g = this.shade.clear()
+    if (!this.shadow) return
+    const { fold, turn } = this.shadow
     const x = SHADE_X
-    const turned = pose === "turned"
+    // The nose goes away from the glasses, is not seen, and points this way.
+    const face = turn < 0.3 ? 1 : turn < 0.7 ? 0 : -1
     g.fillStyle(0x9fc4e8, 0.35).fillRect(x - 26, FLOOR_Y + 1, 52, 1)
     g.fillStyle(0x9fc4e8, 0.18).fillRect(x - 18, FLOOR_Y + 4, 36, 1)
     g.fillStyle(0x010205)
     g.fillRect(x - 26, FLOOR_Y - 1, 52, 2)
-    g.fillRect(turned ? x - 4 : x - 3, FLOOR_Y - 36, 6, 7)
-    g.fillRect(x - 2, FLOOR_Y - 37, 4, 1)
-    g.fillRect(turned ? x - 5 : x + 3, FLOOR_Y - 33, 1, 2)
+    // He looks down at what he does, and up again when it is done.
+    const down = fold > 0.1 && fold < 1 ? 1 : 0
+    const top = FLOOR_Y - 37 + down
+    g.fillRect(x - (face < 0 ? 4 : 3), top + 1, 6, 7)
+    g.fillRect(x - 2, top, 4, 1)
+    if (face) g.fillRect(face > 0 ? x + 3 : x - 5, top + 4, 1, 2)
     g.fillRect(x - 1, FLOOR_Y - 29, 3, 2)
     g.fillRect(x - 5, FLOOR_Y - 27, 10, 3)
     g.fillRect(x - 4, FLOOR_Y - 24, 8, 9)
@@ -1274,23 +1367,40 @@ export class LadlesScene extends Phaser.Scene {
     g.fillRect(x + 1, FLOOR_Y - 7, 3, 6)
     g.fillRect(x - 5, FLOOR_Y - 2, 5, 2)
     g.fillRect(x + 1, FLOOR_Y - 2, 5, 2)
+    // One hand holds them, and the other folds what is furthest out.
+    const at = (from: number, to: number) =>
+      Math.min(1, Math.max(0, (fold - from) / (to - from)))
+    const temples = 4 - Math.round(at(0.05, 0.4) * 4)
+    const swung = at(0.45, 0.9)
+    const outer = Math.round(13 - swung * 5)
+    const raised = Math.round(Math.sin(swung * Math.PI) * 2)
+    const low = Math.round(at(0.92, 1))
+    const lens = FLOOR_Y - 25
     g.fillRect(x + 4, FLOOR_Y - 26, 2, 6)
-    g.fillRect(x + 4, FLOOR_Y - 21, 5, 2)
-    if (turned) return
-    g.fillStyle(0xd4e8fb)
-    const lens = (left: number) => {
-      const y = FLOOR_Y - 25
-      g.fillRect(x + left + 1, y, 2, 1).fillRect(x + left + 1, y + 3, 2, 1)
-      g.fillRect(x + left, y + 1, 1, 2).fillRect(x + left + 3, y + 1, 1, 2)
+    g.fillRect(x + 4, FLOOR_Y - 21 + low, 5, 2)
+    if (fold > 0 && fold < 1) {
+      const hand = temples ? 15 : outer + 4
+      g.fillRect(x + 4, FLOOR_Y - 27, 3, 2)
+      g.fillRect(x + 6, FLOOR_Y - 28 - raised, hand - 6, 2)
+      g.fillRect(x + hand - 1, FLOOR_Y - 27 - raised, 2, 2)
     }
-    if (pose === "open") {
-      lens(8)
-      lens(13)
-      g.fillRect(x + 12, FLOOR_Y - 24, 1, 1)
-    } else if (pose === "folding") {
-      lens(8)
-      g.fillRect(x + 12, FLOOR_Y - 25, 1, 4)
-    } else g.fillRect(x + 8, FLOOR_Y - 23, 4, 1)
+    g.fillStyle(0xd4e8fb)
+    if (fold >= 1) {
+      g.fillRect(x + 8, FLOOR_Y - 22, 5, 1)
+      return
+    }
+    const glass = (left: number, y: number, w: number) => {
+      g.fillRect(x + left + 1, y, w, 1).fillRect(x + left + 1, y + 3, w, 1)
+      g.fillRect(x + left, y + 1, 1, 2)
+      g.fillRect(x + left + w + 1, y + 1, 1, 2)
+    }
+    glass(8, lens, 2)
+    if (swung < 1)
+      glass(outer, lens - raised, swung > 0.2 && swung < 0.8 ? 1 : 2)
+    if (!swung) g.fillRect(x + 12, lens + 1, 1, 1)
+    g.fillStyle(0xd4e8fb, 0.6)
+    g.fillRect(x + 8, lens + 3, 1, temples)
+    g.fillRect(x + 16, lens + 3, 1, temples)
   }
 
   setFrost(x: number | null) {
@@ -1356,6 +1466,7 @@ export class LadlesScene extends Phaser.Scene {
     this.renderBell()
     this.renderRipples()
     this.spray.draw(this.sprayLayer)
+    this.renderBreath(Math.min(0.05, delta / 1000))
     this.renderSweat()
     this.renderSnores()
     this.renderBlinks()
@@ -1440,6 +1551,7 @@ export class LadlesScene extends Phaser.Scene {
     this.moveRide(dt)
     for (const actor of this.actors.values()) {
       actor.play(dt)
+      this.compose(actor, dt)
       if (actor.wet <= 0) continue
       const drips = Math.floor(actor.wet * 7)
       actor.wet -= dt
@@ -1457,6 +1569,7 @@ export class LadlesScene extends Phaser.Scene {
     this.fly(dt)
     this.spray.step(dt)
     this.moveHatch(dt)
+    this.moveShade(dt)
     this.rung = Math.max(0, this.rung - dt)
     this.jolt = Math.max(0, this.jolt - dt)
     if (this.lunge) {
@@ -1465,6 +1578,14 @@ export class LadlesScene extends Phaser.Scene {
     }
     this.treadPrints(dt)
     this.updateCamera(dt)
+  }
+
+  private compose(actor: Actor, dt: number) {
+    if (actor.shaken <= 0) return
+    actor.shaken -= dt
+    if (actor.shaken > 0 || actor.walking) return
+    if (actor.pose === "caught") actor.pose = "sit"
+    if (actor.pose === "braced") actor.pose = "stand"
   }
 
   /** Prints come as their owner gets there, and go with the scraper. */
@@ -1516,7 +1637,7 @@ export class LadlesScene extends Phaser.Scene {
           : // To look down at the floor is to doze, but without a sound.
             actor.pose === "down"
             ? "doze"
-            : actor.pose
+            : (this.polishes(actor) ?? this.fidgets(actor) ?? actor.pose)
       const frame = actor.waiting
         ? `${look}_stand`
         : moving
@@ -1538,7 +1659,11 @@ export class LadlesScene extends Phaser.Scene {
         .setPosition(Math.round(actor.x), y)
         .setFlipX(actor.flip)
         .setDepth(
-          actor.acting ? DEPTH.acting : afloat ? DEPTH.water - 0.05 : tier,
+          actor.acting && !sits(actor)
+            ? DEPTH.acting
+            : afloat
+              ? DEPTH.water - 0.05
+              : tier,
         )
       const { height, width } = actor.image
       const shown = actor.clip === null ? height : actor.clip - (y - height)
@@ -1557,13 +1682,91 @@ export class LadlesScene extends Phaser.Scene {
 
   /** Whether someone is at the bottom of a breath, each in their own time. */
   private exhales(actor: Actor, look: string, pose: Pose) {
-    if (this.still.matches || actor.acting) return false
+    if (this.still.matches) return false
+    if (pose === "write" || pose === "wipe") return this.time0 % 0.5 > 0.25
+    if (pose === "hide") return this.time0 % 0.9 > 0.6
+    if (pose === "idle" || pose === "stir")
+      return actor.look === "pertti" && pose === "idle"
+        ? !!CODE[Math.floor(this.time0 * 7) % CODE.length]
+        : this.time0 % 0.5 > 0.25
+    if (actor.acting) return false
     if (isAsleep(actor)) return this.time0 % BREATH > BREATH / 2
     if (pose === "swim") return this.time0 % 0.9 > 0.45
     if (pose !== "sit" && pose !== "stand") return false
     if (!this.textures.get(ATLAS).has(`${look}_${pose}1`)) return false
     const seed = own(actor)
     return (this.time0 + seed) % (BREATH + (seed % 0.8)) > BREATH * 0.6
+  }
+
+  /** Attila's glasses fog over in the heat, and he takes them off to wipe. */
+  private polishes(actor: Actor): Pose | null {
+    if (actor.look !== "attila" || actor.pose !== "sit" || !isInside(actor))
+      return null
+    if (this.still.matches || actor.acting || this.speaker === "attila")
+      return null
+    const since = (this.time0 + 9) % POLISH.every
+    if (since < POLISH.fog) return "fog"
+    return since < POLISH.fog + POLISH.wipe ? "wipe" : null
+  }
+
+  /** Whoever has nothing to do does what they always do then. */
+  private fidgets(actor: Actor): Pose | null {
+    const { look, pose } = actor
+    if (pose !== "sit" && pose !== "stand") return null
+    if (actor.held || actor.walking || actor.acting || this.still.matches)
+      return null
+    if (this.speaker === look) return null
+    const seed = own(actor)
+    const since = (this.time0 + seed * 3) % (RESTLESS.every + (seed % 4))
+    if (since > RESTLESS.s) return null
+    const habit = pose === "sit" ? "idle" : "stir"
+    const outfit = actor.outfit || this.footwear(actor)
+    const frame = `${outfit ? `${look}-${outfit}` : look}_${habit}1`
+    return this.textures.get(ATLAS).has(frame) ? habit : null
+  }
+
+  /** Whether the air is cold enough where someone is for their breath to show. */
+  private isCold({ x, y }: Actor) {
+    if (this.place) return OUTDOORS.includes(this.place) && x > WIDTH
+    return (
+      x > DOOR.x + 6 && x < WIDTH && y > 0 && (x < HUT.left || x > HUT.right)
+    )
+  }
+
+  /** Everyone out in the cold breathes, and faster if they talk or walk. */
+  private renderBreath(dt: number) {
+    if (!this.lively) this.breath.clear()
+    else
+      for (const actor of this.actors.values()) {
+        const { image } = actor
+        const talks = this.talking && this.speaker === actor.look
+        const every = talks ? 0.9 : actor.walking ? 1.5 : BREATH
+        const count = Math.floor((this.time0 + own(actor)) / every)
+        if (count === actor.breaths) continue
+        actor.breaths = count
+        if (!image.visible || image.alpha < 1 || !this.isCold(actor)) continue
+        // Under water there is nothing to breathe.
+        const head = headAt(image.frame)
+        const top = image.y - image.displayHeight * image.originY + head.y
+        if (actor.clip !== null && top + 5 > actor.clip) continue
+        const left = image.x - image.displayWidth * image.originX
+        const mouth = image.flipX
+          ? image.frame.width - 1 - head.x - 8
+          : head.x + 8
+        this.breath.out(
+          { x: Math.round(left + mouth), y: Math.round(top + 5) },
+          image.flipX ? -1 : 1,
+        )
+      }
+    this.breath.step(dt)
+    this.breath.draw(this.breathLayer)
+  }
+
+  /** The needles go for as long as Agda sits still, but for a pause to count. */
+  private knits(actor: Actor) {
+    if (actor.pose !== "sit" || actor.walking || actor.acting) return 0
+    if (this.still.matches || (this.time0 * COUNTS) % 1 > 0.8) return 0
+    return WALK[Math.floor(this.time0 / STITCH) % WALK.length]!
   }
 
   private renderHeld(actor: Actor, held: Phaser.GameObjects.Image) {
@@ -1577,6 +1780,10 @@ export class LadlesScene extends Phaser.Scene {
           : actor.walking
             ? [6, 9 + (Math.floor(this.time0 * 6) % 2)]
             : (HANDS[actor.pose] ?? [9, 13])
+    if (actor.held?.what === "knitting") {
+      const stitch = this.knits(actor)
+      held.setFrame(`held_knitting${stitch ? `_${stitch}` : ""}`)
+    }
     held
       .setPosition(x + (actor.flip ? -dx : dx), y - up)
       .setFlipX(actor.flip)

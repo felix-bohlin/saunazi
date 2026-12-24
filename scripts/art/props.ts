@@ -754,6 +754,22 @@ const knitted = (c: Canvas, x: number, y: number, w: number, h: number) => {
     c.hline(x + 1, row, w - 1, "#d8cce0")
 }
 
+const knitting = (
+  left: readonly [number, number],
+  right: readonly [number, number],
+  tip: readonly [number, number],
+) =>
+  make(13, 12, (c) => {
+    c.line(...left, ...tip, "#e8dcc0")
+    c.line(...right, 5, 5, "#e8dcc0")
+    c.set(...left, "#c8463a")
+    c.set(...right, "#c8463a")
+    knitted(c, 4, 4, 5, 7)
+  })
+
+/** On its side, with the water on its way out to the right. */
+const tipped = bucket(true).laid()
+
 /** What people can have in their hands. The hand is at the middle. */
 const HELD: Record<string, Canvas> = {
   book: make(9, 7, (c) => {
@@ -770,6 +786,7 @@ const HELD: Record<string, Canvas> = {
     c.set(3, 1, "#e8b068")
   }),
   bucket: bucket(true),
+  bucket_tipped: tipped,
   cuffs: make(9, 5, (c) => {
     c.rect(1, 1, 3, 3, P.steelLight)
     c.rect(5, 1, 3, 3, P.steelLight)
@@ -777,11 +794,10 @@ const HELD: Record<string, Canvas> = {
     c.set(6, 2, P.outline)
     c.set(4, 2, P.steel)
   }),
-  knitting: make(13, 12, (c) => {
-    c.line(1, 1, 8, 5, "#e8dcc0")
-    c.line(11, 1, 5, 5, "#e8dcc0")
-    knitted(c, 4, 4, 5, 7)
-  }),
+  knitting: knitting([1, 1], [11, 1], [8, 5]),
+  // The needles cross, the yarn goes round, and they slide apart again.
+  knitting_1: knitting([1, 2], [11, 1], [9, 4]),
+  knitting_2: knitting([2, 1], [10, 2], [7, 5]),
   ladle: make(12, 7, (c) => {
     c.line(1, 1, 7, 3, "#a87a44")
     c.rect(7, 3, 4, 3, P.brass)

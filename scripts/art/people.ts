@@ -6,6 +6,8 @@ export const PERSON_H = 34
 
 export const POSES = [
   "bow",
+  "braced",
+  "caught",
   "climb0",
   "climb1",
   "crouch",
@@ -16,14 +18,20 @@ export const POSES = [
   "elbow1",
   "flee0",
   "flee1",
+  "fog",
   "hide",
+  "hide0",
+  "hide1",
   "hit",
+  "idle",
+  "idle1",
   "lean",
   "leap",
   "push0",
   "push1",
   "reach",
   "rest",
+  "robbed",
   "scoop",
   "sit",
   "sit1",
@@ -33,6 +41,9 @@ export const POSES = [
   "snap",
   "stand",
   "stand1",
+  "startle",
+  "stir",
+  "stir1",
   "swim",
   "swim1",
   "tuck",
@@ -42,7 +53,10 @@ export const POSES = [
   "windup0",
   "windup1",
   "wipe",
+  "wipe1",
   "work",
+  "write",
+  "write1",
 ] as const
 
 export type Pose = (typeof POSES)[number]
@@ -110,6 +124,9 @@ type Look = {
   belly?: number
   extras: Extra[]
   feet: "bare" | "boots" | "clogs" | "socks"
+  /** What they do when they have sat still for a while, or stood up. */
+  habit?: Habit
+  habitUp?: Habit
   hair?: string
   hat: Hat
   hatColors: Pair
@@ -123,6 +140,7 @@ type Look = {
   skin: Pair
   tall: number
   tattoo?: boolean
+  tell?: Tell
   top: Top
   topColors?: Pair
   towel: Pair
@@ -140,6 +158,8 @@ const BASE = {
   agda: {
     extras: ["brows", "scarf"],
     feet: "bare",
+    habit: "rub",
+    habitUp: "rub",
     hair: "#d9d3c6",
     hat: "fur",
     hatColors: ["#9a8672", "#6a5a4a"],
@@ -148,6 +168,7 @@ const BASE = {
     palms: "#d8584a",
     skin: SKIN.pale,
     tall: -3,
+    tell: "cross",
     top: "swimsuit",
     topColors: ["#35508c", "#22345f"],
     towel: ["#35508c", "#22345f"],
@@ -224,11 +245,14 @@ const BASE = {
   kallfors: {
     extras: ["brows", "scar"],
     feet: "clogs",
+    habit: "count",
+    habitUp: "count",
     hair: "#2a2a30",
     hat: "slick",
     hatColors: ["#34343e", "#1f1f27"],
     skin: SKIN.fair,
     tall: 2,
+    tell: "hair",
     top: "none",
     towel: [P.birch, P.whiteShade],
     towelStripe: P.navy,
@@ -237,11 +261,14 @@ const BASE = {
   elseMarie: {
     extras: [],
     feet: "boots",
+    habit: "blow",
+    habitUp: "blow",
     hair: "#c89a4a",
     hat: "beanie",
     hatColors: ["#d8a234", "#a87a20"],
     skin: SKIN.fair,
     tall: -1,
+    tell: "collar",
     top: "coat",
     topColors: ["#5b7a52", "#3f573a"],
     towel: ["#3a3c44", "#2a2c32"],
@@ -252,6 +279,7 @@ const BASE = {
     apron: ["#ece2c8", "#b9a67e"],
     extras: [],
     feet: "boots",
+    habitUp: "apron",
     hair: "#4a3322",
     hat: "cap",
     hatColors: ["#6a6a76", "#43434d"],
@@ -267,12 +295,15 @@ const BASE = {
     belly: 3,
     extras: ["brows"],
     feet: "bare",
+    habit: "fan",
+    habitUp: "hug",
     hair: "#8a5a3a",
     hat: "tufts",
     hatColors: ["#8a5a3a", "#5f3c26"],
     paper: true,
     skin: ["#f0a088", "#cf7a62"],
     tall: 0,
+    tell: "clutch",
     top: "none",
     towel: [P.white, P.whiteShade],
     towelStripe: P.brass,
@@ -296,6 +327,7 @@ const BASE = {
     belly: 1,
     extras: ["walrus", "redNose"],
     feet: "boots",
+    habitUp: "nose",
     hair: "#6b4426",
     hat: "cap",
     hatColors: ["#34497c", "#1e2c4c"],
@@ -323,11 +355,14 @@ const BASE = {
     belly: 3,
     extras: ["walrus", "brows"],
     feet: "bare",
+    habit: "tap",
+    habitUp: "hug",
     hair: "#d9d3c6",
     hat: "tufts",
     hatColors: ["#d9d3c6", "#a8a196"],
     skin: SKIN.rosy,
     tall: -2,
+    tell: "knees",
     top: "none",
     towel: [P.white, P.whiteShade],
     towelStripe: "#2f6fd0",
@@ -389,11 +424,14 @@ const BASE = {
   vivi: {
     extras: ["lipstick"],
     feet: "bare",
+    habit: "pat",
+    habitUp: "hug",
     hat: "turban",
     hatColors: ["#c05a98", "#7d3560"],
     hips: 2,
     skin: SKIN.fair,
     tall: 1,
+    tell: "throat",
     top: "swimsuit",
     topColors: ["#b04a88", "#733457"],
     towel: ["#b04a88", "#733457"],
@@ -525,6 +563,8 @@ const CHANGES: Record<string, { look: Look; poses: readonly Pose[] }> = {
   "kallfors-barefoot": {
     look: { ...BASE.kallfors, feet: "bare" },
     poses: [
+      "braced",
+      "caught",
       "doze",
       "doze1",
       "hit",
@@ -532,6 +572,7 @@ const CHANGES: Record<string, { look: Look; poses: readonly Pose[] }> = {
       "sit",
       "slip",
       "stand",
+      "startle",
       "walk0",
       "walk1",
       "work",
@@ -572,21 +613,41 @@ const CHANGES: Record<string, { look: Look; poses: readonly Pose[] }> = {
   },
   "vivi-shawl": {
     look: { ...BASE.vivi, shawl: ["#e8dcc0", "#a8946c"] },
-    poses: ["stand", "walk0", "walk1"],
+    poses: ["sit", "stand", "walk0", "walk1"],
   },
   "vivi-teary": {
     look: { ...BASE.vivi, extras: ["lipstick", "tears"] },
-    poses: ["hide", "sit", "stand", "walk0", "walk1"],
+    poses: [
+      "caught",
+      "hide",
+      "hide0",
+      "hide1",
+      "sit",
+      "stand",
+      "startle",
+      "walk0",
+      "walk1",
+    ],
   },
 }
 
+/** What someone does with their hands when they are caught in a lie. */
+type Tell = "clutch" | "collar" | "cross" | "hair" | "knees" | "throat"
+
+/** What they do with them when there is nothing to do. */
+type Habit =
+  "apron" | "blow" | "count" | "fan" | "hug" | "nose" | "pat" | "rub" | "tap"
+
 type Arms =
+  | Habit
+  | Tell
   | "counter"
   | "down"
   | "drink"
   | "elbowDown"
   | "elbowUp"
   | "forward"
+  | "guard"
   | "hide"
   | "raise"
   | "seated"
@@ -595,6 +656,7 @@ type Arms =
   | "swing"
   | "up"
   | "wipe"
+  | "write"
 
 type Legs =
   | "asleep"
@@ -609,12 +671,15 @@ type Legs =
   | "walk1"
   | "walk2"
 
-type Mood = "asleep" | "calm" | "grin" | "ouch" | "snoring"
+type Mood = "alarm" | "asleep" | "calm" | "grin" | "ouch" | "snoring"
 
 type Rig = { arms: Arms; legs: Legs; mood: Mood }
 
 const RIGS: Record<Pose, Rig> = {
   bow: { arms: "down", legs: "stand", mood: "calm" },
+  braced: { arms: "hair", legs: "stand", mood: "calm" },
+  // The arms are each person's own, as their `tell` says.
+  caught: { arms: "seated", legs: "seated", mood: "calm" },
   climb0: { arms: "raise", legs: "walk0", mood: "calm" },
   climb1: { arms: "down", legs: "walk1", mood: "calm" },
   crouch: { arms: "swing", legs: "crouch", mood: "calm" },
@@ -625,14 +690,21 @@ const RIGS: Record<Pose, Rig> = {
   elbow1: { arms: "elbowDown", legs: "crouch", mood: "asleep" },
   flee0: { arms: "up", legs: "walk0", mood: "ouch" },
   flee1: { arms: "up", legs: "walk1", mood: "ouch" },
+  fog: { arms: "seated", legs: "seated", mood: "calm" },
   hide: { arms: "hide", legs: "seated", mood: "calm" },
+  hide0: { arms: "hide", legs: "seated", mood: "asleep" },
+  hide1: { arms: "hide", legs: "seated", mood: "calm" },
   hit: { arms: "up", legs: "jump", mood: "ouch" },
+  // The arms are each person's own here too, as `habit` and `habitUp` say.
+  idle: { arms: "seated", legs: "seated", mood: "calm" },
+  idle1: { arms: "seated", legs: "seated", mood: "calm" },
   lean: { arms: "seated", legs: "seated", mood: "calm" },
   leap: { arms: "up", legs: "jump", mood: "grin" },
   push0: { arms: "down", legs: "lying", mood: "grin" },
   push1: { arms: "down", legs: "lying", mood: "ouch" },
   reach: { arms: "raise", legs: "stand", mood: "calm" },
   rest: { arms: "seated", legs: "seated", mood: "asleep" },
+  robbed: { arms: "down", legs: "asleep", mood: "snoring" },
   scoop: { arms: "forward", legs: "crouch", mood: "calm" },
   sit: { arms: "seated", legs: "seated", mood: "calm" },
   sit1: { arms: "seated", legs: "seated", mood: "calm" },
@@ -642,6 +714,9 @@ const RIGS: Record<Pose, Rig> = {
   snap: { arms: "forward", legs: "stand", mood: "grin" },
   stand: { arms: "down", legs: "stand", mood: "calm" },
   stand1: { arms: "down", legs: "stand", mood: "calm" },
+  startle: { arms: "guard", legs: "seated", mood: "alarm" },
+  stir: { arms: "down", legs: "stand", mood: "calm" },
+  stir1: { arms: "down", legs: "stand", mood: "calm" },
   swim: { arms: "swim", legs: "swim", mood: "calm" },
   swim1: { arms: "stroke", legs: "swim", mood: "calm" },
   tuck: { arms: "seated", legs: "seated", mood: "asleep" },
@@ -651,7 +726,10 @@ const RIGS: Record<Pose, Rig> = {
   windup0: { arms: "raise", legs: "stand", mood: "grin" },
   windup1: { arms: "raise", legs: "stand", mood: "grin" },
   wipe: { arms: "wipe", legs: "seated", mood: "calm" },
+  wipe1: { arms: "wipe", legs: "seated", mood: "calm" },
   work: { arms: "forward", legs: "stand", mood: "calm" },
+  write: { arms: "write", legs: "stand", mood: "calm" },
+  write1: { arms: "write", legs: "stand", mood: "calm" },
 }
 
 const CENTER = 14
@@ -671,7 +749,7 @@ type Layout = {
 }
 
 /** The poses in which someone has just breathed out, and what they are from. */
-const EXHALED: readonly Pose[] = ["sit1", "stand1"]
+const EXHALED: readonly Pose[] = ["hide1", "sit1", "stand1"]
 
 const layout = (look: Look, pose: Pose): Layout => {
   const at = inhaled(look, pose)
@@ -727,7 +805,9 @@ const inhaled = (look: Look, pose: Pose): Layout => {
     const torsoH = 4 + Math.max(-1, Math.min(1, look.tall))
     const torsoY = towelY - torsoH
     // The chin sinks towards the chest, and a little further with each breath.
-    const nod = pose === "doze" ? 1 : pose === "doze1" ? 2 : 0
+    // Some would rather sink between their own shoulders.
+    const sinks = pose === "caught" && look.tell === "knees"
+    const nod = pose === "doze" ? 1 : pose === "doze1" || sinks ? 2 : 0
     return {
       back,
       front,
@@ -801,6 +881,14 @@ const head = (c: Canvas, look: Look, at: Layout, mood: Mood) => {
     c.rect(x + 5, y + 5, 2, 2, P.outline)
     return
   }
+  if (mood === "alarm") {
+    c.rect(x + 2, y + 2, 2, 2, P.white)
+    c.rect(x + 6, y + 2, 2, 2, P.white)
+    c.set(x + 3, y + 3, P.outline)
+    c.set(x + 7, y + 3, P.outline)
+    c.rect(x + 5, y + 5, 1, 2, P.outline)
+    return
+  }
   if (mood === "asleep" || mood === "snoring") {
     // Closed lids. The brows are left out, or they look like sunglasses.
     const lid = mix(shade, P.outline, 0.6)
@@ -827,6 +915,7 @@ const face = (c: Canvas, look: Look, at: Layout, mood: Mood) => {
   const hair = look.hair ?? P.outline
   const mouth = mood === "calm" ? dark(hair) : P.outline
   const asleep = mood === "asleep" || mood === "snoring"
+  const brow = mood === "alarm" ? 1 : 2
   for (const extra of look.extras) {
     switch (extra) {
       case "beard":
@@ -851,8 +940,8 @@ const face = (c: Canvas, look: Look, at: Layout, mood: Mood) => {
         break
       case "brows":
         if (asleep) break
-        c.hline(x + 2, y + 2, 2, dark(hair))
-        c.hline(x + 6, y + 2, 2, dark(hair))
+        c.hline(x + 2, y + brow, 2, dark(hair))
+        c.hline(x + 6, y + brow, 2, dark(hair))
         break
       case "handlebar":
         c.hline(x + 3, y + 5, 6, "#ded8c8")
@@ -860,8 +949,13 @@ const face = (c: Canvas, look: Look, at: Layout, mood: Mood) => {
         c.set(x + 9, y + 4, "#ded8c8")
         break
       case "lipstick":
-        c.hline(x + 5, y + 5, 2, mood === "ouch" ? P.outline : "#d23c56")
-        if (!asleep) c.set(x + 2, y + 2, P.outline)
+        c.hline(
+          x + 5,
+          y + 5,
+          2,
+          mood === "ouch" || mood === "alarm" ? P.outline : "#d23c56",
+        )
+        if (!asleep) c.set(x + 2, y + brow, P.outline)
         break
       case "monocle":
         c.rect(x + 6, y + 2, 2, 2, "#dff3ff")
@@ -1419,7 +1513,17 @@ const apron = (c: Canvas, look: Look, at: Layout, legs: Legs) => {
 }
 
 const arms = (c: Canvas, look: Look, at: Layout, pose: Pose) => {
-  const arm = RIGS[pose].arms
+  const own =
+    pose === "caught"
+      ? look.tell
+      : pose === "idle" || pose === "idle1"
+        ? look.habit
+        : pose === "stir" || pose === "stir1"
+          ? look.habitUp
+          : undefined
+  const arm = own ?? RIGS[pose].arms
+  /** The second picture of a habit, a pixel or so from the first. */
+  const beat = pose === "idle1" || pose === "stir1" ? 1 : 0
   const [skin, shade] = look.skin
   const sleeved = ["camo", "coat", "robe", "stripes"].includes(look.top)
   const [sleeve, sleeveShade] = sleeved
@@ -1495,6 +1599,85 @@ const arms = (c: Canvas, look: Look, at: Layout, pose: Pose) => {
       if (look.watch) c.set(armX, y + 2, look.watch)
       if (look.tattoo) c.set(armX, y + 1, "#3f5f86")
       break
+    case "apron":
+      // Dries the hands on it, one over the other.
+      drop(rear, reach - 1, sleeveShade, shade)
+      c.vline(near, y + 1, 3, sleeve)
+      c.hline(near - 2, y + 4 + beat, 3, sleeve)
+      c.rect(near - 4 + beat, y + 4 + beat, 2, 2, hand)
+      c.set(near - 3 + beat, y + 6 + beat, shade)
+      break
+    case "blow":
+      // Warm breath into cold hands.
+      drop(rear, 2, sleeveShade, shade)
+      c.line(near, y + 2, near + 1, y, sleeve)
+      c.rect(at.headX + 8, at.headY + 5 - beat, 2, 2, hand)
+      c.set(at.headX + 9, at.headY + 7 - beat, shade)
+      break
+    case "count":
+      // On the fingers, so that nothing is left out.
+      drop(rear, reach - 1, sleeveShade, shade)
+      c.line(near, y + 2, near + 2, y + 1, sleeve)
+      c.rect(near + 2, y - 1, 2, 2, hand)
+      c.set(near + 2 + beat, y - 2, hand)
+      break
+    case "fan":
+      drop(rear, reach - 1, sleeveShade, shade)
+      c.line(armX, y + 1, at.headX + 10, y - 1, sleeve)
+      c.rect(at.headX + 10, at.headY + 3 + beat * 2, 1, 3, hand)
+      break
+    case "hug":
+      // Rubs the arms, up and down.
+      c.vline(rear, y + 1, 3, shade)
+      c.vline(near, y + 1, 3, skin)
+      c.hline(at.back, y + 2, look.width, dark(shade))
+      c.hline(at.back, y + 3, look.width, skin)
+      c.rect(at.back, y + 1 + beat, 1, 2, hand)
+      c.rect(at.front, y + 2 - beat, 1, 2, hand)
+      break
+    case "nose":
+      drop(rear, reach, sleeveShade, shade)
+      c.line(near, y + 1, near + 1, y - 1, sleeve)
+      c.rect(at.headX + 8, at.headY + 4 + beat, 2, 2, hand)
+      break
+    case "pat":
+      // The turban has to sit just so.
+      drop(rear, reach - 1, sleeveShade, shade)
+      c.line(near, y + 1, near + 2, y - 2, sleeve)
+      c.line(near + 2, y - 3, at.headX + 9, at.headY, sleeve)
+      c.rect(at.headX + 8, at.headY - 1 - beat, 2, 2, hand)
+      break
+    case "rub":
+      // The palms still sting.
+      drop(rear, reach - 1, sleeveShade, shade)
+      c.vline(near, y + 1, 2, skin)
+      c.hline(near, y + 3, 2, skin)
+      c.rect(near + 1 + beat, y + 2, 2, 1, hand)
+      c.rect(near + 2 - beat, y + 3, 2, 1, hand)
+      break
+    case "tap":
+      // Short and long, with one finger on the knee.
+      drop(rear, reach - 1, sleeveShade, shade)
+      c.line(armX, y + 1, armX + 2, y + 3 - beat, sleeve)
+      c.rect(armX + 3, y + 3 - beat, 2, 1, hand)
+      break
+    case "clutch":
+      // Both hands press the towel, and what is in it, to the belly.
+      drop(rear, 2, sleeveShade, shade)
+      c.line(rear, y + 2, armX - 2, y + 3, shade)
+      c.rect(armX - 2, y + 1, 5, 5, look.towel[0])
+      c.vline(armX - 2, y + 1, 5, look.towel[1])
+      c.hline(armX, y + 5, 3, look.towel[1])
+      c.vline(armX - 3, y + 1, 2, sleeve)
+      c.rect(armX - 1, y + 2, 2, 1, hand)
+      c.rect(armX + 1, y + 4, 2, 1, hand)
+      break
+    case "collar":
+      // Pulls the collar up over the chin.
+      drop(rear, reach - 1, sleeveShade, shade)
+      c.vline(near, y, 3, sleeve)
+      c.set(near, y - 1, sleeve)
+      break
     case "counter":
       // The near arm goes back while the far one goes forward.
       c.set(near, y + 1, sleeveShade)
@@ -1502,6 +1685,55 @@ const arms = (c: Canvas, look: Look, at: Layout, pose: Pose) => {
       edge(reach - 1)
       drop(armX - 1, reach - 1, sleeve, hand)
       c.set(armX - 2, y + reach - 1, hand)
+      break
+    case "cross":
+      // The palms go in under the arms, where nobody sees them.
+      c.vline(rear, y + 1, 2, shade)
+      c.vline(near, y + 1, 2, skin)
+      c.rect(at.back, y + 2, look.width, 2, skin)
+      c.hline(at.back, y + 4, look.width, dark(shade))
+      c.line(at.back + 1, y + 3, at.front - 1, y + 2, dark(shade))
+      break
+    case "guard":
+      // Both hands fly up in front of the chest.
+      c.line(rear, y + 2, rear - 1, y, sleeveShade)
+      c.set(rear - 1, y - 1, shade)
+      c.line(armX, y + 2, armX + 2, y, sleeve)
+      c.rect(armX + 2, y - 2, 1, 2, hand)
+      break
+    case "hair":
+      // Every hair back in its place.
+      drop(rear, reach - 1, sleeveShade, shade)
+      c.line(near, y + 1, near + 2, y - 2, sleeve)
+      c.line(near + 2, y - 3, at.headX + 8, at.headY, sleeve)
+      c.rect(at.headX + 5, at.headY - 1, 3, 1, hand)
+      break
+    case "knees":
+      drop(rear, reach - 1, sleeveShade, shade)
+      // The shoulders come up to the ears.
+      c.hline(at.back, y - 1, 2, skin)
+      c.hline(at.front - 1, y - 1, 2, skin)
+      c.line(armX, y + 1, armX + 3, y + 4, sleeve)
+      c.rect(armX + 3, y + 4, 2, 1, hand)
+      break
+    case "throat":
+      drop(rear, reach - 1, sleeveShade, shade)
+      c.vline(near, y, 3, sleeve)
+      c.hline(at.front - 1, y, 2, hand)
+      c.hline(at.front - 2, y - 1, 2, hand)
+      break
+    case "write":
+      // The pen goes to and fro over the page.
+      drop(rear, reach, sleeveShade, shade)
+      c.hline(near, y + 2, pose === "write" ? 3 : 4, sleeve)
+      c.set(near + (pose === "write" ? 3 : 4), y + 2, hand)
+      c.line(
+        near + (pose === "write" ? 3 : 4),
+        y + 3,
+        near + (pose === "write" ? 4 : 5),
+        y + 1,
+        "#e8dcc0",
+      )
       break
     case "elbowDown":
       // The elbow is the lowest point, with the fist tucked in above it.
@@ -1534,6 +1766,19 @@ const arms = (c: Canvas, look: Look, at: Layout, pose: Pose) => {
       if (look.watch) c.set(armX, y + reach - 2, look.watch)
       break
     case "wipe":
+      if (look.extras.includes("roundGlasses")) {
+        // Holds them out in front, and rubs one glass and then the other.
+        const glass = pose === "wipe1" ? 3 : 0
+        drop(rear, 2, sleeveShade, shade)
+        c.hline(near, y + 1, 3, sleeve)
+        c.rect(near + 3, y - 1, 2, 2, "#cfeaff")
+        c.rect(near + 6, y - 1, 2, 2, "#cfeaff")
+        c.set(near + 5, y - 1, P.outline)
+        c.hline(near + 1, y + 2, 3 + glass, sleeve)
+        c.rect(near + 3 + glass, y, 2, 3, look.towelStripe ?? look.towel[0])
+        c.set(near + 3 + glass, y + 2, hand)
+        break
+      }
       drop(rear, reach - 1, sleeveShade, shade)
       c.vline(at.headX + 10, at.headY + 3, y + 2 - at.headY - 3, sleeve)
       c.hline(armX, y + 1, at.headX + 11 - armX, sleeve)
@@ -1588,7 +1833,21 @@ const cloth = (c: Canvas, look: Look, at: Layout, pose: Pose) => {
   const { back, front, headX, headY, torsoY } = at
   const [towel, fold] = look.towel
   const hand = look.palms ?? light(look.skin[0])
-  if (pose === "hide") {
+  if (pose === "caught" && look.tell === "collar") {
+    const [coat, shade] = look.topColors ?? look.towel
+    c.rect(headX, torsoY - 3, 9, 4, coat)
+    c.hline(headX, torsoY - 3, 9, look.trim ?? light(coat))
+    c.vline(headX, torsoY - 2, 3, shade)
+    c.rect(headX + 7, torsoY - 2, 2, 2, hand)
+  }
+  if (pose === "hide0") {
+    // On its way up from the lap.
+    c.rect(headX + 3, torsoY - 1, 6, 5, P.white)
+    c.vline(headX + 5, torsoY, 4, P.whiteShade)
+    c.set(headX + 8, torsoY, hand)
+    c.set(headX + 3, torsoY, hand)
+  }
+  if (pose === "hide" || pose === "hide1") {
     const [linen, shade] = [P.white, P.whiteShade]
     c.rect(headX + 2, headY + 1, 7, 8, linen)
     c.vline(headX + 4, headY + 3, 6, shade)
@@ -1596,7 +1855,7 @@ const cloth = (c: Canvas, look: Look, at: Layout, pose: Pose) => {
     c.rect(headX + 3, headY + 4, 2, 2, hand)
     c.rect(headX + 7, headY + 4, 2, 2, hand)
   }
-  if (pose === "wipe") {
+  if (pose === "wipe" && !look.extras.includes("roundGlasses")) {
     c.rect(headX + 5, headY, 6, 3, towel)
     c.hline(headX + 5, headY + 2, 5, fold)
     c.rect(headX + 9, headY + 1, 2, 2, hand)
@@ -1628,6 +1887,7 @@ export const drawPerson = (look: Look, pose: Pose) => {
   const { legs, mood } = RIGS[pose]
   const at = layout(look, pose)
   const c = new Canvas(PERSON_W, PERSON_H)
+  if (pose === "robbed") look = { ...look, paper: false }
   if (legs === "asleep") {
     const belly = (look.belly ?? 0) - (pose === "sleep1" ? 1 : 0)
     sleepingBody(c, { ...look, belly }, at)
@@ -1643,13 +1903,29 @@ export const drawPerson = (look: Look, pose: Pose) => {
     apron(c, look, at, legs)
     arms(c, look, at, pose)
   }
-  head(c, look, at, mood)
+  const up = new Canvas(PERSON_W, PERSON_H)
+  const away = pose === "caught" && look.tell === "throat"
+  const polishing = pose === "wipe" || pose === "wipe1"
+  const bared = polishing
+    ? {
+        ...look,
+        extras: look.extras.filter((extra) => extra !== "roundGlasses"),
+      }
+    : look
+  head(up, bared, at, mood)
   // Hats sit over hair and brows, but beards and glasses sit over both.
-  hat(c, look, at)
-  face(c, look, at, mood)
+  hat(up, bared, at)
+  face(up, bared, at, mood)
+  if (pose === "fog")
+    for (const x of [3, 6])
+      up.rect(at.headX + x, at.headY + 2, 2, 2, P.whiteShade)
+  // A head that looks away turns around its own middle.
+  if (away) c.blit(up.mirrored(), at.headX * 2 + 8 - PERSON_W, 0)
+  else c.blit(up, 0, 0)
   cloth(c, look, at, pose)
   if (pose === "slip") return withOutline(bent(c, at, -1))
-  return withOutline(pose === "bow" || pose === "lean" ? bent(c, at) : c)
+  const bows = ["bow", "lean", "write", "write1"].includes(pose)
+  return withOutline(bows ? bent(c, at) : c)
 }
 
 const headAt = (look: Look, pose: Pose) => {
@@ -1670,9 +1946,13 @@ const NIGHT = [
   "vivi",
 ]
 
+const RESTLESS = NIGHT.filter((name) => name !== "attila")
+
 /** Poses that only some have a use for, which keeps the atlas small. */
 const ONLY: Partial<Record<Pose, readonly string[]>> = {
   bow: ["kallfors"],
+  braced: [],
+  caught: ["agda", "elseMarie", "kallfors", "kullberg", "pertti", "vivi"],
   climb0: ["agda", "elseMarie"],
   climb1: ["agda", "elseMarie"],
   crouch: NIGHT,
@@ -1683,31 +1963,43 @@ const ONLY: Partial<Record<Pose, readonly string[]>> = {
   // Only the old game had use for these.
   flee0: [],
   flee1: [],
+  fog: ["attila"],
   hide: [],
+  hide0: [],
+  hide1: [],
   hit: [],
+  idle: RESTLESS.filter((name) => name !== "keeper" && name !== "kling"),
+  idle1: RESTLESS.filter((name) => name !== "keeper" && name !== "kling"),
   lean: [],
   leap: ["agda"],
   push0: [],
   push1: [],
   reach: ["keeper"],
   rest: ["attila"],
-  scoop: ["keeper"],
+  robbed: ["kullberg"],
+  scoop: ["keeper", "kling"],
   sit1: NIGHT,
   sleep: ["kullberg", "pertti"],
   sleep1: ["kullberg", "pertti"],
   slip: [],
   snap: [],
   stand1: NIGHT,
+  startle: ["agda", "elseMarie", "kallfors", "kullberg", "pertti", "vivi"],
+  stir: RESTLESS,
+  stir1: RESTLESS,
   swim1: ["agda"],
   tuck: ["agda"],
   walk2: NIGHT,
-  wipe: ["kullberg"],
+  wipe: ["attila", "kullberg"],
+  wipe1: ["attila"],
+  write: ["kallfors"],
+  write1: ["kallfors"],
 }
 
 /** What goes with a pose in another outfit, so that it moves as well. */
 const ALONG: Partial<Record<Pose, readonly Pose[]>> = {
-  sit: ["sit1", "crouch"],
-  stand: ["stand1"],
+  sit: ["sit1", "crouch", "idle", "idle1"],
+  stand: ["stand1", "stir", "stir1"],
   walk0: ["walk2"],
 }
 

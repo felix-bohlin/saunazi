@@ -2,7 +2,15 @@ import { FLOOR_Y } from "./layout.ts"
 import { bun, glasses, prints } from "./art.ts"
 import { GAME_TITLE, THURSDAY } from "./chapters.ts"
 import { FROM } from "./ear.ts"
-import { breakIce, climbOut, give, pay, plunge, surface } from "./moments.ts"
+import {
+  breakIce,
+  climbOut,
+  give,
+  pay,
+  plunge,
+  surface,
+  writeLog,
+} from "./moments.ts"
 import { SPOT } from "./scene.ts"
 import { arrange, backdrop, floor, stage, type Ctx } from "./stage.ts"
 import { type Observation, type Speaker } from "./story.ts"
@@ -619,7 +627,7 @@ export const prologue = (ctx: Ctx) => {
             ? "Ha! Ja, det gör jag verkligen. Tre skopor."
             : "Ha! Ja, till tredje brädan från kaminen, varenda gång.",
         )
-        scene.cast("attila", SPOT.hutBench, "rest")
+        await story.walk("attila", SPOT.hutBench, "rest")
       },
     },
     {
@@ -690,12 +698,12 @@ export const prologue = (ctx: Ctx) => {
           people: evening,
         })
         const ticking = story.ticking("21:20", "21:28", 160)
-        scene.setPose("kallfors", "work")
+        const writing = writeLog(scene)
         await story.narrate(
           "Han skriver långsamt en rad i sällskapets loggbok. Sedan torkar han bläcket med läskpapper, slår igen boken och tittar på klockan.",
         )
         await ticking
-        scene.setPose("kallfors", "stand")
+        await writing
         await story.say(
           "kallfors",
           "Tack ska ni ha, badmästarn. Allt är i sin ordning.",
@@ -866,9 +874,8 @@ export const prologue = (ctx: Ctx) => {
           await story.wait(1500)
           const fold = async () => {
             await story.wait(1600)
-            scene.setShade("folding")
-            await story.wait(900)
             scene.setShade("folded")
+            await story.wait(2000)
           }
           const folding = fold()
           await story.narrate(
@@ -879,13 +886,14 @@ export const prologue = (ctx: Ctx) => {
           scene.focus(ladder)
           story.gain("sawFolding", true)
           scene.setShade("turned")
-          await story.wait(700)
+          await story.wait(1100)
           await story.narrate(
             "Skuggan vänder på huvudet. I samma stund är det någon som tar dig i armen.",
           )
           scene.setShade(null)
           scene.focus(null)
-          scene.cast("agda", { x: 226, y: FLOOR_Y }, "stand", true)
+          scene.cast("agda", { x: 262, y: FLOOR_Y }, "stand", true)
+          await story.walk("agda", { x: 226, y: FLOOR_Y }, "stand", true)
           await story.say(
             "agda",
             "Det är bara någon som tar sig ett dopp, lilla vän. Gå in igen innan du fryser.",
@@ -894,7 +902,7 @@ export const prologue = (ctx: Ctx) => {
           await story.narrate(
             "Hon drar in dig och stänger dörren. Någon i träskor kommer fram och stannar utanför. Du hinner räkna till tio innan stegen försvinner igen.",
           )
-          scene.cast("agda", SPOT.agdaCrate, "sit", true)
+          void story.walk("agda", SPOT.agdaCrate, "sit", true)
         } else {
           await story.caption(
             "[någon går förbi vedboden och stannar utanför dörren]",

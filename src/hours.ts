@@ -1,5 +1,6 @@
 import { channel, hands, ledger, poem } from "./art.ts"
 import { FLOOR_Y } from "./layout.ts"
+import { hideFace, lookAway, takePaper } from "./moments.ts"
 import { suspected } from "./paths.ts"
 import { SPOT } from "./scene.ts"
 import { DOOR } from "./scenery.ts"
@@ -828,10 +829,9 @@ export const ch2 = async (ctx: Ctx) => {
   story.gain("kullbergRustle")
   scene.setBase(null)
   await story.task("Fyll hinken vid stegen", SPOT.ladder, { act: "fill" })
-  scene.cast("vivi", floor(SPOT.saunaDoor.x + 20))
   scene.dress("vivi", "shawl")
-  scene.fume("vivi")
   await story.walk("vivi", floor(SPOT.ladder.x - 16))
+  scene.fume("vivi")
   await story.narrate(
     "Vivi har följt efter dig ut. Hon har sjalen om axlarna och det ryker om henne i kylan.",
   )
@@ -911,9 +911,7 @@ export const ch3 = async (ctx: Ctx) => {
     x: lower(1).x,
     y: SPOT.deck.y,
   })
-  story.sound("scratch", 0.5)
-  scene.setPose("kullberg", "sit")
-  scene.hold("keeper", "paper")
+  await takePaper(scene)
   await story.say("kullberg", "Va? Det där är mitt! Eller… jag hittade det!")
   await story.narrate(
     "Det är en dikt på ett hopvikt papper. Överst står det ”Till fröken S.”",
@@ -932,12 +930,12 @@ export const ch3 = async (ctx: Ctx) => {
   )
   await story.say("vivi", "Och jag sa åt honom att sluta förfölja mig.")
   scene.hold("keeper", null)
-  scene.setPose("vivi", "hide")
-  scene.turn("left", "agda", "kullberg", "pertti")
+  void lookAway(scene, "left", "pertti", "kullberg", "agda")
+  await hideFace(scene, true)
   await story.narrate(
     "Vivi drar handduken över ansiktet. Alla tittar åt ett annat håll.",
   )
-  scene.turn("right", "agda", "kullberg", "pertti")
+  void lookAway(scene, "right", "agda", "pertti", "kullberg")
   await story.deduce(
     "Vem har skrivit dikten? Välj två ledtrådar.",
     "poem",
@@ -952,7 +950,7 @@ export const ch3 = async (ctx: Ctx) => {
   await story.thought(
     "Attila var ingen spion. Han var bara kär. Varför skulle någon vilja döda honom?",
   )
-  scene.setPose("vivi", "sit")
+  await hideFace(scene, false)
   await story.say(
     "kullberg",
     "Kär i hemlighet, och så körde han Tesla. Stackars karl.",

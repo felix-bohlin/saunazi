@@ -45,7 +45,14 @@ import { copyText } from "./clipboard.ts"
 import { Journal } from "./journal.ts"
 import { chooseLanguage, other, place, t, type Values } from "./language.ts"
 import { Ladle } from "./ladle.ts"
-import { chore, ontoStones, throwLadle, type Chore } from "./moments.ts"
+import {
+  caught,
+  chore,
+  ontoStones,
+  stung,
+  throwLadle,
+  type Chore,
+} from "./moments.ts"
 import { Moves } from "./moves.ts"
 import { paginate } from "./pages.ts"
 import { faceCrop } from "./people.ts"
@@ -1645,9 +1652,12 @@ export class Story {
         testimony.narrow()
       if (outcome.kind === "proof") {
         await this.cutIn()
+        if (statement.who === "gunde") this.scene.flap()
+        else await caught(this.scene, statement.who)
         await outcome.hit.run(id)
       } else if (outcome.kind === "dent") {
         sfx("tell", 0.6)
+        if (statement.who !== "gunde") stung(this.scene, statement.who)
         await outcome.hit.run(id)
         if (!this.flags.dented) {
           this.happened("dented")

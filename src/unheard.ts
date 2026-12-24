@@ -1,10 +1,10 @@
 import { bun } from "./art.ts"
 import { FRIDAY, NEXT_THURSDAY } from "./chapters.ts"
 import { forced, elseMarieLocked, voices, type Ending } from "./paths.ts"
-import { plunge } from "./moments.ts"
+import { give, layCoin, plunge, sinkHat, throwLadle } from "./moments.ts"
 import { SPOT } from "./scene.ts"
 import { finish, type Outcome } from "./shots.ts"
-import { after, floor, stage, type Ctx } from "./stage.ts"
+import { after, comeIn, floor, goOut, stage, type Ctx } from "./stage.ts"
 import { onRecord, secretKrona, wordOfKallfors, type Dawn } from "./thursday.ts"
 
 const HEARD = [
@@ -69,15 +69,17 @@ export const swim = async (
   // Whoever is stuck by the ladder is in her way, so she goes over him.
   await plunge(scene, 38)
   await story.wait(600)
-  scene.float(null)
+  await sinkHat(scene)
   scene.remove("agda")
+  // Nobody looks her way right now.
+  if (elseMarieLocked(story.flags))
+    void story.walk("vivi", SPOT.keyBoard, "work")
   void story.walk("kling", floor(left), "stand", false)
   scene.hold("kling", "towel")
   await story.narrate(
     "Kling står vid stegen med en handduk och väntar i en kvart. Kallfors räknar sekunderna, men till slut ger han upp.",
   )
   if (elseMarieLocked(story.flags)) {
-    scene.cast("vivi", SPOT.keyBoard, "work")
     await story.narrate(
       "Medan alla tittar på vaken står Vivi vid nyckelskåpet. En stund senare är omklädningsrummet tomt.",
     )
@@ -124,9 +126,13 @@ export const empty = async (
   await story.say("keeper", "Får jag kasta på?")
   await story.wait(1500)
   for (const throwIt of "..-") {
-    story.sound("schhh", throwIt === "-" ? 1 : 0.4)
-    await story.wait(throwIt === "-" ? 700 : 320)
+    const long = throwIt === "-"
+    await throwLadle(scene, long ? 1 : 0.5)
+    story.sound("schhh", long ? 1 : 0.4)
+    scene.puff(long ? 2 : 1)
+    await story.wait(long ? 500 : 120)
   }
+  scene.hold("keeper", null)
   await story.narrate(
     "Handen gör det av sig själv. Kort, kort, långt. Det betyder: är vi ensamma?",
   )
@@ -135,7 +141,7 @@ export const empty = async (
     "Häng tillbaka skopan.",
   ])
   if (answer === 0) {
-    scene.cast("keeper", SPOT.stove, "work", true)
+    await story.walk("keeper", SPOT.stove, "work", true)
     await story.morse(
       "-.--",
       "Hur svarade Vivi när Pertti undrade om de var ensamma?",
@@ -143,7 +149,7 @@ export const empty = async (
         await story.narrate("Handen tvekar. Långt, kort, långt, långt.")
       },
     )
-    scene.cast("keeper", SPOT.bucket)
+    await story.walk("keeper", SPOT.bucket)
     await story.wait(900)
     await story.narrate("Ja.")
   } else
@@ -215,8 +221,7 @@ export const accident = async (
     "kallfors",
     "En fruktansvärd olycka, konstapeln. Jag har skrivit ner alltihop, med klockslag.",
   )
-  scene.hold("kallfors", null)
-  scene.hold("kling", "book")
+  await give(scene, "kallfors", "book", "kling")
   await story.narrate(
     "Han räcker över loggboken, där raden är rak och utan en enda bläckplump. Kling ser så lättad ut att man kunde tro att han hade fått en varm filt.",
   )
@@ -269,8 +274,7 @@ export const accident = async (
     "En kanelbulle i papper från bageriet, med ditt namn i den där fina handstilen. Han hade beställt den i förväg. Nu är det ingen annan som kallar dig vid namn.",
   )
   story.sound("click", 0.4)
-  scene.cast("kallfors", SPOT.saunaDoor, "stand", true)
-  await story.walk("kallfors", floor(SPOT.bucket.x + 22), "stand", true)
+  await comeIn(ctx, "kallfors", floor(SPOT.bucket.x + 22))
   if (self === 0) {
     await story.say(
       "kallfors",
@@ -278,7 +282,7 @@ export const accident = async (
     )
     await story.narrate("Han säger det vänligt, och det är det värsta med det.")
   } else {
-    story.sound("plink")
+    await layCoin(scene, "kallfors")
     await story.narrate(
       "Han lägger en krona på bänken. ”För besväret”, säger han.",
     )
@@ -293,13 +297,15 @@ export const accident = async (
     )
   } else {
     await story.say("keeper", "Tre skopor, inte fler.")
+    await throwLadle(scene, 1)
     story.sound("steam")
+    scene.puff(2)
+    scene.hold("keeper", null)
     await story.narrate(
       "Han klarar två. Den tredje kastar du själv, långsamt, och hela tiden ser du honom i ögonen.",
     )
   }
-  await story.walk("kallfors", SPOT.saunaDoor)
-  scene.remove("kallfors")
+  await goOut(ctx, "kallfors")
   story.sound("honk")
   await story.narrate(
     "Träskorna klapprar i väg över däcket. Någonstans under pontonen väser Gunde. Han har inte glömt, och det har inte du heller.",
