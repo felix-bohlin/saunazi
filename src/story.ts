@@ -108,6 +108,8 @@ type Help = {
   kept?: EntryId
   lit: boolean
   note?: string
+  /** What has been tried in vain, which is not worth choosing among. */
+  ruledOut?: ReadonlySet<EntryId>
   step?: Step | undefined
 }
 
@@ -405,7 +407,7 @@ export class Story {
   private steam: Steam | null = null
   private impatient = isImpatient()
   /** How hard it is, which old moves can set back to what it was. */
-  private level = chosenLevel()
+  level = chosenLevel()
   /** On the way to the next choice, past everything else. */
   private hurrying = false
   /** Whether the story waits for something only the player should do. */
@@ -1355,7 +1357,11 @@ export class Story {
         ? sectionOf(this.book, missing)
         : undefined,
       picked,
-      few ? handful(this.book, answer, prompt) : undefined,
+      few
+        ? handful(this.book, answer, prompt).filter(
+            (id) => !help.ruledOut?.has(id),
+          )
+        : undefined,
     )
     sheet.hidden = false
     const book = $(sheet, "[data-book]")
@@ -1590,7 +1596,12 @@ export class Story {
         1,
         lie?.evidence.filter((each) => this.has(each)) ?? [],
         known && known.hit === lie
-          ? { lit, note: known.hit.hint, step: known.step }
+          ? {
+              lit,
+              note: known.hit.hint,
+              step: known.step,
+              ...(this.level < OLD_LEVEL && { ruledOut: testimony.ruledOut }),
+            }
           : { lit },
         this.fill(DISPROVE, { lie: statement.text }),
       )
@@ -1609,7 +1620,7 @@ export class Story {
         counts: !easy,
         near: forgiving && ENTRIES[id].about === statement.who,
       })
-      if (forgiving && (outcome.kind === "miss" || outcome.kind === "near"))
+      if (forgiving && ["elsewhere", "miss", "near"].includes(outcome.kind))
         testimony.narrow()
       if (outcome.kind === "proof") {
         await this.cutIn()
@@ -1827,10 +1838,10 @@ export class Story {
             ? "Nej, då var det redan mörkt. Han måste ha skrivit det tidigare."
             : "Nej, det stämmer inte med det jag såg.",
         )
-      if (this.level < OLD_LEVEL && set !== ASKS && !step) {
-        step = "hint"
+      if (this.level < OLD_LEVEL && set !== ASKS && step !== "answer") {
+        step = step || this.level === 1 ? "few" : "hint"
         this.sought = clue
-        await this.thought(hint)
+        await this.thought(step === "few" ? ENTRIES[clue].text : hint)
       }
       this.closeLine()
     }
@@ -2159,6 +2170,7 @@ export class Story {
         {
           lit: stuck && !step,
           ...(kept && { kept }),
+          ...(forgiving && { ruledOut: deduction.ruledOut }),
           ...(step && { note: hint, step }),
         },
       )
