@@ -19,7 +19,8 @@ describe("recap", () => {
   it("has at most three lines for every chapter", () => {
     for (const chapter of CHAPTERS) {
       const lines = recap(chapter, {})
-      expect(lines.length).toBeGreaterThan(0)
+      // Nothing has happened yet in the prologue.
+      if (chapter !== "prologue") expect(lines.length).toBeGreaterThan(0)
       expect(lines.length).toBeLessThanOrEqual(3)
     }
   })

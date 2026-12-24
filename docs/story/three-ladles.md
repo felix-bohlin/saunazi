@@ -422,12 +422,13 @@ The whole night is playable on the index page.
   - `dawn.ts`: dawn and the epilogue
   - `notebook.ts`: every entry the player can learn
   - `paths.ts`: the crossroads, who stands with you, and the endings
+  - `testimony.ts`, `deduction.ts`, `lineup.ts`, `hands.ts`, `morse.ts` and `timeline.ts`: the rules of each puzzle, without the screen
   - `heat.ts`: how hot it is in a testimony
-  - `timeline.ts`: who was behind each sound in the dark
+  - `help.ts` and `level.ts`: how much help there is, and what the ladles change
   - `thursday.ts`: what the dawn choices led to, a week later
   - `unheard.ts`: dawn and epilogue when Kallfors walks free
   - `shots.ts`: the scenes before the end card, and what is seen in them
-  - `story.ts`: the runtime
+  - `story.ts`: the runtime, which shows all of it
   - `art.ts`: the closeups
 - **Listening in the dark.** During the drill the keeper listens by dragging through the dark. Every sound a puzzle needs comes through wherever they listen. Three times something faint sounds as well: whispers in the sauna, a sneeze under the floor or paper in a locker, oars far out or Attila saying he is a bookkeeper. Of those that sound together, only one can be caught. They can contradict a testimony but are never needed.
 - **The notebook ("förklädet")** holds items, notes, deductions and the sounds from the dark. Entries arrive as toasts. Each has a short title, and a tap shows the rest. They are sorted under open questions such as "Vad hände vid stegen?", one open at a time. Deductions come first, and the clues that a deduction has used up are put away under "Avklarat".

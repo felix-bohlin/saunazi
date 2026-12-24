@@ -56,7 +56,9 @@ test("whoever opens the dev page is not counted unless they ask", async ({
   const counted = page.getByRole("switch", { name: "Count what I play here" })
   await expect(counted).not.toBeChecked()
   await page.goto("/")
-  await expect(page.locator(".counted-note")).toHaveCount(0)
+  expect(
+    await page.evaluate(() => localStorage.getItem("ladles-stats-off")),
+  ).toBe("1")
   await page.goto("/dev")
   await counted.check()
   await page.reload()

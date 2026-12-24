@@ -1,5 +1,6 @@
 import type { Place } from "./ear.ts"
 import { FROM } from "./ear.ts"
+import { helps, type Level } from "./level.ts"
 import type { EntryId } from "./notebook.ts"
 import type { Cast } from "./scene.ts"
 
@@ -51,6 +52,7 @@ export const moments = (book: readonly EntryId[], part: 0 | 1 | 2) => [
 export class Timeline {
   readonly moments: Moment[]
   readonly placed = new Map<EntryId, Who>()
+  private misses = 0
 
   /** What belongs to parts before this one has been placed already. */
   constructor(all: Moment[], part: 1 | 2) {
@@ -74,6 +76,12 @@ export class Timeline {
       else wrong++
     }
     return wrong
+  }
+
+  /** Gives one away to those who are helped, sooner the easier it is. */
+  forgive(level: Level) {
+    this.misses++
+    if (helps(level) && this.misses >= level) this.think()
   }
 
   /** Thinks it over: gives away the first open place. */

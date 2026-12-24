@@ -127,6 +127,10 @@
   width: 100%;
 }
 
+.start-dock.is-done > * {
+  visibility: hidden;
+}
+
 @keyframes start-title {
   from {
     opacity: 0;
@@ -178,17 +182,10 @@
   opacity: 0.75;
 }
 
-.start-pair {
-  container-type: inline-size;
-  display: grid;
-  gap: 9.6px;
-  grid-template-columns: 1fr 1fr;
-}
-
 .ladles .start-dock .ui-tonal {
   background: #2b344f;
   color: var(--ink);
-  font-size: min(16px, 5.2cqi);
+  font-size: 16px;
   min-height: 46.4px;
   padding-inline: 4.8px;
 }
@@ -232,26 +229,16 @@
   padding: 1.6px 6.4px 3.2px;
 }
 
-.start-foot {
-  color: #b9c4dd;
-  display: grid;
-}
-
-.start-asides {
-  container-type: inline-size;
-  display: flex;
-  justify-content: center;
-}
-
 .start-aside {
+  justify-self: center;
   align-items: center;
   background: none;
   border: 0;
-  color: inherit;
+  color: #b9c4dd;
   cursor: pointer;
   display: flex;
   font: inherit;
-  font-size: min(15.2px, 4.5cqi);
+  font-size: 15.2px;
   gap: 0.4em;
   min-height: 44px;
   padding: 0 0.7em;
@@ -264,14 +251,6 @@
   width: 1.1em;
 }
 
-.title-card .counted-note {
-  font-size: min(13.6px, 3.5vw);
-  line-height: 1.3;
-  margin: 0;
-  opacity: 0.8;
-  text-wrap: balance;
-}
-
 /* What is opened from the start screen lies on top of it. */
 .ladles:has([data-open]) .ladles-sheet {
   z-index: 11;
@@ -281,10 +260,6 @@
 @media (min-width: 40rem) {
   .ladles .start-dock .levels p {
     min-height: 2.7em;
-  }
-
-  .title-card .counted-note {
-    text-wrap: nowrap;
   }
 }
 
@@ -364,11 +339,6 @@
 
   .ladles .start-dock .ui-primary {
     min-height: 48px;
-  }
-
-  .title-card .counted-note {
-    font-size: 12.5px;
-    text-wrap: balance;
   }
 }
 

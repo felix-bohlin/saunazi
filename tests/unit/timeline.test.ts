@@ -39,6 +39,21 @@ describe("Timeline", () => {
     expect(timeline.open).toHaveLength(2)
   })
 
+  it("gives one away to those who are often wrong, sooner if it is easy", () => {
+    const left = ([1, 2, 3] as const).map((level) => {
+      const timeline = new Timeline(moments(HEARD, 1), 1)
+      return Array.from({ length: 3 }, () => {
+        timeline.forgive(level)
+        return timeline.open.length
+      })
+    })
+    expect(left).toEqual([
+      [2, 1, 0],
+      [3, 2, 1],
+      [3, 3, 3],
+    ])
+  })
+
   it("takes either of two who walked together", () => {
     for (const who of ["kallfors", "attila"] as const) {
       const timeline = new Timeline(moments(["d2134"], 2), 2)

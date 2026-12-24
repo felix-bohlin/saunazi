@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { handful } from "../../src/help.ts"
+import { handful, nudged } from "../../src/help.ts"
 import { ENTRIES, type EntryId } from "../../src/notebook.ts"
 
 const BOOK = Object.keys(ENTRIES) as EntryId[]
@@ -20,5 +20,22 @@ describe("handful", () => {
 
   it("makes do with a short book", () => {
     expect(handful(["bun", "gate"], ["gate"], "Var?")).toEqual(["bun", "gate"])
+  })
+})
+
+describe("nudged", () => {
+  it("comes a step closer each time, but never tells", () => {
+    expect(nudged()).toBe("hint")
+    expect(nudged("hint")).toBe("few")
+    expect(nudged("few")).toBe("few")
+  })
+
+  it("can go straight to a few to choose among", () => {
+    expect(nudged(undefined, "few")).toBe("few")
+  })
+
+  it("does not take back what was told", () => {
+    expect(nudged("answer")).toBe("answer")
+    expect(nudged("answer", "few")).toBe("answer")
   })
 })
