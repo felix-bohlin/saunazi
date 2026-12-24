@@ -649,9 +649,12 @@ export class Story {
   /**
    * Answers that come up right after a tap are not to be hit by the next one,
    * which was meant for the line. They arrive first, and can be hit then.
+   * The same goes for answers that come up where there were none: the panel
+   * grows, and they are where the line was when the finger set out for it.
    */
-  private settle(box: HTMLElement) {
-    if (!this.hasty) return
+  private settle(box: HTMLElement, fresh: boolean) {
+    if (this.auto || this.clockwork.virtual) return
+    if (!fresh && !this.hasty) return
     box.classList.add("is-arriving")
     setTimeout(() => box.classList.remove("is-arriving"), ARRIVAL)
   }
@@ -2451,6 +2454,7 @@ export class Story {
     else this.showPage(this.pages.length - 1)
     $(this.root, "[data-dialog]").classList.add("is-asking")
     const box = $(this.root, "[data-choices]")
+    const fresh = !box.hasChildNodes()
     box.innerHTML = options
       .map(
         (option, index) =>
@@ -2471,7 +2475,7 @@ export class Story {
       )
     box.dataset.count = `${options.length}`
     box.dataset.kind = keepLine ? "testimony" : faces ? "people" : ""
-    this.settle(box)
+    this.settle(box, fresh)
     // Answers that are new are heard. A testimony's are always the same.
     if (!keepLine) sfx("pop", 0.25)
     this.autoplay(() => {
@@ -2588,9 +2592,10 @@ export class Story {
     this.setTask(label, "hint")
     this.journal.add(`free look: ${label}`)
     const box = $(this.root, "[data-choices]")
+    const fresh = !box.hasChildNodes()
     box.innerHTML = `<button class="ui-button ui-tonal" type="button" data-done></button>`
     $(box, "[data-done]").textContent = this.fill(button)
-    this.settle(box)
+    this.settle(box, fresh)
     $(box, "[data-done]").addEventListener("click", () =>
       this.moves.answer("done"),
     )
@@ -2778,10 +2783,11 @@ export class Story {
     const box = $(this.root, "[data-choices]")
     box.dataset.count = ""
     box.dataset.kind = ""
+    const fresh = !box.hasChildNodes()
     box.innerHTML = measured
       ? `<button class="ui-button ui-tonal" type="button" data-throw="1">${t("Lite vatten")}</button><button class="ui-button ui-tonal" type="button" data-throw="2">${t("Mycket vatten")}</button>`
       : `<button class="ui-button ui-filled ui-primary" type="button" data-throw="1">${t("Kasta på")}</button>`
-    this.settle(box)
+    this.settle(box, fresh)
     const toss = (force = 1) => {
       this.buzz(force > 1 ? 30 : 15)
       this.moves.answer("task", `${force}`)
