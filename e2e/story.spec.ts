@@ -1515,7 +1515,9 @@ test("the start screens fit, and leave the sauna in view", async ({ page }) => {
       await page.setViewportSize(size)
       await expect(card.locator(".ui-primary")).toBeInViewport({ ratio: 1 })
       await expect(card.locator(".game-logo")).toBeInViewport({ ratio: 1 })
-      await expect(card.locator(".counted-note")).toBeInViewport({ ratio: 1 })
+      await expect(card.locator("[data-language]")).toBeInViewport({
+        ratio: 1,
+      })
       // Everyone on the benches can be seen, clear of what lies over them.
       await expect
         .poll(() =>
@@ -1696,8 +1698,6 @@ test.describe("on a phone held upright", () => {
     await expect(begin).toBeVisible()
     await cover.locator("p").first().click()
     await page.locator("[data-screen]").click({ position: { x: 8, y: 8 } })
-    const note = cover.locator(".counted-note")
-    if (await note.isVisible()) await note.click()
     await page.waitForTimeout(900)
     await expect(begin).toBeVisible()
     await begin.click()

@@ -396,24 +396,15 @@ const levelPicker = () =>
       `<button class="ui-button ui-tonal" type="button" data-level="${level}" aria-pressed="false"><b>${t(LADLES[level].ladles)}</b><small>${t(LADLES[level].name)}</small></button>`,
   ).join("")}<p data-level-note></p></div>`
 
-/** Tells the player that the night is counted, where a night begins. */
-const countedNote = () =>
-  isCounted()
-    ? `<small class="counted-note">${t("Spelet samlar anonym statistik. Du kan stänga av den i menyn.")}</small>`
-    : ""
-
 /** The title of the game as a sign: one big word, and the rest below it. */
 const logo = () => {
   const [first = "", ...rest] = t(GAME_TITLE).split(" ")
   return `<b>${escape(first)}</b> <span>${escape(rest.join(" "))}</span>`
 }
 
-/** What is seldom needed on the start screens, small and at the bottom. */
-const startFoot = () =>
-  `<footer class="start-foot">
-    <button class="start-aside" type="button" data-language lang="${other.id}">${ICONS.language}<span>${other.name}</span></button>
-    ${countedNote()}
-  </footer>`
+/** The way to the other language, small and at the bottom. */
+const otherLanguage = () =>
+  `<button class="start-aside" type="button" data-language lang="${other.id}">${ICONS.language}<span>${other.name}</span></button>`
 
 /** The start screens: the title above the sauna, and what to do below it. */
 const startCard = (kind: "cover" | "menu", actions: string) =>
@@ -422,7 +413,7 @@ const startCard = (kind: "cover" | "menu", actions: string) =>
       <p class="game-logo">${logo()}</p>
       <p>${escape(t("Ett mord på Hornstulls Bad & Bastu"))}</p>
     </header>
-    <div class="start-dock">${actions}${startFoot()}</div>
+    <div class="start-dock">${actions}${otherLanguage()}</div>
   </div>`
 
 /** How high each of them speaks, where 1 is the keeper. */

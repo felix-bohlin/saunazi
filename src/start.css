@@ -228,17 +228,12 @@
   padding: 0.1rem 0.4rem 0.2rem;
 }
 
-.start-foot {
-  color: #b9c4dd;
-  display: grid;
-  justify-items: center;
-}
-
 .start-aside {
+  justify-self: center;
   align-items: center;
   background: none;
   border: 0;
-  color: inherit;
+  color: #b9c4dd;
   cursor: pointer;
   display: flex;
   font: inherit;
@@ -255,14 +250,6 @@
   width: 1.1em;
 }
 
-.title-card .counted-note {
-  font-size: min(0.85rem, 3.5vw);
-  line-height: 1.3;
-  margin: 0;
-  opacity: 0.8;
-  text-wrap: balance;
-}
-
 /* What is opened from the start screen lies on top of it. */
 .ladles:has([data-open]) .ladles-sheet {
   z-index: 11;
@@ -272,10 +259,6 @@
 @media (min-width: 40rem) {
   .ladles .start-dock .levels p {
     min-height: 2.7em;
-  }
-
-  .title-card .counted-note {
-    text-wrap: nowrap;
   }
 }
 
@@ -365,11 +348,6 @@
 
   .ladles .start-dock .ui-primary {
     min-height: 3rem;
-  }
-
-  .title-card .counted-note {
-    font-size: 0.78rem;
-    text-wrap: balance;
   }
 }
 
