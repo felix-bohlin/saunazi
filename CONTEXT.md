@@ -82,6 +82,10 @@ _Avoid_: Temperature, pressure
 Whom the keeper says at 23:00 that they believe did it. It colours the night but is never a wrong guess.
 _Avoid_: Accused, culprit
 
+**Visit**:
+One opening of the page, from which the statistics are counted. Someone who comes back is a new visit.
+_Avoid_: User, session, player
+
 **Impatient mode**:
 "Otåligt läge" in the game. Everything moves faster, and the keeper can skip to the next choice and past puzzles. The story, the choices and the endings are the same.
 _Avoid_: Easy mode, fast forward, speedrun

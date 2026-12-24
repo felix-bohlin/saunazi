@@ -355,6 +355,12 @@ const levelPicker = () =>
       `<button class="ui-button ui-tonal" type="button" data-level="${level}" aria-pressed="false"><b>${t(LADLES[level].ladles)}</b><small>${t(LADLES[level].name)}</small></button>`,
   ).join("")}<p data-level-note></p></div>`
 
+/** Tells the player that the night is counted, where a night begins. */
+const countedNote = () =>
+  isCounted()
+    ? `<small class="counted-note">${t("Spelet samlar anonym statistik. Du kan stänga av den i menyn.")}</small>`
+    : ""
+
 /** For a night begun in the browser, once the game is on the home screen. */
 const fetchButton = () =>
   canInstall()
@@ -2900,7 +2906,7 @@ export class Story {
       .map((_, index) => `<p data-line="${index}"></p>`)
       .join("")}${
       kind === "cover"
-        ? `<div class="menu-actions">${levelPicker()}<button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button><div class="menu-asides">${languageButton(true)}${impatientButton(true)}${fetchButton()}</div>${IMPATIENT_NOTE()}${isCounted() ? `<small class="counted-note">${t("Spelet samlar anonym statistik. Du kan stänga av den i menyn.")}</small>` : ""}</div>`
+        ? `<div class="menu-actions">${levelPicker()}<button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button><div class="menu-asides">${languageButton(true)}${impatientButton(true)}${fetchButton()}</div>${IMPATIENT_NOTE()}${countedNote()}</div>`
         : `<small>${escape(t(tap))}</small>`
     }</div>`
     lines.forEach((line, index) => {
@@ -2988,6 +2994,7 @@ export class Story {
             ${impatientButton(true)}
           </div>
           ${IMPATIENT_NOTE()}
+          ${countedNote()}
         </div>
       </div>`
     this.showImpatient()

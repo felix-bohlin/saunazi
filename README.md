@@ -43,6 +43,18 @@ Every move the player makes is recorded in the browser: taps, choices, evidence,
 
 "Något är fel här", in the same place, lets the player write what is wrong. The note is marked in the log at the moment they opened the menu.
 
+## Statistics and /dev
+
+The game tells how a night goes, so that it can be made better: chapters begun, answers, wrong guesses, uses of "Tänk efter", endings, errors, where the player put it away, and notes from "Något är fel här". `src/stats.ts` sends it to `POST /api/play`, and the worker keeps it in the D1 tables `play_visits` and `play_events`, which it makes itself. The tables from the old shift game are left alone.
+
+- Every visit has a made-up id that is gone when the page closes, so visits cannot be tied together. The keeper's name and the network address are never kept.
+- A visit is deleted 90 days after it was last heard from, the next time someone plays.
+- The player can turn it off in the menu, under "Statistik". Global Privacy Control turns it off too. Nights opened with `?from` or `?auto` are not counted, unless `&stats` is added.
+
+`/dev` shows it all, with a button that copies a report to paste into a language model. It also jumps to a chapter and stops the counting of your own browser. The same report is at `/api/dev/report.md?days=30`, with the header `Authorization: Bearer <DEV_KEY>`.
+
+The page needs the secret `DEV_KEY`, at least 16 characters. Add it as a repository secret and deploy. Without it the page stays closed. When developing, copy `.dev.vars.example` to `.dev.vars`.
+
 ## Offline
 
 The game can be put on the home screen (`public/app.webmanifest`). A build also writes a service worker (`scripts/offline.ts`) that keeps every file, so the game opens without a connection. It only runs in a build, so try it with `pnpm preview`.
@@ -63,4 +75,6 @@ That takes a screenshot of the moment the log was copied and of every note in th
 
 Every push to `main` deploys to Cloudflare once the checks pass (the `deploy` job in `.github/workflows/ci.yml`). It needs the repository secrets `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `PIN_PEPPER`, under Settings → Secrets and variables → Actions.
 
-The D1 database and `PIN_PEPPER` belong to the sauna shift game that used to live here. Nothing uses them now, but they stay configured so that its accounts and scores are kept. The game itself is in the git history, up to `ffc2b77`.
+`DEV_KEY` is optional, and opens [/dev](#statistics-and-dev).
+
+`PIN_PEPPER` and the other tables in the D1 database belong to the sauna shift game that used to live here. Nothing uses them now, but they stay so that its accounts and scores are kept. The game itself is in the git history, up to `ffc2b77`.

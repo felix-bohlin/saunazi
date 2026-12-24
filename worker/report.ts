@@ -1,3 +1,4 @@
+import { CHAPTERS } from "../src/chapters.ts"
 import type { Report, Step, Visit } from "../src/report-format.ts"
 import { tables } from "./play.ts"
 
@@ -17,7 +18,8 @@ const QUERIES = {
   chapters: `SELECT e.chapter,
       COUNT(DISTINCT CASE WHEN e.kind = 'start' THEN e.visit END) AS started,
       SUM(e.seconds) AS seconds
-    FROM ${EVENTS} GROUP BY e.chapter`,
+    FROM ${EVENTS} GROUP BY e.chapter
+    ORDER BY INSTR('${CHAPTERS.join(" ")}', e.chapter)`,
   // A choice is only a question with a right answer if it can be got wrong.
   questions: `SELECT e.chapter, e.prompt, e.level,
       COUNT(DISTINCT e.visit) AS visits,
@@ -120,15 +122,16 @@ Please tell me: where players get stuck and why the clue may be unclear, where t
 stop playing, which errors matter, and the three changes that would help the most.
 Quote the questions you mean.`
 
+const cell = (value: unknown) =>
+  typeof value === "number"
+    ? `${Math.round(value * 10) / 10}`
+    : `${value ?? ""}`.replace(/\s+/g, " ").replaceAll("|", "/")
+const line = (cells: string[]) => `| ${cells.join(" | ")} |`
+
 /** A table that a language model reads well and that takes little room. */
 const table = (rows: object[]) => {
   const [first] = rows
   if (!first) return "(none)"
-  const cell = (value: unknown) =>
-    typeof value === "number"
-      ? `${Math.round(value * 10) / 10}`
-      : `${value ?? ""}`.replace(/\s+/g, " ").replaceAll("|", "/")
-  const line = (cells: string[]) => `| ${cells.join(" | ")} |`
   const names = Object.keys(first)
   return [
     line(names),
