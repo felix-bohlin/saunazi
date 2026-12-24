@@ -1148,6 +1148,66 @@ body {
   gap: 0.5rem;
 }
 
+/* How hard it is: one, two or three ladles. */
+.levels {
+  display: grid;
+  gap: 0.35rem;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.levels .ui-button {
+  display: grid;
+  gap: 0;
+  height: auto;
+  line-height: 1.2;
+  min-height: 2.9rem;
+  padding: 0.35rem 0.2rem;
+}
+
+.levels b {
+  font-size: min(0.95rem, 3.9vw);
+  white-space: nowrap;
+}
+
+/* On the title screen it lies over the ice, where text is hard to read. */
+.title-card .levels {
+  background: rgb(5 6 12 / 0.82);
+  border-radius: 0.4rem;
+  padding: 0.4rem;
+}
+
+.levels small {
+  font-size: 0.8rem;
+  font-weight: 400;
+  margin: 0;
+  opacity: 0.75;
+}
+
+.levels [aria-pressed="true"] {
+  background: var(--amber);
+  color: #201608;
+}
+
+.levels [aria-pressed="true"] small {
+  opacity: 1;
+}
+
+.ladles .levels p {
+  font-size: 0.88rem;
+  font-style: normal;
+  grid-column: 1 / -1;
+  letter-spacing: 0;
+  line-height: 1.35;
+  margin: 0.1rem 0 0;
+  min-height: 4.05em;
+  opacity: 1;
+  place-content: center;
+  display: grid;
+  text-align: center;
+  text-transform: none;
+  text-wrap: balance;
+}
+
 .menu-help summary {
   cursor: pointer;
   font-size: 0.9rem;
@@ -1466,7 +1526,7 @@ span.book-icon {
 .title-card[data-kind="cover"] .menu-actions {
   margin-inline: auto;
   margin-top: 2.5rem;
-  max-width: 14rem;
+  max-width: 21rem;
 }
 
 .title-card[data-kind="cover"] [data-language] {
@@ -1994,7 +2054,28 @@ span.book-icon {
     grid-template-columns: 1fr 1fr;
   }
 
-  .menu-rows .menu-help {
+  .ladles-screen[data-open]:has([data-kind="cover"]) {
+    padding: 0.6rem;
+  }
+
+  .title-card[data-kind="cover"] {
+    gap: 0;
+  }
+
+  .title-card[data-kind="cover"] > p {
+    margin: 0;
+  }
+
+  .title-card[data-kind="cover"] .menu-actions {
+    gap: 0.3rem;
+    max-width: 26rem;
+  }
+
+  .title-card .levels p {
+    min-height: 2.7em;
+  }
+
+  .menu-rows :is(.levels, .menu-help) {
     grid-column: 1 / -1;
   }
 }

@@ -1,5 +1,6 @@
-import { CARDS } from "./chapters.ts"
+import { CARDS, NEXT_THURSDAY } from "./chapters.ts"
 import { FLOOR_Y } from "./layout.ts"
+import { ending, type Flags } from "./paths.ts"
 import {
   BENCH,
   INSIDE,
@@ -55,6 +56,12 @@ const CAST: Cast[] = [
 export const lower = (index: number) => BENCH.lower[index] ?? BENCH.lower[0]!
 export const upper = (index: number) => BENCH.upper[index] ?? BENCH.upper[0]!
 export const floor = (x: number) => ({ x, y: FLOOR_Y })
+
+/** The week after sounds lighter only if someone is there to share it with. */
+const after = (flags: Flags) => {
+  const result = ending(flags)
+  return result === "all" || result === "three" ? "dawn" : "ice"
+}
 
 /** Puts the set in order, and lets the view glide to it. */
 export const arrange = (
@@ -115,7 +122,7 @@ export const arrange = (
   scene.swanTo(null)
   story.dark(dark)
   story.heat(null)
-  story.music("night")
+  story.music(date === NEXT_THURSDAY ? after(story.flags) : "night")
 }
 
 /** Cuts to a new set. */

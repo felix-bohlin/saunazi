@@ -71,7 +71,7 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 - **He never swims.** "I'm a sauna man, not a seal."
 - **Every Thursday he brings the keeper a cinnamon bun** wrapped in bakery paper, with your name written on it in his tidy bookkeeper's hand.
 - **A running joke he tells about himself:** "Eleven years, nine toes, three ladles." He lost a toe to a skate as a boy.
-- **His secret:** he's in love with Vivi Strand, the singer. Every Thursday he leaves an unsigned poem in her locker. The poems are terrible. He has never spoken to her.
+- **His secret:** he's in love with Vivi Stern, the singer. Every Thursday he leaves an unsigned poem in her locker. The poems are terrible. He has never spoken to her.
 - **His car:** he drives a Tesla, in 1943, and only the keeper finds the year odd, once, in a thought nobody hears (19:00). Nobody ever says it out loud. Everyone looks down on him for it: Agda pities him, Kullberg draws the line there, Vivi has seen it outside Albatross, Kallfors writes it in the ledger and Pertti spends one precious word on it. He owns up to it ("I bought it before anyone knew"). It can't take the cold, so tonight it's charging at home and he came by bus.
 - **He's not a spy.** That's the twist and the tragedy. Everything secretive about him was love.
 
@@ -123,7 +123,7 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 - **Tonight:** during the drill he was in the black sauna with Vivi, throwing in code. He's terrified of Kallfors, so he's the first to insist it was an accident.
 - **Running gag:** a count of Pertti's words. "Pertti has said thirty words tonight. Something is very wrong."
 
-### Vivi Strand, the singer
+### Vivi Stern, the singer
 
 - **Who she seems to be:** the star of Klubb Albatross up the hill. Glamorous, quick and impatient. She has a "boring admirer" who leaves poems in her locker.
 - **The truth:** she works for Moscow and is the channel for Pertti's Finnish feelers.

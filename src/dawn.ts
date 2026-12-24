@@ -145,7 +145,16 @@ export const dawn = async (ctx: Ctx) => {
       },
       {
         at: 2,
-        evidence: ["clogs46", "floatingClog", "frozenClogs", "heardDoor"],
+        evidence: [
+          "clogs46",
+          "floatingClog",
+          "frozenClogs",
+          "heardDoor",
+          "printsClogs",
+          "kallfors46",
+          "d2134",
+          "d2142",
+        ],
         final: true,
         hint: "Han säger att han inte var ute på däcket. Men någon gick där i stora träskor.",
         run: async (shown) => {
@@ -407,7 +416,6 @@ export const dawn = async (ctx: Ctx) => {
 export const epilogue = async (ctx: Ctx) => {
   const { scene, story } = ctx
   const result = ending(story.flags)
-  story.music(result === "accident" || result === "swallow" ? "ice" : "dawn")
   if (result === "accident" || result === "swallow")
     return accident(ctx, result)
   const agdaHere = standing(story.flags).agda

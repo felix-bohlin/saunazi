@@ -12,7 +12,7 @@ const EYES = {
     "Du håller ett öga på herr Kullberg. Han skrattar åt något, fast ingen har sagt något.",
   pertti:
     "Du håller ett öga på Pertti. Han tittar tillbaka tills det är du som tittar bort.",
-  vivi: "Du håller ett öga på Vivi Strand. Hon är van vid att folk tittar, men inte på det här sättet.",
+  vivi: "Du håller ett öga på Vivi Stern. Hon är van vid att folk tittar, men inte på det här sättet.",
 }
 
 export const ch1 = async (ctx: Ctx) => {
@@ -212,7 +212,17 @@ export const ch1 = async (ctx: Ctx) => {
       },
       {
         at: 4,
-        evidence: ["d2140", "d2133", "d2137", "d2138", "d2139", "d2141"],
+        evidence: [
+          "d2140",
+          "d2133",
+          "d2137",
+          "d2138",
+          "d2139",
+          "d2141",
+          "d2135",
+          "faintOars",
+          "faintSneeze",
+        ],
         run: async () => {
           await story.say(
             "keeper",
@@ -273,7 +283,7 @@ export const ch1 = async (ctx: Ctx) => {
       },
       {
         at: 4,
-        evidence: ["printsTwo", "printsClogs"],
+        evidence: ["printsTwo", "printsClogs", "printsBare"],
         final: true,
         hint: "Var Attila verkligen ensam där ute? Jag skrapade ju däcket klockan nio, så alla spår måste ha kommit efter det.",
         run: twoPeople,
@@ -449,7 +459,7 @@ export const ch2 = async (ctx: Ctx) => {
     "Börja fråga",
   )
   await story.thought(
-    "Folk har svårare att ljuga när det är varmt. Men blir det för varmt går de sin väg.",
+    "Folk har svårare att ljuga när det är varmt. Kastar jag på lagom mycket börjar den som ljuger svettas. Men blir det för varmt går de sin väg.",
   )
   await story.say("keeper", "Var höll ni hus vid halv tio, när det blev mörkt?")
   await story.testimony(
@@ -914,7 +924,6 @@ export const ch3 = async (ctx: Ctx) => {
   story.music("poem")
   await story.closeup(poem, "Du läser dikten högt, och ingen avbryter dig.")
   story.gain("poem")
-  story.music("night")
   story.sound("log", 0.5)
   await story.wait(1400)
   await story.say(
@@ -950,6 +959,7 @@ export const ch3 = async (ctx: Ctx) => {
   )
   await story.say("pertti", "Tesla.")
   await story.narrate("”Stackars Attila”, säger Agda tyst för sig själv.")
+  story.music("night")
   await story.say("keeper", "Var fick du tag på dikten, Kullberg?")
   await story.testimony(
     "Pappret",
@@ -974,11 +984,11 @@ export const ch3 = async (ctx: Ctx) => {
     [
       {
         at: 0,
-        evidence: ["poemsVivi"],
+        evidence: ["poemsVivi", "poem", "poemsAttila"],
         run: async () => {
           await story.say(
             "keeper",
-            "Dikterna ligger alltid i fröken Strands skåp på torsdagarna, inte på golvet.",
+            "Dikterna ligger alltid i fröken Sterns skåp på torsdagarna, inte på golvet.",
           )
           await story.say("kullberg", "Då… har den väl ramlat ut!")
         },
@@ -1032,7 +1042,7 @@ export const ch3 = async (ctx: Ctx) => {
           await story.say("kullberg", "Det… det var ju för min egen nyckel!")
           await story.say(
             "keeper",
-            "Men dikten låg i fröken Strands skåp, inte i ditt.",
+            "Men dikten låg i fröken Sterns skåp, inte i ditt.",
           )
           await story.say(
             "kullberg",

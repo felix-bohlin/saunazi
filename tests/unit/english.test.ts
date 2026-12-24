@@ -40,6 +40,7 @@ const TEXTS = new Set([
   "DISPROVE",
   "EYES",
   "HELP",
+  "LADLES",
   "LIAR",
   "PEOPLE",
   "REBUFFS",

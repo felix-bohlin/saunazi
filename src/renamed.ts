@@ -54,6 +54,19 @@ export const updated = (run: Run): Run => ({
   ...(run.moves && { moves: moves(run.moves) }),
 })
 
+/** What has been reworded where the answer matters, as it was asked before. */
+const REWORDED: [now: string, before: string][] = [
+  ["Vivi Stern", "Vivi Strand"],
+  [
+    "Varför trodde mannen att Attila var Schwalbe? Välj två ledtrådar.",
+    "Vad trodde han att han hade hört? Välj två ledtrådar.",
+  ],
+]
+
+/** A question as it was put to those who saved before it was reworded. */
+export const askedBefore = (prompt: string) =>
+  REWORDED.reduce((text, [now, before]) => text.replaceAll(now, before), prompt)
+
 const SPEAKER = /^(\S+ (?:look at )?)(andreas|gustav|kari|olsson)(?=:)/
 const CLUE = new RegExp(
   `\\b(${Object.keys(RENAMED)

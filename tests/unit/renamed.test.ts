@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { ENTRIES } from "../../src/notebook.ts"
-import { updated, updatedLine } from "../../src/renamed.ts"
+import { askedBefore, updated, updatedLine } from "../../src/renamed.ts"
 import { decode, encode, fingerprint, type Run } from "../../src/tape.ts"
 
 const move = (kind: "evidence" | "look" | "name" | "note", value: string) =>
@@ -60,4 +60,11 @@ it("puts the new names in old lines of the log", () => {
   expect(updatedLine("1:02.3 ** NOTE: kari sits")).toBe(
     "1:02.3 ** NOTE: kari sits",
   )
+})
+
+describe("a question that has been reworded", () => {
+  it("is still known by how it was asked before", () => {
+    expect(askedBefore("Kallfors | Vivi Stern")).toBe("Kallfors | Vivi Strand")
+    expect(askedBefore("Vem äger träskorna?")).toBe("Vem äger träskorna?")
+  })
 })
