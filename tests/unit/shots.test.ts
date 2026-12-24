@@ -1,12 +1,5 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it } from "vitest"
 import { program, type Outcome } from "../../src/shots.ts"
-
-vi.mock("../../src/scene.ts", () => ({
-  ELSEWHERE: { width: 200, x: 700, y: 118 },
-  INSIDE: { x: 0, y: 0 },
-  SPOT: {},
-}))
-vi.mock("../../src/stage.ts", () => ({}))
 
 const outcomes: Outcome[] = [
   { line: "He took a train.", shot: "train" },

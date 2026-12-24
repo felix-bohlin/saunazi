@@ -2,8 +2,7 @@ import { channel, hands, ledger, poem } from "./art.ts"
 import { FLOOR_Y } from "./layout.ts"
 import { hideFace, lookAway, takePaper } from "./moments.ts"
 import { suspected } from "./paths.ts"
-import { SPOT } from "./scene.ts"
-import { DOOR } from "./scenery.ts"
+import { DOOR, SPOT } from "./scenery.ts"
 import { floor, lower, openChapter, upper, type Ctx } from "./stage.ts"
 
 /** What the one the keeper suspects does about being watched. */

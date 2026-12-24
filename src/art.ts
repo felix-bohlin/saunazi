@@ -1,5 +1,5 @@
+import { escape } from "./escape.ts"
 import { language, t } from "./language.ts"
-import { escape } from "./story.ts"
 
 const HAND = `font-family="'Brush Script MT', 'Segoe Script', cursive" font-style="italic"`
 

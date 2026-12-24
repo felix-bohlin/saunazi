@@ -1,20 +1,64 @@
 import { CARDS, NEXT_THURSDAY } from "./chapters.ts"
 import { FLOOR_Y } from "./layout.ts"
 import { ending, type Flags } from "./paths.ts"
-import {
-  BENCH,
-  INSIDE,
-  SPOT,
-  type Cast,
-  type Clogs,
-  type Held,
-  type LadlesScene,
-  type Point,
-  type Pose,
-} from "./scene.ts"
+import type { Cast, Clogs, Held, LadlesScene, Point, Pose } from "./scene.ts"
+import { BENCH, INSIDE, SPOT } from "./scenery.ts"
 import type { Dark, Story } from "./story.ts"
 
-export type Ctx = { scene: LadlesScene; story: Story }
+/** What the night is told with: the page, or a stand-in where there is none. */
+export type Telling = Pick<
+  Story,
+  | "askName"
+  | "bubble"
+  | "caption"
+  | "chapterCard"
+  | "choose"
+  | "clock"
+  | "closeLine"
+  | "closeup"
+  | "cutIn"
+  | "dark"
+  | "darkness"
+  | "date"
+  | "deduce"
+  | "end"
+  | "film"
+  | "flags"
+  | "freeLook"
+  | "gain"
+  | "happened"
+  | "has"
+  | "hear"
+  | "heat"
+  | "hint"
+  | "listen"
+  | "lookAt"
+  | "mark"
+  | "mode"
+  | "morse"
+  | "music"
+  | "name"
+  | "narrate"
+  | "observe"
+  | "radio"
+  | "save"
+  | "say"
+  | "setHands"
+  | "siren"
+  | "sound"
+  | "suspect"
+  | "task"
+  | "testimony"
+  | "thought"
+  | "throwWater"
+  | "ticking"
+  | "title"
+  | "wait"
+  | "walk"
+  | "who"
+>
+
+export type Ctx = { scene: LadlesScene; story: Telling }
 
 type Place = Point & { flip?: boolean; hold?: Held; pose?: Pose }
 
