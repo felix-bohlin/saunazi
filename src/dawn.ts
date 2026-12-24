@@ -48,6 +48,17 @@ export const dawn = async (ctx: Ctx) => {
     "kallfors",
     "Nå, badmästarn? Polisen är på väg över bron. Jag utgår från att ni vet vad ni ska säga.",
   )
+  // He saw the thermos in the woodshed, and has kept it for now.
+  if (!story.flags.elseMarieIn && !story.flags.exposed) {
+    await story.say(
+      "kallfors",
+      "Och jag utgår från att ingen behöver fråga vems termos det är som står i vedboden.",
+    )
+    await story.say(
+      "agda",
+      "Den är min, direktörn. En gammal tant klarar sig inte utan sitt kaffe.",
+    )
+  }
   if (story.flags.elseMarieFree) {
     await story.say(
       "kallfors",

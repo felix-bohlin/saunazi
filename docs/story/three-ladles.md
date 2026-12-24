@@ -350,6 +350,8 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 10. **Thoughts are the keeper's own, in "jag".** Narration and the notebook say "du".
 11. **A line about the past is true on every path,** or it is only said on the path where it is true. End-card lines most of all.
 12. **The scarf spells what it is read as.** "11" is one knit and four purl, twice.
+13. **From midnight the keeper says "du"** and bare surnames to everyone but Kallfors, and the narration says so once. To Kallfors the others are still "herr Kullberg".
+14. **The thermos comes back.** If Else-Marie was hidden, Kallfors brings it up at dawn and Agda claims it.
 
 ### Devices
 

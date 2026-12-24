@@ -1029,6 +1029,10 @@ export const STORY: Record<string, string> = {
     "This is Radiotjänst. It is six o’clock. The Liljeholm bridge is closed. Good morning, Stockholm.",
   "Nå, badmästarn? Polisen är på väg över bron. Jag utgår från att ni vet vad ni ska säga.":
     "Well, keeper? The police are on their way across the bridge. I take it you know what to say.",
+  "Och jag utgår från att ingen behöver fråga vems termos det är som står i vedboden.":
+    "And I trust that nobody need ask whose thermos it is that stands in the woodshed.",
+  "Den är min, direktörn. En gammal tant klarar sig inte utan sitt kaffe.":
+    "It is mine, Director. An old lady cannot manage without her coffee.",
   "Jag ser att omklädningsrummet är tomt. Någon har låst upp, och det är bara en här som har fickor att gömma en nyckel i.":
     "I see that the changing room is empty. Someone has unlocked it, and only one person here has pockets to hide a key in.",
   "Dörrar kan gå upp av sig själva när det är så här kallt, direktörn.":
@@ -1451,6 +1455,8 @@ export const STORY: Record<string, string> = {
   "Vem tror du själv att det var?": "Who do you think it was?",
   "Folk har svårare att ljuga när det är varmt. Kastar jag på lagom mycket börjar den som ljuger svettas. Men blir det för varmt går de sin väg.":
     "People find it harder to lie when it’s hot. If I throw just enough water, whoever is lying starts to sweat. But if it gets too hot, they leave.",
+  "I sex år har du sagt herr och fru till dem. I natt säger du du, till alla utom direktören.":
+    "For six years you have called them Mr and Mrs. Tonight you use their bare names, all but the Director’s.",
   "Attila hade räknat dina kast. Du sa åt honom att låta bli.":
     "Attila had counted your throws. You told him not to.",
   "Han säger inget mer. Men nu tittar alla på honom.":
