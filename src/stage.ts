@@ -78,6 +78,11 @@ export type Setting = {
   /** Whether the view rests inside the sauna. It follows the keeper if not. */
   inside?: boolean
   keeper?: Place
+  /**
+   * Whether it goes straight on from the beat before. Those who are on the set
+   * already then walk to where they should be, while the story begins.
+   */
+  onward?: boolean
   /** The lamp on the deck, which needs the power to be on too. */
   lamp?: boolean
   people?: Partial<Record<Cast, Place>>
@@ -121,6 +126,7 @@ export const arrange = (
     inside = false,
     keeper = SPOT.bucket,
     lamp = true,
+    onward = false,
     people = {},
     power = true,
     prints = false,
@@ -129,17 +135,17 @@ export const arrange = (
   if (date) story.date(date)
   if (clock) story.clock(clock)
   for (const id of CAST) if (!people[id]) scene.remove(id)
-  for (const [id, at] of Object.entries(people) as [Cast, Place][]) {
-    scene.cast(
-      id,
-      at,
-      at.pose ?? (at.y < FLOOR_Y - 1 ? "sit" : "stand"),
-      at.flip,
-    )
+  const enter = (id: Cast, at: Place, pose: Pose) => {
+    const was = onward ? scene.whereIs(id) : null
+    const moves = was && Math.hypot(was.x - at.x, was.y - at.y) > 2
+    scene.cast(id, moves ? was : at, pose, moves ? was.flip : at.flip)
     if (at.hold) scene.hold(id, at.hold)
+    if (moves) void story.walk(id, at, pose, at.flip)
   }
-  scene.cast("keeper", keeper, "stand", keeper.flip)
-  if (keeper.hold) scene.hold("keeper", keeper.hold)
+  for (const [id, at] of Object.entries(people) as [Cast, Place][])
+    enter(id, at, at.pose ?? (at.y < FLOOR_Y - 1 ? "sit" : "stand"))
+  // The keeper goes last, and stands where there is room.
+  enter("keeper", keeper, "stand")
   scene.setClogs(clogs)
   scene.setDoor(false)
   scene.clearThings()

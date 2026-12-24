@@ -25,7 +25,7 @@ export const wordOfKallfors = async ({ story }: Ctx, taker: Dawn["taker"]) => {
     ])
     if (answer === 0)
       await story.narrate(
-        "Du viker ihop den ordentligt. I fickan ligger en lapp där Kallfors har räknat sina steg. Den behåller du.",
+        "Du viker ihop den ordentligt. Ur ärmen faller en lapp där Kallfors har räknat sina steg. Den behåller du.",
       )
     else {
       await story.say("keeper", "Här finns ingen med det namnet.")
@@ -124,6 +124,6 @@ export const onRecord = (confessed: boolean): Outcome =>
         shot: "named",
       }
     : {
-        line: "Det är bara du som vet vad du gjorde under övningen.",
+        line: "Polisen fick aldrig veta vad du gjorde under övningen.",
         shot: "alone",
       }

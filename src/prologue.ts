@@ -25,7 +25,7 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
     },
     {
       id: "agdaScarf",
-      text: "Du känner inte igen mönstret i halsduken. Först en rät, sedan två aviga, en rät igen och så en lång rad aviga. Det upprepar sig aldrig.",
+      text: "Du känner inte igen mönstret i halsduken. Först en rät och fyra aviga, sedan en rät och fyra aviga till. Efter det blir det något helt annat.",
     },
     {
       id: "agdaIce",
@@ -249,6 +249,7 @@ export const prologue = (ctx: Ctx) => {
           clock: "18:00",
           ice: "hole",
           keeper: floor(251),
+          onward: true,
           people: { agda, kallfors: SPOT.gangway },
         })
         story.sound("chime")
@@ -294,6 +295,7 @@ export const prologue = (ctx: Ctx) => {
           clock: "18:30",
           ice: "hole",
           keeper: floor(336),
+          onward: true,
           people: { agda, kallfors },
         })
         story.hint("")
@@ -338,6 +340,7 @@ export const prologue = (ctx: Ctx) => {
           clock: "19:00",
           ice: "hole",
           keeper: floor(300),
+          onward: true,
           people: {
             agda,
             attila: { ...SPOT.gangway, hold: "bun" },
@@ -423,6 +426,7 @@ export const prologue = (ctx: Ctx) => {
           clock: "19:20",
           ice: "hole",
           keeper: SPOT.deck,
+          onward: true,
           people: {
             agda,
             attila: SPOT.attilaSeat,
@@ -478,6 +482,7 @@ export const prologue = (ctx: Ctx) => {
           clock: "19:40",
           ice: "hole",
           keeper: SPOT.deck,
+          onward: true,
           people: {
             agda,
             attila: SPOT.attilaSeat,
@@ -541,6 +546,7 @@ export const prologue = (ctx: Ctx) => {
           clock: "20:00",
           ice: "hole",
           keeper: { ...floor(337), flip: true },
+          onward: true,
           people: {
             agda,
             attila: resting,
@@ -594,6 +600,7 @@ export const prologue = (ctx: Ctx) => {
           clock: "20:30",
           ice: "hole",
           keeper: { ...floor(337), flip: true },
+          onward: true,
           people: {
             agda,
             attila: SPOT.hutBench,
@@ -603,7 +610,7 @@ export const prologue = (ctx: Ctx) => {
             vivi: SPOT.locker7,
           },
         })
-        scene.cast("attila", floor(SPOT.hutBench.x), "stand", true)
+        void story.walk("attila", floor(SPOT.hutBench.x), "stand", true)
         await story.say(
           "vivi",
           "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er Tesla utanför Albatross.",
@@ -637,6 +644,7 @@ export const prologue = (ctx: Ctx) => {
           clock: "21:00",
           ice: "hole",
           keeper: floor(337),
+          onward: true,
           people: {
             agda,
             attila: resting,
@@ -695,6 +703,7 @@ export const prologue = (ctx: Ctx) => {
           clock: "21:20",
           ice: "hole",
           keeper: floor(337),
+          onward: true,
           people: evening,
         })
         const ticking = story.ticking("21:20", "21:28", 160)
@@ -905,7 +914,7 @@ export const prologue = (ctx: Ctx) => {
           )
           story.gain("d2141", true)
           await story.narrate(
-            "Hon drar in dig och stänger dörren. Någon i träskor kommer fram och stannar utanför. Du hinner räkna till tio innan stegen försvinner igen.",
+            "Hon drar in dig och stänger dörren. Någon i träskor kommer fram och stannar utanför. Du hinner räkna till tio innan fotstegen försvinner igen.",
           )
           void story.walk("agda", SPOT.agdaCrate, "sit", true)
         } else {
@@ -1019,6 +1028,7 @@ export const prologue = (ctx: Ctx) => {
           dark: "lamp",
           keeper: { ...floor(262), hold: "lantern" },
           lamp: false,
+          onward: true,
           people: {
             kallfors,
             kullberg: SPOT.hutBench,
@@ -1028,7 +1038,7 @@ export const prologue = (ctx: Ctx) => {
           prints: true,
         })
         await story.narrate(
-          "Lampan på däcket är släckt igen. Någon måste ha stött till den. Du håller ner lyktan mot golvet.",
+          "Lampan på däcket når inte bort till stegen. Du håller ner lyktan mot golvet.",
         )
         await story.task(
           "Undersök däcket",
@@ -1071,6 +1081,7 @@ export const prologue = (ctx: Ctx) => {
           clock: "22:10",
           glasses: true,
           keeper: { ...SPOT.ladder, hold: "lantern" },
+          onward: true,
           people: {
             agda: floor(316),
             kallfors: floor(300),

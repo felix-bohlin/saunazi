@@ -115,7 +115,7 @@ export const ENTRIES = {
     about: "agda",
     chapter: "prologue",
     kind: "note",
-    text: "Agdas halsduk har ett mönster som aldrig upprepar sig: en rät, två aviga, en rät.",
+    text: "Agdas halsduk har ett mönster du inte känner igen: en rät, fyra aviga, en rät, fyra aviga, och sedan något helt annat.",
     thread: "others",
     title: "Agdas halsduk",
   },

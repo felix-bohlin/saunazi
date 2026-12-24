@@ -135,6 +135,7 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 - **The truth:** he sells ball bearings to Germany and information to anyone who pays. He picked up Schwalbe's countersign from a drunk courier at Klubb Albatross and sold Kallfors the "three ladles" tip for 500 kronor.
   - They met in a pitch-dark sauna, so he never saw the buyer's face.
   - He remembers the man counting the money twice, out loud, in German.
+  - The script keeps it so: the rumour came from the courier at Albatross, never from the Berlin hotel, or nobody would have had to pay for it.
 - **Tonight:** he paid you to leave the key board open during the drill. Then he went through the lockers and took Attila's poem from Vivi's, thinking it was a dead drop.
 - **His tells:**
   - a towel embroidered with the crest of a Berlin hotel
@@ -346,6 +347,11 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 7. **Guard the name.** Nobody but Attila says the keeper's name until the epilogue.
 8. **What is set up is used.** The last thing Attila says to you is "Vi ses när det blir ljust igen". "En badmästare ser allt men säger inget" comes back when you accuse Kallfors, and at dawn you throw with Attila's own ladle.
 9. **Kallfors never learns who Schwalbe is unless you tell him.** He can sneer at Agda's ages, never at her lamp.
+10. **Thoughts are the keeper's own, in "jag".** Narration and the notebook say "du".
+11. **A line about the past is true on every path,** or it is only said on the path where it is true. End-card lines most of all.
+12. **The scarf spells what it is read as.** "11" is one knit and four purl, twice.
+13. **From midnight the keeper says "du"** and bare surnames to everyone but Kallfors, and the narration says so once. To Kallfors the others are still "herr Kullberg".
+14. **The thermos comes back.** If Else-Marie was hidden, Kallfors brings it up at dawn and Agda claims it.
 
 ### Devices
 

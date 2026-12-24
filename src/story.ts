@@ -968,7 +968,7 @@ export class Story {
 
   dark(mode: Dark) {
     $(this.root, "[data-dark]").dataset.dark = mode
-    this.scene.setDark(mode === "lamp" ? "none" : mode)
+    this.scene.setDark(mode === "lamp" ? "none" : mode, mode === "lamp")
     if (mode === "blackout") this.music("none")
   }
 
@@ -1078,7 +1078,13 @@ export class Story {
     const list = $(card, "[data-book]")
     this.apron.render(list, this.book, {
       few,
-      fill: (text) => this.fill(text),
+      // A krona that has been sunk is no longer in the apron.
+      fill: (text) =>
+        text === ENTRIES.krona.text && this.flags.krona
+          ? this.fill(
+              "En krona från direktör Kallfors. Du fick den för att hålla pontonen mörk till 21:50. Nu ligger den på botten av vaken.",
+            )
+          : this.fill(text),
       icon: (about) => this.icon(about),
       opened: () => sfx("click", 0.3),
       picked,
@@ -1502,9 +1508,7 @@ export class Story {
       this.stats.missed("lost")
       this.happened("lostTestimony")
       this.setTask("")
-      await this.thought(
-        "Nu har de slutat lyssna på mig, och någon annan får ta över.",
-      )
+      await this.thought("Nu har de slutat lyssna på mig.")
       await options.lost()
       return finish(false)
     }
@@ -2902,23 +2906,19 @@ export class Story {
     // A title that came up under a tapping finger stays to be read.
     const hasty = this.hasty
     const shownAt = performance.now()
+    // The cover has a button to begin with. Any other card is tapped away.
+    const button = screen.querySelector<HTMLElement>(".ui-primary") ?? screen
     const go = (event: Event) => {
-      if (
-        (event.target as Element).closest(
-          "[data-language], [data-fetch], .levels",
-        )
-      )
-        return
       if (hasty && event.isTrusted && performance.now() - shownAt < ARRIVAL)
         return
       this.tappedAt = performance.now()
       this.moves.answer("title")
     }
-    screen.addEventListener("click", go)
+    button.addEventListener("click", go)
     const rest = kind === "cover" ? this.simmer(screen) : null
-    this.autoplay(() => screen.click(), 150)
+    this.autoplay(() => button.click(), 150)
     await this.moves.ask("title", lines.join(" / "))
-    screen.removeEventListener("click", go)
+    button.removeEventListener("click", go)
     this.fadeScreen(rest)
   }
 
