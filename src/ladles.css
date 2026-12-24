@@ -1558,6 +1558,10 @@ span.book-icon {
   font-weight: 700;
 }
 
+.title-card[data-kind="cover"] {
+  cursor: auto;
+}
+
 .title-card[data-kind="cover"] .menu-actions {
   margin-inline: auto;
   margin-top: 2.5rem;

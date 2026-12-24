@@ -641,6 +641,270 @@ const bell = (way: -1 | 0 | 1) =>
 
 const droplet = make(2, 2, (c) => c.rect(0, 0, 2, 2, "#9fc8f0"), false)
 
+const DRAKE = {
+  b: "#f0b83a",
+  c: "#5d4636",
+  d: "#6a6f7e",
+  g: "#2f8a5e",
+  h: "#4fb884",
+  k: "#15131c",
+  l: "#b9bdc8",
+  o: "#f08a2a",
+  w: "#f4f1e8",
+}
+
+/** A mallard that faces right. The feet are on the last row. */
+const DUCK: Record<string, string[]> = {
+  fly_0: [
+    "....ll........",
+    "....dll.......",
+    ".....dll......",
+    ".....ddl.hgg..",
+    "k....ddllggkbb",
+    "kwllllllwgg...",
+    "..wllllccc....",
+    "....llcc......",
+  ],
+  fly_1: [
+    "..............",
+    "..............",
+    ".........hgg..",
+    "k..lllllwggkbb",
+    "kwdddddllgg...",
+    "..wllllccc....",
+    "....llcc......",
+    "..............",
+  ],
+  fly_2: [
+    "..............",
+    "..............",
+    ".........hgg..",
+    "k..llllllggkbb",
+    "kwllddllwgg...",
+    "..wldddccc....",
+    "...ddd........",
+    "..dd..........",
+  ],
+  peck: [
+    "............",
+    "............",
+    "k...........",
+    "kwllll......",
+    ".wlddllc....",
+    ".wldddlcwgg.",
+    "..wllllcggkb",
+    "...o.o...bb.",
+  ],
+  preen: [
+    "............",
+    "............",
+    "...gghw.....",
+    "k.kbgggw....",
+    "kwllbllccc..",
+    ".wlddddccc..",
+    "..wllllcc...",
+    "....o.o.....",
+  ],
+  stand: [
+    ".......hgg..",
+    ".......ggkbb",
+    ".......ggg..",
+    "k......www..",
+    "kwllllllccc.",
+    ".wldddddccc.",
+    "..wllllccc..",
+    "....o.o.....",
+  ],
+  walk: [
+    "........hgg.",
+    "........ggkb",
+    ".......ggg..",
+    "k......www..",
+    "kwllllllccc.",
+    ".wldddddccc.",
+    "..wllllccc..",
+    "...o...o....",
+  ],
+}
+
+const FOX = {
+  b: "#2a2024",
+  e: "#15131c",
+  o: "#d8743a",
+  s: "#a8502a",
+  w: "#f4ead8",
+}
+
+/** A fox that faces right, on its way over the ice. */
+const FOXES: Record<string, string[]> = {
+  look: [
+    "...............b.b..",
+    "...............ooo..",
+    "...............oeoo.",
+    "...............ooowe",
+    "ww.........ooooow...",
+    "woooo..oooooooow....",
+    "..sooooooooooow.....",
+    "....ssooosooow......",
+    "......bb...bb.......",
+    "......b.....b.......",
+    "......b.....b.......",
+  ],
+  run_0: [
+    "....................",
+    "...............b.b..",
+    "...............ooo..",
+    "...............oeoo.",
+    "ww.....ooooooooooowe",
+    "wooooooooooooooow...",
+    "..ssoooooooooow.....",
+    ".....soos..soow.....",
+    ".....b..b...b.b.....",
+    "....b....b.b...b....",
+    "...b......b.....b...",
+  ],
+  run_1: [
+    "....................",
+    "...............b.b..",
+    "...............ooo..",
+    ".ww............oeoo.",
+    "wooo...ooooooooooowe",
+    "..ooooooooooooooow..",
+    "....ssoooooooow.....",
+    "......soo...oow.....",
+    ".......bb...bb......",
+    ".......bb...bb......",
+    ".......b.....b......",
+  ],
+  sniff: [
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "ww.....ooooooo......",
+    "woooooooooooooo.b.b.",
+    "..ssoooooooooooooo..",
+    ".....soos..soowooeo.",
+    "......bb....bb..ooow",
+    "......b.....b.....we",
+    "......b.....b.......",
+  ],
+}
+
+const CAT = { e: "#e8c84a", f: "#3a3f52", k: "#4c5268", w: "#d8dce6" }
+
+/** A grey cat that faces left, as it goes along the roof. */
+const CATS: Record<string, string[]> = {
+  leap: [
+    "..............",
+    ".k.k..........",
+    ".kkk..........",
+    "ekekkkkkkk..kk",
+    ".kwkkkkkkkkkk.",
+    "..kkkkkffkk...",
+    "kk.k......kk..",
+    "k...........k.",
+  ],
+  lick: [
+    "......k.k.....",
+    "......kkk.....",
+    ".....kkkk.....",
+    "....wkkkkk....",
+    "....kwkkkkk...",
+    ".....wkkkkk..k",
+    ".....kkkfkk..k",
+    ".....kk.kkkkk.",
+  ],
+  sit: [
+    "...k.k........",
+    "...kkk........",
+    "...ekekk......",
+    "...kwkkkk.....",
+    "....wkkkkk....",
+    "....wkkkkk...k",
+    "....kkkfkk...k",
+    "....kk.kkkkkk.",
+  ],
+  sit_1: [
+    "...k.k........",
+    "...kkk........",
+    "...ekekk......",
+    "...kwkkkk.....",
+    "....wkkkkk..k.",
+    "....wkkkkk..k.",
+    "....kkkfkk..k.",
+    "....kk.kkkkk..",
+  ],
+  walk_0: [
+    ".............k",
+    ".k.k........k.",
+    ".kkk........k.",
+    ".ekekkkkkkkk..",
+    ".kwkkkkkkkkk..",
+    "...kkkkkffkk..",
+    "...k.k...k.k..",
+    "..k...k.k...k.",
+  ],
+  walk_1: [
+    "............k.",
+    ".k.k........k.",
+    ".kkk........k.",
+    ".ekekkkkkkkk..",
+    ".kwkkkkkkkkk..",
+    "...kkkkkffkk..",
+    "....kk...kk...",
+    "....k.....k...",
+  ],
+}
+
+/** Something small that comes by, out of its rows of letters. */
+const small = (rows: string[], colors: Record<string, string>) =>
+  make((rows[0]?.length ?? 0) + 2, rows.length + 2, (c) =>
+    c.map(1, 1, rows, colors),
+  )
+
+const visitors = (
+  name: string,
+  poses: Record<string, string[]>,
+  colors: Record<string, string>,
+): Frame[] =>
+  Object.entries(poses).map(([pose, rows]) => ({
+    canvas: small(rows, colors),
+    name: `${name}_${pose}`,
+  }))
+
+/** Wild geese, far up: the wings up, out and down. */
+const goose = (rows: string[]) =>
+  make(5, 3, (c) => c.map(0, 0, rows, { a: "#8f9cc8", b: "#6a78a8" }), false)
+
+/** A fish on its way up, over and down again. */
+const fish = (rows: string[]) =>
+  small(rows, { a: "#b9c8d8", b: "#6f8aa8", e: "#15131c", w: "#eef4f8" })
+
+/** Gunde sees to his feathers, or has a look under the water. */
+const swanPreen = (frame: number) =>
+  make(18, 16, (c) => {
+    c.ellipse(7, 11, 6, 3, P.swan)
+    c.hline(2, 13, 10, P.swanShade)
+    c.line(12, 9, 13, 5, P.swan)
+    c.line(13, 9, 13, 5, P.swan)
+    c.hline(9, 4, 4, P.swan)
+    c.rect(7, 5 + frame, 3, 2, P.swan)
+    c.set(8, 5 + frame, P.outline)
+    c.rect(6, 7 + frame, 2, 1, "#f08a2a")
+  })
+
+const swanDip = make(18, 16, (c) => {
+  c.ellipse(7, 11, 6, 3, P.swan)
+  c.hline(2, 13, 10, P.swanShade)
+  // The tail goes up as the head goes down.
+  c.rect(1, 7, 2, 2, P.swan)
+  c.set(1, 6, P.swan)
+  c.line(12, 9, 14, 10, P.swan)
+  c.line(12, 10, 14, 12, P.swan)
+  c.vline(15, 11, 3, P.swan)
+})
+
 const feather = make(
   3,
   2,
@@ -943,6 +1207,20 @@ export const propFrames = (): Frame[] => [
     name: `swan_flap_${frame}`,
   })),
   { canvas: swanLunge, name: "swan_lunge" },
+  { canvas: swanPreen(0), name: "swan_preen_0" },
+  { canvas: swanPreen(1), name: "swan_preen_1" },
+  { canvas: swanDip, name: "swan_dip" },
+  ...visitors("duck", DUCK, DRAKE),
+  ...visitors("fox", FOXES, FOX),
+  ...visitors("cat", CATS, CAT),
+  { canvas: goose(["a...a", ".a.a.", "..b.."]), name: "goose_0" },
+  { canvas: goose([".....", "aabaa", "....."]), name: "goose_1" },
+  { canvas: goose([".....", ".aba.", "a...a"]), name: "goose_2" },
+  {
+    canvas: fish(["..wa.", ".waae", ".wab.", "wab..", "b.b..", "b...."]),
+    name: "fish_up",
+  },
+  { canvas: fish(["b.aaab.", "bbaaaeb", "b.www.."]), name: "fish_over" },
   { canvas: furHat, name: "fur_hat" },
   ...[0, 1, 2].map((frame) => ({ canvas: coin(frame), name: `coin_${frame}` })),
   { canvas: bell(-1), name: "bell_0" },

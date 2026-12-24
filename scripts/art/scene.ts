@@ -53,17 +53,6 @@ export const skyFrame = (stops: readonly string[]) => {
   return c
 }
 
-export const starsFrame = () => {
-  const c = new Canvas(WIDTH, 60)
-  const random = rng(7)
-  for (let i = 0; i < 56; i++) {
-    const x = Math.floor(random() * WIDTH)
-    const y = Math.floor(random() * 58)
-    c.set(x, y, random() > 0.7 ? "#e8ecff" : "#8f9cc8")
-  }
-  return c
-}
-
 export const moonFrame = () => {
   const c = new Canvas(11, 11)
   c.ellipse(5, 5, 5, 5, "#f2ecd8")
@@ -614,7 +603,6 @@ export const sceneFrames = () => {
     { canvas: dusk.lights, name: "lights" },
     ...nights,
     { canvas: dusk.interior, name: "interior" },
-    { canvas: starsFrame(), name: "stars" },
     { canvas: moonFrame(), name: "moon" },
     { canvas: sunFrame(), name: "sun" },
     ...weatherFrames(),

@@ -1,0 +1,105 @@
+import { describe, expect, it } from "vitest"
+import { propFrames } from "../../scripts/art/props.ts"
+import {
+  Ambient,
+  roofAt,
+  VISITORS,
+  type View,
+  type Visitor,
+} from "../../src/ambient.ts"
+import { shine, stars } from "../../src/stars.ts"
+
+const frames = new Set(propFrames().map(({ name }) => name))
+
+const numbers = (seed: number) => () => {
+  seed = (seed * 1664525 + 1013904223) % 4294967296
+  return seed / 4294967296
+}
+
+const VIEWS: Record<string, View> = {
+  deck: { left: 165, right: 315 },
+  hut: { left: 234, right: 384 },
+  sauna: { left: 41, right: 191 },
+  wide: { left: 0, right: 384 },
+}
+const everyone = Object.keys(VISITORS) as Visitor[]
+
+describe("ambient", () => {
+  it.each(everyone)("%s only uses pictures that there are", (who) => {
+    let came = 0
+    for (const view of Object.values(VIEWS))
+      for (let seed = 1; seed < 12; seed++) {
+        const visit = VISITORS[who](view, numbers(seed))
+        if (!visit) continue
+        came++
+        for (let t = 0; t < visit.s; t += 0.05) {
+          for (const { frame, x, y } of visit.draw(t)) {
+            expect(frames).toContain(frame)
+            expect(Number.isFinite(x + y)).toBe(true)
+          }
+          const swan = visit.swan?.(t)
+          if (swan) expect(frames).toContain(swan)
+        }
+      }
+    expect(came).toBeGreaterThan(0)
+  })
+
+  it("never jumps, but moves a little at a time", () => {
+    for (const who of ["cat", "duck", "fish", "fox"] as const)
+      for (const view of Object.values(VIEWS))
+        for (let seed = 1; seed < 12; seed++) {
+          const visit = VISITORS[who](view, numbers(seed))
+          if (!visit) continue
+          let before = visit.draw(0)[0]
+          for (let t = 0.02; t < visit.s; t += 0.02) {
+            const now = visit.draw(t)[0]!
+            const far = Math.hypot(now.x - before!.x, now.y - before!.y)
+            expect(far, `${who} at ${t.toFixed(2)}`).toBeLessThan(6)
+            before = now
+          }
+        }
+  })
+
+  it("lands the duck on the roof, and has it leave the view", () => {
+    const visit = VISITORS.duck(VIEWS["sauna"]!, numbers(3))!
+    const [there] = visit.draw(6)
+    expect(there!.y).toBe(roofAt(there!.x) + 1)
+    const [gone] = visit.draw(visit.s)
+    expect(Math.abs(gone!.x - there!.x)).toBeGreaterThan(150)
+  })
+
+  it("lets one come at a time, with quiet in between", () => {
+    const ambient = new Ambient(numbers(5))
+    let quiet = 0
+    let visits = 0
+    let was = false
+    for (let t = 0; t < 600; t += 0.05) {
+      ambient.step(0.05, VIEWS["sauna"]!)
+      if (!ambient.busy) quiet += 0.05
+      if (ambient.busy && !was) visits++
+      was = ambient.busy
+    }
+    expect(visits).toBeGreaterThan(12)
+    expect(quiet).toBeGreaterThan(300)
+  })
+
+  it("is empty at once when it gets dark", () => {
+    const ambient = new Ambient(numbers(5))
+    ambient.invite("duck", VIEWS["sauna"]!)
+    expect(ambient.sprites).toHaveLength(1)
+    ambient.clear()
+    expect(ambient.sprites).toHaveLength(0)
+  })
+})
+
+describe("stars", () => {
+  it("twinkle, but never go out", () => {
+    for (const star of stars()) {
+      const seen = Array.from({ length: 400 }, (_, step) =>
+        shine(star, step / 10),
+      )
+      expect(Math.min(...seen)).toBeGreaterThan(star.alpha * 0.5)
+      expect(Math.max(...seen)).toBeLessThanOrEqual(1)
+    }
+  })
+})
