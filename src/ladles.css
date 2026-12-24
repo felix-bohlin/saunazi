@@ -6,11 +6,34 @@
   --amber: #ffcf7a;
   --paper: #efe4cc;
   --paper-ink: #2a2118;
+  /* The night is measured in rem and follows the size the player has picked.
+     What is outside of it is measured in px, and does not. */
+  font-size: 18.5px;
+}
+
+:root.is-small {
   font-size: 16px;
 }
 
-:root.is-large {
-  font-size: 18.5px;
+/* The menu, the start screens and what is asked from them. What opui measures
+   in rem has to be told in px here. */
+.ladles-drawer,
+.ladles-report,
+.title-card.start {
+  --ui-button-size: 40px;
+  --ui-control-size: 40px;
+  --ui-field-font-size: 16px;
+  --ui-field-size: 40px;
+  --ui-font-size-control: 16px;
+  --ui-font-size-control-small: 14px;
+  --ui-rhythm-step: 4px;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 20px;
+
+  font-size: 16px;
 }
 
 html,
@@ -146,6 +169,18 @@ body {
   grid-area: menu;
 }
 
+/* A phone on its side has room for the heat beside the clock, not below it. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .ladles-top {
+    grid-template-areas: "date pertti apron menu";
+    grid-template-columns: auto 1fr auto auto;
+  }
+
+  .ladles-status {
+    padding-inline: 0.6rem;
+  }
+}
+
 .menu-volume:not(.is-off) .icon-sound-off,
 .menu-volume.is-off .icon-sound-on {
   display: none;
@@ -217,6 +252,7 @@ body {
   color: var(--amber);
   font-size: 1.05rem;
   font-weight: 700;
+  line-height: 1.4;
   margin: 0;
   min-height: 1.4em;
   text-align: center;
@@ -419,6 +455,13 @@ body {
   transform: translate(var(--side, -50%), -0.6rem);
   transition: opacity 0.5s;
   width: max-content;
+}
+
+/* There is more room beside the finger than above it on a phone on its side. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .heard {
+    max-width: 16rem;
+  }
 }
 
 .heard i {
@@ -709,6 +752,7 @@ body {
   display: block;
   font-size: 0.85rem;
   letter-spacing: 0.04em;
+  line-height: 1.25;
   margin-bottom: 0.15rem;
   text-transform: uppercase;
 }
@@ -1050,7 +1094,7 @@ body {
   font-family: var(--serif);
   font-size: 0.95rem;
   line-height: 1.35;
-  max-width: 19rem;
+  max-width: min(19rem, 100vw - 1rem);
   padding: 0.55rem 0.75rem;
   position: absolute;
   right: calc(50% - min(50vw, 15rem) + 0.5rem);
@@ -1059,12 +1103,13 @@ body {
   z-index: 7;
 }
 
-/* A phone on its side has no room for three lines above the panel. */
+/* A phone on its side has no room for three lines above the panel, but some
+   beside the column. */
 @media (max-height: 30rem) and (orientation: landscape) {
   .ladles-tip {
     font-size: 0.85rem;
     line-height: 1.25;
-    max-width: calc(min(100vw, 30rem) - 1rem);
+    max-width: min(100vw - 1rem, 34rem);
     padding-block: 0.3rem;
     top: calc(var(--safe-top, 0px) + 0.2rem);
   }
@@ -1239,7 +1284,7 @@ body {
 
 /* Nothing to hit is smaller than a fingertip. */
 .ladles .ui-button {
-  min-height: 2.75rem;
+  min-height: 44px;
 }
 
 /* The menu is a drawer, with the night still to be seen beside it. */
@@ -1248,30 +1293,30 @@ body {
   --ui-backdrop-blur: 0px;
   --ui-border-color: rgb(42 33 24 / 0.15);
   --ui-drawer-bg-color: var(--paper);
-  --ui-drawer-inline-size: min(24rem, 100vi - 2.25rem);
+  --ui-drawer-inline-size: min(384px, 100vi - 36px);
   --ui-text-strong: var(--paper-ink);
 }
 
 .ladles-drawer > .ui-header {
-  padding: 0.5rem 0.5rem 0.5rem 1.1rem;
+  padding: 8px 8px 8px 17.6px;
 }
 
 .ladles-drawer > .ui-header h2 {
-  font-size: 1rem;
+  font-size: 16px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
 .ladles-drawer [data-close] {
   color: inherit;
-  height: 2.75rem;
+  height: 44px;
   padding: 0;
-  width: 2.75rem;
+  width: 44px;
 }
 
 .ladles-drawer [data-close] svg {
-  height: 1.5rem;
-  width: 1.5rem;
+  height: 24px;
+  width: 24px;
 }
 
 .ladles-drawer :focus-visible {
@@ -1282,20 +1327,20 @@ body {
 .menu-rows {
   align-content: start;
   display: grid;
-  gap: 1.1rem;
-  padding: 0.9rem 1.1rem 1.1rem;
+  gap: 17.6px;
+  padding: 14.4px 17.6px 17.6px;
   touch-action: pan-y;
 }
 
 .menu-group {
   display: grid;
-  gap: 0.35rem;
+  gap: 5.6px;
   min-width: 0;
 }
 
 .menu-group h3 {
   color: #8f1d17;
-  font-size: 0.85rem;
+  font-size: 13.6px;
   letter-spacing: 0.05em;
   margin: 0;
   text-transform: uppercase;
@@ -1304,7 +1349,7 @@ body {
 .menu-card {
   background: rgb(255 255 255 / 0.5);
   border: 1px solid rgb(42 33 24 / 0.14);
-  border-radius: 0.3rem;
+  border-radius: 4.8px;
   overflow: hidden;
 }
 
@@ -1321,13 +1366,13 @@ body {
   color: inherit;
   display: flex;
   font: inherit;
-  font-size: 1rem;
-  gap: 0.6rem;
+  font-size: 16px;
+  gap: 9.6px;
   line-height: 1.3;
   flex-wrap: wrap;
   list-style: none;
-  min-height: 3rem;
-  padding: 0.4rem 0.8rem;
+  min-height: 48px;
+  padding: 6.4px 12.8px;
   text-align: start;
   width: 100%;
 }
@@ -1345,20 +1390,20 @@ body {
 }
 
 .menu-row > span {
-  flex: 1 1 4rem;
+  flex: 1 1 64px;
 }
 
 .menu-row small {
   display: block;
-  font-size: 0.85rem;
+  font-size: 13.6px;
   opacity: 0.75;
 }
 
 .menu-row > svg {
   flex-shrink: 0;
-  height: 1rem;
+  height: 16px;
   opacity: 0.6;
-  width: 1rem;
+  width: 16px;
 }
 
 .menu-row b {
@@ -1368,23 +1413,23 @@ body {
 
 .menu-switch {
   background: rgb(42 33 24 / 0.3);
-  border-radius: 0.2rem;
+  border-radius: 3.2px;
   box-sizing: border-box;
   flex-shrink: 0;
-  height: 1.5rem;
-  padding: 0.2rem;
+  height: 24px;
+  padding: 3.2px;
   transition: background 0.15s;
-  width: 2.7rem;
+  width: 43.2px;
 }
 
 .menu-switch::before {
   background: #fffaf0;
-  border-radius: 0.1rem;
+  border-radius: 1.6px;
   content: "";
   display: block;
   height: 100%;
   transition: transform 0.15s;
-  width: 1.1rem;
+  width: 17.6px;
 }
 
 [aria-pressed="true"] > .menu-switch {
@@ -1393,24 +1438,56 @@ body {
 
 [aria-pressed="true"] > .menu-switch::before {
   background: var(--paper-ink);
-  transform: translateX(1.2rem);
+  transform: translateX(19.2px);
+}
+
+/* A line as it looks in the night, which is why this is in rem. */
+.menu-sample {
+  align-items: center;
+  display: flex;
+  gap: 0.6rem;
+  min-height: 64px;
+  padding: 0 12.8px 8px;
+}
+
+.menu-sample img {
+  background: color-mix(in srgb, #c8a040 35%, #fff);
+  border: 2px solid #c8a040;
+  border-radius: 0.3rem;
+  box-sizing: border-box;
+  height: 3rem;
+  image-rendering: pixelated;
+  width: 3rem;
+}
+
+.menu-sample b {
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.menu-sample p {
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.32;
+  margin: 0;
 }
 
 /* One of a few, side by side. The one that is picked has the colour. */
 .menu-either {
   display: flex;
-  gap: 0.35rem;
+  gap: 5.6px;
 }
 
 .menu-card .levels {
-  padding: 0.5rem;
+  padding: 8px;
 }
 
 .menu-either button,
 .ladles .menu-card .levels .ui-button {
   background: rgb(42 33 24 / 0.1);
   border: 0;
-  border-radius: 0.2rem;
+  border-radius: 3.2px;
   box-shadow: none;
   color: var(--paper-ink);
   cursor: pointer;
@@ -1418,8 +1495,8 @@ body {
 
 .menu-either button {
   font: inherit;
-  min-height: 2.75rem;
-  padding: 0 0.7rem;
+  min-height: 44px;
+  padding: 0 11.2px;
 }
 
 .menu-either [aria-pressed="true"],
@@ -1430,9 +1507,9 @@ body {
 
 .ladles .menu-card .levels p {
   background: none;
-  font-size: 0.95rem;
+  font-size: 15.2px;
   margin: 0;
-  padding: 0.2rem 0.3rem;
+  padding: 3.2px 4.8px;
   place-content: start;
   text-align: start;
   text-wrap: wrap;
@@ -1447,14 +1524,14 @@ body {
 }
 
 .menu-fold > .menu-row:not(summary) {
-  padding-inline-start: 1.6rem;
+  padding-inline-start: 25.6px;
 }
 
 .menu-fold p {
-  font-size: 0.95rem;
+  font-size: 15.2px;
   line-height: 1.35;
   margin: 0;
-  padding: 0 0.8rem 0.7rem 1.6rem;
+  padding: 0 12.8px 11.2px 25.6px;
 }
 
 .menu-volume {
@@ -1463,10 +1540,10 @@ body {
 
   align-items: center;
   display: grid;
-  gap: 0.7rem;
-  grid-template-columns: 6rem minmax(0, 1fr) 3rem;
-  min-height: 3rem;
-  padding: 0 0.8rem;
+  gap: 11.2px;
+  grid-template-columns: 96px minmax(0, 1fr) 48px;
+  min-height: 48px;
+  padding: 0 12.8px;
 }
 
 .menu-volume > * {
@@ -1477,8 +1554,8 @@ body {
   align-items: center;
   color: inherit;
   display: flex;
-  font-size: 1rem;
-  gap: 0.5rem;
+  font-size: 16px;
+  gap: 8px;
 }
 
 .menu-volume output {
@@ -1493,8 +1570,8 @@ body {
 }
 
 .menu-volume svg {
-  height: 1.5rem;
-  width: 1.5rem;
+  height: 24px;
+  width: 24px;
 }
 
 /* Where it is narrow, a slider has a row of its own. */
@@ -1502,12 +1579,17 @@ body {
   .menu-volume {
     gap: 0;
     grid-template-columns: 1fr auto;
-    padding-block: 0.4rem;
+    padding-block: 6.4px;
   }
 
   .menu-volume .ui-field-container {
     grid-row: 2;
     grid-column: 1 / -1;
+  }
+
+  /* The line would wrap beside a face, but only when it is large. */
+  .menu-sample img {
+    display: none;
   }
 
   .menu-either {
@@ -1522,7 +1604,7 @@ body {
 /* How hard it is: one, two or three ladles. */
 .levels {
   display: grid;
-  gap: 0.35rem;
+  gap: 5.6px;
   grid-template-columns: repeat(3, 1fr);
 }
 
@@ -1531,17 +1613,17 @@ body {
   gap: 0;
   height: auto;
   line-height: 1.2;
-  min-height: 2.9rem;
-  padding: 0.35rem 0.2rem;
+  min-height: 46.4px;
+  padding: 5.6px 3.2px;
 }
 
 .levels b {
-  font-size: min(0.95rem, 3.9vw);
+  font-size: min(15.2px, 3.9vw);
   white-space: nowrap;
 }
 
 .levels small {
-  font-size: min(0.8rem, 3.4vw);
+  font-size: min(12.8px, 3.4vw);
   font-weight: 400;
   margin: 0;
   opacity: 0.75;
@@ -1557,12 +1639,12 @@ body {
 }
 
 .ladles .levels p {
-  font-size: 0.88rem;
+  font-size: 14.1px;
   font-style: normal;
   grid-column: 1 / -1;
   letter-spacing: 0;
   line-height: 1.35;
-  margin: 0.1rem 0 0;
+  margin: 1.6px 0 0;
   min-height: 4.05em;
   opacity: 1;
   place-content: center;
@@ -1762,7 +1844,7 @@ body {
   font-size: 0.85rem;
   gap: 0.4rem;
   grid-template-columns: auto 1fr auto;
-  height: 3rem;
+  min-height: 3rem;
   line-height: 1.15;
   min-width: 0;
   padding: 0.2rem 0.4rem;
@@ -1942,8 +2024,11 @@ span.book-icon {
   grid-template-columns: auto 1fr auto;
 }
 
+/* The three of them share a row on a phone, without breaking into lines. */
 .choices[data-kind="testimony"] .ui-button {
+  font-size: min(0.98rem, 4.3vw);
   justify-content: center;
+  padding-inline: 0.5rem;
 }
 
 .choices[data-kind="testimony"] .ui-button:nth-child(2) {
@@ -2001,7 +2086,16 @@ span.book-icon {
 /* A phone on its side has no room for stacked answers under a long line. */
 @media (max-height: 30rem) and (orientation: landscape) {
   .ladles {
-    --line-box: 5.4rem;
+    --line-box: 5.1rem;
+  }
+
+  .ladles-panel,
+  .choices {
+    gap: 0.25rem;
+  }
+
+  .choices {
+    padding-bottom: 0;
   }
 
   .dialog {
@@ -2022,7 +2116,7 @@ span.book-icon {
   }
 
   .ladles-drawer > .ui-header {
-    padding-block: 0.2rem;
+    padding-block: 3.2px;
   }
 
   .is-picking .sheet-head {
@@ -2039,7 +2133,7 @@ span.book-icon {
   }
 
   .held {
-    height: 2.75rem;
+    min-height: 2.75rem;
   }
 
   .held .book-icon {
@@ -2102,13 +2196,28 @@ span.book-icon {
   inset: 0;
   justify-content: center;
   overflow-y: auto;
-  padding: 1rem 0.5rem;
+  padding: 16px 8px;
   position: absolute;
   z-index: 14;
 }
 
+.ladles-report .name-card {
+  border-radius: 6.4px;
+  gap: 9.6px;
+  max-width: 384px;
+  padding: 17.6px;
+}
+
+.ladles-report .name-card p {
+  font-size: 16px;
+}
+
+.ladles-report .name-card .ui-label {
+  font-size: 16.8px;
+}
+
 .ladles-report textarea {
-  font-size: 1rem;
+  font-size: 16px;
   width: 100%;
 }
 
@@ -2116,9 +2225,9 @@ span.book-icon {
 .ladles-report .log-card textarea {
   -webkit-user-select: text;
   font-family: monospace;
-  font-size: 0.8rem;
-  height: min(24rem, 50vh);
-  height: min(24rem, 50dvh);
+  font-size: 12.8px;
+  height: min(384px, 50vh);
+  height: min(384px, 50dvh);
   overflow: auto;
   resize: none;
   user-select: text;
@@ -2127,8 +2236,8 @@ span.book-icon {
 .report-foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 0.8rem;
+  gap: 9.6px;
+  margin-top: 12.8px;
 }
 
 /* With water to throw there are four, which is two rows on a phone. */
@@ -2488,6 +2597,8 @@ span.book-icon {
   font-style: italic;
   inset: calc(100% + 0.9rem) 0 auto;
   margin: 0;
+  /* It can reach the button that skips the scenes. */
+  pointer-events: none;
   position: absolute;
   text-align: center;
   text-shadow: 0 2px 0 #05060c;

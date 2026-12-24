@@ -41,7 +41,7 @@ import {
   OLD_LEVEL,
   type Level,
 } from "./level.ts"
-import { isLarge, toggleLarge } from "./text-size.ts"
+import { setTextSize, textSize, type TextSize } from "./text-size.ts"
 import { Lineup } from "./lineup.ts"
 import { Journal } from "./journal.ts"
 import {
@@ -351,6 +351,23 @@ const menuSwitch = (name: string, label: string) =>
 const menuFold = (label: string, rows: string) =>
   `<details class="menu-fold"><summary class="menu-row"><span>${label}</span>${ICONS.next}</summary>${rows}</details>`
 
+/** One of a few to pick, side by side. */
+const menuEither = (label: string, choices: string[]) =>
+  `<div class="menu-row"><span>${label}</span><div class="menu-either" role="group" aria-label="${label}">${choices.join("")}</div></div>`
+
+/** How large the text is in the night, with a line of it to go by. */
+const textSizeRow = (face: string) => {
+  const names = { large: t("Stor"), small: t("Liten") }
+  const choices = (["small", "large"] as const).map(
+    (size) =>
+      `<button type="button" data-text-size="${size}">${names[size]}</button>`,
+  )
+  return `<div>
+    ${menuEither(t("Text i spelet"), choices)}
+    <div class="menu-sample" aria-hidden="true"><img alt="" src="${face}"><div><b>${t(PEOPLE.attila.name)}</b><p>${t("Tre skopor, inte fler.")}</p></div></div>
+  </div>`
+}
+
 /** Both languages, each named in its own, with this one picked. */
 const languageRow = () => {
   const names = { en: "English", sv: "Svenska" }
@@ -359,7 +376,7 @@ const languageRow = () => {
       ? `<button type="button" lang="${id}" aria-pressed="true">${names[id]}</button>`
       : `<button type="button" lang="${id}" aria-pressed="false" data-language>${names[id]}</button>`,
   )
-  return `<div class="menu-row"><span>${t("Språk")}</span><div class="menu-either" role="group" aria-label="${t("Språk")}">${choices.join("")}</div></div>`
+  return menuEither(t("Språk"), choices)
 }
 
 /** A slider for how loud something is, from nothing to all of it. */
@@ -1286,7 +1303,7 @@ export class Story {
         )}
         ${menuGroup(
           t("Text och språk"),
-          menuSwitch("text-size", t("Stor text")) + languageRow(),
+          textSizeRow(this.face("attila")) + languageRow(),
         )}
         ${menuGroup(
           t("Övrigt"),
@@ -1328,13 +1345,20 @@ export class Story {
       if (name === "sound")
         range.addEventListener("change", () => sfx("plink", 0.6))
     }
-    const size = $(drawer, "[data-text-size]")
-    const measure = (large: boolean) => {
-      size.setAttribute("aria-pressed", String(large))
-      $(size, "b").textContent = large ? t("på") : t("av")
+    const sizes = drawer.querySelectorAll<HTMLElement>("[data-text-size]")
+    const showSize = () => {
+      for (const button of sizes)
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.textSize === textSize()),
+        )
     }
-    measure(isLarge())
-    size.addEventListener("click", () => measure(toggleLarge()))
+    showSize()
+    for (const button of sizes)
+      button.addEventListener("click", () => {
+        setTextSize(button.dataset.textSize as TextSize)
+        showSize()
+      })
     const counted = $(drawer, "[data-counted]")
     const share = (on: boolean) => {
       counted.setAttribute("aria-pressed", String(on))
@@ -2621,7 +2645,8 @@ export class Story {
       return bubble.who !== "gunde"
     })
     this.scene.flap()
-    sfx(squawk === "HSSSS!" ? "honk" : "quack")
+    if (squawk === "HSSSS!") sfx("hiss")
+    else sfx("quack", squawk.split(" ").length)
     this.bubble("gunde", squawk, 1300)
   }
 

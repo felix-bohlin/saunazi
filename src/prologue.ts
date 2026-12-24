@@ -153,7 +153,7 @@ export const prologue = (ctx: Ctx) => {
         void story.ticking(DARK, "21:40", 380)
         await story.wait(900)
         scene.hiss()
-        story.sound("honk")
+        story.sound("hiss")
         await story.caption("[en svan väser]", { x: 240, y: 150 }, 1300)
         story.sound("ice")
         await story.caption("[isen spricker]", { x: 240, y: 140 }, 1300)
@@ -304,7 +304,7 @@ export const prologue = (ctx: Ctx) => {
         )
         await story.wait(1400)
         scene.hiss()
-        story.sound("honk")
+        story.sound("hiss")
         story.bubble("gunde", "HSSSS!")
         await going
         await story.say(
@@ -848,7 +848,7 @@ export const prologue = (ctx: Ctx) => {
         story.gain("d2134", true)
         story.clock("21:35")
         clearInterval(clogs)
-        story.sound("honk", 1, FROM.swan)
+        story.sound("hiss", 1, FROM.swan)
         scene.hiss()
         await story.hear("[Gunde väser]", FROM.swan, {
           faint: [
@@ -1149,7 +1149,7 @@ export const prologue = (ctx: Ctx) => {
         story.walk("kullberg", { x: 324, y: FLOOR_Y }, "stand", true)
         await story.wait(900)
         scene.hiss()
-        story.sound("honk")
+        story.sound("hiss")
         story.bubble("gunde", "HSSSS!")
         await clogs
         await story.say(

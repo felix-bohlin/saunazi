@@ -18,7 +18,7 @@ export type SfxName =
   | "fanfare"
   | "grunt"
   | "happy"
-  | "honk"
+  | "hiss"
   | "ice"
   | "ignite"
   | "log"
@@ -400,39 +400,87 @@ export const SFX: Record<SfxName, Play> = {
     bell(synth, at, 84, 0.1, pan)
     bell(synth, at + 0.1, 88, 0.1, pan)
   },
-  honk: (synth, at, _amount, pan) => {
-    for (const offset of [0, 0.24])
-      synth.tone({
-        at: at + offset,
-        attack: 0.01,
-        duration: 0.16,
-        filter: { freq: 1100, q: 2.5, type: "bandpass" },
-        from: 540,
-        gain: 0.308,
+  /**
+   * The swan, cross. It is all breath with a rattle in the throat, and has no
+   * note in it, so that it is not taken for a notice. It is lower and longer
+   * than the water in `schhh`, since both are heard in the dark.
+   */
+  hiss: (synth, at, _amount, pan) => {
+    synth.noise({
+      at,
+      attack: 0.02,
+      decay: 0.1,
+      duration: 0.14,
+      filter: { freq: 750, q: 1.2, to: 1500, type: "bandpass" },
+      gain: 0.5,
+      pan,
+      release: 0.06,
+      sustain: 0.3,
+    })
+    synth.noise({
+      at: at + 0.08,
+      attack: 0.14,
+      decay: 0.8,
+      duration: 0.95,
+      filter: { freq: 2500, q: 1.1, to: 1500, type: "bandpass" },
+      gain: 0.34,
+      pan,
+      release: 0.25,
+      sustain: 0.35,
+    })
+    for (let index = 0; index < 20; index++)
+      synth.noise({
+        at: at + 0.1 + index * 0.042 + Math.random() * 0.008,
+        attack: 0.004,
+        decay: 0.018,
+        duration: 0.022,
+        filter: { freq: 1300, q: 1.4, type: "bandpass" },
+        gain: 0.34 * (1 - index / 26),
         pan,
-        release: 0.05,
-        to: 470,
-        wave: "square",
+        release: 0.012,
+        sustain: 0.2,
       })
   },
-  quack: (synth, at, _amount, pan) => {
-    for (const [offset, hz] of [
-      [0, 330],
-      [0.19, 350],
-      [0.38, 300],
-    ] as const)
-      synth.tone({
-        at: at + offset,
-        attack: 0.008,
-        duration: 0.11,
-        filter: { freq: 1250, q: 3.5, type: "bandpass" },
-        from: hz,
-        gain: 0.3,
+  /**
+   * The swan, poked. The amount is how many times it quacks. A quack is hoarse
+   * and nasal, and falls, where the notices are clean notes that ring or rise.
+   */
+  quack: (synth, at, amount, pan) => {
+    for (let index = 0; index < amount; index++) {
+      const start = at + index * 0.27 + Math.random() * 0.02
+      const hz = 235 * (0.94 + Math.random() * 0.12)
+      // The two are what the beak lets through: the "a", and the nose.
+      for (const [freq, to, q, gain] of [
+        [1250, 850, 3, 0.42],
+        [2700, 2100, 4, 0.3],
+      ] as const)
+        synth.tone({
+          at: start,
+          attack: 0.012,
+          decay: 0.16,
+          duration: 0.17,
+          filter: { freq, q, to, type: "bandpass" },
+          from: hz,
+          gain,
+          pan,
+          release: 0.05,
+          sustain: 0.45,
+          to: hz * 0.68,
+          vibrato: { depth: 170, rate: 58 },
+          wave: "sawtooth",
+        })
+      synth.noise({
+        at: start,
+        attack: 0.006,
+        decay: 0.12,
+        duration: 0.17,
+        filter: { freq: 1500, q: 1, to: 1000, type: "bandpass" },
+        gain: 0.2,
         pan,
         release: 0.05,
-        to: hz * 0.62,
-        wave: "sawtooth",
+        sustain: 0.4,
       })
+    }
   },
   ice: (synth, at, _amount, pan) => {
     synth.noise({

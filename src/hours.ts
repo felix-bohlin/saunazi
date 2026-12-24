@@ -376,7 +376,7 @@ export const ch1 = async (ctx: Ctx) => {
   void story.walk("kallfors", floor(300))
   await story.wait(1600)
   scene.hiss()
-  story.sound("honk")
+  story.sound("hiss")
   await story.narrate(
     "Hans träskor klapprar över däcket, och under pontonen väser Gunde.",
   )
