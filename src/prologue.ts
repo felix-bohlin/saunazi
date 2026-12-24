@@ -43,7 +43,7 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
   kallfors: [
     {
       id: "kallforsCold",
-      text: "”Jag fryser om fötterna”, säger han och slår ihop träskorna. ”Kalla fötter har jag haft i hela mitt liv. Det är därför jag går i de här.” Det låter som om han läser ur ett läelseMarientyg.",
+      text: "”Jag fryser om fötterna”, säger han och slår ihop träskorna. ”Kalla fötter har jag haft i hela mitt liv. Det är därför jag går i de här.” Det låter som om han läser ur ett läkarintyg.",
     },
     {
       id: "kallforsScar",
@@ -693,6 +693,11 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "agda",
           "Badmästarn, klockan är snart halv! Skynda dig till vedboden, annars drar han av på lönen.",
+        )
+        // The last he says to the keeper, but for the name.
+        await story.say(
+          "attila",
+          "Jag blundar ju ändå, {name}, så för min del får det gärna bli mörkt. Vi ses när det blir ljust igen.",
         )
         await story.task("Gå till vedboden och huvudströmbrytaren", SPOT.switch)
       },

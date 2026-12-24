@@ -71,6 +71,9 @@ export const dawn = async (ctx: Ctx) => {
     )
     scene.setPose("agda", "sit")
   }
+  await story.narrate(
+    "En badmästare ser allt men säger inget. Så har det varit i sex vintrar.",
+  )
   await story.say(
     "keeper",
     "Nej, direktörn. Det var ni som gick med Attila till stegen.",
@@ -313,7 +316,7 @@ export const dawn = async (ctx: Ctx) => {
   } else {
     await story.say(
       "keeper",
-      "Ni har rätt. Jag tog emot er krona och lät det vara mörkt, och när han ropade på mig gick jag in igen.",
+      "Ni har rätt. Jag tog emot er krona och lät det vara mörkt, och när han ropade på mig kom jag inte.",
     )
     if (story.flags.krona === 1)
       await story.say("keeper", "Kronan ligger på botten av vaken nu.")
@@ -324,7 +327,7 @@ export const dawn = async (ctx: Ctx) => {
     "kallfors",
     story.flags.exposed
       ? "Och ni andra då? Här har vi en finsk spion, en sångerska som har kontakt med Moskva och en man som säljer tips. Ni såg hur det gick för fru Wallin. Vem vill berätta något för badmästarn nu?"
-      : "Och ni andra då? Här har vi en finsk spion, en sångerska som har kontakt med Moskva, en man som säljer tips och en tant med en blå lampa. Vem av er vill prata med polisen?",
+      : "Och ni andra då? Här har vi en finsk spion, en sångerska som har kontakt med Moskva, en man som säljer tips och en tant som har en ny ålder åt var och en som frågar. Vem av er vill prata med polisen?",
   )
   await story.wait(1000)
   const speakers = standing(story.flags)
@@ -361,6 +364,9 @@ export const dawn = async (ctx: Ctx) => {
     )
     await story.say("vivi", "Kasta på.")
   }
+  await story.narrate(
+    "Du tar ner Attilas skopa från kroken. Den har hängt orörd hela natten.",
+  )
   const LINES = [
     "Varmt det är. Men det gör ingenting. Ordning det måste vara.",
     "Ni förstår inte, badmästarn. Allt jag har ordnat! Alles ist in Ordnung!",
@@ -579,7 +585,7 @@ export const epilogue = async (ctx: Ctx) => {
   if (self === 0) {
     await story.say(
       "keeper",
-      "Jag fick en krona för att hålla det mörkt. Och när någon ropade mitt namn gick jag in igen.",
+      "Jag fick en krona för att hålla det mörkt. Och när någon ropade mitt namn kom jag inte.",
     )
     await story.say("kling", "En krona.")
     await story.narrate(
@@ -652,7 +658,7 @@ export const epilogue = async (ctx: Ctx) => {
   await story.walk(who, floor(SPOT.bucket.x + 18), "stand", true)
   await story.closeup(
     bun(story.name),
-    "En kanelbulle i papper från bageriet, med ditt namn i den där fina handstilen. Den låg kvar i skåp 7.",
+    "En kanelbulle i papper från bageriet, med ditt namn i den där fina handstilen. Papperet låg kvar i skåp 7.",
   )
   if (kept) scene.hold(who, null)
   if (kept) {

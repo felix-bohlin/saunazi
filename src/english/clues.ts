@@ -40,8 +40,8 @@ export const CLUES: Record<string, string> = {
   "Agda stickar inte längre. Hon sitter med händerna i knät.":
     "Agda has stopped knitting. She sits with her hands in her lap.",
   "Agda har slutat sticka": "Agda has stopped knitting",
-  "Det var Agda som fick dig att gå in igen när Attila ropade.":
-    "It was Agda who got you to go back inside when Attila shouted.",
+  "Det var Agda som höll dig kvar i vedboden när Attila ropade.":
+    "It was Agda who kept you in the woodshed when Attila shouted.",
   "Agda höll dig inne": "Agda kept you inside",
   "Attilas glasögon immar igen hela tiden. Han torkar av dem var fjärde minut.":
     "Attila’s glasses keep steaming up. He wipes them every four minutes.",
@@ -197,7 +197,7 @@ export const CLUES: Record<string, string> = {
     "Kullberg’s towel has a golden bear with a key and the words HOTEL LINDEN · BERLIN.",
   "Handduk från Berlin": "A towel from Berlin",
   "Ingen kan skriva så prydligt när det är kolmörkt. Kallfors skrev ”allt i ordning” redan klockan 21:28.":
-    "Nobody can write that neatly in pitch darkness. Kallfors wrote “all in order” at 21:28 already.",
+    "Nobody can write that neatly in pitch darkness. Kallfors had written “all in order” by 21:28.",
   "Skrev i förväg": "Written in advance",
   "Kallfors skrev en rad i loggboken och slog igen den klockan 21:28. ”Allt är i sin ordning”, sa han.":
     "Kallfors wrote a line in the logbook and shut it at 21:28. “All is in order,” he said.",
@@ -272,8 +272,8 @@ export const CLUES: Record<string, string> = {
   "Vivi hörde någon i träskor klockan 21:33. Stegen kom från omklädningsrummet och gick ut, inte in.":
     "Vivi heard someone in clogs at 21:33. The steps came from the changing room and went out, not in.",
   "Vivi hörde träskor": "Vivi heard clogs",
-  "Du höll pontonen mörk för en krona, och när Attila ropade på dig gick du in igen.":
-    "You kept the pontoon dark for a krona, and when Attila called for you, you went back inside.",
+  "Du höll pontonen mörk för en krona, och när Attila ropade på dig kom du inte.":
+    "You kept the pontoon dark for a krona, and when Attila called for you, you did not come.",
   "Din egen del": "Your own part",
   "Före klockan åtta gick Agda barfota till stegen och tillbaka. Hon säger att hon bara tittade till isen.":
     "Before eight, Agda walked barefoot to the ladder and back. She says she was only checking on the ice.",

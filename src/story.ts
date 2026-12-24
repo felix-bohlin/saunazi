@@ -163,7 +163,7 @@ const WHOSE = "Vem var det du hörde i mörkret?"
 /** What the rows of the dark say when a title would say too much. */
 const ROWS: Partial<Record<EntryId, string>> = {
   d2141: "21:40 ”Bara ett dopp, lilla vän”",
-  yourPart: "Och vem hörde ropet, men gick in igen?",
+  yourPart: "Och vem hörde ropet, men kom inte?",
 }
 
 /** The first and last minute the hands can be set to, and where they start. */

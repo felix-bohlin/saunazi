@@ -131,7 +131,7 @@ export const ENTRIES = {
     about: "agda",
     chapter: "ch5",
     kind: "deduction",
-    text: "Det var Agda som fick dig att gå in igen när Attila ropade.",
+    text: "Det var Agda som höll dig kvar i vedboden när Attila ropade.",
     title: "Agda höll dig inne",
   },
   attilaCounts: {
@@ -793,7 +793,7 @@ export const ENTRIES = {
     about: "keeper",
     chapter: "ch6",
     kind: "note",
-    text: "Du höll pontonen mörk för en krona, och när Attila ropade på dig gick du in igen.",
+    text: "Du höll pontonen mörk för en krona, och när Attila ropade på dig kom du inte.",
     thread: "paid",
     title: "Din egen del",
   },
