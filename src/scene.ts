@@ -1673,19 +1673,16 @@ export class LadlesScene extends Phaser.Scene {
       const moving = actor.walking
       const walk = WALK[stride % WALK.length]!
       const outfit = actor.outfit || this.footwear(actor)
-      if (
-        steps &&
-        moving &&
-        !actor.waiting &&
-        view.contains(actor.x, actor.y)
-      ) {
+      const inClogs = actor.look === "kallfors" && !outfit
+      const seen = view.contains(actor.x, actor.y)
+      // His clogs carry, so they are heard from out of view as well.
+      if (steps && moving && !actor.waiting && (seen || inClogs)) {
         steps--
-        const shod =
-          outfit === "clogs" || (actor.look === "kallfors" && !outfit)
+        const across = (actor.x - view.x) / view.width
         sfx(
-          shod ? "clog" : "step",
-          0.5 + Math.random() * 0.3,
-          ((actor.x - view.x) / view.width) * 1.2 - 0.6,
+          inClogs || outfit === "clogs" ? "clog" : "step",
+          (0.5 + Math.random() * 0.3) * (seen ? 1 : 0.6),
+          Math.max(0, Math.min(1, across)) * 1.2 - 0.6,
         )
       }
       const look = outfit ? `${actor.look}-${outfit}` : actor.look

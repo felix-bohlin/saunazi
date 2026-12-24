@@ -428,6 +428,10 @@ export const ch5 = async (ctx: Ctx) => {
   await story.thought(
     "Jag frågar dem om jag får kasta på, så får jag höra vad de svarar.",
   )
+  await story.freeLook(
+    "Tryck på någon för att titta närmare på dem, eller gå vidare.",
+    "Börja fråga",
+  )
   const people = ["Pertti", "Vivi", "Kullberg", "Kallfors", "Agda"]
   const left = [...people]
   while (left.includes("Agda") || left.length > 2) {

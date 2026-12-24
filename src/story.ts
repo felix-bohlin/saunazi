@@ -2697,11 +2697,7 @@ export class Story {
   }
 
   walk(who: Cast, to: Point, pose: Pose = "stand", flip?: boolean) {
-    if (who !== "kallfors") return this.scene.walk(who, to, pose, flip)
-    const clack = window.setInterval(() => sfx("click", 0.3), 380)
-    return this.scene
-      .walk(who, to, pose, flip)
-      .finally(() => clearInterval(clack))
+    return this.scene.walk(who, to, pose, flip)
   }
 
   async task(
