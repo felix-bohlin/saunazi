@@ -10,10 +10,26 @@ const fail = (error: string, status: number) =>
 const digest = (text: string) =>
   crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))
 
+/** A key as it was meant, whatever was typed or pasted around it. */
+const tidy = (key = "") => key.trim().normalize("NFC")
+
+/** The page sends the key encoded, since a header only holds plain letters. */
+const decoded = (key: string) => {
+  try {
+    return decodeURIComponent(key)
+  } catch {
+    return key
+  }
+}
+
 const opens = async (request: Request, key: string) => {
   const [, given = ""] =
     /^Bearer (.+)$/.exec(request.headers.get("authorization") ?? "") ?? []
-  return crypto.subtle.timingSafeEqual(await digest(given), await digest(key))
+  const right = await digest(key)
+  const same = async (text: string) =>
+    crypto.subtle.timingSafeEqual(await digest(tidy(text)), right)
+  // Someone who asks without the page may send it just as it is.
+  return (await same(decoded(given))) || (await same(given))
 }
 
 /** Lets nobody send, or guess the key, too often. The address is not kept. */
@@ -25,9 +41,10 @@ const tooOften = async (request: Request, env: Cloudflare.Env, what: string) =>
   ).success
 
 const dev = async (request: Request, url: URL, env: Cloudflare.Env) => {
-  if ((env.DEV_KEY?.length ?? 0) < SHORTEST_KEY) return fail("closed", 503)
+  const key = tidy(env.DEV_KEY)
+  if (key.length < SHORTEST_KEY) return fail("closed", 503)
   if (await tooOften(request, env, "dev")) return fail("busy", 429)
-  if (!(await opens(request, env.DEV_KEY!))) return fail("key", 401)
+  if (!(await opens(request, key))) return fail("key", 401)
   const asked = Math.round(Number(url.searchParams.get("days") ?? 30)) || 30
   const days = Math.max(1, Math.min(KEPT_DAYS, asked))
   const [, visit] = /^\/api\/dev\/visits\/(\w+)$/.exec(url.pathname) ?? []
