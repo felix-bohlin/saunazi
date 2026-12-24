@@ -12,7 +12,9 @@ const tapOn = async (page: Page, until: string) => {
     if (await goal.isVisible()) return
     const title = page.locator(".title-card")
     // A title can come up in between, and then the panel cannot be clicked.
-    if (await title.isVisible()) await title.click({ timeout: 1000 })
+    const begin = title.locator(".ui-primary")
+    if (await begin.isVisible()) await begin.click({ timeout: 1000 })
+    else if (await title.isVisible()) await title.click({ timeout: 1000 })
     else await page.locator("[data-panel]").click({ timeout: 1000 })
     await expect(goal).toBeVisible({ timeout: 50 })
   }).toPass({ intervals: [50], timeout: 30_000 })
@@ -1512,6 +1514,21 @@ test.describe("on a phone held upright", () => {
     await expect(page.locator("[data-done]")).toBeHidden()
   })
 
+  test("only its button begins the night", async ({ page }) => {
+    await page.goto("/")
+    const cover = page.locator('.title-card[data-kind="cover"]')
+    const begin = cover.locator(".ui-primary")
+    await expect(begin).toBeVisible()
+    await cover.locator("p").first().click()
+    await page.locator("[data-screen]").click({ position: { x: 8, y: 8 } })
+    const note = cover.locator(".counted-note")
+    if (await note.isVisible()) await note.click()
+    await page.waitForTimeout(900)
+    await expect(begin).toBeVisible()
+    await begin.click()
+    await expect(cover).toBeHidden()
+  })
+
   test("a tap beside the menu closes it", async ({ page }, info) => {
     test.skip(info.project.name !== "phone", "one device is enough")
     await page.goto("/?from=ch1")
@@ -1684,4 +1701,45 @@ test.describe("how hard it is", () => {
     await level("Tre skopor").click()
     await expect.poll(async () => (await saved(page)).moves).toMatch(/v\w+:3$/)
   })
+})
+
+test("they walk to where the next scene has them, and do not jump", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  test.setTimeout(150_000)
+  await page.goto("/?from=18:30&auto")
+  await page.waitForFunction(() => {
+    const { ladles } = window as { ladles?: { scene: { actors: Map<0, 0> } } }
+    return !!ladles?.scene.actors.size
+  })
+  const jumps = await page.evaluate(
+    () =>
+      new Promise<string[]>((resolve) => {
+        type Spot = { x: number; y: number }
+        const { scene } = (
+          window as unknown as {
+            ladles: {
+              scene: {
+                actors: Map<string, Spot>
+                events: { on: (what: string, then: () => void) => void }
+              }
+            }
+          }
+        ).ladles
+        const last = new Map<string, Spot>()
+        const found: string[] = []
+        scene.events.on("postupdate", () => {
+          const clock = document.querySelector("[data-clock]")?.textContent
+          for (const [id, { x, y }] of scene.actors) {
+            const was = last.get(id)
+            if (was && Math.hypot(x - was.x, y - was.y) > 16)
+              found.push(`${clock} ${id}`)
+            last.set(id, { x, y })
+          }
+          if (clock === "20:30") resolve(found)
+        })
+      }),
+  )
+  expect(jumps).toEqual([])
 })

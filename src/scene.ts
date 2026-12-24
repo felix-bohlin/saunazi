@@ -9,13 +9,15 @@ import {
   SEAT_Y,
   STONES,
 } from "./scenery.ts"
+import { Ambient, type Layer, type Visitor } from "./ambient.ts"
 import { Breath } from "./breath.ts"
 import type { BridgeState } from "./bridge.ts"
 import { iceStrips, type IceState } from "./ice.ts"
 import { FLOOR_Y, HEIGHT, WIDTH } from "./layout.ts"
 import { headAt } from "./people.ts"
 import { crackle, sfx, shelter } from "./sound.ts"
-import { Spray, WATER, type Burst } from "./spray.ts"
+import { FROST, Spray, WATER, type Burst } from "./spray.ts"
+import { shine, stars } from "./stars.ts"
 import { nearestFree, stepAll, Walker, type Point } from "./walker.ts"
 
 export const ATLAS = "sprites"
@@ -149,8 +151,18 @@ const DEPTH = {
   marker: 9,
   moving: 4.5,
   props: 1,
+  sky: -9.5,
   upper: 2,
   water: 5,
+}
+
+/** In front of what each kind of visitor is in front of. */
+const LAYERS: Record<Layer, number> = {
+  ice: DEPTH.water + 0.12,
+  roof: -4.4,
+  sky: DEPTH.sky + 0.1,
+  // Behind the hut, but in front of the city.
+  yard: -4.65,
 }
 
 /** Whole numbers, so that every pixel of the art is as large as the next. */
@@ -389,6 +401,13 @@ export class LadlesScene extends Phaser.Scene {
   private readonly breath = new Breath()
   private breathLayer!: Phaser.GameObjects.Graphics
   private place: Elsewhere | null = null
+  private readonly ambient = new Ambient()
+  private visitors: Phaser.GameObjects.Image[] = []
+  /** Whether it is dark, and there is something to listen for. */
+  private hushed = false
+  private readonly stars = stars()
+  private starLayer!: Phaser.GameObjects.Graphics
+  private starsDrawn = -1
   private ripples!: Phaser.GameObjects.Graphics
   private flights: Flight[] = []
   private floating: Phaser.GameObjects.Image | null = null
@@ -489,8 +508,7 @@ export class LadlesScene extends Phaser.Scene {
       .setOrigin(0, 0)
       .setDepth(-10)
     image(0, 0, "sky_night", -10)
-    image(0, -60, "stars", -9.5).setAlpha(0.5).setFlipY(true)
-    image(0, 0, "stars", -9.5).setAlpha(0.8)
+    this.starLayer = this.add.graphics().setDepth(DEPTH.sky)
     this.land = image(0, 0, "land_dusk", -5).setTint(0xb8c0e0)
     this.smoke = this.add.graphics().setDepth(-4.78)
     this.add
@@ -696,6 +714,12 @@ export class LadlesScene extends Phaser.Scene {
     this.tweens.killTweensOf(actor.image)
     actor.image.setAlpha(1).setVisible(true)
     return actor
+  }
+
+  /** Where someone on the set is, and which way they face. */
+  whereIs(id: Cast) {
+    const actor = this.actors.get(id)
+    return actor ? { flip: actor.flip, x: actor.x, y: actor.y } : null
   }
 
   /** Lasts until they are next placed on the set. */
@@ -1019,7 +1043,11 @@ export class LadlesScene extends Phaser.Scene {
     this.cityLights.setVisible(on)
   }
 
-  setDark(mode: "black" | "blackout" | "city" | "dusk" | "none") {
+  setDark(
+    mode: "black" | "blackout" | "city" | "dusk" | "none",
+    hushed = false,
+  ) {
+    this.hushed = hushed || mode !== "none"
     this.night.setVisible(mode !== "none").setAlpha(DARKNESS[mode])
     this.cityAbove.setVisible(mode === "city")
     this.ember.setVisible((mode === "blackout" || mode === "city") && this.lit)
@@ -1459,13 +1487,15 @@ export class LadlesScene extends Phaser.Scene {
             ? this.lunge
               ? "swan_lunge"
               : "swan_1"
-            : `swan_${Math.floor(this.time0 * 1.5) % 2}`,
+            : (this.ambient.swan ?? `swan_${Math.floor(this.time0 * 1.5) % 2}`),
       )
       .setY(SWAN_Y - (this.flapping ? beat % 2 : 0) - this.lungeUp)
     this.renderDoor(Math.min(0.05, delta / 1000))
     this.renderBell()
     this.renderRipples()
     this.spray.draw(this.sprayLayer)
+    this.renderStars()
+    this.renderAmbient(Math.min(0.05, delta / 1000))
     this.renderBreath(Math.min(0.05, delta / 1000))
     this.renderSweat()
     this.renderSnores()
@@ -1513,6 +1543,68 @@ export class LadlesScene extends Phaser.Scene {
           )
         }
       }
+  }
+
+  /** Each star in its own time. A few steps a second is plenty. */
+  private renderStars() {
+    const step = this.still.matches ? 0 : Math.floor(this.time0 * 10)
+    if (step === this.starsDrawn) return
+    this.starsDrawn = step
+    const g = this.starLayer.clear()
+    for (const star of this.stars) {
+      const alpha = this.still.matches ? star.alpha : shine(star, step / 10)
+      g.fillStyle(star.bright ? 0xe8ecff : 0x8f9cc8, alpha)
+      g.fillRect(star.x, star.y, 1, 1)
+    }
+  }
+
+  /** Whether nothing else is going on that calls for all the attention. */
+  private get peaceful() {
+    return !this.place && !this.filming && !this.hushed && !this.shadow
+  }
+
+  /** Has someone come by at once, to look at how they do. */
+  invite(who: Visitor) {
+    const { left, right } = this.cameras.main.worldView
+    return this.ambient.invite(who, { left, right })
+  }
+
+  private renderAmbient(dt: number) {
+    const { ambient } = this
+    const busy =
+      !!this.closeUp || [...this.actors.values()].some(({ acting }) => acting)
+    if (!this.lively || !this.peaceful) ambient.clear()
+    // Nobody comes while people do things, but those who are here may stay.
+    else if (ambient.busy || !busy) {
+      const { left, right } = this.cameras.main.worldView
+      for (const puff of ambient.step(dt, { left, right }))
+        this.spray.burst({
+          at: puff,
+          colors: puff.kind === "snow" ? FROST : WATER,
+          count: puff.count,
+          floor: puff.floor,
+          over: 6,
+          spread: 16,
+          up: puff.up,
+        })
+    }
+    const { sprites } = ambient
+    while (this.visitors.length < sprites.length)
+      this.visitors.push(this.add.image(0, 0, ATLAS, "pixel").setOrigin(0.5, 1))
+    for (const [index, image] of this.visitors.entries()) {
+      const sprite = sprites[index]
+      image.setVisible(!!sprite)
+      if (!sprite) continue
+      const { alpha = 1, flip = false, frame, layer, x, y } = sprite
+      image
+        .setFrame(frame)
+        // The frame before may have had another size.
+        .setOrigin(0.5, 1)
+        .setPosition(Math.round(x), Math.round(y))
+        .setFlipX(flip)
+        .setAlpha(alpha)
+        .setDepth(LAYERS[layer])
+    }
   }
 
   private get flapping() {

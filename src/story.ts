@@ -974,7 +974,7 @@ export class Story {
 
   dark(mode: Dark) {
     $(this.root, "[data-dark]").dataset.dark = mode
-    this.scene.setDark(mode === "lamp" ? "none" : mode)
+    this.scene.setDark(mode === "lamp" ? "none" : mode, mode === "lamp")
     if (mode === "blackout") this.music("none")
   }
 
@@ -2908,23 +2908,19 @@ export class Story {
     // A title that came up under a tapping finger stays to be read.
     const hasty = this.hasty
     const shownAt = performance.now()
+    // The cover has a button to begin with. Any other card is tapped away.
+    const button = screen.querySelector<HTMLElement>(".ui-primary") ?? screen
     const go = (event: Event) => {
-      if (
-        (event.target as Element).closest(
-          "[data-language], [data-fetch], .levels",
-        )
-      )
-        return
       if (hasty && event.isTrusted && performance.now() - shownAt < ARRIVAL)
         return
       this.tappedAt = performance.now()
       this.moves.answer("title")
     }
-    screen.addEventListener("click", go)
+    button.addEventListener("click", go)
     const rest = kind === "cover" ? this.simmer(screen) : null
-    this.autoplay(() => screen.click(), 150)
+    this.autoplay(() => button.click(), 150)
     await this.moves.ask("title", lines.join(" / "))
-    screen.removeEventListener("click", go)
+    button.removeEventListener("click", go)
     this.fadeScreen(rest)
   }
 
