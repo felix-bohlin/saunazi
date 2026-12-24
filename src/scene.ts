@@ -16,7 +16,6 @@ import { nearestFree, stepAll, Walker, type Point } from "./walker.ts"
 export const ATLAS = "sprites"
 /** How wide the canvas is. The camera zooms by whole canvas pixels in this. */
 export const VIEW_WIDTH = 450
-
 export type Cast =
   | "agda"
   | "attila"
@@ -123,6 +122,8 @@ const DEPTH = {
 
 /** Whole numbers, so that every pixel of the art is as large as the next. */
 const ZOOM = 3
+/** A canvas as wide as this shows the whole pontoon from side to side. */
+export const WIDEST = WIDTH * ZOOM
 const CLOSE_ZOOM = 5
 /** How much room someone needs so as not to stand in front of another. */
 const ELBOW_ROOM = 14

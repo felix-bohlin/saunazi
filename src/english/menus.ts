@@ -139,6 +139,7 @@ export const MENUS: Record<string, string> = {
   Stäng: "Close",
   Ljud: "Sound",
   "Lägg till på hemskärmen": "Add to home screen",
+  Felsökning: "Troubleshooting",
   "Något är fel här": "Something is wrong here",
   "Ljudet är av": "Sound is off",
   "Ljudet är på": "Sound is on",
@@ -149,7 +150,6 @@ export const MENUS: Record<string, string> = {
   "Du tänker": "You think",
   "Du valde": "You chose",
   "Inte än": "Not yet",
-  "Något är fel": "Something is wrong",
   Visa: "Show",
   "Lägg ihop (1 av 2)": "Combine (1 of 2)",
   "Lägg ihop": "Combine",
@@ -193,8 +193,18 @@ export const MENUS: Record<string, string> = {
   "Ditt namn": "Your name",
   "Det är jag": "That’s me",
   Vägskälen: "The crossroads",
-  "Det här är en prototyp. Berätta för Claude vilken väg du tog, vem du misstänkte och var det blev segt.":
-    "This is a prototype. Tell Claude which path you took, who you suspected and where it dragged.",
+  "Gå tillbaka till ett vägskäl och välj annorlunda, så slutar natten kanske på ett annat sätt.":
+    "Go back to a crossroads and choose differently, and the night may end another way.",
+  "Säkert? Natten du spelar försvinner.": "Sure? You will lose this night.",
+  "Stor text": "Large text",
+  "Hämta en natt": "Fetch a night",
+  "Kopiera natten": "Copy the night",
+  "Där börjar en ny natt. Vill du fortsätta på den här kopierar du den först. Tryck sedan på ”Hämta en natt” när du har öppnat spelet från hemskärmen.":
+    "A new night begins there. To go on with this one, copy it first. Then press “Fetch a night” once you have opened the game from the home screen.",
+  "Klistra in natten som du har kopierat": "Paste the night you copied",
+  "Det där är ingen natt. Kopiera den en gång till och försök igen.":
+    "That is not a night. Copy it once more and try again.",
+  Hämta: "Fetch",
   "Börja om från början": "Start again from the beginning",
   "Du har sett {seen} av {all} slut.": "You have seen {seen} of {all} endings.",
   "{count} av {all}": "{count} of {all}",
@@ -248,8 +258,8 @@ export const MENUS: Record<string, string> = {
   stegen: "the ladder",
 
   // install.ts
-  "Tryck på dela-knappen i webbläsaren och välj ”Lägg till på hemskärmen”. Där börjar du en ny natt, för det du har spelat här följer inte med.":
-    "Tap the share button in your browser and choose “Add to Home Screen”. You will start a new night there, because what you have played here doesn’t come along.",
+  "Tryck på dela-knappen i webbläsaren och välj ”Lägg till på hemskärmen”.":
+    "Tap the share button in your browser and choose “Add to Home Screen”.",
   "Öppna webbläsarens meny och välj ”Installera” eller ”Lägg till på startskärmen”.":
     "Open your browser’s menu and choose “Install” or “Add to Home screen”.",
 

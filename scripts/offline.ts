@@ -54,9 +54,12 @@ self.addEventListener("fetch", (event) => {
 })
 `
 
+/** Only for those who are sent a link, so the game does not need it. */
+const PREVIEW = "preview.png"
+
 const publicFiles = () =>
   readdirSync(PUBLIC, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
+    .filter((entry) => entry.isFile() && entry.name !== PREVIEW)
     .map((entry) => join(entry.parentPath, entry.name))
 
 /** Writes a service worker that keeps the whole game for when there is no net. */

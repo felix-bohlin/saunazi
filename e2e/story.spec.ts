@@ -16,6 +16,8 @@ const tapOn = async (page: Page, until: string) => {
     else await page.locator("[data-panel]").click({ timeout: 1000 })
     await expect(goal).toBeVisible({ timeout: 50 })
   }).toPass({ intervals: [50], timeout: 30_000 })
+  // A tap meant for the line does not count as an answer that comes up under it.
+  await page.waitForTimeout(300)
 }
 
 const recorded = (page: Page) =>
@@ -127,6 +129,7 @@ test("continuing puts the player back at the same line", async ({
   await expect(page.locator("[data-done]")).toBeVisible()
 
   await page.getByRole("button", { name: "Meny" }).click()
+  await page.getByText("Felsökning").click()
   await page.getByRole("button", { name: "Kopiera logg" }).click()
   await expect(page.getByRole("button", { name: "Kopierad!" })).toBeVisible()
   const log = await page.evaluate(() => navigator.clipboard.readText())
@@ -611,6 +614,7 @@ test("the menu copies a log that survives a reload", async ({
   await expect(page.locator("[data-text]")).toContainText("Klockan är tolv")
   const copied = async () => {
     await page.getByRole("button", { name: "Meny" }).click()
+    await page.getByText("Felsökning").click()
     await page.getByRole("button", { name: "Kopiera logg" }).click()
     await expect(page.getByRole("button", { name: "Kopierad!" })).toBeVisible()
     return page.evaluate(() => navigator.clipboard.readText())
@@ -637,6 +641,7 @@ test("a log that cannot be copied is shown instead", async ({ page }) => {
   await page.goto("/?from=ch2")
   await page.locator(".title-card").click()
   await page.getByRole("button", { exact: true, name: "Meny" }).click()
+  await page.getByText("Felsökning").click()
   await page.getByRole("button", { name: "Kopiera logg" }).click()
   const log = page.getByRole("textbox", { name: /Det gick inte att kopiera/ })
   await expect(log).toHaveValue(/Saunazi log[^]*== ch2/)
@@ -674,6 +679,7 @@ test("a note is marked at the moment something looked wrong", async ({
   })
   await page.mouse.up()
   await page.getByRole("button", { name: "Meny" }).click()
+  await page.getByText("Felsökning").click()
   await page.getByRole("button", { name: "Något är fel här" }).click()
   await page.getByLabel("Vad är fel här?").fill("Skylten hänger\nsnett")
   await page.getByRole("button", { name: "Spara" }).click()
@@ -1261,4 +1267,112 @@ test("the swan flaps and quacks when he is poked", async ({ page }) => {
   await poke()
   await expect(bubble).toHaveText("KVACK! KVACK!")
   await expect(told).toBeHidden()
+})
+
+test("the story can be played with the keyboard", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "that is where the keys are")
+  await page.goto("/?from=ch1")
+  await expect(page.locator(".title-card")).toBeVisible()
+  await expect(async () => {
+    await page.keyboard.press("Space")
+    await expect(page.locator("[data-done]")).toBeVisible({ timeout: 50 })
+  }).toPass({ intervals: [50], timeout: 30_000 })
+  await page.waitForTimeout(300)
+  await page.keyboard.press("Escape")
+  const sheet = page.locator("[data-sheet]")
+  await expect(sheet).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(sheet).toBeHidden()
+  await page.locator("[data-done]").click()
+  const task = page.locator("[data-task]")
+  await expect(async () => {
+    await page.keyboard.press("Enter")
+    await expect(page.locator(".choices .think")).toBeVisible({ timeout: 50 })
+  }).toPass({ intervals: [50], timeout: 30_000 })
+  await expect(task).toContainText("1/5")
+})
+
+test("a night is copied and fetched in another browser", async ({
+  browser,
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch3")
+  await expect(page.locator(".title-card")).toBeVisible()
+  const text = await page.evaluate(
+    async (path) =>
+      ((await import(path)) as { pack: () => Promise<string> }).pack(),
+    "/src/saves.ts",
+  )
+  expect(text).toMatch(/^BASTU-/)
+
+  const other = await browser.newContext({ locale: "sv-SE" })
+  const app = await other.newPage()
+  await app.addInitScript(() => {
+    const { matchMedia } = window
+    window.matchMedia = (query) =>
+      query.includes("standalone")
+        ? matchMedia.call(window, "all")
+        : matchMedia.call(window, query)
+  })
+  await app.goto(page.url().replace(/\?.*/, ""))
+  await app.getByRole("button", { name: "Hämta en natt" }).click()
+  const box = app.locator("textarea")
+  await box.fill("BASTU-inte en natt")
+  await app.getByRole("button", { exact: true, name: "Hämta" }).click()
+  await expect(app.getByText("Det där är ingen natt.")).toBeVisible()
+  await box.fill(text)
+  await app.getByRole("button", { exact: true, name: "Hämta" }).click()
+  await expect(
+    app.getByRole("button", { name: /Fortsätt: Kapitel III/ }),
+  ).toBeVisible()
+  expect(await saved(app)).toEqual(await saved(page))
+  await other.close()
+})
+
+test("starting over is asked about first", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch3")
+  await expect(page.locator(".title-card")).toBeVisible()
+  await page.goto("/")
+  await page.getByRole("button", { name: "Börja från början" }).click()
+  expect((await saved(page)).chapter).toBe("ch3")
+  await page.getByRole("button", { name: /^Säkert\?/ }).click()
+  await expect
+    .poll(async () => (await saved(page))?.chapter ?? "prologue")
+    .toBe("prologue")
+})
+
+test("large text stays large", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch2")
+  await page.locator(".title-card").click()
+  await page.getByRole("button", { name: "Meny" }).click()
+  const row = page.locator("[data-text-size]")
+  await expect(row).toContainText("av")
+  await row.click()
+  await expect(row).toContainText("på")
+  await page.reload()
+  await expect(page.locator("html")).toHaveClass(/is-large/)
+})
+
+test("the view fills the sides, and the scene can be tapped there", async ({
+  page,
+}) => {
+  await page.goto("/?from=ch2")
+  await page.locator(".title-card").click()
+  const canvas = page.locator("#ladles-game canvas")
+  const column = (await page.locator(".ladles").boundingBox())!
+  await expect
+    .poll(async () => (await canvas.boundingBox())!.width)
+    .toBeGreaterThan(column.width + 100)
+  const box = (await canvas.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  await expect(page.locator("[data-text]")).toBeVisible()
+  await expect(async () => {
+    await page.mouse.click(box.x + 40, box.y + box.height / 2)
+    await expect(page.locator("[data-task]")).toContainText("Lägg in mer ved", {
+      timeout: 200,
+    })
+  }).toPass({ timeout: 10_000 })
 })

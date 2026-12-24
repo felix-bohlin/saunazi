@@ -1,6 +1,9 @@
 /** Where a sentence ends, also when a quote or a bracket closes after it. */
 const SENTENCE_END = /[.!?…][”’")\]]*$/
 
+/** Where a sentence can be taken a breath in. */
+const PAUSE = /[,;:–][”’")\]]*$/
+
 /** Fewer words than this look lost on a page of their own. */
 const FEW = 4
 
@@ -16,10 +19,17 @@ const most = (words: string[], fits: (text: string) => boolean) => {
   return low
 }
 
-/** Where to turn the page: after a sentence, if that leaves it half full. */
+/**
+ * Where to turn the page: after a sentence, if that leaves it a third full, or
+ * else at a pause, if that leaves it half full.
+ */
 const turn = (words: string[], room: number) => {
-  for (let count = room; count > room / 2; count--)
-    if (SENTENCE_END.test(words[count - 1] ?? "")) return count
+  for (const [end, least] of [
+    [SENTENCE_END, room / 3],
+    [PAUSE, room / 2],
+  ] as const)
+    for (let count = room; count > least; count--)
+      if (end.test(words[count - 1] ?? "")) return count
   const left = words.length - room
   return left < FEW && room > FEW ? words.length - FEW : room
 }

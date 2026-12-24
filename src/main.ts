@@ -18,7 +18,7 @@ import { knownFlags, type Crossroad } from "./paths.ts"
 import { DARK, prologue } from "./prologue.ts"
 import { recap } from "./recap.ts"
 import * as saves from "./saves.ts"
-import { LadlesScene, VIEW_WIDTH } from "./scene.ts"
+import { LadlesScene, VIEW_WIDTH, WIDEST } from "./scene.ts"
 import { backdrop, stage, type Ctx } from "./stage.ts"
 import { MARKUP, NOBODY, Story } from "./story.ts"
 import type { Run } from "./tape.ts"
@@ -37,8 +37,17 @@ const RUN: Record<
   epilogue,
 }
 
-const tall = (box: DOMRect) =>
-  Math.max(120, Math.round((VIEW_WIDTH * box.height) / (box.width || 1)))
+/**
+ * The size of the canvas. The view is wider than the page's column where there
+ * is room at its sides, and shows more of the pontoon there.
+ */
+const sizeOf = (box: DOMRect, column: number) => {
+  const scale = VIEW_WIDTH / (column || 1)
+  return {
+    height: Math.max(120, Math.round(box.height * scale)),
+    width: Math.min(WIDEST, Math.round(box.width * scale)) || VIEW_WIDTH,
+  }
+}
 
 const isChapter = (value: string | null): value is Chapter =>
   CHAPTERS.includes(value as Chapter)
@@ -71,25 +80,26 @@ if (app) {
   story.speed = Number(params.get("speed") ?? 1) || 1
   const panel = root.querySelector("[data-panel]") as HTMLElement
   const task = root.querySelector("[data-task]") as HTMLElement
-  const height = tall(view.getBoundingClientRect())
+  const size = sizeOf(view.getBoundingClientRect(), root.clientWidth)
   const game = new Phaser.Game({
     audio: { noAudio: true },
     backgroundColor: "#0d1222",
     banner: false,
     disableContextMenu: true,
-    height,
+    height: size.height,
     parent: "ladles-game",
     pixelArt: true,
     scale: { autoCenter: Phaser.Scale.CENTER_BOTH, mode: Phaser.Scale.FIT },
     scene: [scene],
     type: Phaser.AUTO,
-    width: VIEW_WIDTH,
+    width: size.width,
   })
   const fit = () => {
     const box = view.getBoundingClientRect()
     if (!box.width || !box.height) return
-    const size = tall(box)
-    if (size !== game.scale.height) game.scale.setGameSize(VIEW_WIDTH, size)
+    const { height, width } = sizeOf(box, root.clientWidth)
+    if (height !== game.scale.height || width !== game.scale.width)
+      game.scale.setGameSize(width, height)
     const top = task.getBoundingClientRect().bottom - box.top
     const edge = panel.getBoundingClientRect()
     const bottom =
@@ -100,7 +110,7 @@ if (app) {
       )
     root.style.setProperty("--safe-top", `${Math.round(top)}px`)
     root.style.setProperty("--safe-bottom", `${Math.round(bottom)}px`)
-    const scale = size / box.height
+    const scale = height / box.height
     scene.setInsets(top * scale, bottom * scale)
   }
   const placeFrame = () => {
