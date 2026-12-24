@@ -72,6 +72,10 @@ const emptySet = () => {
     remove: (id: Cast) => void actors.delete(id),
     toss: async () => {},
     walk: async (id: Cast, to: Point) => put(id, to),
+    whereIs: (id: Cast) => {
+      const at = actors.get(id)
+      return at ? { ...at, flip: false } : null
+    },
   } satisfies Partial<Record<keyof LadlesScene, unknown>>
   // The rest is only for show, so it does nothing.
   return new Proxy(known, {
