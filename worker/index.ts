@@ -1,6 +1,7 @@
 import { KEPT_DAYS } from "../src/play-log.ts"
 import { keep } from "./play.ts"
-import { forModel, report, steps } from "./report.ts"
+import type { Asked } from "../src/report-format.ts"
+import { forModel, report, setMine, steps } from "./report.ts"
 
 const SHORTEST_KEY = 16
 
@@ -40,20 +41,39 @@ const tooOften = async (request: Request, env: Cloudflare.Env, what: string) =>
     })
   ).success
 
+const askedFor = (params: URLSearchParams): Asked => {
+  const number = (name: string, usual: number, least: number, most: number) =>
+    Math.max(
+      least,
+      Math.min(most, Math.round(Number(params.get(name) ?? usual)) || usual),
+    )
+  return {
+    days: number("days", 30, 1, KEPT_DAYS),
+    device: params.get("device") ?? "",
+    language: params.get("language") ?? "",
+    zone: number("zone", 0, -840, 840),
+  }
+}
+
 const dev = async (request: Request, url: URL, env: Cloudflare.Env) => {
   const key = tidy(env.DEV_KEY)
   if (key.length < SHORTEST_KEY) return fail("closed", 503)
   if (await tooOften(request, env, "dev")) return fail("busy", 429)
   if (!(await opens(request, key))) return fail("key", 401)
-  const asked = Math.round(Number(url.searchParams.get("days") ?? 30)) || 30
-  const days = Math.max(1, Math.min(KEPT_DAYS, asked))
-  const [, visit] = /^\/api\/dev\/visits\/(\w+)$/.exec(url.pathname) ?? []
+  const [, visit, mine] =
+    /^\/api\/dev\/visits\/(\w+)(\/mine)?$/.exec(url.pathname) ?? []
+  if (visit && mine && ["DELETE", "PUT"].includes(request.method)) {
+    await setMine(env.DB, visit, request.method === "PUT")
+    return new Response(null, { status: 204 })
+  }
+  if (request.method !== "GET" || mine) return fail("notFound", 404)
+  const asked = askedFor(url.searchParams)
   const answer = visit
     ? Response.json(await steps(env.DB, visit))
     : url.pathname === "/api/dev/report"
-      ? Response.json(await report(env.DB, days))
+      ? Response.json(await report(env.DB, asked))
       : url.pathname === "/api/dev/report.md"
-        ? new Response(await forModel(env.DB, days), {
+        ? new Response(await forModel(env.DB, asked), {
             headers: { "content-type": "text/markdown; charset=utf-8" },
           })
         : fail("notFound", 404)
@@ -73,8 +93,7 @@ export default {
       if (await tooOften(request, env, "play")) return fail("busy", 429)
       return keep(request, env.DB)
     }
-    if (pathname.startsWith("/api/dev/") && request.method === "GET")
-      return dev(request, url, env)
+    if (pathname.startsWith("/api/dev/")) return dev(request, url, env)
     return fail("notFound", 404)
   },
 } satisfies ExportedHandler<Cloudflare.Env>
