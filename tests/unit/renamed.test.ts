@@ -8,7 +8,14 @@ const move = (kind: "evidence" | "look" | "name" | "note", value: string) =>
 
 describe("a night saved before people were renamed", () => {
   const old = {
-    book: ["gustavClogs", "andreasCounts", "bareAndreas", "kariRuhig", "bun"],
+    book: [
+      "gustavClogs",
+      "andreasCounts",
+      "bareAndreas",
+      "kariRuhig",
+      "perfectSchwalbe",
+      "bun",
+    ],
     chapter: "ch6",
     flags: { kariFree: 1, voice: 1 },
     looked: { andreas: 2, gustav: 1, vivi: 3 },
@@ -64,7 +71,23 @@ it("puts the new names in old lines of the log", () => {
 
 describe("a question that has been reworded", () => {
   it("is still known by how it was asked before", () => {
-    expect(askedBefore("Kallfors | Vivi Stern")).toBe("Kallfors | Vivi Strand")
-    expect(askedBefore("Vem äger träskorna?")).toBe("Vem äger träskorna?")
+    expect(askedBefore("Kallfors | Vivi Stern")).toContain(
+      "Kallfors | Vivi Strand",
+    )
+    expect(new Set(askedBefore("Vem äger träskorna?"))).toEqual(
+      new Set(["Vem äger träskorna?"]),
+    )
+  })
+
+  it("is known by each of the ways it has been asked", () => {
+    const asked = askedBefore(
+      "Varför trodde mannen att Attila var Eisvogel? Välj två ledtrådar.",
+    )
+    expect(asked).toContain(
+      "Varför trodde mannen att Attila var Schwalbe? Välj två ledtrådar.",
+    )
+    expect(asked).toContain(
+      "Vad trodde han att han hade hört? Välj två ledtrådar.",
+    )
   })
 })

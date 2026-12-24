@@ -2,6 +2,7 @@
 const NAMES = {
   agda: ["agda", "wallin"],
   attila: ["attila", "empsson"],
+  eisvogel: ["eisvogel"],
   elseMarie: ["elsemarie", "bakke"],
   gunde: ["gunde"],
   kallfors: ["kallfors"],
@@ -9,7 +10,6 @@ const NAMES = {
   kling: ["kling"],
   kullberg: ["kullberg"],
   pertti: ["pertti", "makela"],
-  schwalbe: ["schwalbe"],
   tesla: ["tesla"],
   vivi: ["vivi", "stern"],
 }
@@ -50,12 +50,12 @@ const REMARKS = {
   },
   /** When it is said for the first time by the one who has it too. */
   introduced: {
+    eisvogel:
+      "Det är ju jag som heter så. Men jag är ganska säker på att det inte är mig de letar efter.",
     elseMarie:
       "Vi heter likadant, men det är nog inte rätt läge att säga det nu.",
     kaltfuss: "Det är vad jag heter också. Jag tror att jag byter.",
     kling: "Han heter som jag. Men en badmästare ser allt och säger inget.",
-    schwalbe:
-      "Det är ju jag som heter så. Men jag är ganska säker på att det inte är mig de letar efter.",
   },
   /** Attila says good evening, as he has every Thursday. */
   greeting: {

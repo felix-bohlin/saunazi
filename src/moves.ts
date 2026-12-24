@@ -243,7 +243,9 @@ export class Moves {
         const same =
           mark === move.mark ||
           REWORDABLE.has(move.kind) ||
-          fingerprint(askedBefore(gate?.prompt ?? "")) === move.mark
+          askedBefore(gate?.prompt ?? "").some(
+            (asked) => fingerprint(asked) === move.mark,
+          )
         if (!there || !same) {
           lost = `${move.kind} ${move.value}`
           break

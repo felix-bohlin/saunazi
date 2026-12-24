@@ -374,7 +374,7 @@ test("a changed story stops where the old moves no longer fit", async ({
 
 for (const [flags, heading] of [
   ["elseMarieIn", "Tre röster"],
-  ["exposed", "Svalan flyger"],
+  ["exposed", "Kungsfiskaren flyger"],
   ["exposed,hold", "Tom lave"],
   ["elseMarieIn,doubt=3", "En olycka"],
   ["doubt=3", "Tre röster"],
@@ -425,7 +425,10 @@ test("scenes show what happened before the end card tells it", async ({
   // A reload comes back to the scene, which then plays to its end by itself.
   await page.goto("/")
   await page.getByRole("button", { name: /Fortsätt/ }).click()
-  await expect(slug).toHaveText("Fredag morgon, vid landgången")
+  // The whole chapter is played again first, which takes a slow machine a while.
+  await expect(slug).toHaveText("Fredag morgon, vid landgången", {
+    timeout: 30_000,
+  })
   await expect(slug).toHaveText("Fredag, hos Söderpolisen", {
     timeout: 15_000,
   })
@@ -514,7 +517,7 @@ for (const [heading, flags, picks, scenes] of [
     ],
   ],
   [
-    "Svalan flyger",
+    "Kungsfiskaren flyger",
     "exposed",
     ["”Det var en olycka.”", "”Tre skopor, inte fler.”"],
     [
@@ -1453,10 +1456,18 @@ test("the story can be played with the keyboard", async ({ page }, info) => {
     await expect(page.locator("[data-done]")).toBeVisible({ timeout: 50 })
   }).toPass({ intervals: [50], timeout: 30_000 })
   await page.keyboard.press("Escape")
-  const sheet = page.locator("[data-sheet]")
-  await expect(sheet).toBeVisible()
+  const drawer = page.locator("[data-drawer]")
+  await expect(drawer).toBeVisible()
+  // It comes in all the way to the edge of the screen.
+  const { width } = page.viewportSize()!
+  await expect
+    .poll(async () => {
+      const box = await drawer.boundingBox()
+      return box && box.x + box.width
+    })
+    .toBe(width)
   await page.keyboard.press("Escape")
-  await expect(sheet).toBeHidden()
+  await expect(drawer).toBeHidden()
   await page.locator("[data-done]").click()
   const task = page.locator("[data-task]")
   await expect(async () => {
@@ -1593,7 +1604,7 @@ test("large text stays large", async ({ page }, info) => {
   await page.setViewportSize({ height: 568, width: 320 })
   const wide = await page
     .locator(
-      ".sheet-card :is(.sheet-body, .menu-card, .menu-row, .menu-volume)",
+      ".ladles-drawer :is(.menu-rows, .menu-card, .menu-row, .menu-volume)",
     )
     .evaluateAll((boxes) =>
       boxes.filter((box) => box.scrollWidth > box.clientWidth),
@@ -1671,6 +1682,8 @@ test.describe("on a phone held upright", () => {
     await page.locator(".title-card").click()
     await page.getByRole("button", { name: "Meny" }).click()
     const music = page.getByRole("slider", { name: "Musik" })
+    // Where it is, once the drawer has come in.
+    await music.click({ trial: true })
     const box = (await music.boundingBox())!
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
     const value = Number(await music.inputValue())
@@ -1725,9 +1738,12 @@ test.describe("on a phone held upright", () => {
     await page.goto("/?from=ch1")
     await page.locator(".title-card").click()
     await page.getByRole("button", { name: "Meny" }).click()
-    await expect(page.locator(".sheet-card")).toBeVisible()
-    await page.locator("[data-sheet]").click({ position: { x: 20, y: 20 } })
-    await expect(page.locator(".sheet-card")).toBeHidden()
+    const drawer = page.locator("[data-drawer]")
+    await expect(drawer).toBeVisible()
+    await page.mouse.click(300, 700)
+    await expect(drawer).toBeVisible()
+    await page.mouse.click(15, 300)
+    await expect(drawer).toBeHidden()
   })
 })
 

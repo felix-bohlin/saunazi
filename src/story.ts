@@ -314,6 +314,7 @@ export const MARKUP = `
     <div class="choices" data-choices></div>
   </footer>
   <div class="ladles-sheet" data-sheet hidden></div>
+  <dialog class="ui-drawer ui-inline-end ui-light ladles-drawer" aria-labelledby="menu-title" closedby="any" data-drawer></dialog>
   <div class="ladles-cutin" data-cutin hidden><b></b></div>
   <div class="ladles-film" data-film hidden>
     <div class="film-frame">
@@ -596,19 +597,39 @@ export class Story {
       sheet,
       { attributeFilter: ["hidden"], attributes: true },
     )
+    const { drawer } = this
+    new MutationObserver(() => sfx("paper", drawer.open ? 1 : 0)).observe(
+      drawer,
+      { attributeFilter: ["open"], attributes: true },
+    )
+    // What is beside a drawer counts as the drawer. Not every browser closes
+    // it for a tap there.
+    drawer.addEventListener("click", (event) => {
+      if (event.target === drawer && event.offsetX < 0) drawer.close()
+    })
+  }
+
+  private get drawer() {
+    return $<HTMLDialogElement>(this.root, "[data-drawer]")
   }
 
   /** Everything a tap can do that a keyboard does not do by itself. */
   private key(event: KeyboardEvent) {
     const { key, target } = event
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return
+    // The browser sees to the keys in a drawer.
+    if (this.drawer.open) return
     const box = $(this.root, "[data-note]")
     const sheet = $(this.root, "[data-sheet]")
     if (key === "Escape") {
       if (!box.hidden) box.hidden = true
       else if (!sheet.hidden)
         sheet.querySelector<HTMLElement>("[data-close], [data-cancel]")?.click()
-      else if (this.root.dataset.mode === "play") this.menu()
+      else if (this.root.dataset.mode === "play") {
+        // Or the same press would close it.
+        event.preventDefault()
+        this.menu()
+      }
       return
     }
     // A button that has the focus is pressed by the browser.
@@ -741,6 +762,7 @@ export class Story {
 
   /** The log for the player to copy by hand, where the browser will not. */
   private showLog(text: string) {
+    this.drawer.close()
     const box = $(this.root, "[data-note]")
     box.innerHTML = `
       <div class="name-card log-card">
@@ -1257,9 +1279,13 @@ export class Story {
 
   private menu() {
     const at = performance.now()
-    const sheet = this.open(
-      "Meny",
-      `<div class="menu-rows">
+    const { drawer } = this
+    drawer.innerHTML = `
+      <div class="ui-header">
+        <h2 id="menu-title">${t("Meny")}</h2>
+        <button class="ui-button ui-text" type="button" data-close aria-label="${t("Stäng")}" title="${t("Stäng")}">${ICONS.close}</button>
+      </div>
+      <div class="ui-content menu-rows">
         ${menuGroup(
           t("I kväll"),
           menuRow(
@@ -1293,15 +1319,18 @@ export class Story {
               `<p>${t(COUNTED)}</p>${menuSwitch("counted", t("Dela hur det går"))}`,
             ),
         )}
-      </div>`,
-    )
-    if (!sheet) return
+      </div>`
+    // Or the next key would press the button that opened it once more.
+    if (document.activeElement instanceof HTMLElement)
+      document.activeElement.blur()
+    drawer.showModal()
+    $(drawer, "[data-close]").addEventListener("click", () => drawer.close())
     this.showLevel()
     for (const [name, set] of [
       ["sound", setSoundVolume],
       ["music", setMusicVolume],
     ] as const) {
-      const range = $(sheet, `[data-volume="${name}"]`) as HTMLInputElement
+      const range = $(drawer, `[data-volume="${name}"]`) as HTMLInputElement
       const field = range.closest<HTMLElement>(".menu-volume")!
       const tell = () => {
         const percent = Number(range.value)
@@ -1318,14 +1347,14 @@ export class Story {
       if (name === "sound")
         range.addEventListener("change", () => sfx("plink", 0.6))
     }
-    const size = $(sheet, "[data-text-size]")
+    const size = $(drawer, "[data-text-size]")
     const measure = (large: boolean) => {
       size.setAttribute("aria-pressed", String(large))
       $(size, "b").textContent = large ? t("på") : t("av")
     }
     measure(isLarge())
     size.addEventListener("click", () => measure(toggleLarge()))
-    const counted = $(sheet, "[data-counted]")
+    const counted = $(drawer, "[data-counted]")
     const share = (on: boolean) => {
       counted.setAttribute("aria-pressed", String(on))
       $(counted, "b").textContent = on ? t("på") : t("av")
@@ -1336,12 +1365,12 @@ export class Story {
       if (!isCounted()) this.stats.drop()
       share(isCounted())
     })
-    $(sheet, "[data-lines]").addEventListener("click", () => {
-      sheet.hidden = true
+    $(drawer, "[data-lines]").addEventListener("click", () => {
+      drawer.close()
       this.readBack()
     })
-    $(sheet, "[data-wrong]").addEventListener("click", () => {
-      sheet.hidden = true
+    $(drawer, "[data-wrong]").addEventListener("click", () => {
+      drawer.close()
       this.report(at)
     })
   }
@@ -1383,6 +1412,7 @@ export class Story {
     const night = saves.saved() ? await saves.pack() : null
     const how = await install()
     if (!how) return
+    this.drawer.close()
     const box = $(this.root, "[data-note]")
     box.innerHTML = `
       <div class="name-card">

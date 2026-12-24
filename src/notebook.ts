@@ -22,7 +22,7 @@ export const THREADS = {
   dark: "Vad hörde jag i mörkret?",
   attila: "Vem är Attila egentligen?",
   alibi: "Vad gjorde de andra under övningen?",
-  schwalbe: "Vem är Schwalbe?",
+  eisvogel: "Vem är Eisvogel?",
   paid: "Varför fick jag betalt?",
   others: "Vad är det med de andra?",
 }
@@ -61,7 +61,7 @@ export const ENTRIES = {
     chapter: "ch5",
     kind: "note",
     text: "Du frågade Agda ”Får jag kasta på?” och hon svarade ”Tre skopor, inte fler”, precis som Attila brukade.",
-    thread: "schwalbe",
+    thread: "eisvogel",
     title: "Agda kan svaret",
   },
   agdaCode: {
@@ -207,14 +207,14 @@ export const ENTRIES = {
     chapter: "ch4",
     kind: "note",
     text: "Köparen räknade pengarna två gånger, högt och på tyska.",
-    thread: "schwalbe",
+    thread: "eisvogel",
     title: "Köparen räknade på tyska",
   },
   countersign: {
     about: "attila",
     chapter: "ch5",
     kind: "deduction",
-    text: "”Får jag kasta på?” och ”Tre skopor, inte fler” är en kod. Den som hörde Attila svara trodde att han var Schwalbe.",
+    text: "”Får jag kasta på?” och ”Tre skopor, inte fler” är en kod. Den som hörde Attila svara trodde att han var Eisvogel.",
     title: "Frågan och svaret är en kod",
   },
   d2131: {
@@ -570,8 +570,8 @@ export const ENTRIES = {
     about: "kullberg",
     chapter: "ch4",
     kind: "note",
-    text: "Kullberg sålde ett tips för 500 kronor: att Schwalbe går hit på torsdagarna och svarar något om tre skopor.",
-    thread: "schwalbe",
+    text: "Kullberg sålde ett tips för 500 kronor: att Eisvogel går hit på torsdagarna och svarar något om tre skopor.",
+    thread: "eisvogel",
     title: "Kullberg sålde ett tips",
   },
   kullbergTowel: {
@@ -644,13 +644,13 @@ export const ENTRIES = {
     text: "Kallfors var inte i omklädningsrummet under övningen. Han ljög.",
     title: "Kallfors ljög om rummet",
   },
-  perfectSchwalbe: {
+  perfectEisvogel: {
     about: "kallfors",
     branch: true,
     chapter: "ch5",
     kind: "note",
-    text: "Kallfors sa ”Schwalbe” med perfekt tyskt uttal, som om han hade sagt det många gånger förut.",
-    thread: "schwalbe",
+    text: "Kallfors sa ”Eisvogel” med perfekt tyskt uttal, som om han hade sagt det många gånger förut.",
+    thread: "eisvogel",
     title: "Perfekt tyskt uttal",
   },
   perttiCounts: {

@@ -214,13 +214,13 @@ export const ch4 = async (ctx: Ctx) => {
     if (question === questions[0]) {
       await story.say(
         "kullberg",
-        "Jag sålde ett tips i oktober, för femhundra kronor. Det var till en herre som letade efter en kurir. Schwalbe, kallas han visst.",
+        "Jag sålde ett tips i oktober, för femhundra kronor. Det var till en herre som letade efter en kurir. Eisvogel, kallas han visst. Det betyder kungsfiskare.",
       )
-      const mine = introduced("schwalbe", story.name)
+      const mine = introduced("eisvogel", story.name)
       if (mine) await story.thought(mine)
       await story.say(
         "kullberg",
-        "På Albatross satt en kurir som hade druckit för mycket. Han sa att Schwalbe går hit på torsdagarna och svarar något om tre skopor. Det var bara fyllesnack, badmästarn! Bara fyllesnack!",
+        "På Albatross satt en kurir som hade druckit för mycket. Han sa att Eisvogel går hit på torsdagarna och svarar något om tre skopor. Det var bara fyllesnack, badmästarn! Bara fyllesnack!",
       )
       story.gain("kullbergTip")
     }
@@ -366,7 +366,7 @@ export const ch4 = async (ctx: Ctx) => {
   }
   await story.say(
     "kullberg",
-    "Jag har sålt ett tips till en tysk. Det gällde en kurir som kallas Schwalbe, en av stammisarna här, som svarar något om tre skopor.",
+    "Jag har sålt ett tips till en tysk. Det gällde en kurir som kallas Eisvogel, en av stammisarna här, som svarar något om tre skopor.",
   )
   scene.setPose("kallfors", "lean")
   await story.narrate(
@@ -413,10 +413,10 @@ export const ch5 = async (ctx: Ctx) => {
     "Det här är Radiotjänst. Klockan är tre. Ångaren Birgitta har kommit loss, och klockan sex stängs Liljeholmsbron så att trafiken kan komma i gång igen.",
   )
   await story.thought(
-    "Mannen vid stegen letade efter Schwalbe, en stammis som svarar något om tre skopor. Det gjorde ju Attila varje torsdag.",
+    "Mannen vid stegen letade efter Eisvogel, en stammis som svarar något om tre skopor. Det gjorde ju Attila varje torsdag.",
   )
   await story.deduce(
-    "Varför trodde mannen att Attila var Schwalbe? Välj två ledtrådar.",
+    "Varför trodde mannen att Attila var Eisvogel? Välj två ledtrådar.",
     "kullbergTip",
     ["kallforsAsks", "nineToes", "agdaRule"],
     "countersign",
@@ -591,7 +591,7 @@ export const ch5 = async (ctx: Ctx) => {
   )
   const secret = await story.choose([
     "”Vi tittar på stjärnorna.”",
-    "”Det är hon som är Schwalbe.”",
+    "”Det är hon som är Eisvogel.”",
   ])
   if (secret === 1) story.happened("exposedAgda")
   if (secret === 0) {
@@ -609,14 +609,14 @@ export const ch5 = async (ctx: Ctx) => {
   } else {
     await story.say(
       "keeper",
-      "Det är hon som är Schwalbe. Det där med tre skopor var hennes kod, och det visste inte Attila om.",
+      "Det är hon som är Eisvogel. Det där med tre skopor var hennes kod, och det visste inte Attila om.",
     )
     await story.wait(1400)
-    await story.say("kallfors", "Schwalbe.")
+    await story.say("kallfors", "Eisvogel.")
     await story.narrate(
       "Han säger det mjukt, med perfekt tyskt uttal. Det är inte första gången han säger det ordet.",
     )
-    story.gain("perfectSchwalbe")
+    story.gain("perfectEisvogel")
     await story.say("agda", "Jaha, lilla vän. Då blev det så.")
     await story.say(
       "kallfors",
@@ -757,7 +757,7 @@ export const ch6 = async (ctx: Ctx) => {
       )
       await story.deduce(
         "Vem köpte tipset av Kullberg? Välj två ledtrådar.",
-        ["kallforsCounts", "kallforsWords", "perfectSchwalbe", "fencingScar"],
+        ["kallforsCounts", "kallforsWords", "perfectEisvogel", "fencingScar"],
         "countedGerman",
         "buyer",
         "Hur räknade köparen pengarna? Och vem här räknar allting högt?",

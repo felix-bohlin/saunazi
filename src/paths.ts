@@ -37,6 +37,10 @@ export const knownFlags = (from: Record<string, number>): Flags =>
     FLAGS.filter((flag) => flag in from).map((flag) => [flag, from[flag]]),
   )
 
+/**
+ * In "swallow", Agda is told on. It is from when she was called the Swallow,
+ * and the endings that players have seen are kept under these names.
+ */
 export type Ending = "accident" | "all" | "empty" | "swallow" | "three"
 
 export const VOICES = 3
@@ -45,7 +49,7 @@ export const ENDINGS: Record<Ending, string> = {
   accident: "En olycka",
   all: "Alla kastar på",
   empty: "Tom lave",
-  swallow: "Svalan flyger",
+  swallow: "Kungsfiskaren flyger",
   three: "Tre röster",
 }
 

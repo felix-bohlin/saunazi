@@ -766,10 +766,10 @@ export const STORY: Record<string, string> = {
   "”Vad var det du sålde?”": "“What did you sell?”",
   "”Vem var det som köpte?”": "“Who was the buyer?”",
   "”Var var du under övningen?”": "“Where were you during the drill?”",
-  "Jag sålde ett tips i oktober, för femhundra kronor. Det var till en herre som letade efter en kurir. Schwalbe, kallas han visst.":
-    "I sold a tip in October, for five hundred kronor. It was to a gentleman who was looking for a courier. Schwalbe, I think they call him.",
-  "På Albatross satt en kurir som hade druckit för mycket. Han sa att Schwalbe går hit på torsdagarna och svarar något om tre skopor. Det var bara fyllesnack, badmästarn! Bara fyllesnack!":
-    "There was a courier at Albatross who had drunk too much. He said that Schwalbe comes here on Thursdays and answers something about three ladles. It was only drunken talk, keeper! Only drunken talk!",
+  "Jag sålde ett tips i oktober, för femhundra kronor. Det var till en herre som letade efter en kurir. Eisvogel, kallas han visst. Det betyder kungsfiskare.":
+    "I sold a tip in October, for five hundred kronor. It was to a gentleman who was looking for a courier. Eisvogel, I think they call him. It means kingfisher.",
+  "På Albatross satt en kurir som hade druckit för mycket. Han sa att Eisvogel går hit på torsdagarna och svarar något om tre skopor. Det var bara fyllesnack, badmästarn! Bara fyllesnack!":
+    "There was a courier at Albatross who had drunk too much. He said that Eisvogel comes here on Thursdays and answers something about three ladles. It was only drunken talk, keeper! Only drunken talk!",
   "Vi träffades i en kolsvart bastu på Centralbadet, så jag såg aldrig hur han såg ut. Men han räknade pengarna två gånger, högt och på tyska.":
     "We met in a pitch-dark sauna at Centralbadet, so I never saw what he looked like. But he counted the money twice, out loud and in German.",
   "Sådana herrar jobbar på tyska legationen. De har likadana hattar, hälsar likadant och har likadana ärr på kinden. De fick dem när de fäktades på universitetet, och de är så stolta över dem.":
@@ -831,8 +831,8 @@ export const STORY: Record<string, string> = {
     "You weren’t sitting in the changing room during the drill, Director. Mr Kullberg was there, and once Attila had left he was alone.",
   "Då satt jag väl på bänken utanför. Man ser dåligt när det är mörkt, badmästarn. Det borde ni om någon veta.":
     "Then I must have been on the bench outside. One sees poorly in the dark, keeper. You of all people should know.",
-  "Jag har sålt ett tips till en tysk. Det gällde en kurir som kallas Schwalbe, en av stammisarna här, som svarar något om tre skopor.":
-    "I sold a tip to a German. It was about a courier they call Schwalbe, one of the regulars here, who answers something about three ladles.",
+  "Jag har sålt ett tips till en tysk. Det gällde en kurir som kallas Eisvogel, en av stammisarna här, som svarar något om tre skopor.":
+    "I sold a tip to a German. It was about a courier they call Eisvogel, one of the regulars here, who answers something about three ladles.",
   "Kallfors lutar sig fram. Det är första gången i kväll som han ser intresserad ut.":
     "Kallfors leans forward. It is the first time tonight that he has looked interested.",
   "Jaså, minsann. Då finns det alltså en riktig spion här. Polisen vill säkert veta vem som hittade på det där med tre skopor.":
@@ -845,10 +845,10 @@ export const STORY: Record<string, string> = {
     "Agda has rope burns on both palms. You get those from hauling a boat.",
   "Det här är Radiotjänst. Klockan är tre. Ångaren Birgitta har kommit loss, och klockan sex stängs Liljeholmsbron så att trafiken kan komma i gång igen.":
     "This is Radiotjänst. It is three o’clock. The steamer Birgitta has broken free, and at six the Liljeholm bridge will close so that traffic can resume.",
-  "Mannen vid stegen letade efter Schwalbe, en stammis som svarar något om tre skopor. Det gjorde ju Attila varje torsdag.":
-    "The man by the ladder was looking for Schwalbe, a regular who answers something about three ladles. And that is what Attila did every Thursday.",
-  "Varför trodde mannen att Attila var Schwalbe? Välj två ledtrådar.":
-    "Why did the man think that Attila was Schwalbe? Choose two clues.",
+  "Mannen vid stegen letade efter Eisvogel, en stammis som svarar något om tre skopor. Det gjorde ju Attila varje torsdag.":
+    "The man by the ladder was looking for Eisvogel, a regular who answers something about three ladles. And that is what Attila did every Thursday.",
+  "Varför trodde mannen att Attila var Eisvogel? Välj två ledtrådar.":
+    "Why did the man think that Attila was Eisvogel? Choose two clues.",
   "Vem frågar ”Får jag kasta på?” varje torsdag, och vad brukar Attila svara?":
     "Who asks “May I throw water?” every Thursday, and what does Attila always answer?",
   "Attila har fått kodfrågan hundra gånger och svarat rätt varje gång, utan att veta om det. Men någon måste ha hittat på koden.":
@@ -917,7 +917,7 @@ export const STORY: Record<string, string> = {
   "Hon har räddat fyrtioåtta människor. Men Attila fick aldrig veta vad han hjälpte till med.":
     "She has saved forty-eight people. But Attila never knew what he was helping with.",
   "”Vi tittar på stjärnorna.”": "“We’re looking at the stars.”",
-  "”Det är hon som är Schwalbe.”": "“She is Schwalbe.”",
+  "”Det är hon som är Eisvogel.”": "“She is Eisvogel.”",
   "Vi tittar på stjärnorna, direktörn.":
     "We’re looking at the stars, Director.",
   "Det måste ni ha gjort hela natten.":
@@ -926,9 +926,9 @@ export const STORY: Record<string, string> = {
     "You see more of them the longer you stand here, Director.",
   "Han tittar på dig, på henne och på dig igen. Sedan går han, och för en gångs skull glömmer han att räkna stegen.":
     "He looks at you, at her and at you again. Then he leaves, and for once he forgets to count his steps.",
-  "Det är hon som är Schwalbe. Det där med tre skopor var hennes kod, och det visste inte Attila om.":
-    "She is Schwalbe. The three ladles were her code, and Attila didn’t know about it.",
-  "Schwalbe.": "Schwalbe.",
+  "Det är hon som är Eisvogel. Det där med tre skopor var hennes kod, och det visste inte Attila om.":
+    "She is Eisvogel. The three ladles were her code, and Attila didn’t know about it.",
+  "Eisvogel.": "Eisvogel.",
   "Han säger det mjukt, med perfekt tyskt uttal. Det är inte första gången han säger det ordet.":
     "He says it softly, with a perfect German accent. It isn’t the first time he has said that word.",
   "Jaha, lilla vän. Då blev det så.": "Well, dear. So that’s that.",
@@ -1100,8 +1100,8 @@ export const STORY: Record<string, string> = {
   "Precis som herrarna på legationen!":
     "Just like the gentlemen at the legation!",
   "Det var en väldigt… brant backe.": "It was a very… steep hill.",
-  "Kan ni säga Schwalbe en gång till, direktörn? Ni har så fint uttal.":
-    "Could you say Schwalbe once more, Director? Your accent is so good.",
+  "Kan ni säga Eisvogel en gång till, direktörn? Ni har så fint uttal.":
+    "Could you say Eisvogel once more, Director? Your accent is so good.",
   "Han säger det inte en gång till.": "He doesn’t say it once more.",
   "Ta en sak i taget, lilla vän. Allt du behöver finns i förklädet.":
     "One thing at a time, dear. Everything you need is in your apron.",
@@ -1546,7 +1546,7 @@ export const STORY: Record<string, string> = {
   "Torsdag, klockan elva": "Thursday, eleven o’clock",
   "Fredag morgon, ute på fjärden": "Friday morning, out on the bay",
   "Torsdag kväll, tre skopor": "Thursday evening, three ladles",
-  "Det är hon som är Schwalbe.": "She is Schwalbe.",
+  "Det är hon som är Eisvogel.": "She is Eisvogel.",
   "Klockan tre, vid stegen": "Three o’clock, by the ladder",
   "Kallfors, Sten": "Kallfors, Sten",
   Mord: "Murder",
