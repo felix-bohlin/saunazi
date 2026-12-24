@@ -715,47 +715,47 @@ export const STORY: Record<string, string> = {
     "Your name is on it already. It was meant for next Thursday.",
   "Öppna luckan i vedboden": "Open the hatch in the woodshed",
   "Gå härifrån! Det är ingen här!": "Go away! There’s nobody here!",
-  "Det er greit. Det er bare badmesteren.":
+  "Det er greit. Det er bare badmästarn.":
     "Det er greit. It is only the keeper.",
   "En ung kvinna i grön jacka klättrar upp genom luckan. Efter henne kommer Kullberg, insvept i en säck och blå om läpparna.":
     "A young woman in a green jacket climbs up through the hatch. After her comes Kullberg, wrapped in a sack and blue around the lips.",
-  "Else-Marie. Jeg er ikke her. Jeg har ikke vært her siden tirsdag. Det er viktig.":
+  "Else-Marie. Jeg er ikke här. Jeg har ikke vært här sedan i tisdags. Det er viktigt.":
     "Else-Marie. I am ikke here. I have not been here since Tuesday. That is viktig. Important.",
   "Hon har legat här under hela kvällen, badmästarn! Rakt under oss, med en filt och en termos!":
     "She’s been lying under here all night, keeper! Right beneath us, with a blanket and a thermos!",
-  "Kaffen er god. Det er mer enn man kan si om diktene.":
+  "Kaffet er godt. Det er mer än man kan säga om dikterna.":
     "The kaffe is good. That is more than one can say for the poems.",
   "Utrymmet där nere ligger precis under stegen. Om någon har hört vad som hände så är det hon.":
     "The space down there is right under the ladder. If anyone heard what happened, it was her.",
   "Under däcket": "Under the deck",
-  "Jeg lå under dekket hele kvelden. Jeg så ingenting.":
+  "Jeg låg under däcket hele kvällen. Jeg såg ingenting.":
     "I lay under the deck all evening. I saw ingenting. Nothing.",
-  "Jeg hørte tresko på dekket. Tunge. Rolige.":
+  "Jeg hørte träskor på däcket. Tunga. Lugna.":
     "I heard clogs on the deck. Heavy. Rolige. Calm.",
-  "Svanen hveste. Den hveser mot alle.":
+  "Svanen väste. Den väser mot alle.":
     "The swan hissed. It hisses at everyone, ja.",
-  "Jeg hørte ingen stemmer. Bare isen.":
+  "Jeg hørte ingen röster. Bare isen.":
     "I heard no voices. Bare the ice. Only the ice.",
   "Du låg med fjärden framför dig. Jag såg ett blått ljus där ute. Det gjorde väl du också?":
     "You had the bay in front of you. I saw a blue light out there. You did too, didn’t you?",
-  "Jeg så et lys. Det var ikke mitt lys. Spør ikke mer om lyset.":
+  "Jeg såg et ljus. Det var ikke mitt ljus. Spør ikke mer om ljuset.":
     "I saw a light. It was ikke my light. Ask no more about the light.",
   "Gunde avskyr alla, men allra mest avskyr han träskor.":
     "Gunde hates everyone, but most of all he hates clogs.",
-  "Da hveste den mot treskoene. Ja. Det passer.":
+  "Da väste den mot träskorna. Ja. Det stemmer.":
     "Then it hissed at the clogs. Ja. That fits.",
   "Else-Marie säger att hon inte hörde några röster. Men jag hörde ju själv något borta vid stegen.":
     "Else-Marie says she heard no voices. But I heard something over by the ladder myself.",
   "Jag hörde att några pratade vid stegen. Du låg ju mycket närmare än jag.":
     "I heard people talking by the ladder. You were much closer than I was.",
-  "En mann. Han snakket lavt og pent, som til et barn. Han sa: ”Ruhig, Herr Empsson. Ganz ruhig.”":
+  "En mann. Han pratade lågt og snällt, som til et barn. Han sa: ”Ruhig, Herr Empsson. Ganz ruhig.”":
     "A man. He spoke softly and kindly, as if to et barn, a child. He said: “Ruhig, Herr Empsson. Ganz ruhig.”",
   "Og så isen.": "Og så, the ice.",
   "Vad hörde jag själv vid stegen när det var mörkt? Det finns i förklädet.":
     "What did I hear by the ladder myself, in the dark? It is in my apron.",
-  "Du spør om alt, unntatt det du er redd for. Greit. Jeg hørte en mann.":
+  "Du spør om allt, utom det du er rädd for. Greit. Jeg hørte en mann.":
     "You ask about everything except what you are afraid of. Greit. I heard a man.",
-  "Han snakket lavt og pent, som til et barn. ”Ruhig, Herr Empsson. Ganz ruhig.” Og så isen.":
+  "Han pratade lågt og snällt, som til et barn. ”Ruhig, Herr Empsson. Ganz ruhig.” Og så isen.":
     "He spoke softly and kindly, as if to et barn, a child. “Ruhig, Herr Empsson. Ganz ruhig.” Og så, the ice.",
   "Vem var det som talade tyska vid stegen? Välj två ledtrådar.":
     "Who was speaking German by the ladder? Choose two clues.",
@@ -780,12 +780,12 @@ export const STORY: Record<string, string> = {
     "Someone came and fetched Empsson, and I didn’t even dare to breathe. After that there was nobody else there, not for the rest of the drill.",
   "Du er en usling, Kullberg.": "You are en usling, Kullberg. A wretch.",
   "Ja, men jag lever i alla fall.": "Yes, but at least I’m alive.",
-  "Foreløpig.": "Foreløpig. For now.",
+  "Än så lenge.": "Foreløpig. For now.",
   "Någon i träskor kommer gående över däcket och räknar sina steg högt.":
     "Someone in clogs comes walking across the deck, counting his steps out loud.",
   "Badmästarn? Vem är det ni pratar med?":
     "Keeper? Who is that you are talking to?",
-  "Vær så snill.": "Vær så snill. Please.",
+  "Vær så snäll.": "Vær så snill. Please.",
   "Hon är den enda som hörde mördaren. Och ingen får veta att hon är här.":
     "She is the only one who heard the murderer. And nobody must know that she’s here.",
   "”Varmt det är i kväll.” Så säger man på tyska. Men det bevisar inte vem som stod vid stegen. Vad vet jag säkert om den som var där med Attila?":
@@ -805,8 +805,8 @@ export const STORY: Record<string, string> = {
     "I’m talking to myself! In Norwegian!",
   "Kallfors tittar länge på termosen vid dina fötter. Sedan går han tillbaka och räknar stegen en gång till.":
     "Kallfors looks at the thermos by your feet for a long time. Then he walks back and counts the steps once more.",
-  "Takk. Jeg er fortsatt ikke her.": "Takk. I am still ikke here.",
-  "Du vet ikke hva du gjør.": "You do not know hva you are doing.",
+  "Takk. Jeg er fortfarande ikke här.": "Takk. I am still ikke here.",
+  "Du vet ikke hva du gör.": "You do not know hva you are doing.",
   "Hon låter inte arg. Hon tar med sig termosen, men filten viker hon ihop och lägger på vedtraven, som om någon annan kunde behöva den.":
     "She doesn’t sound angry. She takes the thermos with her, but she folds the blanket and lays it on the woodpile, as if someone else might need it.",
   "Du tar Kullberg under armen, och ni går tillbaka in i värmen.":
@@ -815,7 +815,7 @@ export const STORY: Record<string, string> = {
     "Everyone falls silent when she comes in. Agda stops knitting in the middle of a stitch.",
   "Här är ett vittne. Berätta vad du hörde.":
     "Here is a witness. Tell them what you heard.",
-  "En mann ved stigen. ”Ruhig, Herr Empsson.”":
+  "En mann vid stegen. ”Ruhig, Herr Empsson.”":
     "En mann by the ladder. “Ruhig, Herr Empsson.”",
   "Det är ju tyska.": "But that’s German.",
   "En norska utan papper som gömmer sig under vårt däck! Sådana säger vad som helst för en varm filt. Vi låser in henne i omklädningsrummet tills polisen kommer.":
@@ -1000,7 +1000,8 @@ export const STORY: Record<string, string> = {
     "The Director has taken the key. But you have one of your own in your apron, and it hasn’t occurred to anyone to ask you about it.",
   "Lås upp dörren.": "Unlock the door.",
   "Låt den vara låst.": "Leave it locked.",
-  "Du bruker lang tid på å tenke.": "You take lang tid to think. A long time.",
+  "Du behöver lang tid for å tänka.":
+    "You take lang tid to think. A long time.",
   "Hon går ut på isen längs kanten, där den bär, med termosen under armen. Ingen i bastun rör sig, men du hör att Agda har börjat sticka igen.":
     "She walks out on the ice along the edge, where it holds, with the thermos under her arm. Nobody in the sauna moves, but you hear that Agda has started knitting again.",
   "Du hör henne skruva på locket till termosen där inne. Du smyger därifrån utan ett ljud. Det är du bra på.":

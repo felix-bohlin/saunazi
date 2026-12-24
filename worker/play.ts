@@ -30,6 +30,8 @@ const TABLES = [
     value TEXT NOT NULL,
     PRIMARY KEY (visit, seq)
   ) WITHOUT ROWID`,
+  // Visits that the maker of the game has said were their own.
+  "CREATE TABLE IF NOT EXISTS play_mine (visit TEXT PRIMARY KEY)",
 ]
 
 let ready: Promise<unknown> | null = null
@@ -122,6 +124,9 @@ export const keep = async (request: Request, db: D1Database) => {
             )
             .bind(old),
           db.prepare("DELETE FROM play_visits WHERE last_at < ?").bind(old),
+          db.prepare(
+            "DELETE FROM play_mine WHERE visit NOT IN (SELECT id FROM play_visits)",
+          ),
         ]
       : []),
   ])

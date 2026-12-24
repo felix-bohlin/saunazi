@@ -16,17 +16,21 @@ test("a night that is played shows up on the dev page", async ({ page }) => {
     { timeout: 45_000 },
   )
   await openStatistics(page)
-  await expect(page.locator(".bars > div").nth(1)).toHaveAttribute(
-    "title",
-    /Chapter 1: [1-9]/,
-  )
+  await expect(page.locator(".bar").nth(1)).toHaveText(/Chapter 1[1-9]/)
   await expect(
     page.getByRole("button", { name: "Copy for an LLM" }),
-  ).toBeEnabled()
-  const wide = await page.evaluate(
-    () => document.documentElement.scrollWidth - innerWidth,
-  )
-  expect(wide).toBeLessThanOrEqual(0)
+  ).toBeVisible()
+  // The narrowest phones have the least room for it.
+  await page.setViewportSize({ height: 640, width: 320 })
+  for (const name of ["Overview", "Puzzles", "Notes", "Visits", "Tools"]) {
+    await page.locator(".sections").getByText(name, { exact: true }).click()
+    await expect(page.getByRole("radio", { name })).toBeChecked()
+    await expect(page.locator(".view h2").first()).toBeVisible()
+    const wide = await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    )
+    expect(wide).toBeLessThanOrEqual(0)
+  }
 })
 
 test("the dev page asks for the right key", async ({ page }) => {
@@ -34,6 +38,29 @@ test("the dev page asks for the right key", async ({ page }) => {
   await page.getByLabel("Key").fill("wrong")
   await page.getByRole("button", { name: "Open", exact: true }).click()
   await expect(page.getByText("That is not the key.")).toBeVisible()
+  // What was typed is still there, to look at and put right.
+  const key = page.getByLabel("Key")
+  await expect(key).toHaveValue("wrong")
+  await page.getByRole("button", { name: "Show" }).click()
+  await expect(key).toHaveAttribute("type", "text")
+  await key.fill(` ${KEY} `)
+  await page.getByRole("button", { name: "Open", exact: true }).click()
+  await page.locator(".sections").getByText("Tools", { exact: true }).click()
+  await expect(page.getByRole("button", { name: "Copy the key" })).toBeVisible()
+})
+
+test("whoever opens the dev page is not counted unless they ask", async ({
+  page,
+}) => {
+  await page.goto("/dev")
+  const counted = page.getByRole("switch", { name: "Count what I play here" })
+  await expect(counted).not.toBeChecked()
+  await page.goto("/")
+  await expect(page.locator(".counted-note")).toHaveCount(0)
+  await page.goto("/dev")
+  await counted.check()
+  await page.reload()
+  await expect(counted).toBeChecked()
 })
 
 /** Puts the page away, which sends what has not been sent. */
