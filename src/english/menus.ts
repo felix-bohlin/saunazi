@@ -191,9 +191,11 @@ export const MENUS: Record<string, string> = {
   "Svep uppåt för att kasta på": "Swipe up to throw water",
   "Dra genom mörkret för att höra bättre":
     "Drag through the dark to hear better",
-  "Det här har hänt": "What has happened so far",
+  "Det här har hänt": "The story so far",
   Börja: "Begin",
-  "Börja från början": "Start from the beginning",
+  "Börja om": "Start over",
+  "Börja från början": "Start over",
+  Fortsätt: "Continue",
   "Fortsätt: {chapter}": "Continue: {chapter}",
   "Du är badmästare på Hornstulls Bad & Bastu. Du ser till att kaminen är varm, att vattnet är kallt och att alla följer reglerna.":
     "You are the keeper of Hornstull Baths & Sauna. You see to it that the stove is hot, that the water is cold and that everyone follows the rules.",
@@ -205,7 +207,8 @@ export const MENUS: Record<string, string> = {
   Vägskälen: "The crossroads",
   "Gå tillbaka till ett vägskäl och välj annorlunda, så slutar natten kanske på ett annat sätt.":
     "Go back to a crossroads and choose differently, and the night may end another way.",
-  "Säkert? Natten du spelar försvinner.": "Sure? You will lose this night.",
+  "Vill du börja från början? Natten du spelar försvinner.":
+    "Do you want to start over? You will lose this night.",
   "Stor text": "Large text",
   Svårighetsgrad: "Difficulty",
   "En skopa": "One ladle",

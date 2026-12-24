@@ -932,8 +932,11 @@ test("lines can be read again, and coming back tells what has happened", async (
   expect((await saved(page)).moves).toBe(before)
 
   await page.goto("/")
-  await expect(page.locator(".menu-recap p")).toHaveCount(3)
-  await expect(page.locator(".menu-recap")).toContainText("Attila Empsson")
+  await page.getByRole("button", { name: "Det här har hänt" }).click()
+  await expect(page.locator(".said p")).toHaveCount(3)
+  await expect(page.locator(".said")).toContainText("Attila Empsson")
+  await page.getByRole("button", { name: "Stäng" }).click()
+  await expect(page.locator(".said")).toBeHidden()
 })
 
 test("what is faint in the dark is heard by listening there", async ({
@@ -1506,12 +1509,75 @@ test("starting over is asked about first", async ({ page }, info) => {
   await page.goto("/?from=ch3")
   await expect(page.locator(".title-card")).toBeVisible()
   await page.goto("/")
-  await page.getByRole("button", { name: "Börja från början" }).click()
+  const restart = page.getByRole("button", { name: "Börja från början" })
+  await restart.click()
+  await page.getByRole("button", { name: "Avbryt" }).click()
+  await expect(restart).toBeVisible()
   expect((await saved(page)).chapter).toBe("ch3")
-  await page.getByRole("button", { name: /^Säkert\?/ }).click()
+  await restart.click()
+  await page.getByRole("button", { name: "Börja om" }).click()
   await expect
     .poll(async () => (await saved(page))?.chapter ?? "prologue")
     .toBe("prologue")
+})
+
+test("the start screens fit, and leave the sauna in view", async ({ page }) => {
+  const sizes = [
+    { height: 568, width: 320 },
+    { height: 320, width: 568 },
+    page.viewportSize()!,
+  ]
+  const check = async (kind: string) => {
+    const card = page.locator(`.title-card[data-kind="${kind}"]`)
+    for (const size of sizes) {
+      await page.setViewportSize(size)
+      await expect(card.locator(".ui-primary")).toBeInViewport({ ratio: 1 })
+      await expect(card.locator(".game-logo")).toBeInViewport({ ratio: 1 })
+      await expect(card.locator(".counted-note")).toBeInViewport({ ratio: 1 })
+      // Everyone on the benches can be seen, clear of what lies over them.
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const { scene } = (
+              window as unknown as {
+                ladles: {
+                  scene: {
+                    anchor(id: string): { x: number; y: number }
+                    project(x: number, y: number): { x: number; y: number }
+                  }
+                }
+              }
+            ).ladles
+            const canvas = document
+              .querySelector("canvas")!
+              .getBoundingClientRect()
+            const over = [".start-title", ".start-dock"].map((selector) =>
+              document.querySelector(selector)!.getBoundingClientRect(),
+            )
+            return ["attila", "pertti", "vivi", "kullberg"].filter((id) => {
+              const { x, y } = scene.anchor(id)
+              const at = scene.project(x, y + 12)
+              const left = canvas.left + at.x * canvas.width
+              const top = canvas.top + at.y * canvas.height
+              return over.some(
+                (box) =>
+                  left > box.left &&
+                  left < box.right &&
+                  top > box.top &&
+                  top < box.bottom,
+              )
+            })
+          }),
+        )
+        .toEqual([])
+    }
+  }
+  await page.goto("/")
+  await check("cover")
+  await page.goto("/?from=ch3")
+  await expect(page.locator(".title-card")).toBeVisible()
+  await page.goto("/")
+  await check("menu")
 })
 
 test("large text stays large", async ({ page }, info) => {

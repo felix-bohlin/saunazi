@@ -6,6 +6,7 @@ import "@fontsource/courier-prime/400-italic.css"
 import "opui-css/css/imports.css"
 import "./theme.css"
 import "./ladles.css"
+import "./start.css"
 import Phaser from "phaser"
 import { keepAwake } from "./awake.ts"
 import { CHAPTERS, chapterName, GAME_TITLE, type Chapter } from "./chapters.ts"
@@ -16,9 +17,10 @@ import type { OnStep } from "./moves.ts"
 import { knownFlags } from "./paths.ts"
 import { recap } from "./recap.ts"
 import * as saves from "./saves.ts"
-import { LadlesScene, VIEW_WIDTH, WIDEST } from "./scene.ts"
+import { LadlesScene, VIEW_WIDTH, WIDEST, ZOOM } from "./scene.ts"
 import { startSound } from "./sound.ts"
 import { backdrop } from "./stage.ts"
+import { startBase } from "./start.ts"
 import { MARKUP, Story } from "./story.ts"
 import type { Run } from "./tape.ts"
 
@@ -86,6 +88,30 @@ if (app) {
     type: Phaser.AUTO,
     width: size.width,
   })
+  /** Puts the sauna where the start screen has left room for it. */
+  const fitStart = (box: DOMRect, scale: number) => {
+    const start = story.startScreen
+    if (!start) return false
+    const title = start.title.getBoundingClientRect()
+    const dock = start.dock.getBoundingClientRect()
+    // Beside the sauna rather than above and below it, on a phone on its side.
+    const beside = title.left > box.left + box.width * 0.4
+    const free = beside
+      ? { bottom: box.bottom, right: title.left, top: box.top }
+      : { bottom: dock.top, right: box.right, top: title.bottom }
+    scene.setInsets(0, 0)
+    scene.setBase(
+      startBase({
+        bottom: ((free.bottom - box.top) * scale) / ZOOM,
+        height: (box.height * scale) / ZOOM,
+        right: ((free.right - box.left) * scale) / ZOOM,
+        top: ((free.top - box.top) * scale) / ZOOM,
+        width: (box.width * scale) / ZOOM,
+      }),
+    )
+    scene.snapCamera()
+    return true
+  }
   const fit = () => {
     const box = view.getBoundingClientRect()
     if (!box.width || !box.height) return
@@ -103,6 +129,7 @@ if (app) {
     root.style.setProperty("--safe-top", `${Math.round(top)}px`)
     root.style.setProperty("--safe-bottom", `${Math.round(bottom)}px`)
     const scale = height / box.height
+    if (fitStart(box, scale)) return
     scene.setInsets(top * scale, bottom * scale)
   }
   const placeFrame = () => {
@@ -123,6 +150,7 @@ if (app) {
     game.scale.refresh()
     placeFrame()
   })
+  story.onStart = fit
   // A keyboard on a phone covers the bottom of the page without making it
   // any shorter, so what is being written in has to be told to move up.
   const visible = window.visualViewport
@@ -170,7 +198,7 @@ if (app) {
     const resumed = saves.resumes()
     const saved = from ? null : saves.saved()
     if (saved && begun(saved)) {
-      backdrop(ctx, 16)
+      backdrop(ctx)
       if (replay) story.moves.onStep = replay
       if (
         replay ||

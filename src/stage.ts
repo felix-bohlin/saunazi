@@ -221,11 +221,8 @@ export const openChapter = async (
   story.observe = {}
 }
 
-/**
- * The sauna on any other Thursday, to rest the eyes on at the start. It can be
- * `raised` to leave room for more below.
- */
-export const backdrop = (ctx: Ctx, raised = 0) => {
+/** The sauna on any other Thursday, to rest the eyes on at the start. */
+export const backdrop = (ctx: Ctx) => {
   ctx.story.mode("intro")
   stage(ctx, {
     ice: "hole",
@@ -239,7 +236,5 @@ export const backdrop = (ctx: Ctx, raised = 0) => {
       vivi: lower(1),
     },
   })
-  ctx.scene.setBase({ x: INSIDE.x, y: INSIDE.y + raised })
-  ctx.scene.snapCamera()
   ctx.scene.swanTo(INSIDE.x + 20)
 }
