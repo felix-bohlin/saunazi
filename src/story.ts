@@ -21,7 +21,7 @@ import {
   THURSDAY,
   type Chapter,
 } from "./chapters.ts"
-import { Apron, sectionOf, type Section } from "./apron.ts"
+import { Apron, hold, sectionOf, type Section } from "./apron.ts"
 import { Clock } from "./clock.ts"
 import { Deduction } from "./deduction.ts"
 import { bridgeAt } from "./bridge.ts"
@@ -296,6 +296,7 @@ export const MARKUP = `
     <div class="ladles-ear" data-ear hidden></div>
     <div class="ladles-closeup" data-closeup hidden></div>
     <div class="ladles-toast" data-toast hidden></div>
+    <button class="ladles-tip" type="button" data-tip hidden></button>
   </main>
   <footer class="ladles-panel" data-panel>
     <div class="dialog" data-dialog hidden>
@@ -442,6 +443,8 @@ export class Story {
   private taskLabel = ""
   private taskFocus: Point | null = null
   private toastUntil = 0
+  /** When the tip at the heat has been up long enough to be read. */
+  private tipUntil = 0
   private ear: Ear | null = null
   private caught = false
   private steam: Steam | null = null
@@ -504,6 +507,7 @@ export class Story {
         this.moves.did("pan", `${Math.round(this.scene.pan)}`)
     })
     $(root, "[data-apron]").addEventListener("click", () => this.sheet())
+    $(root, "[data-tip]").addEventListener("click", () => this.dropTip())
     $(root, "[data-panel]").addEventListener("click", (event) => {
       const target = event.target as HTMLElement
       if (target.closest("[data-read-back]")) this.readBack()
@@ -916,6 +920,7 @@ export class Story {
       bubble.element.style.top = `${Math.max(10, point.y * 100)}%`
       return true
     })
+    this.pointTip()
     const toast = $(this.root, "[data-toast]")
     if (!toast.hidden && time > this.toastUntil) {
       toast.classList.add("is-out")
@@ -1038,6 +1043,7 @@ export class Story {
   }
 
   private toast(label: string, text: string) {
+    this.dropTip()
     const toast = $(this.root, "[data-toast]")
     const shown = this.fill(text)
     toast.innerHTML = `<small></small><span></span>`
@@ -1053,10 +1059,58 @@ export class Story {
   heat(level: number | null) {
     const meter = $(this.root, "[data-heat]")
     this.scene.setHeat(level ?? 0)
+    const appears = meter.hidden && level !== null
     meter.hidden = level === null
+    if (level === null) this.dropTip()
+    if (appears && !this.flags.sawHeat) {
+      this.happened("sawTheHeat")
+      this.tip(
+        "Här ser du hur varmt det är i bastun. Ju varmare det är, desto svårare är det att ljuga.",
+      )
+    }
     meter.querySelectorAll("i").forEach((pip, index) => {
       pip.classList.toggle("is-on", level !== null && index < level)
     })
+  }
+
+  /** Says what the heat is for, in a box that points at its meter. */
+  private tip(text: string) {
+    const tip = $(this.root, "[data-tip]")
+    const shown = this.fill(text)
+    tip.textContent = shown
+    tip.hidden = false
+    // They come up in the same place.
+    $(this.root, "[data-toast]").hidden = true
+    this.tipUntil = this.now + readingTime(shown)
+    $(this.root, "[data-heat]").classList.add("is-pointed-at")
+    this.pointTip()
+  }
+
+  /** The meter moves with the size of the window and of the text. */
+  private pointTip() {
+    const tip = $(this.root, "[data-tip]")
+    if (tip.hidden) return
+    // At its last mark, beside the task, which is in the way of the others.
+    const mark = $(
+      this.root,
+      "[data-heat] i:last-of-type",
+    ).getBoundingClientRect()
+    const box = tip.getBoundingClientRect()
+    tip.style.setProperty("--reach", `${Math.round(box.top - mark.bottom)}px`)
+    tip.style.setProperty(
+      "--at",
+      `${Math.round(box.right - (mark.left + mark.right) / 2)}px`,
+    )
+  }
+
+  /** The player has gone on, so the tip can go once it has been read. */
+  private passTip() {
+    if (this.now > this.tipUntil) this.dropTip()
+  }
+
+  private dropTip() {
+    $(this.root, "[data-tip]").hidden = true
+    $(this.root, "[data-heat]").classList.remove("is-pointed-at")
   }
 
   private setTask(label: string, kind = "task", values?: Values) {
@@ -1328,7 +1382,9 @@ export class Story {
     sheet.innerHTML = `
       <div class="sheet-card is-picking">
         <header class="sheet-head">
+          <small class="sheet-step">${t(count === 1 ? "Visa en ledtråd" : "Lägg ihop två ledtrådar")}</small>
           <h2 data-prompt></h2>
+          <div class="sheet-held" data-held-row></div>
         </header>
         <div class="sheet-body">
           <p class="sheet-hint" data-hint hidden></p>
@@ -1345,14 +1401,14 @@ export class Story {
     const answer = expected.slice(0, count)
     const picked =
       help.step === "answer" ? [...answer] : help.kept ? [help.kept] : []
+    const held = $(sheet, "[data-held-row]")
     const ready = () => {
       show.disabled = picked.length !== count
-      show.textContent =
-        count === 1
-          ? t("Visa")
-          : picked.length === 1
-            ? t("Lägg ihop (1 av 2)")
-            : t("Lägg ihop")
+      show.textContent = t(count === 1 ? "Visa" : "Lägg ihop")
+      hold(held, picked, count, {
+        fill: (text) => this.fill(text),
+        icon: (about) => this.icon(about),
+      })
     }
     ready()
     if (help.note) {
@@ -1384,21 +1440,25 @@ export class Story {
     book
       .querySelector('[aria-pressed="true"]')
       ?.scrollIntoView({ block: "center" })
-    book.addEventListener("click", (event) => {
-      const button = (event.target as HTMLElement).closest<HTMLElement>(
-        "[data-entry]",
-      )
-      if (!button) return
-      const id = button.dataset.entry as EntryId
+    const toggle = (id: EntryId) => {
       const at = picked.indexOf(id)
       if (at >= 0) picked.splice(at, 1)
-      else {
-        picked.push(id)
-        if (picked.length > count) picked.shift()
-      }
+      // Once every place is taken, the last one is given to the new clue.
+      else picked.splice(Math.min(picked.length, count - 1), 1, id)
       this.apron.mark(book, picked)
       ready()
+      // What it says is unfolded, and may end up below the edge.
+      if (at < 0)
+        $(book, `[data-entry="${id}"]`).scrollIntoView({ block: "nearest" })
       sfx("click", 0.4)
+    }
+    sheet.querySelector(".sheet-card")!.addEventListener("click", (event) => {
+      const chosen =
+        (event.target as HTMLElement).closest<HTMLElement>(
+          "[data-entry], [data-held]",
+        )?.dataset ?? {}
+      const id = chosen.entry ?? chosen.held
+      if (id) toggle(id as EntryId)
     })
     this.autoplay(() => {
       picked.splice(0, picked.length, ...answer)
@@ -1564,6 +1624,12 @@ export class Story {
       this.lookCloser(statement.who)
       const { help } = testimony
       const lit = testimony.stuck && !help
+      if (warm && !this.flags.usedHeat) {
+        this.happened("couldUseTheHeat")
+        this.tip(
+          "Tryck på ”Kasta på” för att höja värmen. Vid tre streck börjar den som ljuger svettas, men vid fyra går alla ut.",
+        )
+      }
       if (!picking) {
         const pick = await this.choose(LISTENS, {
           auto: lie ? 1 : 0,
@@ -2421,6 +2487,7 @@ export class Story {
       this.next()
     }, 80)
     await this.moves.ask("tap", `${who ?? kind}: ${said}`)
+    this.passTip()
     this.scene.speaker = null
   }
 
@@ -2505,6 +2572,8 @@ export class Story {
         else this.moves.answer("choice", choice)
       })
     const answer = await this.moves.ask("choice", options.join(" | "))
+    if (answer === HEATS) this.dropTip()
+    else this.passTip()
     sfx("click")
     this.buzz(8)
     box.innerHTML = ""

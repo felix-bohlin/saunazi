@@ -32,6 +32,7 @@ const SHOWS = new Set([
   "setTask",
   "t",
   "thought",
+  "tip",
   "title",
   "toast",
   "wonder",

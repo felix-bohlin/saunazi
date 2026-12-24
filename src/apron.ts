@@ -1,3 +1,4 @@
+import { ICONS } from "./icons.ts"
 import { t } from "./language.ts"
 import {
   entry,
@@ -88,6 +89,42 @@ const el = <K extends keyof HTMLElementTagNameMap>(
   return element
 }
 
+/**
+ * What the player holds up, one place for each clue that is asked for. The
+ * empty ones say what to do, and a clue is put back by tapping it.
+ */
+export const hold = (
+  box: HTMLElement,
+  picked: EntryId[],
+  count: number,
+  { fill, icon }: Pick<Options, "fill" | "icon">,
+) => {
+  const places = Array.from({ length: count }, (_, index) => {
+    const id = picked[index]
+    if (!id)
+      return el(
+        "span",
+        "held",
+        t(index === 0 ? "Välj en ledtråd i listan" : "Välj en till"),
+      )
+    const { about, title } = entry(id)
+    const button = el("button", "held")
+    button.type = "button"
+    button.dataset.held = id
+    button.setAttribute(
+      "aria-label",
+      t("Lägg tillbaka: {clue}", { clue: title }),
+    )
+    button.append(icon(about), el("b", "", fill(title)), el("i", "", "×"))
+    return button
+  })
+  box.replaceChildren(
+    ...places.flatMap((place, index) =>
+      index > 0 ? [el("span", "held-plus", "+"), place] : [place],
+    ),
+  )
+}
+
 /** Shows the apron. It stays at the section the player last had open. */
 export class Apron {
   private last: Section["id"] | null = null
@@ -109,6 +146,17 @@ export class Apron {
       )
       return
     }
+    // Until something has been worked out, it says what all of this is for.
+    if (!options.picked && !book.some((id) => entry(id).kind === "deduction"))
+      list.append(
+        el(
+          "p",
+          "book-use",
+          t(
+            "Här samlas allt du vet. Du får välja bland ledtrådarna när någon ljuger, och lägga ihop två när du ska lista ut något.",
+          ),
+        ),
+      )
     if (options.few) {
       list.append(...options.few.map((id) => this.clue(id, options, true)))
       return
@@ -201,7 +249,11 @@ export class Apron {
     detail.hidden = !full
     words.append(el("b", "", fill(title)), detail)
     button.append(icon(about), words)
-    if (!picked)
+    if (picked) {
+      const box = el("span", "book-tick")
+      box.innerHTML = ICONS.tick
+      button.append(box)
+    } else
       button.addEventListener("click", () => {
         opened()
         detail.hidden = !detail.hidden

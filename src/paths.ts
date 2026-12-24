@@ -21,8 +21,10 @@ const FLAGS = [
   "placed",
   "proved",
   "released",
+  "sawHeat",
   "suspect",
   "taught",
+  "usedHeat",
   "voice",
   "warned",
 ] as const
@@ -67,6 +69,8 @@ export const GUESSES = 3
 const EVENTS = {
   /** Kallfors tells everyone that the keeper was out during the drill. */
   caughtOutside: (flags) => ({ doubt: doubt(flags) + 1 }),
+  /** The first testimony where water can be thrown. */
+  couldUseTheHeat: () => ({ usedHeat: 1 }),
   /** Only told apart from a proof the first time. */
   dented: () => ({ dented: 1 }),
   exposedAgda: () => ({ exposed: 1 }),
@@ -76,6 +80,8 @@ const EVENTS = {
   lostTheDawn: (flags) => ({ doubt: Math.max(DOUBTED, doubt(flags)) }),
   objected: () => ({ objected: 1 }),
   releasedViviAndPertti: () => ({ released: 1 }),
+  /** The meter that shows how hot it is has come up. */
+  sawTheHeat: () => ({ sawHeat: 1 }),
   sankTheKrona: () => ({ krona: 1 }),
   taughtTestimony: () => ({ taught: 1 }),
   threatenedViviAndPertti: () => ({ hold: 1 }),
