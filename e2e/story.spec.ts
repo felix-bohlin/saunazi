@@ -1108,6 +1108,8 @@ test.describe("in a browser that is not Swedish", () => {
     const before = await saved(page)
 
     await page.getByRole("button", { name: "Menu" }).click()
+    const picked = page.getByRole("button", { name: "English" })
+    await expect(picked).toHaveAttribute("aria-pressed", "true")
     await page.getByRole("button", { name: "Svenska" }).click()
     await expect(text).toHaveText(/^Men i kväll tålde han inte värmen/)
     expect(await saved(page)).toEqual(before)
@@ -1521,6 +1523,16 @@ test("large text stays large", async ({ page }, info) => {
   await expect(row).toContainText("av")
   await row.click()
   await expect(row).toContainText("på")
+  // Nothing in the menu sticks out, even so on the narrowest of phones.
+  await page.setViewportSize({ height: 568, width: 320 })
+  const wide = await page
+    .locator(
+      ".sheet-card :is(.sheet-body, .menu-card, .menu-row, .menu-volume)",
+    )
+    .evaluateAll((boxes) =>
+      boxes.filter((box) => box.scrollWidth > box.clientWidth),
+    )
+  expect(wide).toEqual([])
   await page.reload()
   await expect(page.locator("html")).toHaveClass(/is-large/)
 })

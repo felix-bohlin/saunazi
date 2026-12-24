@@ -11,7 +11,6 @@ const STORY = new Set([
   "dawn",
   "hours",
   "late",
-  "namesake",
   "notebook",
   "paths",
   "prologue",
@@ -46,14 +45,18 @@ const TEXTS = new Set([
   "LADLES",
   "LIAR",
   "LISTENS",
+  "MINE_TOO",
+  "MISSED",
   "PEOPLE",
   "REBUFFS",
   "RECALL",
+  "REMARKS",
   "ROWS",
   "SLIPS",
   "SQUAWKS",
   "WHOSE",
   "WRONG",
+  "YOURS",
 ])
 
 /** Put together as the game runs. */
