@@ -2,6 +2,7 @@ import { bun } from "./art.ts"
 import { FRIDAY, NEXT_THURSDAY } from "./chapters.ts"
 import { forced, elseMarieLocked, voices, type Ending } from "./paths.ts"
 import { SPOT } from "./scene.ts"
+import { finish, type Outcome } from "./shots.ts"
 import { floor, stage, type Ctx } from "./stage.ts"
 import { onRecord, secretKrona, wordOfKallfors, type Dawn } from "./thursday.ts"
 
@@ -91,7 +92,7 @@ export const swim = async (
 /** The Thursday after a night won by threats. */
 export const empty = async (
   { scene, story }: Ctx,
-  fate: string,
+  fate: Outcome,
   { agda, confessed, taker }: Dawn,
 ) => {
   const ctx = { scene, story }
@@ -146,16 +147,31 @@ export const empty = async (
     await story.narrate(
       "Skopan hänger rakt och allt är i ordning. Direktören skulle ha varit nöjd.",
     )
-  return story.end("empty", [
+  return finish(ctx, "empty", [
     fate,
-    "Vivi och Pertti vittnade som de hade lovat, men de har inte varit här sedan dess.",
+    {
+      line: "Vivi och Pertti vittnade som de hade lovat, men de har inte varit här sedan dess.",
+      shot: "emptyBench",
+    },
     story.flags.exposed
-      ? "Agda kom över fjärden, men på den här sidan tänds hennes blå lampa aldrig mer."
+      ? {
+          line: "Agda kom över fjärden, men på den här sidan tänds hennes blå lampa aldrig mer.",
+          shot: "swam",
+        }
       : kept
-        ? "Ibland hänger Agda något på dörren, men hon stannar aldrig."
-        : "Agda har slutat komma på torsdagarna.",
+        ? {
+            line: "Ibland hänger Agda något på dörren, men hon stannar aldrig.",
+            shot: "scarfOnDoor",
+          }
+        : {
+            line: "Agda har slutat komma på torsdagarna.",
+            shot: "emptyCrate",
+          },
     onRecord(confessed),
-    "Du hade rätt om Kallfors, men du gjorde precis som han.",
+    {
+      line: "Du hade rätt om Kallfors, men du gjorde precis som han.",
+      shot: "sameAsHim",
+    },
   ])
 }
 
@@ -284,19 +300,46 @@ export const accident = async (
   await story.narrate(
     "Träskorna klapprar i väg över däcket. Någonstans under pontonen väser Gunde. Han har inte glömt, och det har inte du heller.",
   )
-  return story.end(result, [
-    "Kallfors är fortfarande ordförande i Hornstulls Badsällskap, och loggboken är i sin ordning.",
+  return finish(ctx, result, [
+    {
+      line: "Kallfors är fortfarande ordförande i Hornstulls Badsällskap, och loggboken är i sin ordning.",
+      shot: "inOrder",
+    },
     exposed
-      ? "Agda kom över. På den här sidan tänds aldrig hennes blå lampa mer."
-      : "Agda ljög för att få ut Else-Marie, och båda två kom över.",
+      ? {
+          line: "Agda kom över. På den här sidan tänds aldrig hennes blå lampa mer.",
+          shot: "swam",
+        }
+      : {
+          line: "Agda ljög för att få ut Else-Marie, och båda två kom över.",
+          shot: "overTheIce",
+        },
     exposed
-      ? "Du sa sanningen till fel person. Efter det var det ingen som litade på dig."
-      : "Du hade rätt om allt, men det saknades en röst.",
+      ? {
+          line: "Du sa sanningen till fel person. Efter det var det ingen som litade på dig.",
+          shot: "told",
+        }
+      : {
+          line: "Du hade rätt om allt, men det saknades en röst.",
+          shot: "oneVoiceShort",
+        },
     self === 0
-      ? "I polisens papper står ordet mord en enda gång, skrivet med bläck. Det var du som sa det."
-      : "I polisens papper står det att det var en olycka. Du har skrivit under.",
+      ? {
+          line: "I polisens papper står ordet mord en enda gång, skrivet med bläck. Det var du som sa det.",
+          shot: "murderInInk",
+        }
+      : {
+          line: "I polisens papper står det att det var en olycka. Du har skrivit under.",
+          shot: "signed",
+        },
     answer === 0
-      ? "Någon har sagt nej till direktören. Hela Söder pratar om det."
-      : "Attilas regel gäller fortfarande. Direktören har aldrig klarat den tredje skopan.",
+      ? {
+          line: "Någon har sagt nej till direktören. Hela Söder pratar om det.",
+          shot: "saidNo",
+        }
+      : {
+          line: "Attilas regel gäller fortfarande. Direktören har aldrig klarat den tredje skopan.",
+          shot: "thirdLadle",
+        },
   ])
 }

@@ -276,6 +276,194 @@ for (const [flags, heading] of [
     await playAgain(page, await recorded(page))
   })
 
+test("scenes show what happened before the end card tells it", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === "tablet", "a phone and a mouse are enough")
+  test.setTimeout(90_000)
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(String(error)))
+  await page.goto("/?from=epilogue&flags=suspect=1,doubt=2")
+  const film = page.locator("[data-film]")
+  const slug = page.locator("[data-slug]")
+  await expect(async () => {
+    if (await film.isVisible()) return
+    await page.evaluate(() => {
+      const { moves } = (
+        window as unknown as {
+          ladles: {
+            story: { moves: { answer(kind: string, value?: string): void } }
+          }
+        }
+      ).ladles.story
+      moves.answer("choice", "0")
+      for (const kind of ["tap", "task", "title"]) moves.answer(kind)
+    })
+    await expect(film).toBeVisible({ timeout: 50 })
+  }).toPass({ intervals: [50], timeout: 40_000 })
+  await expect(page.locator(".end-card")).toHaveCount(0)
+  await expect(slug).toHaveText("Torsdag, klockan elva")
+  // A tap goes on to the next scene, and only that one.
+  await film.click({ position: { x: 100, y: 100 } })
+  await expect(slug).toHaveText("Fredag morgon, vid landgången")
+  // A reload comes back to the scene, which then plays to its end by itself.
+  await page.goto("/")
+  await page.getByRole("button", { name: /Fortsätt/ }).click()
+  await expect(slug).toHaveText("Fredag morgon, vid landgången")
+  await expect(slug).toHaveText("Fredag, hos Söderpolisen", {
+    timeout: 15_000,
+  })
+  await page.getByRole("button", { name: /Hoppa över/ }).click()
+  await expect(page.locator(".end-card h1")).toHaveText("Tre röster")
+  await expect(page.locator("[data-lines] p")).toHaveCount(6)
+  await expect(film).toBeHidden()
+  expect(errors).toEqual([])
+})
+
+/** Every ending, and between them every scene that can come before its card. */
+for (const [heading, flags, picks, scenes] of [
+  [
+    "Alla kastar på",
+    "suspect=2",
+    ["till konstapel Kling", "Säg ingenting om Agda", "Berätta om kronan"],
+    [
+      "Torsdag, klockan elva",
+      "Fredag, hos Söderpolisen",
+      "Måndag kväll, Centralen",
+      "En torsdag i december",
+      "Torsdag igen",
+    ],
+  ],
+  [
+    "Tre röster",
+    "suspect=1,doubt=2",
+    ["till Vivis vänner", "Berätta om Agda", "Säg ingenting"],
+    [
+      "Torsdag, tjugo i tio",
+      "Torsdag, klockan elva",
+      "Fredag morgon, vid landgången",
+      "Sent på natten, Östermalm",
+      "Torsdag, vid Agdas låda",
+      "Torsdag igen",
+    ],
+  ],
+  [
+    "Tre röster",
+    "suspect=4,elseMarieIn",
+    ["till Vivis vänner", "Säg ingenting om Agda", "Säg ingenting"],
+    [
+      "Torsdag, tjugo i tio",
+      "Torsdag, klockan elva",
+      "Fredag morgon, ute på isen",
+      "Sent på natten, Östermalm",
+      "Torsdag igen",
+    ],
+  ],
+  [
+    "Tom lave",
+    "suspect=5,hold",
+    ["till Agdas vänner", "Säg ingenting om Agda", "Säg ingenting"],
+    [
+      "Torsdag, tjugo i tio",
+      "Torsdag, klockan elva",
+      "Fredag kväll, ute på fjärden",
+      "Torsdag, vid bastudörren",
+      "Torsdag kväll, och varmt i bastun",
+      "Torsdag, vid loggboken",
+    ],
+  ],
+  [
+    "Tom lave",
+    "hold",
+    ["till konstapel Kling", "Berätta om Agda", "Säg ingenting"],
+    [
+      "Torsdag, tjugo i tio",
+      "Måndag kväll, Centralen",
+      "Torsdag, vid Agdas låda",
+      "Torsdag kväll, och varmt i bastun",
+      "Torsdag, vid loggboken",
+    ],
+  ],
+  [
+    "En olycka",
+    "suspect=3,elseMarieIn,doubt=3",
+    ["Berätta allt", "”Nej.”"],
+    [
+      "Torsdag, klockan elva",
+      "Fredag, klockan sex",
+      "Fredag morgon, ute på isen",
+      "Fredag, hos Söderpolisen",
+      "Torsdag, vid loggboken",
+      "Torsdag kväll, vid hinken",
+    ],
+  ],
+  [
+    "Svalan flyger",
+    "exposed",
+    ["”Det var en olycka.”", "”Tre skopor, inte fler.”"],
+    [
+      "Klockan tre, vid stegen",
+      "Fredag morgon, ute på fjärden",
+      "Fredag, hos Söderpolisen",
+      "Torsdag, vid loggboken",
+      "Torsdag kväll, tre skopor",
+    ],
+  ],
+] as const)
+  test(`"${heading}" with ${flags} shows a scene for every line`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "one device is enough")
+    const errors: string[] = []
+    page.on("pageerror", (error) => errors.push(String(error)))
+    await page.goto(`/?speed=12&from=epilogue&flags=${flags}`)
+    const card = page.locator(".end-card")
+    const left = [...picks] as string[]
+    await expect(async () => {
+      if (await card.isVisible()) return
+      const options = await page
+        .locator("[data-choices] [data-choice]")
+        .allTextContents()
+      const pick = options.findIndex((option) => option.includes(left[0]!))
+      if (pick >= 0) left.shift()
+      await page.evaluate(
+        ({ choice, filming }) => {
+          const { moves } = (
+            window as unknown as {
+              ladles: {
+                story: { moves: { answer(kind: string, value?: string): void } }
+              }
+            }
+          ).ladles.story
+          if (choice !== null) moves.answer("choice", choice)
+          if (document.querySelector(".morse")) moves.answer("evidence", "-.--")
+          if (document.querySelector(filming)) return
+          for (const kind of ["tap", "task", "title"]) moves.answer(kind)
+        },
+        {
+          choice: options.length > 0 ? `${Math.max(0, pick)}` : null,
+          // The scenes are left to play to their end by themselves.
+          filming: "[data-film]:not([hidden])",
+        },
+      )
+      await expect(card).toBeVisible({ timeout: 40 })
+    }).toPass({ intervals: [40], timeout: 50_000 })
+    expect(left).toEqual([])
+    await expect(card.locator("h1")).toHaveText(heading)
+    // The log is saved a moment after it is written.
+    await expect
+      .poll(async () => {
+        const log = await page.evaluate(
+          () =>
+            JSON.parse(localStorage.getItem("ladles-log") ?? "[]") as string[],
+        )
+        return log.flatMap((line) => line.split("film: ")[1] ?? [])
+      })
+      .toEqual(scenes)
+    await expect(page.locator("[data-lines] p")).toHaveCount(scenes.length)
+    expect(errors).toEqual([])
+  })
+
 test("an ending leads back to a crossroads", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   test.setTimeout(120_000)

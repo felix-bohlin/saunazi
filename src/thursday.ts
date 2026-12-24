@@ -1,4 +1,5 @@
 import { SPOT } from "./scene.ts"
+import type { Outcome } from "./shots.ts"
 import { floor, type Ctx } from "./stage.ts"
 
 /** What the keeper decided at dawn, and has to live with a week later. */
@@ -117,7 +118,13 @@ export const aWeekLater = async (
 }
 
 /** How the police will remember the night, for the end card. */
-export const onRecord = (confessed: boolean) =>
+export const onRecord = (confessed: boolean): Outcome =>
   confessed
-    ? "Ditt namn står i polisens papper. Det är första gången någon har skrivit upp det."
-    : "Det är bara du som vet vad du gjorde under övningen."
+    ? {
+        line: "Ditt namn står i polisens papper. Det är första gången någon har skrivit upp det.",
+        shot: "named",
+      }
+    : {
+        line: "Det är bara du som vet vad du gjorde under övningen.",
+        shot: "alone",
+      }

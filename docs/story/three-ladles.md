@@ -397,6 +397,8 @@ Kallfors is the killer on every path, so the clues stay fair. What branches is w
 | En olycka      | Agda lied for Else-Marie and Kullberg stays silent. Kallfors walks free.                                                           |
 | Svalan flyger  | You named Agda. Kallfors walks free, and Agda swims across the bay.                                                                |
 
+Before the end card come short scenes, one for each of its lines and one for whom the keeper suspected at 23:00. They play in the order that things happened. A tap goes on to the next scene, and "Hoppa över" goes past them all.
+
 The end card counts the endings seen and offers a way back to each crossroads.
 
 ## The playable night
@@ -415,6 +417,7 @@ The whole night is playable on the index page.
   - `pace.ts`: impatient mode
   - `thursday.ts`: what the dawn choices led to, a week later
   - `unheard.ts`: dawn and epilogue when Kallfors walks free
+  - `shots.ts`: the scenes before the end card, and what is seen in them
   - `story.ts`: the runtime
   - `art.ts`: the closeups
 - **Listening in the dark.** During the drill the keeper listens by dragging through the dark. Every sound a puzzle needs comes through wherever they listen. Three times something faint sounds as well: whispers in the sauna, a sneeze under the floor or paper in a locker, oars far out or Attila saying he is a bookkeeper. Of those that sound together, only one can be caught. They can contradict a testimony but are never needed.

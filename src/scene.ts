@@ -44,11 +44,11 @@ export type Pose =
   | "work"
 
 /**
- * What someone has changed into. Kullberg goes "bare" or in a "sack" for want
- * of a towel, and Vivi has a "shawl" on, or is "teary". They only have the
- * poses they need.
+ * What someone has changed into. Kallfors leaves in a "blanket" or a "coat",
+ * Kullberg goes "bare" or in a "sack" for want of a towel, and Vivi has a
+ * "shawl" on, or is "teary". They only have the poses they need.
  */
-export type Outfit = "bare" | "sack" | "shawl" | "teary"
+export type Outfit = "bare" | "blanket" | "coat" | "sack" | "shawl" | "teary"
 
 /** What someone has in their hands. */
 export type Held =
@@ -66,7 +66,7 @@ export type Held =
   | "towel"
 
 /** What someone has put down. */
-type Thing = "blanket" | "held_scarf" | "held_thermos"
+type Thing = "blanket" | "held_bun" | "held_scarf" | "held_thermos"
 
 /**
  * Where Kallfors has his clogs: on his feet, or by the door while he is in the
@@ -146,6 +146,43 @@ const SHADE_ZOOM = 6
 
 export type Shade = "folded" | "folding" | "open" | "turned"
 const BEYOND = 240
+
+/** Where the places away from the sauna are put up, one at a time. */
+export const ELSEWHERE = { width: 200, x: 700, y: 118 }
+/** How a place is drawn: what is behind people, and what is in front. */
+const PLACES = {
+  bay: ["place_bay"],
+  ice: ["place_ice"],
+  office: ["place_office", "place_office_front"],
+  salon: ["place_salon", "place_salon_front"],
+  station: ["place_station", "place_station_front"],
+} as const
+
+export type Elsewhere = keyof typeof PLACES
+
+/** What people travel by. `inside` is what is seen behind them. */
+const RIDES = {
+  boat: { frame: "rowboat", inside: null },
+  train: { frame: "carriage", inside: "carriage_inside" },
+} as const
+
+type Ride = {
+  aboard: Cast[]
+  images: Phaser.GameObjects.Image[]
+  oar: Phaser.GameObjects.Image | null
+  /** How far it has left to go, how fast it goes and how fast it can. */
+  left: number
+  speed: number
+  top: number
+}
+
+/** How dark it gets. In the "dusk" of a memory, people can be made out. */
+const DARKNESS = { black: 1, blackout: 0.96, city: 0.9, dusk: 0.62, none: 0 }
+
+/** How large the light of Agda's lamp is. */
+const BLUE_LAMP = 0.7
+
+const SNOWFLAKES = 46
 
 class Actor extends Walker {
   held: { image: Phaser.GameObjects.Image; what: Held } | null = null
@@ -278,6 +315,13 @@ export class LadlesScene extends Phaser.Scene {
   pace = 1
   /** Time stands still in the scene, except through `advance`. */
   frozen = false
+  /** The view is a film's: in the middle of the screen, with nothing below. */
+  private filming = false
+  private sets: Phaser.GameObjects.Image[] = []
+  private ride: Ride | null = null
+  private snow!: Phaser.GameObjects.Graphics
+  private snowing = false
+  private drift: { from: Point; s: number; t: number; to: Point } | null = null
   private readonly still = matchMedia("(prefers-reduced-motion: reduce)")
   private skew = 0
   private time0 = 0
@@ -372,7 +416,7 @@ export class LadlesScene extends Phaser.Scene {
       .image(SPOT.agdaCorner.x, 132, ATLAS, "glow_lamp")
       .setBlendMode(Phaser.BlendModes.ADD)
       .setTint(0x4a7cff)
-      .setScale(0.7)
+      .setScale(BLUE_LAMP)
       .setDepth(21)
       .setVisible(false)
     this.ember = this.add
@@ -389,6 +433,7 @@ export class LadlesScene extends Phaser.Scene {
         .fillStyle(0x4f86d8, 0.045)
         .fillCircle(SHADE_X, FLOOR_Y - 18, radius)
     this.shade = this.add.graphics().setDepth(22)
+    this.snow = this.add.graphics().setDepth(DEPTH.marker)
     this.cameras.main
       .setBounds(0, -BEYOND, WIDTH, HEIGHT + BEYOND * 2)
       .setZoom(ZOOM)
@@ -490,7 +535,8 @@ export class LadlesScene extends Phaser.Scene {
     actor.outfit = ""
     this.drop(actor)
     actor.pose = pose
-    actor.image.setVisible(true)
+    this.tweens.killTweensOf(actor.image)
+    actor.image.setAlpha(1).setVisible(true)
     return actor
   }
 
@@ -577,6 +623,7 @@ export class LadlesScene extends Phaser.Scene {
     if (!actor) return
     this.drop(actor)
     actor.stop()
+    this.tweens.killTweensOf(actor.image)
     actor.image.destroy()
     this.actors.delete(id)
   }
@@ -655,10 +702,8 @@ export class LadlesScene extends Phaser.Scene {
     this.cityLights.setVisible(on)
   }
 
-  setDark(mode: "black" | "blackout" | "city" | "none") {
-    this.night
-      .setVisible(mode !== "none")
-      .setAlpha(mode === "black" ? 1 : mode === "blackout" ? 0.96 : 0.9)
+  setDark(mode: "black" | "blackout" | "city" | "dusk" | "none") {
+    this.night.setVisible(mode !== "none").setAlpha(DARKNESS[mode])
     this.cityAbove.setVisible(mode === "city")
     this.ember.setVisible((mode === "blackout" || mode === "city") && this.lit)
   }
@@ -731,6 +776,128 @@ export class LadlesScene extends Phaser.Scene {
     this.prints = []
   }
 
+  /** Lets the view be a film's, or gives it back to the game. */
+  film(on: boolean) {
+    this.filming = on
+    if (!on) this.goTo(null)
+    this.setSnow(false)
+    this.drift = null
+  }
+
+  /** Puts up a place away from the sauna, or goes back there. */
+  goTo(place: Elsewhere | null) {
+    this.drift = null
+    for (const image of [...this.sets, ...(this.ride?.images ?? [])])
+      image.destroy()
+    this.ride?.oar?.destroy()
+    this.ride = null
+    this.sets = (place ? PLACES[place] : []).map((frame, index) =>
+      this.add
+        .image(ELSEWHERE.x, 40, ATLAS, frame)
+        .setOrigin(0.5, 0)
+        .setDepth(index ? DEPTH.body : DEPTH.hut),
+    )
+    const end = ELSEWHERE.x + ELSEWHERE.width / 2
+    this.cameras.main.setBounds(
+      0,
+      -BEYOND,
+      place ? end : WIDTH,
+      HEIGHT + BEYOND * 2,
+    )
+    this.setBase(place ? ELSEWHERE : null)
+  }
+
+  /** Brings in a train or a boat with people `aboard`, who go where it goes. */
+  board(kind: keyof typeof RIDES, x: number, y: number, ...aboard: Cast[]) {
+    const { frame, inside } = RIDES[kind]
+    const add = (name: string, depth: number) =>
+      this.add.image(x, y, ATLAS, name).setOrigin(0.5, 1).setDepth(depth)
+    this.ride = {
+      aboard,
+      images: [
+        ...(inside ? [add(inside, DEPTH.moving - 0.3)] : []),
+        add(frame, DEPTH.moving + 0.6),
+      ],
+      left: 0,
+      oar: kind === "boat" ? add("oar_0", DEPTH.moving + 0.7) : null,
+      speed: 0,
+      top: 0,
+    }
+  }
+
+  /** Sets it going, by `dx`. It gathers speed up to `top` pixels a second. */
+  depart(dx: number, top: number) {
+    if (this.ride) Object.assign(this.ride, { left: dx, speed: 0, top })
+  }
+
+  /** Has someone swim, or be carried, by `dx`. */
+  glide(id: Cast, dx: number, top: number) {
+    this.ride = {
+      aboard: [id],
+      images: [],
+      left: dx,
+      oar: null,
+      speed: 0,
+      top,
+    }
+  }
+
+  private moveRide(dt: number) {
+    const { ride } = this
+    if (!ride?.left) return
+    ride.speed = Math.min(ride.top, ride.speed + ride.top * dt * 0.5)
+    const by =
+      Math.sign(ride.left) * Math.min(Math.abs(ride.left), ride.speed * dt)
+    ride.left -= by
+    for (const image of ride.images) image.x += by
+    for (const id of ride.aboard) {
+      const actor = this.actors.get(id)
+      if (actor) actor.x += by
+    }
+  }
+
+  /** The boat bobs, and whoever rows it pulls at the oar. */
+  private renderRide() {
+    const { ride } = this
+    const boat = ride?.images.at(-1)
+    if (!ride?.oar || !boat) return
+    ride.oar
+      .setFrame(`oar_${ride.left ? Math.floor(this.time0 * 1.6) % 3 : 0}`)
+      .setPosition(Math.round(boat.x) - 13, boat.y + 2)
+  }
+
+  setSnow(on: boolean) {
+    this.snowing = on
+  }
+
+  private renderSnow() {
+    const g = this.snow.clear()
+    if (!this.snowing) return
+    const { x: left, y: top } = this.cameras.main.worldView
+    g.fillStyle(0xf4f6f8, 0.85)
+    for (let flake = 0; flake < SNOWFLAKES; flake++) {
+      const speed = 9 + (flake % 5) * 3
+      const y = (flake * 37 + this.time0 * speed) % 160
+      const x = (flake * 53 + Math.sin(this.time0 * 0.7 + flake) * 5) % 160
+      const size = flake % 6 ? 1 : 2
+      g.fillRect(Math.round(left + x), Math.round(top + y), size, size)
+    }
+  }
+
+  /** Moves the view slowly from one point to another. */
+  pull(from: Point, to: Point, seconds: number) {
+    this.drift = this.still.matches ? null : { from, s: seconds, t: 0, to }
+    this.setBase(from)
+    this.snapCamera()
+  }
+
+  /** Lets someone who is only remembered fade away. */
+  vanish(id: Cast, ms = 1200) {
+    const image = this.actors.get(id)?.image
+    if (image && !this.frozen)
+      this.tweens.add({ alpha: 0, duration: ms, targets: image })
+  }
+
   hiss() {
     this.swanHiss = this.time0 + 1.2
   }
@@ -801,11 +968,14 @@ export class LadlesScene extends Phaser.Scene {
     }
   }
 
-  flashBlue(x: number, y: number, ms = 900) {
+  flashBlue(x: number, y: number, ms = 900, size = BLUE_LAMP) {
     if (this.frozen) return
-    this.blueLamp.setPosition(x, y).setVisible(true)
+    this.blueLamp.setPosition(x, y).setScale(size).setVisible(true)
     this.time.delayedCall(ms, () =>
-      this.blueLamp.setVisible(false).setPosition(SPOT.agdaCorner.x, 132),
+      this.blueLamp
+        .setVisible(false)
+        .setPosition(SPOT.agdaCorner.x, 132)
+        .setScale(BLUE_LAMP),
     )
   }
 
@@ -911,6 +1081,8 @@ export class LadlesScene extends Phaser.Scene {
     this.renderClogs()
     this.renderIce()
     this.renderSmoke()
+    this.renderRide()
+    this.renderSnow()
     this.renderPrints()
     this.renderMarkers()
   }
@@ -945,6 +1117,7 @@ export class LadlesScene extends Phaser.Scene {
         .setX(SWAN_X + Math.sin(this.swanSwum * 0.25) * SWAN_ROAM)
         .setFlipX(Math.cos(this.swanSwum * 0.25) < 0)
     }
+    this.moveRide(dt)
     for (const print of this.prints) print.age += dt
     this.updateCamera(dt)
   }
@@ -1152,6 +1325,17 @@ export class LadlesScene extends Phaser.Scene {
       const next = camera.zoom + (zoom - camera.zoom) * Math.min(1, dt * 3)
       camera.setZoom(Math.abs(next - zoom) < 0.01 ? zoom : next)
     }
+    if (this.drift && !close) {
+      const { from, s, to } = this.drift
+      this.drift.t = Math.min(s, this.drift.t + dt)
+      const at = this.drift.t / s
+      const eased = at * at * (3 - 2 * at)
+      camera.centerOn(
+        from.x + (to.x - from.x) * eased,
+        from.y + (to.y - from.y) * eased,
+      )
+      return
+    }
     const target =
       close ??
       this.focusPoint ??
@@ -1162,7 +1346,7 @@ export class LadlesScene extends Phaser.Scene {
     const cx = camera.scrollX + camera.width / 2
     const cy = camera.scrollY + camera.height / 2
     const k = Math.min(1, dt * 3.2)
-    const ty = target.y + (this.lift * ZOOM) / camera.zoom
+    const ty = target.y + (this.rise * ZOOM) / camera.zoom
     camera.centerOn(cx + (target.x - cx) * k, cy + (ty - cy) * k)
   }
 
@@ -1171,6 +1355,11 @@ export class LadlesScene extends Phaser.Scene {
     if (!this.closeUp || this.still.matches) return null
     const actor = this.actors.get(this.closeUp)
     return actor ? above(actor, 10, 18, 5) : null
+  }
+
+  /** How much the view is lifted, to clear what lies over it. */
+  private get rise() {
+    return this.filming ? 0 : this.lift
   }
 
   setInsets(top: number, bottom: number) {
@@ -1186,7 +1375,7 @@ export class LadlesScene extends Phaser.Scene {
     const target =
       this.focusPoint ?? this.base ?? (keeper ? { x: keeper.x, y: 122 } : null)
     this.cameras.main.setZoom(this.zoom)
-    if (target) this.cameras.main.centerOn(target.x, target.y + this.lift)
+    if (target) this.cameras.main.centerOn(target.x, target.y + this.rise)
   }
 
   anchor(id: Cast | "gunde") {

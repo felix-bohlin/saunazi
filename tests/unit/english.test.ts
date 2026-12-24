@@ -15,6 +15,7 @@ const STORY = new Set([
   "paths",
   "prologue",
   "recap",
+  "shots",
   "thursday",
   "unheard",
 ])
