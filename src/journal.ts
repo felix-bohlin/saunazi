@@ -18,6 +18,8 @@ export class Journal {
   private saving: number | null = null
   /** Set while old moves are played again, which are in the log already. */
   quiet = false
+  /** Called with everything that goes wrong. */
+  onError: ((text: string) => void) | null = null
 
   constructor() {
     try {
@@ -84,6 +86,7 @@ export class Journal {
     if (this.lines.at(-1)?.endsWith(`!! ${text}`)) return
     this.quiet = false
     this.add(`!! ${text}`)
+    this.onError?.(text)
     this.save()
   }
 

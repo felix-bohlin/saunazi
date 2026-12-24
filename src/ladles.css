@@ -1861,6 +1861,16 @@ span.book-icon {
   line-height: 1.35;
 }
 
+.menu-help p {
+  font-size: 0.9rem;
+  line-height: 1.35;
+  margin: 0 0.75rem 0.75rem;
+}
+
+.title-card .counted-note {
+  margin-top: 0;
+}
+
 .sheet-card .impatient-note {
   color: inherit;
 }

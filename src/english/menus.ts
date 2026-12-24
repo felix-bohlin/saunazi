@@ -322,6 +322,14 @@ export const MENUS: Record<string, string> = {
     "And who heard the shout, but went back in?",
   "Titta i förklädet, och gå tillbaka när du vet.":
     "Look in the apron, and go back when you know.",
+  Statistik: "Statistics",
+  "Det du skriver skickas till den som gör spelet.":
+    "What you write is sent to the maker of the game.",
+  "Dela hur det går": "Share how it goes",
+  "Spelet samlar anonym statistik. Du kan stänga av den i menyn.":
+    "The game collects anonymous statistics. You can turn them off in the menu.",
+  "Vad du väljer och var du kör fast skickas till den som gör spelet, liksom fel och det du skriver under ”Något är fel här”. Inget namn skickas, och allt raderas efter 90 dagar.":
+    "What you choose and where you get stuck is sent to the maker of the game, and so are errors and what you write under “Something is wrong here”. No name is sent, and it is all deleted after 90 days.",
   "Oj, oj.": "Dear, dear.",
   "Varmt det är!": "Hot it is!",
   "Hm.": "Hm.",

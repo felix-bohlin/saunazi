@@ -25,6 +25,8 @@ export type OnStep = (step: {
 }) => Promise<void>
 
 export type Host = {
+  /** Called with everything the player does, but not when it is played again. */
+  answered?: (kind: MoveKind, prompt: string, value: string) => void
   /** Called when the story begins to wait, with a way to answer just that. */
   asked?: (kind: MoveKind, answer: (value?: string) => void) => void
   /** Called when old moves start and stop being played at once. */
@@ -82,6 +84,12 @@ export class Moves {
     return this.asks("done") ? "free look" : "the story"
   }
 
+  /** What the player was last asked, or else what they are to do. */
+  get question() {
+    const gate = this.gates.get("evidence") ?? this.gates.get("choice")
+    return gate?.prompt || this.waitingFor
+  }
+
   /**
    * Waits for the player. For a look, `prompt` is who to look at, and the
    * wait is over once they are `looked` at.
@@ -113,12 +121,18 @@ export class Moves {
     if (!gate) return
     this.gates.delete(kind)
     this.record(kind, gate.mark, value)
+    this.tellOf(kind, gate.prompt, value)
     gate.resolve(value)
   }
 
   /** Something the player did unasked, as it begins. */
   did(kind: Free, value: string, at?: number) {
     this.record(kind, FREE, value, at)
+    this.tellOf(kind, "", value)
+  }
+
+  private tellOf(kind: MoveKind, prompt: string, value: string) {
+    if (!this.clock.virtual) this.host.answered?.(kind, prompt, value)
   }
 
   /** A look is over. False if it was not the one the story waits for. */
