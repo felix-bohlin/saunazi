@@ -27,6 +27,7 @@ The game is written in Swedish first, and then translated to English.
 - The keeper is _badmästarn_. Guests say "badmästarn" or "du där", and only Attila uses your name.
 - 1943 manners: titles in the third person ("Varför tio i, direktörn?", "Fröken själv"), and _god afton_.
 - Kallfors speaks flawless Swedish. Under heat it slips first into German word order, with the verb last ("Att ni alltid samma sak svarar"), then into German-Swedish Germlish.
+- Else-Marie mixes Norwegian and Swedish. The small words are Norwegian (_jeg_, _ikke_, _og_, _hva_, _hørte_), and every word that matters is Swedish (_träskor_, _röster_, _stegen_), so that nobody has to know Norwegian to follow her or solve anything.
 - The stove is _kaminen_. Never "ugn".
 - The society ledger is _loggboken_. Never "liggaren", which few players know.
 - The key board is _nyckelskåpet_.
