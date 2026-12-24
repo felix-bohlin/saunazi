@@ -463,6 +463,9 @@ export const ch2 = async (ctx: Ctx) => {
   await story.thought(
     "Folk har svårare att ljuga när det är varmt. Kastar jag på lagom mycket börjar den som ljuger svettas. Men blir det för varmt går de sin väg.",
   )
+  await story.narrate(
+    "I sex år har du sagt herr och fru till dem. I natt säger du du, till alla utom direktören.",
+  )
   await story.say("keeper", "Var höll ni hus vid halv tio, när det blev mörkt?")
   await story.testimony(
     "Mörkläggningen",

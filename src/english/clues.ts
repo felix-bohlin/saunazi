@@ -177,6 +177,8 @@ export const CLUES: Record<string, string> = {
   "”Ruhig, Herr Empsson”": "“Ruhig, Herr Empsson”",
   "En krona från direktör Kallfors. Du fick den för att hålla pontonen mörk till 21:50.":
     "One krona from Director Kallfors. He gave it to you to keep the pontoon dark until 21:50.",
+  "En krona från direktör Kallfors. Du fick den för att hålla pontonen mörk till 21:50. Nu ligger den på botten av vaken.":
+    "One krona from Director Kallfors. He gave it to you to keep the pontoon dark until 21:50. Now it lies at the bottom of the hole in the ice.",
   "En krona från Kallfors": "One krona from Kallfors",
   "Två kronor från herr Kullberg. Du fick dem för att inte låsa nyckelskåpet under övningen.":
     "Two kronor from Mr Kullberg. He gave them to you to leave the key cabinet unlocked during the drill.",
