@@ -2,6 +2,7 @@ import { FLOOR_Y } from "./layout.ts"
 import { bun, glasses, prints } from "./art.ts"
 import { GAME_TITLE, THURSDAY } from "./chapters.ts"
 import { FROM } from "./ear.ts"
+import { breakIce, climbOut, give, pay, plunge, surface } from "./moments.ts"
 import { SPOT } from "./scene.ts"
 import { arrange, backdrop, floor, stage, type Ctx } from "./stage.ts"
 import { type Observation, type Speaker } from "./story.ts"
@@ -43,7 +44,7 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
   kallfors: [
     {
       id: "kallforsCold",
-      text: "”Jag fryser om fötterna”, säger han och slår ihop träskorna. ”Kalla fötter har jag haft i hela mitt liv. Det är därför jag går i de här.” Det låter som om han läser ur ett läelseMarientyg.",
+      text: "”Jag fryser om fötterna”, säger han och slår ihop träskorna. ”Kalla fötter har jag haft i hela mitt liv. Det är därför jag går i de här.” Det låter som om han läser ur ett läkarintyg.",
     },
     {
       id: "kallforsScar",
@@ -151,8 +152,8 @@ export const prologue = (ctx: Ctx) => {
           "Det är åtta minusgrader ute, och i natt har fjärden börjat frysa. Badet öppnar klockan sex, så du har två timmar på dig att få fart på kaminen.",
         )
         await story.task("Tänd kaminen", SPOT.stove, {
+          act: "light",
           flip: true,
-          ms: 1100,
         })
         scene.lightFire()
         story.sound("ignite")
@@ -187,26 +188,37 @@ export const prologue = (ctx: Ctx) => {
             : "Det är mycket man inte ska göra, lilla vän. Jag har gjort det ändå i åttioett år.",
         )
         await story.walk("agda", SPOT.ladder, "stand", true)
-        story.sound("ice")
-        scene.setIce("hole")
-        await story.caption("[krasch]", { x: 246, y: 150 }, 900)
-        story.sound("splash")
-        scene.cast("agda", SPOT.agdaSwim, "swim")
-        await story.wait(1800)
+        story.closeLine()
+        scene.focus({ x: SPOT.ladder.x + 8, y: 130 }, 4)
+        void story.walk("keeper", { x: 222, y: FLOOR_Y }, "stand", false)
+        let crash = Promise.resolve()
+        await breakIce(scene, () => {
+          crash = story.caption("[krasch]", { x: 246, y: 116 }, 900)
+        })
+        await crash
+        await plunge(scene)
+        await surface(scene)
+        await story.wait(700)
         await story.say(
           "agda",
           "Man tar armbågen först, det gör man alltid. Kom ihåg det om du skulle få för dig att börja.",
         )
-        scene.cast("agda", SPOT.ladder, "stand")
+        story.closeLine()
+        scene.focus({ x: SPOT.ladder.x + 8, y: 130 }, 4)
+        await climbOut(scene)
+        scene.addPrints(246, 262, { by: "agda", toes: 5 })
         await story.walk("agda", { x: 262, y: FLOOR_Y })
-        scene.addPrints(246, 262, { toes: 5 })
+        scene.focus(null)
         await story.walk("agda", SPOT.agdaCrate, "sit", true)
         scene.hold("agda", "knitting")
         await story.narrate(
           "Blöta fotspår fryser fast i däcket och blir vita av frost. Du skrapar däcket en gång i timmen, så hittar du spår efter det vet du att de är nya.",
         )
-        await story.task("Skrapa däcket", { x: 254, y: FLOOR_Y }, { ms: 1400 })
-        story.sound("scratch")
+        await story.task(
+          "Skrapa däcket",
+          { x: 246, y: FLOOR_Y },
+          { act: "scrape" },
+        )
         scene.clearPrints()
         await story.say(
           "agda",
@@ -299,7 +311,7 @@ export const prologue = (ctx: Ctx) => {
             "För att resten av stan kommer att slarva, men det gör inte vi. Huvudströmbrytaren sitter i vedboden, och där är ni ju ändå och eldar.",
           )
         scene.setPose("kallfors", "stand")
-        story.sound("plink")
+        await pay(scene, "kallfors")
         await story.say("kallfors", "Det här är för besväret. En krona.")
         await story.narrate(
           "Han räknar upp det enda myntet i din hand. Han räknar allt högt: steg, mynt och medlemmar.",
@@ -344,7 +356,7 @@ export const prologue = (ctx: Ctx) => {
           "En kanelbulle från bageriet. Attila har skrivit ditt namn på papperet. Han har den finaste handstilen på hela Söder.",
         )
         story.gain("bun")
-        scene.hold("attila", null)
+        await give(scene, "attila", "bun")
         await story.say(
           "attila",
           "Teslan fick stå hemma på laddning i kväll. Den tål inte kylan.",
@@ -446,7 +458,7 @@ export const prologue = (ctx: Ctx) => {
             "Innan du hinner säga ifrån har han stoppat ner mynten i ditt förkläde.",
           )
         }
-        story.sound("plink")
+        await pay(scene, "kullberg", 2)
         story.gain("kronor")
         await story.walk("kullberg", SPOT.hutBench, "sit")
       },
@@ -468,7 +480,7 @@ export const prologue = (ctx: Ctx) => {
         })
         await story.walk("pertti", { x: 250, y: FLOOR_Y }, "stand", true)
         await story.say("pertti", "Halv tio. Släpp inte in någon.")
-        story.sound("plink")
+        await pay(scene, "pertti")
         await story.narrate(
           "Han trycker ett finskt femmarksmynt i handen på dig. Här i Sverige går det inte att handla för, och det ser han ut att veta.",
         )
@@ -630,10 +642,9 @@ export const prologue = (ctx: Ctx) => {
         scene.addPrints(250, 286, { age: 30, toes: 5 })
         await story.task(
           "Klockan är nio, dags att skrapa däcket",
-          { x: 262, y: FLOOR_Y },
-          { ms: 1400 },
+          { x: 246, y: FLOOR_Y },
+          { act: "scrape" },
         )
-        story.sound("scratch")
         scene.clearPrints()
         await story.say(
           "agda",
@@ -715,8 +726,7 @@ export const prologue = (ctx: Ctx) => {
           1800,
         )
         await story.task("Slå av strömmen", SPOT.switch, {
-          ms: 400,
-          pose: "work",
+          act: "pull",
         })
         story.sound("thud")
         scene.setSwitch(false)
@@ -939,7 +949,7 @@ export const prologue = (ctx: Ctx) => {
         )
         await story.ticking("21:45", "21:50", 900)
         await story.task("Slå på strömmen igen", SPOT.switch, {
-          ms: 400,
+          act: "pull",
         })
         story.sound("thud")
         scene.setSwitch(true)
@@ -962,8 +972,8 @@ export const prologue = (ctx: Ctx) => {
         })
         await story.task(
           "Ring i klockan, det är dags att stänga",
-          { x: 270, y: FLOOR_Y },
-          { ms: 600 },
+          { x: 276, y: FLOOR_Y },
+          { act: "ring" },
         )
         story.clock("22:00")
         story.sound("closing")
@@ -1007,7 +1017,11 @@ export const prologue = (ctx: Ctx) => {
         await story.narrate(
           "Lampan på däcket är släckt igen. Någon måste ha stött till den. Du håller ner lyktan mot golvet.",
         )
-        await story.task("Undersök däcket", { x: 268, y: FLOOR_Y }, { ms: 900 })
+        await story.task(
+          "Undersök däcket",
+          { x: 268, y: FLOOR_Y },
+          { act: "look" },
+        )
         await story.closeup(
           prints,
           "Fotspåren har frusit och blivit vita av frost. Du skrapade däcket klockan nio, och efter det har två personer gått till stegen. Bara en av dem har gått tillbaka.",

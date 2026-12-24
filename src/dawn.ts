@@ -8,6 +8,7 @@ import {
   VOICES,
   voices,
 } from "./paths.ts"
+import { slip } from "./moments.ts"
 import { SPOT } from "./scene.ts"
 import { finish, type Outcome } from "./shots.ts"
 import {
@@ -383,7 +384,7 @@ export const dawn = async (ctx: Ctx) => {
   if (agdaLeft) scene.remove("agda")
   await story.cutIn("TRE SKOPOR IST KEINE BASTU!", "crack")
   await story.say("kallfors", "Tre skopor ist keine Bastu, ihr Schwächlinge!")
-  scene.cast("kallfors", floor(lower(4).x))
+  await scene.walk("kallfors", floor(lower(4).x), "stand", false)
   await story.say("kallfors", "Ich bin Oberst von Kaltfuß!")
   await story.wait(900)
   await story.say("pertti", "Kaltfuß.")
@@ -401,9 +402,7 @@ export const dawn = async (ctx: Ctx) => {
   await story.narrate(
     "Gunde har väntat hela natten på en man i träskor. Nu står han där, och han har inte ens skor på sig.",
   )
-  story.sound("snap")
-  scene.cast("kallfors", floor(SPOT.ladder.x + 4), "sit")
-  story.sound("thud")
+  await slip(scene, floor(SPOT.ladder.x + 4))
   scene.setFrost(SPOT.ladder.x + 4)
   await story.narrate(
     "Gunde hugger till. Kallfors halkar och sätter sig på sin egen blöta handduk, och på tre sekunder har den frusit fast i däcket.",
@@ -617,7 +616,7 @@ export const epilogue = async (ctx: Ctx) => {
     fire: false,
     keeper: SPOT.woodshed,
   })
-  await story.task("Tänd kaminen", SPOT.stove)
+  await story.task("Tänd kaminen", SPOT.stove, { act: "light" })
   story.sound("ignite")
   scene.lightFire()
   await story.narrate(

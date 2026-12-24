@@ -45,6 +45,7 @@ import { copyText } from "./clipboard.ts"
 import { Journal } from "./journal.ts"
 import { chooseLanguage, other, place, t, type Values } from "./language.ts"
 import { Ladle } from "./ladle.ts"
+import { chore, ontoStones, throwLadle, type Chore } from "./moments.ts"
 import { Moves } from "./moves.ts"
 import { paginate } from "./pages.ts"
 import { faceCrop } from "./people.ts"
@@ -1916,6 +1917,7 @@ export class Story {
         if (made.length >= code.length) return
         made += sign
         this.sound("schhh", sign === "-" ? 1 : 0.4)
+        ontoStones(this.scene, sign === "-" ? 1 : 0.5)
         this.scene.puff(sign === "-" ? 2 : 1)
         ladle?.close()
         ladle = null
@@ -2336,6 +2338,7 @@ export class Story {
       this.stopTyping()
       return
     }
+    this.scene.talking = true
     this.typing = window.setInterval(() => {
       if (pause-- > 0) return
       const from = index
@@ -2363,6 +2366,7 @@ export class Story {
   private stopTyping() {
     if (this.typing) clearInterval(this.typing)
     this.typing = null
+    this.scene.talking = false
     $(this.root, "[data-text]").textContent = this.pages[this.page] ?? ""
     $(this.root, "[data-dialog]").classList.remove("is-typing")
   }
@@ -2542,7 +2546,7 @@ export class Story {
   async task(
     label: string,
     at: Point,
-    options: { flip?: boolean; ms?: number; pose?: Pose } = {},
+    options: { act?: Chore; flip?: boolean; ms?: number; pose?: Pose } = {},
   ) {
     this.closeLine()
     this.taskLabel = label
@@ -2575,10 +2579,11 @@ export class Story {
     await this.scene.walk(
       "keeper",
       { x: at.x, y: Math.max(at.y, SPOT.deck.y) },
-      options.pose ?? "work",
+      options.pose ?? (options.act ? "stand" : "work"),
       options.flip,
     )
-    if (options.pose !== "stand") await this.wait(options.ms ?? 700)
+    if (options.act) await chore(this.scene, options.act)
+    else if (options.pose !== "stand") await this.wait(options.ms ?? 700)
     this.scene.setPose("keeper", "stand")
   }
 
@@ -2794,6 +2799,8 @@ export class Story {
       toss,
     )
     this.autoplay(toss, 200)
+    // On the way to the bucket already, so that the throw comes at once.
+    const ready = this.scene.walk("keeper", SPOT.bucket, "stand", true)
     this.byHand = measured
     const force = Number(await this.moves.ask("task", "throw water")) || 1
     this.byHand = false
@@ -2801,12 +2808,13 @@ export class Story {
     ladle.close()
     box.innerHTML = ""
     this.setTask("")
-    const at = this.scene.position("keeper")
-    this.scene.cast("keeper", SPOT.stove, "work", true)
+    await ready
+    await throwLadle(this.scene, force)
     this.sound(sound, force > 1 ? 1.3 : 1)
     if (force > 1) this.scene.puff(2)
     await this.wait(700)
-    if (at) this.scene.cast("keeper", at)
+    this.scene.hold("keeper", null)
+    this.scene.setPose("keeper", "stand")
     return force
   }
 

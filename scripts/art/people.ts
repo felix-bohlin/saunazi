@@ -6,25 +6,39 @@ export const PERSON_H = 34
 
 export const POSES = [
   "bow",
+  "climb0",
+  "climb1",
+  "crouch",
   "doze",
   "doze1",
   "drink",
+  "elbow0",
+  "elbow1",
   "flee0",
   "flee1",
   "hide",
   "hit",
   "lean",
+  "leap",
   "push0",
   "push1",
+  "reach",
   "rest",
+  "scoop",
   "sit",
+  "sit1",
   "sleep",
   "sleep1",
+  "slip",
   "snap",
   "stand",
+  "stand1",
   "swim",
+  "swim1",
+  "tuck",
   "walk0",
   "walk1",
+  "walk2",
   "windup0",
   "windup1",
   "wipe",
@@ -510,7 +524,18 @@ const CHANGES: Record<string, { look: Look; poses: readonly Pose[] }> = {
   // Clogs stay by the door of the sauna.
   "kallfors-barefoot": {
     look: { ...BASE.kallfors, feet: "bare" },
-    poses: ["doze", "doze1", "lean", "sit", "stand", "walk0", "walk1", "work"],
+    poses: [
+      "doze",
+      "doze1",
+      "hit",
+      "lean",
+      "sit",
+      "slip",
+      "stand",
+      "walk0",
+      "walk1",
+      "work",
+    ],
   },
   // On his way out of the story.
   "kallfors-blanket": {
@@ -530,7 +555,7 @@ const CHANGES: Record<string, { look: Look; poses: readonly Pose[] }> = {
   // Kullberg has run out without his towel.
   "kullberg-bare": {
     look: { ...BASE.kullberg, bare: true },
-    poses: ["stand", "walk0", "walk1"],
+    poses: ["crouch", "stand", "walk0", "walk1"],
   },
   "kullberg-clogs": {
     look: { ...BASE.kullberg, feet: "clogs" },
@@ -543,7 +568,7 @@ const CHANGES: Record<string, { look: Look; poses: readonly Pose[] }> = {
       top: "sack",
       topColors: ["#a8834f", "#735530"],
     },
-    poses: ["stand", "walk0", "walk1"],
+    poses: ["climb0", "climb1", "stand", "walk0", "walk1"],
   },
   "vivi-shawl": {
     look: { ...BASE.vivi, shawl: ["#e8dcc0", "#a8946c"] },
@@ -556,19 +581,33 @@ const CHANGES: Record<string, { look: Look; poses: readonly Pose[] }> = {
 }
 
 type Arms =
+  | "counter"
   | "down"
   | "drink"
+  | "elbowDown"
+  | "elbowUp"
   | "forward"
   | "hide"
   | "raise"
   | "seated"
+  | "stroke"
   | "swim"
   | "swing"
   | "up"
   | "wipe"
 
 type Legs =
-  "asleep" | "jump" | "lying" | "seated" | "stand" | "swim" | "walk0" | "walk1"
+  | "asleep"
+  | "crouch"
+  | "jump"
+  | "kick"
+  | "lying"
+  | "seated"
+  | "stand"
+  | "swim"
+  | "walk0"
+  | "walk1"
+  | "walk2"
 
 type Mood = "asleep" | "calm" | "grin" | "ouch" | "snoring"
 
@@ -576,25 +615,39 @@ type Rig = { arms: Arms; legs: Legs; mood: Mood }
 
 const RIGS: Record<Pose, Rig> = {
   bow: { arms: "down", legs: "stand", mood: "calm" },
+  climb0: { arms: "raise", legs: "walk0", mood: "calm" },
+  climb1: { arms: "down", legs: "walk1", mood: "calm" },
+  crouch: { arms: "swing", legs: "crouch", mood: "calm" },
   doze: { arms: "seated", legs: "seated", mood: "asleep" },
   doze1: { arms: "seated", legs: "seated", mood: "asleep" },
   drink: { arms: "drink", legs: "seated", mood: "calm" },
+  elbow0: { arms: "elbowUp", legs: "crouch", mood: "calm" },
+  elbow1: { arms: "elbowDown", legs: "crouch", mood: "asleep" },
   flee0: { arms: "up", legs: "walk0", mood: "ouch" },
   flee1: { arms: "up", legs: "walk1", mood: "ouch" },
   hide: { arms: "hide", legs: "seated", mood: "calm" },
   hit: { arms: "up", legs: "jump", mood: "ouch" },
   lean: { arms: "seated", legs: "seated", mood: "calm" },
+  leap: { arms: "up", legs: "jump", mood: "grin" },
   push0: { arms: "down", legs: "lying", mood: "grin" },
   push1: { arms: "down", legs: "lying", mood: "ouch" },
+  reach: { arms: "raise", legs: "stand", mood: "calm" },
   rest: { arms: "seated", legs: "seated", mood: "asleep" },
+  scoop: { arms: "forward", legs: "crouch", mood: "calm" },
   sit: { arms: "seated", legs: "seated", mood: "calm" },
+  sit1: { arms: "seated", legs: "seated", mood: "calm" },
   sleep: { arms: "down", legs: "asleep", mood: "snoring" },
   sleep1: { arms: "down", legs: "asleep", mood: "snoring" },
+  slip: { arms: "up", legs: "kick", mood: "ouch" },
   snap: { arms: "forward", legs: "stand", mood: "grin" },
   stand: { arms: "down", legs: "stand", mood: "calm" },
+  stand1: { arms: "down", legs: "stand", mood: "calm" },
   swim: { arms: "swim", legs: "swim", mood: "calm" },
+  swim1: { arms: "stroke", legs: "swim", mood: "calm" },
+  tuck: { arms: "seated", legs: "seated", mood: "asleep" },
   walk0: { arms: "swing", legs: "walk0", mood: "calm" },
   walk1: { arms: "down", legs: "walk1", mood: "calm" },
+  walk2: { arms: "counter", legs: "walk2", mood: "calm" },
   windup0: { arms: "raise", legs: "stand", mood: "grin" },
   windup1: { arms: "raise", legs: "stand", mood: "grin" },
   wipe: { arms: "wipe", legs: "seated", mood: "calm" },
@@ -617,7 +670,22 @@ type Layout = {
   towelY: number
 }
 
+/** The poses in which someone has just breathed out, and what they are from. */
+const EXHALED: readonly Pose[] = ["sit1", "stand1"]
+
 const layout = (look: Look, pose: Pose): Layout => {
+  const at = inhaled(look, pose)
+  if (!EXHALED.includes(pose)) return at
+  // The head and the shoulders sink a little. The rest stays where it is.
+  return {
+    ...at,
+    headY: at.headY + 1,
+    torsoH: at.torsoH - 1,
+    torsoY: at.torsoY + 1,
+  }
+}
+
+const inhaled = (look: Look, pose: Pose): Layout => {
   const { legs } = RIGS[pose]
   const back = CENTER - Math.ceil(look.width / 2)
   const front = back + look.width - 1
@@ -671,7 +739,8 @@ const layout = (look: Look, pose: Pose): Layout => {
     }
   }
   const lift = legs === "jump" ? 3 : legs === "walk1" ? 1 : 0
-  const legH = 4 + Math.floor(look.tall / 2)
+  const full = 4 + Math.floor(look.tall / 2)
+  const legH = legs === "crouch" ? Math.max(1, full - 3) : full
   const torsoH = 5 + Math.ceil(look.tall / 2)
   const towelY = FOOT_Y - lift - legH - TOWEL_H
   const torsoY = towelY - torsoH
@@ -1287,6 +1356,26 @@ const lowerBody = (c: Canvas, look: Look, at: Layout, legs: Legs) => {
       leg(inner + 1, true)
       leg(inner + 2, false)
       break
+    case "walk2":
+      leg(left + width - 2, true)
+      leg(left, false)
+      break
+    case "crouch":
+      // The knees go forward over the feet.
+      leg(inner, true)
+      leg(outer + 1, false)
+      c.set(outer + 3, start - 1, skin)
+      break
+    case "kick":
+      // Both legs fly out in front, with the soles to the right.
+      for (const [dy, color] of [
+        [0, shade],
+        [1, look.feet === "boots" ? boot : skin],
+        [2, look.feet === "boots" ? boot : skin],
+      ] as const)
+        c.hline(left + width - 1, start - 2 + dy, 7, color)
+      c.vline(left + width + 6, start - 3, 4, footColor(look))
+      break
     default:
       leg(inner, true)
       leg(outer, false)
@@ -1406,6 +1495,32 @@ const arms = (c: Canvas, look: Look, at: Layout, pose: Pose) => {
       if (look.watch) c.set(armX, y + 2, look.watch)
       if (look.tattoo) c.set(armX, y + 1, "#3f5f86")
       break
+    case "counter":
+      // The near arm goes back while the far one goes forward.
+      c.set(near, y + 1, sleeveShade)
+      c.set(near + 1, y + 2, shade)
+      edge(reach - 1)
+      drop(armX - 1, reach - 1, sleeve, hand)
+      c.set(armX - 2, y + reach - 1, hand)
+      break
+    case "elbowDown":
+      // The elbow is the lowest point, with the fist tucked in above it.
+      drop(rear, reach - 1, sleeveShade, shade)
+      c.line(near, y + 1, near + 2, y + 5, sleeve)
+      c.vline(near + 3, y + 4, 2, sleeve)
+      c.line(near + 3, y + 3, near + 1, y, light(skin))
+      c.set(near + 1, y, hand)
+      break
+    case "elbowUp":
+      drop(rear, reach - 1, sleeveShade, shade)
+      c.line(near, y + 1, near + 3, y - 2, sleeve)
+      c.vline(near + 3, y - 1, 2, sleeve)
+      c.set(near + 2, y + 1, hand)
+      break
+    case "stroke":
+      c.hline(at.back - 2, y + 2, 2, skin)
+      c.hline(at.front + 1, y + 2, 2, skin)
+      break
     case "swim":
       c.hline(at.back - 3, y + 1, 3, skin)
       c.hline(at.front + 1, y + 1, 3, skin)
@@ -1497,14 +1612,14 @@ const cloth = (c: Canvas, look: Look, at: Layout, pose: Pose) => {
   }
 }
 
-/** Bends someone forward from the towel up. */
-const bent = (c: Canvas, at: Layout) => {
+/** Bends someone forward from the towel up, or back. */
+const bent = (c: Canvas, at: Layout, way: -1 | 1 = 1) => {
   const out = new Canvas(c.width, c.height)
   const rows = at.towelY - at.headY
   for (let y = 0; y < c.height; y++) {
     const up = at.towelY - y
     const by = up <= 0 ? 0 : Math.min(4, Math.ceil((up / rows) * 4))
-    out.blit(c.crop(0, y, c.width, 1), by, y + (by > 2 ? 1 : 0))
+    out.blit(c.crop(0, y, c.width, 1), by * way, y + (by > 2 ? 1 : 0))
   }
   return out
 }
@@ -1533,6 +1648,7 @@ export const drawPerson = (look: Look, pose: Pose) => {
   hat(c, look, at)
   face(c, look, at, mood)
   cloth(c, look, at, pose)
+  if (pose === "slip") return withOutline(bent(c, at, -1))
   return withOutline(pose === "bow" || pose === "lean" ? bent(c, at) : c)
 }
 
@@ -1541,17 +1657,58 @@ const headAt = (look: Look, pose: Pose) => {
   return { x: headX, y: headY }
 }
 
+/** Those who are in the night, and not only in the old game. */
+const NIGHT = [
+  "agda",
+  "attila",
+  "elseMarie",
+  "kallfors",
+  "keeper",
+  "kling",
+  "kullberg",
+  "pertti",
+  "vivi",
+]
+
 /** Poses that only some have a use for, which keeps the atlas small. */
 const ONLY: Partial<Record<Pose, readonly string[]>> = {
   bow: ["kallfors"],
+  climb0: ["agda", "elseMarie"],
+  climb1: ["agda", "elseMarie"],
+  crouch: NIGHT,
   doze: ["agda", "kullberg", "vivi"],
   doze1: ["agda", "vivi"],
+  elbow0: ["agda"],
+  elbow1: ["agda"],
+  // Only the old game had use for these.
+  flee0: [],
+  flee1: [],
   hide: [],
+  hit: [],
   lean: [],
+  leap: ["agda"],
+  push0: [],
+  push1: [],
+  reach: ["keeper"],
   rest: ["attila"],
+  scoop: ["keeper"],
+  sit1: NIGHT,
   sleep: ["kullberg", "pertti"],
   sleep1: ["kullberg", "pertti"],
+  slip: [],
+  snap: [],
+  stand1: NIGHT,
+  swim1: ["agda"],
+  tuck: ["agda"],
+  walk2: NIGHT,
   wipe: ["kullberg"],
+}
+
+/** What goes with a pose in another outfit, so that it moves as well. */
+const ALONG: Partial<Record<Pose, readonly Pose[]>> = {
+  sit: ["sit1", "crouch"],
+  stand: ["stand1"],
+  walk0: ["walk2"],
 }
 
 const frame = (name: string, look: Look, pose: Pose): Frame => ({
@@ -1567,6 +1724,8 @@ export const peopleFrames = (): Frame[] => [
     ),
   ),
   ...Object.entries(CHANGES).flatMap(([name, { look, poses }]) =>
-    poses.map((pose) => frame(name, look, pose)),
+    [...new Set(poses.flatMap((pose) => [pose, ...(ALONG[pose] ?? [])]))].map(
+      (pose) => frame(name, look, pose),
+    ),
   ),
 ]

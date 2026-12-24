@@ -1253,6 +1253,68 @@ test("the swan flaps and quacks when he is poked", async ({ page }) => {
   await expect(told).toBeHidden()
 })
 
+/** Where the dip has left Agda, the ice and the prints on the deck. */
+const night = (of: Page) =>
+  of.evaluate(() => {
+    const { scene } = (
+      window as unknown as {
+        ladles: {
+          scene: {
+            iceState: string
+            position(id: string): { x: number; y: number }
+            printed: { left: number; right: number } | null
+          }
+        }
+      }
+    ).ladles
+    return {
+      agda: scene.position("agda"),
+      ice: scene.iceState,
+      prints: scene.printed,
+    }
+  })
+
+test("Agda's dip leaves the same evening when it is played again", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(String(error)))
+  await page.goto("/?from=16:30&name=Saga")
+  const task = page.locator("[data-task]")
+  const walkOn = async () => {
+    const box = (await page.locator("[data-panel]").boundingBox())!
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  }
+  await expect(task).toHaveText("Se hur isen ser ut vid stegen")
+  await page.keyboard.press("Enter")
+  await tapOn(page, '[data-choice="0"]')
+  await page.locator('[data-choice="0"]').click()
+  await expect(async () => {
+    if ((await task.textContent()) !== "Skrapa däcket") await walkOn()
+    await expect(task).toHaveText("Skrapa däcket", { timeout: 200 })
+  }).toPass({ timeout: 40_000 })
+  const before = await night(page)
+  expect(before).toEqual({
+    agda: { x: 267, y: 141 },
+    ice: "hole",
+    prints: { left: 246, right: 258 },
+  })
+  await page.goto("/")
+  await page.getByRole("button", { name: "Fortsätt" }).click()
+  await expect(task).toHaveText("Skrapa däcket")
+  expect(await night(page)).toEqual(before)
+  // It takes a moment before the evening has caught up and listens to keys.
+  await expect(async () => {
+    await page.keyboard.press("Enter")
+    await expect(task).toBeEmpty({ timeout: 500 })
+  }).toPass()
+  await expect
+    .poll(async () => (await night(page)).prints, { timeout: 15_000 })
+    .toBe(null)
+  expect(errors).toEqual([])
+})
+
 test("the story can be played with the keyboard", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "that is where the keys are")
   await page.goto("/?from=ch1")

@@ -1,5 +1,6 @@
 import { clogs, deckWindow, ledger, scarf } from "./art.ts"
 import { forced, elseMarieLocked } from "./paths.ts"
+import { HATCH_X, throughHatch } from "./moments.ts"
 import { SPOT } from "./scene.ts"
 import { floor, lower, openChapter, stage, upper, type Ctx } from "./stage.ts"
 
@@ -60,17 +61,22 @@ export const ch4 = async (ctx: Ctx) => {
     )
     await story.wait(900)
   }
-  await story.task("Öppna luckan i vedboden", SPOT.woodshed)
+  await story.task("Öppna luckan i vedboden", SPOT.woodshed, { act: "look" })
   story.sound("creak")
   scene.setHatch(true)
   scene.clearPrints()
-  scene.cast("keeper", floor(SPOT.woodshed.x + 12), "stand", true)
+  await scene.walk("keeper", floor(SPOT.woodshed.x + 14), "stand", true)
   await story.say("kullberg", "Gå härifrån! Det är ingen här!")
   await story.say("elseMarie", "Det er greit. Det er bare badmesteren.")
-  scene.cast("elseMarie", floor(SPOT.woodshed.x - 6))
+  story.closeLine()
+  scene.cast("elseMarie", { x: HATCH_X, y: SPOT.deck.y + 30 })
+  await throughHatch(scene, "elseMarie", "up")
+  await story.walk("elseMarie", floor(SPOT.woodshed.x - 10), "stand", false)
   scene.hold("elseMarie", "thermos")
-  scene.cast("kullberg", floor(SPOT.woodshed.x + 31), "stand", true)
+  scene.cast("kullberg", { x: HATCH_X, y: SPOT.deck.y + 30 })
   scene.dress("kullberg", "sack")
+  await throughHatch(scene, "kullberg", "up")
+  await story.walk("kullberg", floor(SPOT.woodshed.x + 31), "stand", true)
   await story.narrate(
     "En ung kvinna i grön jacka klättrar upp genom luckan. Efter henne kommer Kullberg, insvept i en säck och blå om läpparna.",
   )
@@ -259,6 +265,9 @@ export const ch4 = async (ctx: Ctx) => {
   ])
   if (elseMarie === 1) story.happened("tookElseMarieIn")
   if (elseMarie === 0) {
+    story.closeLine()
+    scene.hold("elseMarie", null)
+    await throughHatch(scene, "elseMarie", "down")
     scene.remove("elseMarie")
     story.sound("creak")
     scene.setHatch(false)
@@ -808,7 +817,13 @@ export const ch6 = async (ctx: Ctx) => {
   const keep = await story.choose(["Behåll kronan.", "Släpp ner den i vaken."])
   if (keep === 1) {
     story.happened("sankTheKrona")
-    story.sound("plink")
+    await scene.toss(
+      ["coin_0", "coin_1", "coin_2", "coin_1"],
+      { x: SPOT.ladder.x + 6, y: SPOT.deck.y - 14 },
+      { x: SPOT.ladder.x + 14, y: SPOT.deck.y + 15 },
+      { arc: 12, s: 0.7 },
+    )
+    story.sound("drip")
     await story.narrate("Den sjunker ljudlöst, och ingen ser det.")
   }
   await story.narrate(

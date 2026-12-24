@@ -14,7 +14,7 @@ export const STORY: Record<string, string> = {
     "His round glasses keep steaming up. Every four minutes he wipes them on his towel, regular as clockwork.",
   "Gunde är svanen som bor under pontonen. Han avskyr alla människor, men allra mest avskyr han träskor.":
     "Gunde is the swan who lives under the pontoon. He hates everyone, but most of all he hates clogs.",
-  "”Jag fryser om fötterna”, säger han och slår ihop träskorna. ”Kalla fötter har jag haft i hela mitt liv. Det är därför jag går i de här.” Det låter som om han läser ur ett läelseMarientyg.":
+  "”Jag fryser om fötterna”, säger han och slår ihop träskorna. ”Kalla fötter har jag haft i hela mitt liv. Det är därför jag går i de här.” Det låter som om han läser ur ett läkarintyg.":
     "“My feet are cold,” he says, and clacks his clogs together. “I have had cold feet all my life. That is why I wear these.” It sounds as if he is reading from a doctor’s note.",
   "Han har ett långt, snett ärr på vänster kind. ”Kälkolycka”, säger han innan du hinner fråga. Det gör han alltid.":
     "He has a long, slanting scar on his left cheek. “Sledging accident,” he says before you can ask. He always does.",

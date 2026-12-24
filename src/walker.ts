@@ -24,6 +24,8 @@ export const nearestFree = (
   return x
 }
 
+/** How close to the floor or the seat they bend their knees, in pixels. */
+const SETTLE = 5
 /** How close behind another someone walks. */
 const FOLLOW = 17
 /** How far ahead they see that they have to go around someone. */
@@ -68,6 +70,15 @@ export class Walker {
   /** The way they walk along the floor: -1, 1, or 0 if they do not. */
   get heading() {
     return this.path[0] ? Math.sign(this.path[0].x - this.x) : 0
+  }
+
+  /** Whether they are getting on or off a seat, near one end of the step. */
+  get stepping() {
+    const to = this.path[0]
+    if (!to || to.x !== this.x || to.y === this.y) return false
+    const left = Math.abs(to.y - this.y)
+    const seat = Math.abs(this.y - FLOOR_Y)
+    return left < SETTLE || (to.y < this.y && seat < SETTLE)
   }
 
   /** Puts them there at once, cutting short any walk. */

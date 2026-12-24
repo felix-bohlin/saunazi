@@ -1,4 +1,5 @@
 import Phaser from "phaser"
+import { Act, type Cue } from "./acting.ts"
 import {
   BUCKET,
   DOOR,
@@ -13,6 +14,7 @@ import { iceStrips, type IceState } from "./ice.ts"
 import { FLOOR_Y, HEIGHT, WIDTH } from "./layout.ts"
 import { headAt } from "./people.ts"
 import { crackle, sfx, shelter } from "./sound.ts"
+import { Spray, WATER, type Burst } from "./spray.ts"
 import { nearestFree, stepAll, Walker, type Point } from "./walker.ts"
 
 export const ATLAS = "sprites"
@@ -31,16 +33,27 @@ export type Cast =
 
 export type Pose =
   | "bow"
+  | "climb0"
+  | "climb1"
+  | "crouch"
   | "doze"
   | "down"
   | "drink"
+  | "elbow0"
+  | "elbow1"
   | "hide"
+  | "hit"
   | "lean"
+  | "leap"
+  | "reach"
   | "rest"
+  | "scoop"
   | "sit"
   | "sleep"
+  | "slip"
   | "stand"
   | "swim"
+  | "tuck"
   | "wipe"
   | "work"
 
@@ -54,6 +67,7 @@ export type Outfit = "bare" | "blanket" | "coat" | "sack" | "shawl" | "teary"
 /** What someone has in their hands. */
 export type Held =
   | "book"
+  | "bucket"
   | "bun"
   | "cuffs"
   | "knitting"
@@ -63,6 +77,7 @@ export type Held =
   | "pad"
   | "paper"
   | "scarf"
+  | "scraper"
   | "thermos"
   | "towel"
 
@@ -111,6 +126,8 @@ export const SPOT = {
 } satisfies Record<string, Point>
 
 const DEPTH = {
+  /** In front of the ice, but behind the swan. */
+  acting: 5.03,
   body: 6,
   bench: 3,
   hut: -4.5,
@@ -136,6 +153,8 @@ const BED_ROOM = 20
 /** How far someone steps out on the deck to walk around another. */
 const ASIDE = 4
 const SHADE_X = 246
+/** It hangs beside the lockers of the changing room. */
+const BELL = { x: 285, y: 104 }
 /** The swan keeps to the water between the sauna and the ladder. */
 /** The funnel of the steamer that is stuck at the bridge. */
 const FUNNEL = { x: 237, y: 93 }
@@ -190,6 +209,12 @@ const SNOWFLAKES = 46
 class Actor extends Walker {
   held: { image: Phaser.GameObjects.Image; what: Held } | null = null
   outfit: Outfit | "" = ""
+  /** How high they are in the air, and the edge that hides what is below it. */
+  lift = 0
+  clip: number | null = null
+  /** How long they go on dripping, in seconds. */
+  wet = 0
+  private act: Act<Pose> | null = null
 
   constructor(
     readonly look: Cast,
@@ -199,7 +224,50 @@ class Actor extends Walker {
   ) {
     super(at)
   }
+
+  get acting() {
+    return !!this.act && !this.act.over
+  }
+
+  perform(cues: Cue<Pose>[]) {
+    this.stop()
+    return new Promise<void>((resolve) => {
+      this.act = new Act<Pose>(this, cues, resolve)
+    })
+  }
+
+  play(dt: number) {
+    this.act?.step(dt)
+  }
+
+  override stop() {
+    this.act?.stop()
+    this.act = null
+    super.stop()
+  }
 }
+
+/** Something that flies through the air by itself, such as a coin. */
+type Flight = {
+  arc: number
+  done: () => void
+  frames: string[]
+  from: Point
+  image: Phaser.GameObjects.Image
+  s: number
+  t: number
+  to: Point
+}
+
+/** The walk: a foot forward, past each other, the other foot, and past. */
+const WALK = [0, 1, 2, 1] as const
+/** Where a hand is in some poses, from the feet: how far out and how high. */
+const HANDS: Partial<Record<Pose, readonly [number, number]>> = {
+  reach: [9, 23],
+  scoop: [9, 9],
+}
+/** How near the door someone on foot has to be for it to be open. */
+const DOORWAY = 12
 
 const SEATED: Pose[] = [
   "doze",
@@ -235,6 +303,9 @@ const LETTER_Z = [
   [3, 3],
 ] as const
 
+/** A number that is each person's own, so that no two move together. */
+const own = ({ look }: Actor) => look.length * 1.7 + look.charCodeAt(0) * 0.31
+
 const sits = (actor: Actor) =>
   actor.x < 190 && !actor.walking && isSeated(actor)
 
@@ -255,6 +326,8 @@ type Print = {
   flip: boolean
   toes: number
   x: number
+  /** Whose it is, until they have come far enough to leave it. */
+  yet: Cast | null
 }
 
 export type Pick =
@@ -263,6 +336,21 @@ export type Pick =
 export class LadlesScene extends Phaser.Scene {
   ready: () => void = () => {}
   speaker: Cast | null = null
+  /** Whether they are still speaking, so that their mouth moves. */
+  talking = false
+  private readonly spray = new Spray()
+  private sprayLayer!: Phaser.GameObjects.Graphics
+  private ripples!: Phaser.GameObjects.Graphics
+  private flights: Flight[] = []
+  private floating: Phaser.GameObjects.Image | null = null
+  private bell!: Phaser.GameObjects.Image
+  private rung = 0
+  private jolt = 0
+  private lunge: { t: number; to: number } | null = null
+  /** Whether the keeper's scraper takes the prints it comes to. */
+  private scraping = false
+  private doorHeld = false
+  private doorway = 0
   /** Who the view has moved in on. */
   closeUp: Cast | null = null
   private actors = new Map<Cast, Actor>()
@@ -271,6 +359,7 @@ export class LadlesScene extends Phaser.Scene {
   private listening = false
   private stride = 0
   private focusPoint: Point | null = null
+  private focusZoom: number | null = null
   private base: Point | null = null
   private lift = 0
   private shade!: Phaser.GameObjects.Graphics
@@ -310,6 +399,8 @@ export class LadlesScene extends Phaser.Scene {
   private skins = new Map<string, { row: number; skin: number } | null>()
   private things: Phaser.GameObjects.Image[] = []
   private hatch = false
+  /** How far up the hatch is, from 0 to 1. */
+  private hatchAt = 0
   private frost: number | null = null
   private switchBox!: Phaser.GameObjects.Graphics
   private switchOn = true
@@ -393,6 +484,12 @@ export class LadlesScene extends Phaser.Scene {
     this.drawLampPost()
     this.ice = this.add.graphics().setDepth(DEPTH.water)
     this.printLayer = this.add.graphics().setDepth(DEPTH.props + 0.5)
+    this.ripples = this.add.graphics().setDepth(DEPTH.water - 0.06)
+    this.sprayLayer = this.add.graphics().setDepth(DEPTH.water + 0.2)
+    this.bell = this.add
+      .image(BELL.x, BELL.y, ATLAS, "bell_1")
+      .setOrigin(0.5, 0)
+      .setDepth(DEPTH.props)
     this.glasses = this.add.graphics().setDepth(DEPTH.water + 0.1)
     this.swan = this.add
       .image(SWAN_X, SWAN_Y, ATLAS, "swan_0")
@@ -540,6 +637,8 @@ export class LadlesScene extends Phaser.Scene {
     }
     actor.place(at, flip)
     actor.outfit = ""
+    actor.clip = null
+    actor.wet = 0
     this.drop(actor)
     actor.pose = pose
     this.tweens.killTweensOf(actor.image)
@@ -580,14 +679,157 @@ export class LadlesScene extends Phaser.Scene {
   clearThings() {
     for (const thing of this.things) thing.destroy()
     this.things = []
+    for (const { done } of this.flights) done()
+    this.flights = []
+    this.float(null)
+    this.spray.clear()
+    this.scraping = false
+    this.lunge = null
+    this.hatchAt = 0
   }
 
   setClogs(clogs: Clogs) {
     this.clogs = clogs
   }
 
+  /** Keeps the door open. It also opens by itself for those who walk by. */
   setDoor(open: boolean) {
+    this.doorHeld = open
+    if (!open) this.doorway = 0
+  }
+
+  private renderDoor(dt: number) {
+    const middle = DOOR.x + 5
+    const through = [...this.actors.values()].some((actor) => {
+      if (!actor.walking || actor.waiting || actor.y < FLOOR_Y - 4) return false
+      const off = actor.x - middle
+      // Not for those who only stop beside it.
+      const crosses = off * (actor.destination.x - middle) < 0
+      return Math.abs(off) < (crosses ? DOORWAY : DOORWAY / 3)
+    })
+    const shut = this.doorway <= 0
+    this.doorway = through ? 0.3 : Math.max(0, this.doorway - dt)
+    if (through && shut && this.lit && !this.frozen) this.waft()
+    const open = this.doorHeld || this.doorway > 0
     this.door.setFrame(open ? "door_open" : "door_closed")
+  }
+
+  /** The warm air that slips out into the cold each time the door opens. */
+  private waft() {
+    for (let puff = 0; puff < 3; puff++) {
+      const wisp = this.add
+        .image(DOOR.x + 8, DOOR.y + 6 + puff * 7, ATLAS, `steam_${puff % 2}`)
+        .setDepth(DEPTH.moving + 0.3)
+        .setAlpha(0.45)
+        .setScale(0.6)
+      this.tweens.add({
+        alpha: 0,
+        delay: puff * 90,
+        duration: 1100,
+        onComplete: () => wisp.destroy(),
+        targets: wisp,
+        x: wisp.x + 12 + puff * 3,
+        y: wisp.y - 16,
+      })
+    }
+  }
+
+  /** Has someone do something with their whole body, a cue at a time. */
+  perform(id: Cast, cues: Cue<Pose>[]) {
+    return this.actors.get(id)?.perform(cues) ?? Promise.resolve()
+  }
+
+  /** Whether there is anyone to see drops, chips and jolts right now. */
+  private get lively() {
+    return !this.frozen && !this.still.matches
+  }
+
+  burst(burst: Burst) {
+    if (this.lively) this.spray.burst(burst)
+  }
+
+  /** Throws water from one point onto another. */
+  pour(from: Point, to: Point, seconds: number, count: number) {
+    if (this.lively) this.spray.pour(from, to, seconds, count)
+  }
+
+  /** Throws something through the air, and says when it has landed. */
+  toss(
+    frames: string[],
+    from: Point,
+    to: Point,
+    { arc = 10, s = 0.5 }: { arc?: number; s?: number } = {},
+  ) {
+    return new Promise<void>((resolve) => {
+      const image = this.add
+        .image(from.x, from.y, ATLAS, frames[0])
+        .setDepth(DEPTH.marker - 0.2)
+      const done = () => {
+        image.destroy()
+        resolve()
+      }
+      this.flights.push({ arc, done, frames, from, image, s, t: 0, to })
+    })
+  }
+
+  private fly(dt: number) {
+    for (const flight of this.flights) {
+      const { arc, done, frames, from, image, s, to } = flight
+      flight.t += dt
+      const at = Math.min(1, flight.t / s)
+      image
+        .setFrame(frames[Math.floor(flight.t * 14) % frames.length]!)
+        .setPosition(
+          Math.round(from.x + (to.x - from.x) * at),
+          Math.round(from.y + (to.y - from.y) * at - arc * 4 * at * (1 - at)),
+        )
+      if (at < 1) continue
+      this.flights = this.flights.filter((other) => other !== flight)
+      done()
+    }
+  }
+
+  /** Leaves something bobbing on the water, or takes it away. */
+  float(frame: string | null, at: Point = { x: 0, y: 0 }) {
+    this.floating?.destroy()
+    this.floating = frame
+      ? this.add
+          .image(at.x, at.y, ATLAS, frame)
+          .setOrigin(0.5, 1)
+          .setDepth(DEPTH.acting)
+      : null
+  }
+
+  /** Shakes the view, a pixel or so, when something heavy lands. */
+  shake(seconds = 0.2) {
+    if (this.lively) this.jolt = seconds
+  }
+
+  /** Someone who has been in the water drips for a while. */
+  soak(id: Cast, seconds: number) {
+    const actor = this.actors.get(id)
+    if (actor) actor.wet = seconds
+  }
+
+  /** The swan goes for someone at `x`, and is back again at once. */
+  lungeAt(x: number) {
+    this.lunge = { t: 0, to: x }
+  }
+
+  ring(seconds = 1.6) {
+    this.rung = seconds
+  }
+
+  /** While the keeper scrapes, the prints go as the scraper passes. */
+  scrape(on: boolean) {
+    this.scraping = on
+    this.hold("keeper", on ? "scraper" : null)
+  }
+
+  /** How far there are prints to scrape off, if there are any. */
+  get printed() {
+    const at = this.prints.map(({ x }) => x)
+    return at.length ? { left: Math.min(...at), right: Math.max(...at) } : null
   }
 
   /** Has people look one way or the other. */
@@ -685,8 +927,10 @@ export class LadlesScene extends Phaser.Scene {
     return this.cameras.main.worldView.width || VIEW_WIDTH / ZOOM
   }
 
-  focus(point: Point | null) {
+  /** Rests the view on a point, and moves in on it with a `zoom`. */
+  focus(point: Point | null, zoom: number | null = null) {
     this.focusPoint = point
+    this.focusZoom = zoom
     this.manual = null
   }
 
@@ -767,7 +1011,7 @@ export class LadlesScene extends Phaser.Scene {
   addPrints(
     from: number,
     to: number,
-    opts: { clog?: boolean; toes?: number; age?: number },
+    opts: { age?: number; by?: Cast; clog?: boolean; toes?: number },
   ) {
     const step = from < to ? 6 : -6
     let flip = false
@@ -778,6 +1022,7 @@ export class LadlesScene extends Phaser.Scene {
         flip,
         toes: opts.toes ?? 5,
         x,
+        yet: opts.by ?? null,
       })
       flip = !flip
     }
@@ -997,6 +1242,12 @@ export class LadlesScene extends Phaser.Scene {
 
   setHatch(open: boolean) {
     this.hatch = open
+  }
+
+  private moveHatch(dt: number) {
+    const left = (this.hatch ? 1 : 0) - this.hatchAt
+    if (!left) return
+    this.hatchAt += Math.sign(left) * Math.min(Math.abs(left), dt * 3)
     this.drawProps()
   }
 
@@ -1055,10 +1306,16 @@ export class LadlesScene extends Phaser.Scene {
       g.fillStyle(0xc8a040).fillRect(x - 6, y - 1, 12, 1)
       g.fillStyle(0xd9e8f0).fillRect(x - 4, y - 3, 5, 1)
     }
-    if (this.hatch) {
+    if (this.hatchAt > 0) {
       g.fillStyle(0x0b0806).fillRect(199, FLOOR_Y - 1, 12, 3)
-      g.fillStyle(0x6e4226).fillRect(198, FLOOR_Y - 11, 2, 10)
-      g.fillStyle(0x4c3220).fillRect(200, FLOOR_Y - 11, 1, 10)
+      // The lid turns on its left side, from flat on the deck to upright.
+      const turn = (this.hatchAt * Math.PI) / 2
+      for (let out = 0; out <= 11; out++) {
+        const x = Math.round(199 + Math.cos(turn) * out)
+        const y = Math.round(FLOOR_Y - 2 - Math.sin(turn) * out)
+        g.fillStyle(0x4c3220).fillRect(x, y, 2, 1)
+        g.fillStyle(0x6e4226).fillRect(x - 1, y, 1, 1)
+      }
     }
     if (this.frost !== null) {
       const x = this.frost
@@ -1089,13 +1346,20 @@ export class LadlesScene extends Phaser.Scene {
         this.flapping
           ? `swan_flap_${WINGBEAT[beat % WINGBEAT.length]}`
           : this.hissing
-            ? "swan_1"
+            ? this.lunge
+              ? "swan_lunge"
+              : "swan_1"
             : `swan_${Math.floor(this.time0 * 1.5) % 2}`,
       )
-      .setY(SWAN_Y - (this.flapping ? beat % 2 : 0))
+      .setY(SWAN_Y - (this.flapping ? beat % 2 : 0) - this.lungeUp)
+    this.renderDoor(Math.min(0.05, delta / 1000))
+    this.renderBell()
+    this.renderRipples()
+    this.spray.draw(this.sprayLayer)
     this.renderSweat()
     this.renderSnores()
     this.renderBlinks()
+    this.renderMouth()
     this.renderClogs()
     this.renderIce()
     this.renderSmoke()
@@ -1105,20 +1369,58 @@ export class LadlesScene extends Phaser.Scene {
     this.renderMarkers()
   }
 
+  /** How far up out of the water he throws himself. */
+  private get lungeUp() {
+    return this.lunge ? Math.round(Math.sin(this.lunge.t * Math.PI) * 9) : 0
+  }
+
+  private renderBell() {
+    const swing = Math.sin(this.time0 * 14) * Math.min(1, this.rung)
+    this.bell.setFrame(`bell_${swing > 0.35 ? 2 : swing < -0.35 ? 0 : 1}`)
+  }
+
+  /** Rings that spread on the water around whoever is in it. */
+  private renderRipples() {
+    const g = this.ripples.clear()
+    const from: Point[] = []
+    for (const actor of this.actors.values())
+      if (actor.pose === "swim" && !actor.walking)
+        from.push({ x: actor.x, y: actor.y - 3 })
+    if (this.floating) from.push({ x: this.floating.x, y: this.floating.y })
+    for (const { x, y } of from)
+      for (const part of [0, 0.5]) {
+        const age = this.still.matches ? part : (this.time0 * 0.7 + part) % 1
+        const reach = 7 + age * 13
+        g.fillStyle(0xbfe4ff, 0.75 * (1 - age))
+        for (let turn = 0; turn < 40; turn++) {
+          const angle = (turn / 40) * Math.PI * 2
+          g.fillRect(
+            Math.round(x + Math.cos(angle) * reach),
+            Math.round(y + Math.sin(angle) * reach * 0.34),
+            2,
+            1,
+          )
+        }
+      }
+  }
+
   private get flapping() {
     return this.time0 < this.swanFlap
   }
 
   private get hissing() {
-    return this.time0 < this.swanHiss
+    return !!this.lunge || this.time0 < this.swanHiss
   }
 
-  /** Moves time on by hand while frozen. True while someone is walking. */
+  /** Moves time on by hand while frozen. True while something is going on. */
   advance(dt: number) {
     this.skew += dt
     this.time0 += dt
     this.simulate(dt)
-    return [...this.actors.values()].some((actor) => actor.walking)
+    return (
+      this.flights.length > 0 ||
+      [...this.actors.values()].some((actor) => actor.walking || actor.acting)
+    )
   }
 
   private simulate(dt: number) {
@@ -1136,12 +1438,51 @@ export class LadlesScene extends Phaser.Scene {
         .setFlipX(Math.cos(this.swanSwum * 0.25) < 0)
     }
     this.moveRide(dt)
-    for (const print of this.prints) print.age += dt
+    for (const actor of this.actors.values()) {
+      actor.play(dt)
+      if (actor.wet <= 0) continue
+      const drips = Math.floor(actor.wet * 7)
+      actor.wet -= dt
+      if (this.lively && Math.floor(actor.wet * 7) < drips)
+        this.spray.burst({
+          at: { x: actor.x, y: actor.y - 9 },
+          colors: WATER,
+          count: 1,
+          floor: actor.y,
+          over: 9,
+          spread: 5,
+          up: 5,
+        })
+    }
+    this.fly(dt)
+    this.spray.step(dt)
+    this.moveHatch(dt)
+    this.rung = Math.max(0, this.rung - dt)
+    this.jolt = Math.max(0, this.jolt - dt)
+    if (this.lunge) {
+      this.lunge.t += dt / 0.45
+      if (this.lunge.t >= 1) this.lunge = null
+    }
+    this.treadPrints(dt)
     this.updateCamera(dt)
   }
 
+  /** Prints come as their owner gets there, and go with the scraper. */
+  private treadPrints(dt: number) {
+    const keeper = this.actors.get("keeper")
+    const blade = keeper ? keeper.x + (keeper.flip ? -13 : 13) : 0
+    for (const print of this.prints) {
+      print.age += dt
+      const owner = print.yet && this.actors.get(print.yet)
+      if (print.yet && (!owner || Math.abs(owner.x - print.x) < 3))
+        print.yet = null
+    }
+    if (this.scraping)
+      this.prints = this.prints.filter(({ x }) => Math.abs(x - blade) > 4)
+  }
+
   private renderActors() {
-    // A foot comes down each time the walk is back at its first picture.
+    // A foot comes down each time the legs are apart.
     const stride = Math.floor(this.time0 * 6)
     const afoot = stride !== this.stride && stride % 2 === 0
     let steps = afoot && !this.listening ? 2 : 0
@@ -1150,7 +1491,7 @@ export class LadlesScene extends Phaser.Scene {
     shelter(view.centerX < DOOR.x)
     for (const actor of this.actors.values()) {
       const moving = actor.walking
-      const walk = stride % 2
+      const walk = WALK[stride % WALK.length]!
       const outfit = actor.outfit || this.footwear(actor)
       if (
         steps &&
@@ -1179,22 +1520,30 @@ export class LadlesScene extends Phaser.Scene {
       const frame = actor.waiting
         ? `${look}_stand`
         : moving
-          ? `${look}_walk${walk}`
-          : `${look}_${pose}${isAsleep(actor) && this.breathesOut ? "1" : ""}`
+          ? `${look}_${actor.stepping ? "crouch" : `walk${walk}`}`
+          : `${look}_${pose}${this.exhales(actor, look, pose) ? "1" : ""}`
       const tier =
         actor.y <= SEAT_Y[1] + 0.5 && actor.x < 190
           ? DEPTH.upper
           : actor.y <= SEAT_Y[0] + 0.5 && actor.x < 190
             ? DEPTH.lower
             : DEPTH.moving + actor.aside * 0.1
+      const afloat = actor.pose === "swim" && !moving
+      const bob = afloat && !this.still.matches ? Math.sin(this.time0 * 3) : 0
+      const y = Math.round(
+        actor.y + actor.aside * ASIDE - actor.lift + (bob > 0 ? 1 : 0),
+      )
       actor.image
-        .setFrame(frame)
-        .setPosition(
-          Math.round(actor.x),
-          Math.round(actor.y + actor.aside * ASIDE),
-        )
+        .setFrame(this.textures.get(ATLAS).has(frame) ? frame : `${look}_stand`)
+        .setPosition(Math.round(actor.x), y)
         .setFlipX(actor.flip)
-        .setDepth(actor.pose === "swim" && !moving ? DEPTH.water - 0.05 : tier)
+        .setDepth(
+          actor.acting ? DEPTH.acting : afloat ? DEPTH.water - 0.05 : tier,
+        )
+      const { height, width } = actor.image
+      const shown = actor.clip === null ? height : actor.clip - (y - height)
+      if (shown < height) actor.image.setCrop(0, 0, width, Math.max(0, shown))
+      else if (actor.image.isCropped) actor.image.setCrop()
       if (actor.held) this.renderHeld(actor, actor.held.image)
     }
   }
@@ -1206,14 +1555,28 @@ export class LadlesScene extends Phaser.Scene {
     return actor.look === "kullberg" && !isInside(actor) ? "clogs" : ""
   }
 
-  private get breathesOut() {
-    return !this.still.matches && this.time0 % BREATH > BREATH / 2
+  /** Whether someone is at the bottom of a breath, each in their own time. */
+  private exhales(actor: Actor, look: string, pose: Pose) {
+    if (this.still.matches || actor.acting) return false
+    if (isAsleep(actor)) return this.time0 % BREATH > BREATH / 2
+    if (pose === "swim") return this.time0 % 0.9 > 0.45
+    if (pose !== "sit" && pose !== "stand") return false
+    if (!this.textures.get(ATLAS).has(`${look}_${pose}1`)) return false
+    const seed = own(actor)
+    return (this.time0 + seed) % (BREATH + (seed % 0.8)) > BREATH * 0.6
   }
 
   private renderHeld(actor: Actor, held: Phaser.GameObjects.Image) {
     const { depth, x, y } = actor.image
     const lap = isSeated(actor) && !actor.walking
-    const [dx, up] = lap ? [6, 7] : actor.walking ? [6, 9] : [9, 13]
+    const [dx, up] =
+      actor.held?.what === "scraper"
+        ? [8, 6]
+        : lap
+          ? [6, 7]
+          : actor.walking
+            ? [6, 9 + (Math.floor(this.time0 * 6) % 2)]
+            : (HANDS[actor.pose] ?? [9, 13])
     held
       .setPosition(x + (actor.flip ? -dx : dx), y - up)
       .setFlipX(actor.flip)
@@ -1247,9 +1610,10 @@ export class LadlesScene extends Phaser.Scene {
     if (this.still.matches) return
     for (const actor of this.actors.values()) {
       const { image } = actor
-      if (!image.visible || actor.walking || isAsleep(actor)) continue
+      if (!image.visible || actor.acting || actor.walking || isAsleep(actor))
+        continue
       // Each of them in their own time, so that they never do it together.
-      const seed = actor.look.length * 1.7 + actor.look.charCodeAt(0) * 0.31
+      const seed = own(actor)
       if ((this.time0 + seed) % (3.4 + (seed % 2.6)) > 0.13) continue
       const lid = this.lidOf(image.frame)
       if (!lid) continue
@@ -1269,6 +1633,27 @@ export class LadlesScene extends Phaser.Scene {
         )
       }
     }
+  }
+
+  /** The mouth of whoever speaks opens and shuts for as long as they do. */
+  private renderMouth() {
+    if (!this.talking || !this.speaker || this.still.matches) return
+    const actor = this.actors.get(this.speaker)
+    if (!actor || actor.walking || actor.acting) return
+    // Not to a beat, so that it does not look like chewing.
+    const beat = Math.floor(this.time0 * 9)
+    if (Math.sin(beat * 2.4) + Math.sin(beat * 1.1) < 0) return
+    const { image } = actor
+    if (!image.visible || !this.lidOf(image.frame)) return
+    const head = headAt(image.frame)
+    const left = image.x - image.displayWidth * image.originX
+    const top = image.y - image.displayHeight * image.originY
+    const x = image.flipX ? image.frame.width - head.x - 7 : head.x + 5
+    this.lids
+      .fillStyle(0x15131c, 1)
+      .fillRect(Math.round(left + x), Math.round(top + head.y + 5), 2, 1)
+      .fillStyle(0x7a2a26, 1)
+      .fillRect(Math.round(left + x), Math.round(top + head.y + 6), 2, 1)
   }
 
   /** Small z's that drift up from whoever is asleep. */
@@ -1360,6 +1745,7 @@ export class LadlesScene extends Phaser.Scene {
   private renderPrints() {
     const g = this.printLayer.clear()
     for (const print of this.prints) {
+      if (print.yet) continue
       const frost = Math.min(1, print.age / 20)
       const color = Phaser.Display.Color.Interpolate.ColorWithColor(
         Phaser.Display.Color.ValueToColor(0x9fe0ff),
@@ -1411,7 +1797,7 @@ export class LadlesScene extends Phaser.Scene {
     if (this.manual !== null && keeper?.walking) this.manual = null
     if (this.manual !== null) return
     const close = this.nearFace
-    const zoom = close ? CLOSE_ZOOM : this.zoom
+    const zoom = close ? CLOSE_ZOOM : (this.focusZoom ?? this.zoom)
     if (camera.zoom !== zoom) {
       const next = camera.zoom + (zoom - camera.zoom) * Math.min(1, dt * 3)
       camera.setZoom(Math.abs(next - zoom) < 0.01 ? zoom : next)
@@ -1438,7 +1824,8 @@ export class LadlesScene extends Phaser.Scene {
     const cy = camera.scrollY + camera.height / 2
     const k = Math.min(1, dt * 3.2)
     const ty = target.y + (this.rise * ZOOM) / camera.zoom
-    camera.centerOn(cx + (target.x - cx) * k, cy + (ty - cy) * k)
+    const jolt = this.jolt > 0 ? Math.sign(Math.sin(this.time0 * 70)) : 0
+    camera.centerOn(cx + (target.x - cx) * k, cy + (ty - cy) * k + jolt)
   }
 
   /** The face the view has moved in on, unless motion is unwelcome. */

@@ -591,6 +591,54 @@ const swanFlap = (frame: number) =>
     wing(16, 22, 1, P.swan)
   })
 
+/** He goes for someone: low in the water, with the neck and beak shot out. */
+const swanLunge = make(26, 16, (c) => {
+  c.ellipse(7, 11, 6, 3, P.swan)
+  c.hline(2, 13, 10, P.swanShade)
+  c.map(0, 3, ["aaa.....", ".aaaaa..", "..aaaaaa", "...aaaaa"], {
+    a: P.swan,
+  })
+  for (const dy of [0, 1]) c.line(11, 9 + dy, 17, 4 + dy, P.swan)
+  c.rect(17, 3, 4, 3, P.swan)
+  c.set(19, 4, P.outline)
+  c.hline(21, 3, 3, "#f08a2a")
+  c.hline(21, 5, 3, "#d8701c")
+})
+
+/** Agda's hat, for when she is not under it. */
+const furHat = make(12, 6, (c) => {
+  const [a, b] = ["#9a8672", "#6a5a4a"]
+  c.rect(1, 2, 10, 3, a)
+  c.hline(2, 1, 8, a)
+  c.hline(1, 4, 10, b)
+  for (let x = 2; x < 11; x += 2) {
+    c.set(x, 2, "#c1b09a")
+    c.set(x - 1, 3, b)
+  }
+})
+
+/** A coin that turns: from the front, at an angle and from the side. */
+const coin = (frame: number) =>
+  make(5, 5, (c) => {
+    const w = [3, 2, 1][frame] ?? 1
+    c.rect(1 + (frame ? 1 : 0), 1, w, 3, "#d8dce6")
+    if (w > 1) c.set(1 + (frame ? 1 : 0), 1, "#ffffff")
+    if (w > 2) c.set(3, 3, "#8a90a4")
+  })
+
+/** The ship's bell under the eaves, hanging still or swung to one side. */
+const bell = (way: -1 | 0 | 1) =>
+  make(11, 15, (c) => {
+    c.vline(5, 0, 2, P.steelDark)
+    const x = 3 + way
+    c.hline(x + 1, 2, 3, P.brass)
+    c.rect(x, 3, 5, 4, P.brass)
+    c.vline(x + 1, 3, 3, "#ffe08a")
+    c.hline(x - 1, 7, 7, P.brassDark)
+    c.set(x + 2 - way, 8, P.outline)
+    c.vline(x + 2 - way, 9, 5, "#e8dcc0")
+  })
+
 const droplet = make(2, 2, (c) => c.rect(0, 0, 2, 2, "#9fc8f0"), false)
 
 const feather = make(
@@ -721,6 +769,7 @@ const HELD: Record<string, Canvas> = {
     c.hline(3, 2, 3, "#7a4a1c")
     c.set(3, 1, "#e8b068")
   }),
+  bucket: bucket(true),
   cuffs: make(9, 5, (c) => {
     c.rect(1, 1, 3, 3, P.steelLight)
     c.rect(5, 1, 3, 3, P.steelLight)
@@ -762,6 +811,12 @@ const HELD: Record<string, Canvas> = {
     c.rect(1, 1, 5, 7, P.white)
     c.vline(1, 1, 7, P.whiteShade)
     for (const y of [2, 4, 6]) c.hline(2, y, 3, "#5a6a9a")
+  }),
+  scraper: make(15, 14, (c) => {
+    c.line(1, 1, 10, 10, "#a87a44")
+    c.line(1, 2, 9, 10, "#7d5426")
+    c.rect(9, 11, 5, 2, P.steelLight)
+    c.hline(9, 12, 5, P.steel)
   }),
   scarf: make(7, 17, (c) => knitted(c, 1, 1, 5, 15)),
   thermos: make(6, 11, (c) => {
@@ -871,6 +926,12 @@ export const propFrames = (): Frame[] => [
     canvas: swanFlap(frame),
     name: `swan_flap_${frame}`,
   })),
+  { canvas: swanLunge, name: "swan_lunge" },
+  { canvas: furHat, name: "fur_hat" },
+  ...[0, 1, 2].map((frame) => ({ canvas: coin(frame), name: `coin_${frame}` })),
+  { canvas: bell(-1), name: "bell_0" },
+  { canvas: bell(0), name: "bell_1" },
+  { canvas: bell(1), name: "bell_2" },
   { canvas: droplet, name: "droplet" },
   { canvas: feather, name: "feather" },
   { canvas: towelFlying, name: "towel" },

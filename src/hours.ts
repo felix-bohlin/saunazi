@@ -1,6 +1,8 @@
 import { channel, hands, ledger, poem } from "./art.ts"
+import { FLOOR_Y } from "./layout.ts"
 import { suspected } from "./paths.ts"
 import { SPOT } from "./scene.ts"
+import { DOOR } from "./scenery.ts"
 import { floor, lower, openChapter, upper, type Ctx } from "./stage.ts"
 
 /** What the one the keeper suspects does about being watched. */
@@ -435,8 +437,7 @@ export const ch2 = async (ctx: Ctx) => {
   )
   const eyes = suspected(story.flags)
   if (eyes) await story.narrate(EYES[eyes])
-  await story.task("Lägg in mer ved", SPOT.stove, { ms: 700, pose: "work" })
-  story.sound("log", 0.6)
+  await story.task("Lägg in mer ved", SPOT.stove, { act: "stoke" })
   scene.cast("keeper", SPOT.bucket)
   await story.say(
     "kullberg",
@@ -826,8 +827,7 @@ export const ch2 = async (ctx: Ctx) => {
   scene.setPose("kullberg", "sit")
   story.gain("kullbergRustle")
   scene.setBase(null)
-  await story.task("Fyll hinken vid stegen", SPOT.ladder, { ms: 900 })
-  story.sound("drip")
+  await story.task("Fyll hinken vid stegen", SPOT.ladder, { act: "fill" })
   scene.cast("vivi", floor(SPOT.saunaDoor.x + 20))
   scene.dress("vivi", "shawl")
   scene.fume("vivi")
@@ -1085,7 +1085,17 @@ export const ch3 = async (ctx: Ctx) => {
       "kallfors",
       "Låt honom vara, badmästarn. Han behöver nog lite luft.",
     )
+  const vivi = scene.position("vivi")
   scene.showTowel(null)
+  scene.setDoor(true)
+  if (vivi)
+    await scene.toss(
+      ["towel"],
+      { x: vivi.x + 8, y: vivi.y - 14 },
+      { x: DOOR.x + 14, y: FLOOR_Y - 8 },
+      { arc: 16, s: 0.8 },
+    )
+  scene.setDoor(false)
   await story.narrate("Vivi slänger ut handduken på däcket efter honom.")
   await story.narrate(
     "Direktör Kallfors ser efter honom och räknar något tyst för sig själv.",

@@ -1,6 +1,7 @@
 import { bun } from "./art.ts"
 import { FRIDAY, NEXT_THURSDAY } from "./chapters.ts"
 import { forced, elseMarieLocked, voices, type Ending } from "./paths.ts"
+import { plunge } from "./moments.ts"
 import { SPOT } from "./scene.ts"
 import { finish, type Outcome } from "./shots.ts"
 import { after, floor, stage, type Ctx } from "./stage.ts"
@@ -64,9 +65,11 @@ export const swim = async (
   )
   await story.say("kling", "Nu? Det är ju arton minusgrader!")
   await story.say("agda", "Man tar armbågen först, lilla vän. Kom ihåg det.")
-  story.sound("splash")
-  scene.cast("agda", SPOT.agdaSwim, "swim")
-  await story.wait(1400)
+  story.closeLine()
+  // Whoever is stuck by the ladder is in her way, so she goes over him.
+  await plunge(scene, 38)
+  await story.wait(600)
+  scene.float(null)
   scene.remove("agda")
   void story.walk("kling", floor(left), "stand", false)
   scene.hold("kling", "towel")
@@ -255,7 +258,7 @@ export const accident = async (
     fire: false,
     keeper: SPOT.woodshed,
   })
-  await story.task("Tänd kaminen", SPOT.stove)
+  await story.task("Tänd kaminen", SPOT.stove, { act: "light" })
   story.sound("ignite")
   scene.lightFire()
   await story.narrate(
