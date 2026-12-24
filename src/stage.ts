@@ -125,6 +125,29 @@ export const arrange = (
   story.music(date === NEXT_THURSDAY ? after(story.flags) : "night")
 }
 
+/** Someone comes over the deck from the changing room, and in by the door. */
+export const comeIn = (
+  { scene, story }: Ctx,
+  who: Cast,
+  to: Point,
+  hold?: Held,
+) => {
+  scene.cast(who, SPOT.hutDoor, "stand", true)
+  if (hold) scene.hold(who, hold)
+  return story.walk(who, to, "stand", true)
+}
+
+/** Someone leaves the sauna. The story goes on once they are out the door. */
+export const goOut = async ({ scene, story }: Ctx, who: Cast) => {
+  await story.walk(who, floor(SPOT.saunaDoor.x + 20))
+  const gone = async () => {
+    await story.walk(who, SPOT.hutDoor)
+    // Unless a new set has put them somewhere else in the meantime.
+    if (scene.position(who)?.x === SPOT.hutDoor.x) scene.remove(who)
+  }
+  void gone()
+}
+
 /** Cuts to a new set. */
 export const stage = (ctx: Ctx, setting: Setting) => {
   arrange(ctx, setting)

@@ -1,6 +1,7 @@
 import { FLOOR_Y, WIDTH } from "./layout.ts"
 
-export type IceState = "broken" | "hole" | "whole"
+/** It cracks in two steps before there is a hole in it. */
+export type IceState = "broken" | "chipped" | "cracked" | "hole" | "whole"
 
 /** Open water in the ice, as an oval. */
 type Opening = { rx: number; ry: number; x: number; y: number }
@@ -81,6 +82,22 @@ const cracked = (x: number, y: number) =>
     return depth < 12 + ((index * 7) % 14) && x === from + lean * bend
   })
 
+/** How far the cracks have run from where the ice was struck, in pixels. */
+const STRUCK: Partial<Record<IceState, number>> = { chipped: 8, cracked: 19 }
+const RAYS = 9
+
+/** A star of cracks, flattened since the ice is seen from the side. */
+const struck = (reach: number, x: number, y: number) => {
+  const dx = x - HOLE.x
+  const dy = (y - (TOP + 4)) * 2
+  const far = Math.hypot(dx, dy)
+  if (far > reach) return false
+  if (far < 2.5) return true
+  const turn = (Math.atan2(dy, dx) / (Math.PI * 2)) * RAYS
+  const off = Math.abs(turn + Math.sin(far * 0.7) * 0.16 - Math.round(turn))
+  return (off / RAYS) * Math.PI * 2 * far < 0.8
+}
+
 const inside = ({ rx, ry, x: cx, y: cy }: Opening, x: number, y: number) => {
   // Broken off rather than cut out, so the sides are uneven.
   const rough = 1 + (noise(x >> 1, y >> 1) - 0.5) * 0.22
@@ -98,6 +115,8 @@ export const iceStrips = (state: IceState, pool: Opening): Strip[] => {
   const open = (x: number, y: number) =>
     openings.some((opening) => inside(opening, x, y))
 
+  const reach = STRUCK[state]
+
   const colorAt = (x: number, y: number) => {
     const end = edge(x)
     if (y > end || open(x, y)) return null
@@ -106,6 +125,7 @@ export const iceStrips = (state: IceState, pool: Opening): Strip[] => {
       return RIM
     // The side of the ice, seen across the water.
     if (y > TOP && open(x, y - 1)) return RIM
+    if (reach && struck(reach, x, y)) return UNDER
     if (cracked(x, y)) return CRACK
     if (snowy(x, y)) return SNOW
     return (x + y * 3) % 11 < 2 && y % 3 === 0 ? SHEEN : SHEET
