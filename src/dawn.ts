@@ -397,6 +397,7 @@ export const dawn = async (ctx: Ctx) => {
   scene.cast(herald, floor(SPOT.ladder.x - 15))
   scene.cast("keeper", floor(SPOT.ladder.x - 32))
   await story.say(herald, "Nu har ni verkligen fått kalla fötter, direktörn.")
+  if (agdaLeft) story.music("ice")
   if (agdaLeft)
     await story.narrate(
       "Agda sitter inte kvar på laven, och omklädningsrummet står öppet. Två personer har gått ut på isen, sida vid sida.",
@@ -406,6 +407,7 @@ export const dawn = async (ctx: Ctx) => {
 export const epilogue = async (ctx: Ctx) => {
   const { scene, story } = ctx
   const result = ending(story.flags)
+  story.music(result === "accident" || result === "swallow" ? "ice" : "dawn")
   if (result === "accident" || result === "swallow")
     return accident(ctx, result)
   const agdaHere = standing(story.flags).agda

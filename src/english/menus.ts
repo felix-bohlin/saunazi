@@ -193,8 +193,6 @@ export const MENUS: Record<string, string> = {
   "Ditt namn": "Your name",
   "Det är jag": "That’s me",
   Vägskälen: "The crossroads",
-  "Det här är en prototyp. Berätta för Claude vilken väg du tog, vem du misstänkte och var det blev segt.":
-    "This is a prototype. Tell Claude which path you took, who you suspected and where it dragged.",
   "Börja om från början": "Start again from the beginning",
   "Du har sett {seen} av {all} slut.": "You have seen {seen} of {all} endings.",
   "{count} av {all}": "{count} of {all}",
@@ -258,12 +256,6 @@ export const MENUS: Record<string, string> = {
   "Det gick inte att kopiera loggen. Markera allt och välj Kopiera.":
     "The log could not be copied. Select all of it and choose Copy.",
   "Markera allt": "Select all",
-  "Till nästa val": "To the next choice",
-  "Otåligt läge": "Impatient mode",
-  "Sysslorna gör sig själva och gåtorna går att hoppa över. Du bestämmer bara det viktiga.":
-    "The chores do themselves and the puzzles can be skipped. You only decide what matters.",
-  på: "on",
-  av: "off",
   "Tillbaka till mörkret": "Back to the dark",
   Musik: "Music",
   "Musiken är på": "The music is on",

@@ -31,7 +31,6 @@ import { Journal } from "./journal.ts"
 import { chooseLanguage, other, place, t, type Values } from "./language.ts"
 import { Ladle } from "./ladle.ts"
 import { Moves } from "./moves.ts"
-import { FAST, isImpatient, LISTENING, setImpatient, SKIPPING } from "./pace.ts"
 import { paginate } from "./pages.ts"
 import { faceCrop } from "./people.ts"
 import { ENTRIES, KINDS, type About, type EntryId } from "./notebook.ts"
@@ -258,7 +257,6 @@ export const MARKUP = `
     <div class="ladles-ear" data-ear hidden></div>
     <div class="ladles-closeup" data-closeup hidden></div>
     <div class="ladles-toast" data-toast hidden></div>
-    <button class="ui-button ui-tonal ladles-hurry" type="button" data-hurry>${t("Till nästa val")} ▶▶</button>
   </main>
   <footer class="ladles-panel" data-panel>
     <div class="dialog" data-dialog hidden>
@@ -295,13 +293,6 @@ const menuRow = (name: string, label: string) =>
  */
 const languageButton = (quiet = false) =>
   `<button class="ui-button ${quiet ? "ui-text ui-small" : "ui-tonal"}" type="button" data-language lang="${other.id}">${other.name}</button>`
-
-/** For those who just want to get through the night. */
-const impatientButton = (quiet = false) =>
-  `<button class="ui-button ${quiet ? "ui-text ui-small" : "ui-tonal"}" type="button" data-impatient aria-pressed="false">${t("Otåligt läge")}<b></b></button>`
-
-const IMPATIENT_NOTE = () =>
-  `<span class="impatient-note" data-impatient-note hidden>${t("Sysslorna gör sig själva och gåtorna går att hoppa över. Du bestämmer bara det viktiga.")}</span>`
 
 type Bubble = { element: HTMLElement; until: number; who: Speaker }
 type Caption = { at: Point | null; element: HTMLElement }
@@ -345,14 +336,9 @@ export class Story {
   private ear: Ear | null = null
   private caught = false
   private steam: Steam | null = null
-  private impatient = isImpatient()
-  /** On the way to the next choice, past everything else. */
-  private hurrying = false
-  /** Whether the story waits for something only the player should do. */
-  private byHand = false
-  private looking: Speaker | null = null
   /** When the player last tapped to go on, by the page's clock. */
   private tappedAt = -Infinity
+  private mood: Mood = "none"
   /** The scene that is playing, and whether it has come to its end. */
   private showing: { ended: boolean } | null = null
   private readonly clockwork: Clock
@@ -428,14 +414,11 @@ export class Story {
     root.addEventListener("click", (event) => {
       const target = event.target as HTMLElement
       if (target.closest("[data-language]")) this.switchLanguage()
-      if (target.closest("[data-impatient]")) this.toggleImpatient()
-      if (target.closest("[data-hurry]")) this.hurry()
       if (target.closest("[data-report]")) this.report()
       if (target.closest("[data-install]")) void this.install()
       const button = target.closest<HTMLElement>("[data-copy-log]")
       if (button) void this.copyLog(button)
     })
-    this.showImpatient()
   }
 
   attach(textures: Phaser.Textures.TextureManager) {
@@ -475,74 +458,9 @@ export class Story {
     return this.book.includes(id)
   }
 
-  /** How much faster than usual time goes. */
-  private get pace() {
-    if (this.clockwork.virtual) return 1
-    if (this.hurrying) return SKIPPING
-    if (!this.impatient) return 1
-    if (this.showing) return LISTENING
-    return this.ear ? LISTENING : FAST
-  }
-
-  private toggleImpatient() {
-    this.impatient = !this.impatient
-    setImpatient(this.impatient)
-    this.journal.add(`> impatient: ${this.impatient}`)
-    this.showImpatient()
-    if (this.impatient) this.moves.remind()
-  }
-
-  private showImpatient() {
-    this.root.classList.toggle("is-impatient", this.impatient)
-    for (const button of this.root.querySelectorAll("[data-impatient]")) {
-      button.setAttribute("aria-pressed", `${this.impatient}`)
-      $(button, "b").textContent = this.impatient ? t("på") : t("av")
-    }
-    for (const note of this.root.querySelectorAll<HTMLElement>(
-      "[data-impatient-note]",
-    ))
-      note.hidden = !this.impatient
-  }
-
-  /** Goes on to the next real choice. */
-  private hurry() {
-    this.journal.add("> hurries on")
-    this.hurrying = true
-    hush(true)
-    this.stopTyping()
-    this.moves.remind()
-  }
-
-  /** There is something for the player to decide, so the hurry is over. */
-  private arrive() {
-    if (!this.hurrying) return
-    this.hurrying = false
-    hush(false)
-  }
-
-  /** Does what the player would rather not have to do. */
   private asked(kind: MoveKind, answer: (value?: string) => void) {
-    if (this.byHand) return
     // It came to its end while the story was catching up.
     if (kind === "tap" && this.showing?.ended) answer()
-    const chore =
-      this.impatient &&
-      (kind === "task" || kind === "look" || kind === "choice")
-    const passed =
-      this.hurrying &&
-      (kind === "tap" || kind === "title" || kind === "done" || kind === "task")
-    if (!chore && !passed) return
-    // A choice is only a chore when there is nothing to choose between.
-    const box = $(this.root, "[data-choices]")
-    if (kind === "choice" && box.dataset.count !== "1") return
-    setTimeout(
-      () => {
-        if (kind !== "look") answer(kind === "choice" ? "0" : "")
-        else if (this.looking && this.moves.canLook)
-          void this.study(this.looking)
-      },
-      this.hurrying ? 10 : 250,
-    )
   }
 
   /** Whether the player went on so lately that the finger is still there. */
@@ -763,7 +681,6 @@ export class Story {
 
   /** Called every frame. */
   everyFrame(seconds: number) {
-    this.scene.pace = this.pace
     if (!this.clockwork.virtual) {
       this.now += seconds
       this.ear?.listen(seconds)
@@ -847,12 +764,13 @@ export class Story {
 
   /** What is played under it all, and how tense it is, from 0 to 3. */
   music(mood: Mood, stakes = 0) {
+    this.mood = mood
     playMusic(mood, stakes)
   }
 
   /** Lets it be felt in the hand, but only what the player is there for. */
   private buzz(pattern: number | number[]) {
-    if (!this.auto && !this.clockwork.virtual && !this.hurrying) buzz(pattern)
+    if (!this.auto && !this.clockwork.virtual) buzz(pattern)
   }
 
   /** `from` is where in the dark it comes from, for those with headphones. */
@@ -867,7 +785,7 @@ export class Story {
   }
 
   wait(ms: number) {
-    return this.clockwork.wait(ms / (this.speed * this.pace))
+    return this.clockwork.wait(ms / this.speed)
   }
 
   hint(text: string) {
@@ -1010,8 +928,6 @@ export class Story {
       `<div class="menu-rows">
         <button class="ui-button ui-tonal menu-sound" type="button" data-mute aria-label="${t("Ljud")}" aria-pressed="${!isMuted()}">${ICONS.soundOn}${ICONS.soundOff}<span></span></button>
         <button class="ui-button ui-tonal menu-sound" type="button" data-music aria-label="${t("Musik")}" aria-pressed="${hasMusic()}">${ICONS.soundOn}${ICONS.soundOff}<span></span></button>
-        ${impatientButton()}
-        ${IMPATIENT_NOTE()}
         ${menuRow("lines", t("Läs tillbaka"))}
         ${languageButton()}
         ${canInstall() ? menuRow("install", t("Lägg till på hemskärmen")) : ""}
@@ -1020,7 +936,6 @@ export class Story {
       </div>`,
     )
     if (!sheet) return
-    this.showImpatient()
     const sound = $(sheet, "[data-mute]")
     const name = (muted: boolean) => {
       sound.setAttribute("aria-pressed", String(!muted))
@@ -1118,7 +1033,6 @@ export class Story {
     help: Help,
     shownPrompt = this.fill(prompt),
   ): Promise<EntryId[] | "help" | "skip"> {
-    this.arrive()
     const sheet = $(this.root, "[data-sheet]")
     sheet.dataset.picking = "true"
     this.journal.add(`evidence (${count}): ${prompt}`)
@@ -1134,7 +1048,7 @@ export class Story {
         <footer class="sheet-foot sheet-actions">
           <button class="ui-button ui-filled ui-primary" type="button" data-show disabled></button>
           <button class="ui-button ui-tonal" type="button" data-cancel>${t("Inte än")}</button>
-          <button class="ui-button ui-tonal ui-small think" type="button" data-think>${t(this.impatient ? "Hoppa över" : HELP)}</button>
+          <button class="ui-button ui-tonal ui-small think" type="button" data-think>${t(HELP)}</button>
           <button class="ui-button ui-text ui-small copy-log" type="button" data-report>${t("Något är fel")}</button>
         </footer>
       </div>`
@@ -1160,9 +1074,7 @@ export class Story {
     const think = $(sheet, "[data-think]")
     think.classList.toggle("is-lit", help.lit)
     think.hidden = help.step === "answer"
-    think.addEventListener("click", () =>
-      this.moves.answer("evidence", this.impatient ? SKIPS : ASKS),
-    )
+    think.addEventListener("click", () => this.moves.answer("evidence", ASKS))
     const few = help.step === "few" || help.step === "answer"
     const [first] = answer
     this.showBook(
@@ -1226,7 +1138,7 @@ export class Story {
     const shown = this.fill(text)
     $(cut, "b").textContent = shown
     const ms = shout(shown)
-    cut.style.setProperty("--shown", `${Math.round(ms / this.pace)}ms`)
+    cut.style.setProperty("--shown", `${Math.round(ms)}ms`)
     cut.hidden = false
     cut.classList.remove("is-in")
     void cut.offsetWidth
@@ -1548,7 +1460,6 @@ export class Story {
     gives: EntryId,
     hint: string,
   ) {
-    this.arrive()
     this.closeLine()
     const box = $(this.root, "[data-choices]")
     let minute = HANDS.start
@@ -1610,16 +1521,13 @@ export class Story {
     await this.concluded(gives)
   }
 
-  /** The button that helps, or for the impatient, that skips it. */
+  /** The button that helps. */
   private aside(lit: boolean) {
-    return this.impatient
-      ? `<button class="ui-button ui-tonal think" type="button" data-aside="${SKIPS}">${t("Hoppa över")}</button>`
-      : `<button class="ui-button ui-tonal think${lit ? " is-lit" : ""}" type="button" data-aside="${ASKS}">${t(HELP)}</button>`
+    return `<button class="ui-button ui-tonal think${lit ? " is-lit" : ""}" type="button" data-aside="${ASKS}">${t(HELP)}</button>`
   }
 
   /** Has the player throw water in morse: a little for short, a lot for long. */
   async morse(code: string, hint: string, wrong: () => Promise<void>) {
-    this.arrive()
     this.closeLine()
     const box = $(this.root, "[data-choices]")
     const view = $(this.root, "[data-view]")
@@ -1781,7 +1689,6 @@ export class Story {
     const timeline = new Timeline(moments(this.book, part), part)
     const sheet = $(this.root, "[data-sheet]")
     this.sought = part === 1 ? "alibi" : "known"
-    this.arrive()
     this.closeLine()
     while (timeline.open.length > 0) {
       this.wonder(prompt)
@@ -2027,7 +1934,7 @@ export class Story {
     let index = 0
     if (this.typing) clearInterval(this.typing)
     dialog.classList.add("is-typing")
-    if (this.clockwork.virtual || this.impatient || this.hurrying) {
+    if (this.clockwork.virtual) {
       this.stopTyping()
       return
     }
@@ -2130,7 +2037,6 @@ export class Story {
     options: string[],
     { auto = 0, faces, keepLine = false, lit, warm = false }: Choosing = {},
   ) {
-    if (options.length > 1) this.arrive()
     if (!keepLine) this.journal.add(`choice: ${options.join(" | ")}`)
     if (keepLine) this.stopTyping()
     else this.showPage(this.pages.length - 1)
@@ -2361,7 +2267,6 @@ export class Story {
     this.setTask(label)
     this.journal.add(`look at ${id}: ${label}`)
     if (id !== "gunde") this.scene.speaker = id
-    this.looking = id
     this.autoplay(() => void this.study(id), 200)
     await this.moves.ask("look", id)
     this.setTask("")
@@ -2478,9 +2383,7 @@ export class Story {
       toss,
     )
     this.autoplay(toss, 200)
-    this.byHand = measured
     const force = Number(await this.moves.ask("task", "throw water")) || 1
-    this.byHand = false
     this.journal.add(`> throws ${force}`)
     ladle.close()
     box.innerHTML = ""
@@ -2558,22 +2461,18 @@ export class Story {
       .map((_, index) => `<p data-line="${index}"></p>`)
       .join("")}${
       kind === "cover"
-        ? `<div class="menu-actions"><button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button><div class="menu-asides">${languageButton(true)}${impatientButton(true)}</div>${IMPATIENT_NOTE()}</div>`
+        ? `<div class="menu-actions"><button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button><div class="menu-asides">${languageButton(true)}</div></div>`
         : `<small>${escape(t(tap))}</small>`
     }</div>`
     lines.forEach((line, index) => {
       $(screen, `[data-line="${index}"]`).textContent = this.fill(line)
     })
-    this.showImpatient()
     screen.hidden = false
     // A title that came up under a tapping finger stays to be read.
     const hasty = this.hasty
     const shownAt = performance.now()
     const go = (event: Event) => {
-      if (
-        (event.target as Element).closest("[data-language], [data-impatient]")
-      )
-        return
+      if ((event.target as Element).closest("[data-language]")) return
       if (hasty && event.isTrusted && performance.now() - shownAt < ARRIVAL)
         return
       this.tappedAt = performance.now()
@@ -2616,13 +2515,10 @@ export class Story {
           ${canInstall() ? `<button class="ui-button ui-tonal" type="button" data-install>${t("Lägg till på hemskärmen")}</button>` : ""}
           <div class="menu-asides">
             ${languageButton(true)}
-            ${impatientButton(true)}
             <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>${t("Kopiera logg")}</button>
           </div>
-          ${IMPATIENT_NOTE()}
         </div>
       </div>`
-    this.showImpatient()
     $(screen, '[data-go="continue"]').textContent = t("Fortsätt: {chapter}", {
       chapter: chapterName,
     })
@@ -2649,7 +2545,6 @@ export class Story {
   }
 
   async askName() {
-    this.arrive()
     const screen = $(this.root, "[data-screen]")
     screen.innerHTML = `
       <form class="name-card">
@@ -2683,11 +2578,11 @@ export class Story {
 
   /** Plays scenes that run by themselves. A tap goes on to the next one. */
   async film(shots: Shot[]) {
-    this.arrive()
     this.closeLine()
     this.setTask("")
     this.mode("film")
-    this.music("night")
+    // What is already playing goes on, and the night's if nothing is.
+    if (this.mood === "none") this.music("night")
     this.scene.film(true)
     const film = $(this.root, "[data-film]")
     const leave = (event: Event) => {
@@ -2753,7 +2648,7 @@ export class Story {
         const ms = 1300 + shown.length * 45
         sfx("pop", 0.3)
         this.clearBubbles()
-        this.bubble(who, text, ms / this.pace)
+        this.bubble(who, text, ms)
         await wait(ms + 300)
       },
       wait,
@@ -2792,8 +2687,7 @@ export class Story {
   }
 
   end(result: Ending, lines: string[]) {
-    this.arrive()
-    this.music("none")
+    this.music("dawn")
     this.journal.add(`end: ${result}`)
     const suspect = suspected(this.flags)
     const seen = saves.see(result)
@@ -2811,7 +2705,6 @@ export class Story {
           <div class="end-roads" data-roads></div>
           <h2>${t("Förklädet")} <small data-count></small></h2>
           <div data-book></div>
-          <p class="end-note">${t("Det här är en prototyp. Berätta för Claude vilken väg du tog, vem du misstänkte och var det blev segt.")}</p>
         </div>
         <footer class="sheet-foot">
           <button class="ui-button ui-filled ui-primary" type="button" data-again>${t("Börja om från början")}</button>

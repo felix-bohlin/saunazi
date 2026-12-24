@@ -414,7 +414,6 @@ The whole night is playable on the index page.
   - `paths.ts`: the crossroads, who stands with you, and the endings
   - `heat.ts`: how hot it is in a testimony
   - `timeline.ts`: who was behind each sound in the dark
-  - `pace.ts`: impatient mode
   - `thursday.ts`: what the dawn choices led to, a week later
   - `unheard.ts`: dawn and epilogue when Kallfors walks free
   - `shots.ts`: the scenes before the end card, and what is seen in them
@@ -431,7 +430,6 @@ The whole night is playable on the index page.
 - **Heat:** in some testimonies the keeper can throw a little water or a lot. At three they sweat when they lie; at four they all go out to cool off, which counts as a wrong objection. It cools each time the statements start over. In chapter II, heat is what makes Pertti talk and drives Kallfors out; at dawn it cracks him.
 - **Back in the dark:** once Kullberg has told what he knows, and again before dawn, the keeper goes through the sounds from the drill and places everyone. The last to be placed is the keeper.
 - **Music:** quiet at night, and tighter in a testimony the closer it is to being lost. It can be turned off in the menu.
-- **Impatient mode:** chosen on the start page or in the menu. Moves are recorded the same way, so a save works with it on or off.
 - **Saving:** the game saves at the start of every chapter. On a reload, a start menu offers to continue.
 - **URL parameters:**
   - `?from=ch1` … `ch6`, `dawn`, `epilogue`: jump to a chapter with the notebook seeded from earlier chapters

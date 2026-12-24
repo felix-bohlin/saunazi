@@ -82,10 +82,6 @@ _Avoid_: Temperature, pressure
 Whom the keeper says at 23:00 that they believe did it. It colours the night but is never a wrong guess.
 _Avoid_: Accused, culprit
 
-**Impatient mode**:
-"Otåligt läge" in the game. Everything moves faster, and the keeper can skip to the next choice and past puzzles. The story, the choices and the endings are the same.
-_Avoid_: Easy mode, fast forward, speedrun
-
 **Doubt**:
 How much the others have stopped believing the keeper. A lost testimony adds to it, and so do every third wrong guess and some choices. Proving at dawn that Kallfors lied takes some away.
 _Avoid_: Score, health

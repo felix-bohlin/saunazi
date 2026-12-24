@@ -911,8 +911,10 @@ export const ch3 = async (ctx: Ctx) => {
   const aloud = await story.choose(["Läs dikten högt.", "Läs dikten tyst."])
   if (aloud === 1)
     await story.say("vivi", "Nej, läs den högt. Den är väl till mig?")
+  story.music("poem")
   await story.closeup(poem, "Du läser dikten högt, och ingen avbryter dig.")
   story.gain("poem")
+  story.music("night")
   story.sound("log", 0.5)
   await story.wait(1400)
   await story.say(

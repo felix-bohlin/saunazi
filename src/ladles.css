@@ -910,11 +910,6 @@ body {
   padding-inline-start: 1.1rem;
 }
 
-.end-note {
-  font-size: 0.92rem !important;
-  opacity: 0.75;
-}
-
 .end-card,
 .sheet-card {
   display: flex;
@@ -1812,41 +1807,6 @@ span.book-icon {
 
 .moment-actions .ui-primary {
   flex: 1;
-}
-
-/* For the impatient. */
-.ladles-hurry.ui-button {
-  bottom: calc(var(--safe-bottom, 0px) + 0.5rem);
-  display: none;
-  position: absolute;
-  right: 0.5rem;
-  z-index: 5;
-}
-
-.ladles.is-impatient[data-mode="play"]:not(
-    :has(
-      .choices:not(:empty),
-      .ladles-sheet:not([hidden]),
-      .ladles-closeup:not([hidden])
-    )
-  )
-  .ladles-hurry {
-  display: inline-flex;
-}
-
-[data-impatient] b {
-  color: var(--amber);
-}
-
-.impatient-note {
-  color: var(--amber);
-  font-family: var(--serif);
-  font-size: 0.9rem;
-  line-height: 1.35;
-}
-
-.sheet-card .impatient-note {
-  color: inherit;
 }
 
 .menu-asides {

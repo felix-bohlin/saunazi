@@ -311,8 +311,6 @@ export class LadlesScene extends Phaser.Scene {
   private blueLamp!: Phaser.GameObjects.Image
   private ember!: Phaser.GameObjects.Image
   private manual: number | null = null
-  /** How much faster than usual people walk. */
-  pace = 1
   /** Time stands still in the scene, except through `advance`. */
   frozen = false
   /** The view is a film's: in the middle of the screen, with nothing below. */
@@ -1104,7 +1102,7 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   private simulate(dt: number) {
-    stepAll([...this.actors.values()], dt * this.pace)
+    stepAll([...this.actors.values()], dt)
     if (this.swanTarget !== null) {
       const dx = this.swanTarget - this.swan.x
       if (Math.abs(dx) > 0.5)
