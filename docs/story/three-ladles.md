@@ -69,7 +69,7 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 - **Who he is:** 46, a bookkeeper at Hornstulls Bryggeri, with eleven years of Thursdays here. He always sits in the same spot: upper bench, third board from the stove.
 - **His ritual:** when anyone asks "Får jag kasta på?" (may I throw water?), he answers "Tre skopor, inte fler." (Three ladles, no more.) He takes exactly three, then rests in the cooling room with his eyes closed. It's "Agda's rule": she gave it to him his first winter, and he has never broken it.
 - **He never swims.** "I'm a sauna man, not a seal."
-- **Every Thursday he brings the keeper a cinnamon bun** wrapped in bakery paper, with your name written on it in his tidy bookkeeper's hand.
+- **Every Thursday he brings the keeper a cinnamon bun** wrapped in bakery paper, with your name written on it in his tidy bookkeeper's hand. He orders the next one a week ahead and writes the paper in advance: next Thursday's lies in locker 7, with your name on it already.
 - **A running joke he tells about himself:** "Eleven years, nine toes, three ladles." He lost a toe to a skate as a boy.
 - **His secret:** he's in love with Vivi Stern, the singer. Every Thursday he leaves an unsigned poem in her locker. The poems are terrible. He has never spoken to her.
 - **His car:** he drives a Tesla, in 1943, and only the keeper finds the year odd, once, in a thought nobody hears (19:00). Nobody ever says it out loud. Everyone looks down on him for it: Agda pities him, Kullberg draws the line there, Vivi has seen it outside Albatross, Kallfors writes it in the ledger and Pertti spends one precious word on it. He owns up to it ("I bought it before anyone knew"). It can't take the cold, so tonight it's charging at home and he came by bus.
@@ -143,7 +143,7 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 
 ### Else-Marie Bakke, under the deck
 
-- 22, a Norwegian courier. She waits in the crawlspace under the woodshed and watches the bay for Agda's signal. She isn't a bather, and nobody is supposed to know she's there.
+- 23, a Norwegian courier. She waits in the crawlspace under the woodshed and watches the bay for Agda's signal. She isn't a bather, and nobody is supposed to know she's there.
 - **What she heard during the drill:**
   - clogs on the deck
   - the swan hissing
@@ -258,7 +258,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
   - Kallfors takes charge.
   - Title card: _Döden på översta bänken._
 
-### Round 1, 23:00: Ett olyckligt fall (An unfortunate fall)
+### Round 1, 23:00: En olycklig händelse (An unfortunate event)
 
 - **Everyone agrees it was an accident.**
 - **What you find:**
@@ -297,14 +297,14 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 - **The question:** who built a code on a harmless man's habit?
 - **You turn the etiquette into a weapon.** You've learned the sign, so you ask "Får jag kasta på?" and listen to how each person answers.
 - **You remember whose rule it was.** Attila told you in the prologue: "Agda's rule." Then Agda's scarf, read as Morse: "11 ÖVER".
-- **The reveal is a quiet scene on the ice.** Agda: "I've moved forty-one people this year. Tonight eleven more crossed the bay while that man was busy with poor Attila. I'm sorry, dear. I'd do it again."
+- **The reveal is a quiet scene on the ice.** Agda: "I've moved forty-eight people this year. Tonight eleven more crossed the bay while that man was busy with poor Attila. I'm sorry, dear. I'd do it again."
 - **The second reveal:** she was the voice that sent you back inside.
 
 ### Round 6, 05:00: Ordnung
 
 - **The timeline is almost complete.** Only one gap is left: who walked Attila out.
 - **The pieces:** the clogs, the size 46, the ledger written in darkness you created, the scar, the counting.
-- **Then you have to place yourself:** the krona, the lamp kept off until 21:50, your name in the dark, the door you closed again.
+- **Then you have to place yourself:** the krona, the lamp kept off until 21:50, your name in the dark. Whether you went towards the voice or stayed, you did not come, and the lines about it say so ("kom du inte") to be true on both paths.
 
 ### Dawn, 06:00: Kasta på
 
@@ -344,6 +344,8 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 5. **A laugh before the knife.** Every gut punch comes right after a joke.
 6. **Liars are loud and the truth is quiet.** Contradictions get the jarring cut-ins. The two biggest reveals, Attila's poems and Agda on the ice, get silence.
 7. **Guard the name.** Nobody but Attila says the keeper's name until the epilogue.
+8. **What is set up is used.** The last thing Attila says to you is "Vi ses när det blir ljust igen". "En badmästare ser allt men säger inget" comes back when you accuse Kallfors, and at dawn you throw with Attila's own ladle.
+9. **Kallfors never learns who Schwalbe is unless you tell him.** He can sneer at Agda's ages, never at her lamp.
 
 ### Devices
 

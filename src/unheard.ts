@@ -114,7 +114,7 @@ export const empty = async (
   story.clock("19:00")
   await story.closeup(
     bun(story.name),
-    "En kanelbulle i papper från bageriet. Den låg i skåp 7. Attila hade beställt den i förväg, och han ville aldrig ha något i gengäld.",
+    "En kanelbulle i papper från bageriet. Papperet låg i skåp 7, med ditt namn på. Bullen hade Attila beställt i förväg, och han ville aldrig ha något i gengäld.",
   )
   if (kept) {
     scene.put("held_scarf", { x: SPOT.saunaDoor.x + 12, y: SPOT.deck.y - 14 })

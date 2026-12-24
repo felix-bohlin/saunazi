@@ -16,7 +16,7 @@ export const MENUS: Record<string, string> = {
   "Kapitel V": "Chapter V",
   "Tre skopor": "Three ladles",
   "Kapitel VI": "Chapter VI",
-  Ordnung: "Order",
+  Ordnung: "Ordnung",
   Gryning: "Dawn",
   "Kasta på": "Throw water",
   Torsdag: "Thursday",
@@ -208,9 +208,9 @@ export const MENUS: Record<string, string> = {
   "Du har hela förklädet att leta i, och du får bara hjälp om du ber om den.":
     "You have the whole apron to search, and you only get help if you ask for it.",
   "Lyssna på alla först. Sedan börjar den som ljuger svettas. Tryck då på ”Det stämmer inte!” och välj det som motbevisar lögnen.":
-    "Listen to everything first. After that, whoever is lying starts to sweat. Then press “That’s not true!” and choose what disproves the lie.",
+    "Listen to everyone first. After that, whoever is lying starts to sweat. Then tap “That’s not true!” and choose what disproves the lie.",
   "Lyssna noga. Tryck på ”Det stämmer inte!” när någon säger något som inte går ihop med det du vet. Kör du fast trycker du på ”Tänk efter”. Det kostar ingenting.":
-    "Listen carefully. Press “That’s not true!” when someone says something that doesn’t fit with what you know. If you get stuck, press “Think it over”. It costs nothing.",
+    "Listen carefully. Tap “That’s not true!” when someone says something that doesn’t fit with what you know. If you get stuck, tap “Think it over”. It costs nothing.",
   "Det där kan jag inte motbevisa. Jag får lyssna vidare.":
     "I can’t disprove that. I’ll have to keep listening.",
   "Det säger något om {who}, men det motbevisar inte det här.":
@@ -221,14 +221,14 @@ export const MENUS: Record<string, string> = {
     "That is probably true. I’ll have to look for the lie in something else they say.",
   "”{clue}” har med saken att göra, men den andra har inte det.":
     "“{clue}” has to do with it, but the other one doesn’t.",
-  "Hämta en natt": "Fetch a night",
+  "Hämta en natt": "Load a night",
   "Kopiera natten": "Copy the night",
   "Där börjar en ny natt. Vill du fortsätta på den här kopierar du den först. Tryck sedan på ”Hämta en natt” när du har öppnat spelet från hemskärmen.":
-    "A new night begins there. To go on with this one, copy it first. Then press “Fetch a night” once you have opened the game from the home screen.",
+    "A new night begins there. To go on with this one, copy it first. Then tap “Load a night” once you have opened the game from the home screen.",
   "Klistra in natten som du har kopierat": "Paste the night you copied",
   "Det där är ingen natt. Kopiera den en gång till och försök igen.":
     "That is not a night. Copy it once more and try again.",
-  Hämta: "Fetch",
+  Hämta: "Load",
   "Börja om från början": "Start again from the beginning",
   "Du har sett {seen} av {all} slut.": "You have seen {seen} of {all} endings.",
   "{count} av {all}": "{count} of {all}",
@@ -265,7 +265,7 @@ export const MENUS: Record<string, string> = {
   "öl, ören, torsdagar.": "beers, öre, Thursdays.",
   "Hundrafyrtiotre torsdagar": "A hundred and forty-three",
   "har jag inte vågat.": "Thursdays I did not dare.",
-  "Den hundrafyrtiofjärde": "On the next one after that",
+  "Den hundrafyrtiofjärde": "The hundred and forty-fourth",
   "tar jag tre skopor": "I take my three ladles",
   "och tänker på dig.": "and think of you.",
   "En dikt i prydlig handstil": "A poem in neat handwriting",
@@ -335,9 +335,9 @@ export const MENUS: Record<string, string> = {
   "Lite vatten": "A little water",
   "Mycket vatten": "A lot of water",
   "Vem var det du hörde i mörkret?": "Who was it you heard in the dark?",
-  "21:40 ”Bara ett dopp, lilla vän”": "21:40 “Only a dip, dear”",
-  "Och vem hörde ropet, men gick in igen?":
-    "And who heard the shout, but went back in?",
+  "21:40 ”Bara ett dopp, lilla vän”": "21:40 “Just a dip, dear”",
+  "Och vem hörde ropet, men kom inte?":
+    "And who heard the shout, but did not come?",
   "Titta i förklädet, och gå tillbaka när du vet.":
     "Look in the apron, and go back when you know.",
   Statistik: "Statistics",
@@ -349,7 +349,7 @@ export const MENUS: Record<string, string> = {
   "Vad du väljer och var du kör fast skickas till den som gör spelet, liksom fel och det du skriver under ”Något är fel här”. Inget namn skickas, och allt raderas efter 90 dagar.":
     "What you choose and where you get stuck is sent to the maker of the game, and so are errors and what you write under “Something is wrong here”. No name is sent, and it is all deleted after 90 days.",
   "Oj, oj.": "Dear, dear.",
-  "Varmt det är!": "Hot it is!",
+  "Varmt det är!": "Warm it is!",
   "Hm.": "Hm.",
   "Huh!": "Phew!",
   "Klockan elva misstänkte du Agda. Hon hade annat för sig.":

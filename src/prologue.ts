@@ -713,6 +713,11 @@ export const prologue = (ctx: Ctx) => {
           "agda",
           "Badmästarn, klockan är snart halv! Skynda dig till vedboden, annars drar han av på lönen.",
         )
+        // The last he says to the keeper, but for the name.
+        await story.say(
+          "attila",
+          "Jag blundar ju ändå, {name}, så för min del får det gärna bli mörkt. Vi ses när det blir ljust igen.",
+        )
         await story.task("Gå till vedboden och huvudströmbrytaren", SPOT.switch)
       },
     },

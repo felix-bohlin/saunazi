@@ -54,10 +54,10 @@ export const ch4 = async (ctx: Ctx) => {
     searched = true
     await story.task("Gå till skåp 7", SPOT.locker7, { pose: "stand" })
     await story.narrate(
-      "Det är ingen i omklädningsrummet. I skåp 7 ligger Attilas saker kvar, en vikt skjorta och ett paket i papper från bageriet.",
+      "Det är ingen i omklädningsrummet. I skåp 7 ligger Attilas saker kvar, en vikt skjorta och ett slätt papper från bageriet.",
     )
     await story.narrate(
-      "Det står ditt namn på paketet. Det var tänkt till nästa torsdag.",
+      "Det står ditt namn på det redan. Det var tänkt till nästa torsdag.",
     )
     await story.wait(900)
   }
@@ -234,7 +234,11 @@ export const ch4 = async (ctx: Ctx) => {
     if (question === questions[2]) {
       await story.say(
         "kullberg",
-        "Jag var i omklädningsrummet. Jag letade igenom skåpen efter hennes meddelanden, för dem tänkte jag också sälja. Någon kom och hämtade Empsson, och jag vågade inte ens andas. Efter det var det ingen annan där, inte på hela övningen.",
+        "Jag var i omklädningsrummet. Jag letade igenom skåpen efter hennes meddelanden, för dem tänkte jag också sälja.",
+      )
+      await story.say(
+        "kullberg",
+        "Någon kom och hämtade Empsson, och jag vågade inte ens andas. Efter det var det ingen annan där, inte på hela övningen.",
       )
       story.gain("roomEmpty")
       await story.say("elseMarie", "Du er en usling, Kullberg.")
@@ -814,7 +818,7 @@ export const ch6 = async (ctx: Ctx) => {
   await story.darkness(2)
   story.gain("yourPart", true)
   await story.thought(
-    "Du höll pontonen mörk för en krona, och när Attila ropade på dig gick du in igen.",
+    "Du höll pontonen mörk för en krona, och när Attila ropade på dig kom du inte.",
   )
   await story.wait(1200)
   await story.narrate(
