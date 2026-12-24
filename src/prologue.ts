@@ -276,6 +276,7 @@ export const prologue = (ctx: Ctx) => {
           keeper: floor(336),
           people: { agda, kallfors },
         })
+        story.hint("")
         await story.say(
           "kallfors",
           "Badmästarn, får jag tala med er ett ögonblick?",
@@ -968,7 +969,7 @@ export const prologue = (ctx: Ctx) => {
         story.sound("closing")
         await story.say(
           "kallfors",
-          "Mina damer och herrar, nu stänger vi. Ni har tolv minuter på er att klä på er. Jag räknar in alla innan jag låser.",
+          "Mina damer och herrar, nu stänger vi. Ni har tolv minuter på er att klä på er. Jag räknar in alla innan jag låser upp grinden.",
         )
         story.walk("pertti", floor(290), "stand")
         story.walk("vivi", floor(337), "stand", true)

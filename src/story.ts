@@ -15,7 +15,12 @@ import {
   type Happening,
 } from "./paths.ts"
 import type Phaser from "phaser"
-import { GAME_TITLE, THURSDAY, type Chapter } from "./chapters.ts"
+import {
+  GAME_TITLE,
+  NEXT_THURSDAY,
+  THURSDAY,
+  type Chapter,
+} from "./chapters.ts"
 import { Apron, sectionOf, type Section } from "./apron.ts"
 import { Clock } from "./clock.ts"
 import { Deduction } from "./deduction.ts"
@@ -27,6 +32,8 @@ import { buzz } from "./haptics.ts"
 import { handful, nextStep, type Step } from "./help.ts"
 import { ICONS } from "./icons.ts"
 import { canInstall, install } from "./install.ts"
+import { isLarge, toggleLarge } from "./text-size.ts"
+import { copyText } from "./clipboard.ts"
 import { Journal } from "./journal.ts"
 import { chooseLanguage, other, place, t, type Values } from "./language.ts"
 import { Ladle } from "./ladle.ts"
@@ -208,6 +215,9 @@ const signs = (code: string) =>
 /** How long it is dark between two scenes, in ms, as in `.film-frame`. */
 const FILM_CUT = 420
 
+/** How long a screen takes to fade, in ms, as in `.ladles-screen`. */
+const SCREEN_FADE = 450
+
 /** How soon after a tap what comes up under the finger is its own, in ms. */
 const HASTE = 600
 
@@ -294,6 +304,12 @@ const menuRow = (name: string, label: string) =>
 const languageButton = (quiet = false) =>
   `<button class="ui-button ${quiet ? "ui-text ui-small" : "ui-tonal"}" type="button" data-language lang="${other.id}">${other.name}</button>`
 
+/** For a night begun in the browser, once the game is on the home screen. */
+const fetchButton = () =>
+  canInstall()
+    ? ""
+    : `<button class="ui-button ui-text ui-small" type="button" data-fetch>${t("Hämta en natt")}</button>`
+
 type Bubble = { element: HTMLElement; until: number; who: Speaker }
 type Caption = { at: Point | null; element: HTMLElement }
 
@@ -324,6 +340,8 @@ export class Story {
   /** The furthest page of the line that has been shown. */
   private reached = 0
   private boxSize = ""
+  /** Takes away the screen that is fading, if one is. */
+  private fading: (() => void) | null = null
   private taskSpot: Point | null = null
   private words = 0
   private now = 0
@@ -338,6 +356,8 @@ export class Story {
   private steam: Steam | null = null
   /** When the player last tapped to go on, by the page's clock. */
   private tappedAt = -Infinity
+  /** Whether the story waits for something only the player should do. */
+  private byHand = false
   private mood: Mood = "none"
   /** The scene that is playing, and whether it has come to its end. */
   private showing: { ended: boolean } | null = null
@@ -388,11 +408,6 @@ export class Story {
         this.moves.did("pan", `${Math.round(this.scene.pan)}`)
     })
     $(root, "[data-apron]").addEventListener("click", () => this.sheet())
-    // A tap beside a card that is only read closes it, as on any phone.
-    const sheet = $(root, "[data-sheet]")
-    sheet.addEventListener("click", (event) => {
-      if (event.target === sheet && !sheet.dataset.picking) sheet.hidden = true
-    })
     $(root, "[data-panel]").addEventListener("click", (event) => {
       const target = event.target as HTMLElement
       if (target.closest("[data-read-back]")) this.readBack()
@@ -414,11 +429,50 @@ export class Story {
     root.addEventListener("click", (event) => {
       const target = event.target as HTMLElement
       if (target.closest("[data-language]")) this.switchLanguage()
-      if (target.closest("[data-report]")) this.report()
+      if (target.closest("[data-fetch]")) this.fetchNight()
+      if (target.matches("[data-sheet]") && !target.dataset.picking)
+        target.hidden = true
       if (target.closest("[data-install]")) void this.install()
       const button = target.closest<HTMLElement>("[data-copy-log]")
       if (button) void this.copyLog(button)
     })
+    document.addEventListener("keydown", (event) => this.key(event))
+  }
+
+  /** Everything a tap can do that a keyboard does not do by itself. */
+  private key(event: KeyboardEvent) {
+    const { key, target } = event
+    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return
+    const box = $(this.root, "[data-note]")
+    const sheet = $(this.root, "[data-sheet]")
+    if (key === "Escape") {
+      if (!box.hidden) box.hidden = true
+      else if (!sheet.hidden)
+        sheet.querySelector<HTMLElement>("[data-close], [data-cancel]")?.click()
+      else if (this.root.dataset.mode === "play") this.menu()
+      return
+    }
+    // A button that has the focus is pressed by the browser.
+    if ((target as HTMLElement).closest("button, input, textarea, summary"))
+      return
+    if (!box.hidden || !sheet.hidden) return
+    const choices = $(this.root, "[data-choices]")
+    if (choices.classList.contains("is-arriving")) return
+    const buttons = [...choices.querySelectorAll<HTMLElement>("button")]
+    if (/^[1-9]$/.test(key)) {
+      buttons[Number(key) - 1]?.click()
+      return
+    }
+    if (key !== " " && key !== "Enter" && key !== "ArrowRight") return
+    event.preventDefault()
+    const screen = $(this.root, "[data-screen]")
+    if (this.moves.asks("title"))
+      (screen.querySelector<HTMLElement>(".ui-primary") ?? screen).click()
+    else if (this.moves.asks("tap") || this.moves.asks("choice")) {
+      if (this.moves.asks("choice") && buttons.length === 1) buttons[0]?.click()
+      else this.next()
+    } else if (buttons.length === 1) buttons[0]?.click()
+    else if (this.moves.asks("task") && !this.byHand) this.moves.answer("task")
   }
 
   attach(textures: Phaser.Textures.TextureManager) {
@@ -525,7 +579,7 @@ export class Story {
   }
 
   /** Lets the player say what is wrong, marked at the moment they asked to. */
-  private report(at = performance.now()) {
+  private report(at: number) {
     const box = $(this.root, "[data-note]")
     if (!box.hidden) return
     box.innerHTML = `
@@ -740,6 +794,8 @@ export class Story {
 
   date(text: string) {
     $(this.root, "[data-date]").textContent = t(text)
+    // What he says is counted for one night only.
+    if (text === NEXT_THURSDAY) $(this.root, "[data-pertti]").hidden = true
   }
 
   async ticking(from: string, to: string, ms = 1000) {
@@ -901,6 +957,9 @@ export class Story {
     $(sheet, "[data-close]").addEventListener("click", () => {
       sheet.hidden = true
     })
+    // Or the next key would press the button that opened it once more.
+    if (document.activeElement instanceof HTMLElement)
+      document.activeElement.blur()
     return sheet
   }
 
@@ -928,11 +987,15 @@ export class Story {
       `<div class="menu-rows">
         <button class="ui-button ui-tonal menu-sound" type="button" data-mute aria-label="${t("Ljud")}" aria-pressed="${!isMuted()}">${ICONS.soundOn}${ICONS.soundOff}<span></span></button>
         <button class="ui-button ui-tonal menu-sound" type="button" data-music aria-label="${t("Musik")}" aria-pressed="${hasMusic()}">${ICONS.soundOn}${ICONS.soundOff}<span></span></button>
+        ${menuRow("text-size", `${t("Stor text")}<b></b>`)}
         ${menuRow("lines", t("Läs tillbaka"))}
         ${languageButton()}
         ${canInstall() ? menuRow("install", t("Lägg till på hemskärmen")) : ""}
-        ${menuRow("wrong", t("Något är fel här"))}
-        ${menuRow("copy-log", t("Kopiera logg"))}
+        <details class="menu-help">
+          <summary>${t("Felsökning")}</summary>
+          ${menuRow("wrong", t("Något är fel här"))}
+          ${menuRow("copy-log", t("Kopiera logg"))}
+        </details>
       </div>`,
     )
     if (!sheet) return
@@ -954,6 +1017,13 @@ export class Story {
     }
     tell(hasMusic())
     music.addEventListener("click", () => tell(toggleMusic()))
+    const size = $(sheet, "[data-text-size]")
+    const measure = (large: boolean) => {
+      size.setAttribute("aria-pressed", String(large))
+      $(size, "b").textContent = large ? t("på") : t("av")
+    }
+    measure(isLarge())
+    size.addEventListener("click", () => measure(toggleLarge()))
     $(sheet, "[data-lines]").addEventListener("click", () => {
       sheet.hidden = true
       this.readBack()
@@ -997,20 +1067,58 @@ export class Story {
   }
 
   private async install() {
+    // Made before it is asked for, since an iPhone only copies during a tap.
+    const night = saves.saved() ? await saves.pack() : null
     const how = await install()
     if (!how) return
     const box = $(this.root, "[data-note]")
     box.innerHTML = `
       <div class="name-card">
-        <p></p>
+        <p data-how></p>
+        ${night ? `<p>${t("Där börjar en ny natt. Vill du fortsätta på den här kopierar du den först. Tryck sedan på ”Hämta en natt” när du har öppnat spelet från hemskärmen.")}</p>` : ""}
         <div class="report-foot">
-          <button class="ui-button ui-filled ui-primary" type="button" data-drop>${t("Jag förstår")}</button>
+          ${night ? `<button class="ui-button ui-filled ui-primary" type="button" data-pack>${t("Kopiera natten")}</button>` : ""}
+          <button class="ui-button ${night ? "ui-tonal" : "ui-filled ui-primary"}" type="button" data-drop>${t("Jag förstår")}</button>
         </div>
       </div>`
-    $(box, "p").textContent = how
+    $(box, "[data-how]").textContent = how
     box.hidden = false
+    const pack = box.querySelector<HTMLElement>("[data-pack]")
+    pack?.addEventListener("click", async () => {
+      if (await copyText(night ?? "", pack)) pack.textContent = t("Kopierad!")
+    })
     $(box, "[data-drop]").addEventListener("click", () => {
       box.hidden = true
+    })
+  }
+
+  /** Lets the player bring a night they copied somewhere else. */
+  private fetchNight() {
+    const box = $(this.root, "[data-note]")
+    box.innerHTML = `
+      <form class="name-card">
+        <div class="ui-field">
+          <label class="ui-label" for="night-code">${t("Klistra in natten som du har kopierat")}</label>
+          <span class="ui-field-container">
+            <textarea id="night-code" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" required></textarea>
+          </span>
+        </div>
+        <p data-wrong-night hidden>${t("Det där är ingen natt. Kopiera den en gång till och försök igen.")}</p>
+        <div class="report-foot">
+          <button class="ui-button ui-filled ui-primary" type="submit">${t("Hämta")}</button>
+          <button class="ui-button ui-tonal" type="button" data-drop>${t("Avbryt")}</button>
+        </div>
+      </form>`
+    box.hidden = false
+    const input = $<HTMLTextAreaElement>(box, "textarea")
+    input.focus()
+    $(box, "[data-drop]").addEventListener("click", () => {
+      box.hidden = true
+    })
+    $(box, "form").addEventListener("submit", async (event) => {
+      event.preventDefault()
+      if (await saves.unpack(input.value)) location.href = location.pathname
+      else $(box, "[data-wrong-night]").hidden = false
     })
   }
 
@@ -1049,7 +1157,6 @@ export class Story {
           <button class="ui-button ui-filled ui-primary" type="button" data-show disabled></button>
           <button class="ui-button ui-tonal" type="button" data-cancel>${t("Inte än")}</button>
           <button class="ui-button ui-tonal ui-small think" type="button" data-think>${t(HELP)}</button>
-          <button class="ui-button ui-text ui-small copy-log" type="button" data-report>${t("Något är fel")}</button>
         </footer>
       </div>`
     $(sheet, "[data-prompt]").textContent = shownPrompt
@@ -1934,13 +2041,29 @@ export class Story {
     let index = 0
     if (this.typing) clearInterval(this.typing)
     dialog.classList.add("is-typing")
+    // All of it is there from the start, so that no word changes rows.
+    const shown = document.createTextNode("")
+    const rest = document.createElement("span")
+    rest.className = "is-untyped"
+    rest.textContent = text
+    target.append(shown, rest)
+    let pause = 0
     if (this.clockwork.virtual) {
       this.stopTyping()
       return
     }
     this.typing = window.setInterval(() => {
+      if (pause-- > 0) return
+      const from = index
       index += 2
-      target.textContent = text.slice(0, index)
+      // A breath after a sentence, and a shorter one after a comma.
+      const stop = /[,.!?…](?=\s)/.exec(text.slice(from, index + 1))
+      if (stop) {
+        index = from + stop.index + 1
+        pause = stop[0] === "," ? 3 : 7
+      }
+      shown.data = text.slice(0, index)
+      rest.textContent = text.slice(index)
       if (index >= text.length) this.stopTyping()
     }, 28)
   }
@@ -1960,6 +2083,7 @@ export class Story {
 
   private next() {
     if (this.steam?.covers) return
+    this.tappedAt = performance.now()
     // With the answers up, a tap leafs through the line they are about.
     if (this.moves.asks("choice")) {
       if (this.pages.length > 1)
@@ -1972,7 +2096,6 @@ export class Story {
     }
     const more = this.page < this.pages.length - 1
     const reading = $(this.root, "[data-closeup]").hidden
-    this.tappedAt = performance.now()
     if (more && reading && this.moves.asks("tap")) this.turnTo(this.page + 1)
     else this.moves.answer("tap")
   }
@@ -2383,7 +2506,9 @@ export class Story {
       toss,
     )
     this.autoplay(toss, 200)
+    this.byHand = measured
     const force = Number(await this.moves.ask("task", "throw water")) || 1
+    this.byHand = false
     this.journal.add(`> throws ${force}`)
     ladle.close()
     box.innerHTML = ""
@@ -2456,23 +2581,23 @@ export class Story {
 
   async title(lines: string[], tap = "Tryck för att fortsätta", kind = "") {
     this.journal.add(`title: ${lines.join(" / ")}`)
-    const screen = $(this.root, "[data-screen]")
+    const screen = this.openScreen()
     screen.innerHTML = `<div class="title-card" data-kind="${kind}">${lines
       .map((_, index) => `<p data-line="${index}"></p>`)
       .join("")}${
       kind === "cover"
-        ? `<div class="menu-actions"><button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button><div class="menu-asides">${languageButton(true)}</div></div>`
+        ? `<div class="menu-actions"><button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button><div class="menu-asides">${languageButton(true)}${fetchButton()}</div></div>`
         : `<small>${escape(t(tap))}</small>`
     }</div>`
     lines.forEach((line, index) => {
       $(screen, `[data-line="${index}"]`).textContent = this.fill(line)
     })
-    screen.hidden = false
     // A title that came up under a tapping finger stays to be read.
     const hasty = this.hasty
     const shownAt = performance.now()
     const go = (event: Event) => {
-      if ((event.target as Element).closest("[data-language]")) return
+      if ((event.target as Element).closest("[data-language], [data-fetch]"))
+        return
       if (hasty && event.isTrusted && performance.now() - shownAt < ARRIVAL)
         return
       this.tappedAt = performance.now()
@@ -2482,9 +2607,34 @@ export class Story {
     const rest = kind === "cover" ? this.simmer(screen) : null
     this.autoplay(() => screen.click(), 150)
     await this.moves.ask("title", lines.join(" / "))
-    rest?.()
     screen.removeEventListener("click", go)
-    screen.hidden = true
+    this.fadeScreen(rest)
+  }
+
+  private openScreen() {
+    const screen = $(this.root, "[data-screen]")
+    this.fading?.()
+    screen.hidden = false
+    return screen
+  }
+
+  /** Lets what comes next show through, rather than cutting to it. */
+  private fadeScreen(rest: (() => void) | null) {
+    const screen = $(this.root, "[data-screen]")
+    const gone = () => {
+      if (this.fading !== gone) return
+      this.fading = null
+      rest?.()
+      screen.classList.remove("is-leaving")
+      screen.hidden = true
+    }
+    this.fading = gone
+    if (this.auto || this.clockwork.virtual) {
+      gone()
+      return
+    }
+    screen.classList.add("is-leaving")
+    setTimeout(gone, SCREEN_FADE)
   }
 
   /** Lets the sauna be seen behind the screen, with steam now and then. */
@@ -2503,7 +2653,7 @@ export class Story {
   }
 
   async startMenu(chapterName: string, before: string[]) {
-    const screen = $(this.root, "[data-screen]")
+    const screen = this.openScreen()
     screen.innerHTML = `
       <div class="title-card" data-kind="menu">
         <p>${t(GAME_TITLE)}</p>
@@ -2515,7 +2665,6 @@ export class Story {
           ${canInstall() ? `<button class="ui-button ui-tonal" type="button" data-install>${t("Lägg till på hemskärmen")}</button>` : ""}
           <div class="menu-asides">
             ${languageButton(true)}
-            <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>${t("Kopiera logg")}</button>
           </div>
         </div>
       </div>`
@@ -2527,7 +2676,6 @@ export class Story {
       p.textContent = t(line)
       $(screen, ".menu-recap").append(p)
     }
-    screen.hidden = false
     this.autoplay(() => $(screen, '[data-go="continue"]').click(), 150)
     const rest = this.simmer(screen)
     const choice = await new Promise<string>((resolve) =>
@@ -2536,16 +2684,21 @@ export class Story {
           "[data-go]",
         )
         if (!button) return
-        resolve(button.dataset.go ?? "")
+        const { go = "" } = button.dataset
+        if (go === "restart" && !button.dataset.sure) {
+          button.dataset.sure = "true"
+          button.textContent = t("Säkert? Natten du spelar försvinner.")
+          return
+        }
+        resolve(go)
       }),
     )
-    rest()
-    screen.hidden = true
+    this.fadeScreen(rest)
     return choice
   }
 
   async askName() {
-    const screen = $(this.root, "[data-screen]")
+    const screen = this.openScreen()
     screen.innerHTML = `
       <form class="name-card">
         <p>${escape(t("Du är badmästare på Hornstulls Bad & Bastu. Du ser till att kaminen är varm, att vattnet är kallt och att alla följer reglerna."))}</p>
@@ -2558,7 +2711,6 @@ export class Story {
         </div>
         <button class="ui-button ui-filled ui-primary" type="submit">${t("Det är jag")}</button>
       </form>`
-    screen.hidden = false
     const form = $<HTMLFormElement>(screen, "form")
     const input = $<HTMLInputElement>(screen, "input")
     input.focus()
@@ -2571,7 +2723,7 @@ export class Story {
     })
     const name = await this.moves.ask("name", "name")
     input.blur()
-    screen.hidden = true
+    this.fadeScreen(null)
     this.name = name
     return name
   }
@@ -2692,7 +2844,7 @@ export class Story {
     const suspect = suspected(this.flags)
     const seen = saves.see(result)
     const marks = saves.crossroads()
-    const screen = $(this.root, "[data-screen]")
+    const screen = this.openScreen()
     screen.innerHTML = `
       <div class="end-card">
         <header class="sheet-head">
@@ -2702,14 +2854,13 @@ export class Story {
           <p class="end-seen" data-seen></p>
           <div class="end-lines" data-lines></div>
           <h2>${t("Vägskälen")}</h2>
+          <p data-more>${t("Gå tillbaka till ett vägskäl och välj annorlunda, så slutar natten kanske på ett annat sätt.")}</p>
           <div class="end-roads" data-roads></div>
           <h2>${t("Förklädet")} <small data-count></small></h2>
           <div data-book></div>
         </div>
-        <footer class="sheet-foot">
-          <button class="ui-button ui-filled ui-primary" type="button" data-again>${t("Börja om från början")}</button>
-          <button class="ui-button ui-text ui-small copy-log" type="button" data-report>${t("Något är fel")}</button>
-          <button class="ui-button ui-text ui-small copy-log" type="button" data-copy-log>${t("Kopiera logg")}</button>
+        <footer class="sheet-foot end-foot">
+          <button class="ui-button ui-tonal" type="button" data-again>${t("Börja om från början")}</button>
         </footer>
       </div>`
     $(screen, "[data-heading]").textContent = t(ENDINGS[result])
@@ -2726,8 +2877,9 @@ export class Story {
       all: Object.keys(ENTRIES).length,
       count: this.book.length,
     })
+    $(screen, "[data-more]").hidden =
+      seen.length === Object.keys(ENDINGS).length
     this.showBook(screen, undefined)
-    screen.hidden = false
     $(screen, "[data-again]").addEventListener("click", () => {
       saves.forget()
       location.href = location.pathname
@@ -2739,7 +2891,7 @@ export class Story {
         const mark = marks[at]
         if (mark) {
           const button = document.createElement("button")
-          button.className = "ui-button ui-tonal"
+          button.className = "ui-button ui-filled ui-primary"
           button.dataset.back = at
           button.type = "button"
           button.textContent = t("Gå tillbaka hit")
