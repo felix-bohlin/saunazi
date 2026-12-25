@@ -308,7 +308,7 @@ export const prologue = (ctx: Ctx) => {
           "agda",
           "Tryck på Agda för att titta närmare på henne",
         )
-        story.hint(
+        await story.freeLook(
           "Tryck på någon för att titta närmare på dem. Dra med fingret för att se dig omkring.",
         )
       },
@@ -371,7 +371,6 @@ export const prologue = (ctx: Ctx) => {
           onward: true,
           people: { agda, kallfors },
         })
-        story.hint("")
         await story.say(
           "kallfors",
           "Badmästarn, får jag tala med er ett ögonblick?",
