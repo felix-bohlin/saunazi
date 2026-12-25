@@ -81,6 +81,8 @@ That takes a screenshot of the moment the log was copied and of every note in th
 
 ## Deploy
 
+Run `pnpm check` before opening a pull request, since GitHub does not check it. To have it checked there anyway, run the CI workflow on its branch by hand.
+
 Every push to `main` deploys to Cloudflare once the checks pass (the last step in `.github/workflows/ci.yml`). It needs the repository secrets `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `PIN_PEPPER`, under Settings → Secrets and variables → Actions.
 
 `DEV_KEY` is optional, and opens [/dev](#statistics-and-dev).
