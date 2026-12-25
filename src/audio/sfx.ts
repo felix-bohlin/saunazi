@@ -14,6 +14,7 @@ export type SfxName =
   | "cry"
   | "closing"
   | "creak"
+  | "dread"
   | "drip"
   | "faint"
   | "fanfare"
@@ -800,6 +801,49 @@ export const SFX: Record<SfxName, Play> = {
       pan,
       release: 0.5,
     })
+  },
+  /** Dun, dun, duuun. Low strings, with enough above them for a phone. */
+  dread: (synth, at, amount, pan) => {
+    for (const [offset, midi, long, gain] of [
+      [0, 50, 0.2, 0.7],
+      [0.55, 50, 0.2, 0.8],
+      [1.15, 44, 1.5, 1],
+    ] as const) {
+      const last = long > 1
+      for (const [above, part] of [
+        [0, 0.15],
+        [12, 0.07],
+        // The last one has a note on top that does not belong there.
+        [last ? 18 : 19, last ? 0.045 : 0.025],
+      ] as const)
+        for (const detune of [-7, 7])
+          synth.tone({
+            at: at + offset,
+            attack: 0.02,
+            decay: long,
+            detune,
+            duration: long,
+            filter: { freq: 1500, to: last ? 380 : 700, type: "lowpass" },
+            from: midiToHz(midi + above),
+            gain: part * gain * amount,
+            pan,
+            release: last ? 1.1 : 0.15,
+            sustain: 0.45,
+            ...(last && { vibrato: { depth: 12, rate: 4.5 } }),
+            wave: "sawtooth",
+          })
+      synth.tone({
+        at: at + offset,
+        attack: 0.005,
+        decay: 0.3,
+        duration: 0.35,
+        from: 110,
+        gain: 0.22 * gain * amount,
+        pan,
+        sustain: 0.05,
+        to: 48,
+      })
+    }
   },
   sparkle: (synth, at, _amount, pan) =>
     [84, 88, 91, 96].forEach((midi, index) =>
