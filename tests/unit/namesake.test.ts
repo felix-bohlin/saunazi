@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { introduced, mistakable, namesake, remark } from "../../src/namesake.ts"
+import {
+  introduced,
+  mistakable,
+  namesake,
+  remark,
+  welcome,
+} from "../../src/namesake.ts"
 
 describe("namesake", () => {
   it("knows a name however it is typed", () => {
@@ -39,5 +45,27 @@ describe("mistakable", () => {
     expect(mistakable("Vivi")).toBe(true)
     expect(mistakable("Tesla")).toBe(false)
     expect(mistakable("Saga")).toBe(false)
+  })
+})
+
+const first = (name: string) => welcome(name)[0]?.text
+
+describe("welcome", () => {
+  it("greets the regulars", () => {
+    expect(first("andreas")).toContain("Tesla")
+    expect(first("Ida Berg")).toContain("stilig")
+    expect(first("JULIA")).toContain("hund")
+    for (const name of ["Zvjezda", "Zvjezdana", "Zvezdana"])
+      expect(first(name), name).toContain("Dobro veče")
+  })
+
+  it("leaves everyone else alone", () => {
+    for (const name of ["Saga", "Attila", "Andrea", "Juliana", "Ida-Li", ""])
+      expect(welcome(name), name).toEqual([])
+  })
+
+  it("has only Attila say the name", () => {
+    for (const name of ["Andreas", "Ida", "Julia", "Zvjezda"])
+      for (const { text } of welcome(name)) expect(text).not.toContain(name)
   })
 })

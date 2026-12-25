@@ -354,6 +354,27 @@ test("someone who shares a name with a guest is told apart from them", async ({
     .toContain("Det är mitt namn också. Nu är det bara jag som svarar på det.")
 })
 
+test("a regular is greeted in their own way by everyone on the deck", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=19:00&name=Zvjezdana")
+  const text = page.locator("[data-text]")
+  const name = page.locator("[data-name]")
+  for (const [who, line] of [
+    ["Attila", "Dobro veče! Baš mi je drago što te vidim!"],
+    ["Agda", "Dobro nam došla, zvijezdo naša!"],
+    ["Kallfors", "Jedan, dva, tri … Živjeli!"],
+  ] as const) {
+    await expect(async () => {
+      if ((await text.textContent()) !== line)
+        await page.locator("[data-panel]").click({ timeout: 500 })
+      await expect(text).toHaveText(line, { timeout: 50 })
+    }).toPass({ intervals: [50], timeout: 30_000 })
+    await expect(name).toContainText(who)
+  }
+})
+
 test("a changed story stops where the old moves no longer fit", async ({
   page,
 }, info) => {

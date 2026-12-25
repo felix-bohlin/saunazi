@@ -1597,6 +1597,26 @@ export const STORY: Record<string, string> = {
   "Kling? Det är ju jag som heter Kling.":
     "Kling? But I’m the one called Kling.",
 
+  // The regulars in namesake.ts
+  "Jag hörde att du har köpt en Tesla. Jag beklagar.":
+    "I heard you bought a Tesla. My condolences.",
+  "Med flit, lilla vän?": "On purpose, dear?",
+  "Den får inte stå vid min ponton.": "It is not to be parked by my pontoon.",
+  "Vilken stilig karl du är gift med! Bra valt.":
+    "What a handsome husband you have! Well chosen.",
+  "En sådan ser man inte varje torsdag, lilla vän.":
+    "You don’t see one like that every Thursday, dear.",
+  "Mycket stilig. Det är antecknat.": "Very handsome. It has been noted.",
+  "Hur mår din hund? Är den fortfarande deprimerad?":
+    "How is your dog doing? Is it still depressed?",
+  "Stackars liten. Klappa den från mig.": "Poor thing. Give it a pat from me.",
+  "Hundar får inte vara på pontonen. Men den kan få ett undantag.":
+    "Dogs are not allowed on the pontoon. But I can make an exception for that one.",
+  "Dobro veče! Baš mi je drago što te vidim!":
+    "Dobro veče! Baš mi je drago što te vidim!",
+  "Dobro nam došla, zvijezdo naša!": "Dobro nam došla, zvijezdo naša!",
+  "Jedan, dva, tri … Živjeli!": "Jedan, dva, tri … Živjeli!",
+
   // What they add when they are asked for more, and say the next time around.
   "Tre skopor, badmästarn. Som han brukar. Det vet ni ju redan.":
     "Three ladles, keeper. As he always does. You know that already.",

@@ -1,3 +1,5 @@
+import type { Remark } from "./story.ts"
+
 /** Everyone and everything in the story that a keeper can be named after. */
 const NAMES = {
   agda: ["agda", "wallin"],
@@ -24,12 +26,16 @@ const plain = (word: string) =>
     .normalize("NFD")
     .replace(/[^\p{L}]/gu, "")
 
+/** Whether any of the names is the keeper's, or a part of it. */
+const answersTo = (name: string) => {
+  const words = [plain(name), ...name.split(/\s+/).map(plain)]
+  return (names: string[]) => names.some((each) => words.includes(each))
+}
+
 /** Whom the keeper shares a name with, if anyone. */
 export const namesake = (name: string): Namesake | undefined => {
-  const words = [plain(name), ...name.split(/\s+/).map(plain)]
-  return (Object.keys(NAMES) as Namesake[]).find((id) =>
-    NAMES[id].some((each) => words.includes(each)),
-  )
+  const goesBy = answersTo(name)
+  return (Object.keys(NAMES) as Namesake[]).find((id) => goesBy(NAMES[id]))
 }
 
 const MINE_TOO = "Det är mitt namn. Men det är någon annans också."
@@ -131,3 +137,76 @@ const LISTED = new Set<Namesake | undefined>([
 
 /** Whether the keeper could be taken for someone else in a list of names. */
 export const mistakable = (name: string) => LISTED.has(namesake(name))
+
+/**
+ * Regulars who are not in the story, and what those on the deck say when they
+ * come at seven. Only Attila knows their names, so the others never say them.
+ */
+const REGULARS: { lines: Remark[]; names: string[] }[] = [
+  {
+    lines: [
+      {
+        feeling: "sad",
+        text: "Jag hörde att du har köpt en Tesla. Jag beklagar.",
+        who: "attila",
+      },
+      { text: "Med flit, lilla vän?", who: "agda" },
+      {
+        feeling: "smug",
+        text: "Den får inte stå vid min ponton.",
+        who: "kallfors",
+      },
+    ],
+    names: ["andreas"],
+  },
+  {
+    lines: [
+      {
+        feeling: "happy",
+        text: "Vilken stilig karl du är gift med! Bra valt.",
+        who: "attila",
+      },
+      { text: "En sådan ser man inte varje torsdag, lilla vän.", who: "agda" },
+      {
+        feeling: "smug",
+        text: "Mycket stilig. Det är antecknat.",
+        who: "kallfors",
+      },
+    ],
+    names: ["ida"],
+  },
+  {
+    lines: [
+      {
+        feeling: "sad",
+        text: "Hur mår din hund? Är den fortfarande deprimerad?",
+        who: "attila",
+      },
+      { text: "Stackars liten. Klappa den från mig.", who: "agda" },
+      {
+        text: "Hundar får inte vara på pontonen. Men den kan få ett undantag.",
+        who: "kallfors",
+      },
+    ],
+    names: ["julia"],
+  },
+  {
+    // In Serbian, whatever language the night is told in.
+    lines: [
+      {
+        feeling: "happy",
+        text: "Dobro veče! Baš mi je drago što te vidim!",
+        who: "attila",
+      },
+      { text: "Dobro nam došla, zvijezdo naša!", who: "agda" },
+      { feeling: "smug", text: "Jedan, dva, tri … Živjeli!", who: "kallfors" },
+    ],
+    names: ["zvjezda", "zvjezdana", "zvezda", "zvezdana"],
+  },
+]
+
+/** How a regular is greeted, if the keeper has the name of one. */
+export const welcome = (name: string): Remark[] => {
+  const goesBy = answersTo(name)
+  return REGULARS.find(({ names }) => goesBy(names))?.lines ?? []
+}
