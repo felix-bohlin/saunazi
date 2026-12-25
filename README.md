@@ -35,6 +35,12 @@ Only what is shown is translated (`t` in `src/language.ts`, and `fill` in the st
 
 The game follows the browser the first time: Swedish for Swedish browsers, English for all others. The player can switch on the title screen, in the start menu and in the menu.
 
+## Faces
+
+Everything that is said comes with a face, or with one for each part of the line: `story.say("agda", "Tre skopor, inte fler,‖ lilla vän.", ["calm", "surprised"])`. The parts are what is between the silences of a line (`‖`), or its sentences if it has none, and the last face stays. The English has to have as many parts, which a test looks after. `src/feelings.ts` lists the feelings, `scripts/art/faces.ts` draws them, and `src/portrait.ts` moves the mouth to the letters.
+
+In a testimony no face may tell who lies, so the nervous ones are not allowed there. The sweat is for that.
+
 ## Shouts
 
 Five characters lose their manner of speaking once each in the night, and shout in plain words with an animated face that goes too far (`story.outburst`, `src/shouts.ts`). It is only funny while it is rare, so a test holds everyone to one. The faces are drawn in `scripts/art/expressions.ts`, along with some that are not in the night.
