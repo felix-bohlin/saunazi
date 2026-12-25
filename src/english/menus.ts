@@ -263,7 +263,7 @@ export const MENUS: Record<string, string> = {
   "HORNSTULLS BAGERI": "HORNSTULL BAKERY",
   "Frusna fotspår på däcket fram till stegen":
     "Frozen footprints on the deck, leading to the ladder",
-  "Empsson. Tre skopor. Kör Tesla.": "Empsson. Three ladles. Drives a Tesla.",
+  "Empsson. Tre skopor. Dyr cykel.": "Empsson. Three ladles. Costly bicycle.",
   "Kullberg. Två skopor. Pratar.": "Kullberg. Two ladles. Talks.",
   "Mäkelä. Fyra skopor. Tiger.": "Mäkelä. Four ladles. Silent.",
   "Stern. Inga skopor.": "Stern. No ladles.",

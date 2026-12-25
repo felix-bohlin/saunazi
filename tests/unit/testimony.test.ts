@@ -11,7 +11,7 @@ const LIE: Contradiction = {
 }
 const LAST: Contradiction = { at: 2, evidence: ["gate"], final: true }
 const WRONG: EntryId = "bun"
-const BOOK: EntryId[] = ["agdaRule", "bun", "gate", "printsTwo", "tesla"]
+const BOOK: EntryId[] = ["agdaRule", "bun", "gate", "printsTwo", "raceBicycle"]
 const SOFT = 1
 const HARD = 2
 

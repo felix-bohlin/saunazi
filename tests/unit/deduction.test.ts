@@ -3,14 +3,20 @@ import { Deduction } from "../../src/deduction.ts"
 import type { Level } from "../../src/level.ts"
 import type { EntryId } from "../../src/notebook.ts"
 
-const BOOK: EntryId[] = ["attilaToes", "bun", "krona", "printsBare", "tesla"]
+const BOOK: EntryId[] = [
+  "attilaToes",
+  "bun",
+  "krona",
+  "printsBare",
+  "raceBicycle",
+]
 
 /** Plays a deduction as the story does, asking before each pair. */
 const deduce = (level: Level) => {
   const deduction = new Deduction(
     "printsBare",
     ["nineToes", "attilaToes"],
-    ["tesla"],
+    ["raceBicycle"],
   )
   const ask = () => deduction.ask(level, BOOK)
   return {
@@ -59,9 +65,9 @@ describe("Deduction", () => {
 
   it("does not count a good idea as wrong, whatever it is put with", () => {
     const { ask, join } = deduce(2)
-    const hunch = { id: "tesla", kind: "hunch" }
-    expect(join("printsBare", "tesla")).toEqual(hunch)
-    expect(join("tesla", "bun")).toEqual(hunch)
+    const hunch = { id: "raceBicycle", kind: "hunch" }
+    expect(join("printsBare", "raceBicycle")).toEqual(hunch)
+    expect(join("raceBicycle", "bun")).toEqual(hunch)
     expect(ask()).not.toHaveProperty("step")
   })
 

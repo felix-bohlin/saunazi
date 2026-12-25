@@ -1,7 +1,7 @@
 import type { EntryId } from "./notebook.ts"
 import { decode, encode, fingerprint, type Move, type Run } from "./tape.ts"
 
-/** Ids from before people were renamed, which saves and old logs still have. */
+/** Ids from before people and things were renamed, which saves and old logs still have. */
 const RENAMED: Record<string, string> = {
   andreas: "attila",
   andreasCounts: "attilaCounts",
@@ -17,6 +17,7 @@ const RENAMED: Record<string, string> = {
   olsson: "kling",
   perfectSchwalbe: "perfectEisvogel",
   poemsAndreas: "poemsAttila",
+  tesla: "raceBicycle",
 }
 
 const renamed = (id: string) => RENAMED[id] ?? id
@@ -116,10 +117,12 @@ export const askedBefore = (prompt: string) => {
   return asked
 }
 
-const SPEAKER = /^(\S+ (?:look at )?)(andreas|gustav|kari|olsson)(?=:)/
+/** Those whose old names are ordinary words, so only a speaker is renamed. */
+const PEOPLE = ["andreas", "gustav", "kari", "olsson"]
+const SPEAKER = new RegExp(`^(\\S+ (?:look at )?)(${PEOPLE.join("|")})(?=:)`)
 const CLUE = new RegExp(
   `\\b(${Object.keys(RENAMED)
-    .filter((id) => /[A-Z]/.test(id))
+    .filter((id) => !PEOPLE.includes(id))
     .join("|")})\\b`,
   "g",
 )

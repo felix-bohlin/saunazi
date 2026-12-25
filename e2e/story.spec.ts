@@ -281,7 +281,7 @@ test("clues are held up in the places they are asked for", async ({ page }) => {
   await pick("printsBare")
   await expect(held).toHaveText([/Spår av bara fötter/, "Välj en till"])
   await expect(join).toBeDisabled()
-  await pick("tesla")
+  await pick("raceBicycle")
   await expect(join).toBeEnabled()
   // Another takes the last place, and the first stays where it is.
   await pick("nineToes")
@@ -1896,10 +1896,10 @@ test.describe("how hard it is", () => {
     }
     await objects(page)
     await expect(page.locator("[data-hint]")).toBeHidden()
-    await show(page, "tesla")
+    await show(page, "raceBicycle")
     await objects(page)
     await expect(page.locator("[data-hint]")).toContainText("Halkade han")
-    await show(page, "tesla")
+    await show(page, "raceBicycle")
     await objects(page)
     await expect
       .poll(() => page.locator("[data-entry]").count())
@@ -1910,7 +1910,7 @@ test.describe("how hard it is", () => {
     await tapOn(page, ".sheet-actions .think")
     const join = page.locator("[data-show]")
     await pick(page, "printsBare")
-    await pick(page, "tesla")
+    await pick(page, "raceBicycle")
     await join.click()
     await tapOn(page, ".sheet-actions .think")
     await expect(page.locator('[aria-pressed="true"][data-entry]')).toHaveCount(
@@ -1938,7 +1938,7 @@ test.describe("how hard it is", () => {
       await next(page)
     }
     await objects(page)
-    await show(page, "tesla")
+    await show(page, "raceBicycle")
     await objects(page)
     await expect(page.locator("[data-hint]")).toBeHidden()
     const { level, ...before } = await saved(page)
