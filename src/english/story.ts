@@ -108,8 +108,8 @@ export const STORY: Record<string, string> = {
   "Det säger de allihop, lilla vän.": "That’s what they all say, dear.",
   "Det är 1943. Jag är ganska säker på att det inte borde finnas några Teslor än. Men ingen annan säger något, och jag är bara badmästare.":
     "It’s 1943. I’m fairly sure there shouldn’t be any Teslas yet. But nobody else is saying anything, and I’m only the keeper.",
-  "Elva år, nio tår och tre skopor, så brukar jag säga. Ska vi gå in?":
-    "Eleven years, nine toes and three ladles, as I like to say. Shall we go in?",
+  "Ska vi gå in i värmen? Jag har bara nio tår kvar, och dem vill jag behålla.":
+    "Shall we go in where it’s warm? I only have nine toes left, and I’d like to keep them.",
   "Blir det inget dopp i kväll heller, herr Empsson?":
     "No swim tonight either, Mr Empsson?",
   "Då går vi in, herr Empsson.": "In we go, then, Mr Empsson.",
@@ -454,8 +454,8 @@ export const STORY: Record<string, string> = {
     "There were two sets of prints to the ladder. One was barefoot, with four toes on the left foot. The other wore big clogs, and walked both there and back.",
   "Vem var det som gick barfota? Välj två ledtrådar.":
     "Who was barefoot? Choose two clues.",
-  "Den som gick barfota hade fyra tår på vänsterfoten. Vem här brukar skryta med hur många tår han har?":
-    "Whoever was barefoot had four toes on the left foot. Who here likes to boast about how many toes he has?",
+  "Den som gick barfota hade fyra tår på vänsterfoten. Vem här saknar en tå?":
+    "Whoever was barefoot had four toes on the left foot. Who here is missing a toe?",
   "Den som hade träskor gick tillbaka. Var är den personen nu? Välj två ledtrådar.":
     "The one in clogs walked back. Where is that person now? Choose two clues.",
   "Grinden var låst under hela övningen, så ingen har kunnat gå i land.":

@@ -463,7 +463,7 @@ export const prologue = (ctx: Ctx) => {
         story.gain("tesla", true)
         await story.say(
           "attila",
-          "Elva år, nio tår och tre skopor, så brukar jag säga. Ska vi gå in?",
+          "Ska vi gå in i värmen? Jag har bara nio tår kvar, och dem vill jag behålla.",
           "happy",
         )
         story.gain("nineToes", true)
