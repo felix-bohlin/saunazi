@@ -167,7 +167,9 @@ const SHADE_ZOOM = 6
 const FOLDS = 1.9
 const TURNS = 0.8
 
-export type Shade = "empty" | "folded" | "open" | "turned"
+export type Shade = "empty" | "folded" | "open" | "turned" | "watching"
+/** With nothing in his hands, as he is before the story gets that far. */
+const BARE: Shade[] = ["empty", "watching"]
 const BEYOND = 240
 
 /** How a place is drawn: what is behind people, and what is in front. */
@@ -429,6 +431,9 @@ export class LadlesScene extends Phaser.Scene {
   private shadow: { fold: number; pose: Shade; turn: number } | null = null
   private shade!: Phaser.GameObjects.Graphics
   private shadeGlow!: Phaser.GameObjects.Graphics
+  /** In front of all of it, for when the view fades to black. */
+  private curtain!: Phaser.GameObjects.Rectangle
+  private veiling = { seconds: 1, to: 0 }
   private zoom = ZOOM
   private glasses!: Phaser.GameObjects.Graphics
   private hotspot: Point | null = null
@@ -619,6 +624,11 @@ export class LadlesScene extends Phaser.Scene {
         .fillStyle(0x4f86d8, 0.045)
         .fillCircle(SHADE_X, FLOOR_Y - 18, radius)
     this.shade = this.add.graphics().setDepth(22)
+    this.curtain = this.add
+      .rectangle(0, -BEYOND, WIDTH, HEIGHT + BEYOND * 2, 0x020308)
+      .setOrigin(0, 0)
+      .setDepth(23)
+      .setAlpha(0)
     this.snow = this.add.graphics().setDepth(DEPTH.marker)
     this.cameras.main
       .setBounds(0, -BEYOND, WIDTH, HEIGHT + BEYOND * 2)
@@ -1069,6 +1079,19 @@ export class LadlesScene extends Phaser.Scene {
     crackle(this.lit && !this.listening)
   }
 
+  /** Fades the whole view to black, or back from it. */
+  veil(on: boolean, seconds: number) {
+    this.veiling = { seconds, to: on ? 1 : 0 }
+  }
+
+  private moveVeil(dt: number) {
+    const { seconds, to } = this.veiling
+    const left = to - this.curtain.alpha
+    if (!left) return
+    const step = Math.min(Math.abs(left), dt / seconds)
+    this.curtain.setAlpha(this.curtain.alpha + Math.sign(left) * step)
+  }
+
   setBlueLamp(on: boolean) {
     this.blueLamp.setVisible(on)
   }
@@ -1443,9 +1466,9 @@ export class LadlesScene extends Phaser.Scene {
     // Whoever is not there yet is seen as they are, and not on the way to it.
     if (!pose || !this.shadow)
       this.shadow = pose && {
-        fold: pose === "open" || pose === "empty" ? 0 : 1,
+        fold: pose === "open" || BARE.includes(pose) ? 0 : 1,
         pose,
-        turn: pose === "turned" ? 1 : 0,
+        turn: pose === "turned" || pose === "watching" ? 1 : 0,
       }
     if (this.shadow && pose) this.shadow.pose = pose
     this.shadeGlow.setVisible(pose !== null)
@@ -1456,8 +1479,9 @@ export class LadlesScene extends Phaser.Scene {
   private moveShade(dt: number) {
     const { shadow } = this
     if (!shadow || shadow.pose === "open" || shadow.pose === "empty") return
-    if (shadow.fold < 1) shadow.fold = Math.min(1, shadow.fold + dt / FOLDS)
-    else if (shadow.pose === "turned" && shadow.turn < 1)
+    if (shadow.fold < 1 && !BARE.includes(shadow.pose))
+      shadow.fold = Math.min(1, shadow.fold + dt / FOLDS)
+    else if (shadow.pose !== "folded" && shadow.turn < 1)
       shadow.turn = Math.min(1, shadow.turn + dt / TURNS)
     else return
     this.drawShade()
@@ -1477,9 +1501,9 @@ export class LadlesScene extends Phaser.Scene {
     // He looks down at what he does, and up again when it is done.
     const down = fold > 0.1 && fold < 1 ? 1 : 0
     const top = FLOOR_Y - 37 + down
-    g.fillRect(x - (face < 0 ? 4 : 3), top + 1, 6, 7)
+    g.fillRect(x - 3, top + 1, 6, 7)
     g.fillRect(x - 2, top, 4, 1)
-    if (face) g.fillRect(face > 0 ? x + 3 : x - 5, top + 4, 1, 2)
+    if (face) g.fillRect(face > 0 ? x + 3 : x - 4, top + 4, 1, 2)
     g.fillRect(x - 1, FLOOR_Y - 29, 3, 2)
     g.fillRect(x - 5, FLOOR_Y - 27, 10, 3)
     g.fillRect(x - 4, FLOOR_Y - 24, 8, 9)
@@ -1488,7 +1512,7 @@ export class LadlesScene extends Phaser.Scene {
     g.fillRect(x + 1, FLOOR_Y - 7, 3, 6)
     g.fillRect(x - 5, FLOOR_Y - 2, 5, 2)
     g.fillRect(x + 1, FLOOR_Y - 2, 5, 2)
-    if (pose === "empty") {
+    if (BARE.includes(pose)) {
       // Nothing to hold yet, so the arm hangs at the side.
       g.fillRect(x + 4, FLOOR_Y - 26, 2, 13)
       return
@@ -1766,6 +1790,7 @@ export class LadlesScene extends Phaser.Scene {
     this.spray.step(dt)
     this.moveHatch(dt)
     this.moveShade(dt)
+    this.moveVeil(dt)
     this.rung = Math.max(0, this.rung - dt)
     this.jolt = Math.max(0, this.jolt - dt)
     if (this.lunge) {
