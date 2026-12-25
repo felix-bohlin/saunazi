@@ -11,6 +11,7 @@ export type SfxName =
   | "bigSplash"
   | "chime"
   | "click"
+  | "cry"
   | "closing"
   | "creak"
   | "drip"
@@ -271,6 +272,29 @@ export const SFX: Record<SfxName, Play> = {
       to: hz * 0.94,
       wave: "square",
     })
+  },
+  /** A name, called out over the ice. Only the far side of the bay answers. */
+  cry: (synth, at, amount, pan) => {
+    for (const [echo, gain] of [0.13, 0.045, 0.018].entries())
+      for (const [index, { duration, from, to }] of [
+        { duration: 0.2, from: 250, to: 330 },
+        { duration: 0.42, from: 320, to: 215 },
+      ].entries())
+        synth.tone({
+          at: at + echo * 0.62 + index * 0.27,
+          attack: 0.03,
+          decay: 0.25,
+          duration,
+          filter: { freq: 1100 - echo * 300, q: 2, type: "lowpass" },
+          from,
+          gain: gain * amount,
+          pan: pan * (1 - echo),
+          release: 0.25,
+          sustain: 0.6,
+          to,
+          vibrato: { depth: 12, rate: 6 },
+          wave: "sawtooth",
+        })
   },
   /** A wooden sole on a wooden floor. */
   clog: (synth, at, amount, pan) =>

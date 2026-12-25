@@ -96,11 +96,13 @@ export const ch1 = async (ctx: Ctx) => {
     await story.say(
       "kallfors",
       "Badmästarn höll inte med mig vid stegen. Det är bra, då går vi igenom det ordentligt.",
+      "smug",
     )
   if (story.flags.voice) {
     await story.say(
       "kallfors",
       "En sak till, för ordningens skull. Badmästarn var ute på däcket under larmet. Jag hörde dörren till vedboden.",
+      "smug",
     )
     story.gain("heardDoor", true)
     story.happened("caughtOutside")
@@ -128,25 +130,82 @@ export const ch1 = async (ctx: Ctx) => {
     await story.say(
       "kullberg",
       "Det kan ju ha varit vem som helst! Någon som kom från… från land!",
+      "scared",
     )
   }
   await story.testimony(
     "Olyckan",
     [
       {
+        again: "Tre skopor, badmästarn. Som han brukar. Det vet ni ju redan.",
+        more: [
+          {
+            feeling: "smug",
+            text: "Jag frågade först och kastade sedan. Allt gick rätt till.",
+            who: "kallfors",
+          },
+        ],
         text: "Herr Empsson tog sina tre skopor, som han brukar.",
         who: "kallfors",
       },
       {
+        again: "Han tålde inte värmen, säger jag. Han blev yr.",
+        more: [
+          {
+            feeling: "smug",
+            text: "Han var blek om näsan. Det såg ni väl själv, badmästarn.",
+            who: "kallfors",
+          },
+          {
+            feeling: "angry",
+            text: "Det är han alltid, direktörn.",
+            who: "agda",
+          },
+        ],
+        mutters: { text: "Han? Yr?", who: "agda" },
         text: "Men i kväll tålde han inte värmen, och han blev yr.",
         who: "kallfors",
       },
-      { text: "Då gick han ut på däcket för att svalka sig.", who: "kallfors" },
       {
+        again: "Han gick ut för att svalka sig. Det gör man när man är varm.",
+        more: [
+          {
+            feeling: "smug",
+            text: "Frisk luft, badmästarn. Det är det man har ett däck till.",
+            who: "kallfors",
+          },
+          { text: "Arton minus.", who: "pertti" },
+        ],
+        text: "Då gick han ut på däcket för att svalka sig.",
+        who: "kallfors",
+      },
+      {
+        again: "Han halkade. Is är halt, badmästarn.",
+        more: [
+          {
+            feeling: "angry",
+            text: "Is är halt. Det är ingenting att hålla förhör om.",
+            who: "kallfors",
+          },
+        ],
         text: "Vid stegen halkade han och gick genom isen.",
         who: "kallfors",
       },
       {
+        again: "Ensam, säger jag! Ingen såg och ingen hörde.",
+        more: [
+          {
+            feeling: "smug",
+            text: "Hur jag vet det? Om någon hade sett något hade den väl sagt det.",
+            who: "kallfors",
+          },
+          {
+            feeling: "scared",
+            text: "Ingen här har sett någonting! Inte jag i alla fall!",
+            who: "kullberg",
+          },
+        ],
+        mutters: { text: "Säger ni, ja.", who: "vivi" },
         text: "Han var ensam där ute. Ingen såg eller hörde något.",
         who: "kallfors",
       },
@@ -159,10 +218,12 @@ export const ch1 = async (ctx: Ctx) => {
           await story.say(
             "keeper",
             "Han har inte svimmat på elva år. Det är därför han alltid har nöjt sig med tre skopor.",
+            "sad",
           )
           await story.say(
             "kallfors",
             "Någon gång ska vara den första, badmästarn.",
+            "smug",
           )
         },
       },
@@ -177,10 +238,12 @@ export const ch1 = async (ctx: Ctx) => {
           await story.say(
             "agda",
             "Han doppade sig aldrig, inte en enda gång på elva år.",
+            "sad",
           )
           await story.say(
             "kallfors",
             "Då var väl det också första gången. Fortsätt.",
+            "smug",
           )
         },
       },
@@ -195,6 +258,7 @@ export const ch1 = async (ctx: Ctx) => {
           await story.say(
             "kallfors",
             "Ni var där ute, det har jag redan sagt. Och det ni såg var en skugga. Det kommer polisen att få veta.",
+            "angry",
           )
         },
       },
@@ -209,6 +273,7 @@ export const ch1 = async (ctx: Ctx) => {
           await story.say(
             "kallfors",
             "Till sig själv. Sådant händer när man är yr, badmästarn.",
+            "smug",
           )
         },
       },
@@ -233,6 +298,7 @@ export const ch1 = async (ctx: Ctx) => {
           await story.say(
             "kallfors",
             "Ni hörde flyglarmet, badmästarn. Man hör så mycket konstigt när det är mörkt.",
+            "smug",
           )
         },
       },
@@ -247,6 +313,7 @@ export const ch1 = async (ctx: Ctx) => {
           await story.say(
             "kallfors",
             "Folk pratar så mycket, badmästarn. Det behöver inte ha varit med honom.",
+            "smug",
           )
         },
       },
@@ -280,7 +347,11 @@ export const ch1 = async (ctx: Ctx) => {
             "keeper",
             "Ni hörde ju dörren till vedboden, direktörn. Då var det någon som hörde något.",
           )
-          await story.say("kallfors", "En dörr är inget vittne, badmästarn.")
+          await story.say(
+            "kallfors",
+            "En dörr är inget vittne, badmästarn.",
+            "smug",
+          )
         },
       },
       {
@@ -309,19 +380,44 @@ export const ch1 = async (ctx: Ctx) => {
             "keeper",
             "Ingen är så ordningsam att han fäller ihop glasögonen medan han ramlar. Det var någon annan som gjorde det.",
           )
-          await story.say("kallfors", "Vem skulle det ha varit? Han var ensam.")
+          await story.say(
+            "kallfors",
+            "Vem skulle det ha varit? Han var ensam.",
+            "smug",
+          )
           await twoPeople()
         },
       },
     ],
     {
+      over: [
+        {
+          feeling: "smug",
+          text: "Då tar vi det från början igen, badmästarn. Lyssna den här gången.",
+          who: "kallfors",
+        },
+        {
+          feeling: "angry",
+          text: "En gång till, då. Jag har hela natten på mig, men inte hela tålamodet.",
+          who: "kallfors",
+        },
+        {
+          feeling: "angry",
+          text: "För allra sista gången, badmästarn!",
+          who: "kallfors",
+        },
+      ],
       hint: () =>
         story.say(
           "agda",
           "Tänk på däcket, lilla vän. Du skrapade det ju klockan nio.",
         ),
       lost: async () => {
-        await story.say("kallfors", "Då säger vi det. Det var en olycka.")
+        await story.say(
+          "kallfors",
+          "Då säger vi det. Det var en olycka.",
+          "smug",
+        )
         await story.narrate(
           "De andra nickar, för det är enklast så. Bara Agda tittar ut mot däcket.",
         )
@@ -368,6 +464,7 @@ export const ch1 = async (ctx: Ctx) => {
   await story.say(
     "kallfors",
     "Det där är en allvarlig anklagelse, badmästarn. Glöm inte vem som betalar er lön. Vi ses här igen klockan tolv, och ingen får lämna pontonen.",
+    "angry",
   )
   await story.thought(
     "Pertti blev rädd när Attila räknade hans kast. Kullberg har femhundra kronor som han inte kan förklara. Vivi hotade honom. Agda var ute vid stegen. Och direktören ville ha det mörkt.",
@@ -442,10 +539,12 @@ export const ch2 = async (ctx: Ctx) => {
   await story.say(
     "kullberg",
     "Att ni orkar sitta uppe så här sent, fru Wallin! Ni som är sextioåtta!",
+    "happy",
   )
   await story.say(
     "agda",
     "Det är stickningen som håller mig vaken, herr Kullberg.",
+    "happy",
   )
   await story.thought(
     "Sextioåtta? Till mig sa hon att hon var åttioett. Varför ljuger man om det?",
@@ -469,20 +568,62 @@ export const ch2 = async (ctx: Ctx) => {
   await story.testimony(
     "Mörkläggningen",
     [
-      { text: "Bastun. Ensam.", who: "pertti" },
       {
+        again: "Bastun. Ensam. Fortfarande.",
+        more: [{ text: "Det var allt.", who: "pertti" }],
+        mutters: { text: "Så pratsam!", who: "kullberg" },
+        text: "Bastun. Ensam.",
+        who: "pertti",
+      },
+      {
+        again: "Omklädningsrummet. Jag väntade på ljuset, som jag sa.",
+        more: [
+          {
+            text: "Jag höll i turbanen och väntade. Vad gör man annars när det är mörkt?",
+            who: "vivi",
+          },
+        ],
         text: "Jag satt i omklädningsrummet och väntade på att ljuset skulle komma tillbaka.",
         who: "vivi",
       },
       {
+        again:
+          "Stjärnorna, badmästarn! De var där hela tiden, och det var jag också!",
+        more: [
+          {
+            text: "Karlavagnen! Och så den där andra, som ser ut som en stekpanna!",
+            who: "kullberg",
+          },
+          { text: "Det är samma, herr Kullberg.", who: "agda" },
+        ],
+        mutters: { text: "Stjärnor.", who: "pertti" },
         text: "Jag var ute på däcket och tittade på stjärnorna! När hela stan är mörklagd ser man dem så bra.",
         who: "kullberg",
       },
       {
+        again:
+          "På däcket, med stickningen. Det säger jag gärna en gång till, lilla vän.",
+        more: [
+          {
+            text: "Räta och aviga känner man med fingrarna, lilla vän.",
+            who: "agda",
+          },
+        ],
         text: "Jag satt på däcket och stickade. Det klarar jag utan att se något.",
         who: "agda",
       },
       {
+        again: "Jag skrev i loggboken. Det börjar bli tjatigt, badmästarn.",
+        more: [
+          {
+            text: "Klockslag, väder och närvarande. Någon måste hålla ordning här.",
+            who: "kallfors",
+          },
+          {
+            text: "Närvarande? Då vet ni alltså redan var vi var, direktörn.",
+            who: "vivi",
+          },
+        ],
         text: "Jag satt i omklädningsrummet och skrev i loggboken, som jag brukar.",
         who: "kallfors",
       },
@@ -496,7 +637,7 @@ export const ch2 = async (ctx: Ctx) => {
             "keeper",
             "Attila hade räknat dina kast. Du sa åt honom att låta bli.",
           )
-          await story.say("pertti", "Ja.")
+          await story.say("pertti", "Ja.", "uneasy")
           scene.turn("left", "kallfors", "vivi")
           await story.narrate(
             "Han säger inget mer. Men nu tittar alla på honom.",
@@ -540,7 +681,11 @@ export const ch2 = async (ctx: Ctx) => {
             "keeper",
             "Jag hörde en skåpdörr öppnas klockan 21:32, när det var mörkt.",
           )
-          await story.say("vivi", "Det var inte mitt skåp. Fråga någon annan.")
+          await story.say(
+            "vivi",
+            "Det var inte mitt skåp. Fråga någon annan.",
+            "angry",
+          )
         },
       },
       {
@@ -554,6 +699,7 @@ export const ch2 = async (ctx: Ctx) => {
           await story.say(
             "kullberg",
             "Frågat, ja! Man slår väl inte ihjäl sin bokhållare för en fråga! Då skulle det inte finnas några kvar!",
+            "angry",
           )
         },
       },
@@ -568,6 +714,7 @@ export const ch2 = async (ctx: Ctx) => {
           await story.say(
             "kullberg",
             "Det var ju för min nyckel! Jag är så glömsk, badmästarn, det vet hela Söder.",
+            "uneasy",
           )
         },
       },
@@ -582,6 +729,7 @@ export const ch2 = async (ctx: Ctx) => {
           await story.say(
             "kullberg",
             "De är lånade! Och så stora att jag knappt kan gå i dem!",
+            "uneasy",
           )
         },
       },
@@ -593,6 +741,7 @@ export const ch2 = async (ctx: Ctx) => {
           await story.say(
             "kullberg",
             "Jag stod alldeles stilla! Annars skakar stjärnorna!",
+            "uneasy",
           )
         },
       },
@@ -618,6 +767,7 @@ export const ch2 = async (ctx: Ctx) => {
           await story.say(
             "agda",
             "En gammal tant går lite fram och tillbaka, lilla vän. Annars stelnar hon.",
+            "uneasy",
           )
         },
       },
@@ -632,6 +782,7 @@ export const ch2 = async (ctx: Ctx) => {
           await story.say(
             "agda",
             "Det var nog bara stjärnorna, lilla vän. Herr Kullberg såg dem ju också.",
+            "uneasy",
           )
         },
       },
@@ -643,10 +794,11 @@ export const ch2 = async (ctx: Ctx) => {
             "keeper",
             "Ni säger att ni hörde dörren till vedboden, direktörn. Hörde ni den ända in i omklädningsrummet, genom två väggar och ett flyglarm?",
           )
-          await story.say("kallfors", "Jag hör mycket bra.")
+          await story.say("kallfors", "Jag hör mycket bra.", "smug")
           await story.say(
             "vivi",
             "Det har jag aldrig märkt när jag sjunger, direktörn.",
+            "happy",
           )
         },
       },
@@ -690,6 +842,18 @@ export const ch2 = async (ctx: Ctx) => {
     ],
     {
       warm: true,
+      over: [
+        { text: "Vi tar ett varv till, lilla vän.", who: "agda" },
+        {
+          feeling: "angry",
+          text: "Ska vi hålla på så här hela natten?",
+          who: "kallfors",
+        },
+        {
+          text: "En gång till, från början. Jag har haft kortare turnéer.",
+          who: "vivi",
+        },
+      ],
       hint: () =>
         story.say(
           "agda",
@@ -699,6 +863,7 @@ export const ch2 = async (ctx: Ctx) => {
         await story.say(
           "kallfors",
           "Jaså, nu förhör badmästarn gästerna. Det skriver jag upp.",
+          "angry",
         )
         await story.say(
           "agda",
@@ -731,25 +896,29 @@ export const ch2 = async (ctx: Ctx) => {
       await story.say("kallfors", "Två skopor, inte fler.")
     } else if (way === 1 && !rude) {
       rude = true
-      await story.say("kallfors", "Man FRÅGAR först, badmästarn!")
+      await story.say("kallfors", "Man FRÅGAR först, badmästarn!", "angry")
     }
     const before = heat
     heat += await story.throwWater("steam", true)
     story.heat(heat)
     if (before < 2) {
       story.bubble("kullberg", "Puh!")
-      await story.say("kallfors", "Varmt det är i kväll.")
+      await story.say("kallfors", "Varmt det är i kväll.", "uneasy")
       story.gain("kallforsWords")
     }
     if (before < 3 && heat >= 3) {
-      await story.say("kallfors", "Ni får ursäkta mig. Det är hjärtat.")
+      await story.say(
+        "kallfors",
+        "Ni får ursäkta mig. Det är hjärtat.",
+        "uneasy",
+      )
       void story.walk("kallfors", floor(300))
       story.gain("kallforsHeat")
       await story.wait(600)
     }
   }
   await story.wait(700)
-  await story.say("pertti", "…Ja.")
+  await story.say("pertti", "…Ja.", "uneasy")
   const why = await story.choose(["”Varför?”", "”Hur?”"])
   const reason = () =>
     story.say(
@@ -790,6 +959,7 @@ export const ch2 = async (ctx: Ctx) => {
   await story.say(
     "vivi",
     "Men det var inte jag som dödade er bokhållare. Jag sa åt honom att hålla sig undan, och mer var det inte.",
+    "sad",
   )
   story.gain("perttiVivi")
   await story.say("kullberg", "Är ni spioner? På mitt torsdagsbad!")
@@ -802,6 +972,7 @@ export const ch2 = async (ctx: Ctx) => {
   await story.say(
     "kallfors",
     "Jag satt som sagt i omklädningsrummet och skrev i loggboken. Där står det svart på vitt.",
+    "smug",
   )
   await story.closeup(
     ledger,
@@ -821,6 +992,7 @@ export const ch2 = async (ctx: Ctx) => {
       await story.say(
         "kallfors",
         "Jag tycker om att vara ute i god tid, badmästarn. Det kallas planering.",
+        "smug",
       )
     }
   }
@@ -857,9 +1029,10 @@ export const ch2 = async (ctx: Ctx) => {
     await story.say(
       "vivi",
       "Du är usel på att ljuga, badmästarn. Fast jag har stått på scen med dem som är sämre.",
+      "smug",
     )
     await story.wait(700)
-    await story.say("vivi", "Tack.")
+    await story.say("vivi", "Tack.", "happy")
     return
   }
   await story.say(
@@ -867,13 +1040,14 @@ export const ch2 = async (ctx: Ctx) => {
     "Vartenda kast. När polisen kommer ställer ni upp och vittnar, du och Pertti. Annars berättar jag vad ni sa till varandra.",
   )
   await story.wait(900)
-  await story.say("vivi", "Jaså, du är en sådan.")
+  await story.say("vivi", "Jaså, du är en sådan.", "angry")
   await story.narrate(
     "Hon drar sjalen tätare om sig. Hon låter inte arg, utan mer som om hon räknar på något.",
   )
   await story.say(
     "vivi",
     "Då ska du få en sak till på köpet. Klockan 21:33 hörde jag någon i träskor gå från omklädningsrummet. Ut, inte in.",
+    "smug",
   )
   story.gain("viviHeard")
   await story.say("vivi", "Vi ska vittna. Det var väl det du ville.")
@@ -916,7 +1090,11 @@ export const ch3 = async (ctx: Ctx) => {
     y: SPOT.deck.y,
   })
   await takePaper(scene)
-  await story.say("kullberg", "Va? Det där är mitt! Eller… jag hittade det!")
+  await story.say(
+    "kullberg",
+    "Va? Det där är mitt! Eller… jag hittade det!",
+    "scared",
+  )
   await story.narrate(
     "Det är en dikt på ett hopvikt papper. Överst står det ”Till fröken S.”",
   )
@@ -931,8 +1109,9 @@ export const ch3 = async (ctx: Ctx) => {
   await story.say(
     "vivi",
     "Hundrafyrtiotre torsdagar. Det var inga hot. Det var ju… det här.",
+    "sad",
   )
-  await story.say("vivi", "Och jag sa åt honom att sluta förfölja mig.")
+  await story.say("vivi", "Och jag sa åt honom att sluta förfölja mig.", "sad")
   scene.hold("keeper", null)
   void lookAway(scene, "left", "pertti", "kullberg", "agda")
   await hideFace(scene, true)
@@ -958,8 +1137,9 @@ export const ch3 = async (ctx: Ctx) => {
   await story.say(
     "kullberg",
     "Kär i hemlighet, och så körde han Tesla. Stackars karl.",
+    "sad",
   )
-  await story.say("pertti", "Tesla.")
+  await story.say("pertti", "Tesla.", "sad")
   await story.narrate("”Stackars Attila”, säger Agda tyst för sig själv.")
   story.music("night")
   await story.say("keeper", "Var fick du tag på dikten, Kullberg?")
@@ -967,18 +1147,57 @@ export const ch3 = async (ctx: Ctx) => {
     "Pappret",
     [
       {
+        again: "På golvet, badmästarn! Golvet i omklädningsrummet!",
+        more: [
+          {
+            feeling: "uneasy",
+            text: "Precis där! Vid bänken! Eller möjligen vid den andra bänken!",
+            who: "kullberg",
+          },
+        ],
         text: "Jag hittade pappret på golvet i omklädningsrummet.",
         who: "kullberg",
       },
       {
+        again: "Efter övningen! Då var det ljust, och då låg det där!",
+        more: [
+          {
+            feeling: "uneasy",
+            text: "Jag tänkte: nämen, ett papper! Precis så tänkte jag!",
+            who: "kullberg",
+          },
+          { text: "Hm.", who: "pertti" },
+        ],
+        mutters: { text: "Jaha, du.", who: "agda" },
         text: "Det var efter övningen, när ljuset hade kommit tillbaka. Det låg bara där.",
         who: "kullberg",
       },
       {
+        again: "Aldrig ett enda skåp! Utom mitt eget, och det knappt!",
+        more: [
+          {
+            feeling: "uneasy",
+            text: "Jag har knappt öppnat mitt eget! Fråga vem som helst!",
+            who: "kullberg",
+          },
+          {
+            text: "Vem ska vi fråga, menar ni? Det var ju mörkt.",
+            who: "vivi",
+          },
+        ],
         text: "Jag har aldrig öppnat någon annans skåp. Aldrig!",
         who: "kullberg",
       },
       {
+        again: "Lämna tillbaka det, ja! Jag skulle precis göra det!",
+        more: [
+          {
+            feeling: "uneasy",
+            text: "Vem det nu är! Det stod ju inget namn på det!",
+            who: "kullberg",
+          },
+          { feeling: "sad", text: "Nej. Det gör det aldrig.", who: "vivi" },
+        ],
         text: "Jag tänkte lämna tillbaka det till… den som ägde det.",
         who: "kullberg",
       },
@@ -992,7 +1211,7 @@ export const ch3 = async (ctx: Ctx) => {
             "keeper",
             "Dikterna ligger alltid i fröken Sterns skåp på torsdagarna, inte på golvet.",
           )
-          await story.say("kullberg", "Då… har den väl ramlat ut!")
+          await story.say("kullberg", "Då… har den väl ramlat ut!", "scared")
         },
       },
       {
@@ -1003,7 +1222,7 @@ export const ch3 = async (ctx: Ctx) => {
             "keeper",
             "Jag hörde en skåpdörr öppnas klockan 21:32. Då var det fortfarande mörkt.",
           )
-          await story.say("kullberg", "Det kan väl ha varit vinden!")
+          await story.say("kullberg", "Det kan väl ha varit vinden!", "uneasy")
         },
       },
       {
@@ -1017,6 +1236,7 @@ export const ch3 = async (ctx: Ctx) => {
           await story.say(
             "kullberg",
             "Det kan ha varit mitt eget skåp! Man får väl öppna sitt eget skåp!",
+            "uneasy",
           )
         },
       },
@@ -1028,7 +1248,11 @@ export const ch3 = async (ctx: Ctx) => {
             "keeper",
             "Du har haft det i handduken hela kvällen. Det prasslar om dig.",
           )
-          await story.say("kullberg", "Jag väntade på rätt tillfälle!")
+          await story.say(
+            "kullberg",
+            "Jag väntade på rätt tillfälle!",
+            "uneasy",
+          )
         },
       },
       {
@@ -1041,7 +1265,11 @@ export const ch3 = async (ctx: Ctx) => {
             "keeper",
             "Du gav mig två kronor för att jag inte skulle låsa nyckelskåpet under övningen.",
           )
-          await story.say("kullberg", "Det… det var ju för min egen nyckel!")
+          await story.say(
+            "kullberg",
+            "Det… det var ju för min egen nyckel!",
+            "uneasy",
+          )
           await story.say(
             "keeper",
             "Men dikten låg i fröken Sterns skåp, inte i ditt.",
@@ -1049,6 +1277,7 @@ export const ch3 = async (ctx: Ctx) => {
           await story.say(
             "kullberg",
             "Ja, ja, jag erkänner! Jag letade igenom skåpen när det var mörkt. Det låg ett papper i samma skåp varje torsdag, så jag trodde att det var hemliga meddelanden!",
+            "scared",
           )
           story.gain("kullbergLockers")
         },
@@ -1056,6 +1285,23 @@ export const ch3 = async (ctx: Ctx) => {
     ],
     {
       warm: true,
+      over: [
+        {
+          feeling: "uneasy",
+          text: "Från början? Ja, ja! Gärna!",
+          who: "kullberg",
+        },
+        {
+          feeling: "uneasy",
+          text: "Jag säger samma sak varje gång! Då måste det ju vara sant!",
+          who: "kullberg",
+        },
+        {
+          feeling: "uneasy",
+          text: "Kan vi inte prata om något annat?",
+          who: "kullberg",
+        },
+      ],
       hint: () =>
         story.say(
           "agda",
@@ -1065,16 +1311,22 @@ export const ch3 = async (ctx: Ctx) => {
         await story.say(
           "vivi",
           "Låt mig ta det här, badmästarn. Det luktar ditt hårvatten i mitt skåp, Kullberg.",
+          "angry",
         )
         await story.say(
           "kullberg",
           "Ja, ja, jag erkänner! Jag letade igenom skåpen när det var mörkt! Jag trodde att det var hemliga meddelanden!",
+          "scared",
         )
         story.gain("kullbergLockers")
       },
     },
   )
-  await story.say("kullberg", "Men om dikterna bara var dikter… då var det ju…")
+  await story.say(
+    "kullberg",
+    "Men om dikterna bara var dikter… då var det ju…",
+    "sad",
+  )
   scene.dress("kullberg", "bare")
   scene.showTowel(lower(1))
   void story.walk("kullberg", floor(330))
@@ -1086,6 +1338,7 @@ export const ch3 = async (ctx: Ctx) => {
     await story.say(
       "kallfors",
       "Låt honom vara, badmästarn. Han behöver nog lite luft.",
+      "smug",
     )
   const vivi = scene.position("vivi")
   scene.showTowel(null)

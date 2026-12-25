@@ -71,24 +71,25 @@ const signature = async (ctx: Ctx) => {
   await story.say(
     "kling",
     "Jag ska inte störa. Men badmästarn glömde visst att skriva under.",
+    "uneasy",
   )
   scene.hold("kling", "paper")
   await story.narrate(
     "Han håller fram ett papper. ”En krona”, står det, och under det är det en tom rad.",
   )
   if (story.flags.krona) {
-    await story.say("keeper", "Kronan ligger på botten av vaken.")
+    await story.say("keeper", "Kronan ligger på botten av vaken.", "sad")
     await story.say("kling", "Då skriver jag det.")
   } else {
     await story.narrate("Du håller fram kronan, men han skakar på huvudet.")
-    await story.say("kling", "Behåll den. Den är redan uppskriven.")
+    await story.say("kling", "Behåll den. Den är redan uppskriven.", "happy")
   }
   await story.narrate(
     "Du skriver ditt namn. Han läser det tyst för sig själv och nickar.",
   )
   const shared = remark("signed", story.name)
   if (shared) await story.say("kling", shared)
-  await story.say("kling", "Så där. Då finns ni.")
+  await story.say("kling", "Så där. Då finns ni.", "happy")
   await goOut(ctx, "kling")
 }
 

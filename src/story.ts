@@ -80,7 +80,10 @@ import * as saves from "./saves.ts"
 import type { Mood } from "./audio/music.ts"
 import {
   musicLevel,
+  deepenMusic,
+  holdBreath,
   hush,
+  leadMusic,
   playMusic,
   sfx,
   siren,
@@ -113,7 +116,23 @@ export type Observation = {
   text: string
 }
 
-export type Statement = { text: string; who: Speaker }
+/** What shows on someone's face beside what they say. */
+export type Feeling =
+  "angry" | "calm" | "happy" | "sad" | "scared" | "smug" | "uneasy"
+
+/** Something said in passing. */
+export type Remark = { feeling?: Feeling; text: string; who: Speaker }
+
+export type Statement = {
+  /** How they put it once they have already said it. It means the same. */
+  again: string
+  /** What comes out when they are asked for more. */
+  more: Remark[]
+  /** What someone else mutters meanwhile. */
+  mutters?: Remark
+  text: string
+  who: Speaker
+}
 
 export type Hit = Contradiction & {
   /** `shown` is what the keeper picked, unless they were just told. */
@@ -121,6 +140,7 @@ export type Hit = Contradiction & {
 } & ({ final: true; hint: string } | { final?: never; hint?: never })
 
 const HELP = "Tänk efter"
+const MORE = "Berätta mer"
 const LIAR = "NU LJUGER DU!"
 const WRONG = "Det här stämmer inte: ”{lie}”"
 const LISTENS = ["Nästa", "Det stämmer inte!"]
@@ -155,6 +175,8 @@ const ASKS = "?"
 /** And when they would rather be told, or throw some water first. */
 const SKIPS = "!"
 const HEATS = "~"
+/** Or hear more about what was just said. */
+const PRESSES = "+"
 /** What they answer to a scene, to go past all of them. */
 const LEAVES = "!"
 
@@ -205,6 +227,8 @@ type Choosing = {
   keepLine?: boolean
   /** Offers help, lit up or not. */
   lit?: boolean
+  /** Offers to ask for more, unless that has been done. */
+  more?: "asked" | "open"
   /** Offers to throw water. */
   warm?: boolean
 }
@@ -323,7 +347,7 @@ export const MARKUP = `
   </footer>
   <div class="ladles-sheet" data-sheet hidden></div>
   <dialog class="ui-drawer ui-inline-end ui-light ladles-drawer" aria-labelledby="menu-title" closedby="any" data-drawer></dialog>
-  <div class="ladles-cutin" data-cutin hidden><b></b></div>
+  <div class="ladles-cutin" data-cutin hidden><div class="cutin-band"><img alt="" data-cut-face></div><b></b></div>
   <div class="ladles-film" data-film hidden>
     <div class="film-frame">
       <div class="film-paper" data-paper hidden></div>
@@ -447,6 +471,28 @@ const VOICES: Record<Speaker, number> = {
   vivi: 1.6,
 }
 
+/** How much of the music there is in each chapter, once it has begun. */
+const DEPTHS: Partial<Record<Chapter, number>> = {
+  ch1: 1,
+  ch2: 1,
+  ch3: 2,
+  ch4: 2,
+  ch5: 3,
+  ch6: 3,
+  dawn: 3,
+}
+
+/** What feelings do to a voice. */
+const TREMBLE: Record<Feeling, number> = {
+  angry: 0.9,
+  calm: 1,
+  happy: 1.06,
+  sad: 0.92,
+  scared: 1.18,
+  smug: 0.96,
+  uneasy: 1.08,
+}
+
 type Bubble = { element: HTMLElement; until: number; who: Speaker }
 type Caption = { at: Point | null; element: HTMLElement }
 
@@ -489,6 +535,8 @@ export class Story {
   /** Takes away the screen that is fading, if one is. */
   private fading: (() => void) | null = null
   private taskSpot: Point | null = null
+  /** Who has just been caught in a lie, and shows it for as long as it lasts. */
+  private cornered: Speaker | null = null
   private words = 0
   private now = 0
   private pokes = 0
@@ -877,6 +925,7 @@ export class Story {
   save(chapter: Chapter, from?: string) {
     this.journal.add(`== ${chapter}`)
     this.chapter = chapter
+    deepenMusic(DEPTHS[chapter] ?? 0)
     if (isCrossroad(chapter)) this.mark(chapter)
     this.moves.begin({ ...this.progress(), ...(from ? { from } : {}) })
     this.stats.chapter(this.journal.quiet)
@@ -939,12 +988,14 @@ export class Story {
     return canvas.toDataURL()
   }
 
-  private face(id: Speaker) {
-    const cached = this.faces.get(id)
+  private face(id: Speaker, feeling: Feeling = "calm") {
+    const cached = this.faces.get(`${id} ${feeling}`)
     if (cached) return cached
     const textures = this.textures
     if (!textures) return ""
-    const frame = textures.getFrame(ATLAS, PEOPLE[id].frame)
+    const drawn = `${id}_face_${feeling}`
+    const portrait = textures.get(ATLAS).has(drawn)
+    const frame = textures.getFrame(ATLAS, portrait ? drawn : PEOPLE[id].frame)
     const source = textures.get(ATLAS).getSourceImage()
     const canvas = document.createElement("canvas")
     const context = canvas.getContext("2d")
@@ -959,7 +1010,11 @@ export class Story {
       return ""
     canvas.width = 16
     canvas.height = 16
-    const crop = id === "gunde" ? { x: 1, y: 1 } : faceCrop(frame, 16)
+    const crop = portrait
+      ? { x: 0, y: 0 }
+      : id === "gunde"
+        ? { x: 1, y: 1 }
+        : faceCrop(frame, 16)
     context.drawImage(
       source,
       frame.cutX + crop.x,
@@ -972,7 +1027,7 @@ export class Story {
       16,
     )
     const url = canvas.toDataURL()
-    this.faces.set(id, url)
+    this.faces.set(`${id} ${feeling}`, url)
     return url
   }
 
@@ -995,8 +1050,9 @@ export class Story {
         return false
       }
       const point = scene.project(anchor.x, anchor.y)
-      bubble.element.style.left = `${Math.min(85, Math.max(15, point.x * 100))}%`
-      bubble.element.style.top = `${Math.max(10, point.y * 100)}%`
+      bubble.element.style.left = this.within(bubble.element, point.x)
+      // Below what is written at the top of the screen.
+      bubble.element.style.top = `max(${point.y * 100}%, var(--safe-top, 0px) + 2.6rem)`
       return true
     })
     this.pointTip()
@@ -1008,9 +1064,7 @@ export class Story {
     for (const caption of this.captions) {
       if (!caption.at) continue
       const point = scene.project(caption.at.x, caption.at.y)
-      const { offsetParent, offsetWidth } = caption.element
-      const half = (offsetWidth / (offsetParent?.clientWidth || 1)) * 50 + 2
-      caption.element.style.left = `${Math.min(100 - half, Math.max(half, point.x * 100))}%`
+      caption.element.style.left = this.within(caption.element, point.x)
       caption.element.style.top = `${Math.min(80, Math.max(12, point.y * 100))}%`
     }
     const keeper = scene.position("keeper")
@@ -1031,9 +1085,16 @@ export class Story {
     }
   }
 
+  /** Where to put the middle of something so that all of it is in view. */
+  private within({ offsetParent, offsetWidth }: HTMLElement, x: number) {
+    const half = (offsetWidth / (offsetParent?.clientWidth || 1)) * 50 + 2
+    return `${Math.min(100 - half, Math.max(half, x * 100))}%`
+  }
+
   clock(time: string) {
     $(this.root, "[data-clock]").textContent = time
     this.scene.setBridge(bridgeAt(time))
+    this.scene.setHour(time)
   }
 
   date(text: string) {
@@ -1065,6 +1126,14 @@ export class Story {
   music(mood: Mood, stakes = 0) {
     this.mood = mood
     playMusic(mood, stakes)
+  }
+
+  /** Everything is quiet for a moment, for what comes after it to be heard. */
+  async stillness(ms: number) {
+    if (this.clockwork.virtual) return this.wait(ms)
+    holdBreath(true)
+    await this.wait(ms)
+    holdBreath(false)
   }
 
   /** Lets it be felt in the hand, but only what the player is there for. */
@@ -1541,9 +1610,21 @@ export class Story {
     return result
   }
 
-  async cutIn(text = LIAR, kind = "objection") {
+  /** Big letters over everything, and the face of whoever it is about. */
+  async cutIn(
+    text = LIAR,
+    kind = "objection",
+    who?: Speaker,
+    feeling: Feeling = "scared",
+  ) {
     const cut = $(this.root, "[data-cutin]")
     cut.dataset.kind = kind
+    const face = $<HTMLImageElement>(cut, "[data-cut-face]")
+    face.parentElement!.hidden = !who
+    if (who) {
+      face.src = this.face(who, feeling)
+      cut.style.setProperty("--who", PEOPLE[who].color)
+    }
     const shown = this.fill(text)
     $(cut, "b").textContent = shown
     const ms = shout(shown)
@@ -1569,6 +1650,8 @@ export class Story {
       hint: () => Promise<void>
       lost: () => Promise<void>
       need?: number
+      /** What is said each time they start over. The last one is kept to. */
+      over: Remark[]
       /** Whether water can be thrown while they talk. */
       warm?: boolean
     },
@@ -1578,11 +1661,16 @@ export class Story {
     const testimony = new Testimony(statements.length, hits, options.need)
     const warm = !!options.warm
     const textOf = (at: number) => statements[at]?.text ?? ""
+    /** How many times they have been through it, and what has been asked of. */
+    let rounds = 0
+    const pressed = new Set<number>()
     const follow = async (aftermath: Aftermath) => {
       for (const next of aftermath) {
         if (next.kind === "again") {
           if (warm) this.heat(next.heat)
-          await this.narrate("Vi tar det från början igen.")
+          const { over } = options
+          const said = over[Math.min(rounds++, over.length - 1)]
+          if (said) await this.say(said.who, said.text, said.feeling)
         } else if (next.kind === "hint") await options.hint()
         else {
           const known = next.evidence.find((id) => this.has(id))
@@ -1662,9 +1750,24 @@ export class Story {
       this.journal.add(
         `testimony ${at + 1}/${statements.length} ${who}: ${text}`,
       )
-      this.showLine(who, this.fill(text), "testimony")
+      // Nobody's face tells who lies, so whoever speaks for long is as cross
+      // about what is true.
+      this.showLine(
+        who,
+        this.fill(rounds > 0 ? statement.again : text),
+        "testimony",
+        turn.sweats
+          ? "uneasy"
+          : who === "kallfors" && rounds > 0
+            ? "angry"
+            : "calm",
+      )
       $(this.root, "[data-dialog]").classList.toggle("is-sweating", turn.sweats)
       if (turn.sweats) this.bubble(who, SLIPS[who] ?? "Puh!")
+      const { mutters } = statement
+      if (mutters && !turn.picking && !pressed.has(at))
+        this.bubble(mutters.who, mutters.text)
+      leadMusic(who)
       this.scene.speaker = who === "gunde" ? null : who
       this.lookCloser(who)
       if (warm && !this.flags.usedHeat) {
@@ -1678,8 +1781,16 @@ export class Story {
           auto: lie ? 1 : 0,
           keepLine: true,
           lit: turn.lit,
+          more: pressed.has(at) ? "asked" : "open",
           warm,
         })
+        if (pick === "more") {
+          pressed.add(at)
+          this.about = ""
+          for (const said of statement.more)
+            await this.say(said.who, said.text, said.feeling)
+          continue
+        }
         if (pick === 0) {
           await follow(testimony.next())
           continue
@@ -1732,14 +1843,18 @@ export class Story {
       const outcome = testimony.show(id, this.level, ENTRIES[id].about === who)
       this.about = ""
       if (outcome.kind === "proof") {
-        await this.cutIn()
+        await this.cutIn(LIAR, "objection", who)
         if (who === "gunde") this.scene.flap()
         else await caught(this.scene, who)
+        this.cornered = who
         await outcome.hit.run(id)
+        this.cornered = null
       } else if (outcome.kind === "dent") {
         sfx("tell", 0.6)
         if (who !== "gunde") stung(this.scene, who)
+        this.cornered = who
         await outcome.hit.run(id)
+        this.cornered = null
         if (!this.flags.dented) {
           this.happened("dented")
           await this.thought(
@@ -1750,7 +1865,11 @@ export class Story {
         this.stats.missed()
         sfx("womp", 0.5)
         this.wince()
-        await this.say(who, REBUFFS[outcome.misses % REBUFFS.length] ?? "Jaså.")
+        await this.say(
+          who,
+          REBUFFS[outcome.misses % REBUFFS.length] ?? "Jaså.",
+          outcome.misses > 1 ? "angry" : "smug",
+        )
         if (outcome.kind === "lost") return lose()
         if (outcome.doubtful !== undefined)
           await this.thought(
@@ -2278,21 +2397,32 @@ export class Story {
     await this.thought("Du minns: {clue}", { clue: ENTRIES[id].text })
   }
 
-  private showLine(who: Speaker | null, text: string, kind: LineKind) {
+  private showLine(
+    who: Speaker | null,
+    text: string,
+    kind: LineKind,
+    feeling: Feeling = "calm",
+  ) {
     const dialog = $(this.root, "[data-dialog]")
     const face = $<HTMLImageElement>(dialog, "[data-face]")
     dialog.hidden = false
     dialog.dataset.kind = kind
+    // Set anew even if it is the same, so that each outburst is seen.
+    delete dialog.dataset.feeling
+    void dialog.offsetWidth
+    dialog.dataset.feeling = feeling
     this.said.add({ kind, text, who })
     $(dialog, "[data-name]").textContent = this.nameOf(who, kind)
     face.hidden = !who
     if (who) {
-      face.src = this.face(who)
+      face.src = this.face(who, feeling)
       face.style.setProperty("--who", PEOPLE[who].color)
     }
     this.spoken = text
     this.voice =
-      who && (kind === "line" || kind === "testimony") ? VOICES[who] : 0
+      who && (kind === "line" || kind === "testimony")
+        ? VOICES[who] * TREMBLE[feeling]
+        : 0
     // Whoever sweated is done talking. Their light box would hide a narration.
     dialog.classList.remove("is-asking", "is-sweating")
     this.split()
@@ -2425,10 +2555,12 @@ export class Story {
     kind: LineKind,
     about = who,
     values: Values = {},
+    feeling: Feeling = "calm",
   ) {
     const said = place(text, values)
     this.journal.add(`${who ?? kind}: ${said}`)
-    this.showLine(who, this.fill(text, values), kind)
+    this.showLine(who, this.fill(text, values), kind, feeling)
+    if (who) leadMusic(who)
     this.scene.speaker = who && who !== "gunde" ? who : null
     this.lookCloser(about)
     if (who === "pertti") this.countWords(this.fill(text))
@@ -2446,9 +2578,10 @@ export class Story {
     if (who !== "keeper") this.scene.closeUp = who === "gunde" ? null : who
   }
 
-  say(who: Speaker, text: string) {
+  say(who: Speaker, text: string, feeling?: Feeling) {
     sfx("pop", 0.4)
-    return this.line(who, text, "line")
+    const shown = feeling ?? (who === this.cornered ? "uneasy" : "calm")
+    return this.line(who, text, "line", who, {}, shown)
   }
 
   narrate(text: string) {
@@ -2475,10 +2608,17 @@ export class Story {
   async choose(
     options: string[],
     how: Choosing,
-  ): Promise<number | "heat" | "help" | "skip">
+  ): Promise<number | "heat" | "help" | "more" | "skip">
   async choose(
     options: string[],
-    { auto = 0, faces, keepLine = false, lit, warm = false }: Choosing = {},
+    {
+      auto = 0,
+      faces,
+      keepLine = false,
+      lit,
+      more,
+      warm = false,
+    }: Choosing = {},
   ) {
     if (!keepLine) this.journal.add(`choice: ${options.join(" | ")}`)
     if (keepLine) this.stopTyping()
@@ -2494,6 +2634,11 @@ export class Story {
       .join("")
     for (const [index, id] of (faces ?? []).entries())
       $(box, `[data-choice="${index}"]`).prepend(this.icon(id as Who))
+    if (more)
+      box.insertAdjacentHTML(
+        "beforeend",
+        `<button class="ui-button ui-tonal more" type="button" data-choice="${PRESSES}"${more === "asked" ? " disabled" : ""}>${t(MORE)}</button>`,
+      )
     if (warm)
       box.insertAdjacentHTML(
         "beforeend",
@@ -2530,6 +2675,10 @@ export class Story {
     if (answer === ASKS) {
       this.journal.add("> thinks it over")
       return "help"
+    }
+    if (answer === PRESSES) {
+      this.journal.add("> asks for more")
+      return "more"
     }
     if (answer === SKIPS || answer === HEATS) {
       this.journal.add(answer === HEATS ? "> throws water" : "> skips it")

@@ -332,6 +332,7 @@ body {
   padding: 0.25rem 0.5rem;
   position: absolute;
   transform: translate(-50%, calc(-100% - 6px));
+  white-space: nowrap;
 }
 
 .caption {
@@ -1053,12 +1054,27 @@ body {
   color: var(--ink);
   display: grid;
   gap: 0.15rem;
-  inset-inline: 0.5rem;
+  inset-inline: max(0.5rem, 50% - 14.5rem);
   padding: 0.5rem 0.7rem;
   pointer-events: none;
   position: absolute;
   top: calc(var(--safe-top, 0px) + 0.5rem);
   z-index: 6;
+}
+
+/* On its side there is no room above the faces, but there is beside them. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .ladles-toast {
+    inset-inline: 0.5rem auto;
+    max-width: min(15rem, 34vw);
+    padding: 0.35rem 0.55rem;
+    top: calc(var(--safe-top, 0px) + 0.3rem);
+  }
+
+  .ladles-toast span {
+    font-size: 0.8rem;
+    line-height: 1.2;
+  }
 }
 
 .ladles-toast.is-in {
@@ -1173,14 +1189,87 @@ body {
   }
 }
 
+/* It covers the whole window, and not only the column in the middle. It cannot
+   be fixed, since the column shakes behind it. */
 .ladles-cutin {
   align-items: center;
   display: flex;
-  inset: 0;
+  flex-direction: column;
+  inset: 0 calc(50% - 55vw);
   justify-content: center;
+  overflow: hidden;
   pointer-events: none;
   position: absolute;
   z-index: 12;
+}
+
+/* The face of whoever it is about, in a strip of light across it all. */
+.cutin-band {
+  --band: min(46vh, 17rem);
+
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.16) 0 6px,
+      transparent 6px 34px,
+      rgb(255 255 255 / 0.08) 34px 38px,
+      transparent 38px 90px
+    ),
+    linear-gradient(#0b0f1c, var(--who) 18% 82%, #0b0f1c);
+  border-block: 5px solid #f4f1e8;
+  display: grid;
+  height: var(--band);
+  justify-items: center;
+  margin-bottom: calc(var(--band) * -0.1);
+  overflow: hidden;
+  rotate: -6deg;
+  width: 120vw;
+}
+
+.cutin-band img {
+  height: calc(var(--band) * 1.05);
+  image-rendering: pixelated;
+  margin-top: calc(var(--band) * -0.1);
+  rotate: 6deg;
+}
+
+.ladles-cutin.is-in .cutin-band {
+  animation:
+    band-in 0.2s cubic-bezier(0.2, 0.8, 0.3, 1) backwards,
+    band-lines 0.5s linear infinite,
+    toast-out 0.25s ease-in calc(var(--shown, 1.3s) - 0.25s) forwards;
+}
+
+.ladles-cutin.is-in .cutin-band img {
+  animation: band-face 0.5s cubic-bezier(0.1, 0.9, 0.2, 1) backwards;
+}
+
+@keyframes band-in {
+  from {
+    clip-path: inset(50% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes band-lines {
+  to {
+    background-position-x: -90px, 0;
+  }
+}
+
+@keyframes band-face {
+  from {
+    translate: 40vw 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ladles-cutin.is-in .cutin-band,
+  .ladles-cutin.is-in .cutin-band img {
+    animation: none;
+  }
 }
 
 .ladles-cutin b {
@@ -1194,8 +1283,9 @@ body {
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.05;
-  max-width: 90%;
+  max-width: 80vw;
   padding: 0.6rem 1rem;
+  position: relative;
   text-align: center;
   text-transform: uppercase;
   transform: rotate(var(--tilt, -6deg));
@@ -2020,15 +2110,36 @@ span.book-icon {
   font-size: 0.92rem;
 }
 
+/* What takes the story on is in the first row, and what helps in the next. */
 .ladles .choices[data-kind="testimony"] {
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: repeat(6, 1fr);
 }
 
-/* The three of them share a row on a phone, without breaking into lines. */
 .choices[data-kind="testimony"] .ui-button {
-  font-size: min(0.98rem, 4.3vw);
+  grid-column: span 3;
+}
+
+.choices[data-kind="testimony"] .ui-button:nth-child(1),
+.choices[data-kind="testimony"]:has(.warm) .ui-button:nth-child(n + 3) {
+  grid-column: span 2;
+}
+
+.choices[data-kind="testimony"] .ui-button:nth-child(2) {
+  grid-column: span 4;
+}
+
+.choices[data-kind="testimony"] .ui-button:disabled {
+  background: #1c2030;
+  color: rgb(244 241 232 / 0.4);
+  opacity: 1;
+}
+
+/* They share their rows on a phone, without breaking into lines. */
+.choices[data-kind="testimony"] .ui-button {
+  font-size: min(0.98rem, 4.1vw);
   justify-content: center;
-  padding-inline: 0.5rem;
+  padding-inline: 0.35rem;
+  white-space: nowrap;
 }
 
 .choices[data-kind="testimony"] .ui-button:nth-child(2) {
@@ -2069,14 +2180,6 @@ span.book-icon {
 }
 
 @media (max-width: 22.5rem) {
-  .ladles .choices[data-kind="testimony"] {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .choices[data-kind="testimony"] .think {
-    grid-column: 1 / -1;
-  }
-
   .ladles-top .ui-button {
     font-size: 0.85rem;
     padding-inline: 0.55rem;
@@ -2240,15 +2343,6 @@ span.book-icon {
   margin-top: 12.8px;
 }
 
-/* With water to throw there are four, which is two rows on a phone. */
-.ladles .choices[data-kind="testimony"]:has(.warm) {
-  grid-template-columns: 1fr 1fr;
-}
-
-.ladles .choices[data-kind="testimony"]:has(.warm) .think {
-  grid-column: auto;
-}
-
 /* Something to work out: faces to choose from, a clock and morse. */
 .choices[data-kind="people"] {
   grid-template-columns: 1fr 1fr;
@@ -2326,8 +2420,22 @@ span.book-icon {
   background: #ffe1c4;
 }
 
+.dialog[data-feeling="scared"] .dialog-face {
+  animation: sweat 0.09s steps(2) 6;
+}
+
+.dialog[data-feeling="angry"] .dialog-face {
+  animation: outburst 0.24s ease-out;
+}
+
 .dialog.is-sweating .dialog-face {
   animation: sweat 0.5s steps(2) infinite;
+}
+
+@keyframes outburst {
+  40% {
+    transform: scale(1.14) rotate(-3deg);
+  }
 }
 
 @keyframes sweat {
@@ -2438,7 +2546,7 @@ span.book-icon {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dialog.is-sweating .dialog-face {
+  .dialog:is(.is-sweating, [data-feeling]) .dialog-face {
     animation: none;
   }
 }
@@ -2462,8 +2570,27 @@ span.book-icon {
 }
 
 @media (min-width: 40rem), (max-height: 30rem) and (orientation: landscape) {
+  .ladles .choices[data-kind="testimony"]:not(:has(.warm)) {
+    grid-template-columns: auto 1fr;
+  }
+
+  .ladles .choices[data-kind="testimony"]:not(:has(.warm)) .ui-button {
+    grid-column: auto;
+    grid-row: 1;
+  }
+}
+
+/* With water to throw there are five, and still only room for one row. */
+@media (max-height: 30rem) and (orientation: landscape) {
   .ladles .choices[data-kind="testimony"]:has(.warm) {
-    grid-template-columns: auto 1fr auto auto;
+    grid-template-columns: auto 1fr;
+  }
+
+  .ladles .choices[data-kind="testimony"]:has(.warm) .ui-button {
+    font-size: 0.74rem;
+    grid-column: auto;
+    grid-row: 1;
+    padding-inline: 0.25rem;
   }
 }
 

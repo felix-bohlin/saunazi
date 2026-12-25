@@ -100,6 +100,7 @@ export const MENUS: Record<string, string> = {
 
   // story.ts
   "NU LJUGER DU!": "THAT’S A LIE!",
+  "Berätta mer": "Tell me more",
   "Tänk efter": "Think it over",
   "Det här stämmer inte: ”{lie}”": "This isn’t true: “{lie}”",
   "Vad motbevisar det här: ”{lie}”": "What disproves this: “{lie}”",
@@ -159,7 +160,6 @@ export const MENUS: Record<string, string> = {
     "This shows how hot it is in the sauna. The hotter it gets, the harder it is to lie.",
   "Tryck på ”Kasta på” för att höja värmen. Vid tre streck börjar den som ljuger svettas, men vid fyra går alla ut.":
     "Tap “Throw water” to raise the heat. At three bars whoever is lying starts to sweat, but at four everyone walks out.",
-  "Vi tar det från början igen.": "Let’s take it from the beginning again.",
   "Det här stämmer inte: ”{lie}” Tänk på det här: {clue}":
     "This isn’t true: “{lie}” Think of this: {clue}",
   "Vittnesmål: {title}": "Testimony: {title}",

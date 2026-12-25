@@ -1,6 +1,7 @@
-import { midiToHz, type Synth } from "./synth.ts"
+import { midiToHz, type Synth, type ToneOptions } from "./synth.ts"
 
-export type Mood = "none" | "night" | "trial" | "poem" | "ice" | "dawn"
+export type Mood =
+  "none" | "night" | "trial" | "poem" | "ice" | "dawn" | "finale"
 
 /** Steps in a bar, and bars before it all comes round again. */
 const BAR = 8
@@ -13,7 +14,7 @@ const ROOTS = [38, 34, 31, 33]
 /** The night's, which turns to F and C the last time round. */
 const NIGHT_ROOTS = [...ROOTS, ...ROOTS, ...ROOTS, 29, 36, 31, 33]
 
-/** The night's tune, over four bars. A zero is a rest. */
+/** The night's tune, over four bars, which is Attila's. A zero is a rest. */
 const TUNE = [
   [62, 0, 0, 65, 0, 0, 69, 0],
   [0, 0, 67, 0, 65, 0, 0, 0],
@@ -57,6 +58,102 @@ const ICE = [
   [0, 0, 0, 0, 76, 0, 0, 0],
 ]
 
+const _ = null
+
+type Theme = {
+  /** Two bars, in steps of the scale up from the root of the bar. */
+  bars: readonly (readonly (number | null)[])[]
+  /** How long each note rings, in seconds. */
+  long: number
+  octave: number
+  tone: Pick<ToneOptions, "filter" | "vibrato" | "wave">
+}
+
+/** What each of them sounds like, which is heard under what they say. */
+const THEMES = {
+  // The end of a lullaby.
+  agda: {
+    bars: [
+      [4, _, 2, _, 0, _, _, _],
+      [2, _, 1, _, 0, _, _, _],
+    ],
+    long: 0.9,
+    octave: 1,
+    tone: { wave: "triangle" },
+  },
+  // A fiddle, from the other side of the mountains.
+  elseMarie: {
+    bars: [
+      [4, _, 5, 4, _, _, 0, _],
+      [4, _, _, 7, _, 4, _, _],
+    ],
+    long: 0.5,
+    octave: 0,
+    tone: {
+      filter: { freq: 1900, type: "lowpass" },
+      vibrato: { depth: 9, rate: 5.5 },
+      wave: "sawtooth",
+    },
+  },
+  // A march that has one note wrong.
+  kallfors: {
+    bars: [
+      [0, _, 0, _, 4, _, 3, _],
+      [0, _, 0, _, 2, _, 1, _],
+    ],
+    long: 0.16,
+    octave: -1,
+    tone: { filter: { freq: 1000, type: "lowpass" }, wave: "square" },
+  },
+  // Hops about, and lands where it should not.
+  kullberg: {
+    bars: [
+      [0, _, 4, 2, _, 4, 0, _],
+      [2, _, 5, 4, _, _, 1, _],
+    ],
+    long: 0.12,
+    octave: -1,
+    tone: { filter: { freq: 1300, type: "lowpass" }, wave: "sawtooth" },
+  },
+  // Few notes, with a lot of room around them.
+  pertti: {
+    bars: [
+      [0, 0, 4, _, _, _, _, _],
+      [4, _, 0, 4, _, 4, _, _],
+    ],
+    long: 0.35,
+    octave: -1,
+    tone: { wave: "triangle" },
+  },
+  // Late in the evening, at the end of a set.
+  vivi: {
+    bars: [
+      [7, _, _, 6, 4, _, 2, _],
+      [5, _, 4, _, _, 3, _, _],
+    ],
+    long: 0.7,
+    octave: 0,
+    tone: { vibrato: { depth: 14, rate: 5 }, wave: "sine" },
+  },
+} satisfies Record<string, Theme>
+
+export type Lead = keyof typeof THEMES
+
+export const isLead = (who: string): who is Lead => who in THEMES
+
+/** D minor, which it all is in until the sun comes up. */
+const SCALE = [0, 2, 3, 5, 7, 8, 10]
+
+/** So many steps up the scale from the root of a chord, as a note. */
+const degree = (root: number, steps: number, octave = 0) => {
+  const from = SCALE.indexOf((((root - 38) % 12) + 12) % 12)
+  const at = (from > 0 ? from - 7 : 0) + steps
+  const step = ((at % 7) + 7) % 7
+  // Over the A it is a C sharp, which wants to go home.
+  const sharp = root % 12 === 9 && step === 6 ? 1 : 0
+  return 62 + 12 * (Math.floor(at / 7) + octave) + (SCALE[step] ?? 0) + sharp
+}
+
 /** Seconds in a step. A trial's is worked out from what is at stake. */
 const LENGTH = { dawn: 0.5, ice: 0.62, night: 0.46, none: 0.46, poem: 0.4 }
 
@@ -74,6 +171,10 @@ export class Music {
   private stakes = 0
   private at = 0
   private step = 0
+  /** Who it is about, while there is room for anyone. */
+  lead: Lead | null = null
+  /** How close to the truth they are, from 0 to 3. It is more to play. */
+  depth = 0
 
   constructor(synth: Synth, awake: () => boolean) {
     this.synth = synth
@@ -106,6 +207,7 @@ export class Music {
     if (this.at < now) this.at = now + 0.05
     while (this.at < until) {
       if (this.mood === "trial") this.trial(this.at)
+      else if (this.mood === "finale") this.finale(this.at)
       else if (this.mood === "poem") this.poem(this.at)
       else if (this.mood === "ice") this.ice(this.at)
       else this.night(this.at, this.mood === "dawn")
@@ -116,7 +218,9 @@ export class Music {
 
   /** Seconds in a step. */
   private get length() {
-    return this.mood === "trial" ? 0.3 - this.stakes * 0.035 : LENGTH[this.mood]
+    if (this.mood === "trial") return 0.3 - this.stakes * 0.035
+    if (this.mood === "finale") return 0.31 - this.stakes * 0.02
+    return LENGTH[this.mood]
   }
 
   private get root() {
@@ -131,6 +235,132 @@ export class Music {
 
   private note(bars: number[][]) {
     return bars[Math.floor(this.step / BAR) % bars.length]?.[this.step % BAR]
+  }
+
+  private get bar() {
+    return Math.floor(this.step / BAR)
+  }
+
+  /** Whoever it is about, for two bars out of four. */
+  private theme(at: number, gain: number) {
+    const { lead } = this
+    if (!lead || this.bar % 4 > 1) return
+    const { bars, long, octave, tone }: Theme = THEMES[lead]
+    const steps = bars[this.bar % 2]?.[this.step % BAR]
+    if (typeof steps !== "number") return
+    this.synth.tone({
+      ...tone,
+      at,
+      attack: 0.012,
+      decay: long,
+      duration: long + 0.05,
+      from: midiToHz(degree(this.root, steps, octave)),
+      gain,
+      release: 0.2,
+      sustain: 0.2,
+    })
+  }
+
+  /** What comes in under the night's tune, one after the other. */
+  private under(at: number) {
+    const beat = this.step % BAR
+    const { depth } = this
+    if (depth >= 1 && beat % 4 === 0)
+      this.synth.tone({
+        at,
+        attack: 0.02,
+        decay: 0.7,
+        duration: 0.9,
+        filter: { freq: 700, type: "lowpass" },
+        from: midiToHz(this.root + (beat ? 19 : 12)),
+        gain: 0.06,
+        release: 0.3,
+        sustain: 0.1,
+        wave: "triangle",
+      })
+    if (depth >= 2) this.cello(at, 0.026)
+    if (depth >= 3) this.glint(at, 0.016)
+  }
+
+  /** A second voice, low and slow. */
+  private cello(at: number, gain: number) {
+    const beat = this.step % BAR
+    if (beat % 4 !== 0) return
+    this.synth.tone({
+      at,
+      attack: 0.25,
+      duration: this.length * 4,
+      filter: { freq: 750, type: "lowpass" },
+      from: midiToHz(degree(this.root, beat ? 4 : 2, -1)),
+      gain,
+      release: 0.5,
+      vibrato: { depth: 6, rate: 5 },
+      wave: "sawtooth",
+    })
+  }
+
+  /** Small and high, like frost in the light of a lamp. */
+  private glint(at: number, gain: number) {
+    const beat = this.step % BAR
+    if (beat % 2 === 0) return
+    const steps = [0, 2, 4, 7][(beat - 1) / 2] ?? 0
+    this.synth.tone({
+      at,
+      attack: 0.004,
+      decay: 0.25,
+      duration: 0.3,
+      from: midiToHz(degree(this.root, steps, 1)),
+      gain,
+      release: 0.2,
+      sustain: 0.05,
+      wave: "sine",
+    })
+  }
+
+  /**
+   * Attila's tune, now that all of them know what happened. It begins with
+   * little more than a pulse, and each ladle brings in more of them.
+   */
+  private finale(at: number) {
+    const { stakes } = this
+    const beat = this.step % BAR
+    const clap = beat % 4 === 2
+    if (beat % 2 === 0)
+      this.synth.tone({
+        at,
+        attack: 0.005,
+        decay: 0.2,
+        duration: 0.24,
+        filter: { freq: 700 + stakes * 200, type: "lowpass" },
+        from: midiToHz(this.root + (clap ? 19 : 12)),
+        gain: 0.08,
+        sustain: 0.2,
+        wave: "sawtooth",
+      })
+    this.synth.noise({
+      at,
+      attack: 0.001,
+      decay: clap ? 0.09 : 0.03,
+      duration: clap ? 0.1 : 0.04,
+      filter: { freq: clap ? 2200 : 6500, type: "highpass" },
+      gain: clap ? 0.05 : 0.015,
+      sustain: 0.1,
+    })
+    const note = this.note(TUNE)
+    for (const octave of note ? (stakes >= 3 ? [0, 12] : [0]) : [])
+      this.synth.tone({
+        at,
+        attack: 0.01,
+        decay: 0.7,
+        duration: 0.8,
+        from: midiToHz((note ?? 0) + octave),
+        gain: octave ? 0.035 : 0.085,
+        release: 0.4,
+        sustain: 0.2,
+        wave: "triangle",
+      })
+    if (stakes >= 1) this.cello(at, 0.03)
+    if (stakes >= 2) this.glint(at, 0.022)
   }
 
   /** At dawn it is the same tune, in major and with a fifth to warm it. */
@@ -148,6 +378,11 @@ export class Music {
         release: 1.4,
         wave: "triangle",
       })
+    if (!dawn) {
+      this.under(at)
+      // The four bars where the tune is away.
+      if (this.bar >> 2 === 1) this.theme(at, 0.05)
+    }
     const note = this.note(dawn ? DAWN : MELODY)
     if (note)
       this.synth.tone({
@@ -235,6 +470,7 @@ export class Music {
   private trial(at: number) {
     const { stakes } = this
     const beat = this.step % BAR
+    this.theme(at, 0.055)
     if (beat % 2 === 0)
       this.synth.tone({
         at,

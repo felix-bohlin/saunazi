@@ -46,6 +46,7 @@ const TEXTS = new Set([
   "LIAR",
   "LISTENS",
   "MINE_TOO",
+  "MORE",
   "MISSED",
   "NEARLY",
   "PEOPLE",

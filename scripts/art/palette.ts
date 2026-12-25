@@ -107,10 +107,10 @@ export const DAY: Palette = {
 }
 
 export const SKIES = {
-  dawn: ["#2e3e6e", "#4a5a8e", "#8a84ac", "#d49aa0", "#f0b088", "#f8d090"],
-  day: ["#4a88cc", "#5c99d6", "#73abe0", "#8fbfe8", "#afd3ef", "#cfe4f2"],
-  dusk: [P.sky0, P.sky1, P.sky2, P.sky3, P.sky4, P.sky5],
-  golden: ["#3e5a8c", "#5f7fb0", "#8fa3c4", "#d6b08a", "#f0a868", "#f6c27a"],
+  // Just after sunset, with the red of it left over the city.
+  evening: ["#18213d", "#2a3462", "#5b4f86", "#a8668a", "#e08a76", "#f4b482"],
+  // Before the sun is up, when there is only a strip of it along the city.
+  first: ["#0c1226", "#141c36", "#232c4e", "#4a4468", "#a8627a", "#f2a878"],
   night: ["#080c1c", "#0d1428", "#131c36", "#1a2544", "#223052", "#2b3a62"],
 } as const
 

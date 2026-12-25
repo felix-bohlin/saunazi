@@ -63,8 +63,9 @@ const noise = (x: number, y: number) => {
 }
 
 /** Drifts, which are long and low and lie a little here and there. */
-const snowy = (x: number, y: number) =>
-  Math.sin(x * 0.11 + y * 0.9) + Math.sin(x * 0.047 - y * 0.35) > 1.15
+const snowy = (x: number, y: number, snow: number) =>
+  Math.sin(x * 0.11 + y * 0.9) + Math.sin(x * 0.047 - y * 0.35) >
+  1.15 - snow * 0.85
 
 const edge = (x: number) =>
   EDGE +
@@ -106,9 +107,13 @@ const inside = ({ rx, ry, x: cx, y: cy }: Opening, x: number, y: number) => {
 
 /**
  * The thin ice that has formed around the pontoon tonight. Gunde keeps a pool
- * open wherever he is.
+ * open wherever he is. The more it has snowed, from 0 to 1, the larger the drifts.
  */
-export const iceStrips = (state: IceState, pool: Opening): Strip[] => {
+export const iceStrips = (
+  state: IceState,
+  pool: Opening,
+  snow = 0,
+): Strip[] => {
   const openings = [pool, ...BUOYS]
   if (state === "hole") openings.push(HOLE)
   if (state === "broken") openings.push(BROKEN)
@@ -127,7 +132,7 @@ export const iceStrips = (state: IceState, pool: Opening): Strip[] => {
     if (y > TOP && open(x, y - 1)) return RIM
     if (reach && struck(reach, x, y)) return UNDER
     if (cracked(x, y)) return CRACK
-    if (snowy(x, y)) return SNOW
+    if (snowy(x, y, snow)) return SNOW
     return (x + y * 3) % 11 < 2 && y % 3 === 0 ? SHEEN : SHEET
   }
 
