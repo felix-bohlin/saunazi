@@ -11,7 +11,7 @@ import {
   surface,
   writeLog,
 } from "./moments.ts"
-import { remark } from "./namesake.ts"
+import { remark, welcome } from "./namesake.ts"
 import { SPOT } from "./scenery.ts"
 import {
   arrange,
@@ -427,6 +427,8 @@ export const prologue = (ctx: Ctx) => {
         await story.say("attila", "God afton, {name}.", "happy")
         const shared = remark("greeting", story.name)
         if (shared) await story.say("attila", shared)
+        for (const { feeling, text, who } of welcome(story.name))
+          await story.say(who, text, feeling)
         const greet = await story.choose([
           "God afton, Attila.",
           "God afton, herr Empsson.",

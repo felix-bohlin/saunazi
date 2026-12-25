@@ -52,6 +52,7 @@ const TEXTS = new Set([
   "PEOPLE",
   "REBUFFS",
   "RECALL",
+  "REGULARS",
   "REMARKS",
   "ROWS",
   "SLIPS",
