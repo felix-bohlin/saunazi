@@ -633,7 +633,7 @@ export const ENTRIES = {
     about: "attila",
     chapter: "prologue",
     kind: "note",
-    text: "Attila brukar säga: ”Elva år, nio tår och tre skopor.”",
+    text: "Attila har bara nio tår. Han skojar om det själv.",
     thread: "attila",
     title: "Nio tår",
   },

@@ -475,7 +475,7 @@ export const ch5 = async (ctx: Ctx) => {
   await story.deduce(
     "Varför trodde mannen att Attila var Eisvogel? Välj två ledtrådar.",
     "kullbergTip",
-    ["kallforsAsks", "nineToes", "agdaRule"],
+    ["kallforsAsks", "agdaRule"],
     "countersign",
     "Vem frågar ”Får jag kasta på?” varje torsdag, och vad brukar Attila svara?",
   )
