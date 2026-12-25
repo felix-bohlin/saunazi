@@ -76,6 +76,7 @@ import {
 } from "./scene.ts"
 import { SPOT } from "./scenery.ts"
 import { Said, type LineKind } from "./said.ts"
+import { BEAT_MS, beatsOf, delivery, plain } from "./delivery.ts"
 import * as saves from "./saves.ts"
 import type { Mood } from "./audio/music.ts"
 import {
@@ -330,9 +331,9 @@ export const MARKUP = `
     <div class="ladles-touch" data-touch></div>
     <div class="ladles-ear" data-ear hidden></div>
     <div class="ladles-closeup" data-closeup hidden></div>
-    <div class="ladles-toast" data-toast hidden></div>
     <button class="ladles-tip" type="button" data-tip hidden></button>
   </main>
+  <div class="ladles-toast" data-toast hidden></div>
   <footer class="ladles-panel" data-panel>
     <div class="dialog" data-dialog hidden>
       <img class="dialog-face" alt="" data-face>
@@ -535,7 +536,9 @@ export class Story {
   private typing: number | null = null
   /** How high whoever is talking speaks, if someone is. */
   private voice = 0
-  private spoken = ""
+  private spoken = delivery("")
+  /** The silences of each page. */
+  private beats: Map<number, number>[] = []
   private pages = [""]
   private page = 0
   /** The furthest page of the line that has been shown. */
@@ -978,8 +981,7 @@ export class Story {
       : chosenLevel()
     this.moves.restore(saved)
     this.updateCount()
-    $(this.root, "[data-pertti]").hidden = !this.words
-    if (this.words) this.showWords()
+    $(this.root, "[data-pertti]").hidden = true
   }
 
   /** A sprite as a picture for the page. */
@@ -1212,7 +1214,8 @@ export class Story {
     this.updateCount(true)
     if (quiet) return true
     const spec = ENTRIES[id]
-    this.toast(KINDS[spec.kind], spec.text)
+    // Its title is enough. All of it would hide the faces, and is in the apron.
+    this.toast(KINDS[spec.kind], spec.title)
     sfx(spec.kind === "deduction" ? "star" : "sparkle", 0.5)
     this.buzz(spec.kind === "deduction" ? [20, 60, 30] : 20)
     return true
@@ -2468,14 +2471,16 @@ export class Story {
     delete dialog.dataset.feeling
     void dialog.offsetWidth
     dialog.dataset.feeling = feeling
-    this.said.add({ kind, text, who })
+    this.spoken = delivery(text)
+    this.said.add({ kind, text: this.spoken.text, who })
+    // The count of his words belongs to him, and goes when someone else speaks.
+    if (who !== "pertti") $(this.root, "[data-pertti]").hidden = true
     $(dialog, "[data-name]").textContent = this.nameOf(who, kind)
     face.hidden = !who
     if (who) {
       face.src = this.face(who, feeling)
       face.style.setProperty("--who", PEOPLE[who].color)
     }
-    this.spoken = text
     this.voice =
       who && (kind === "line" || kind === "testimony")
         ? VOICES[who] * TREMBLE[feeling]
@@ -2498,7 +2503,9 @@ export class Story {
       target.textContent = part
       return target.scrollHeight <= room + 4
     }
-    this.pages = room ? paginate(this.spoken, fits) : [this.spoken]
+    const { text } = this.spoken
+    this.pages = room ? paginate(text, fits) : [text]
+    this.beats = beatsOf(this.spoken, this.pages)
   }
 
   /** Splits the line again if the box or font changed, at the same words. */
@@ -2550,6 +2557,8 @@ export class Story {
     target.append(shown, rest)
     let pause = 0
     let ticks = 0
+    const beats = [...(this.beats[page] ?? [])]
+    const pace = this.spoken.slow ? 70 : 28
     if (this.clockwork.virtual) {
       this.stopTyping()
       return
@@ -2565,12 +2574,17 @@ export class Story {
         index = from + stop.index + 1
         pause = stop[0] === "," ? 3 : 7
       }
+      const beat = beats.find(([at]) => at > from && at <= index)
+      if (beat) {
+        index = beat[0]
+        pause = Math.round((beat[1] * BEAT_MS) / pace)
+      }
       shown.data = text.slice(0, index)
       if (this.voice && ticks++ % 3 === 0 && /\p{L}/u.test(text[from] ?? ""))
         sfx("voice", this.voice)
       rest.textContent = text.slice(index)
       if (index >= text.length) this.stopTyping()
-    }, 28)
+    }, pace)
   }
 
   /** Turns to a page and shows all of it at once. */
@@ -2614,13 +2628,13 @@ export class Story {
     values: Values = {},
     feeling: Feeling = "calm",
   ) {
-    const said = place(text, values)
+    const said = plain(place(text, values))
     this.journal.add(`${who ?? kind}: ${said}`)
     this.showLine(who, this.fill(text, values), kind, feeling)
     if (who) leadMusic(who)
     this.scene.speaker = who && who !== "gunde" ? who : null
     this.lookCloser(about)
-    if (who === "pertti") this.countWords(this.fill(text))
+    if (who === "pertti") this.countWords(this.spoken.text)
     this.autoplay(() => {
       this.showPage(this.pages.length - 1)
       this.next()
@@ -2759,16 +2773,15 @@ export class Story {
       .split(/\s+/)
       .filter((word) => /[\p{L}\d]/u.test(word)).length
     this.words += words
-    this.showWords(true)
+    this.showWords()
   }
 
-  private showWords(bump = false) {
+  private showWords() {
     const badge = $(this.root, "[data-pertti]")
     badge.hidden = false
     badge.textContent = t("Pertti: {count} ord i kväll", {
       count: this.words,
     })
-    if (!bump) return
     badge.classList.remove("is-bump")
     void badge.offsetWidth
     badge.classList.add("is-bump")

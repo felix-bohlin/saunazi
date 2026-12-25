@@ -52,7 +52,7 @@ In English:
   - an open deck with a swim ladder, a rack of society clogs and a deck lamp
   - a gangway to the quay
 - **Across the water:** the factories of Liljeholmen and the Liljeholm bridge, which opens for ships.
-- **The night:** Thursday 25 November 1943, minus eight, the first ice in the bay. The city holds a blackout drill from 21:30 to 21:45: sirens, every light out.
+- **The night:** Thursday 25 November 1943, minus eight in the afternoon and minus eighteen by dawn, the first ice in the bay. The city holds a blackout drill from 21:30 to 21:45: sirens, every light out.
 - **The rule that drives everything:** wet bare feet freeze to the deck within minutes. Fresh prints are glassy, and after about twenty minutes frost feathers turn them white. On the hour, the keeper scrapes the deck clean with a hoe, so every print on it was made since the last scrape. The deck tells time.
 
 ## You, the keeper
@@ -175,7 +175,7 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 | 19:20      | Kullberg tips you to leave the key board open during the drill.                                                                                                                                                                                                                                                                           |
 | 19:40      | Pertti tips you to keep everyone else out of the sauna from 21:30.                                                                                                                                                                                                                                                                        |
 | 20:30      | Vivi corners Attila in the changing room: "Stop following me."                                                                                                                                                                                                                                                                            |
-| 21:00      | You scrape the deck clean. Agda knits on the deck, watching the bay. Kallfors watches Attila take his three ladles and makes up his mind.                                                                                                                                                                                                 |
+| 21:00      | You scrape the deck clean. Agda knits on the deck, watching the bay. Kallfors watches Attila take his three ladles and makes up his mind. You see to the guests before the drill, and wipe Attila's glasses.                                                                                                                              |
 | 21:28      | Kallfors writes in the ledger: "21:45 Övning genomförd. Allt i ordning." (Drill complete. All in order.)                                                                                                                                                                                                                                  |
 | 21:30      | Sirens. Every light goes out. Pertti and Vivi are in the black sauna. Kullberg is at the lockers. Agda is at the far corner of the deck with her blue lamp. Else-Marie is under the deck. You are in the woodshed, stoking.                                                                                                               |
 | 21:33      | Kallfors goes to the cooling room: "Herr Empsson. Society business. A word outside." Attila follows. He always follows the rules, but Kallfors hurries him past the clog rack, so he goes barefoot.                                                                                                                                       |
@@ -348,6 +348,9 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 3. **Let the player do the deducing.** Every reveal needs the player to put two things together. The game confirms; it doesn't tell.
 4. **One thing at a time.** Each hour has one question and one answer (carried over from the plunge prototype).
 5. **A laugh before the knife.** Every gut punch comes right after a joke.
+
+- **Timed by hand.** The biggest lines have marks for a silence (‖) and for being said slowly (~), in both languages. See `src/delivery.ts`. Keep them few.
+
 6. **Liars are loud and the truth is quiet.** Contradictions get the jarring cut-ins. The two biggest reveals, Attila's poems and Agda on the ice, get silence.
 7. **Guard the name.** Nobody but Attila says the keeper's name until the epilogue.
 8. **What is set up is used.** The last thing Attila says to you is "Vi ses när det blir ljust igen". "En badmästare ser allt men säger inget" comes back when you accuse Kallfors, and at dawn you throw with Attila's own ladle.
@@ -374,7 +377,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 - **Reading bodies the way Holmes reads people.** Tap a person to observe them. Each observation becomes a memory card, and combining two makes a deduction. For example, the left cheek scar plus "a sledding accident" gives "a fencing scar: he lied".
 - **Your pockets.** You're the only one who can carry evidence: the poems, the ledger page, the krona. Every tip you've ever taken is in there with them.
 - **The dark fifteen minutes.** The black timeline that lights up as you solve it. It's both the evidence board and a picture of everything you didn't see.
-- **Pertti's word count,** shown on screen as a running gag.
+- **Pertti's word count,** shown on screen as a running gag. The keeper explains it when he arrives, and it is only shown while he speaks.
 - **Agda as the hint giver.** Her hints are always true and never complete. Your notebook keeps them, so after the reveal you can reread what she left out.
 - **The cut-in.** When a contradiction lands, the keeper shouts "NU LJUGER DU!" (now you're lying!) with the same jarring effect as the judges in the plunge prototype.
 

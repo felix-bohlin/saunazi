@@ -930,7 +930,7 @@ test("a toast stays long enough to read, not counting time away", async ({
   await page.goto("/?from=ch1")
   await tapOn(page, "[data-done]")
   const toast = page.locator("[data-toast]")
-  await expect(toast).toContainText("Kallfors låste grinden")
+  await expect(toast).toContainText("Grinden är låst")
 
   const setHidden = (hidden: boolean) =>
     page.evaluate((value) => {
@@ -944,7 +944,7 @@ test("a toast stays long enough to read, not counting time away", async ({
   await setHidden(true)
   await page.waitForTimeout(8_000)
   await setHidden(false)
-  await page.waitForTimeout(2_500)
+  await page.waitForTimeout(800)
   await expect(toast).toBeVisible()
   await expect(toast).not.toHaveClass(/is-out/)
   await expect(toast).toBeHidden({ timeout: 10_000 })
@@ -2300,4 +2300,87 @@ test("the first afternoon is not interrupted by a lesson", async ({
   expect(await sights(page)).toEqual([])
   await playOn(page, "[data-text]:has-text('Klockan är sex')")
   await expect(page.locator("[data-done]")).toHaveCount(0)
+})
+
+/** Whose heads are under the card that says what was found. */
+const hiddenHeads = (page: Page) =>
+  page.evaluate(() => {
+    const { scene } = (
+      window as unknown as {
+        ladles: {
+          story: {
+            scene: {
+              actors: Map<
+                string,
+                { image: { displayHeight: number; x: number; y: number } }
+              >
+              project(x: number, y: number): { x: number; y: number }
+            }
+          }
+        }
+      }
+    ).ladles.story
+    const set = document
+      .querySelector("#ladles-game canvas")!
+      .getBoundingClientRect()
+    const card = document.querySelector("[data-toast]")!.getBoundingClientRect()
+    return [...scene.actors].flatMap(([who, { image }]) => {
+      // From the top of the head to the chin.
+      const top = scene.project(image.x, image.y - image.displayHeight)
+      const x = set.left + top.x * set.width
+      const y = set.top + top.y * set.height
+      return x > card.left - 8 &&
+        x < card.right + 8 &&
+        y < card.bottom &&
+        y + 20 > card.top
+        ? [who]
+        : []
+    })
+  })
+
+test("what is found does not hide who gave it", async ({ page }, info) => {
+  const sizes =
+    info.project.name === "phone"
+      ? [null, { height: 664, width: 390 }, { height: 568, width: 320 }]
+      : [null]
+  for (const size of sizes) {
+    if (size) await page.setViewportSize(size)
+    await page.goto("/?from=19:40&speed=4")
+    const toast = page.locator("[data-toast]")
+    await playOn(page, "[data-toast]:has-text('finsk')")
+    await expect(toast).toBeVisible()
+    await page.waitForTimeout(600)
+    expect(await hiddenHeads(page), JSON.stringify(size)).toEqual([])
+  }
+})
+
+test("Pertti's words are explained, and only counted while he speaks", async ({
+  page,
+}) => {
+  await page.goto("/?from=19:40&speed=4")
+  const count = page.locator("[data-pertti]")
+  await expect(page.locator("[data-text]")).toContainText("fyra ord om dagen", {
+    timeout: 15_000,
+  })
+  await expect(count).toBeHidden()
+  await playOn(page, "[data-text]:has-text('Släpp inte in någon')")
+  await expect(count).toHaveText("Pertti: 6 ord i kväll")
+  await playOn(page, "[data-text]:has-text('trycker ett finskt')")
+  await expect(count).toBeHidden()
+})
+
+test("the keeper sees to the guests while they are all alive", async ({
+  page,
+}) => {
+  await page.goto("/?from=21:00&speed=4")
+  const attila = page.getByRole("button", { name: "Se till Attila" })
+  await playOn(page, ".choices button:has-text('Se till Attila')")
+  await attila.click()
+  await page.getByRole("button", { name: "Torka av" }).click()
+  await expect(page.locator(".ladles")).toContainText("på förklädet")
+  await playOn(page, ".choices button:has-text('Se till Pertti')")
+  await expect(attila).toHaveCount(0)
+  // The rest can wait.
+  await page.getByRole("button", { name: "Gå vidare" }).click()
+  await playOn(page, "[data-text]:has-text('loggbok')")
 })
