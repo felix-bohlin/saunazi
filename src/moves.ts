@@ -69,10 +69,15 @@ export class Moves {
 
   /** Whether the player may look at someone now. */
   get canLook() {
-    return (
-      !this.asks("tap") &&
-      (this.asks("task") || this.asks("done") || this.asks("look"))
-    )
+    return !this.asks("tap") && this.atLeisure
+  }
+
+  /**
+   * Whether the story stands still until the player has done or looked at
+   * something, also while they read about what they looked at.
+   */
+  get atLeisure() {
+    return this.asks("task") || this.asks("done") || this.asks("look")
   }
 
   get waitingFor() {
