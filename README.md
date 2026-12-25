@@ -35,6 +35,10 @@ Only what is shown is translated (`t` in `src/language.ts`, and `fill` in the st
 
 The game follows the browser the first time: Swedish for Swedish browsers, English for all others. The player can switch on the title screen, in the start menu and in the menu.
 
+## Shouts
+
+Five characters lose their manner of speaking once each in the night, and shout in plain words with an animated face that goes too far (`story.outburst`, `src/shouts.ts`). It is only funny while it is rare, so a test holds everyone to one. The faces are drawn in `scripts/art/expressions.ts`, along with some that are not in the night.
+
 ## The size of the text
 
 The text of the night is large unless the player picks "Liten" under "Text i spelet" in the menu (`src/text-size.ts`). It sets the size of the root, so what belongs to the night is measured in `rem`. The start screens, the menu and the boxes opened from them look the same either way, so they are measured in `px`.

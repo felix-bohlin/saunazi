@@ -505,7 +505,7 @@ export const dawn = async (ctx: Ctx) => {
   await story.throwWater("megaSteam")
   const agdaLeft = elseMarieLocked(story.flags) && !story.flags.exposed
   if (agdaLeft) scene.remove("agda")
-  await story.cutIn("TRE SKOPOR IST KEINE BASTU!", "crack", "kallfors", "angry")
+  await story.outburst("kallfors", "TRE SKOPOR IST KEINE BASTU!", "crack")
   await story.say(
     "kallfors",
     "Tre skopor ist keine Bastu, ihr Schwächlinge!",

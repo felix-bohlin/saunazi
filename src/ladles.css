@@ -1385,11 +1385,26 @@ body {
   width: 120vw;
 }
 
-.cutin-band img {
+.cutin-band :is(img, canvas) {
   height: calc(var(--band) * 1.05);
   image-rendering: pixelated;
   margin-top: calc(var(--band) * -0.1);
   rotate: 6deg;
+}
+
+.cutin-band [hidden] {
+  display: none;
+}
+
+/* A head that shouts grows as tall as the strip, down to the edge of it. */
+.cutin-band canvas {
+  height: var(--band);
+  margin-top: 0;
+}
+
+/* The words stay below the mouth, since that is where it all happens. */
+.ladles-cutin:not([data-kind="objection"]) .cutin-band {
+  margin-bottom: 0.5rem;
 }
 
 .ladles-cutin.is-in .cutin-band {
@@ -1399,7 +1414,7 @@ body {
     toast-out 0.25s ease-in calc(var(--shown, 1.3s) - 0.25s) forwards;
 }
 
-.ladles-cutin.is-in .cutin-band img {
+.ladles-cutin.is-in .cutin-band :is(img, canvas) {
   animation: band-face 0.5s cubic-bezier(0.1, 0.9, 0.2, 1) backwards;
 }
 
@@ -1426,7 +1441,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .ladles-cutin.is-in .cutin-band,
-  .ladles-cutin.is-in .cutin-band img {
+  .ladles-cutin.is-in .cutin-band :is(img, canvas) {
     animation: none;
   }
 }
@@ -1448,6 +1463,17 @@ body {
   text-align: center;
   text-transform: uppercase;
   transform: rotate(var(--tilt, -6deg));
+}
+
+/* Plain words, in plain letters, for once. */
+.ladles-cutin[data-kind="outburst"] b {
+  background: var(--paper);
+  color: #1a1a1a;
+  font-family: var(--ui-font-family-heading);
+  font-size: clamp(1.4rem, min(9vw, 9vh), 2.8rem);
+  font-style: normal;
+  font-weight: 400;
+  --tilt: 2deg;
 }
 
 .ladles-cutin[data-kind="crack"] b {

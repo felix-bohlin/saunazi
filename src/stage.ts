@@ -38,6 +38,7 @@ export type Telling = Pick<
   | "name"
   | "narrate"
   | "observe"
+  | "outburst"
   | "radio"
   | "save"
   | "say"

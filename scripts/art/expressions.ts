@@ -1,4 +1,11 @@
-import { Canvas } from "./canvas.ts"
+import {
+  FRAMES,
+  INTRO,
+  shoutFrame,
+  SHOUTS,
+  type Shouter,
+} from "../../src/shouts.ts"
+import { Canvas, type Frame } from "./canvas.ts"
 import { mix, P } from "./palette.ts"
 import { bust, headAt, LOOKS, type Look, withOutline } from "./people.ts"
 
@@ -26,11 +33,6 @@ export const EXPRESSIONS = [
 ] as const
 
 export type Expression = (typeof EXPRESSIONS)[number]
-
-/** Each one comes on once, and then goes around. Twelve pictures a second. */
-export const INTRO = 8
-export const LOOP = 24
-export const FRAMES = INTRO + LOOP
 
 /** The frame is 16x16, as for any portrait. A head may rise out of it. */
 export const WINDOW = { h: 16, w: 16, x: 4, y: 8 }
@@ -195,7 +197,7 @@ const hot = (amount: number) => (_: number, color: string) =>
 
 type Act = (t: number, kit: Kit) => Part
 
-/** `t` runs over `FRAMES`. What goes around has to fit in `LOOP`. */
+/** `t` runs over `FRAMES`. What goes around has to fit in its loop of 24. */
 const ACTS: Record<Expression, Act> = {
   asleep: (t) => {
     // Each breath opens the mouth further, until they wake themselves.
@@ -692,3 +694,12 @@ export const portrait = (name: string, expression: Expression, t: number) => {
   part.over?.(pen)
   return c.crop(0, 0, SIZE, SIZE)
 }
+
+/** The faces that are in the night. The rest are drawn, but not packed. */
+export const shoutFrames = (): Frame[] =>
+  (Object.keys(SHOUTS) as Shouter[]).flatMap((who) =>
+    Array.from({ length: FRAMES }, (_, t) => ({
+      canvas: portrait(who, SHOUTS[who], t),
+      name: shoutFrame(who, t),
+    })),
+  )

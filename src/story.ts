@@ -95,6 +95,7 @@ import {
   switchSound,
   type Sound,
 } from "./sound.ts"
+import { FRAME_MS, INTRO, shoutFrame, type Shouter } from "./shouts.ts"
 import { isCounted, setCounted, Stats } from "./stats.ts"
 import { Steam } from "./steam.ts"
 import type { MoveKind, Run } from "./tape.ts"
@@ -349,7 +350,7 @@ export const MARKUP = `
   </footer>
   <div class="ladles-sheet" data-sheet hidden></div>
   <dialog class="ui-drawer ui-inline-end ui-light ladles-drawer" aria-labelledby="menu-title" closedby="any" data-drawer></dialog>
-  <div class="ladles-cutin" data-cutin hidden><div class="cutin-band"><img alt="" data-cut-face></div><b></b></div>
+  <div class="ladles-cutin" data-cutin hidden><div class="cutin-band"><img alt="" data-cut-face><canvas data-cut-act width="24" height="24" hidden></canvas></div><b></b></div>
   <div class="ladles-film" data-film hidden>
     <div class="film-frame">
       <div class="film-paper" data-paper hidden></div>
@@ -1679,7 +1680,10 @@ export class Story {
     const cut = $(this.root, "[data-cutin]")
     cut.dataset.kind = kind
     const face = $<HTMLImageElement>(cut, "[data-cut-face]")
+    const acts = kind !== "objection"
     face.parentElement!.hidden = !who
+    face.hidden = acts
+    $(cut, "[data-cut-act]").hidden = !acts
     if (who) {
       face.src = this.face(who, feeling)
       cut.style.setProperty("--who", PEOPLE[who].color)
@@ -1699,6 +1703,45 @@ export class Story {
     this.buzz([35, 40, 90])
     await this.wait(ms)
     cut.hidden = true
+  }
+
+  /**
+   * Someone forgets how they usually speak, and shouts. It goes by itself, so
+   * it is not a move, and a night that was saved before it still fits.
+   */
+  async outburst(who: Shouter, text: string, kind = "outburst") {
+    this.journal.add(`${who} shouts: ${text}`)
+    this.said.add({ kind: "line", text: this.fill(text), who })
+    if (who === "pertti") this.countWords(this.fill(text))
+    // Whatever was said before it is forgotten, by everyone.
+    this.closeLine()
+    const still = this.actOut(who)
+    await this.cutIn(text, kind, who)
+    still()
+  }
+
+  /** Runs a face that shouts, until it is told to stop. */
+  private actOut(who: Shouter) {
+    const canvas = $<HTMLCanvasElement>(this.root, "[data-cut-act]")
+    const context = canvas.getContext("2d")
+    const textures = this.textures
+    if (this.clockwork.virtual || !context || !textures) return () => {}
+    const source = textures.get(ATLAS).getSourceImage() as HTMLImageElement
+    const draw = (at: number) => {
+      const frame = textures.getFrame(ATLAS, shoutFrame(who, at))
+      if (!frame) return
+      const { cutHeight: h, cutWidth: w, cutX, cutY } = frame
+      context.clearRect(0, 0, w, h)
+      context.drawImage(source, cutX, cutY, w, h, 0, 0, w, h)
+    }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      draw(INTRO)
+      return () => {}
+    }
+    let at = 0
+    draw(at)
+    const running = window.setInterval(() => draw(++at), FRAME_MS)
+    return () => clearInterval(running)
   }
 
   async testimony(

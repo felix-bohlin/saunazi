@@ -916,7 +916,9 @@ export const ch2 = async (ctx: Ctx) => {
       await story.wait(600)
     }
   }
-  await story.wait(700)
+  await story.wait(500)
+  await story.outburst("vivi", "JAG KOKAR JU, FÖR TUSAN!")
+  await story.stillness(900)
   await story.say("pertti", "~…‖Ja.", "uneasy")
   const why = await story.choose(["”Varför?”", "”Hur?”"])
   const reason = () =>

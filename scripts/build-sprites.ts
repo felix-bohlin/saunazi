@@ -3,6 +3,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { pack } from "./art/canvas.ts"
 import { closeups } from "./art/closeups.ts"
+import { shoutFrames } from "./art/expressions.ts"
 import { faceFrames } from "./art/faces.ts"
 import { appIcon } from "./art/icon.ts"
 import { peopleFrames } from "./art/people.ts"
@@ -23,6 +24,7 @@ const frames = [
   ...sceneFrames(),
   ...peopleFrames(),
   ...faceFrames(),
+  ...shoutFrames(),
   ...propFrames(),
   ...traditionFrames(),
   ...placeFrames(),

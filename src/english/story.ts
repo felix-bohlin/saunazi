@@ -1153,6 +1153,10 @@ export const STORY: Record<string, string> = {
     "Two ladles! Zwei! Das ist die Regel! Wer hat die dritte Ladle geworfen?",
   "Ein Buchhalter! Ein Dichter! Hundertdreiundvierzig Donnerstage! Wie sollte ich das wissen?!":
     "Ein Buchhalter! Ein Dichter! Hundertdreiundvierzig Donnerstage! Wie sollte ich das wissen?!",
+  "HERREGUD, VAD DET BRÄNNER!": "GOOD GOD, THAT BURNS!",
+  "JAG KOKAR JU, FÖR TUSAN!": "I’M BOILING, DAMN IT!",
+  "AJ, FAN, VAD HETT!": "OH GOD, OW, THAT’S HOT!",
+  "MEN DET ÄR JU MORSE ALLTIHOP!": "BUT THE WHOLE THING IS MORSE!",
   "KASTA PÅ!": "THROW IT!",
   "Kasta på!": "Throw it!",
   "TRE SKOPOR IST KEINE BASTU!": "THREE LADLES IST KEINE SAUNA!",
