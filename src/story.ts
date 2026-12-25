@@ -721,6 +721,8 @@ export class Story {
 
   /** Told when the start screen comes up, changes size or goes away. */
   onStart: (() => void) | null = null
+  /** Kept for as long as the night goes on, so that they stay fetched. */
+  pictures: HTMLImageElement[] = []
 
   attach(textures: Phaser.Textures.TextureManager) {
     this.textures = textures

@@ -8,6 +8,7 @@ import "./theme.css"
 import "./ladles.css"
 import "./start.css"
 import Phaser from "phaser"
+import { fetchPictures } from "./art.ts"
 import { keepAwake } from "./awake.ts"
 import { CHAPTERS, chapterName, GAME_TITLE, type Chapter } from "./chapters.ts"
 import { language, t, untranslated } from "./language.ts"
@@ -179,6 +180,7 @@ if (app) {
     const splash = document.getElementById("splash")
     splash?.classList.add("is-gone")
     setTimeout(() => splash?.remove(), 500)
+    story.pictures = fetchPictures()
     const ctx = { scene, story }
     // The replay tool puts a chapter from a pasted log where the save goes.
     const replay = (window as { ladlesStep?: OnStep }).ladlesStep

@@ -292,6 +292,10 @@ export const MENUS: Record<string, string> = {
   "rät = kort · avig = lång": "knit = short · purl = long",
   "Ett par träskor med is i sulorna, storlek 46":
     "A pair of clogs with ice under the soles, size 46",
+  "Däcket genom rutan. Något vitt ligger vid stegen":
+    "The deck through the window. Something white is lying by the ladder",
+  "Isen på fjärden, med en mörk ränna av öppet vatten":
+    "The ice on the bay, with a dark channel of open water",
   "Attilas runda glasögon, nära": "Attila’s round glasses, up close",
   stegen: "the ladder",
 

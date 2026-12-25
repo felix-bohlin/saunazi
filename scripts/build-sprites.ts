@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { pack } from "./art/canvas.ts"
+import { closeups } from "./art/closeups.ts"
 import { faceFrames } from "./art/faces.ts"
 import { appIcon } from "./art/icon.ts"
 import { peopleFrames } from "./art/people.ts"
@@ -29,6 +30,8 @@ const frames = [
 const { atlas, json } = pack(frames)
 writeFileSync(join(out, "sprites.png"), atlas.png())
 writeFileSync(join(out, "sprites.json"), JSON.stringify(json))
+for (const [name, canvas] of Object.entries(closeups))
+  writeFileSync(join(out, `closeup-${name}.png`), canvas.png())
 for (const scale of [6, 16])
   writeFileSync(join(out, `icon-${32 * scale}.png`), appIcon(scale))
 console.log(`sprites: ${frames.length} frames, ${atlas.width}x${atlas.height}`)

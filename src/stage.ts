@@ -159,9 +159,11 @@ export const arrange = (
   scene.showGlasses(glasses)
   scene.clearPrints()
   if (prints) {
-    scene.addPrints(250, 286, { age: 40, toes: 4 })
-    scene.addPrints(250, 286, { age: 40, clog: true })
-    scene.addPrints(286, 250, { age: 40, clog: true })
+    // The ladder is to the left. Nobody has stepped in anyone else's prints.
+    const old = { age: 40, stride: 12 }
+    scene.addPrints(286, 250, old)
+    scene.addPrints(280, 256, { ...old, clog: true, near: true })
+    scene.addPrints(252, 288, { ...old, clog: true })
   }
   scene.setHotspot(null)
   scene.focus(null)
