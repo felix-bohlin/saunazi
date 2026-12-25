@@ -299,7 +299,7 @@ export const prologue = (ctx: Ctx) => {
         scene.clearPrints()
         await story.say(
           "agda",
-          "Så fint det blev! Gunde ligger väl där nere någonstans och planerar något otyg.",
+          "Så fint det blev! Svanen Gunde ligger väl där nere någonstans och planerar något otyg.",
           "happy",
         )
         await story.narrate("En badmästare ser allt men säger inget.")
@@ -463,7 +463,7 @@ export const prologue = (ctx: Ctx) => {
         story.gain("raceBicycle", true)
         await story.say(
           "attila",
-          "Elva år, nio tår och tre skopor, så brukar jag säga. Ska vi gå in?",
+          "Ska vi gå in i värmen? Jag har bara nio tår kvar, och dem vill jag behålla.",
           "happy",
         )
         story.gain("nineToes", true)

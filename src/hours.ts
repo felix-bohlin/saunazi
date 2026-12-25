@@ -433,7 +433,7 @@ export const ch1 = async (ctx: Ctx) => {
     "printsBare",
     ["nineToes", "attilaToes", "glasses", "faintBookkeeper"],
     "bareAttila",
-    "Den som gick barfota hade fyra tår på vänsterfoten. Vem här brukar skryta med hur många tår han har?",
+    "Den som gick barfota hade fyra tår på vänsterfoten. Vem här saknar en tå?",
   )
   await story.deduce(
     "Den som hade träskor gick tillbaka. Var är den personen nu? Välj två ledtrådar.",

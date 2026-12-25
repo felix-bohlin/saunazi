@@ -216,8 +216,8 @@ export const CLUES: Record<string, string> = {
   "Attila doppar sig aldrig. ”Jag är ingen säl”, brukar han säga.":
     "Attila never goes in the water. “I’m a sauna man, not a seal,” he likes to say.",
   "Doppar sig aldrig": "Never swims",
-  "Attila brukar säga: ”Elva år, nio tår och tre skopor.”":
-    "Attila likes to say: “Eleven years, nine toes and three ladles.”",
+  "Attila har bara nio tår. Han skojar om det själv.":
+    "Attila has only nine toes. He jokes about it himself.",
   "Nio tår": "Nine toes",
   "Kallfors var inte i omklädningsrummet under övningen. Han ljög.":
     "Kallfors was not in the changing room during the drill. He lied.",
