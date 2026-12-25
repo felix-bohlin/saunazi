@@ -977,6 +977,34 @@ test("lines can be read again, and coming back tells what has happened", async (
   await expect(page.locator("[data-text]")).toBeVisible()
 })
 
+test("the player speaks from the right, and everyone else from the left", async ({
+  page,
+}) => {
+  await page.goto("/?from=epilogue")
+  const dialog = page.locator("[data-dialog]")
+  /** How far the middle of something is into the box, from 0 to 1. */
+  const across = async (selector: string) => {
+    const box = (await dialog.boundingBox())!
+    const part = (await dialog.locator(selector).boundingBox())!
+    return (part.x + part.width / 2 - box.x) / box.width
+  }
+  await tapOn(page, "[data-face]")
+  expect(await across("[data-face]")).toBeLessThan(0.3)
+  expect(await across(".dialog-back")).toBeGreaterThan(0.7)
+  await tapOn(page, '[data-choice="0"]')
+  await page.locator('[data-choice="0"]').click()
+  await expect(page.locator("[data-text]")).toHaveText("Vår ordförande.")
+  expect(await across("[data-face]")).toBeGreaterThan(0.7)
+  expect(await across(".dialog-back")).toBeLessThan(0.3)
+
+  await dialog.locator(".dialog-back").click()
+  const said = page.locator(".said p")
+  await expect(said.last()).toHaveClass("is-mine")
+  await expect(said.filter({ hasText: "Söderpolisen" })).not.toHaveClass(
+    "is-mine",
+  )
+})
+
 test("what is faint in the dark is heard by listening there", async ({
   page,
 }, info) => {
