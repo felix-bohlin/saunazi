@@ -61,7 +61,7 @@ export const ledger = `
 
 const POEM_LINES = [
   t("Till fröken S."),
-  t("När du sjunger på Albatross"),
+  t("När du sjunger på klubben"),
   t("slutar jag räkna."),
   t("Jag, som räknar allt:"),
   t("öl, ören, torsdagar."),

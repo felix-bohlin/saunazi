@@ -95,7 +95,7 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
   vivi: [
     {
       id: "viviExits",
-      text: "Vivi Stern sjunger på Klubb Albatross. Hon ser hastigt på var och en i rummet, ungefär som man kollar var nödutgångarna finns.",
+      text: "Vivi Stern sjunger på en nattklubb. Hon ser hastigt på var och en i rummet, ungefär som man kollar var nödutgångarna finns.",
     },
   ],
 }
@@ -705,7 +705,7 @@ export const prologue = (ctx: Ctx) => {
         void story.walk("attila", floor(SPOT.hutBench.x), "stand", true)
         await story.say(
           "vivi",
-          "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er racercykel utanför Albatross.",
+          "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er racercykel utanför klubben där jag sjunger.",
           "angry",
         )
         await story.say(

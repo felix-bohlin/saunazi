@@ -28,8 +28,8 @@ export const STORY: Record<string, string> = {
     "Mr Kullberg is sunburnt, even though it is November and he lives in Stockholm.",
   "Pertti räknar tyst för sig själv när han kastar på. Men han räknar inte ett, två, tre, utan något med långa och korta.":
     "Pertti counts under his breath when he throws water. But he doesn’t count one, two, three. It is something with longs and shorts.",
-  "Vivi Stern sjunger på Klubb Albatross. Hon ser hastigt på var och en i rummet, ungefär som man kollar var nödutgångarna finns.":
-    "Vivi Stern sings at Klubb Albatross. She glances at each person in the room, much as you would check where the emergency exits are.",
+  "Vivi Stern sjunger på en nattklubb. Hon ser hastigt på var och en i rummet, ungefär som man kollar var nödutgångarna finns.":
+    "Vivi Stern sings at a nightclub. She glances at each person in the room, much as you would check where the emergency exits are.",
   "Ett mord på Hornstulls Bad & Bastu": "A murder at Hornstull Baths & Sauna",
   "Tryck för att börja": "Tap to begin",
   "[flyglarm över vattnet]": "[air-raid siren across the water]",
@@ -166,8 +166,8 @@ export const STORY: Record<string, string> = {
   "Det är väl jag…": "I suppose I do…",
   "Då kan du hälsa min beundrare från mig, vem det nu är och vad han nu vill.":
     "Then you can give my admirer my regards, whoever he is and whatever he wants.",
-  "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er racercykel utanför Albatross.":
-    "Are you everywhere? Every Thursday you’re on the same bench with the same towel, and every Saturday your racing bicycle is parked outside Albatross.",
+  "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er racercykel utanför klubben där jag sjunger.":
+    "Are you everywhere? Every Thursday you’re on the same bench with the same towel, and every Saturday your racing bicycle is parked outside the club where I sing.",
   "Va… ja? Fröken Stern, jag skulle bara…": "Wh… yes? Miss Stern, I was only…",
   "Brukar jag förfölja folk, {name}?": "Do I follow people, {name}?",
   "Ni brukar följa reglerna, herr Empsson.":
@@ -768,8 +768,8 @@ export const STORY: Record<string, string> = {
   "”Var var du under övningen?”": "“Where were you during the drill?”",
   "Jag sålde ett tips i oktober, för femhundra kronor. Det var till en herre som letade efter en kurir. Eisvogel, kallas han visst. Det betyder kungsfiskare.":
     "I sold a tip in October, for five hundred kronor. It was to a gentleman who was looking for a courier. Eisvogel, I think they call him. It means kingfisher.",
-  "På Albatross satt en kurir som hade druckit för mycket. Han sa att Eisvogel går hit på torsdagarna och svarar något om tre skopor. Det var bara fyllesnack, badmästarn! Bara fyllesnack!":
-    "There was a courier at Albatross who had drunk too much. He said that Eisvogel comes here on Thursdays and answers something about three ladles. It was only drunken talk, keeper! Only drunken talk!",
+  "På klubben där fröken Stern sjunger satt en kurir som hade druckit för mycket. Han sa att Eisvogel går hit på torsdagarna och svarar något om tre skopor. Det var bara fyllesnack, badmästarn! Bara fyllesnack!":
+    "At the club where Miss Stern sings there was a courier who had drunk too much. He said that Eisvogel comes here on Thursdays and answers something about three ladles. It was only drunken talk, keeper! Only drunken talk!",
   "Vi träffades i en kolsvart bastu på Centralbadet, så jag såg aldrig hur han såg ut. Men han räknade pengarna två gånger, högt och på tyska.":
     "We met in a pitch-dark sauna at Centralbadet, so I never saw what he looked like. But he counted the money twice, out loud and in German.",
   "Sådana herrar jobbar på tyska legationen. De har likadana hattar, hälsar likadant och har likadana ärr på kinden. De fick dem när de fäktades på universitetet, och de är så stolta över dem.":
