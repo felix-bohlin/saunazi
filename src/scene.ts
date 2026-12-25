@@ -18,6 +18,7 @@ import { iceStrips, type IceState } from "./ice.ts"
 import { FLOOR_Y, HEIGHT, WIDTH } from "./layout.ts"
 import { headAt } from "./people.ts"
 import { crackle, sfx, shelter } from "./sound.ts"
+import { drawShed, PASSING, pressed, type Outside } from "./shed.ts"
 import { FROST, Spray, WATER, type Burst } from "./spray.ts"
 import { shine, stars } from "./stars.ts"
 import { nearestFree, stepAll, Walker, type Point } from "./walker.ts"
@@ -167,6 +168,8 @@ const SWAN_Y = 168
 const FLAP = 1.3
 const WINGBEAT = [0, 1, 2, 1]
 const SHADE_ZOOM = 6
+/** How much of the woodshed has to be in view, from top to bottom. */
+const SHED_ROOM = 90
 /** How long he takes to fold a pair of glasses, and to turn his head. */
 const FOLDS = 1.9
 const TURNS = 0.8
@@ -468,6 +471,10 @@ export class LadlesScene extends Phaser.Scene {
   private shadow: { fold: number; pose: Shade; turn: number } | null = null
   private shade!: Phaser.GameObjects.Graphics
   private shadeGlow!: Phaser.GameObjects.Graphics
+  /** The woodshed from inside, and who goes by on the other side of it. */
+  private shed!: Phaser.GameObjects.Container
+  private shedWall!: Phaser.GameObjects.Graphics
+  private outside: { at: Outside; s: number; to: Outside } | null = null
   /** In front of all of it, for when the view fades to black. */
   private curtain!: Phaser.GameObjects.Rectangle
   private veiling = { seconds: 1, to: 0 }
@@ -661,6 +668,21 @@ export class LadlesScene extends Phaser.Scene {
         .fillStyle(0x4f86d8, 0.045)
         .fillCircle(SHADE_X, FLOOR_Y - 18, radius)
     this.shade = this.add.graphics().setDepth(22)
+    this.shedWall = this.add.graphics()
+    this.shed = this.add
+      .container(0, 0, [
+        this.shedWall,
+        this.add
+          .image(SPOT.woodshed.x + 23, FLOOR_Y + 9, ATLAS, "woodpile_4")
+          .setOrigin(0.5, 1)
+          .setTint(0x2a3452),
+        this.add
+          .image(SPOT.woodshed.x - 16, FLOOR_Y + 12, ATLAS, "keeper_crouch")
+          .setOrigin(0.5, 1)
+          .setTint(0x46557c),
+      ])
+      .setDepth(22)
+      .setVisible(false)
     this.curtain = this.add
       .rectangle(0, -BEYOND, WIDTH, HEIGHT + BEYOND * 2, 0x020308)
       .setOrigin(0, 0)
@@ -1599,6 +1621,63 @@ export class LadlesScene extends Phaser.Scene {
     g.fillRect(x + 16, lens + 3, 1, temples)
   }
 
+  /** Goes into the woodshed, where the wall is all there is to look at. */
+  setInShed(on: boolean) {
+    this.shed.setVisible(on)
+    this.outside = null
+    // Not so close on a phone on its side that whoever comes has no head.
+    const room = Math.floor(this.scale.height / SHED_ROOM)
+    this.zoom = on ? Math.min(SHADE_ZOOM, Math.max(ZOOM, room)) : ZOOM
+    this.focus(on ? { x: SPOT.woodshed.x, y: 128 } : null)
+    if (!on) return
+    drawShed(this.shedWall, null)
+    this.snapCamera()
+  }
+
+  /** They step up to the wall, until there is no light left. */
+  stepUp(seconds: number) {
+    const width = this.scale.width / this.zoom
+    this.stepOutside(SPOT.woodshed.x, seconds, pressed(width))
+  }
+
+  /** Someone out there takes a step to `x`. */
+  stepOutside(x: number, seconds: number, size = PASSING) {
+    const at = this.outside?.at ?? { size, x: x + 8 }
+    this.outside = { at, s: seconds, to: { size, x } }
+  }
+
+  private moveOutside(dt: number) {
+    if (!this.outside || this.outside.s <= 0) return
+    const { at, s, to } = this.outside
+    const part = Math.min(1, dt / s)
+    this.outside.s -= dt
+    this.outside.at = {
+      size: blend(at.size, to.size, part),
+      x: blend(at.x, to.x, part),
+    }
+    drawShed(this.shedWall, this.outside.at)
+  }
+
+  /** Lets the view glide from one point to another, closer than usual. */
+  sweep(from: Point, to: Point, seconds: number) {
+    this.zoom = CLOSE_ZOOM
+    this.focus(to)
+    this.snapCamera()
+    const rise = (this.rise * ZOOM) / CLOSE_ZOOM
+    const lifted = ({ x, y }: Point) => ({ x, y: y + rise })
+    this.cameras.main.centerOn(from.x, from.y + rise)
+    this.drift = this.still.matches
+      ? null
+      : { from: lifted(from), s: seconds, t: 0, to: lifted(to) }
+  }
+
+  /** Lets the view go back to where it rests. */
+  widen() {
+    this.drift = null
+    this.zoom = ZOOM
+    this.focus(null)
+  }
+
   setFrost(x: number | null) {
     this.frost = x
     this.drawProps()
@@ -1836,6 +1915,7 @@ export class LadlesScene extends Phaser.Scene {
     this.spray.step(dt)
     this.moveHatch(dt)
     this.moveShade(dt)
+    this.moveOutside(dt)
     this.moveVeil(dt)
     this.rung = Math.max(0, this.rung - dt)
     this.jolt = Math.max(0, this.jolt - dt)
