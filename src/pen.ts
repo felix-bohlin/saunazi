@@ -350,11 +350,29 @@ export const measure = (text: string, size: number, { wide }: Hand) => {
   return found && (found.width * wide * size) / 10
 }
 
+/** What has been written, since the same papers are shown again and again. */
+const kept = new Map<string, Written | null>()
+
 /**
  * Writes a text with its line at `y`. `size` is how many pixels high a small
  * letter is. Gives nothing if there is a letter that we have no strokes for.
  */
 export const write = (
+  text: string,
+  x: number,
+  y: number,
+  size: number,
+  hand: Hand,
+): Written | null => {
+  const key = JSON.stringify([text, x, y, size, hand])
+  const before = kept.get(key)
+  if (before !== undefined) return before
+  const written = draw(text, x, y, size, hand)
+  kept.set(key, written)
+  return written
+}
+
+const draw = (
   text: string,
   x: number,
   y: number,
