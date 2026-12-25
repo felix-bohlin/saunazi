@@ -110,8 +110,9 @@ export const STORY: Record<string, string> = {
     "No swim tonight either, Mr Empsson?",
   "Då går vi in, herr Empsson.": "In we go, then, Mr Empsson.",
   "Jag badar bastu. Jag är ingen säl.": "I’m a sauna man, not a seal.",
-  "Ge Attila skopan": "Give Attila the ladle",
-  "Nu får du fråga mig.": "Now you’re supposed to ask me.",
+  "Hämta skopan": "Fetch the ladle",
+  "Det kan väl få bli lite varmare här inne?":
+    "It could be a little warmer in here, couldn’t it?",
   "”Får jag kasta på?”": "“May I throw water?”",
   "Tre skopor, inte fler.": "Three ladles, no more.",
   "Den regeln fick jag av Agda, när jag hade svimmat två gånger den första vintern. Det är elva år sedan nu, och jag har inte svimmat en enda gång till.":
