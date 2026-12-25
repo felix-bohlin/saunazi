@@ -179,11 +179,15 @@ export const prologue = (ctx: Ctx) => {
           scene.focus({ x: 240, y: 132 })
           // Only a glimpse. The glasses are not seen until 21:40.
           scene.setShade("empty")
-          await story.wait(2200)
-          story.sound("thud")
+          await story.wait(1300)
+          scene.setShade("watching")
+          // Heard at the moment the face has come round.
+          await story.wait(560)
+          story.sound("spotted", 0.6)
+          await story.wait(1900)
         }
-        story.dark("black")
-        await story.wait(500)
+        scene.veil(true, 0.9)
+        await story.wait(1200)
         scene.setShade(null)
         scene.focus(null)
         // The five that are left, with nobody in the seat Attila always takes.
@@ -200,6 +204,8 @@ export const prologue = (ctx: Ctx) => {
           },
         })
         story.music("none")
+        scene.veil(false, 1.4)
+        await story.wait(1100)
         await story.narrate(
           "En av de här fem är en mördare, och det var du som släckte ljuset.",
         )
