@@ -13,6 +13,7 @@ import {
 } from "./moments.ts"
 import { remark, welcome } from "./namesake.ts"
 import { SPOT } from "./scenery.ts"
+import { PRESSED } from "./shed.ts"
 import {
   arrange,
   backdrop,
@@ -246,11 +247,31 @@ export const prologue = (ctx: Ctx) => {
           await story.wait(560)
           story.sound("spotted", 0.6)
           await story.wait(1900)
+        } else {
+          story.closeLine()
+          scene.setInShed(true)
+          await story.wait(1100)
+          // Unhurried, from the ladder and up to the door.
+          for (const [index, x] of [250, 242, 234, 226, 218, 210].entries()) {
+            scene.stepOutside(x, 0.3)
+            story.sound("clog", 0.6 + index * 0.25, [0.95 - index * 0.08, 0.5])
+            await story.wait(620 + index * 40)
+          }
+          // Long enough to hope that they will go on.
+          await story.stillness(2200)
+          scene.stepOutside(SPOT.woodshed.x, 0.5, PRESSED)
+          story.sound("clog", 2.4)
+          await story.wait(700)
         }
-        scene.veil(true, 0.9)
+        scene.veil(true, go === 0 ? 0.9 : 0.2)
         await story.wait(1200)
         scene.setShade(null)
-        scene.focus(null)
+        scene.setInShed(false)
+        // The hour that is left out runs by in the dark.
+        const clock = setInterval(() => story.sound("click", 0.5), 230)
+        await story.ticking("21:40", "23:00", 28)
+        clearInterval(clock)
+        await story.wait(400)
         // The five that are left, with nobody in the seat Attila always takes.
         stage(ctx, {
           clock: "23:00",
@@ -265,8 +286,12 @@ export const prologue = (ctx: Ctx) => {
           },
         })
         story.music("none")
+        // From one to the next, and on to the place where nobody sits.
+        scene.sweep({ x: 170, y: 122 }, { x: 122, y: 118 }, 4)
         scene.veil(false, 1.4)
-        await story.wait(1100)
+        await story.wait(4700)
+        scene.widen()
+        await story.wait(1300)
         await story.narrate(
           "En av de här fem är en mördare,‖ och det var du som släckte ljuset.",
         )
