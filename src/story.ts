@@ -597,6 +597,8 @@ export class Story {
         return
       const dx = event.clientX - drag.x
       if (!drag.panning && Math.abs(dx) < 10) return
+      // Or a mouse let go of outside the scene would still hold on to it.
+      if (!drag.panning) touch.setPointerCapture(event.pointerId)
       drag.panning = true
       drag.x = event.clientX
       this.scene.look(-dx / (touch.getBoundingClientRect().width || 1))
@@ -605,8 +607,11 @@ export class Story {
       const panned = this.drag?.panning
       this.drag = null
       if (!panned) this.touch(event)
-      else if (this.scene.pan !== null)
+      else if (this.scene.pan !== null && this.moves.atLeisure)
         this.moves.did("pan", `${Math.round(this.scene.pan)}`)
+    })
+    touch.addEventListener("pointercancel", () => {
+      this.drag = null
     })
     $(root, "[data-apron]").addEventListener("click", () => this.sheet())
     $(root, "[data-tip]").addEventListener("click", () => this.dropTip())
@@ -1040,9 +1045,21 @@ export class Story {
     this.frameUpdate()
   }
 
+  /**
+   * Whether the view may stay where the player moved it. Once the story goes
+   * on it is only theirs for as long as they hold on to it, and not when
+   * someone speaks, or the story could go on out of view.
+   */
+  private get looksAround() {
+    if (this.moves.atLeisure) return true
+    if (this.moves.asks("tap") || this.moves.asks("choice")) return false
+    return !!this.drag?.panning
+  }
+
   private frameUpdate() {
     const time = this.now
     const scene = this.scene
+    if (!this.looksAround) scene.letGo()
     this.bubbles = this.bubbles.filter((bubble) => {
       const anchor = scene.anchor(bubble.who)
       if (time > bubble.until || !anchor) {
