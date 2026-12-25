@@ -1588,7 +1588,7 @@ export class Story {
         <footer class="sheet-foot sheet-actions">
           <button class="ui-button ui-filled ui-primary" type="button" data-show disabled></button>
           <button class="ui-button ui-tonal" type="button" data-cancel>${t("Inte än")}</button>
-          <button class="ui-button ui-tonal ui-small think" type="button" data-think>${t(HELP)}</button>
+          <button class="ui-button ui-tonal ui-small think" type="button" data-think>${ICONS.help}<span>${t(HELP)}</span></button>
         </footer>
       </div>`
     $(sheet, "[data-prompt]").textContent = shownPrompt
@@ -2178,7 +2178,7 @@ export class Story {
 
   /** The button that helps. */
   private aside(lit: boolean) {
-    return `<button class="ui-button ui-tonal think${lit ? " is-lit" : ""}" type="button" data-aside="${ASKS}">${t(HELP)}</button>`
+    return `<button class="ui-button ui-tonal think${lit ? " is-lit" : ""}" type="button" data-aside="${ASKS}">${ICONS.help}<span>${t(HELP)}</span></button>`
   }
 
   /** Has the player throw water in morse: a little for short, a lot for long. */
