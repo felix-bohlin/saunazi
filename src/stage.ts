@@ -31,7 +31,6 @@ export type Telling = Pick<
   | "hear"
   | "heat"
   | "listen"
-  | "lookAt"
   | "mark"
   | "mode"
   | "morse"

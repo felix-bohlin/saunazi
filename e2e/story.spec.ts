@@ -2222,18 +2222,44 @@ test("the view goes back to the story after a look around", async ({
   expect(await pan()).toBe(put)
 })
 
-/** Whom the scene marks as someone to look at, and if there is news in it. */
-const sights = (page: Page) =>
-  page.evaluate(
-    () =>
-      (
-        window as unknown as {
-          ladles: { scene: { sights: { fresh: boolean; id: string }[] } }
-        }
-      ).ladles.scene.sights,
-  )
+type Seen = {
+  ladles: {
+    scene: {
+      position(id: string): { x: number; y: number }
+      project(x: number, y: number): { x: number; y: number }
+      sightAt(id: string): { x: number; y: number }
+      sights: string[]
+    }
+  }
+}
 
-test("it shows when the player is free to look around", async ({ page }) => {
+/** Whom the scene marks as someone to look at. */
+const sights = (page: Page) =>
+  page.evaluate(() => (window as unknown as Seen).ladles.scene.sights)
+
+/** Taps someone, or the mark over them. */
+const tapOnWho = async (page: Page, id: string, mark = false) => {
+  const spot = await page.evaluate(
+    ([who, marked]) => {
+      const { scene } = (window as unknown as Seen).ladles
+      const { x, y } = marked ? scene.sightAt(who) : scene.position(who)
+      const point = scene.project(x, marked ? y : y - 10)
+      const box = document
+        .querySelector("#ladles-game canvas")!
+        .getBoundingClientRect()
+      return {
+        x: box.left + point.x * box.width,
+        y: box.top + point.y * box.height,
+      }
+    },
+    [id, mark] as const,
+  )
+  await page.mouse.click(spot.x, spot.y)
+}
+
+test("looking around is taught once, when the night has begun", async ({
+  page,
+}) => {
   await page.goto("/?from=ch1")
   const dialog = page.locator("[data-dialog]")
   const task = page.locator("[data-task]")
@@ -2243,45 +2269,35 @@ test("it shows when the player is free to look around", async ({ page }) => {
 
   await tapOn(page, "[data-done]")
   await expect(dialog).toBeHidden()
-  await expect(task).toBeVisible()
+  await expect(task).toContainText("När ingen pratar")
+  await expect(task.locator(".icon-look")).toBeVisible()
   await expect(toast).toHaveText(/Nytt i förklädet/, { useInnerText: true })
   await expect(toast.locator("span")).toBeHidden()
-  await expect.poll(async () => (await sights(page)).length).toBe(5)
-  const fresh = (await sights(page)).find((sight) => sight.fresh)!.id
+  await expect.poll(async () => (await sights(page)).length).toBe(1)
+  const [who = ""] = await sights(page)
 
-  // A tap on the mark itself is a look at whoever is under it.
-  const spot = await page.evaluate((id) => {
-    const { scene } = (
-      window as unknown as {
-        ladles: {
-          scene: {
-            project(x: number, y: number): { x: number; y: number }
-            sightAt(id: string): { x: number; y: number }
-          }
-        }
-      }
-    ).ladles
-    const at = scene.sightAt(id)
-    const point = scene.project(at.x, at.y)
-    const box = document
-      .querySelector("#ladles-game canvas")!
-      .getBoundingClientRect()
-    return {
-      x: box.left + point.x * box.width,
-      y: box.top + point.y * box.height,
-    }
-  }, fresh)
-  await page.mouse.click(spot.x, spot.y)
+  // The mark can be tapped too. After that there are no more of them.
+  await page.waitForTimeout(1_500)
+  await tapOnWho(page, who, true)
   await expect(dialog).toBeVisible()
-  await expect(task).toBeHidden()
-  await expect.poll(() => sights(page)).toEqual([])
-  expect((await saved(page)).moves).toMatch(new RegExp(`:${fresh}$`))
-
+  expect((await saved(page)).moves).toMatch(new RegExp(`:${who}$`))
   await tapOn(page, "[data-done]")
-  await expect(task).toBeVisible()
-  await expect.poll(async () => (await sights(page)).length).toBe(5)
+  await expect(task).toBeEmpty()
+  expect(await sights(page)).toEqual([])
 
-  await page.locator("[data-done]").click()
+  await page.waitForTimeout(1_500)
+  await tapOnWho(page, "pertti")
   await expect(dialog).toBeVisible()
-  await expect.poll(() => sights(page)).toEqual([])
+  expect((await saved(page)).moves).toMatch(/:pertti$/)
+})
+
+test("the first afternoon is not interrupted by a lesson", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=16:30&speed=6")
+  await playOn(page, "[data-text]:has-text('Agda har brännsår')")
+  expect(await sights(page)).toEqual([])
+  await playOn(page, "[data-text]:has-text('Klockan är sex')")
+  await expect(page.locator("[data-done]")).toHaveCount(0)
 })

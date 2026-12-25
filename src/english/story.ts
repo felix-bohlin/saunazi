@@ -64,10 +64,8 @@ export const STORY: Record<string, string> = {
     "Now doesn’t that look nice! I suppose Gunde the swan is down there somewhere, planning some mischief.",
   "En badmästare ser allt men säger inget.":
     "A keeper sees everything and says nothing.",
-  "Tryck på Agda för att titta närmare på henne":
-    "Tap Agda to take a closer look at her",
-  "Tryck på någon för att titta närmare på dem. Dra med fingret för att se dig omkring.":
-    "Tap someone to take a closer look at them. Drag to look around.",
+  "När ingen pratar kan du se dig omkring. Tryck på någon, eller dra med fingret.":
+    "When nobody is talking, you can look around. Tap someone, or drag.",
   "Klockan är sex och badet öppnar. Ordföranden kommer först, som vanligt.":
     "It is six o’clock and the baths open. The chairman is first, as usual.",
   "HSSSS!": "HSSSS!",
@@ -322,8 +320,6 @@ export const STORY: Record<string, string> = {
     "Nobody wants to be out in the cold, so everyone is in the sauna. The third board from the stove is empty.",
   "Grinden till landgången har varit låst sedan före övningen, och direktören har nyckeln.":
     "The gate to the gangway has been locked since before the drill, and the Director has the key.",
-  "Tryck på någon för att titta närmare på dem, eller gå vidare.":
-    "Tap someone to take a closer look at them, or carry on.",
   "Gå vidare": "Carry on",
   "Mina damer och herrar. Vi är alla uppskakade, men nu måste vi ta det lugnt och sköta det här ordentligt.":
     "Ladies and gentlemen. We are all shaken, but now we must stay calm and do this properly.",

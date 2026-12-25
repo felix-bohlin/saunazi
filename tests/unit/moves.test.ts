@@ -34,7 +34,6 @@ const open = () => {
     look: async (who: string) => {
       moves.did("look", who)
       await night.ask("tap", `sees ${who}`)
-      moves.looked(who)
     },
     moves,
     told,
@@ -70,7 +69,6 @@ const script =
   }
 
 const lookAround: Script = ({ ask }) => ask("done", "Titta")
-const lookAtAgda: Script = ({ ask }) => ask("look", "agda")
 
 const playToTheEnd = async () => {
   const night = begin(script())
@@ -167,17 +165,30 @@ describe("Moves", () => {
     expect(after.log).toEqual(["-- resumed at move 3"])
   })
 
-  it("waits for a look at the right person", async () => {
-    const night = begin(lookAtAgda)
-    expect(night.moves.waitingFor).toBe("look at agda")
-    for (const who of ["vivi", "agda"]) {
-      expect(night.told).not.toContain("look agda > agda")
-      void night.look(who)
-      night.moves.answer("tap")
-      await settled()
-    }
-    expect(night.told).toContain("look agda > agda")
-    expect((await resume(lookAtAgda)).told).toEqual(night.told)
+  it("leaves out a look around that is no longer there", async () => {
+    const night = begin(async ({ ask }) => {
+      await ask("tap", "Hej")
+      await ask("done", "Titta")
+      await ask("tap", "Slut")
+    })
+    night.moves.answer("tap")
+    await settled()
+    void night.look("agda")
+    night.moves.answer("tap")
+    await settled()
+    night.moves.answer("done")
+    await settled()
+    expect(kinds(saves.saved())).toEqual(["t", "l", "t", "d"])
+
+    // What she had to show is told instead.
+    const after = await resume(async ({ ask }) => {
+      await ask("tap", "Hej")
+      await ask("tap", "Agda har brännsår.")
+      await ask("tap", "Slut")
+    })
+    expect(after.told).toEqual(["tap Hej > ", "tap Agda har brännsår. > "])
+    expect(after.log).toEqual(["-- resumed at move 4"])
+    expect(kinds(saves.saved())).toEqual(["t", "t"])
   })
 
   it("ignores an answer to something that was not asked", () => {

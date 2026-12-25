@@ -73,11 +73,11 @@ export class Moves {
   }
 
   /**
-   * Whether the story stands still until the player has done or looked at
-   * something, also while they read about what they looked at.
+   * Whether the story stands still until the player has done something, also
+   * while they read about what they looked at.
    */
   get atLeisure() {
-    return this.asks("task") || this.asks("done") || this.asks("look")
+    return this.asks("task") || this.asks("done")
   }
 
   get waitingFor() {
@@ -85,8 +85,6 @@ export class Moves {
     if (this.asks("choice")) return "choice"
     if (this.asks("tap")) return "tap to continue"
     if (this.asks("task")) return "task"
-    const look = this.gates.get("look")
-    if (look) return `look at ${look.prompt}`
     return this.asks("done") ? "free look" : "the story"
   }
 
@@ -96,14 +94,8 @@ export class Moves {
     return gate?.prompt || this.waitingFor
   }
 
-  /**
-   * Waits for the player. For a look, `prompt` is who to look at, and the
-   * wait is over once they are `looked` at.
-   */
-  ask(
-    kind: Exclude<MoveKind, "hear" | "level" | "note" | "pan">,
-    prompt: string,
-  ) {
+  /** Waits for the player. */
+  ask(kind: Exclude<MoveKind, Free>, prompt: string) {
     return new Promise<string>((resolve) => {
       this.gates.set(kind, { mark: fingerprint(prompt), prompt, resolve })
       this.tell(kind)
@@ -142,15 +134,6 @@ export class Moves {
 
   private tellOf(kind: MoveKind, prompt: string, value: string) {
     if (!this.clock.virtual) this.host.answered?.(kind, prompt, value)
-  }
-
-  /** A look is over. False if it was not the one the story waits for. */
-  looked(who: string) {
-    const gate = this.gates.get("look")
-    if (gate?.prompt !== who) return false
-    this.gates.delete("look")
-    gate.resolve(who)
-    return true
   }
 
   /** Begins a chapter, or picks up the moves of one that was restored. */
@@ -227,6 +210,18 @@ export class Moves {
     else if (kind !== "note") this.answer(kind, value)
   }
 
+  /**
+   * Whether an old move is from looking around where the story now goes on
+   * talking. It can be left out, since nothing hangs on it.
+   */
+  private isLeft({ kind }: Move) {
+    return (
+      (kind === "look" || kind === "done") &&
+      this.asks("tap") &&
+      !this.asks(kind)
+    )
+  }
+
   /** Goes on from a free look that the old moves know nothing of. */
   private pass() {
     const mark = this.gates.get("done")?.mark ?? FREE
@@ -247,15 +242,19 @@ export class Moves {
       for (const move of moves) {
         const reach = () =>
           clock.until(
-            () => this.fits(move) || this.asks("done"),
+            () => this.fits(move) || this.asks("done") || this.isLeft(move),
             last + move.after * 100,
           )
         let there = await reach()
         // The story did not stop here to look around when this was made.
-        while (there && !this.fits(move)) {
+        while (there && !this.fits(move) && !this.isLeft(move)) {
           this.pass()
           await clock.settle()
           there = await reach()
+        }
+        if (there && this.isLeft(move)) {
+          index++
+          continue
         }
         const gate =
           move.kind === "look" ? undefined : this.gates.get(move.kind)

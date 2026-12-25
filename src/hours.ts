@@ -84,10 +84,12 @@ export const ch1 = async (ctx: Ctx) => {
     "Grinden till landgången har varit låst sedan före övningen, och direktören har nyckeln.",
   )
   story.gain("gate")
-  await story.freeLook(
-    "Tryck på någon för att titta närmare på dem, eller gå vidare.",
-    "Gå vidare",
-  )
+  await story.freeLook({
+    button: "Gå vidare",
+    label:
+      "När ingen pratar kan du se dig omkring. Tryck på någon, eller dra med fingret.",
+    lesson: true,
+  })
   await story.say(
     "kallfors",
     "Mina damer och herrar. Vi är alla uppskakade, men nu måste vi ta det lugnt och sköta det här ordentligt.",
@@ -554,10 +556,7 @@ export const ch2 = async (ctx: Ctx) => {
     "agda",
     "Om du vill veta vad folk gjorde när det var mörkt får du fråga dem, lilla vän. Men lägg märke till vad de inte säger också.",
   )
-  await story.freeLook(
-    "Tryck på någon för att titta närmare på dem, eller gå vidare.",
-    "Börja fråga",
-  )
+  await story.freeLook({ button: "Börja fråga" })
   await story.thought(
     "Folk har svårare att ljuga när det är varmt. Kastar jag på lagom mycket börjar den som ljuger svettas. Men blir det för varmt går de sin väg.",
   )
