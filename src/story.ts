@@ -597,6 +597,8 @@ export class Story {
         return
       const dx = event.clientX - drag.x
       if (!drag.panning && Math.abs(dx) < 10) return
+      // Or a mouse let go of outside the scene would still hold on to it.
+      if (!drag.panning) touch.setPointerCapture(event.pointerId)
       drag.panning = true
       drag.x = event.clientX
       this.scene.look(-dx / (touch.getBoundingClientRect().width || 1))
@@ -605,8 +607,11 @@ export class Story {
       const panned = this.drag?.panning
       this.drag = null
       if (!panned) this.touch(event)
-      else if (this.scene.pan !== null)
+      else if (this.scene.pan !== null && this.moves.atLeisure)
         this.moves.did("pan", `${Math.round(this.scene.pan)}`)
+    })
+    touch.addEventListener("pointercancel", () => {
+      this.drag = null
     })
     $(root, "[data-apron]").addEventListener("click", () => this.sheet())
     $(root, "[data-tip]").addEventListener("click", () => this.dropTip())
@@ -801,41 +806,41 @@ export class Story {
     if (this.auto && !this.clockwork.virtual) setTimeout(act, ms)
   }
 
-  private async copyLog(button: HTMLElement) {
-    const text = await this.journal.copy(
-      this.snapshot(),
-      this.moves.tape(),
-      button,
-    )
-    if (text !== null) this.showLog(text)
+  private logText() {
+    return this.journal.text(this.snapshot(), this.moves.tape())
   }
 
-  /** The log for the player to copy by hand, where the browser will not. */
-  private showLog(text: string) {
+  private async copyLog(button: HTMLElement) {
+    const text = this.logText()
+    if (!(await this.journal.copy(text, button)))
+      this.showLog(
+        text,
+        t("Det gick inte att kopiera loggen. Markera allt och välj Kopiera."),
+      )
+  }
+
+  /** The log for the player to copy by hand. */
+  private showLog(text: string, label: string) {
     this.drawer.close()
     const box = $(this.root, "[data-note]")
     box.innerHTML = `
       <div class="name-card log-card">
-        <div class="ui-field">
-          <label class="ui-label" for="log-text">${t("Det gick inte att kopiera loggen. Markera allt och välj Kopiera.")}</label>
-          <span class="ui-field-container">
-            <textarea id="log-text" readonly spellcheck="false"></textarea>
-          </span>
-        </div>
+        <p id="log-label">${label}</p>
+        <pre class="log-text" role="region" aria-labelledby="log-label" tabindex="0"></pre>
         <div class="report-foot">
           <button class="ui-button ui-filled ui-primary" type="button" data-select>${t("Markera allt")}</button>
           <button class="ui-button ui-tonal" type="button" data-drop>${t("Stäng")}</button>
         </div>
       </div>`
-    const area = $<HTMLTextAreaElement>(box, "textarea")
-    area.value = text
+    // Plain text and not a field, whose selection an iPhone may not show.
+    const log = $(box, ".log-text")
+    log.textContent = text
     box.hidden = false
-    $(box, "[data-select]").addEventListener("click", () => {
-      area.focus()
-      // An iPhone does not select what it is asked to without a range.
-      area.setSelectionRange(0, text.length)
-    })
+    $(box, "[data-select]").addEventListener("click", () =>
+      getSelection()?.selectAllChildren(log),
+    )
     $(box, "[data-drop]").addEventListener("click", () => {
+      getSelection()?.removeAllRanges()
       box.hidden = true
     })
   }
@@ -1040,9 +1045,21 @@ export class Story {
     this.frameUpdate()
   }
 
+  /**
+   * Whether the view may stay where the player moved it. Once the story goes
+   * on it is only theirs for as long as they hold on to it, and not when
+   * someone speaks, or the story could go on out of view.
+   */
+  private get looksAround() {
+    if (this.moves.atLeisure) return true
+    if (this.moves.asks("tap") || this.moves.asks("choice")) return false
+    return !!this.drag?.panning
+  }
+
   private frameUpdate() {
     const time = this.now
     const scene = this.scene
+    if (!this.looksAround) scene.letGo()
     this.bubbles = this.bubbles.filter((bubble) => {
       const anchor = scene.anchor(bubble.who)
       if (time > bubble.until || !anchor) {
@@ -1379,7 +1396,8 @@ export class Story {
           menuFold(
             t("Felsökning"),
             menuRow("wrong", t("Något är fel här")) +
-              menuRow("copy-log", t("Kopiera logg")),
+              menuRow("copy-log", t("Kopiera logg")) +
+              menuRow("show-log", t("Visa logg")),
           ) +
             menuFold(
               t("Statistik"),
@@ -1443,6 +1461,13 @@ export class Story {
       drawer.close()
       this.readBack()
     })
+    // A browser may say that it copied when it did not.
+    $(drawer, "[data-show-log]").addEventListener("click", () =>
+      this.showLog(
+        this.logText(),
+        t("Markera det du vill ha och välj Kopiera."),
+      ),
+    )
     $(drawer, "[data-wrong]").addEventListener("click", () => {
       drawer.close()
       this.report(at)

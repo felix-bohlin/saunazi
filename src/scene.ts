@@ -1075,6 +1075,11 @@ export class LadlesScene extends Phaser.Scene {
     return this.manual
   }
 
+  /** Gives the view back to the story, and it glides to what goes on. */
+  letGo() {
+    this.manual = null
+  }
+
   panTo(x: number) {
     this.manual = x
     const camera = this.cameras.main

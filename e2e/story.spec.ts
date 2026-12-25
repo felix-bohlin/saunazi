@@ -796,16 +796,21 @@ test("a log that cannot be copied is shown instead", async ({ page }) => {
   await page.getByRole("button", { exact: true, name: "Meny" }).click()
   await page.getByText("Felsökning").click()
   await page.getByRole("button", { name: "Kopiera logg" }).click()
-  const log = page.getByRole("textbox", { name: /Det gick inte att kopiera/ })
-  await expect(log).toHaveValue(/Saunazi log[^]*== ch2/)
+  const log = page.getByRole("region", { name: /Det gick inte att kopiera/ })
+  await expect(log).toContainText(/Saunazi log[^]*== ch2/)
+  const selected = () => page.evaluate(() => String(getSelection()))
   await page.getByRole("button", { name: "Markera allt" }).click()
-  expect(
-    await log.evaluate((area: HTMLTextAreaElement) =>
-      area.value.slice(area.selectionStart, area.selectionEnd),
-    ),
-  ).toBe(await log.inputValue())
+  expect(await selected()).toBe(await log.textContent())
   await page.locator("[data-note] [data-drop]").click()
   await expect(log).toBeHidden()
+
+  // It can be asked for too, and any part of it can be picked.
+  await page.getByRole("button", { exact: true, name: "Meny" }).click()
+  await page.getByText("Felsökning").click()
+  await page.getByRole("button", { name: "Visa logg" }).click()
+  const shown = page.getByRole("region", { name: /Markera det du vill ha/ })
+  await shown.dblclick({ position: { x: 20, y: 16 } })
+  expect((await selected()).trim()).toBe("Saunazi")
 })
 
 test("the old address still opens the saved night", async ({ page }, info) => {
@@ -2071,4 +2076,73 @@ test("they walk to where the next scene has them, and do not jump", async ({
       }),
   )
   expect(jumps).toEqual([])
+})
+
+test("the view goes back to the story after a look around", async ({
+  page,
+}) => {
+  type Game = {
+    ladles: {
+      scene: {
+        pan: number | null
+        position: (id: string) => { x: number; y: number }
+        project: (x: number, y: number) => { x: number }
+      }
+      story: { moves: { asks: (kind: string) => boolean } }
+    }
+  }
+  const asks = (kind: string) =>
+    page.waitForFunction(
+      (what) =>
+        (window as unknown as Game).ladles?.story.moves.asks(what) ?? false,
+      kind,
+    )
+  const pan = () =>
+    page.evaluate(() => (window as unknown as Game).ladles.scene.pan)
+  /** Pulls the scene to the right, to see what is to the left. */
+  const pull = async () => {
+    const box = (await page.locator("[data-touch]").boundingBox())!
+    const y = box.y + box.height * 0.4
+    await page.mouse.move(box.x + box.width * 0.2, y)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width * 0.8, y, { steps: 5 })
+  }
+
+  // While Kallfors walks in, before he says his first line.
+  await page.goto("/?from=18:00")
+  await expect(page.locator("[data-text]")).toContainText("Klockan är sex")
+  await asks("tap")
+  await expect(async () => {
+    await page.locator("[data-panel]").click()
+    expect(
+      await page.evaluate(() =>
+        (window as unknown as Game).ladles.story.moves.asks("tap"),
+      ),
+    ).toBe(false)
+  }).toPass({ intervals: [50] })
+  await pull()
+  expect(await pan()).not.toBeNull()
+  // Still held when he speaks.
+  await expect(page.locator("[data-text]")).toContainText("God afton")
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const { scene } = (window as unknown as Game).ladles
+        const { x, y } = scene.position("kallfors")
+        return Math.abs(scene.project(x, y).x - 0.5)
+      }),
+    )
+    .toBeLessThan(0.3)
+  await page.mouse.up()
+  expect(await pan()).toBeNull()
+
+  // While the story waits for the player, the view stays where they put it.
+  await page.goto("/?from=16:00")
+  await asks("task")
+  await pull()
+  await page.mouse.up()
+  const put = await pan()
+  expect(put).not.toBeNull()
+  await page.waitForTimeout(500)
+  expect(await pan()).toBe(put)
 })
