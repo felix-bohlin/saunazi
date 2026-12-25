@@ -60,8 +60,8 @@ export const STORY: Record<string, string> = {
   "Blöta fotspår fryser fast i däcket och blir vita av frost. Du skrapar däcket en gång i timmen, så hittar du spår efter det vet du att de är nya.":
     "Wet footprints freeze to the deck and turn white with frost. You scrape the deck once an hour, so any prints you find after that must be new.",
   "Skrapa däcket": "Scrape the deck",
-  "Så fint det blev! Gunde ligger väl där nere någonstans och planerar något otyg.":
-    "Now doesn’t that look nice! I suppose Gunde is down there somewhere, planning some mischief.",
+  "Så fint det blev! Svanen Gunde ligger väl där nere någonstans och planerar något otyg.":
+    "Now doesn’t that look nice! I suppose Gunde the swan is down there somewhere, planning some mischief.",
   "En badmästare ser allt men säger inget.":
     "A keeper sees everything and says nothing.",
   "Tryck på Agda för att titta närmare på henne":
