@@ -21,6 +21,7 @@ import { crackle, sfx, shelter } from "./sound.ts"
 import { FROST, Spray, WATER, type Burst } from "./spray.ts"
 import { shine, stars } from "./stars.ts"
 import { nearestFree, stepAll, Walker, type Point } from "./walker.ts"
+import { snowCaps, underRoof, weatherAt, type Weather } from "./weather.ts"
 
 export const ATLAS = "sprites"
 /** How wide the canvas is. The camera zooms by whole canvas pixels in this. */
@@ -139,6 +140,8 @@ export const ZOOM = 3
 /** A canvas as wide as this shows the whole pontoon from side to side. */
 export const WIDEST = WIDTH * ZOOM
 const CLOSE_ZOOM = 5
+/** How much of its speed time keeps in slow motion. */
+const SLOW = 0.24
 /** How much room someone needs so as not to stand in front of another. */
 const ELBOW_ROOM = 14
 /** Those on the upper bench sit high enough to be seen over a shoulder. */
@@ -184,6 +187,8 @@ const RIDES = {
   train: { frame: "carriage", inside: "carriage_inside" },
 } as const
 
+type Shown = Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle
+
 type Ride = {
   aboard: Cast[]
   images: Phaser.GameObjects.Image[]
@@ -201,6 +206,17 @@ const DARKNESS = { black: 1, blackout: 0.96, city: 0.9, dusk: 0.62, none: 0 }
 const BLUE_LAMP = 0.7
 
 const SNOWFLAKES = 46
+/** The most of them in the air at once, in the worst of the night. */
+const SNOWSTORM = 560
+/** The piece of sky they are spread over, which is more than is ever seen. */
+const SNOWSCAPE = { h: 320, w: 420 }
+
+const blend = (from: number, to: number, part: number) =>
+  from + (to - from) * part
+
+/** Where something is that comes back in on the other side. */
+const wrap = (at: number, size: number, from: number) =>
+  from + ((((at - from) % size) + size) % size)
 
 class Actor extends Walker {
   held: { image: Phaser.GameObjects.Image; what: Held } | null = null
@@ -448,12 +464,22 @@ export class LadlesScene extends Phaser.Scene {
   private manual: number | null = null
   /** Time stands still in the scene, except through `advance`. */
   frozen = false
+  /** How fast time goes, where 1 is as usual and less is slow motion. */
+  private pace = 1
   /** The view is a film's: in the middle of the screen, with nothing below. */
   private filming = false
   private sets: Phaser.GameObjects.Image[] = []
   private ride: Ride | null = null
   private snow!: Phaser.GameObjects.Graphics
   private snowing = false
+  private duskSky: Shown[] = []
+  private lightSky: Shown[] = []
+  /** The snow that lies on the roofs. */
+  private caps!: Phaser.GameObjects.Graphics
+  private weather = weatherAt("16:00")
+  /** What the weather is on its way to. */
+  private forecast = this.weather
+  private weatherDrawn = ""
   private drift: { from: Point; s: number; t: number; to: Point } | null = null
   private readonly still = matchMedia("(prefers-reduced-motion: reduce)")
   private skew = 0
@@ -470,11 +496,17 @@ export class LadlesScene extends Phaser.Scene {
   create() {
     const image = (x: number, y: number, frame: string, depth: number) =>
       this.add.image(x, y, ATLAS, frame).setOrigin(0, 0).setDepth(depth)
-    this.add
-      .rectangle(0, -BEYOND, WIDTH, BEYOND, 0x080c1c)
-      .setOrigin(0, 0)
-      .setDepth(-10)
-    image(0, 0, "sky_night", -10)
+    const sky = (frame: string, over: number, depth: number) => [
+      this.add
+        .rectangle(0, -BEYOND, WIDTH, BEYOND, over)
+        .setOrigin(0, 0)
+        .setDepth(depth),
+      image(0, 0, frame, depth),
+    ]
+    sky("sky_night", 0x080c1c, -10)
+    // The day lies over the night, and shows as much of itself as there is.
+    this.duskSky = sky("sky_evening", 0x18213d, -9.9)
+    this.lightSky = sky("sky_first", 0x0c1226, -9.8)
     this.starLayer = this.add.graphics().setDepth(DEPTH.sky)
     this.land = image(0, 0, "land_dusk", -5).setTint(0xb8c0e0)
     this.smoke = this.add.graphics().setDepth(-4.78)
@@ -516,6 +548,7 @@ export class LadlesScene extends Phaser.Scene {
       .image(SPOT.agdaCrate.x, FLOOR_Y, ATLAS, "crate_0")
       .setOrigin(0.5, 1)
       .setDepth(DEPTH.props)
+    this.caps = this.add.graphics().setDepth(DEPTH.hut + 0.05)
     this.drawLampPost()
     this.ice = this.add.graphics().setDepth(DEPTH.water)
     this.printLayer = this.add.graphics().setDepth(DEPTH.props + 0.5)
@@ -1187,17 +1220,84 @@ export class LadlesScene extends Phaser.Scene {
     this.snowing = on
   }
 
+  /** Lets it be a certain time of night. The view glides to it, or cuts. */
+  setHour(time: string) {
+    this.forecast = weatherAt(time)
+  }
+
+  /** The first light comes before its time, when there is reason for it. */
+  letLightIn(light: number) {
+    this.forecast = { ...this.forecast, light }
+  }
+
+  private renderWeather(dt: number) {
+    const { forecast, weather } = this
+    const k = Math.min(1, dt * 0.45)
+    const to = (part: keyof Weather) =>
+      Math.abs(forecast[part] - weather[part]) < 0.004
+        ? forecast[part]
+        : weather[part] + (forecast[part] - weather[part]) * k
+    this.weather = {
+      dusk: to("dusk"),
+      light: to("light"),
+      lying: to("lying"),
+      snow: to("snow"),
+    }
+    const { dusk, light, lying, snow } = this.weather
+    const drawn = [dusk, light, lying, snow].map((n) => n.toFixed(2)).join()
+    if (drawn === this.weatherDrawn) return
+    this.weatherDrawn = drawn
+    for (const part of this.duskSky) part.setAlpha(dusk)
+    for (const part of this.lightSky) part.setAlpha(light)
+    // It is hard to see the stars through snow, or against the light.
+    this.starLayer.setAlpha((1 - dusk) * (1 - snow * 0.85) * (1 - light * 0.8))
+    const [r, g, b] = [
+      blend(blend(0xb8, 0xff, dusk), 0xf4, light),
+      blend(blend(0xc0, 0xe2, dusk), 0xcc, light),
+      blend(blend(0xe0, 0xde, dusk), 0xd4, light),
+    ].map(Math.round) as [number, number, number]
+    this.land.setTint((r << 16) | (g << 8) | b)
+    const caps = this.caps.clear()
+    for (const { color, h, w, x, y } of snowCaps(lying))
+      caps.fillStyle(color).fillRect(x, y, w, h)
+  }
+
   private renderSnow() {
     const g = this.snow.clear()
-    if (!this.snowing) return
-    const { x: left, y: top } = this.cameras.main.worldView
-    g.fillStyle(0xf4f6f8, 0.85)
-    for (let flake = 0; flake < SNOWFLAKES; flake++) {
-      const speed = 9 + (flake % 5) * 3
-      const y = (flake * 37 + this.time0 * speed) % 160
-      const x = (flake * 53 + Math.sin(this.time0 * 0.7 + flake) * 5) % 160
-      const size = flake % 6 ? 1 : 2
-      g.fillRect(Math.round(left + x), Math.round(top + y), size, size)
+    const { height, width, x: left, y: top } = this.cameras.main.worldView
+    if (this.snowing) {
+      g.fillStyle(0xf4f6f8, 0.85)
+      for (let flake = 0; flake < SNOWFLAKES; flake++) {
+        const speed = 9 + (flake % 5) * 3
+        const y = (flake * 37 + this.time0 * speed) % 160
+        const x = (flake * 53 + Math.sin(this.time0 * 0.7 + flake) * 5) % 160
+        const size = flake % 6 ? 1 : 2
+        g.fillRect(Math.round(left + x), Math.round(top + y), size, size)
+      }
+      return
+    }
+    if (this.place || this.still.matches || this.weather.snow < 0.02) return
+    // They stay where they are as the view moves, and fall in three layers.
+    const count = Math.round(this.weather.snow * SNOWSTORM)
+    for (let flake = 0; flake < count; flake++) {
+      const layer = flake % 3
+      const speed = 11 + layer * 7 + (flake % 4) * 2
+      const sway = Math.sin(this.time0 * (0.5 + layer * 0.15) + flake * 1.7)
+      const x = wrap(
+        flake * 61.7 - this.time0 * (3 + layer * 3),
+        SNOWSCAPE.w,
+        left,
+      )
+      const y = wrap(flake * 43.3 + this.time0 * speed, SNOWSCAPE.h, top)
+      if (x > left + width || y > top + height) continue
+      const at = { x: Math.round(x + sway * 4), y: Math.round(y) }
+      if (underRoof(at.x, at.y)) continue
+      g.fillStyle(0xf4f6f8, 0.5 + layer * 0.2).fillRect(
+        at.x,
+        at.y,
+        flake % 11 ? 1 : 2,
+        flake % 11 ? 1 : 2,
+      )
     }
   }
 
@@ -1433,9 +1533,14 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number) {
-    if (this.frozen) this.skew -= delta / 1000
+    this.skew -= (delta / 1000) * (this.frozen ? 1 : 1 - this.pace)
     this.time0 = time / 1000 + this.skew
-    if (!this.frozen) this.simulate(Math.min(0.05, delta / 1000))
+    if (!this.frozen) {
+      const dt = Math.min(0.05, delta / 1000)
+      this.simulate(dt * this.pace)
+      // The camera is not as slow as what it looks at.
+      if (this.pace < 1) this.updateCamera(dt * (1 - this.pace))
+    }
     this.renderActors()
     this.fire.setFrame(`fire_${Math.floor(this.time0 * 8) % 3}`)
     // The hotter it is, the more the stones glow.
@@ -1461,6 +1566,7 @@ export class LadlesScene extends Phaser.Scene {
     this.renderBell()
     this.renderRipples()
     this.spray.draw(this.sprayLayer)
+    this.renderWeather(Math.min(0.05, delta / 1000))
     this.renderStars()
     this.renderAmbient(Math.min(0.05, delta / 1000))
     this.renderBreath(Math.min(0.05, delta / 1000))
@@ -1996,12 +2102,14 @@ export class LadlesScene extends Phaser.Scene {
   private renderIce() {
     const roam = Math.abs(this.swan.x - SWAN_X) <= SWAN_ROAM
     const x = roam ? SWAN_X : Math.round(this.swan.x)
-    const drawn = `${this.iceState} ${x}`
+    // A little more snow at a time, since it takes a while to draw.
+    const snow = Math.round(this.weather.lying * 8) / 8
+    const drawn = `${this.iceState} ${x} ${snow}`
     if (drawn === this.iceDrawn) return
     this.iceDrawn = drawn
     const g = this.ice.clear()
     const pool = { rx: roam ? SWAN_ROAM + 15 : 18, ry: 9, x, y: SWAN_Y }
-    for (const strip of iceStrips(this.iceState, pool))
+    for (const strip of iceStrips(this.iceState, pool, snow))
       g.fillStyle(strip.color).fillRect(strip.x, strip.y, strip.w, 1)
   }
 
@@ -2107,11 +2215,19 @@ export class LadlesScene extends Phaser.Scene {
     this.lift = (bottom - top) / 2 / ZOOM
   }
 
+  /** Slows time down to look closely at something, or lets it go again. */
+  slowly(point: Point | null) {
+    this.pace = point ? SLOW : 1
+    this.focus(point, point && !this.still.matches ? CLOSE_ZOOM : null)
+  }
+
   setBase(point: Point | null) {
     this.base = point
   }
 
   snapCamera() {
+    this.pace = 1
+    this.weather = this.forecast
     const keeper = this.actors.get("keeper")
     const target =
       this.focusPoint ?? this.base ?? (keeper ? { x: keeper.x, y: 122 } : null)

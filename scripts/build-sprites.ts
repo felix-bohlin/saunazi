@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { pack } from "./art/canvas.ts"
+import { faceFrames } from "./art/faces.ts"
 import { appIcon } from "./art/icon.ts"
 import { peopleFrames } from "./art/people.ts"
 import { placeFrames } from "./art/places.ts"
@@ -20,6 +21,7 @@ mkdirSync(out, { recursive: true })
 const frames = [
   ...sceneFrames(),
   ...peopleFrames(),
+  ...faceFrames(),
   ...propFrames(),
   ...traditionFrames(),
   ...placeFrames(),

@@ -46,6 +46,7 @@ export type Telling = Pick<
   | "setHands"
   | "siren"
   | "sound"
+  | "stillness"
   | "suspect"
   | "task"
   | "testimony"

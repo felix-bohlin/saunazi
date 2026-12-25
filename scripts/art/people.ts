@@ -116,7 +116,7 @@ type Extra =
   | "walrus"
   | "whiteBeard"
 
-type Look = {
+export type Look = {
   /** The linen, and its folds. It goes over whatever is worn. */
   apron?: Pair
   /** Has left the towel behind. */
@@ -1928,13 +1928,13 @@ export const drawPerson = (look: Look, pose: Pose) => {
   return withOutline(bows ? bent(c, at) : c)
 }
 
-const headAt = (look: Look, pose: Pose) => {
+export const headAt = (look: Look, pose: Pose) => {
   const { headX, headY } = layout(look, pose)
   return { x: headX, y: headY }
 }
 
 /** Those who are in the night, and not only in the old game. */
-const NIGHT = [
+export const NIGHT = [
   "agda",
   "attila",
   "elseMarie",

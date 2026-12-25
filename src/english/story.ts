@@ -1598,4 +1598,136 @@ export const STORY: Record<string, string> = {
   "Ni är väl inte släkt?": "No relation, I hope?",
   "Kling? Det är ju jag som heter Kling.":
     "Kling? But I’m the one called Kling.",
+
+  // What they add when they are asked for more, and say the next time around.
+  "Tre skopor, badmästarn. Som han brukar. Det vet ni ju redan.":
+    "Three ladles, keeper. As he always does. You know that already.",
+  "Jag frågade först och kastade sedan. Allt gick rätt till.":
+    "I asked first and threw afterwards. Everything was done properly.",
+  "Han tålde inte värmen, säger jag. Han blev yr.":
+    "He couldn’t take the heat, I tell you. He got dizzy.",
+  "Han var blek om näsan. Det såg ni väl själv, badmästarn.":
+    "He was pale around the nose. Surely you saw that yourself, keeper.",
+  "Det är han alltid, direktörn.": "He always is, Director.",
+  "Han? Yr?": "Him? Dizzy?",
+  "Han gick ut för att svalka sig. Det gör man när man är varm.":
+    "He went out to cool off. That is what one does when one is hot.",
+  "Frisk luft, badmästarn. Det är det man har ett däck till.":
+    "Fresh air, keeper. That is what one has a deck for.",
+  "Arton minus.": "Eighteen below.",
+  "Han halkade. Is är halt, badmästarn.":
+    "He slipped. Ice is slippery, keeper.",
+  "Is är halt. Det är ingenting att hålla förhör om.":
+    "Ice is slippery. It is nothing to hold an interrogation about.",
+  "Ensam, säger jag! Ingen såg och ingen hörde.":
+    "Alone, I tell you! No one saw and no one heard.",
+  "Hur jag vet det? Om någon hade sett något hade den väl sagt det.":
+    "How do I know? If anyone had seen anything, surely they would have said so.",
+  "Ingen här har sett någonting! Inte jag i alla fall!":
+    "Nobody here has seen a thing! Not me, anyway!",
+  "Säger ni, ja.": "So you say.",
+  "Bastun. Ensam. Fortfarande.": "Sauna. Alone. Still.",
+  "Det var allt.": "That was all.",
+  "Så pratsam!": "So talkative!",
+  "Omklädningsrummet. Jag väntade på ljuset, som jag sa.":
+    "The changing room. I was waiting for the light, as I said.",
+  "Jag höll i turbanen och väntade. Vad gör man annars när det är mörkt?":
+    "I held on to my turban and waited. What else does one do in the dark?",
+  "Stjärnorna, badmästarn! De var där hela tiden, och det var jag också!":
+    "The stars, keeper! They were there the whole time, and so was I!",
+  "Karlavagnen! Och så den där andra, som ser ut som en stekpanna!":
+    "The Plough! And that other one, that looks like a frying pan!",
+  "Det är samma, herr Kullberg.": "That is the same one, Mr Kullberg.",
+  "Stjärnor.": "Stars.",
+  "På däcket, med stickningen. Det säger jag gärna en gång till, lilla vän.":
+    "On the deck, with my knitting. I’m happy to say it once more, dear.",
+  "Räta och aviga känner man med fingrarna, lilla vän.":
+    "You can feel knit and purl with your fingers, dear.",
+  "Jag skrev i loggboken. Det börjar bli tjatigt, badmästarn.":
+    "I was writing in the logbook. This is getting tiresome, keeper.",
+  "Klockslag, väder och närvarande. Någon måste hålla ordning här.":
+    "Times, weather and those present. Someone has to keep order here.",
+  "Närvarande? Då vet ni alltså redan var vi var, direktörn.":
+    "Those present? Then you already know where we were, Director.",
+  "På golvet, badmästarn! Golvet i omklädningsrummet!":
+    "On the floor, keeper! The floor of the changing room!",
+  "Precis där! Vid bänken! Eller möjligen vid den andra bänken!":
+    "Right there! By the bench! Or possibly by the other bench!",
+  "Efter övningen! Då var det ljust, och då låg det där!":
+    "After the drill! It was light then, and there it was!",
+  "Jag tänkte: nämen, ett papper! Precis så tänkte jag!":
+    "I thought: well now, a piece of paper! That is exactly what I thought!",
+  "Jaha, du.": "I see.",
+  "Aldrig ett enda skåp! Utom mitt eget, och det knappt!":
+    "Never a single locker! Except my own, and hardly even that!",
+  "Jag har knappt öppnat mitt eget! Fråga vem som helst!":
+    "I have hardly even opened my own! Ask anyone!",
+  "Vem ska vi fråga, menar ni? Det var ju mörkt.":
+    "Who do you suggest we ask? It was dark, after all.",
+  "Lämna tillbaka det, ja! Jag skulle precis göra det!":
+    "Give it back, yes! I was just about to!",
+  "Vem det nu är! Det stod ju inget namn på det!":
+    "Whoever that is! There was no name on it, after all!",
+  "Nej. Det gör det aldrig.": "No. There never is.",
+  "Ingenting. Jeg såg ingenting. Det har jeg sagt.":
+    "Nothing. I saw nothing. I have said so.",
+  "Det er mørkt under et däck, badmästarn. Også uten övning.":
+    "It is mørkt under a deck, keeper. Dark. Even without a drill.",
+  "Träskor. Tunga. Lugna. Skal jeg si det en gang till?":
+    "Clogs. Heavy. Calm. Shall I say it once more?",
+  "Som en mann som har bestemt seg.":
+    "Like a man who has bestemt seg. Made up his mind.",
+  "Svanen er sint. Den er alltid sint.":
+    "The swan is sint. Angry. It is always angry.",
+  "Hver gang jeg skal sove väser den.":
+    "Every time I am about to sleep, it hisses.",
+  "Den har bitit mig i handduken!": "It bit me in the towel!",
+  "Bare isen. Spør om noe annet.": "Only the ice. Ask about something else.",
+  "Isen knäpper. Den sier ikke ord.": "The ice creaks. It does not say words.",
+  "I omklädningsrummet satt jag! Hur många gånger ska jag det säga?":
+    "In the changing room I sat! How many times must I it say?",
+  "Vid bordet, med pennan i handen. Ordning, badmästarn. Ordning.":
+    "At the table, pen in hand. Order, keeper. Order.",
+  "Va?": "What?",
+  "Klockan 21:45, badmästarn! Det står ju där!":
+    "At 21:45, keeper! It says so right there!",
+  "Prick 21:45. Ni kan slå upp det. Det står i bläck.":
+    "21:45 on the dot. You can look it up. It is in ink.",
+  "Inte en fot! Känsliga fötter jag har!":
+    "Not one foot! Sensitive feet I have!",
+  "Träskorna stod på sin plats hela tiden.":
+    "My clogs were in their place the whole time.",
+  "Hela tiden?": "The whole time?",
+  "Spion var han! Det ser man på glasögonen!":
+    "A spy he was! You can tell by the glasses!",
+  "Vad stod det i papperen, då?": "What did the papers say, then?",
+  "Det vet jag inte. De var ju hemliga!": "I do not know. They were secret!",
+  "Spion?": "A spy?",
+  "Falun! 1911! En kälke! Vad mer vill ni veta?":
+    "Falun! 1911! A sledge! What more do you want to know?",
+  "Det stod ett träd i vägen. Falun är fullt av träd.":
+    "There was a tree in the way. Falun is full of trees.",
+  "Då tar vi det från början igen, badmästarn. Lyssna den här gången.":
+    "Then we shall take it from the beginning again, keeper. Listen this time.",
+  "En gång till, då. Jag har hela natten på mig, men inte hela tålamodet.":
+    "Once more, then. I have all night, but not all the patience.",
+  "För allra sista gången, badmästarn!": "For the very last time, keeper!",
+  "Vi tar ett varv till, lilla vän.": "Let’s go around once more, dear.",
+  "Ska vi hålla på så här hela natten?":
+    "Are we going to go on like this all night?",
+  "En gång till, från början. Jag har haft kortare turnéer.":
+    "Once more, from the top. I have had shorter tours.",
+  "Från början? Ja, ja! Gärna!": "From the beginning? Yes, yes! Gladly!",
+  "Jag säger samma sak varje gång! Då måste det ju vara sant!":
+    "I say the same thing every time! So it must be true!",
+  "Kan vi inte prata om något annat?": "Can’t we talk about something else?",
+  "En gang till, da.": "Once more, then.",
+  "Du hører dårlig, badmästarn.": "You don’t hear well, keeper.",
+  "Det blir ikke annerledes.": "It will not come out any different.",
+  "En gång till, för dem som hör dåligt.":
+    "Once more, for those who are hard of hearing.",
+  "Att ni inte lyssnar, det märker jag. Från början!":
+    "That you do not listen, that I notice. From the beginning!",
+  "Hur många gånger ska en oskyldig man det säga?":
+    "How many times must an innocent man it say?",
 }

@@ -212,6 +212,8 @@ export const slip = async (scene: LadlesScene, to: Point) => {
       arc: 7,
       pose: "hit",
       run: () => {
+        // He has waited all night for this, and so has everyone else.
+        scene.slowly({ x: to.x, y: FLOOR_Y - 16 })
         scene.lungeAt(to.x)
         sfx("snap")
       },
@@ -222,6 +224,7 @@ export const slip = async (scene: LadlesScene, to: Point) => {
     {
       pose: "sit",
       run: () => {
+        scene.slowly(null)
         sfx("thud")
         scene.shake(0.3)
         scene.burst({

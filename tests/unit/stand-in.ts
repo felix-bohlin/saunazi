@@ -361,6 +361,7 @@ export class StandIn implements Telling {
   async say() {}
   siren() {}
   sound() {}
+  async stillness() {}
   async thought() {}
   async ticking() {}
   async title() {}

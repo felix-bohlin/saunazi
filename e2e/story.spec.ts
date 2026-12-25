@@ -1223,7 +1223,7 @@ test("heat shows who is lying, and too much of it drives them out", async ({
   await pour("Mycket vatten")
   await expect(page.locator(".dialog.is-sweating")).toBeVisible()
   // The box is only light while they talk, or a narration cannot be read.
-  const again = page.getByText("Vi tar det från början igen.")
+  const again = page.getByText("Vi tar ett varv till, lilla vän.")
   const next = page.getByRole("button", { exact: true, name: "Nästa" })
   await expect(async () => {
     if (await next.isVisible()) await next.click({ timeout: 500 })
@@ -1805,6 +1805,31 @@ const objects = async (page: Page) => {
   await tapOn(page, ".choices .think")
   await page.getByRole("button", { name: "Det stämmer inte!" }).click()
 }
+
+test("asks for more, and hears it put another way the next time around", async ({
+  page,
+}) => {
+  await hear(page, 2)
+  const text = page.locator("[data-text]")
+  const more = page.getByRole("button", { name: "Berätta mer" })
+  await expect(text).toHaveText(/^Herr Empsson tog sina tre skopor/)
+  await more.click()
+  await expect(text).toContainText("Jag frågade först och kastade sedan")
+  // It is back at the same statement, with nothing more to be had from it.
+  await tapOn(page, ".choices .think")
+  await expect(page.locator("[data-task]")).toContainText("1/5 ●●●")
+  await expect(more).toBeDisabled()
+  await playAgain(page, [await saved(page)])
+  await tapOn(page, ".choices .think")
+  for (let statement = 0; statement < 5; statement++) {
+    await tapOn(page, ".choices .think")
+    await next(page)
+  }
+  await tapOn(page, ".choices .think")
+  await expect(text).toHaveText(/^Tre skopor, badmästarn/)
+  await expect(page.locator(".dialog")).toHaveAttribute("data-feeling", "angry")
+})
+
 /** Finds a clue in the apron, in whichever section it is, and picks it. */
 const pick = async (page: Page, id: string) => {
   const entry = page.locator(`[data-entry="${id}"]`)

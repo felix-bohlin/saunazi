@@ -1,5 +1,5 @@
 import { Ambience } from "./audio/ambience.ts"
-import { Music, type Mood } from "./audio/music.ts"
+import { isLead, Music, type Lead, type Mood } from "./audio/music.ts"
 import { SFX, type SfxName } from "./audio/sfx.ts"
 import { level, Synth } from "./audio/synth.ts"
 
@@ -12,6 +12,8 @@ let ambience: Ambience | null = null
 let fire = false
 let mood: Mood = "none"
 let stakes = 0
+let lead: Lead | null = null
+let depth = 0
 let hushed = false
 
 const MUTED = "ladles-muted"
@@ -105,6 +107,8 @@ const open = () => {
   const players = new Synth(context, fade)
   if (music) music.use(players)
   else music = new Music(players, () => !muted && !noMusic && !hushed)
+  music.lead = lead
+  music.depth = depth
   music.play(mood, stakes)
   if (ambience) ambience.use(synth)
   else
@@ -182,6 +186,28 @@ export const playMusic = (next: Mood, at = 0) => {
     music?.play(mood, stakes)
     fade?.gain.setTargetAtTime(1, fade.context.currentTime, 0.04)
   }, 450)
+}
+
+/** Whose music it is, if they have any. It comes in when there is room. */
+export const leadMusic = (who: string) => {
+  if (!isLead(who)) return
+  lead = who
+  if (music) music.lead = who
+}
+
+/** How much there is to play, from 0 to 3, as the truth gets closer. */
+export const deepenMusic = (to: number) => {
+  depth = to
+  if (music) music.depth = to
+}
+
+/** Everything goes quiet at once, and comes back just as fast. */
+export const holdBreath = (on: boolean) => {
+  master?.gain.setTargetAtTime(
+    on ? 0 : 0.8 * volume,
+    master.context.currentTime,
+    on ? 0.1 : 0.01,
+  )
 }
 
 /** Whether what is looked at is indoors, where the wind is fainter. */
