@@ -229,8 +229,13 @@
   padding: 1.6px 6.4px 3.2px;
 }
 
+.start-asides {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
 .start-aside {
-  justify-self: center;
   align-items: center;
   background: none;
   border: 0;
@@ -249,6 +254,19 @@
   flex-shrink: 0;
   height: 1.1em;
   width: 1.1em;
+}
+
+/* As wide when it is off as when it is on, so that nothing moves. */
+.start-sound b {
+  display: inline-block;
+  font-weight: inherit;
+  min-width: 1.4em;
+  text-align: start;
+}
+
+.start-sound[aria-pressed="true"] .icon-sound-off,
+.start-sound[aria-pressed="false"] .icon-sound-on {
+  display: none;
 }
 
 /* What is opened from the start screen lies on top of it. */

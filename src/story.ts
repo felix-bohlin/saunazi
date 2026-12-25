@@ -91,6 +91,7 @@ import {
   setMusicVolume,
   setSoundVolume,
   soundVolume,
+  switchSound,
   type Sound,
 } from "./sound.ts"
 import { isCounted, setCounted, Stats } from "./stats.ts"
@@ -451,6 +452,10 @@ const logo = () => {
 const otherLanguage = () =>
   `<button class="start-aside" type="button" data-language lang="${other.id}">${ICONS.language}<span>${other.name}</span></button>`
 
+/** All sound on or off, for those who would rather not open the menu. */
+const soundSwitch = () =>
+  `<button class="start-aside start-sound" type="button" data-sound-switch aria-label="${t("Ljud")}">${ICONS.soundOn}${ICONS.soundOff}<span>${t("Ljud")} <b></b></span></button>`
+
 /** The start screens: the title above the sauna, and what to do below it. */
 const startCard = (kind: "cover" | "menu", actions: string) =>
   `<div class="title-card start" data-kind="${kind}">
@@ -458,7 +463,7 @@ const startCard = (kind: "cover" | "menu", actions: string) =>
       <p class="game-logo">${logo()}</p>
       <p>${escape(t("Ett mord på Hornstulls Bad & Bastu"))}</p>
     </header>
-    <div class="start-dock">${actions}${otherLanguage()}</div>
+    <div class="start-dock">${actions}<div class="start-asides">${soundSwitch()}${otherLanguage()}</div></div>
   </div>`
 
 /** How high each of them speaks, where 1 is the keeper. */
@@ -3188,6 +3193,7 @@ export class Story {
     screen.dataset.open = ""
     const title = $(screen, ".start-title")
     const dock = $(screen, ".start-dock")
+    this.readySound($(screen, "[data-sound-switch]"))
     this.startScreen = { dock, title }
     // How tall they are depends on the language, the font and the level.
     const watch = new ResizeObserver(() => this.onStart?.())
@@ -3201,6 +3207,20 @@ export class Story {
       watch.disconnect()
       delete screen.dataset.open
     }
+  }
+
+  private readySound(button: HTMLElement) {
+    const show = () => {
+      const on = soundVolume() > 0
+      button.setAttribute("aria-pressed", String(on))
+      $(button, "b").textContent = on ? t("på") : t("av")
+    }
+    show()
+    button.addEventListener("click", () => {
+      switchSound(soundVolume() === 0)
+      show()
+      sfx("plink", 0.6)
+    })
   }
 
   chapterCard(name: string, title: string, time: string) {

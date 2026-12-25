@@ -697,6 +697,33 @@ test("the sound is turned down with a slider, and stays there", async ({
   await expect(music).toHaveValue("90")
 })
 
+test("the start screen switches the sound off, and on as it was", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("ladles-volume"))
+      localStorage.setItem("ladles-volume", "0.6")
+  })
+  const volume = () =>
+    page.evaluate(() => localStorage.getItem("ladles-volume"))
+  const sound = page.getByRole("button", { exact: true, name: "Ljud" })
+  await page.goto("/")
+  await expect(sound).toHaveAttribute("aria-pressed", "true")
+  await expect(sound).toHaveText("Ljud på")
+  await sound.click()
+  await expect(sound).toHaveText("Ljud av")
+  await expect(sound.locator(".icon-sound-off")).toBeVisible()
+  await expect(sound.locator(".icon-sound-on")).toBeHidden()
+  expect(await volume()).toBe("0")
+
+  await page.reload()
+  await expect(sound).toHaveAttribute("aria-pressed", "false")
+  await sound.click()
+  await expect(sound).toHaveText("Ljud på")
+  expect(await volume()).toBe("0.6")
+  await expect(page.locator('.title-card[data-kind="cover"]')).toBeVisible()
+})
+
 test("a phone where the sound was off still has it off", async ({
   page,
 }, info) => {
@@ -1569,9 +1596,8 @@ test("the start screens fit, and leave the sauna in view", async ({ page }) => {
       await page.setViewportSize(size)
       await expect(card.locator(".ui-primary")).toBeInViewport({ ratio: 1 })
       await expect(card.locator(".game-logo")).toBeInViewport({ ratio: 1 })
-      await expect(card.locator("[data-language]")).toBeInViewport({
-        ratio: 1,
-      })
+      for (const aside of ["[data-language]", "[data-sound-switch]"])
+        await expect(card.locator(aside)).toBeInViewport({ ratio: 1 })
       // Everyone on the benches can be seen, clear of what lies over them.
       await expect
         .poll(() =>
