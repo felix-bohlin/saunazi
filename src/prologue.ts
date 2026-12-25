@@ -163,9 +163,29 @@ export const prologue = (ctx: Ctx) => {
         story.sound("cry")
         await story.caption("”{NAME}!”", null, 1900, "name")
         // Not the choice at 21:40. That one is made when it counts.
-        await story.choose(["Gå ut och se efter.", "Stanna i vedboden."])
+        const go = await story.choose([
+          "Gå ut och se efter.",
+          "Stanna i vedboden.",
+        ])
+        if (go === 0) {
+          story.sound("creak")
+          await story.caption(
+            "[du går ut från vedboden och tar ett par steg. Isen lyser svagt i mörkret.]",
+            { x: 226, y: 130 },
+            2400,
+          )
+          story.closeLine()
+          scene.remove("agda")
+          scene.focus({ x: 240, y: 132 })
+          scene.setShade("open")
+          // Only a glimpse. What the figure does with them is seen at 21:40.
+          await story.wait(2200)
+          story.sound("thud")
+        }
         story.dark("black")
         await story.wait(500)
+        scene.setShade(null)
+        scene.focus(null)
         // The five that are left, with nobody in the seat Attila always takes.
         stage(ctx, {
           clock: "23:00",
