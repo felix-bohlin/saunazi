@@ -1164,26 +1164,53 @@ body {
   color: var(--ink);
   display: grid;
   gap: 0.15rem;
-  inset-inline: max(0.5rem, 50% - 14.5rem);
-  padding: 0.5rem 0.7rem;
+  /* No wider than its few words, so that it stays above the faces. */
+  inset-inline-start: max(0.5rem, 50% - 14.5rem);
+  max-width: min(29rem, 100% - 1rem);
+  padding: 0.35rem 0.7rem;
   pointer-events: none;
   position: absolute;
   top: calc(var(--safe-top, 0px) + 0.5rem);
-  z-index: 6;
+  z-index: 3;
 }
 
-/* On its side there is no room above the faces, but there is beside them. */
+/* A small phone needs the row above too, when there is nothing to do in it. */
+.ladles:where(:has(.ladles-task:empty)) .ladles-toast {
+  top: calc(var(--safe-top, 0px) - 1.4rem);
+}
+
+/* It waits until a picture has been put away. */
+.ladles:has([data-closeup]:not([hidden])) .ladles-toast {
+  visibility: hidden;
+}
+
+/* A phone on its side has no room above the faces, but there is some between
+   the clock and the apron. */
 @media (max-height: 30rem) and (orientation: landscape) {
-  .ladles-toast {
-    inset-inline: 0.5rem auto;
-    max-width: min(15rem, 34vw);
-    padding: 0.35rem 0.55rem;
-    top: calc(var(--safe-top, 0px) + 0.3rem);
+  .ladles:not(.is-exploring) .ladles-toast {
+    gap: 0;
+    inset-inline: 0;
+    margin-inline: auto;
+    max-width: 16rem;
+    padding: 0.25rem 0.55rem;
+    top: calc(env(safe-area-inset-top) + 0.4rem);
+    width: max-content;
   }
 
   .ladles-toast span {
     font-size: 0.8rem;
     line-height: 1.2;
+  }
+
+  .ladles:has([data-toast]:not([hidden])) .ladles-pertti {
+    visibility: hidden;
+  }
+
+  /* The heat is there while the water is thrown, and is needed more. */
+  .ladles:has([data-heat]:not([hidden])) .ladles-toast {
+    inset-inline: calc(50% - 50dvw + 0.5rem + env(safe-area-inset-left)) auto;
+    max-width: min(15rem, 34vw);
+    top: calc(var(--safe-top, 0px) + 0.3rem);
   }
 }
 
@@ -1201,7 +1228,11 @@ body {
 
 @media (max-height: 30rem) and (orientation: landscape) {
   .is-exploring .ladles-toast {
-    inset: auto 0.5rem 0.5rem auto;
+    inset: auto calc(50% - 50dvw + 0.5rem + env(safe-area-inset-right)) 0.5rem
+      auto;
+    margin: 0;
+    max-width: none;
+    top: auto;
   }
 }
 

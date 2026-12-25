@@ -176,7 +176,7 @@ export const ch1 = async (ctx: Ctx) => {
             text: "Frisk luft, badmästarn. Det är det man har ett däck till.",
             who: "kallfors",
           },
-          { text: "Arton minus.", who: "pertti" },
+          { text: "Tolv minus.", who: "pertti" },
         ],
         text: "Då gick han ut på däcket för att svalka sig.",
         who: "kallfors",
@@ -456,7 +456,7 @@ export const ch1 = async (ctx: Ctx) => {
   }
   await story.say(
     "keeper",
-    "Någon gick med honom till stegen, och den personen är kvar här inne.",
+    "Någon gick med honom till stegen,‖ och den personen är kvar här inne.",
   )
   await story.narrate(
     "Ingen säger något. Det enda som hörs är knäppandet från kaminen.",
@@ -874,7 +874,7 @@ export const ch2 = async (ctx: Ctx) => {
   await story.say("keeper", "Är du spion, Pertti?")
   await story.wait(900)
   await story.narrate(
-    "Pertti svarar inte. Han brukar säga fyra ord om dagen, fem om det är riktigt varmt.",
+    "Pertti svarar inte. Hans fyra ord är slut för länge sedan. Men när det är riktigt varmt brukar han klämma fram ett femte.",
   )
   await story.thought(
     "Om det är riktigt varmt, ja. Då kanske han berättar sanningen.",
@@ -917,7 +917,7 @@ export const ch2 = async (ctx: Ctx) => {
     }
   }
   await story.wait(700)
-  await story.say("pertti", "…Ja.", "uneasy")
+  await story.say("pertti", "~…‖Ja.", "uneasy")
   const why = await story.choose(["”Varför?”", "”Hur?”"])
   const reason = () =>
     story.say(
@@ -1107,7 +1107,7 @@ export const ch3 = async (ctx: Ctx) => {
   await story.wait(1400)
   await story.say(
     "vivi",
-    "Hundrafyrtiotre torsdagar. Det var inga hot. Det var ju… det här.",
+    "Hundrafyrtiotre torsdagar.‖ Det var inga hot. Det var ju…‖ det här.",
     "sad",
   )
   await story.say("vivi", "Och jag sa åt honom att sluta förfölja mig.", "sad")
