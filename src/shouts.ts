@@ -20,6 +20,10 @@ export type Shouter = keyof typeof SHOUTS
 export const INTRO = 8
 export const LOOP = 24
 export const FRAMES = INTRO + LOOP
+/** Rows in each picture. The last few are for the edge of the strip to cut. */
+export const SHOUT_H = 28
+/** Where a mouth has dropped as far as it goes, and the strip may end. */
+export const SHOUT_CHIN = 24
 /** Milliseconds for each picture. */
 export const FRAME_MS = 1000 / 12
 

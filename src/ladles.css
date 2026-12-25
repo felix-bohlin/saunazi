@@ -1396,10 +1396,13 @@ body {
   display: none;
 }
 
-/* A head that shouts grows as tall as the strip, down to the edge of it. */
+/* A head that shouts fills the strip, whatever is on it. The edge of the strip
+   cuts off the shoulders. */
 .cutin-band canvas {
-  height: var(--band);
-  margin-top: 0;
+  --pixel: calc(var(--band) * 0.9 / var(--rows, 20));
+
+  height: calc(var(--pixel) * 28);
+  margin-top: calc(var(--band) * 0.05 - var(--pixel) * var(--crown, 4));
 }
 
 /* The words stay below the mouth, since that is where it all happens. */
