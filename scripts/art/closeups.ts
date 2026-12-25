@@ -715,7 +715,7 @@ const ledger = picture(232, 164, (c) => {
       c.set(x, y, grain(x, y) > 0.1 ? "#d08a7c" : "#e4b8a4")
   // Blots everywhere but on the last line, which is what gives him away.
   for (const [x, y, r] of [
-    [205, 48, 2],
+    [205, 34, 2],
     [196, 67, 1],
     [41, 83, 1],
     [174, 100, 2],
