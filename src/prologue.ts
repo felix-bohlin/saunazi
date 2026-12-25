@@ -300,7 +300,7 @@ export const prologue = (ctx: Ctx) => {
         scene.clearPrints()
         await story.say(
           "agda",
-          "Så fint det blev! Gunde ligger väl där nere någonstans och planerar något otyg.",
+          "Så fint det blev! Svanen Gunde ligger väl där nere någonstans och planerar något otyg.",
           "happy",
         )
         await story.narrate("En badmästare ser allt men säger inget.")
