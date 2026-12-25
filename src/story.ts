@@ -65,10 +65,20 @@ import { Morse } from "./morse.ts"
 import { Moves } from "./moves.ts"
 import { mistakable } from "./namesake.ts"
 import { paginate } from "./pages.ts"
-import { faceCrop, headAt } from "./people.ts"
+import {
+  FACE,
+  type Faced,
+  faceAt,
+  type Feeling,
+  type Feelings,
+  moodsOf,
+} from "./feelings.ts"
+import { headAt } from "./people.ts"
+import { Portrait } from "./portrait.ts"
 import { ENTRIES, KINDS, type About, type EntryId } from "./notebook.ts"
 import {
   ATLAS,
+  FACES,
   type Cast,
   type LadlesScene,
   type Point,
@@ -76,7 +86,7 @@ import {
 } from "./scene.ts"
 import { SPOT } from "./scenery.ts"
 import { Said, type LineKind } from "./said.ts"
-import { BEAT_MS, beatsOf, delivery, plain } from "./delivery.ts"
+import { BEAT_MS, beatsOf, delivery, plain, startsOf } from "./delivery.ts"
 import * as saves from "./saves.ts"
 import type { Mood } from "./audio/music.ts"
 import {
@@ -126,22 +136,28 @@ export type Observation = {
   text: string
 }
 
-/** What shows on someone's face beside what they say. */
-export type Feeling =
-  "angry" | "calm" | "happy" | "sad" | "scared" | "smug" | "uneasy"
-
 /** Something said in passing. */
-export type Remark = { feeling?: Feeling; text: string; who: Speaker }
+export type Remark = { feeling: Feelings; text: string; who: Faced }
+
+/** Something muttered, in a bubble by whoever it is. */
+export type Aside = Omit<Remark, "feeling">
+
+/** Nobody's face may tell who lies, or there would be nothing to work out. */
+export type Composed = Exclude<
+  Feeling,
+  "doubtful" | "sad" | "scared" | "shy" | "sly" | "uneasy"
+>
 
 export type Statement = {
   /** How they put it once they have already said it. It means the same. */
   again: string
+  feeling: Composed
   /** What comes out when they are asked for more. */
   more: Remark[]
   /** What someone else mutters meanwhile. */
-  mutters?: Remark
+  mutters?: Aside
   text: string
-  who: Speaker
+  who: Faced
 }
 
 export type Hit = Contradiction & {
@@ -344,7 +360,7 @@ export const MARKUP = `
   <div class="ladles-toast" data-toast hidden></div>
   <footer class="ladles-panel" data-panel>
     <div class="dialog" data-dialog hidden>
-      <img class="dialog-face" alt="" data-face>
+      <canvas class="dialog-face" aria-hidden="true" data-face></canvas>
       <div class="dialog-body">
         <b class="dialog-name" data-name data-read-back></b>
         <p class="dialog-text" data-text></p>
@@ -504,11 +520,20 @@ const DEPTHS: Partial<Record<Chapter, number>> = {
 const TREMBLE: Record<Feeling, number> = {
   angry: 0.9,
   calm: 1,
+  cold: 0.86,
+  doubtful: 1.02,
   happy: 1.06,
   sad: 0.92,
   scared: 1.18,
+  shy: 1.05,
+  sly: 0.98,
   smug: 0.96,
+  stern: 0.95,
+  surprised: 1.14,
+  thoughtful: 0.98,
+  tired: 0.92,
   uneasy: 1.08,
+  warm: 1.03,
 }
 
 type Bubble = { element: HTMLElement; until: number; who: Speaker }
@@ -537,6 +562,7 @@ export class Story {
   private readonly apron = new Apron()
   /** Where in the apron the open question sends the player to look. */
   private sought: EntryId | Section["id"] | undefined
+  private readonly portrait: Portrait
   private textures: Phaser.Textures.TextureManager | null = null
   private bubbles: Bubble[] = []
   private captions: Caption[] = []
@@ -547,7 +573,11 @@ export class Story {
   private spoken = delivery("")
   /** The silences of each page. */
   private beats: Map<number, number>[] = []
+  /** What whoever speaks feels at each letter. */
+  private moods: (letter: number) => Feeling = () => "calm"
   private pages = [""]
+  /** Where each page starts in the line. */
+  private starts = [0]
   private page = 0
   /** The furthest page of the line that has been shown. */
   private reached = 0
@@ -555,8 +585,6 @@ export class Story {
   /** Takes away the screen that is fading, if one is. */
   private fading: (() => void) | null = null
   private taskSpot: Point | null = null
-  /** Who has just been caught in a lie, and shows it for as long as it lasts. */
-  private cornered: Speaker | null = null
   private words = 0
   private now = 0
   private pokes = 0
@@ -586,6 +614,7 @@ export class Story {
   constructor(root: HTMLElement, scene: LadlesScene) {
     this.root = root
     this.scene = scene
+    this.portrait = new Portrait($<HTMLCanvasElement>(root, "[data-face]"))
     this.clockwork = new Clock((dt) => {
       this.now += dt
       return scene.advance(dt)
@@ -742,6 +771,9 @@ export class Story {
 
   attach(textures: Phaser.Textures.TextureManager) {
     this.textures = textures
+    this.portrait.attach(
+      textures.get(FACES).getSourceImage() as HTMLImageElement,
+    )
   }
 
   get frame() {
@@ -1016,44 +1048,28 @@ export class Story {
     return canvas.toDataURL()
   }
 
+  /** A face as a picture, for where it does not have to move. */
   private face(id: Speaker, feeling: Feeling = "calm") {
     const cached = this.faces.get(`${id} ${feeling}`)
     if (cached) return cached
-    const textures = this.textures
-    if (!textures) return ""
-    const drawn = `${id}_face_${feeling}`
-    const portrait = textures.get(ATLAS).has(drawn)
-    const frame = textures.getFrame(ATLAS, portrait ? drawn : PEOPLE[id].frame)
-    const source = textures.get(ATLAS).getSourceImage()
+    const { textures } = this
     const canvas = document.createElement("canvas")
     const context = canvas.getContext("2d")
-    if (
-      !frame ||
-      !context ||
-      !(
-        source instanceof HTMLImageElement ||
-        source instanceof HTMLCanvasElement
-      )
-    )
-      return ""
-    canvas.width = 16
-    canvas.height = 16
-    const crop = portrait
-      ? { x: 0, y: 0 }
-      : id === "gunde"
-        ? { x: 1, y: 1 }
-        : faceCrop(frame, 16)
-    context.drawImage(
-      source,
-      frame.cutX + crop.x,
-      frame.cutY + crop.y,
-      16,
-      16,
-      0,
-      0,
-      16,
-      16,
-    )
+    if (!textures || !context) return ""
+    canvas.width = FACE
+    canvas.height = FACE
+    const from = (key: string, x: number, y: number) => {
+      const source = textures.get(key).getSourceImage() as HTMLImageElement
+      context.drawImage(source, x, y, FACE, FACE, 0, 0, FACE, FACE)
+    }
+    if (id === "gunde") {
+      const frame = textures.getFrame(ATLAS, PEOPLE.gunde.frame)
+      if (!frame) return ""
+      from(ATLAS, frame.cutX + 1, frame.cutY + 1)
+    } else {
+      const { x, y } = faceAt(id, feeling, "rest")
+      from(FACES, x, y)
+    }
     const url = canvas.toDataURL()
     this.faces.set(`${id} ${feeling}`, url)
     return url
@@ -1064,6 +1080,7 @@ export class Story {
     if (!this.clockwork.virtual) {
       this.now += seconds
       this.ear?.listen(seconds)
+      this.portrait.update(seconds)
     }
     this.frameUpdate()
   }
@@ -1873,7 +1890,7 @@ export class Story {
           ? "uneasy"
           : who === "kallfors" && rounds > 0
             ? "angry"
-            : "calm",
+            : statement.feeling,
       )
       $(this.root, "[data-dialog]").classList.toggle("is-sweating", turn.sweats)
       if (turn.sweats) this.bubble(who, SLIPS[who] ?? "Puh!")
@@ -1881,7 +1898,7 @@ export class Story {
       if (mutters && !turn.picking && !pressed.has(at))
         this.bubble(mutters.who, mutters.text)
       leadMusic(who)
-      this.scene.speaker = who === "gunde" ? null : who
+      this.scene.speaker = who
       this.lookCloser(who)
       if (warm && !this.flags.usedHeat) {
         this.happened("couldUseTheHeat")
@@ -1957,17 +1974,12 @@ export class Story {
       this.about = ""
       if (outcome.kind === "proof") {
         await this.cutIn(LIAR, "objection", who)
-        if (who === "gunde") this.scene.flap()
-        else await caught(this.scene, who)
-        this.cornered = who
+        await caught(this.scene, who)
         await outcome.hit.run(id)
-        this.cornered = null
       } else if (outcome.kind === "dent") {
         sfx("tell", 0.6)
-        if (who !== "gunde") stung(this.scene, who)
-        this.cornered = who
+        stung(this.scene, who)
         await outcome.hit.run(id)
-        this.cornered = null
         if (!this.flags.dented) {
           this.happened("dented")
           await this.thought(
@@ -1981,7 +1993,7 @@ export class Story {
         await this.say(
           who,
           REBUFFS[outcome.misses % REBUFFS.length] ?? "Jaså.",
-          outcome.misses > 1 ? "angry" : "smug",
+          outcome.misses > 1 ? "angry" : "doubtful",
         )
         if (outcome.kind === "lost") return lose()
         if (outcome.doubtful !== undefined)
@@ -2511,34 +2523,30 @@ export class Story {
   }
 
   private showLine(
-    who: Speaker | null,
+    who: Faced | null,
     text: string,
     kind: LineKind,
-    feeling: Feeling = "calm",
+    feelings: Feelings = "calm",
   ) {
     const dialog = $(this.root, "[data-dialog]")
-    const face = $<HTMLImageElement>(dialog, "[data-face]")
+    const face = $(dialog, "[data-face]")
     dialog.hidden = false
     dialog.dataset.kind = kind
     dialog.classList.toggle("is-mine", isMine(who, kind))
     // Set anew even if it is the same, so that each outburst is seen.
     delete dialog.dataset.feeling
     void dialog.offsetWidth
-    dialog.dataset.feeling = feeling
     this.spoken = delivery(text)
+    this.moods = moodsOf(text, feelings)
     this.said.add({ kind, text: this.spoken.text, who })
     // The count of his words belongs to him, and goes when someone else speaks.
     if (who !== "pertti") $(this.root, "[data-pertti]").hidden = true
     $(dialog, "[data-name]").textContent = this.nameOf(who, kind)
     face.hidden = !who
-    if (who) {
-      face.src = this.face(who, feeling)
-      face.style.setProperty("--who", PEOPLE[who].color)
-    }
+    if (who) face.style.setProperty("--who", PEOPLE[who].color)
+    this.portrait.show(who, this.moods(0))
     this.voice =
-      who && (kind === "line" || kind === "testimony")
-        ? VOICES[who] * TREMBLE[feeling]
-        : 0
+      who && (kind === "line" || kind === "testimony") ? VOICES[who] : 0
     // Whoever sweated is done talking. Their light box would hide a narration.
     dialog.classList.remove("is-asking", "is-sweating")
     this.split()
@@ -2560,6 +2568,16 @@ export class Story {
     const { text } = this.spoken
     this.pages = room ? paginate(text, fits) : [text]
     this.beats = beatsOf(this.spoken, this.pages)
+    this.starts = startsOf(text, this.pages)
+  }
+
+  /** What someone feels once they have come to a letter of a page. */
+  private feel(page: number, letter: number) {
+    const feeling = this.moods((this.starts[page] ?? 0) + letter)
+    this.portrait.turn(feeling)
+    const { dataset } = $(this.root, "[data-dialog]")
+    if (dataset.feeling !== feeling) dataset.feeling = feeling
+    return feeling
   }
 
   /** Splits the line again if the box or font changed, at the same words. */
@@ -2609,6 +2627,7 @@ export class Story {
     rest.className = "is-untyped"
     rest.textContent = text
     target.append(shown, rest)
+    this.feel(page, 0)
     let pause = 0
     let ticks = 0
     const beats = [...(this.beats[page] ?? [])]
@@ -2619,7 +2638,10 @@ export class Story {
     }
     this.scene.talking = true
     this.typing = window.setInterval(() => {
-      if (pause-- > 0) return
+      if (pause-- > 0) {
+        this.portrait.say()
+        return
+      }
       const from = index
       index += 2
       // A breath after a sentence, and a shorter one after a comma.
@@ -2634,8 +2656,12 @@ export class Story {
         pause = Math.round((beat[1] * BEAT_MS) / pace)
       }
       shown.data = text.slice(0, index)
-      if (this.voice && ticks++ % 3 === 0 && /\p{L}/u.test(text[from] ?? ""))
-        sfx("voice", this.voice)
+      const feeling = this.feel(page, from)
+      if (ticks++ % 3 === 0) {
+        this.portrait.say(text[from])
+        if (this.voice && /\p{L}/u.test(text[from] ?? ""))
+          sfx("voice", this.voice * TREMBLE[feeling])
+      }
       rest.textContent = text.slice(index)
       if (index >= text.length) this.stopTyping()
     }, pace)
@@ -2651,8 +2677,11 @@ export class Story {
     if (this.typing) clearInterval(this.typing)
     this.typing = null
     this.scene.talking = false
-    $(this.root, "[data-text]").textContent = this.pages[this.page] ?? ""
+    const text = this.pages[this.page] ?? ""
+    $(this.root, "[data-text]").textContent = text
     $(this.root, "[data-dialog]").classList.remove("is-typing")
+    this.feel(this.page, text.length - 1)
+    this.portrait.quiet()
   }
 
   private next() {
@@ -2675,18 +2704,18 @@ export class Story {
   }
 
   private async line(
-    who: Speaker | null,
+    who: Faced | null,
     text: string,
     kind: LineKind,
-    about = who,
+    about: Speaker | null = who,
     values: Values = {},
-    feeling: Feeling = "calm",
+    feelings: Feelings = "calm",
   ) {
     const said = plain(place(text, values))
     this.journal.add(`${who ?? kind}: ${said}`)
-    this.showLine(who, this.fill(text, values), kind, feeling)
+    this.showLine(who, this.fill(text, values), kind, feelings)
     if (who) leadMusic(who)
-    this.scene.speaker = who && who !== "gunde" ? who : null
+    this.scene.speaker = who
     this.lookCloser(about)
     if (who === "pertti") this.countWords(this.spoken.text)
     this.autoplay(() => {
@@ -2703,10 +2732,10 @@ export class Story {
     if (who !== "keeper") this.scene.closeUp = who === "gunde" ? null : who
   }
 
-  say(who: Speaker, text: string, feeling?: Feeling) {
+  /** The face is not left out, so that nobody says anything without one. */
+  say(who: Faced, text: string, feelings: Feelings) {
     sfx("pop", 0.4)
-    const shown = feeling ?? (who === this.cornered ? "uneasy" : "calm")
-    return this.line(who, text, "line", who, {}, shown)
+    return this.line(who, text, "line", who, {}, feelings)
   }
 
   narrate(text: string) {

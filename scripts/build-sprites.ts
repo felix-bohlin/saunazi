@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url"
 import { pack } from "./art/canvas.ts"
 import { closeups } from "./art/closeups.ts"
 import { shoutFrames } from "./art/expressions.ts"
-import { faceFrames } from "./art/faces.ts"
+import { faceSheet } from "./art/faces.ts"
 import { appIcon } from "./art/icon.ts"
 import { peopleFrames } from "./art/people.ts"
 import { placeFrames } from "./art/places.ts"
@@ -23,7 +23,6 @@ mkdirSync(out, { recursive: true })
 const frames = [
   ...sceneFrames(),
   ...peopleFrames(),
-  ...faceFrames(),
   ...shoutFrames(),
   ...propFrames(),
   ...traditionFrames(),
@@ -32,6 +31,7 @@ const frames = [
 const { atlas, json } = pack(frames)
 writeFileSync(join(out, "sprites.png"), atlas.png())
 writeFileSync(join(out, "sprites.json"), JSON.stringify(json))
+writeFileSync(join(out, "faces.png"), faceSheet().png())
 for (const [name, canvas] of Object.entries(closeups))
   writeFileSync(join(out, `closeup-${name}.png`), canvas.png())
 for (const scale of [6, 16])

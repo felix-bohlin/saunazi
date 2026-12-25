@@ -18,14 +18,3 @@ export const headAt = (frame: Phaser.Textures.Frame) => {
 /** World y of the top of a person's face, below any hat. */
 export const headTop = (image: Phaser.GameObjects.Image) =>
   image.y - image.displayHeight * image.originY + headAt(image.frame).y
-
-/** A square around the head and hat, for portraits. */
-export const faceCrop = (frame: Phaser.Textures.Frame, size: number) => {
-  const head = headAt(frame)
-  return {
-    h: size,
-    w: size,
-    x: head.x + 4 - Math.floor(size / 2),
-    y: Math.max(0, head.y - 6),
-  }
-}

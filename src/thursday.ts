@@ -29,7 +29,7 @@ export const wordOfKallfors = async ({ story }: Ctx, taker: Dawn["taker"]) => {
         "Du viker ihop den ordentligt. Ur ärmen faller en lapp där Kallfors har räknat sina steg. Den behåller du.",
       )
     else {
-      await story.say("keeper", "Här finns ingen med det namnet.")
+      await story.say("keeper", "Här finns ingen med det namnet.", "stern")
       await story.narrate(
         "Budet tittar på kroken bakom dig. Det står KALLFORS på den, med stora bokstäver. ”Nej, då är det väl så”, säger han och går.",
       )
@@ -51,7 +51,7 @@ export const wordOfKallfors = async ({ story }: Ctx, taker: Dawn["taker"]) => {
     await story.narrate(
       "Han undrar om det stämmer att man bara får ta tre skopor. Direktören har sagt det flera gånger nu, och de tror att det är en kod.",
     )
-    await story.say("keeper", "Det är en regel.")
+    await story.say("keeper", "Det är en regel.", "stern")
     await story.narrate("Han skriver upp det också.")
   }
 }
@@ -71,7 +71,7 @@ const signature = async (ctx: Ctx) => {
   await story.say(
     "kling",
     "Jag ska inte störa. Men badmästarn glömde visst att skriva under.",
-    "uneasy",
+    ["shy", "uneasy"],
   )
   scene.hold("kling", "paper")
   await story.narrate(
@@ -79,17 +79,20 @@ const signature = async (ctx: Ctx) => {
   )
   if (story.flags.krona) {
     await story.say("keeper", "Kronan ligger på botten av vaken.", "sad")
-    await story.say("kling", "Då skriver jag det.")
+    await story.say("kling", "Då skriver jag det.", "warm")
   } else {
     await story.narrate("Du håller fram kronan, men han skakar på huvudet.")
-    await story.say("kling", "Behåll den. Den är redan uppskriven.", "happy")
+    await story.say("kling", "Behåll den. Den är redan uppskriven.", [
+      "warm",
+      "sly",
+    ])
   }
   await story.narrate(
     "Du skriver ditt namn. Han läser det tyst för sig själv och nickar.",
   )
   const shared = remark("signed", story.name)
-  if (shared) await story.say("kling", shared)
-  await story.say("kling", "Så där. Då finns ni.", "happy")
+  if (shared) await story.say("kling", shared, "surprised")
+  await story.say("kling", "Så där. Då finns ni.", ["warm", "happy"])
   await goOut(ctx, "kling")
 }
 
