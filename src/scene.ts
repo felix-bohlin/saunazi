@@ -167,7 +167,7 @@ const SHADE_ZOOM = 6
 const FOLDS = 1.9
 const TURNS = 0.8
 
-export type Shade = "folded" | "open" | "turned"
+export type Shade = "empty" | "folded" | "open" | "turned"
 const BEYOND = 240
 
 /** How a place is drawn: what is behind people, and what is in front. */
@@ -1422,7 +1422,7 @@ export class LadlesScene extends Phaser.Scene {
     // Whoever is not there yet is seen as they are, and not on the way to it.
     if (!pose || !this.shadow)
       this.shadow = pose && {
-        fold: pose === "open" ? 0 : 1,
+        fold: pose === "open" || pose === "empty" ? 0 : 1,
         pose,
         turn: pose === "turned" ? 1 : 0,
       }
@@ -1434,7 +1434,7 @@ export class LadlesScene extends Phaser.Scene {
 
   private moveShade(dt: number) {
     const { shadow } = this
-    if (!shadow || shadow.pose === "open") return
+    if (!shadow || shadow.pose === "open" || shadow.pose === "empty") return
     if (shadow.fold < 1) shadow.fold = Math.min(1, shadow.fold + dt / FOLDS)
     else if (shadow.pose === "turned" && shadow.turn < 1)
       shadow.turn = Math.min(1, shadow.turn + dt / TURNS)
@@ -1445,7 +1445,7 @@ export class LadlesScene extends Phaser.Scene {
   private drawShade() {
     const g = this.shade.clear()
     if (!this.shadow) return
-    const { fold, turn } = this.shadow
+    const { fold, pose, turn } = this.shadow
     const x = SHADE_X
     // The nose goes away from the glasses, is not seen, and points this way.
     const face = turn < 0.3 ? 1 : turn < 0.7 ? 0 : -1
@@ -1467,6 +1467,11 @@ export class LadlesScene extends Phaser.Scene {
     g.fillRect(x + 1, FLOOR_Y - 7, 3, 6)
     g.fillRect(x - 5, FLOOR_Y - 2, 5, 2)
     g.fillRect(x + 1, FLOOR_Y - 2, 5, 2)
+    if (pose === "empty") {
+      // Nothing to hold yet, so the arm hangs at the side.
+      g.fillRect(x + 4, FLOOR_Y - 26, 2, 13)
+      return
+    }
     // One hand holds them, and the other folds what is furthest out.
     const at = (from: number, to: number) =>
       Math.min(1, Math.max(0, (fold - from) / (to - from)))
