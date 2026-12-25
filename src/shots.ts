@@ -254,8 +254,8 @@ export const scenesFor = (ctx: Ctx): Scenes => {
       },
       set: () => {
         elsewhere("bay", true)
-        scene.cast("elseMarie", there(-52, FLOOR_Y + 2), "sit", true)
-        scene.cast("kallfors", there(-28, FLOOR_Y + 2), "sit", true)
+        scene.cast("elseMarie", there(-52, FLOOR_Y + 1), "sit", true)
+        scene.cast("kallfors", there(-28, FLOOR_Y + 1), "sit", true)
         scene.dress("kallfors", "blanket")
         scene.board(
           "boat",
@@ -411,7 +411,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
       },
       set: () => {
         elsewhere("salon")
-        scene.cast("kallfors", there(0, FLOOR_Y - 7), "sit")
+        scene.cast("kallfors", there(0, FLOOR_Y - 9), "sit")
         scene.dress("kallfors", "coat")
       },
       slug: "Sent på natten, Östermalm",
@@ -597,7 +597,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
       set: () => {
         elsewhere("station", true)
         // By a window, so that he can be seen all the way out.
-        scene.cast("kallfors", there(28, FLOOR_Y - 18), "sit", true)
+        scene.cast("kallfors", there(28, FLOOR_Y - 20), "sit", true)
         scene.dress("kallfors", "coat")
         scene.board("train", ELSEWHERE.x + 11, FLOOR_Y + 3, "kallfors")
       },

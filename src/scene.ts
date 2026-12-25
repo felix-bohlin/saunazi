@@ -154,8 +154,6 @@ const ELBOW_ROOM = 14
 const LEG_ROOM = 8
 /** Someone asleep on their back takes up more of the bench. */
 const BED_ROOM = 20
-/** How far someone steps out on the deck to walk around another. */
-const ASIDE = 4
 const SHADE_X = 246
 /** It hangs beside the lockers of the changing room. */
 const BELL = { x: 285, y: 104 }
@@ -349,6 +347,14 @@ const LENS = [
 
 const isSeated = ({ pose }: Actor) => SEATED.includes(pose)
 
+/**
+ * How far down someone is drawn when they sit. Their feet are the lowest part
+ * of the picture, and hang over the edge so that they rest on the seat itself.
+ * On the floor there is less room for that.
+ */
+const sinks = (actor: Actor) =>
+  !isSeated(actor) || actor.walking ? 0 : actor.y < FLOOR_Y ? 2 : 1
+
 const isAsleep = ({ pose, walking }: Actor) =>
   !walking && (pose === "doze" || pose === "sleep")
 
@@ -385,7 +391,10 @@ const above = (
 ) =>
   actor.pose === "sleep"
     ? { x: actor.x + (actor.flip ? -8 : 8), y: actor.y - lying }
-    : { x: actor.x, y: actor.y - (isSeated(actor) ? seated : standing) }
+    : {
+        x: actor.x,
+        y: actor.y + sinks(actor) - (isSeated(actor) ? seated : standing),
+      }
 
 /** Where the parts of a print are, from its middle and forward. */
 const TREADS = {
@@ -1903,11 +1912,13 @@ export class LadlesScene extends Phaser.Scene {
           ? DEPTH.upper
           : actor.y <= SEAT_Y[0] + 0.5 && actor.x < 190
             ? DEPTH.lower
-            : DEPTH.moving + actor.aside * 0.1
+            : // Only in front: the deck is seen from the side, so a step down
+              // towards the water would sink their feet into the planks.
+              DEPTH.moving + actor.aside * 0.1
       const afloat = actor.pose === "swim" && !moving
       const bob = afloat && !this.still.matches ? Math.sin(this.time0 * 3) : 0
       const y = Math.round(
-        actor.y + actor.aside * ASIDE - actor.lift + (bob > 0 ? 1 : 0),
+        actor.y + sinks(actor) - actor.lift + (bob > 0 ? 1 : 0),
       )
       actor.image
         .setFrame(this.textures.get(ATLAS).has(frame) ? frame : `${look}_stand`)
@@ -2171,7 +2182,7 @@ export class LadlesScene extends Phaser.Scene {
       if (actor)
         drop.setPosition(
           Math.round(actor.x) + (index % 2 ? 5 : -5),
-          Math.round(actor.y - 17 + fall * 14),
+          Math.round(actor.y + sinks(actor) - 17 + fall * 14),
         )
     }
   }

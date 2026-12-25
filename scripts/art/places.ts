@@ -402,6 +402,12 @@ const salon = place((c) => {
   stranger(c, 50, 1)
   stranger(c, 138, -1)
   beam(c, 100, 42, FLOOR, 34, "#ffdf9a1c")
+  // The chair that Kallfors sits on, with its back to the left.
+  c.rect(90, 83, 2, FLOOR + 1 - 83, "#5c3420")
+  c.vline(90, 83, FLOOR + 1 - 83, "#8a5434")
+  c.rect(90, 101, 18, 3, "#8a5434")
+  c.hline(90, 101, 18, "#d39a62")
+  c.rect(105, 104, 2, FLOOR + 1 - 104, "#5c3420")
 })
 
 const table = place((c) => {
