@@ -1,41 +1,121 @@
 import { escape } from "./escape.ts"
 import { language, t } from "./language.ts"
+import { measure, runs, write, type Hand } from "./pen.ts"
+import { print } from "./type.ts"
 
-const HAND = `font-family="'Brush Script MT', 'Segoe Script', cursive" font-style="italic"`
+/** Neat and quick, and the same on the bun paper as in the poem. */
+const ATTILA: Hand = { lean: 0.36, nib: [0.75, 1.3], wide: 1 }
+/** Upright and narrow, by someone who keeps to the lines. */
+const KALLFORS: Hand = { lean: 0.08, nib: [0.8, 1.2], wide: 0.86 }
 
-export const bun = (name: string) => `
-<svg viewBox="0 0 120 80" role="img" aria-label="${t("En kanelbulle i papper från bageriet med ditt namn på")}">
-  <rect x="8" y="10" width="104" height="62" rx="3" fill="#c9a877"/>
-  <rect x="8" y="10" width="104" height="62" rx="3" fill="none" stroke="#7a5a32" stroke-width="2"/>
-  <circle cx="98" cy="25" r="9" fill="none" stroke="#9c3c2c" stroke-width="1.5"/>
-  <text x="98" y="27" font-size="6" text-anchor="middle" fill="#9c3c2c" font-family="serif">HB</text>
-  <text x="18" y="24" font-size="6" fill="#7a5a32" font-family="serif" textLength="66" lengthAdjust="spacingAndGlyphs">${t("HORNSTULLS BAGERI")}</text>
-  <text x="60" y="54" font-size="15" text-anchor="middle" fill="#2b2a4c" ${HAND}>${escape(name)}</text>
-  <path d="M30 60 Q60 64 90 60" stroke="#2b2a4c" stroke-width="0.8" fill="none"/>
+const INK = { blue: "#2b2a4c", black: "#2a2118", red: "#a83226" }
+
+const path = (d: string, color: string, opacity = 1) =>
+  d &&
+  `<path d="${d}" fill="${color}"${opacity < 1 ? ` opacity="${opacity}"` : ""}/>`
+
+const PICTURES = [
+  "bun",
+  "channel",
+  "clogs",
+  "deck",
+  "glasses",
+  "hands",
+  "ledger",
+  "poem",
+  "prints",
+  "scarf",
+] as const
+
+type Picture = (typeof PICTURES)[number]
+
+const address = (name: Picture) => `/assets/closeup-${name}.png`
+
+/** Fetches the pictures ahead of time, so that none comes up empty. */
+export const fetchPictures = () =>
+  PICTURES.map((name) => {
+    const image = new Image()
+    image.src = address(name)
+    return image
+  })
+
+/** A picture from `scripts/art/closeups.ts`, with what is written on it. */
+const card = (
+  name: Picture,
+  [width, height]: readonly [number, number],
+  label: string,
+  written = "",
+) => `
+<svg viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges" role="img" aria-label="${label}">
+  <image href="${address(name)}" width="${width}" height="${height}"/>${written}
 </svg>`
 
-const foot = (x: number, y: number, toes: number) => {
-  const toe = Array.from({ length: toes }, (_, index) => {
-    const spread = (index - (toes - 1) / 2) * 1.9
-    return `<circle cx="${x - 8 + Math.abs(spread) * 0.3}" cy="${y + spread}" r="1.1"/>`
-  }).join("")
-  return `<g fill="#e8f4ff" stroke="#9fc4d4" stroke-width="0.4"><ellipse cx="${x - 2}" cy="${y}" rx="4.5" ry="3"/><ellipse cx="${x + 4.5}" cy="${y}" rx="2.8" ry="2.2"/>${toe}</g>`
+const printed = (
+  text: string,
+  x: number,
+  y: number,
+  color: string,
+  { align = 0, gap = 1 } = {},
+) => {
+  const { path: d, width } = print(text, gap)
+  return `<g transform="translate(${Math.round(x - width * align)} ${y})">${path(d, color)}</g>`
 }
 
-const clog = (x: number, y: number, left: boolean) =>
-  `<g fill="#f4f6f8" stroke="#9fc4d4" stroke-width="0.4"><rect x="${x - 8}" y="${y - 3.5}" width="16" height="7" rx="3"/><rect x="${left ? x + 5 : x - 8}" y="${y - 3}" width="3" height="6" fill="#c7dce6"/></g>`
+/** Writes by hand, or in italics if the pen does not know a letter. */
+const byHand = (
+  text: string,
+  x: number,
+  y: number,
+  size: number,
+  hand: Hand,
+  color: string = INK.blue,
+) => {
+  const written = write(text, x, y, size, hand)
+  return written
+    ? path(written.trace, color, 0.45) + path(written.ink, color)
+    : `<text x="${x}" y="${y}" font-size="${size * 2}" font-family="Literata, serif" font-style="italic" fill="${color}">${escape(text)}</text>`
+}
 
-export const prints = `
-<svg viewBox="0 0 160 90" role="img" aria-label="${t("Frusna fotspår på däcket fram till stegen")}">
-  <rect width="160" height="90" fill="#5a3c28"/>
-  ${[0, 1, 2, 3, 4, 5].map((index) => `<rect y="${index * 15}" width="160" height="1" fill="#3e2a1c"/>`).join("")}
-  <rect x="4" y="6" width="3" height="80" fill="#c9d2da"/><rect x="16" y="6" width="3" height="80" fill="#c9d2da"/>
-  ${[14, 30, 46, 62, 78].map((y) => `<rect x="4" y="${y}" width="15" height="2" fill="#c9d2da"/>`).join("")}
-  ${[34, 64, 94, 124].map((x, index) => foot(x, index % 2 ? 22 : 16, index % 2 ? 5 : 4)).join("")}
-  ${[40, 72, 104, 136].map((x, index) => clog(x, index % 2 ? 46 : 40, true)).join("")}
-  ${[46, 78, 110, 142].map((x, index) => clog(x, index % 2 ? 70 : 64, false)).join("")}
-  <text x="24" y="86" font-size="6" fill="#e8f4ff" font-family="sans-serif">${t("stegen")}</text>
-</svg>`
+/** Letters that the pen does not know are about as wide as this. */
+const widthOf = (text: string, size: number, hand: Hand) =>
+  measure(text, size, hand) ?? text.length * size * 1.1
+
+/** As large as `size`, or as large as there is room for. */
+const fitted = (text: string, size: number, room: number, hand: Hand) =>
+  Math.min(size, (size * room) / widthOf(text, size, hand))
+
+const large = (hand: Hand): Hand => ({ ...hand, nib: [1, 2.5] })
+
+export const bun = (name: string) => {
+  const hand = large(ATTILA)
+  const size = fitted(name, 11, 106, hand)
+  const x = Math.round(88 - widthOf(name, size, hand) / 2 - size * 0.3)
+  return card(
+    "bun",
+    [176, 118],
+    t("En kanelbulle i papper från bageriet med ditt namn på"),
+    printed(t("HORNSTULLS BAGERI"), 38, 59, "#7d4a2a") +
+      byHand(name, x, 100, size, hand),
+  )
+}
+
+/** On two lines if there is no room for it on one. */
+const sign = (text: string) =>
+  text
+    .split(" ")
+    .map((word, index, words) =>
+      printed(word, 19, 113 - (words.length - 1 - index) * 10, "#d6e8f2", {
+        align: 0.5,
+      }),
+    )
+    .join("")
+
+export const prints = card(
+  "prints",
+  [176, 124],
+  t("Frusna fotspår på däcket fram till stegen"),
+  sign(t("stegen")),
+)
 
 const LEDGER_LINES = [
   ["19:00", t("Empsson. Tre skopor. Dyr cykel.")],
@@ -44,23 +124,49 @@ const LEDGER_LINES = [
   ["20:00", t("Stern. Inga skopor.")],
   ["21:00", t("Empsson. Tre.")],
   ["21:45", t("Övning genomförd. Allt i ordning.")],
-]
+] as const
 
-export const ledger = `
-<svg viewBox="0 0 160 100" role="img" aria-label="${t("En sida ur sällskapets loggbok")}">
-  <rect width="160" height="100" fill="#f1e7cf"/>
-  <rect x="0" y="0" width="160" height="12" fill="#2b3d66"/>
-  <text x="80" y="8.5" font-size="6" fill="#f1e7cf" text-anchor="middle" font-family="serif" letter-spacing="1">${t("HORNSTULLS BADSÄLLSKAP · LOGGBOK")}</text>
-  <text x="10" y="22" font-size="5.5" fill="#6a5a40" font-family="serif">${t("Torsdagen den 25 november 1943")}</text>
-  ${LEDGER_LINES.map(
-    ([time, text], index) =>
-      `<line x1="8" x2="152" y1="${34 + index * 11}" y2="${34 + index * 11}" stroke="#d2c4a2" stroke-width="0.5"/><text x="10" y="${32 + index * 11}" font-size="6" fill="#2a2118" font-family="'Courier Prime', monospace">${time}</text><text x="34" y="${32 + index * 11}" font-size="7" fill="${index === 5 ? "#1c2a50" : "#2a2118"}" ${HAND}>${text}</text>`,
-  ).join("")}
-  <text x="148" y="96" font-size="7" fill="#1c2a50" text-anchor="end" ${HAND}>S. K.</text>
-</svg>`
+/** How far each word is off its line. The last line is perfectly straight. */
+const UNEVEN = [0, -1, 0, 1, 0, -1, -1, 0, 1]
+
+const ledgerLine = (time: string, text: string, index: number) => {
+  const y = 52 + index * 17
+  const last = index === LEDGER_LINES.length - 1
+  const color = last ? "#1c2a6a" : INK.black
+  const size = fitted(text, 5.5, 156, KALLFORS)
+  let x = 55
+  const words = text.split(" ").map((word, at) => {
+    const off = last ? 0 : (UNEVEN[(at * 2 + index * 3) % UNEVEN.length] ?? 0)
+    const shown = byHand(word, x, y + off, size, KALLFORS, color)
+    x += widthOf(`${word} `, size, KALLFORS)
+    return shown
+  })
+  return byHand(time, 15, y, 5.5, KALLFORS, color) + words.join("")
+}
+
+export const ledger = () =>
+  card(
+    "ledger",
+    [232, 164],
+    t("En sida ur sällskapets loggbok"),
+    printed(t("HORNSTULLS BADSÄLLSKAP · LOGGBOK"), 115, 13, "#f1e7cf", {
+      align: 0.5,
+    }) +
+      byHand(
+        t("Torsdagen den 25 november 1943"),
+        55,
+        35,
+        5,
+        KALLFORS,
+        "#7a6a50",
+      ) +
+      LEDGER_LINES.map(([time, text], index) =>
+        ledgerLine(time, text, index),
+      ).join("") +
+      byHand("S. K.", 150, 153, 5.5, KALLFORS, "#1c2a6a"),
+  )
 
 const POEM_LINES = [
-  t("Till fröken S."),
   t("När du sjunger på klubben"),
   t("slutar jag räkna."),
   t("Jag, som räknar allt:"),
@@ -72,28 +178,57 @@ const POEM_LINES = [
   t("och tänker på dig."),
 ]
 
-export const poem = `
-<svg viewBox="0 0 120 130" role="img" aria-label="${t("En dikt i prydlig handstil")}">
-  <rect x="4" y="4" width="112" height="122" fill="#f4eedc"/>
-  <path d="M4 44 H116 M4 86 H116" stroke="#e0d6bc" stroke-width="0.8"/>
-  ${POEM_LINES.map(
-    (line, index) =>
-      `<text x="${index === 0 ? 12 : 16}" y="${18 + index * 11}" font-size="${index === 0 ? 8 : 7}" fill="#2b2a4c" ${HAND}>${line}</text>`,
-  ).join("")}
-</svg>`
+export const poem = () =>
+  card(
+    "poem",
+    [232, 206],
+    t("En dikt i prydlig handstil"),
+    byHand(t("Till fröken S."), 20, 32, 7.2, { ...ATTILA, nib: [0.8, 1.7] }) +
+      POEM_LINES.map((line, index) =>
+        byHand(line, 28, 52 + index * 16.5, 6, ATTILA),
+      ).join(""),
+  )
 
-export const hands = (name: string) => `
-<svg viewBox="0 0 160 90" role="img" aria-label="${t("Två handstilar sida vid sida")}">
-  <rect x="2" y="4" width="76" height="82" fill="#c9a877"/>
-  <rect x="82" y="4" width="76" height="82" fill="#f4eedc"/>
-  <text x="40" y="16" font-size="5" fill="#7a5a32" text-anchor="middle" font-family="serif" letter-spacing="0.6">${t("BULLPAPPRET")}</text>
-  <text x="120" y="16" font-size="5" fill="#8a7a5a" text-anchor="middle" font-family="serif" letter-spacing="0.6">${t("DIKTEN")}</text>
-  <text x="40" y="50" font-size="14" fill="#2b2a4c" text-anchor="middle" ${HAND}>${escape(name)}</text>
-  <text x="120" y="50" font-size="14" fill="#2b2a4c" text-anchor="middle" ${HAND}>${t("fröken S.")}</text>
-  <circle cx="40" cy="44" r="16" fill="none" stroke="#9c3c2c" stroke-width="0.8" stroke-dasharray="2 2"/>
-  <circle cx="120" cy="44" r="16" fill="none" stroke="#9c3c2c" stroke-width="0.8" stroke-dasharray="2 2"/>
-  <text x="80" y="78" font-size="6" fill="#2a2118" text-anchor="middle" font-family="serif">${t("samma lutning · samma öglor")}</text>
-</svg>`
+/** Lines in red pencil that show how much a word leans, and how evenly. */
+const guides = (x: number, y: number, size: number, width: number) => {
+  const pixels = new Set<string>()
+  const { lean } = ATTILA
+  for (let from = 0; from <= width; from += 12)
+    for (let up = -12; up <= 26; up++)
+      if (up % 4 !== 3)
+        pixels.add(`${Math.round(x + from + up * lean)} ${y - up}`)
+  for (const up of [-1, Math.round(size)])
+    for (let at = -5; at < width + 10; at++)
+      if (at % 5 !== 4) pixels.add(`${Math.round(x + at)} ${y - up}`)
+  return path(
+    runs((px, py) => pixels.has(`${px} ${py}`), 0, 0, 232, 126),
+    INK.red,
+    0.6,
+  )
+}
+
+export const hands = (name: string) => {
+  const hand = large(ATTILA)
+  const other = t("fröken S.")
+  const sample = (text: string, middle: number) => {
+    const size = fitted(text, 9, 82, hand)
+    const width = widthOf(text, size, hand)
+    const x = Math.round(middle - width / 2 - size * 0.3)
+    return guides(x, 63, size, width) + byHand(text, x, 63, size, hand)
+  }
+  return card(
+    "hands",
+    [232, 126],
+    t("Två handstilar sida vid sida"),
+    printed(t("BULLPAPPRET"), 59, 14, "#6b4424", { align: 0.5 }) +
+      printed(t("DIKTEN"), 173, 14, "#8a7650", { align: 0.5 }) +
+      sample(name, 59) +
+      sample(other, 173) +
+      printed(t("samma lutning · samma öglor"), 116, 111, INK.black, {
+        align: 0.5,
+      }),
+  )
+}
 
 const MORSE = [
   { code: "·−−−−", letter: "1" },
@@ -106,50 +241,6 @@ const MORSE = [
   { code: "·−·", letter: "R" },
 ]
 
-export const scarf = (shown: number) => {
-  const cells = MORSE.map(({ code, letter }, index) => {
-    const x = 8 + index * 25 + (index >= 2 ? 6 : 0)
-    const marks = [...code]
-      .map((mark, at) =>
-        mark === "·"
-          ? `<rect x="${x + 2}" y="${18 + at * 8}" width="4" height="4" fill="#f4f1e8"/>`
-          : `<rect x="${x}" y="${17 + at * 8}" width="16" height="5" fill="#3d5a9a"/>`,
-      )
-      .join("")
-    const label =
-      index < shown
-        ? `<text x="${x + 8}" y="72" font-size="11" fill="#2a2118" text-anchor="middle" font-family="'Courier Prime', monospace" font-weight="700">${letter}</text>`
-        : `<text x="${x + 8}" y="72" font-size="9" fill="#a89a80" text-anchor="middle" font-family="'Courier Prime', monospace">?</text>`
-    return `<rect x="${x - 2}" y="12" width="22" height="46" fill="#7c6a8a"/>${marks}${label}`
-  }).join("")
-  return `
-<svg viewBox="0 0 170 84" role="img" aria-label="${t("Agdas halsduk, läst som morse")}">
-  <rect width="170" height="84" fill="#efe4cc"/>
-  ${cells}
-  <text x="85" y="82" font-size="5" fill="#6a5a40" text-anchor="middle" font-family="serif">${t("rät = kort · avig = lång")}</text>
-</svg>`
-}
-
-export const clogs = `
-<svg viewBox="0 0 140 80" role="img" aria-label="${t("Ett par träskor med is i sulorna, storlek 46")}">
-  <rect width="140" height="80" fill="#4c3220"/>
-  ${[0, 1, 2, 3].map((index) => `<rect x="${8 + index * 32}" y="10" width="26" height="60" rx="2" fill="#3c2618"/>`).join("")}
-  <g transform="translate(76 14)">
-    <rect width="22" height="52" rx="8" fill="#a8743f"/>
-    <rect x="3" y="6" width="16" height="40" rx="6" fill="#8a5c30"/>
-    <text x="11" y="30" font-size="9" fill="#f4f1e8" text-anchor="middle" font-family="'Courier Prime', monospace" font-weight="700">46</text>
-    <path d="M3 40 l4 -3 l3 4 l4 -3 l4 3" stroke="#e8f4ff" stroke-width="2" fill="none"/>
-    <path d="M4 12 l5 2 l4 -2 l5 2" stroke="#e8f4ff" stroke-width="1.5" fill="none"/>
-  </g>
-  <g transform="translate(104 14)">
-    <rect width="22" height="52" rx="8" fill="#a8743f"/>
-    <rect x="3" y="6" width="16" height="40" rx="6" fill="#8a5c30"/>
-    <text x="11" y="30" font-size="9" fill="#f4f1e8" text-anchor="middle" font-family="'Courier Prime', monospace" font-weight="700">46</text>
-    <path d="M3 38 l4 3 l3 -4 l4 3 l4 -3" stroke="#e8f4ff" stroke-width="2" fill="none"/>
-  </g>
-  ${[0, 1].map((index) => `<g transform="translate(${12 + index * 32} 20)"><rect width="18" height="44" rx="7" fill="#9a6a3a"/><text x="9" y="26" font-size="7" fill="#e8dcc0" text-anchor="middle" font-family="'Courier Prime', monospace">${index ? 41 : 38}</text></g>`).join("")}
-</svg>`
-
 /** A picture drawn in whole pixels, one string for each row. */
 const pixels = (rows: string[], colors: Record<string, string>) =>
   rows
@@ -161,85 +252,71 @@ const pixels = (rows: string[], colors: Record<string, string>) =>
     )
     .join("")
 
-/** What is behind the steam on Attila's glasses. */
-export const glasses = `
-<svg viewBox="0 0 44 24" shape-rendering="crispEdges" role="img" aria-label="${t("Attilas runda glasögon, nära")}">
-  <rect width="44" height="24" fill="#e6b48c"/>
-  <rect y="21" width="44" height="3" fill="#d79f78"/>
-  <rect x="20" y="13" width="4" height="9" fill="#d79f78"/>
-  ${pixels(
-    [
-      "............................................",
-      "............................................",
-      "........bbbbbbb..............bbbbbbb........",
-      "......bbb....................bbb..bbb.......",
-      "............................................",
-      "........kkkkkkk..............kkkkkkk........",
-      "......kkwwwwwwwkk..........kkwwwwwwwkk......",
-      ".....kwwwwwwwwwwwk........kwwwwwwwwwwwk.....",
-      "....kwwllwwwwwwwwwk......kwwllwwwwwwwwwk....",
-      "....kwllwwwwwwwwwwk......kwllwwwwwwwwwwk....",
-      "kkkkkwwwweeeeewwwwkkkkkkkkwwwweeeeewwwwkkkkk",
-      "....kwwweeppeeewwwk......kwwweeppeeewwwk....",
-      "....kwwwweppeewwwwk......kwwwweppeewwwwk....",
-      "....kwwwwwwwwwwwwwk......kwwwwwwwwwwwwwk....",
-      ".....kwwwwwwwwwwwk........kwwwwwwwwwwwk.....",
-      "......kkwwwwwwwkk..........kkwwwwwwwkk......",
-      "........kkkkkkk..............kkkkkkk........",
-    ],
-    {
-      b: "#6e4a2e",
-      e: "#fdfaf2",
-      k: "#2a2430",
-      l: "#ffffff",
-      p: "#4a6a8a",
-      w: "#f0c8a4",
-    },
-  )}
-</svg>`
+/** A knit stitch in white wool, and a row of purl in blue. */
+const SHORT = pixels(["ww...ss", "www.sss", ".wwwss.", "..wws..", "kkkkkkk"], {
+  k: "#3f3350",
+  s: "#cfc4b4",
+  w: "#fdf8ea",
+})
+const LONG = pixels(
+  [
+    ".aaa..aaa..aaa.",
+    "abbbbabbbbabbbb",
+    "bbbbcbbbbcbbbbc",
+    ".ccc..ccc..ccc.",
+    "kkkkkkkkkkkkkkk",
+  ],
+  { a: "#8fb4ee", b: "#4a76c8", c: "#2c4a90", k: "#3f3350" },
+)
 
-const FRAME = `
-  <path d="M0 0h44v28h-44z M3 3v22h18v-22z M23 3v22h18v-22z" fill="#6e4226" fill-rule="evenodd"/>
-  <path d="M0 0h44v1h-44z M0 25h44v1h-44z" fill="#9c6438"/>`
-
-const stars = [
-  [6, 5],
-  [12, 7],
-  [18, 4],
-  [27, 6],
-  [33, 4],
-  [38, 8],
-]
-  .map(
-    ([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1" fill="#dfe5f5"/>`,
+/** The scarf, with as many of its letters written down as have been read. */
+export const scarf = (shown: number) =>
+  card(
+    "scarf",
+    [176, 106],
+    t("Agdas halsduk, läst som morse"),
+    MORSE.map(({ code, letter }, index) => {
+      const x = 11 + index * 25 + (index >= 2 ? 4 : 0)
+      const marks = [...code]
+        .map((mark, at) => {
+          const [shape, left] = mark === "·" ? [SHORT, 7] : [LONG, 3]
+          return `<g transform="translate(${x + left} ${10 + at * 11})">${shape}</g>`
+        })
+        .join("")
+      const read = index < shown
+      return (
+        marks +
+        printed(read ? letter : "?", x + 11, 76, read ? INK.red : "#b8a67e", {
+          align: 0.5,
+        })
+      )
+    }).join("") +
+      printed(t("rät = kort · avig = lång"), 88, 96, "#e8dcc0", { align: 0.5 }),
   )
-  .join("")
 
-const outside = (label: string, view: string) => `
-<svg viewBox="0 0 44 28" shape-rendering="crispEdges" role="img" aria-label="${label}">
-  <rect width="44" height="28" fill="#141b36"/>${stars}${view}${FRAME}
-</svg>`
+export const clogs = card(
+  "clogs",
+  [176, 116],
+  t("Ett par träskor med is i sulorna, storlek 46"),
+)
+
+/** What is behind the steam on Attila's glasses. */
+export const glasses = card(
+  "glasses",
+  [132, 72],
+  t("Attilas runda glasögon, nära"),
+)
 
 /** The bay at midnight, with an open channel where someone has rowed. */
-export const channel = outside(
-  "Isen på fjärden, med en mörk ränna av öppet vatten",
-  `<path d="M3 11h6v-1h5v-1h8v1h7v-1h6v1h6v4h-38z" fill="#0b1024"/>
-  <path d="M8 12h1v1h-1z M17 11h1v1h-1z M30 11h1v1h-1z M36 12h1v1h-1z" fill="#ffcf7a"/>
-  <rect y="14" width="44" height="14" fill="#a9c6da"/>
-  <path d="M3 16h9v1h-9z M26 15h11v1h-11z M5 21h7v1h-7z M30 20h9v1h-9z" fill="#d8ecf2"/>
-  <path d="M27 14h2v2h-2z M25 16h3v2h-3z M22 18h4v2h-4z M18 20h5v2h-5z M14 22h6v3h-6z" fill="#16203f"/>
-  <path d="M25 16h1v2h-1z M22 18h1v2h-1z M18 20h1v2h-1z M14 22h1v3h-1z" fill="#5f86a4"/>`,
+export const channel = card(
+  "channel",
+  [176, 112],
+  t("Isen på fjärden, med en mörk ränna av öppet vatten"),
 )
 
 /** The deck by the ladder, where something white is lying. */
-export const deckWindow = outside(
-  "Däcket genom rutan. Något vitt ligger vid stegen",
-  `<rect y="13" width="44" height="6" fill="#0e142d"/>
-  <rect y="19" width="44" height="9" fill="#5a3c28"/>
-  <path d="M0 21h44v1h-44z M0 24h44v1h-44z" fill="#3e2a1c"/>
-  <path d="M30 9h1v11h-1z M35 9h1v11h-1z M30 11h6v1h-6z M30 14h6v1h-6z M30 17h6v1h-6z" fill="#c9d2da"/>
-  <path d="M10 6h1v14h-1z M10 6h4v1h-4z" fill="#26272f"/>
-  <path d="M13 7h2v3h-2z" fill="#ffcf7a"/>
-  <path d="M24 20h8v1h1v2h-10v-2h1z" fill="#f4f1e8"/>
-  <path d="M23 22h10v1h-10z" fill="#c8a040"/>`,
+export const deckWindow = card(
+  "deck",
+  [176, 112],
+  t("Däcket genom rutan. Något vitt ligger vid stegen"),
 )

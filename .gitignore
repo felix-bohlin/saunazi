@@ -12,6 +12,7 @@ test-results/
 replays/
 e2e/screenshots/
 public/assets/icon-*.png
+public/assets/closeup-*.png
 public/assets/sprites.png
 public/assets/sprites.json
 *.log

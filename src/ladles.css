@@ -102,6 +102,12 @@ body {
   display: none;
 }
 
+/* It ends where a picture begins, and does not darken the top of it. */
+.ladles:has([data-closeup]:not([hidden]))::before {
+  border-image-source: linear-gradient(rgb(5 6 12 / 0.85), rgb(5 6 12 / 0.85));
+  height: var(--safe-top, 7rem);
+}
+
 .ladles-top,
 .ladles-task {
   position: relative;
@@ -696,14 +702,20 @@ body {
 }
 
 .ladles-closeup {
-  align-items: center;
+  /* What there is no room for goes below, and never in under the clock. */
+  align-items: safe center;
   background: rgb(4 5 12 / 0.7);
   display: flex;
-  inset: var(--safe-top, 0) 0 var(--safe-bottom, 0);
+  inset: var(--safe-top, 0) 0 0;
   justify-content: center;
   pointer-events: auto;
   position: absolute;
   z-index: 7;
+}
+
+/* What was said before the picture makes way for it. */
+.ladles:has([data-closeup]:not([hidden])) .ladles-panel {
+  visibility: hidden;
 }
 
 .closeup-card {
@@ -711,16 +723,24 @@ body {
   background: var(--paper);
   border-radius: 0.3rem;
   box-shadow: 0 6px 0 rgb(0 0 0 / 0.4);
+  box-sizing: border-box;
   color: var(--paper-ink);
   margin: 0.6rem;
   padding: 0.6rem;
   position: relative;
+  /* The same for every picture, however little is said about it. */
+  width: min(30rem, 100% - 1.2rem);
 }
 
 .closeup-card svg {
   display: block;
   image-rendering: pixelated;
+  max-height: calc(100dvh - 17rem);
   width: 100%;
+}
+
+.closeup-card .steam-pane svg {
+  max-height: none;
 }
 
 .closeup-card p {
@@ -2324,14 +2344,11 @@ span.book-icon {
     display: grid;
     gap: 0.8rem;
     grid-template-columns: 3fr 2fr;
+    width: min(46rem, 100% - 1.2rem);
   }
 
   .closeup-card svg {
     max-height: calc(100dvh - 9rem);
-  }
-
-  .steam-pane svg {
-    max-height: none;
   }
 
   .is-steamy .steam-wipe {
