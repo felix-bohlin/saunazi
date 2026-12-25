@@ -19,7 +19,7 @@ pnpm dev
 
 | Script             | Does                                                                 |
 | ------------------ | -------------------------------------------------------------------- |
-| `pnpm check`       | Format check, lint, typecheck, tests and build                       |
+| `pnpm check`       | Format check, lint, typecheck, tests and build, all at once          |
 | `pnpm e2e`         | Playwright tests                                                     |
 | `pnpm opui:update` | Re-vendors opui from its branch (pass another branch as an argument) |
 | `pnpm replay`      | Plays a pasted log again and takes screenshots                       |
@@ -81,7 +81,7 @@ That takes a screenshot of the moment the log was copied and of every note in th
 
 ## Deploy
 
-Every push to `main` deploys to Cloudflare once the checks pass (the `deploy` job in `.github/workflows/ci.yml`). It needs the repository secrets `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `PIN_PEPPER`, under Settings → Secrets and variables → Actions.
+Every push to `main` deploys to Cloudflare once the checks pass (the last step in `.github/workflows/ci.yml`). It needs the repository secrets `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `PIN_PEPPER`, under Settings → Secrets and variables → Actions.
 
 `DEV_KEY` is optional, and opens [/dev](#statistics-and-dev).
 

@@ -6,7 +6,7 @@
   "scripts": {
     "build": "pnpm build:sprites && vite build",
     "build:sprites": "node --experimental-strip-types scripts/build-sprites.ts",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "check": "pnpm run \"/^(format:check|lint|typecheck|test|build)$/\"",
     "deploy": "pnpm build && cf deploy --prebuilt",
     "dev": "pnpm build:sprites && vite dev",
     "e2e": "playwright test --trace off",

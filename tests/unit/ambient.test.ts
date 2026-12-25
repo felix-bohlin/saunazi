@@ -26,6 +26,9 @@ const everyone = Object.keys(VISITORS) as Visitor[]
 
 describe("ambient", () => {
   it.each(everyone)("%s only uses pictures that there are", (who) => {
+    // Gathered first, since a check of every picture as it goes takes seconds.
+    const seen = new Set<string>()
+    let lost = 0
     let came = 0
     for (const view of Object.values(VIEWS))
       for (let seed = 1; seed < 12; seed++) {
@@ -34,13 +37,15 @@ describe("ambient", () => {
         came++
         for (let t = 0; t < visit.s; t += 0.05) {
           for (const { frame, x, y } of visit.draw(t)) {
-            expect(frames).toContain(frame)
-            expect(Number.isFinite(x + y)).toBe(true)
+            seen.add(frame)
+            if (!Number.isFinite(x + y)) lost++
           }
           const swan = visit.swan?.(t)
-          if (swan) expect(frames).toContain(swan)
+          if (swan) seen.add(swan)
         }
       }
+    expect([...seen].filter((frame) => !frames.has(frame))).toEqual([])
+    expect(lost).toBe(0)
     expect(came).toBeGreaterThan(0)
   })
 
