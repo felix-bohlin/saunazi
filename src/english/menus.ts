@@ -134,6 +134,9 @@ export const MENUS: Record<string, string> = {
     "Saved in the log. Keep playing, or copy the log and paste it to Claude.",
   "Fortsätt spela": "Keep playing",
   "Kopiera logg": "Copy log",
+  "Visa logg": "Show log",
+  "Markera det du vill ha och välj Kopiera.":
+    "Select what you want and choose Copy.",
   "Förklädet, 1 sak": "The apron, 1 item",
   Stäng: "Close",
   Ljud: "Sound",

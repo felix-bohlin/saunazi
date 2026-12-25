@@ -2325,15 +2325,23 @@ span.book-icon {
 }
 
 /* Text can be selected here too, so that it can be copied by hand. */
-.ladles-report .log-card textarea {
-  -webkit-user-select: text;
+.log-text {
+  background: rgb(255 255 255 / 0.45);
+  border-radius: 4.8px;
   font-family: monospace;
   font-size: 12.8px;
   height: min(384px, 50vh);
   height: min(384px, 50dvh);
+  line-height: 1.4;
+  margin: 0;
   overflow: auto;
-  resize: none;
+  overflow-wrap: anywhere;
+  padding: 8px;
+  touch-action: pan-y;
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
   user-select: text;
+  white-space: pre-wrap;
 }
 
 .report-foot {

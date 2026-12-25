@@ -796,16 +796,21 @@ test("a log that cannot be copied is shown instead", async ({ page }) => {
   await page.getByRole("button", { exact: true, name: "Meny" }).click()
   await page.getByText("Felsökning").click()
   await page.getByRole("button", { name: "Kopiera logg" }).click()
-  const log = page.getByRole("textbox", { name: /Det gick inte att kopiera/ })
-  await expect(log).toHaveValue(/Saunazi log[^]*== ch2/)
+  const log = page.getByRole("region", { name: /Det gick inte att kopiera/ })
+  await expect(log).toContainText(/Saunazi log[^]*== ch2/)
+  const selected = () => page.evaluate(() => String(getSelection()))
   await page.getByRole("button", { name: "Markera allt" }).click()
-  expect(
-    await log.evaluate((area: HTMLTextAreaElement) =>
-      area.value.slice(area.selectionStart, area.selectionEnd),
-    ),
-  ).toBe(await log.inputValue())
+  expect(await selected()).toBe(await log.textContent())
   await page.locator("[data-note] [data-drop]").click()
   await expect(log).toBeHidden()
+
+  // It can be asked for too, and any part of it can be picked.
+  await page.getByRole("button", { exact: true, name: "Meny" }).click()
+  await page.getByText("Felsökning").click()
+  await page.getByRole("button", { name: "Visa logg" }).click()
+  const shown = page.getByRole("region", { name: /Markera det du vill ha/ })
+  await shown.dblclick({ position: { x: 20, y: 16 } })
+  expect((await selected()).trim()).toBe("Saunazi")
 })
 
 test("the old address still opens the saved night", async ({ page }, info) => {
