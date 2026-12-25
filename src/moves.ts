@@ -227,6 +227,13 @@ export class Moves {
     else if (kind !== "note") this.answer(kind, value)
   }
 
+  /** Goes on from a free look that the old moves know nothing of. */
+  private pass() {
+    const mark = this.gates.get("done")?.mark ?? FREE
+    this.made.push(encode({ after: 0, kind: "done", mark, value: "" }))
+    this.answer("done")
+  }
+
   /** Plays old moves at once, through the same story, to get back to a spot. */
   private async catchUp(moves: Move[], idle: number) {
     const { clock } = this
@@ -238,10 +245,18 @@ export class Moves {
     try {
       await started
       for (const move of moves) {
-        const there = await clock.until(
-          () => this.fits(move),
-          last + move.after * 100,
-        )
+        const reach = () =>
+          clock.until(
+            () => this.fits(move) || this.asks("done"),
+            last + move.after * 100,
+          )
+        let there = await reach()
+        // The story did not stop here to look around when this was made.
+        while (there && !this.fits(move)) {
+          this.pass()
+          await clock.settle()
+          there = await reach()
+        }
         const gate =
           move.kind === "look" ? undefined : this.gates.get(move.kind)
         const mark = gate?.mark ?? move.mark

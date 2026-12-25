@@ -352,7 +352,6 @@ export class StandIn implements Telling {
   dark() {}
   date() {}
   heat() {}
-  hint() {}
   listen() {}
   mode() {}
   music() {}

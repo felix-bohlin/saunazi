@@ -28,8 +28,8 @@ export const STORY: Record<string, string> = {
     "Mr Kullberg is sunburnt, even though it is November and he lives in Stockholm.",
   "Pertti räknar tyst för sig själv när han kastar på. Men han räknar inte ett, två, tre, utan något med långa och korta.":
     "Pertti counts under his breath when he throws water. But he doesn’t count one, two, three. It is something with longs and shorts.",
-  "Vivi Stern sjunger på Klubb Albatross. Hon ser hastigt på var och en i rummet, ungefär som man kollar var nödutgångarna finns.":
-    "Vivi Stern sings at Klubb Albatross. She glances at each person in the room, much as you would check where the emergency exits are.",
+  "Vivi Stern sjunger på en nattklubb. Hon ser hastigt på var och en i rummet, ungefär som man kollar var nödutgångarna finns.":
+    "Vivi Stern sings at a nightclub. She glances at each person in the room, much as you would check where the emergency exits are.",
   "Ett mord på Hornstulls Bad & Bastu": "A murder at Hornstull Baths & Sauna",
   "Tryck för att börja": "Tap to begin",
   "[flyglarm över vattnet]": "[air-raid siren across the water]",
@@ -100,16 +100,17 @@ export const STORY: Record<string, string> = {
     "They had cardamom buns too, but I know you like cinnamon best.",
   "En kanelbulle från bageriet. Attila har skrivit ditt namn på papperet. Han har den finaste handstilen på hela Söder.":
     "A cinnamon bun from the bakery. Attila has written your name on the paper. He has the finest handwriting on all of Söder.",
-  "Teslan fick stå hemma på laddning i kväll. Den tål inte kylan.":
-    "The Tesla had to stay at home and charge tonight. It can’t take the cold.",
-  "Attila kör Tesla. Alla på pontonen vet om det, och ingen har riktigt förlåtit honom.":
-    "Attila drives a Tesla. Everyone on the pontoon knows, and no one has quite forgiven him.",
-  "Jag köpte den innan man visste.": "I bought it before anyone knew.",
-  "Det säger de allihop, lilla vän.": "That’s what they all say, dear.",
-  "Det är 1943. Jag är ganska säker på att det inte borde finnas några Teslor än. Men ingen annan säger något, och jag är bara badmästare.":
-    "It’s 1943. I’m fairly sure there shouldn’t be any Teslas yet. But nobody else is saying anything, and I’m only the keeper.",
-  "Elva år, nio tår och tre skopor, så brukar jag säga. Ska vi gå in?":
-    "Eleven years, nine toes and three ladles, as I like to say. Shall we go in?",
+  "Cykeln fick stå hemma i sängkammaren i kväll. Den tål inte snö.":
+    "The bicycle had to stay at home in the bedroom tonight. It can’t take the snow.",
+  "Attila har lagt elva års sparpengar på en racercykel. Alla på pontonen vet vad den kostade, och ingen förstår varför.":
+    "Attila has spent eleven years of savings on a racing bicycle. Everyone on the pontoon knows what it cost, and nobody understands why.",
+  "Den väger nästan ingenting.": "It weighs almost nothing.",
+  "Det gör inte din plånbok heller, lilla vän.":
+    "Neither does your wallet, dear.",
+  "För de pengarna hade han kunnat köpa en bil. Med tak. Men vad vet jag, jag är bara badmästare.":
+    "He could have bought a car for that money. With a roof. But what do I know, I’m only the keeper.",
+  "Ska vi gå in i värmen? Jag har bara nio tår kvar, och dem vill jag behålla.":
+    "Shall we go in where it’s warm? I only have nine toes left, and I’d like to keep them.",
   "Blir det inget dopp i kväll heller, herr Empsson?":
     "No swim tonight either, Mr Empsson?",
   "Då går vi in, herr Empsson.": "In we go, then, Mr Empsson.",
@@ -124,8 +125,8 @@ export const STORY: Record<string, string> = {
     "Keeper! The only person in all of Stockholm with pockets! I’m green with envy.",
   "Inne i bastun hör du Attila nynna för sig själv.":
     "Inside the sauna you hear Attila humming to himself.",
-  "Är det Empsson, han med Teslan? Jag säljer kullager till vem som helst, men någonstans får man dra gränsen.":
-    "Is that Empsson, the one with the Tesla? I’ll sell ball bearings to anyone, but one has to draw the line somewhere.",
+  "Är det Empsson, han med racercykeln? Jag lever på att sälja kullager, men så mycket har jag aldrig sett någon betala för något som rullar.":
+    "Is that Empsson, the one with the racing bicycle? I sell ball bearings for a living, and I’ve never seen anyone pay that much for something that rolls.",
   "Jag skulle vilja be om en liten tjänst. Kan du låta bli att låsa nyckelskåpet under övningen? Jag tappar alltid bort min nyckel, och när det dessutom är mörkt… ja, du förstår. Du får två kronor.":
     "I’d like to ask a small favour. Could you leave the key cabinet unlocked during the drill? I’m always losing my key, and in the dark too… well, you understand. There’s two kronor in it for you.",
   "Ta emot pengarna.": "Take the money.",
@@ -165,8 +166,8 @@ export const STORY: Record<string, string> = {
   "Det är väl jag…": "I suppose I do…",
   "Då kan du hälsa min beundrare från mig, vem det nu är och vad han nu vill.":
     "Then you can give my admirer my regards, whoever he is and whatever he wants.",
-  "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er Tesla utanför Albatross.":
-    "Are you everywhere? Every Thursday you’re on the same bench with the same towel, and every Saturday your Tesla is parked outside Albatross.",
+  "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er racercykel utanför klubben där jag sjunger.":
+    "Are you everywhere? Every Thursday you’re on the same bench with the same towel, and every Saturday your racing bicycle is parked outside the club where I sing.",
   "Va… ja? Fröken Stern, jag skulle bara…": "Wh… yes? Miss Stern, I was only…",
   "Brukar jag förfölja folk, {name}?": "Do I follow people, {name}?",
   "Ni brukar följa reglerna, herr Empsson.":
@@ -454,8 +455,8 @@ export const STORY: Record<string, string> = {
     "There were two sets of prints to the ladder. One was barefoot, with four toes on the left foot. The other wore big clogs, and walked both there and back.",
   "Vem var det som gick barfota? Välj två ledtrådar.":
     "Who was barefoot? Choose two clues.",
-  "Den som gick barfota hade fyra tår på vänsterfoten. Vem här brukar skryta med hur många tår han har?":
-    "Whoever was barefoot had four toes on the left foot. Who here likes to boast about how many toes he has?",
+  "Den som gick barfota hade fyra tår på vänsterfoten. Vem här saknar en tå?":
+    "Whoever was barefoot had four toes on the left foot. Who here is missing a toe?",
   "Den som hade träskor gick tillbaka. Var är den personen nu? Välj två ledtrådar.":
     "The one in clogs walked back. Where is that person now? Choose two clues.",
   "Grinden var låst under hela övningen, så ingen har kunnat gå i land.":
@@ -642,9 +643,9 @@ export const STORY: Record<string, string> = {
     "The writing slants the same way and has the same loops. Attila wrote them both.",
   "Attila var ingen spion. Han var bara kär. Varför skulle någon vilja döda honom?":
     "Attila wasn’t a spy. He was just in love. Why would anyone want to kill him?",
-  "Kär i hemlighet, och så körde han Tesla. Stackars karl.":
-    "Secretly in love, and he drove a Tesla. Poor fellow.",
-  "Tesla.": "Tesla.",
+  "Kär i hemlighet, och så la han allt han ägde på en cykel. Stackars karl.":
+    "Secretly in love, and he spent all he had on a bicycle. Poor fellow.",
+  "Cykel.": "Bicycle.",
   "”Stackars Attila”, säger Agda tyst för sig själv.":
     "“Poor Attila,” Agda says quietly to herself.",
   "Var fick du tag på dikten, Kullberg?":
@@ -767,8 +768,8 @@ export const STORY: Record<string, string> = {
   "”Var var du under övningen?”": "“Where were you during the drill?”",
   "Jag sålde ett tips i oktober, för femhundra kronor. Det var till en herre som letade efter en kurir. Eisvogel, kallas han visst. Det betyder kungsfiskare.":
     "I sold a tip in October, for five hundred kronor. It was to a gentleman who was looking for a courier. Eisvogel, I think they call him. It means kingfisher.",
-  "På Albatross satt en kurir som hade druckit för mycket. Han sa att Eisvogel går hit på torsdagarna och svarar något om tre skopor. Det var bara fyllesnack, badmästarn! Bara fyllesnack!":
-    "There was a courier at Albatross who had drunk too much. He said that Eisvogel comes here on Thursdays and answers something about three ladles. It was only drunken talk, keeper! Only drunken talk!",
+  "På klubben där fröken Stern sjunger satt en kurir som hade druckit för mycket. Han sa att Eisvogel går hit på torsdagarna och svarar något om tre skopor. Det var bara fyllesnack, badmästarn! Bara fyllesnack!":
+    "At the club where Miss Stern sings there was a courier who had drunk too much. He said that Eisvogel comes here on Thursdays and answers something about three ladles. It was only drunken talk, keeper! Only drunken talk!",
   "Vi träffades i en kolsvart bastu på Centralbadet, så jag såg aldrig hur han såg ut. Men han räknade pengarna två gånger, högt och på tyska.":
     "We met in a pitch-dark sauna at Centralbadet, so I never saw what he looked like. But he counted the money twice, out loud and in German.",
   "Sådana herrar jobbar på tyska legationen. De har likadana hattar, hälsar likadant och har likadana ärr på kinden. De fick dem när de fäktades på universitetet, och de är så stolta över dem.":
@@ -1262,8 +1263,8 @@ export const STORY: Record<string, string> = {
     "Kallfors talked for a long time in Östermalm, in a language he didn’t think he knew.",
   "En kanelbulle i papper från bageriet, med ditt namn i den där fina handstilen. Papperet låg kvar i skåp 7.":
     "A cinnamon bun in bakery paper, with your name in that fine handwriting. The paper was still in locker 7.",
-  "Han beställde alltid en vecka i förväg. Bageriet visste inte vad som hade hänt. Och Teslan står kvar hemma hos honom och laddar. Det är ingen som vill ha den.":
-    "He always ordered a week in advance. The bakery didn’t know what had happened. And the Tesla is still at his house, charging. Nobody wants it.",
+  "Han beställde alltid en vecka i förväg. Bageriet visste inte vad som hade hänt. Och cykeln står kvar i hans sängkammare. Alla frågar vad den kostade, men ingen vill ha den.":
+    "He always ordered a week in advance. The bakery didn’t know what had happened. And the bicycle is still in his bedroom. Everyone asks what it cost, but nobody wants it.",
   "Pertti lägger bullen i din hand och tittar länge på den.":
     "Pertti puts the bun in your hand and looks at it for a long time.",
   "{name}.": "{name}.",
@@ -1583,8 +1584,6 @@ export const STORY: Record<string, string> = {
     "Does Kullberg know you two share a name? Don’t tell him, or he’ll try to sell you something.",
   "Pertti heter ju också så. Men det har jag bara hört honom säga en gång.":
     "That is Pertti’s name too, of course. But I’ve only heard him say it once.",
-  "Du heter som bilen. Det är nog därför jag litar på den.":
-    "You have the same name as the car. That’s probably why I trust it.",
   "Det är ett så fint namn. Jag vet, det säger jag varje torsdag.":
     "It is such a lovely name. I know, I say so every Thursday.",
   "Det är mitt namn också. Nu är det bara jag som svarar på det.":

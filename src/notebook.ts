@@ -633,7 +633,7 @@ export const ENTRIES = {
     about: "attila",
     chapter: "prologue",
     kind: "note",
-    text: "Attila brukar säga: ”Elva år, nio tår och tre skopor.”",
+    text: "Attila har bara nio tår. Han skojar om det själv.",
     thread: "attila",
     title: "Nio tår",
   },
@@ -716,6 +716,14 @@ export const ENTRIES = {
     thread: "ladder",
     title: "Två dit, en tillbaka",
   },
+  raceBicycle: {
+    about: "attila",
+    chapter: "prologue",
+    kind: "note",
+    text: "Attila har lagt elva års sparpengar på en racercykel. Han säger att den väger nästan ingenting. I kväll står den hemma i sängkammaren. Ingen förstår varför man gör en sådan sak.",
+    thread: "attila",
+    title: "Attilas racercykel",
+  },
   roomEmpty: {
     about: "kullberg",
     chapter: "ch4",
@@ -747,14 +755,6 @@ export const ENTRIES = {
     text: "Klockan 20:30 sa Vivi till Attila att han skulle sluta förfölja henne, annars skulle hon se till att han slutade.",
     thread: "attila",
     title: "”Sluta förfölja mig”",
-  },
-  tesla: {
-    about: "attila",
-    chapter: "prologue",
-    kind: "note",
-    text: "Attila kör Tesla. Han säger att han köpte den innan man visste. I kväll står den hemma på laddning. Det är 1943, och ingen annan verkar tycka att det är konstigt.",
-    thread: "attila",
-    title: "Attila kör Tesla",
   },
   towelFound: {
     about: "kullberg",

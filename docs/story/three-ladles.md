@@ -73,9 +73,9 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 - **His ritual:** when anyone asks "Får jag kasta på?" (may I throw water?), he answers "Tre skopor, inte fler." (Three ladles, no more.) He takes exactly three, then rests in the cooling room with his eyes closed. It's "Agda's rule": she gave it to him his first winter, and he has never broken it.
 - **He never swims.** "I'm a sauna man, not a seal."
 - **Every Thursday he brings the keeper a cinnamon bun** wrapped in bakery paper, with your name written on it in his tidy bookkeeper's hand. He orders the next one a week ahead and writes the paper in advance: next Thursday's lies in locker 7, with your name on it already.
-- **A running joke he tells about himself:** "Eleven years, nine toes, three ladles." He lost a toe to a skate as a boy.
+- **He has nine toes**, and jokes about it: he wants to go in where it's warm, to keep the ones he has left. He never says that his feet are cold, since that is Kallfors's tell. He lost the tenth to a skate in 1909.
 - **His secret:** he's in love with Vivi Stern, the singer. Every Thursday he leaves an unsigned poem in her locker. The poems are terrible. He has never spoken to her.
-- **His car:** he drives a Tesla, in 1943, and only the keeper finds the year odd, once, in a thought nobody hears (19:00). Nobody ever says it out loud. Everyone looks down on him for it: Agda pities him, Kullberg draws the line there, Vivi has seen it outside Albatross, Kallfors writes it in the ledger and Pertti spends one precious word on it. He owns up to it ("I bought it before anyone knew"). It can't take the cold, so tonight it's charging at home and he came by bus.
+- **His bicycle:** he has spent eleven years of savings on a racing bicycle, and nobody understands why anyone would do that. Agda teases him about his wallet, Kullberg has never seen anyone pay so much for something that rolls, Vivi has seen it outside her club, Kallfors writes it in the ledger, Pertti spends one precious word on it, and the keeper thinks he could have had a car, with a roof. All he says for it is that it weighs almost nothing. It can't take the snow, so tonight it's at home in his bedroom and he came by bus. The money was his own savings, so it isn't a clue.
 - **He's not a spy.** That's the twist and the tragedy. Everything secretive about him was love.
 
 ### Agda Wallin, "Eisvogel"
@@ -128,17 +128,17 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 
 ### Vivi Stern, the singer
 
-- **Who she seems to be:** the star of Klubb Albatross up the hill. Glamorous, quick and impatient. She has a "boring admirer" who leaves poems in her locker.
+- **Who she seems to be:** the star of a nightclub up the hill. Glamorous, quick and impatient. She has a "boring admirer" who leaves poems in her locker.
 - **The truth:** she works for Moscow and is the channel for Pertti's Finnish feelers.
 - **Why she looks guilty:** she read the poems as coded threats, because someone knows her locker, her schedule and her Thursdays. An hour before the drill she cornered Attila in the changing room: "Stop following me." You overheard. She's the obvious suspect.
 
 ### Torsten Kullberg, the salesman
 
 - **Who he seems to be:** sales director at Nordkula AB, a ball-bearing maker. Loud, sweaty, generous with jokes, and he tips the keeper too much.
-- **The truth:** he sells ball bearings to Germany and information to anyone who pays. He picked up Eisvogel's countersign from a drunk courier at Klubb Albatross and sold Kallfors the "three ladles" tip for 500 kronor.
+- **The truth:** he sells ball bearings to Germany and information to anyone who pays. He picked up Eisvogel's countersign from a drunk courier at Vivi's club and sold Kallfors the "three ladles" tip for 500 kronor.
   - They met in a pitch-dark sauna, so he never saw the buyer's face.
   - He remembers the man counting the money twice, out loud, in German.
-  - The script keeps it so: the rumour came from the courier at Albatross, never from the Berlin hotel, or nobody would have had to pay for it.
+  - The script keeps it so: the rumour came from the courier at Vivi's club, never from the Berlin hotel, or nobody would have had to pay for it.
 - **Tonight:** he paid you to leave the key board open during the drill. Then he went through the lockers and took Attila's poem from Vivi's, thinking it was a dead drop.
 - **His tells:**
   - a towel embroidered with the crest of a Berlin hotel

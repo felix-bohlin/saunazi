@@ -137,6 +137,7 @@ export const MENUS: Record<string, string> = {
   "Visa logg": "Show log",
   "Markera det du vill ha och välj Kopiera.":
     "Select what you want and choose Copy.",
+  "Nytt i förklädet": "New in the apron",
   "Förklädet, 1 sak": "The apron, 1 item",
   Stäng: "Close",
   Ljud: "Sound",
@@ -263,7 +264,7 @@ export const MENUS: Record<string, string> = {
   "HORNSTULLS BAGERI": "HORNSTULL BAKERY",
   "Frusna fotspår på däcket fram till stegen":
     "Frozen footprints on the deck, leading to the ladder",
-  "Empsson. Tre skopor. Kör Tesla.": "Empsson. Three ladles. Drives a Tesla.",
+  "Empsson. Tre skopor. Dyr cykel.": "Empsson. Three ladles. Costly bicycle.",
   "Kullberg. Två skopor. Pratar.": "Kullberg. Two ladles. Talks.",
   "Mäkelä. Fyra skopor. Tiger.": "Mäkelä. Four ladles. Silent.",
   "Stern. Inga skopor.": "Stern. No ladles.",
@@ -272,7 +273,7 @@ export const MENUS: Record<string, string> = {
   "En sida ur sällskapets loggbok": "A page from the society’s logbook",
   "HORNSTULLS BADSÄLLSKAP · LOGGBOK": "HORNSTULL BATHING SOCIETY · LOGBOOK",
   "Till fröken S.": "To Miss S.",
-  "När du sjunger på Albatross": "When you sing at Albatross",
+  "När du sjunger på klubben": "When you sing at the club",
   "slutar jag räkna.": "I stop counting.",
   "Jag, som räknar allt:": "I, who count everything:",
   "öl, ören, torsdagar.": "beers, öre, Thursdays.",

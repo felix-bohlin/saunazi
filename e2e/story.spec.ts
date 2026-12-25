@@ -281,7 +281,7 @@ test("clues are held up in the places they are asked for", async ({ page }) => {
   await pick("printsBare")
   await expect(held).toHaveText([/Spår av bara fötter/, "Välj en till"])
   await expect(join).toBeDisabled()
-  await pick("tesla")
+  await pick("raceBicycle")
   await expect(join).toBeEnabled()
   // Another takes the last place, and the first stays where it is.
   await pick("nineToes")
@@ -1917,10 +1917,10 @@ test.describe("how hard it is", () => {
     }
     await objects(page)
     await expect(page.locator("[data-hint]")).toBeHidden()
-    await show(page, "tesla")
+    await show(page, "raceBicycle")
     await objects(page)
     await expect(page.locator("[data-hint]")).toContainText("Halkade han")
-    await show(page, "tesla")
+    await show(page, "raceBicycle")
     await objects(page)
     await expect
       .poll(() => page.locator("[data-entry]").count())
@@ -1931,7 +1931,7 @@ test.describe("how hard it is", () => {
     await tapOn(page, ".sheet-actions .think")
     const join = page.locator("[data-show]")
     await pick(page, "printsBare")
-    await pick(page, "tesla")
+    await pick(page, "raceBicycle")
     await join.click()
     await tapOn(page, ".sheet-actions .think")
     await expect(page.locator('[aria-pressed="true"][data-entry]')).toHaveCount(
@@ -1959,7 +1959,7 @@ test.describe("how hard it is", () => {
       await next(page)
     }
     await objects(page)
-    await show(page, "tesla")
+    await show(page, "raceBicycle")
     await objects(page)
     await expect(page.locator("[data-hint]")).toBeHidden()
     const { level, ...before } = await saved(page)
@@ -2166,4 +2166,68 @@ test("the view goes back to the story after a look around", async ({
   expect(put).not.toBeNull()
   await page.waitForTimeout(500)
   expect(await pan()).toBe(put)
+})
+
+/** Whom the scene marks as someone to look at, and if there is news in it. */
+const sights = (page: Page) =>
+  page.evaluate(
+    () =>
+      (
+        window as unknown as {
+          ladles: { scene: { sights: { fresh: boolean; id: string }[] } }
+        }
+      ).ladles.scene.sights,
+  )
+
+test("it shows when the player is free to look around", async ({ page }) => {
+  await page.goto("/?from=ch1")
+  const dialog = page.locator("[data-dialog]")
+  const task = page.locator("[data-task]")
+  const toast = page.locator("[data-toast]")
+  await tapOn(page, "[data-dialog]")
+  expect(await sights(page)).toEqual([])
+
+  await tapOn(page, "[data-done]")
+  await expect(dialog).toBeHidden()
+  await expect(task).toBeVisible()
+  await expect(toast).toHaveText(/Nytt i förklädet/, { useInnerText: true })
+  await expect(toast.locator("span")).toBeHidden()
+  await expect.poll(async () => (await sights(page)).length).toBe(5)
+  const fresh = (await sights(page)).find((sight) => sight.fresh)!.id
+
+  // A tap on the mark itself is a look at whoever is under it.
+  const spot = await page.evaluate((id) => {
+    const { scene } = (
+      window as unknown as {
+        ladles: {
+          scene: {
+            project(x: number, y: number): { x: number; y: number }
+            sightAt(id: string): { x: number; y: number }
+          }
+        }
+      }
+    ).ladles
+    const at = scene.sightAt(id)
+    const point = scene.project(at.x, at.y)
+    const box = document
+      .querySelector("#ladles-game canvas")!
+      .getBoundingClientRect()
+    return {
+      x: box.left + point.x * box.width,
+      y: box.top + point.y * box.height,
+    }
+  }, fresh)
+  await page.mouse.click(spot.x, spot.y)
+  await expect(dialog).toBeVisible()
+  await expect(task).toBeHidden()
+  await expect.poll(() => sights(page)).toEqual([])
+  expect((await saved(page)).moves).toMatch(new RegExp(`:${fresh}$`))
+
+  await tapOn(page, "[data-done]")
+  await expect(task).toBeVisible()
+  await expect.poll(async () => (await sights(page)).length).toBe(5)
+
+  await page.locator("[data-done]").click()
+  await expect(dialog).toBeVisible()
+  await expect.poll(() => sights(page)).toEqual([])
 })
