@@ -38,6 +38,8 @@ const note = (key: string, on: boolean) => {
 
 const VOLUME = "ladles-volume"
 const MUSIC_VOLUME = "ladles-music-volume"
+/** How loud it was when it was switched off. */
+const LAST_VOLUME = "ladles-last-volume"
 
 /** How loud it was left, from 0 to 1, or what an older on or off says. */
 const left = (key: string, off: string) => {
@@ -248,6 +250,12 @@ export const setSoundVolume = (to: number) => {
   note(MUTED, muted)
   glide(master, 0.8 * volume)
   claimSpeaker()
+}
+
+/** All sound on or off. It comes back as loud as it was switched off. */
+export const switchSound = (on: boolean) => {
+  if (!on && volume > 0) keep(LAST_VOLUME, volume)
+  setSoundVolume(on ? left(LAST_VOLUME, "") || 1 : 0)
 }
 
 export const setMusicVolume = (to: number) => {
