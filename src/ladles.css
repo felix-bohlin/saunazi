@@ -2249,6 +2249,17 @@ span.book-icon {
   padding-inline-start: 0.6rem;
 }
 
+.think svg {
+  flex-shrink: 0;
+  height: 1.15em;
+  max-block-size: none;
+  width: 1.15em;
+}
+
+.ladles .think {
+  gap: 0.15em;
+}
+
 /* Lit when the keeper has got nowhere for a while. */
 .ladles .think.is-lit,
 .ladles [data-throw].is-lit {
@@ -2785,6 +2796,39 @@ span.book-icon {
 
   .choices[data-kind="people"] {
     grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+/* Beside the throws on the smallest phones it still says it on one line. */
+@media (max-width: 22rem) {
+  .choices:is([data-kind="morse"], [data-kind="hands"]) > .think {
+    font-size: 0.86rem;
+    padding-inline: 0.35rem;
+  }
+}
+
+/* Three that help share a row on a phone, each as wide as what it says. */
+@media (max-width: 39.99rem) and (orientation: portrait) {
+  .ladles .choices[data-kind="testimony"]:has(.warm) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .ladles .choices[data-kind="testimony"]:has(.warm) .ui-button {
+    flex: 1 1 auto;
+    padding-inline: 0.25rem;
+  }
+
+  .ladles .choices[data-kind="testimony"]:has(.warm) .ui-button:nth-child(1) {
+    flex-basis: 30%;
+  }
+
+  .ladles .choices[data-kind="testimony"]:has(.warm) .ui-button:nth-child(2) {
+    flex-basis: 60%;
+  }
+
+  .ladles:lang(en) .choices[data-kind="testimony"]:has(.warm) .ui-button {
+    font-size: min(0.98rem, 4.7vw - 3.5px);
   }
 }
 
