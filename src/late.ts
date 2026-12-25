@@ -187,10 +187,10 @@ export const ch4 = async (ctx: Ctx) => {
           await story.say("elseMarie", "…Ja.", "sad")
           await story.say(
             "elseMarie",
-            "En mann. Han pratade lågt og snällt, som til et barn. Han sa: ”Ruhig, Herr Empsson. Ganz ruhig.”",
+            "En mann. Han pratade lågt og snällt, som til et barn. Han sa: ”Ruhig, Herr Empsson.‖ Ganz ruhig.”",
             "sad",
           )
-          await story.say("elseMarie", "Og så isen.", "sad")
+          await story.say("elseMarie", "~Og så‖ isen.", "sad")
           story.gain("elseMarieRuhig")
         },
       },
@@ -508,7 +508,7 @@ export const ch5 = async (ctx: Ctx) => {
       )
     }
     if (pick === "Agda") {
-      await story.say("agda", "Tre skopor, inte fler, lilla vän.")
+      await story.say("agda", "Tre skopor, inte fler,‖ lilla vän.")
       await story.wait(800)
       scene.hold("agda", null)
       await story.narrate(
@@ -617,7 +617,7 @@ export const ch5 = async (ctx: Ctx) => {
   )
   story.gain("agdaVoice", true)
   await story.wait(900)
-  await story.say("agda", "Ja, det var jag.", "sad")
+  await story.say("agda", "~Ja,‖ det var jag.", "sad")
   await story.say(
     "agda",
     story.flags.voice
@@ -681,7 +681,7 @@ export const ch5 = async (ctx: Ctx) => {
       "Det är hon som är Eisvogel. Det där med tre skopor var hennes kod, och det visste inte Attila om.",
     )
     await story.wait(1400)
-    await story.say("kallfors", "Eisvogel.", "angry")
+    await story.say("kallfors", "~Eisvogel.", "angry")
     await story.narrate(
       "Han säger det mjukt, med perfekt tyskt uttal. Det är inte första gången han säger det ordet.",
     )
@@ -901,7 +901,7 @@ export const ch6 = async (ctx: Ctx) => {
   await story.darkness(2)
   story.gain("yourPart", true)
   await story.thought(
-    "Jag höll pontonen mörk för en krona, och när Attila ropade på mig kom jag inte.",
+    "Jag höll pontonen mörk för en krona,‖ och när Attila ropade på mig‖ kom jag inte.",
   )
   await story.wait(1200)
   await story.narrate(

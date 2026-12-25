@@ -95,7 +95,7 @@ export const dawn = async (ctx: Ctx) => {
   )
   await story.say(
     "keeper",
-    "Nej, direktörn. Det var ni som gick med Attila till stegen.",
+    "Nej, direktörn.‖ Det var ni som gick med Attila till stegen.",
   )
   await story.narrate("Alla håller andan. Det knäpper i kaminen.")
   await story.say(
@@ -512,9 +512,9 @@ export const dawn = async (ctx: Ctx) => {
     "angry",
   )
   await scene.walk("kallfors", floor(lower(4).x), "stand", false)
-  await story.say("kallfors", "Ich bin Oberst von Kaltfuß!", "angry")
+  await story.say("kallfors", "Ich bin‖ Oberst von Kaltfuß!", "angry")
   await story.wait(900)
-  await story.say("pertti", "Kaltfuß.", "angry")
+  await story.say("pertti", "~Kaltfuß.", "angry")
   const mine = introduced("kaltfuss", story.name)
   if (mine) await story.thought(mine)
   story.heat(null)
@@ -806,7 +806,7 @@ export const epilogue = async (ctx: Ctx) => {
       "sad",
     )
     await story.wait(900)
-    await story.say("agda", "God afton, {name}.", "happy")
+    await story.say("agda", "God afton,‖ {name}.", "happy")
     const noted = remark("agdaSaysIt", story.name)
     if (noted) await story.narrate(noted)
   } else {
@@ -814,7 +814,7 @@ export const epilogue = async (ctx: Ctx) => {
       "Pertti lägger bullen i din hand och tittar länge på den.",
     )
     await story.wait(900)
-    await story.say("pertti", "{name}.", "happy")
+    await story.say("pertti", "~{name}.", "happy")
     const noted = remark("perttiSaysIt", story.name)
     if (noted) await story.narrate(noted)
   }
