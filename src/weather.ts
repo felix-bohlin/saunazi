@@ -71,13 +71,24 @@ const ICICLE = 0xbfe0ee
 
 /** What snow can lie on: each roof as its height by x, and how far down it hangs. */
 type Roof = {
-  /** A sign that nothing hangs in front of, from one side to the other. */
+  /** A sign or a switch that nothing hangs in front of, from one side to the other. */
   sign?: readonly [number, number]
 
   eaves: number
   from: number
   to: number
   top: (x: number) => number
+}
+
+/**
+ * The roof of the woodshed leans against the sauna and slopes down away from
+ * it, from one side to the other.
+ */
+export const SHED_ROOF = {
+  eaves: 5,
+  from: 196,
+  to: 229,
+  top: (x: number) => 109 + Math.round(((x - 196) / (229 - 196)) * 5),
 }
 
 const ROOFS: readonly Roof[] = [
@@ -92,7 +103,9 @@ const ROOFS: readonly Roof[] = [
         76 - (x < 114 ? (x - 28) / (114 - 28) : (200 - x) / (200 - 114)) * 20,
       ),
   },
-  { eaves: 3, from: 202, to: 229, top: () => 112 },
+  // Next to the wall, the eaves of the sauna keep the snow off it. The main
+  // switch hangs right below.
+  { ...SHED_ROOF, from: 202, sign: [218, 226] },
   { eaves: 7, from: 272, to: 367, top: () => 92 },
 ]
 

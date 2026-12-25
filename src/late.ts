@@ -265,7 +265,7 @@ export const ch4 = async (ctx: Ctx) => {
       if (mine) await story.thought(mine)
       await story.say(
         "kullberg",
-        "På Albatross satt en kurir som hade druckit för mycket. Han sa att Eisvogel går hit på torsdagarna och svarar något om tre skopor. Det var bara fyllesnack, badmästarn! Bara fyllesnack!",
+        "På klubben där fröken Stern sjunger satt en kurir som hade druckit för mycket. Han sa att Eisvogel går hit på torsdagarna och svarar något om tre skopor. Det var bara fyllesnack, badmästarn! Bara fyllesnack!",
         "uneasy",
       )
       story.gain("kullbergTip")
@@ -475,7 +475,7 @@ export const ch5 = async (ctx: Ctx) => {
   await story.deduce(
     "Varför trodde mannen att Attila var Eisvogel? Välj två ledtrådar.",
     "kullbergTip",
-    ["kallforsAsks", "nineToes", "agdaRule"],
+    ["kallforsAsks", "agdaRule"],
     "countersign",
     "Vem frågar ”Får jag kasta på?” varje torsdag, och vad brukar Attila svara?",
   )

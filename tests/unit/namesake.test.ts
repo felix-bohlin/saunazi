@@ -37,7 +37,7 @@ describe("remark", () => {
 describe("mistakable", () => {
   it("is a name that is also in the lists", () => {
     expect(mistakable("Vivi")).toBe(true)
-    expect(mistakable("Tesla")).toBe(false)
+    expect(mistakable("Eisvogel")).toBe(false)
     expect(mistakable("Saga")).toBe(false)
   })
 })

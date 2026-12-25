@@ -433,7 +433,7 @@ export const ch1 = async (ctx: Ctx) => {
     "printsBare",
     ["nineToes", "attilaToes", "glasses", "faintBookkeeper"],
     "bareAttila",
-    "Den som gick barfota hade fyra tår på vänsterfoten. Vem här brukar skryta med hur många tår han har?",
+    "Den som gick barfota hade fyra tår på vänsterfoten. Vem här saknar en tå?",
   )
   await story.deduce(
     "Den som hade träskor gick tillbaka. Var är den personen nu? Välj två ledtrådar.",
@@ -1136,10 +1136,10 @@ export const ch3 = async (ctx: Ctx) => {
   await hideFace(scene, false)
   await story.say(
     "kullberg",
-    "Kär i hemlighet, och så körde han Tesla. Stackars karl.",
+    "Kär i hemlighet, och så la han allt han ägde på en cykel. Stackars karl.",
     "sad",
   )
-  await story.say("pertti", "Tesla.", "sad")
+  await story.say("pertti", "Cykel.", "sad")
   await story.narrate("”Stackars Attila”, säger Agda tyst för sig själv.")
   story.music("night")
   await story.say("keeper", "Var fick du tag på dikten, Kullberg?")

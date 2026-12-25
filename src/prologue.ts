@@ -95,7 +95,7 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
   vivi: [
     {
       id: "viviExits",
-      text: "Vivi Stern sjunger på Klubb Albatross. Hon ser hastigt på var och en i rummet, ungefär som man kollar var nödutgångarna finns.",
+      text: "Vivi Stern sjunger på en nattklubb. Hon ser hastigt på var och en i rummet, ungefär som man kollar var nödutgångarna finns.",
     },
   ],
 }
@@ -307,7 +307,7 @@ export const prologue = (ctx: Ctx) => {
           "agda",
           "Tryck på Agda för att titta närmare på henne",
         )
-        story.hint(
+        await story.freeLook(
           "Tryck på någon för att titta närmare på dem. Dra med fingret för att se dig omkring.",
         )
       },
@@ -370,7 +370,6 @@ export const prologue = (ctx: Ctx) => {
           onward: true,
           people: { agda, kallfors },
         })
-        story.hint("")
         await story.say(
           "kallfors",
           "Badmästarn, får jag tala med er ett ögonblick?",
@@ -450,20 +449,20 @@ export const prologue = (ctx: Ctx) => {
         await give(scene, "attila", "bun")
         await story.say(
           "attila",
-          "Teslan fick stå hemma på laddning i kväll. Den tål inte kylan.",
+          "Cykeln fick stå hemma i sängkammaren i kväll. Den tål inte snö.",
         )
         await story.narrate(
-          "Attila kör Tesla. Alla på pontonen vet om det, och ingen har riktigt förlåtit honom.",
+          "Attila har lagt elva års sparpengar på en racercykel. Alla på pontonen vet vad den kostade, och ingen förstår varför.",
         )
-        await story.say("attila", "Jag köpte den innan man visste.", "sad")
-        await story.say("agda", "Det säger de allihop, lilla vän.")
+        await story.say("attila", "Den väger nästan ingenting.", "happy")
+        await story.say("agda", "Det gör inte din plånbok heller, lilla vän.")
         await story.thought(
-          "Det är 1943. Jag är ganska säker på att det inte borde finnas några Teslor än. Men ingen annan säger något, och jag är bara badmästare.",
+          "För de pengarna hade han kunnat köpa en bil. Med tak. Men vad vet jag, jag är bara badmästare.",
         )
-        story.gain("tesla", true)
+        story.gain("raceBicycle", true)
         await story.say(
           "attila",
-          "Elva år, nio tår och tre skopor, så brukar jag säga. Ska vi gå in?",
+          "Ska vi gå in i värmen? Jag har bara nio tår kvar, och dem vill jag behålla.",
           "happy",
         )
         story.gain("nineToes", true)
@@ -528,7 +527,7 @@ export const prologue = (ctx: Ctx) => {
         await story.narrate("Inne i bastun hör du Attila nynna för sig själv.")
         await story.say(
           "kullberg",
-          "Är det Empsson, han med Teslan? Jag säljer kullager till vem som helst, men någonstans får man dra gränsen.",
+          "Är det Empsson, han med racercykeln? Jag lever på att sälja kullager, men så mycket har jag aldrig sett någon betala för något som rullar.",
           "angry",
         )
         await story.say(
@@ -706,7 +705,7 @@ export const prologue = (ctx: Ctx) => {
         void story.walk("attila", floor(SPOT.hutBench.x), "stand", true)
         await story.say(
           "vivi",
-          "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er Tesla utanför Albatross.",
+          "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er racercykel utanför klubben där jag sjunger.",
           "angry",
         )
         await story.say(

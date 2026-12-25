@@ -21,7 +21,13 @@ import { crackle, sfx, shelter } from "./sound.ts"
 import { FROST, Spray, WATER, type Burst } from "./spray.ts"
 import { shine, stars } from "./stars.ts"
 import { nearestFree, stepAll, Walker, type Point } from "./walker.ts"
-import { snowCaps, underRoof, weatherAt, type Weather } from "./weather.ts"
+import {
+  SHED_ROOF,
+  snowCaps,
+  underRoof,
+  weatherAt,
+  type Weather,
+} from "./weather.ts"
 
 export const ATLAS = "sprites"
 /** How wide the canvas is. The camera zooms by whole canvas pixels in this. */
@@ -323,6 +329,24 @@ const SEATED: Pose[] = [
   "wipe",
 ]
 
+/** The runs of a magnifying glass, as x, y and width. */
+const LENS = [
+  [1, 0, 5],
+  [0, 1, 2],
+  [5, 1, 2],
+  [0, 2, 1],
+  [6, 2, 1],
+  [0, 3, 1],
+  [6, 3, 1],
+  [0, 4, 1],
+  [6, 4, 1],
+  [0, 5, 2],
+  [5, 5, 2],
+  [1, 6, 6],
+  [6, 7, 2],
+  [7, 8, 2],
+] as const
+
 const isSeated = ({ pose }: Actor) => SEATED.includes(pose)
 
 const isAsleep = ({ pose, walking }: Actor) =>
@@ -379,6 +403,10 @@ export type Pick =
 export class LadlesScene extends Phaser.Scene {
   ready: () => void = () => {}
   speaker: Cast | null = null
+  /** Whom the player may look at now, and if there is something new to see. */
+  sights: { fresh: boolean; id: Cast | "gunde" }[] = []
+  /** Whether it is too dark to see who is there. */
+  private pitchDark = false
   /** Whether they are still speaking, so that their mouth moves. */
   talking = false
   private readonly spray = new Spray()
@@ -626,11 +654,19 @@ export class LadlesScene extends Phaser.Scene {
 
   private drawWoodshed() {
     const g = this.add.graphics().setDepth(-4.6)
-    g.fillStyle(0x4c3220).fillRect(198, 116, 30, 34)
+    g.fillStyle(0x4c3220).fillRect(198, 114, 30, 36)
     for (let x = 200; x < 228; x += 4)
-      g.fillStyle(0x3c2618).fillRect(x, 116, 1, 34)
-    g.fillStyle(0x6f9f8f).fillTriangle(196, 114, 230, 120, 196, 120)
-    g.fillStyle(0x87bca8).fillRect(196, 112, 34, 3)
+      g.fillStyle(0x3c2618).fillRect(x, 114, 1, 36)
+    const { eaves, from, to, top } = SHED_ROOF
+    for (let x = from; x <= to; x++) {
+      const y = top(x)
+      g.fillStyle(x % 3 ? 0x87bca8 : 0x7bae9b).fillRect(x, y, 1, eaves)
+      g.fillStyle(0xa8d8c4).fillRect(x, y, 1, 1)
+      g.fillStyle(0x6f9f8f).fillRect(x, y + eaves - 1, 1, 1)
+      // The shade it casts on the wall.
+      if (x >= 198 && x < 228)
+        g.fillStyle(0x2a1c12).fillRect(x, y + eaves, 1, 1)
+    }
     this.add
       .image(213, FLOOR_Y, ATLAS, "woodpile_4")
       .setOrigin(0.5, 1)
@@ -1058,6 +1094,7 @@ export class LadlesScene extends Phaser.Scene {
     hushed = false,
   ) {
     this.hushed = hushed || mode !== "none"
+    this.pitchDark = mode === "black" || mode === "blackout"
     this.night.setVisible(mode !== "none").setAlpha(DARKNESS[mode])
     this.cityAbove.setVisible(mode === "city")
     this.ember.setVisible((mode === "blackout" || mode === "city") && this.lit)
@@ -2180,6 +2217,17 @@ export class LadlesScene extends Phaser.Scene {
         .fillTriangle(x - 5, top, x + 5, top, x, top + 7)
         .fillRect(x - 2, top - 6, 4, 6)
     }
+    for (const { fresh, id } of this.sights) {
+      const at = this.sightAt(id)
+      if (!at) continue
+      const left = Math.round(at.x) - 4
+      const top = Math.round(at.y) - 5 + (fresh ? Math.round(bob / 2) : 0)
+      g.fillStyle(0x140c08, fresh ? 0.9 : 0.5)
+      for (const [x, y, w] of LENS)
+        g.fillRect(left + x - 1, top + y - 1, w + 2, 3)
+      g.fillStyle(fresh ? 0xffcf7a : 0x9aa3b8, fresh ? 1 : 0.8)
+      for (const [x, y, w] of LENS) g.fillRect(left + x, top + y, w, 1)
+    }
     const speaker = this.speaker ? this.actors.get(this.speaker) : undefined
     if (speaker) {
       const tip = above(speaker, 24, 32, 14)
@@ -2195,6 +2243,14 @@ export class LadlesScene extends Phaser.Scene {
       )
       g.fillStyle(0xfff6c0).fillTriangle(x - 3, top, x + 3, top, x, top + 3)
     }
+  }
+
+  /** Where the mark over someone to look at is, if they can be seen. */
+  private sightAt(id: Cast | "gunde") {
+    if (this.pitchDark) return null
+    if (id !== "gunde" && !this.actors.get(id)?.image.visible) return null
+    const at = this.anchor(id)
+    return at && { x: at.x, y: at.y - 2 }
   }
 
   private updateCamera(dt: number) {
@@ -2303,6 +2359,11 @@ export class LadlesScene extends Phaser.Scene {
       const spot = this.hotspot
       if (Math.abs(spot.x - x) < 16 && y > spot.y - 44 && y < spot.y + 8)
         return { kind: "hotspot" }
+    }
+    // The mark over someone is as good as they are.
+    for (const { id } of this.sights) {
+      const at = this.sightAt(id)
+      if (at && Math.hypot(at.x - x, at.y - y) < 8) return { id, kind: "actor" }
     }
     let best: { d: number; id: Cast } | null = null
     for (const actor of this.actors.values()) {
