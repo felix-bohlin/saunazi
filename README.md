@@ -43,7 +43,7 @@ The text of the night is large unless the player picks "Liten" under "Text i spe
 
 Every move the player makes is recorded in the browser: taps, choices, evidence, looks. "Fortsätt" puts the chapter's beginning back and plays the moves again, without waiting, so the player lands where they made their last one (`src/moves.ts`). Each move carries a fingerprint of what it answered. A line, title or task that has been reworded since still counts, since there was only one way to answer it. If a choice or a question about evidence has changed, or the order has, the story stops at the first move that no longer fits, and the player goes on from there.
 
-"Kopiera logg", under "Felsökning" in the menu, copies a plain-text log: every line, choice, clue and tap, any errors, and what the story was waiting for. It keeps the last 800 events and survives a reload. Its `replay` line holds the moves of the whole night.
+"Kopiera logg", under "Felsökning" in the menu, copies a plain-text log: every line, choice, clue and tap, any errors, and what the story was waiting for. "Visa logg" shows the same text, to select and copy by hand. It also comes up when copying fails. The log keeps the last 800 events and survives a reload. Its `replay` line holds the moves of the whole night.
 
 "Något är fel här", in the same place, lets the player write what is wrong. The note is marked in the log at the moment they opened the menu.
 

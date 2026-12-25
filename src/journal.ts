@@ -58,9 +58,8 @@ export class Journal {
     this.save()
   }
 
-  /** Gives the text back if it could not be copied, so it can be shown. */
-  async copy(state: object, replay: string, button: HTMLElement) {
-    const text = [
+  text(state: object, replay: string) {
+    return [
       "Saunazi log",
       `build ${BUILD_ID}, ${innerWidth}x${innerHeight}@${devicePixelRatio}`,
       navigator.userAgent,
@@ -70,13 +69,17 @@ export class Journal {
       "",
       ...this.lines,
     ].join("\n")
+  }
+
+  /** Says on the button that it was copied, and gives back whether it was. */
+  async copy(text: string, button: HTMLElement) {
     const label = button.textContent
-    if (!(await copyText(text, button))) return text
+    if (!(await copyText(text, button))) return false
     button.textContent = t("Kopierad!")
     window.setTimeout(() => {
       button.textContent = label
     }, 2000)
-    return null
+    return true
   }
 
   private error(error: unknown) {
