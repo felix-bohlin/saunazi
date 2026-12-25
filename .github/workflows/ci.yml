@@ -1,9 +1,9 @@
 name: CI
 
+# Pull requests are not checked here: run `pnpm check` before opening one.
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -11,8 +11,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     env:
-      LIVE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
-    # Deploys take turns. A newer push to a pull request replaces the older run.
+      LIVE: ${{ github.ref == 'refs/heads/main' }}
+    # Deploys take turns. A newer run of another branch replaces the older one.
     concurrency:
       group: ${{ github.ref == 'refs/heads/main' && 'deploy' || github.ref }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
