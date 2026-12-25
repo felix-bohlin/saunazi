@@ -766,6 +766,42 @@ body {
   display: none;
 }
 
+/* The player is on the right, and everyone else on the left. */
+.dialog.is-mine:not([data-kind="thought"]) {
+  grid-template-columns: 1fr auto;
+}
+
+.is-mine .dialog-face {
+  order: 1;
+  /* It faces what is said. */
+  scale: -1 1;
+}
+
+/* A short line is beside the face too. */
+.is-mine .dialog-text {
+  align-self: flex-end;
+}
+
+.is-mine .dialog-name {
+  margin-inline-start: auto;
+}
+
+/* The buttons change sides with the face. */
+.is-mine .dialog-body {
+  padding-inline: 1.5rem 0;
+}
+
+.is-mine .dialog-back {
+  justify-items: start;
+  left: 0;
+  right: auto;
+}
+
+.is-mine :is(.dialog-next, .dialog-page) {
+  left: 0.45rem;
+  right: auto;
+}
+
 .dialog-text {
   flex: 1;
   font-family: var(--serif);
@@ -1767,6 +1803,13 @@ body {
 
 .said b[style] {
   color: color-mix(in srgb, var(--who) 65%, #000);
+}
+
+/* What the player said is on the right here too. */
+.said .is-mine {
+  margin-inline-start: 3rem;
+  text-align: end;
+  text-wrap: pretty;
 }
 
 .said p[data-kind="narration"],

@@ -379,6 +379,10 @@ const menuFold = (label: string, rows: string) =>
 const menuEither = (label: string, choices: string[]) =>
   `<div class="menu-row"><span>${label}</span><div class="menu-either" role="group" aria-label="${label}">${choices.join("")}</div></div>`
 
+/** Whether it comes from the player, and not from anyone else. */
+const isMine = (who: Speaker | null, kind: LineKind) =>
+  who === "keeper" || kind === "thought" || kind === "choice"
+
 /** How large the text is in the night, with a line of it to go by. */
 const textSizeRow = (face: string) => {
   const names = { large: t("Stor"), small: t("Liten") }
@@ -1483,6 +1487,7 @@ export class Story {
     for (const { kind, text, who } of this.said.lines) {
       const row = document.createElement("p")
       row.dataset.kind = kind
+      row.classList.toggle("is-mine", isMine(who, kind))
       const name = this.nameOf(who, kind)
       if (name) {
         const label = document.createElement("b")
@@ -2432,6 +2437,7 @@ export class Story {
     const face = $<HTMLImageElement>(dialog, "[data-face]")
     dialog.hidden = false
     dialog.dataset.kind = kind
+    dialog.classList.toggle("is-mine", isMine(who, kind))
     // Set anew even if it is the same, so that each outburst is seen.
     delete dialog.dataset.feeling
     void dialog.offsetWidth
