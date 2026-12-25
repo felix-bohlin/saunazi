@@ -213,7 +213,6 @@ export const prologue = (ctx: Ctx) => {
         story.dark("black")
         await story.title([
           "Sju timmar tidigare",
-          "Klockan 21:40 får du välja på riktigt",
           "Torsdagen den 25 november 1943",
         ])
       },

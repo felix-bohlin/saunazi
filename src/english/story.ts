@@ -42,8 +42,6 @@ export const STORY: Record<string, string> = {
     "One of these five is a murderer, and you are the one who put out the light.",
   "Torsdagen den 25 november 1943": "Thursday 25 November 1943",
   "Sju timmar tidigare": "Seven hours earlier",
-  "Klockan 21:40 får du välja på riktigt":
-    "At 21:40 you get to choose for real",
   "Tänd kaminen": "Light the stove",
   "Efter sex vintrar är kaminen fortfarande den enda på pontonen som gör som du säger.":
     "After six winters, the stove is still the only one on the pontoon that does what you tell it to.",
