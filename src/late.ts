@@ -35,7 +35,7 @@ export const ch4 = async (ctx: Ctx) => {
   scene.setBase(null)
   scene.cast("keeper", SPOT.saunaDoor)
   scene.showTowel(floor(SPOT.ladder.x + 10))
-  scene.addPrints(SPOT.ladder.x + 2, SPOT.woodshed.x + 4, { toes: 5 })
+  scene.addPrints(SPOT.ladder.x + 2, SPOT.woodshed.x + 4)
   await story.task("Leta efter Kullberg på däcket", {
     x: SPOT.ladder.x + 10,
     y: SPOT.deck.y,
@@ -787,7 +787,7 @@ export const ch6 = async (ctx: Ctx) => {
     if (place === PLACES[1]) {
       await story.task("Öppna loggboken", SPOT.ledger, { pose: "stand" })
       await story.closeup(
-        ledger,
+        ledger(),
         "”21:45. Övning genomförd. Allt i ordning.” Raden är alldeles rak, utan en enda bläckplump.",
       )
       await story.thought(

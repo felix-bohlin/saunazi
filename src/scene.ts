@@ -361,11 +361,24 @@ const above = (
     ? { x: actor.x + (actor.flip ? -8 : 8), y: actor.y - lying }
     : { x: actor.x, y: actor.y - (isSeated(actor) ? seated : standing) }
 
+/** Where the parts of a print are, from its middle and forward. */
+const TREADS = {
+  bare: [
+    [-2, 1],
+    [0, 2],
+  ],
+  clog: [
+    [-2, 1],
+    [0, 3],
+  ],
+} as const
+
 type Print = {
   age: number
   clog: boolean
   flip: boolean
-  toes: number
+  /** Which way the toes point. */
+  way: 1 | -1
   x: number
   /** Whose it is, until they have come far enough to leave it. */
   yet: Cast | null
@@ -1109,16 +1122,24 @@ export class LadlesScene extends Phaser.Scene {
   addPrints(
     from: number,
     to: number,
-    opts: { age?: number; by?: Cast; clog?: boolean; toes?: number },
+    opts: {
+      age?: number
+      by?: Cast
+      clog?: boolean
+      /** Whether the first print is the one nearest to us. */
+      near?: boolean
+      /** How far it is between two of them. */
+      stride?: number
+    } = {},
   ) {
-    const step = from < to ? 6 : -6
-    let flip = false
+    const step = (from < to ? 1 : -1) * (opts.stride ?? 6)
+    let flip = opts.near ?? false
     for (let x = from; step > 0 ? x <= to : x >= to; x += step) {
       this.prints.push({
         age: opts.age ?? 0,
         clog: opts.clog ?? false,
         flip,
-        toes: opts.toes ?? 5,
+        way: step > 0 ? 1 : -1,
         x,
         yet: opts.by ?? null,
       })
@@ -2135,9 +2156,30 @@ export class LadlesScene extends Phaser.Scene {
         frost,
       )
       const fill = Phaser.Display.Color.GetColor(color.r, color.g, color.b)
-      const y = FLOOR_Y + (print.flip ? 2 : 0)
-      if (print.clog) g.fillStyle(fill, 0.85).fillRect(print.x - 1, y, 4, 2)
-      else g.fillStyle(fill, 0.85).fillRect(print.x, y, 3, 1)
+      const top = FLOOR_Y + (print.flip ? 2 : 0)
+      const dot = (from: number, w: number, y: number, tone: number, a = 1) =>
+        g
+          .fillStyle(tone, a)
+          .fillRect(
+            print.way > 0 ? print.x + from : print.x - from - w,
+            y,
+            w,
+            1,
+          )
+      // The heel, the ball of the foot and a toe, or the two parts of a sole.
+      const parts = print.clog ? TREADS.clog : TREADS.bare
+      for (const [from, w] of parts) {
+        dot(from, w, top, fill, 0.95)
+        dot(from, w, top + 1, frost > 0.5 ? 0x8fb4cc : 0x3f7fa8, 0.8)
+      }
+      if (!print.clog) {
+        dot(-1, 1, top, fill, 0.5)
+        dot(2, 1, top + (print.flip ? 0 : 1), fill, 0.9)
+      }
+      // The frost glitters now and then, one print at a time.
+      const glint = Math.sin(this.time0 * 1.7 + print.x * 2.3 + top)
+      if (frost > 0.5 && glint > 0.93 && !this.still.matches)
+        dot(1, 1, top, 0xffffff)
     }
   }
 

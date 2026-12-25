@@ -975,7 +975,7 @@ export const ch2 = async (ctx: Ctx) => {
     "smug",
   )
   await story.closeup(
-    ledger,
+    ledger(),
     "”21:45. Övning genomförd. Allt i ordning.” Handstilen är prydlig och raden är alldeles rak.",
   )
   story.gain("kallforsAlibi")
@@ -1102,7 +1102,7 @@ export const ch3 = async (ctx: Ctx) => {
   if (aloud === 1)
     await story.say("vivi", "Nej, läs den högt. Den är väl till mig?")
   story.music("poem")
-  await story.closeup(poem, "Du läser dikten högt, och ingen avbryter dig.")
+  await story.closeup(poem(), "Du läser dikten högt, och ingen avbryter dig.")
   story.gain("poem")
   story.sound("log", 0.5)
   await story.wait(1400)

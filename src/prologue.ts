@@ -278,7 +278,7 @@ export const prologue = (ctx: Ctx) => {
         story.closeLine()
         scene.focus({ x: SPOT.ladder.x + 8, y: 130 }, 4)
         await climbOut(scene)
-        scene.addPrints(246, 262, { by: "agda", toes: 5 })
+        scene.addPrints(246, 262, { by: "agda" })
         await story.walk("agda", { x: 262, y: FLOOR_Y })
         scene.focus(null)
         await story.walk("agda", SPOT.agdaCrate, "sit", true)
@@ -602,8 +602,8 @@ export const prologue = (ctx: Ctx) => {
         await story.say("pertti", "Räkna inte.")
         story.gain("attilaCounts", true)
         story.closeLine()
-        scene.addPrints(262, 236, { toes: 5 })
-        scene.addPrints(236, 262, { toes: 5 })
+        scene.addPrints(262, 236)
+        scene.addPrints(236, 262)
         await story.narrate(
           "Däcket är nyskrapat, men här går färska spår av bara fötter till stegen och tillbaka. Alla fem tårna syns, och hela foten är mindre än din hand.",
         )
@@ -750,7 +750,7 @@ export const prologue = (ctx: Ctx) => {
           },
         })
         story.sound("chime")
-        scene.addPrints(250, 286, { age: 30, toes: 5 })
+        scene.addPrints(250, 286, { age: 30 })
         await story.task(
           "Klockan är nio, dags att skrapa däcket",
           { x: 246, y: FLOOR_Y },
