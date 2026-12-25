@@ -1,6 +1,7 @@
 import {
   FRAMES,
   INTRO,
+  SHOUT_H,
   shoutFrame,
   SHOUTS,
   type Shouter,
@@ -645,8 +646,16 @@ const walrus = (
   dots(mix(skin, "#fff6e0", 0.35), [6, 4])
 }
 
-/** One picture of someone, `SIZE` square and see-through around them. */
-export const portrait = (name: string, expression: Expression, t: number) => {
+/**
+ * One picture of someone, see-through around them. `below` is how much of the
+ * body to show under the frame, for where something else cuts them off.
+ */
+export const portrait = (
+  name: string,
+  expression: Expression,
+  t: number,
+  below = 0,
+) => {
   const look = LOOKS[name]
   if (!look) throw new Error(`No one is called ${name}`)
   const kit = kitOf(look)
@@ -692,14 +701,32 @@ export const portrait = (name: string, expression: Expression, t: number) => {
   if (has("scar")) pen.dots("#fff6ee", [1, 3], [1, 4], [2, 5])
   if (has("redNose")) pen.rect(8, 4, 2, 2, "#e0443a")
   part.over?.(pen)
-  return c.crop(0, 0, SIZE, SIZE)
+  return c.crop(0, 0, SIZE, SIZE + below)
+}
+
+/** The top row of a head and what is on it. Steam and sweat have no outline. */
+const crown = (c: Canvas) => {
+  const ink = [1, 3, 5].map((i) => Number.parseInt(INK.slice(i, i + 2), 16))
+  for (let y = 0; y < c.height; y++)
+    for (let x = 0; x < c.width; x++) {
+      const at = (y * c.width + x) * 4
+      if (c.data[at + 3] === 255 && ink.every((v, i) => c.data[at + i] === v))
+        return y
+    }
+  return 0
 }
 
 /** The faces that are in the night. The rest are drawn, but not packed. */
 export const shoutFrames = (): Frame[] =>
-  (Object.keys(SHOUTS) as Shouter[]).flatMap((who) =>
-    Array.from({ length: FRAMES }, (_, t) => ({
-      canvas: portrait(who, SHOUTS[who], t),
+  (Object.keys(SHOUTS) as Shouter[]).flatMap((who) => {
+    const shown = Array.from({ length: FRAMES }, (_, t) =>
+      portrait(who, SHOUTS[who], t, SHOUT_H - SIZE),
+    )
+    // How high they reach once they are at it, so that they can be fitted in.
+    const y = Math.min(...shown.slice(INTRO).map(crown))
+    return shown.map((canvas, t) => ({
+      canvas,
+      head: { x: HEAD.x, y },
       name: shoutFrame(who, t),
-    })),
-  )
+    }))
+  })

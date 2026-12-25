@@ -65,7 +65,7 @@ import { Morse } from "./morse.ts"
 import { Moves } from "./moves.ts"
 import { mistakable } from "./namesake.ts"
 import { paginate } from "./pages.ts"
-import { faceCrop } from "./people.ts"
+import { faceCrop, headAt } from "./people.ts"
 import { ENTRIES, KINDS, type About, type EntryId } from "./notebook.ts"
 import {
   ATLAS,
@@ -95,7 +95,14 @@ import {
   switchSound,
   type Sound,
 } from "./sound.ts"
-import { FRAME_MS, INTRO, shoutFrame, type Shouter } from "./shouts.ts"
+import {
+  FRAME_MS,
+  INTRO,
+  SHOUT_CHIN,
+  SHOUT_H,
+  shoutFrame,
+  type Shouter,
+} from "./shouts.ts"
 import { isCounted, setCounted, Stats } from "./stats.ts"
 import { Steam } from "./steam.ts"
 import type { MoveKind, Run } from "./tape.ts"
@@ -350,7 +357,7 @@ export const MARKUP = `
   </footer>
   <div class="ladles-sheet" data-sheet hidden></div>
   <dialog class="ui-drawer ui-inline-end ui-light ladles-drawer" aria-labelledby="menu-title" closedby="any" data-drawer></dialog>
-  <div class="ladles-cutin" data-cutin hidden><div class="cutin-band"><img alt="" data-cut-face><canvas data-cut-act width="24" height="24" hidden></canvas></div><b></b></div>
+  <div class="ladles-cutin" data-cutin hidden><div class="cutin-band"><img alt="" data-cut-face><canvas data-cut-act width="24" height="${SHOUT_H}" hidden></canvas></div><b></b></div>
   <div class="ladles-film" data-film hidden>
     <div class="film-frame">
       <div class="film-paper" data-paper hidden></div>
@@ -1727,6 +1734,10 @@ export class Story {
     const textures = this.textures
     if (this.clockwork.virtual || !context || !textures) return () => {}
     const source = textures.get(ATLAS).getSourceImage() as HTMLImageElement
+    // Tall hats and bare heads fill the strip alike, from the crown down.
+    const { y } = headAt(textures.getFrame(ATLAS, shoutFrame(who, 0))!)
+    canvas.style.setProperty("--crown", `${y}`)
+    canvas.style.setProperty("--rows", `${SHOUT_CHIN - y}`)
     const draw = (at: number) => {
       const frame = textures.getFrame(ATLAS, shoutFrame(who, at))
       if (!frame) return
