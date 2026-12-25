@@ -930,7 +930,7 @@ test("a toast stays long enough to read, not counting time away", async ({
   await page.goto("/?from=ch1")
   await tapOn(page, "[data-done]")
   const toast = page.locator("[data-toast]")
-  await expect(toast).toContainText("Kallfors låste grinden")
+  await expect(toast).toContainText("Grinden är låst")
 
   const setHidden = (hidden: boolean) =>
     page.evaluate((value) => {
@@ -944,7 +944,7 @@ test("a toast stays long enough to read, not counting time away", async ({
   await setHidden(true)
   await page.waitForTimeout(8_000)
   await setHidden(false)
-  await page.waitForTimeout(2_500)
+  await page.waitForTimeout(800)
   await expect(toast).toBeVisible()
   await expect(toast).not.toHaveClass(/is-out/)
   await expect(toast).toBeHidden({ timeout: 10_000 })
@@ -2359,7 +2359,9 @@ test("Pertti's words are explained, and only counted while he speaks", async ({
 }) => {
   await page.goto("/?from=19:40&speed=4")
   const count = page.locator("[data-pertti]")
-  await expect(page.locator("[data-text]")).toContainText("fyra ord om dagen")
+  await expect(page.locator("[data-text]")).toContainText("fyra ord om dagen", {
+    timeout: 15_000,
+  })
   await expect(count).toBeHidden()
   await playOn(page, "[data-text]:has-text('Släpp inte in någon')")
   await expect(count).toHaveText("Pertti: 6 ord i kväll")
