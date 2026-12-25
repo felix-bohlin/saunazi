@@ -61,7 +61,7 @@ In English:
 - **You're the only clothed person on the pontoon, so you're the only one with pockets.** In a room full of naked spies, the person with pockets is the most useful person in Stockholm. People tip you for small favours and hand you things to hold, and you never ask why.
 - **The player names the keeper at the start.** Attila is the only character who uses the name. Everyone else says "keeper", "du där" (you there) or nothing.
 - **A keeper who shares a name with someone in the story** is noticed (`src/namesake.ts`). Attila remarks on it when he says good evening, and it comes back at the shout in the dark and on the last Thursday. The others don't know the keeper's name, so they say nothing. Where names are listed, the keeper's own then says "(du)".
-- **Four regulars get a greeting of their own** at 19:00 (`src/namesake.ts`), one line each from Attila, Agda and Kallfors: Andreas is mocked for buying a Tesla, Ida is praised for her handsome husband, Julia is asked about her depressed dog, and Zvjezda or Zvjezdana is welcomed in Serbian. Only Attila says the name.
+- **Five regulars get a greeting of their own** at 19:00 (`src/namesake.ts`), one line each from Attila, Agda and Kallfors: Andreas is mocked for buying a Tesla, Ida is praised for her handsome husband, Julia is asked about her depressed dog, Ulf is asked not to give them any more squeaky toys, and Zvjezda or Zvjezdana is welcomed in Serbian. Only Attila says the name.
 
 ## The cast
 

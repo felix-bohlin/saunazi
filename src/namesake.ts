@@ -189,6 +189,22 @@ const REGULARS: { lines: Remark[]; names: string[] }[] = [
     names: ["julia"],
   },
   {
+    lines: [
+      {
+        feeling: "uneasy",
+        text: "Snälla, ge oss inga fler gnissliga leksaker.",
+        who: "attila",
+      },
+      { text: "Den förra gnisslar än, lilla vän.", who: "agda" },
+      {
+        feeling: "angry",
+        text: "Hundra elva gnissel bara i går. Jag räknade.",
+        who: "kallfors",
+      },
+    ],
+    names: ["ulf"],
+  },
+  {
     // In Serbian, whatever language the night is told in.
     lines: [
       {
