@@ -177,8 +177,8 @@ export const prologue = (ctx: Ctx) => {
           story.closeLine()
           scene.remove("agda")
           scene.focus({ x: 240, y: 132 })
-          scene.setShade("open")
-          // Only a glimpse. What the figure does with them is seen at 21:40.
+          // Only a glimpse. The glasses are not seen until 21:40.
+          scene.setShade("empty")
           await story.wait(2200)
           story.sound("thud")
         }
