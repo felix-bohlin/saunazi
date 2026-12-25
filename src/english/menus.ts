@@ -137,6 +137,7 @@ export const MENUS: Record<string, string> = {
   "Visa logg": "Show log",
   "Markera det du vill ha och välj Kopiera.":
     "Select what you want and choose Copy.",
+  "Nytt i förklädet": "New in the apron",
   "Förklädet, 1 sak": "The apron, 1 item",
   Stäng: "Close",
   Ljud: "Sound",

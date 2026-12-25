@@ -30,7 +30,6 @@ export type Telling = Pick<
   | "has"
   | "hear"
   | "heat"
-  | "hint"
   | "listen"
   | "lookAt"
   | "mark"

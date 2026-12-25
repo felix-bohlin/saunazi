@@ -151,6 +151,22 @@ describe("Moves", () => {
     expect(after.moves.waitingFor).toBe("free look")
   })
 
+  it("goes past a free look that was not there before", async () => {
+    await playToTheEnd()
+    const after = await resume(async (tools) => {
+      const { ask } = tools
+      await ask("title", "Kapitel I")
+      await ask("tap", "Hej")
+      await ask("done", "Titta")
+      await ask("choice", "Ja | Nej")
+      await ask("tap", "Slut")
+    })
+    expect(after.told).toContain("choice Ja | Nej > 1")
+    expect(after.moves.waitingFor).toBe("tap to continue")
+    expect(kinds(saves.saved())).toEqual(["i", "t", "d", "c"])
+    expect(after.log).toEqual(["-- resumed at move 3"])
+  })
+
   it("waits for a look at the right person", async () => {
     const night = begin(lookAtAgda)
     expect(night.moves.waitingFor).toBe("look at agda")

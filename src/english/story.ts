@@ -42,8 +42,6 @@ export const STORY: Record<string, string> = {
     "One of these five is a murderer, and you are the one who put out the light.",
   "Torsdagen den 25 november 1943": "Thursday 25 November 1943",
   "Sju timmar tidigare": "Seven hours earlier",
-  "Klockan 21:40 får du välja på riktigt":
-    "At 21:40 you get to choose for real",
   "Tänd kaminen": "Light the stove",
   "Efter sex vintrar är kaminen fortfarande den enda på pontonen som gör som du säger.":
     "After six winters, the stove is still the only one on the pontoon that does what you tell it to.",
@@ -62,8 +60,8 @@ export const STORY: Record<string, string> = {
   "Blöta fotspår fryser fast i däcket och blir vita av frost. Du skrapar däcket en gång i timmen, så hittar du spår efter det vet du att de är nya.":
     "Wet footprints freeze to the deck and turn white with frost. You scrape the deck once an hour, so any prints you find after that must be new.",
   "Skrapa däcket": "Scrape the deck",
-  "Så fint det blev! Gunde ligger väl där nere någonstans och planerar något otyg.":
-    "Now doesn’t that look nice! I suppose Gunde is down there somewhere, planning some mischief.",
+  "Så fint det blev! Svanen Gunde ligger väl där nere någonstans och planerar något otyg.":
+    "Now doesn’t that look nice! I suppose Gunde the swan is down there somewhere, planning some mischief.",
   "En badmästare ser allt men säger inget.":
     "A keeper sees everything and says nothing.",
   "Tryck på Agda för att titta närmare på henne":
@@ -110,8 +108,8 @@ export const STORY: Record<string, string> = {
   "Det säger de allihop, lilla vän.": "That’s what they all say, dear.",
   "Det är 1943. Jag är ganska säker på att det inte borde finnas några Teslor än. Men ingen annan säger något, och jag är bara badmästare.":
     "It’s 1943. I’m fairly sure there shouldn’t be any Teslas yet. But nobody else is saying anything, and I’m only the keeper.",
-  "Elva år, nio tår och tre skopor, så brukar jag säga. Ska vi gå in?":
-    "Eleven years, nine toes and three ladles, as I like to say. Shall we go in?",
+  "Ska vi gå in i värmen? Jag har bara nio tår kvar, och dem vill jag behålla.":
+    "Shall we go in where it’s warm? I only have nine toes left, and I’d like to keep them.",
   "Blir det inget dopp i kväll heller, herr Empsson?":
     "No swim tonight either, Mr Empsson?",
   "Då går vi in, herr Empsson.": "In we go, then, Mr Empsson.",
@@ -456,8 +454,8 @@ export const STORY: Record<string, string> = {
     "There were two sets of prints to the ladder. One was barefoot, with four toes on the left foot. The other wore big clogs, and walked both there and back.",
   "Vem var det som gick barfota? Välj två ledtrådar.":
     "Who was barefoot? Choose two clues.",
-  "Den som gick barfota hade fyra tår på vänsterfoten. Vem här brukar skryta med hur många tår han har?":
-    "Whoever was barefoot had four toes on the left foot. Who here likes to boast about how many toes he has?",
+  "Den som gick barfota hade fyra tår på vänsterfoten. Vem här saknar en tå?":
+    "Whoever was barefoot had four toes on the left foot. Who here is missing a toe?",
   "Den som hade träskor gick tillbaka. Var är den personen nu? Välj två ledtrådar.":
     "The one in clogs walked back. Where is that person now? Choose two clues.",
   "Grinden var låst under hela övningen, så ingen har kunnat gå i land.":

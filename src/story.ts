@@ -541,6 +541,8 @@ export class Story {
   private now = 0
   private pokes = 0
   private looked = new Map<Speaker, number>()
+  /** The only one to look at, when the story asks for someone. */
+  private sole: Speaker | null = null
   private drag: { panning: boolean; x: number } | null = null
   private taskLabel = ""
   private taskFocus: Point | null = null
@@ -1093,6 +1095,7 @@ export class Story {
       dark.style.setProperty("--lx", `${point.x * 100}%`)
       dark.style.setProperty("--ly", `${point.y * 100}%`)
     }
+    this.showFreedom()
     const edge = $(this.root, "[data-edge]")
     const spot = this.taskSpot
     const point = spot ? scene.project(spot.x, spot.y - 20) : null
@@ -1102,6 +1105,24 @@ export class Story {
       edge.dataset.side = point.x < 0 ? "left" : "right"
       edge.textContent = point.x < 0 ? "◀" : "▶"
     }
+  }
+
+  /** Marks everyone there is to look at, but only while the player may. */
+  private showFreedom() {
+    const free = this.moves.canLook
+    this.root.classList.toggle("is-free", free)
+    this.root.classList.toggle("is-exploring", this.moves.asks("done"))
+    const ids = Object.keys(this.observe) as Speaker[]
+    this.scene.sights = free
+      ? ids
+          .filter((id) => !this.sole || id === this.sole)
+          .map((id) => ({ fresh: this.isFresh(id), id }))
+      : []
+  }
+
+  /** Whether a look at them would tell the keeper something new. */
+  private isFresh(id: Speaker) {
+    return !!this.observe[id]?.some((look) => !this.has(look.id))
   }
 
   /** Where to put the middle of something so that all of it is in view. */
@@ -1175,10 +1196,6 @@ export class Story {
     return this.clockwork.wait(ms / this.speed)
   }
 
-  hint(text: string) {
-    this.setTask(text, "hint")
-  }
-
   gain(id: EntryId, quiet = false) {
     if (this.has(id)) return false
     this.book.push(id)
@@ -1212,7 +1229,7 @@ export class Story {
     this.dropTip()
     const toast = $(this.root, "[data-toast]")
     const shown = this.fill(text)
-    toast.innerHTML = `<small></small><span></span>`
+    toast.innerHTML = `<small></small><span></span><b>${t("Nytt i förklädet")}</b>`
     $(toast, "small").textContent = t(label)
     $(toast, "span").textContent = shown
     toast.hidden = false
@@ -1283,6 +1300,7 @@ export class Story {
     const task = $(this.root, "[data-task]")
     task.textContent = this.fill(label, values)
     task.dataset.kind = kind
+    if (kind === "explore") task.insertAdjacentHTML("afterbegin", ICONS.look)
   }
 
   private icon(about: About) {
@@ -2795,12 +2813,14 @@ export class Story {
   async freeLook(label: string, button = "Gå vidare") {
     this.closeLine()
     this.taskLabel = label
-    this.setTask(label, "hint")
+    this.setTask(label, "explore")
     this.journal.add(`free look: ${label}`)
     const box = $(this.root, "[data-choices]")
     const fresh = !box.hasChildNodes()
-    box.innerHTML = `<button class="ui-button ui-tonal" type="button" data-done></button>`
-    $(box, "[data-done]").textContent = this.fill(button)
+    box.dataset.count = ""
+    box.dataset.kind = "explore"
+    box.innerHTML = `<button class="ui-button ui-tonal" type="button" data-done><span></span>${ICONS.next}</button>`
+    $(box, "[data-done] span").textContent = this.fill(button)
     this.settle(box, fresh)
     $(box, "[data-done]").addEventListener("click", () =>
       this.moves.answer("done"),
@@ -2859,17 +2879,19 @@ export class Story {
       return
     }
     // Once there is no more to learn about him, he can be poked in peace.
-    const known =
-      (this.looked.get(pick.id) ?? 0) >= (this.observe[pick.id]?.length ?? 0)
-    if (poked && known && !this.moves.asks("look")) return
+    if (poked && !this.isFresh(pick.id) && !this.moves.asks("look")) return
     void this.study(pick.id)
   }
 
   private async study(id: Speaker) {
     const looks = this.observe[id]
     if (!looks?.length) return
-    const index = this.looked.get(id) ?? 0
-    const look = looks[index % looks.length]
+    // What is new comes first, since that is what the mark over them is for.
+    const seen = this.looked.get(id) ?? 0
+    const turns = looks.map((_, turn) => (seen + turn) % looks.length)
+    const index =
+      turns.find((turn) => !this.has(looks[turn]!.id)) ?? turns[0] ?? 0
+    const look = looks[index]
     if (!look) return
     this.moves.did("look", id)
     this.looked.set(id, index + 1)
@@ -2881,7 +2903,7 @@ export class Story {
     choices.hidden = false
     this.closeLine()
     if (this.moves.looked(id)) return
-    this.setTask(this.taskLabel, this.moves.asks("done") ? "hint" : "task")
+    this.setTask(this.taskLabel, this.moves.asks("done") ? "explore" : "task")
   }
 
   async lookAt(id: Speaker, label: string) {
@@ -2889,9 +2911,10 @@ export class Story {
     this.taskLabel = label
     this.setTask(label)
     this.journal.add(`look at ${id}: ${label}`)
-    if (id !== "gunde") this.scene.speaker = id
+    this.sole = id
     this.autoplay(() => void this.study(id), 200)
     await this.moves.ask("look", id)
+    this.sole = null
     this.setTask("")
   }
 

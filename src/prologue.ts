@@ -213,7 +213,6 @@ export const prologue = (ctx: Ctx) => {
         story.dark("black")
         await story.title([
           "Sju timmar tidigare",
-          "Klockan 21:40 får du välja på riktigt",
           "Torsdagen den 25 november 1943",
         ])
       },
@@ -300,7 +299,7 @@ export const prologue = (ctx: Ctx) => {
         scene.clearPrints()
         await story.say(
           "agda",
-          "Så fint det blev! Gunde ligger väl där nere någonstans och planerar något otyg.",
+          "Så fint det blev! Svanen Gunde ligger väl där nere någonstans och planerar något otyg.",
           "happy",
         )
         await story.narrate("En badmästare ser allt men säger inget.")
@@ -308,7 +307,7 @@ export const prologue = (ctx: Ctx) => {
           "agda",
           "Tryck på Agda för att titta närmare på henne",
         )
-        story.hint(
+        await story.freeLook(
           "Tryck på någon för att titta närmare på dem. Dra med fingret för att se dig omkring.",
         )
       },
@@ -371,7 +370,6 @@ export const prologue = (ctx: Ctx) => {
           onward: true,
           people: { agda, kallfors },
         })
-        story.hint("")
         await story.say(
           "kallfors",
           "Badmästarn, får jag tala med er ett ögonblick?",
@@ -464,7 +462,7 @@ export const prologue = (ctx: Ctx) => {
         story.gain("tesla", true)
         await story.say(
           "attila",
-          "Elva år, nio tår och tre skopor, så brukar jag säga. Ska vi gå in?",
+          "Ska vi gå in i värmen? Jag har bara nio tår kvar, och dem vill jag behålla.",
           "happy",
         )
         story.gain("nineToes", true)

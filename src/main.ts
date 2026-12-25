@@ -119,7 +119,9 @@ if (app) {
     const { height, width } = sizeOf(box, root.clientWidth)
     if (height !== game.scale.height || width !== game.scale.width)
       game.scale.setGameSize(width, height)
-    const top = task.getBoundingClientRect().bottom - box.top
+    // Where the task has its place, even if it is shown further up.
+    const above = task.offsetParent?.getBoundingClientRect().top ?? box.top
+    const top = above + task.offsetTop + task.offsetHeight - box.top
     const edge = panel.getBoundingClientRect()
     const bottom =
       box.bottom -
@@ -163,6 +165,8 @@ if (app) {
   keepAwake()
   watch.observe(view)
   watch.observe(task)
+  // The heat comes and goes above the task, and moves it.
+  watch.observe(root.querySelector(".ladles-top") as HTMLElement)
   watch.observe(panel)
   game.events.on("poststep", (_: number, delta: number) =>
     story.everyFrame(delta / 1000),

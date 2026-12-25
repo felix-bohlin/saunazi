@@ -72,7 +72,7 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 - **His ritual:** when anyone asks "Får jag kasta på?" (may I throw water?), he answers "Tre skopor, inte fler." (Three ladles, no more.) He takes exactly three, then rests in the cooling room with his eyes closed. It's "Agda's rule": she gave it to him his first winter, and he has never broken it.
 - **He never swims.** "I'm a sauna man, not a seal."
 - **Every Thursday he brings the keeper a cinnamon bun** wrapped in bakery paper, with your name written on it in his tidy bookkeeper's hand. He orders the next one a week ahead and writes the paper in advance: next Thursday's lies in locker 7, with your name on it already.
-- **A running joke he tells about himself:** "Eleven years, nine toes, three ladles." He lost a toe to a skate as a boy.
+- **He has nine toes**, and jokes about it: he wants to go in where it's warm, to keep the ones he has left. He never says that his feet are cold, since that is Kallfors's tell. He lost the tenth to a skate in 1909.
 - **His secret:** he's in love with Vivi Stern, the singer. Every Thursday he leaves an unsigned poem in her locker. The poems are terrible. He has never spoken to her.
 - **His car:** he drives a Tesla, in 1943, and only the keeper finds the year odd, once, in a thought nobody hears (19:00). Nobody ever says it out loud. Everyone looks down on him for it: Agda pities him, Kullberg draws the line there, Vivi has seen it outside Albatross, Kallfors writes it in the ledger and Pertti spends one precious word on it. He owns up to it ("I bought it before anyone knew"). It can't take the cold, so tonight it's charging at home and he came by bus.
 - **He's not a spy.** That's the twist and the tragedy. Everything secretive about him was love.
@@ -247,7 +247,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 ### Cold open
 
 - **What the player does:** gives the keeper a name ("Men i natt kommer någon att ropa ditt namn"), and puts out the light at 21:30. The swan hisses, the ice cracks, and the name fills the dark. The player chooses to go out or stay, but is not told what comes of it.
-- **What it shows:** the five suspects on the benches at 23:00, with nobody in Attila's seat, and that one of them is a murderer. Then a title card: "Sju timmar tidigare. Klockan 21:40 får du välja på riktigt."
+- **What it shows:** the five suspects on the benches at 23:00, with nobody in Attila's seat, and that one of them is a murderer. Then a title card: "Sju timmar tidigare. Torsdagen den 25 november 1943."
 - **Why it works:** the first thing the player does is what makes the murder possible, and at 21:30 they have to do it again, knowing what follows. When Attila says the name at 19:00, they can guess who will shout it. It works without sound.
 - **What it must not do:** say who dies, or count the first choice as the real one.
 
