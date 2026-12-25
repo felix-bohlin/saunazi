@@ -425,8 +425,8 @@ export type Pick =
 export class LadlesScene extends Phaser.Scene {
   ready: () => void = () => {}
   speaker: Cast | null = null
-  /** Whom the player may look at now, and if there is something new to see. */
-  sights: { fresh: boolean; id: Cast | "gunde" }[] = []
+  /** Whom to mark as someone to look at, while the player learns to. */
+  sights: (Cast | "gunde")[] = []
   /** Whether it is too dark to see who is there. */
   private pitchDark = false
   /** Whether they are still speaking, so that their mouth moves. */
@@ -2270,15 +2270,15 @@ export class LadlesScene extends Phaser.Scene {
         .fillTriangle(x - 5, top, x + 5, top, x, top + 7)
         .fillRect(x - 2, top - 6, 4, 6)
     }
-    for (const { fresh, id } of this.sights) {
+    for (const id of this.sights) {
       const at = this.sightAt(id)
       if (!at) continue
       const left = Math.round(at.x) - 4
-      const top = Math.round(at.y) - 5 + (fresh ? Math.round(bob / 2) : 0)
-      g.fillStyle(0x140c08, fresh ? 0.9 : 0.5)
+      const top = Math.round(at.y) - 5 + Math.round(bob / 2)
+      g.fillStyle(0x140c08, 0.9)
       for (const [x, y, w] of LENS)
         g.fillRect(left + x - 1, top + y - 1, w + 2, 3)
-      g.fillStyle(fresh ? 0xffcf7a : 0x9aa3b8, fresh ? 1 : 0.8)
+      g.fillStyle(0xffcf7a)
       for (const [x, y, w] of LENS) g.fillRect(left + x, top + y, w, 1)
     }
     const speaker = this.speaker ? this.actors.get(this.speaker) : undefined
@@ -2414,7 +2414,7 @@ export class LadlesScene extends Phaser.Scene {
         return { kind: "hotspot" }
     }
     // The mark over someone is as good as they are.
-    for (const { id } of this.sights) {
+    for (const id of this.sights) {
       const at = this.sightAt(id)
       if (at && Math.hypot(at.x - x, at.y - y) < 8) return { id, kind: "actor" }
     }

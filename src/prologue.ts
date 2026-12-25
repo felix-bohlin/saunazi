@@ -303,13 +303,10 @@ export const prologue = (ctx: Ctx) => {
           "happy",
         )
         await story.narrate("En badmästare ser allt men säger inget.")
-        await story.lookAt(
-          "agda",
-          "Tryck på Agda för att titta närmare på henne",
+        await story.narrate(
+          "Agda har brännsår efter ett rep i båda handflatorna, och de är alldeles färska. ”Det är stickningen”, säger hon när hon ser att du tittar. Men så ser ingen ut av att sticka.",
         )
-        await story.freeLook(
-          "Tryck på någon för att titta närmare på dem. Dra med fingret för att se dig omkring.",
-        )
+        story.gain("agdaRope")
       },
     },
     {

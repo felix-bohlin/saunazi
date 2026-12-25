@@ -545,8 +545,8 @@ export class Story {
   private now = 0
   private pokes = 0
   private looked = new Map<Speaker, number>()
-  /** The only one to look at, when the story asks for someone. */
-  private sole: Speaker | null = null
+  /** Whether the player is being shown how to look around. */
+  private lesson = false
   private drag: { panning: boolean; x: number } | null = null
   private taskLabel = ""
   private taskFocus: Point | null = null
@@ -1111,17 +1111,17 @@ export class Story {
     }
   }
 
-  /** Marks everyone there is to look at, but only while the player may. */
+  /** Marks someone to look at, but only while that is being taught. */
   private showFreedom() {
     const free = this.moves.canLook
     this.root.classList.toggle("is-free", free)
     this.root.classList.toggle("is-exploring", this.moves.asks("done"))
     const ids = Object.keys(this.observe) as Speaker[]
-    this.scene.sights = free
-      ? ids
-          .filter((id) => !this.sole || id === this.sole)
-          .map((id) => ({ fresh: this.isFresh(id), id }))
-      : []
+    // One is enough to show how it is done.
+    this.scene.sights =
+      free && this.lesson
+        ? ids.filter((id) => this.isFresh(id)).slice(0, 1)
+        : []
   }
 
   /** Whether a look at them would tell the keeper something new. */
@@ -1304,7 +1304,8 @@ export class Story {
     const task = $(this.root, "[data-task]")
     task.textContent = this.fill(label, values)
     task.dataset.kind = kind
-    if (kind === "explore") task.insertAdjacentHTML("afterbegin", ICONS.look)
+    if (kind === "explore" && this.lesson)
+      task.insertAdjacentHTML("afterbegin", ICONS.look)
   }
 
   private icon(about: About) {
@@ -2363,10 +2364,10 @@ export class Story {
       if (answer === SKIPS) break
       if (answer === ASKS) timeline.think()
       else if (!answer) {
-        await this.freeLook(
-          "Titta i förklädet, och gå tillbaka när du vet.",
-          "Tillbaka till mörkret",
-        )
+        await this.freeLook({
+          button: "Tillbaka till mörkret",
+          label: "Titta i förklädet, och gå tillbaka när du vet.",
+        })
       } else {
         const wrong = timeline.place(answer.split("+") as Who[])
         if (wrong > 0) {
@@ -2816,8 +2817,21 @@ export class Story {
     this.scene.setPose("keeper", "stand")
   }
 
-  async freeLook(label: string, button = "Gå vidare") {
+  /**
+   * Lets the player look around until they go on. It is taught once, in the
+   * `lesson`. After that the quiet and the button are enough to know it by.
+   */
+  async freeLook({
+    button,
+    label = "",
+    lesson = false,
+  }: {
+    button: string
+    label?: string
+    lesson?: boolean
+  }) {
     this.closeLine()
+    this.lesson = lesson
     this.taskLabel = label
     this.setTask(label, "explore")
     this.journal.add(`free look: ${label}`)
@@ -2834,6 +2848,7 @@ export class Story {
     this.autoplay(() => $(box, "[data-done]").click(), 150)
     await this.moves.ask("done", label)
     this.journal.add(`> ${button}`)
+    this.lesson = false
     box.innerHTML = ""
     this.setTask("")
   }
@@ -2885,14 +2900,14 @@ export class Story {
       return
     }
     // Once there is no more to learn about him, he can be poked in peace.
-    if (poked && !this.isFresh(pick.id) && !this.moves.asks("look")) return
+    if (poked && !this.isFresh(pick.id)) return
     void this.study(pick.id)
   }
 
   private async study(id: Speaker) {
     const looks = this.observe[id]
     if (!looks?.length) return
-    // What is new comes first, since that is what the mark over them is for.
+    // What is new comes first.
     const seen = this.looked.get(id) ?? 0
     const turns = looks.map((_, turn) => (seen + turn) % looks.length)
     const index =
@@ -2908,20 +2923,10 @@ export class Story {
     if (!this.gain(look.id)) sfx("click", 0.4)
     choices.hidden = false
     this.closeLine()
-    if (this.moves.looked(id)) return
+    // Now they know, and need not be told again.
+    if (this.lesson) this.taskLabel = ""
+    this.lesson = false
     this.setTask(this.taskLabel, this.moves.asks("done") ? "explore" : "task")
-  }
-
-  async lookAt(id: Speaker, label: string) {
-    this.closeLine()
-    this.taskLabel = label
-    this.setTask(label)
-    this.journal.add(`look at ${id}: ${label}`)
-    this.sole = id
-    this.autoplay(() => void this.study(id), 200)
-    await this.moves.ask("look", id)
-    this.sole = null
-    this.setTask("")
   }
 
   bubble(who: Speaker, text: string, ms = 2400) {

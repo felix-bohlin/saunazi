@@ -215,13 +215,6 @@ export class StandIn implements Telling {
     this.lookAround()
   }
 
-  async lookAt(id: Speaker) {
-    const [look] = this.looks[id] ?? []
-    if (!look) throw new Error(`There is nothing to see on ${id}`)
-    this.gain(look.id)
-    this.lookAround()
-  }
-
   async throwWater(_sound?: string, measured = false) {
     this.lookAround()
     return measured ? 1 + this.player.choose(2) : 1
