@@ -48,10 +48,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: actions/cache@v4
-        with:
-          path: node_modules
-          key: modules-${{ runner.os }}-node22-${{ hashFiles('package.json', 'pnpm-lock.yaml') }}
+      # Not cached, since fetching a cache takes as long as installing.
       - run: pnpm install --frozen-lockfile
       # The checks and the build run at the same time.
       - run: pnpm check
