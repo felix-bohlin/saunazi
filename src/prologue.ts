@@ -535,8 +535,11 @@ export const prologue = (ctx: Ctx) => {
         let startled = false
         for (let throws = 0; throws < 3; throws++) {
           const force = await story.throwWater()
-          if (force > 1 && !startled) {
+          // A big one does it at once, and three small ones in the end.
+          if ((force > 1 || throws === 2) && !startled) {
             startled = true
+            await story.outburst("attila", "HERREGUD, VAD DET BRÄNNER!")
+            await story.stillness(700)
             story.bubble("attila", "Oj! Den kändes!")
           }
         }

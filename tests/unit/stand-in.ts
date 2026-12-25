@@ -349,6 +349,7 @@ export class StandIn implements Telling {
   mode() {}
   music() {}
   async narrate() {}
+  async outburst() {}
   async radio() {}
   async say() {}
   siren() {}

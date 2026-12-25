@@ -1319,6 +1319,28 @@ test("heat shows who is lying, and too much of it drives them out", async ({
   await playAgain(page, [await saved(page)])
 })
 
+test("a shout comes and goes by itself, and can be read again", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch4")
+  const cut = page.locator('[data-cutin][data-kind="outburst"]')
+  await skipTo(page, '[data-cutin][data-kind="outburst"]')
+  await expect(cut).toContainText("AJ, FAN, VAD HETT!")
+  const drawn = await cut.locator("canvas").evaluate((canvas) => {
+    const { height, width } = canvas as HTMLCanvasElement
+    return (canvas as HTMLCanvasElement)
+      .getContext("2d")!
+      .getImageData(0, 0, width, height)
+      .data.some((value) => value > 0)
+  })
+  expect(drawn).toBe(true)
+  await expect(cut).toBeHidden()
+  await expect(page.locator("[data-text]")).toContainText("Kaffet er godt")
+  await page.getByRole("button", { name: "Läs tillbaka" }).click()
+  await expect(page.locator(".said")).toContainText("AJ, FAN, VAD HETT!")
+})
+
 test("Vivi answers the code when it is thrown right", async ({
   page,
 }, info) => {

@@ -93,6 +93,9 @@ export const ch4 = async (ctx: Ctx) => {
     "Hon har legat här under hela kvällen, badmästarn! Rakt under oss, med en filt och en termos!",
     "scared",
   )
+  // The coffee is hot, and for once she is easy to understand.
+  await story.outburst("elseMarie", "AJ, FAN, VAD HETT!")
+  await story.stillness(800)
   await story.say(
     "elseMarie",
     "Kaffet er godt. Det er mer än man kan säga om dikterna.",
@@ -544,6 +547,8 @@ export const ch5 = async (ctx: Ctx) => {
     scarf(0),
     "De räta maskorna är korta och de aviga är långa.",
   )
+  await story.outburst("pertti", "MEN DET ÄR JU MORSE ALLTIHOP!")
+  await story.stillness(800)
   await story.say("pertti", "Elva. Över.", "happy")
   await story.closeup(scarf(6), "11 ÖVER")
   story.gain("scarfMorse")

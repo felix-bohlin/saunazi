@@ -1928,6 +1928,31 @@ export const drawPerson = (look: Look, pose: Pose) => {
   return withOutline(bows ? bent(c, at) : c)
 }
 
+const layer = (draw: (c: Canvas) => void) => {
+  const c = new Canvas(PERSON_W, PERSON_H)
+  draw(c)
+  return c
+}
+
+/**
+ * What a close portrait is made of, one layer at a time and without outlines:
+ * a face with nothing on it yet, what is on the head, and what is below it.
+ */
+export const bust = (look: Look) => {
+  const at = layout(look, "stand")
+  return {
+    body: layer((c) => {
+      lowerBody(c, look, at, RIGS.stand.legs)
+      torso(c, look, at)
+      apron(c, look, at, RIGS.stand.legs)
+      arms(c, look, at, "stand")
+      if (look.extras.includes("scarf"))
+        face(c, { ...look, extras: ["scarf"] }, at, "calm")
+    }),
+    hat: layer((c) => hat(c, look, at)),
+  }
+}
+
 export const headAt = (look: Look, pose: Pose) => {
   const { headX, headY } = layout(look, pose)
   return { x: headX, y: headY }
