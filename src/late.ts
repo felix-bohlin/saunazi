@@ -265,7 +265,7 @@ export const ch4 = async (ctx: Ctx) => {
       if (mine) await story.thought(mine)
       await story.say(
         "kullberg",
-        "På Albatross satt en kurir som hade druckit för mycket. Han sa att Eisvogel går hit på torsdagarna och svarar något om tre skopor. Det var bara fyllesnack, badmästarn! Bara fyllesnack!",
+        "På klubben där fröken Stern sjunger satt en kurir som hade druckit för mycket. Han sa att Eisvogel går hit på torsdagarna och svarar något om tre skopor. Det var bara fyllesnack, badmästarn! Bara fyllesnack!",
         "uneasy",
       )
       story.gain("kullbergTip")

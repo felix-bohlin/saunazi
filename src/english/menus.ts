@@ -273,7 +273,7 @@ export const MENUS: Record<string, string> = {
   "En sida ur sällskapets loggbok": "A page from the society’s logbook",
   "HORNSTULLS BADSÄLLSKAP · LOGGBOK": "HORNSTULL BATHING SOCIETY · LOGBOOK",
   "Till fröken S.": "To Miss S.",
-  "När du sjunger på Albatross": "When you sing at Albatross",
+  "När du sjunger på klubben": "When you sing at the club",
   "slutar jag räkna.": "I stop counting.",
   "Jag, som räknar allt:": "I, who count everything:",
   "öl, ören, torsdagar.": "beers, öre, Thursdays.",

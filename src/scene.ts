@@ -21,7 +21,13 @@ import { crackle, sfx, shelter } from "./sound.ts"
 import { FROST, Spray, WATER, type Burst } from "./spray.ts"
 import { shine, stars } from "./stars.ts"
 import { nearestFree, stepAll, Walker, type Point } from "./walker.ts"
-import { snowCaps, underRoof, weatherAt, type Weather } from "./weather.ts"
+import {
+  SHED_ROOF,
+  snowCaps,
+  underRoof,
+  weatherAt,
+  type Weather,
+} from "./weather.ts"
 
 export const ATLAS = "sprites"
 /** How wide the canvas is. The camera zooms by whole canvas pixels in this. */
@@ -661,11 +667,19 @@ export class LadlesScene extends Phaser.Scene {
 
   private drawWoodshed() {
     const g = this.add.graphics().setDepth(-4.6)
-    g.fillStyle(0x4c3220).fillRect(198, 116, 30, 34)
+    g.fillStyle(0x4c3220).fillRect(198, 114, 30, 36)
     for (let x = 200; x < 228; x += 4)
-      g.fillStyle(0x3c2618).fillRect(x, 116, 1, 34)
-    g.fillStyle(0x6f9f8f).fillTriangle(196, 114, 230, 120, 196, 120)
-    g.fillStyle(0x87bca8).fillRect(196, 112, 34, 3)
+      g.fillStyle(0x3c2618).fillRect(x, 114, 1, 36)
+    const { eaves, from, to, top } = SHED_ROOF
+    for (let x = from; x <= to; x++) {
+      const y = top(x)
+      g.fillStyle(x % 3 ? 0x87bca8 : 0x7bae9b).fillRect(x, y, 1, eaves)
+      g.fillStyle(0xa8d8c4).fillRect(x, y, 1, 1)
+      g.fillStyle(0x6f9f8f).fillRect(x, y + eaves - 1, 1, 1)
+      // The shade it casts on the wall.
+      if (x >= 198 && x < 228)
+        g.fillStyle(0x2a1c12).fillRect(x, y + eaves, 1, 1)
+    }
     this.add
       .image(213, FLOOR_Y, ATLAS, "woodpile_4")
       .setOrigin(0.5, 1)

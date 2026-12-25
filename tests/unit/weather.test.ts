@@ -30,7 +30,7 @@ describe("the weather of the night", () => {
     expect(bridgeAt("06:30")).toBe("closed")
   })
 
-  it("does not snow indoors, nor hang ice in front of the sign", () => {
+  it("does not snow indoors, nor hang ice in front of the sign or the switch", () => {
     expect(underRoof(113, 120)).toBe(true)
     expect(underRoof(250, 120)).toBe(false)
     expect(snowCaps(0)).toEqual([])
@@ -38,5 +38,9 @@ describe("the weather of the night", () => {
       ({ x, y }) => y > 58 && x > 97 && x < 131,
     )
     expect(icicles.every(({ y }) => y < 64)).toBe(true)
+    const overSwitch = snowCaps(1).filter(
+      ({ h, x, y }) => x >= 219 && x < 225 && y + h > 121,
+    )
+    expect(overSwitch).toEqual([])
   })
 })
