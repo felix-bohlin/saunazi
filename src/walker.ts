@@ -44,7 +44,7 @@ export class Walker {
   flip = false
   x: number
   y: number
-  /** How far they have stepped out towards the water, to go around others. */
+  /** How far in front of the others they have stepped, to go around them. */
   aside = 0
   /** True while they let someone in front of them get going. */
   waiting = false
