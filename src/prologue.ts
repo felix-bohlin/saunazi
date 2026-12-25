@@ -180,11 +180,11 @@ export const prologue = (ctx: Ctx) => {
           // Only a glimpse. The glasses are not seen until 21:40.
           scene.setShade("empty")
           await story.wait(1300)
-          story.sound("dread", 0.5)
-          // The face comes round on the third note, and stays for it.
-          await story.wait(600)
           scene.setShade("watching")
-          await story.wait(2500)
+          // Heard at the moment the face has come round.
+          await story.wait(560)
+          story.sound("spotted", 0.6)
+          await story.wait(1900)
         }
         scene.veil(true, 0.9)
         await story.wait(1200)

@@ -14,7 +14,6 @@ export type SfxName =
   | "cry"
   | "closing"
   | "creak"
-  | "dread"
   | "drip"
   | "faint"
   | "fanfare"
@@ -42,6 +41,7 @@ export type SfxName =
   | "sonar"
   | "sparkle"
   | "splash"
+  | "spotted"
   | "star"
   | "steam"
   | "steamedOut"
@@ -802,53 +802,60 @@ export const SFX: Record<SfxName, Play> = {
       release: 0.5,
     })
   },
-  /** Dun, dun, duuun. Low strings, with enough above them for a phone. */
-  dread: (synth, at, amount, pan) => {
-    for (const [offset, midi, long, gain] of [
-      [0, 50, 0.2, 0.7],
-      [0.55, 50, 0.2, 0.8],
-      [1.15, 44, 1.5, 1],
-    ] as const) {
-      const last = long > 1
-      for (const [above, part] of [
-        [0, 0.15],
-        [12, 0.07],
-        // The last one has a note on top that does not belong there.
-        [last ? 18 : 19, last ? 0.045 : 0.025],
-      ] as const)
-        for (const detune of [-7, 7])
-          synth.tone({
-            at: at + offset,
-            attack: 0.02,
-            decay: long,
-            detune,
-            duration: long,
-            filter: { freq: 1500, to: last ? 380 : 700, type: "lowpass" },
-            from: midiToHz(midi + above),
-            gain: part * gain * amount,
-            pan,
-            release: last ? 1.1 : 0.15,
-            sustain: 0.45,
-            ...(last && { vibrato: { depth: 12, rate: 4.5 } }),
-            wave: "sawtooth",
-          })
-      synth.tone({
-        at: at + offset,
-        attack: 0.005,
-        decay: 0.3,
-        duration: 0.35,
-        from: 110,
-        gain: 0.22 * gain * amount,
-        pan,
-        sustain: 0.05,
-        to: 48,
-      })
-    }
-  },
   sparkle: (synth, at, _amount, pan) =>
     [84, 88, 91, 96].forEach((midi, index) =>
       bell(synth, at + index * 0.07, midi, 0.08, pan),
     ),
+  /** Someone has seen you: a snap, and a bright chord that jumps up into place. */
+  spotted: (synth, at, amount, pan) => {
+    synth.noise({
+      at,
+      attack: 0.001,
+      decay: 0.05,
+      duration: 0.07,
+      filter: { freq: 3200, q: 0.8, type: "bandpass" },
+      gain: 0.5 * amount,
+      pan,
+      sustain: 0.05,
+    })
+    // Close together, and none of them at home with the others.
+    for (const [midi, gain] of [
+      [69, 0.1],
+      [75, 0.11],
+      [80, 0.1],
+      [81, 0.08],
+    ] as const) {
+      const hz = midiToHz(midi)
+      synth.tone({
+        at,
+        attack: 0.002,
+        duration: 0.06,
+        filter: { freq: 5200, type: "lowpass" },
+        from: hz * 0.6,
+        gain: gain * amount,
+        pan,
+        release: 0.02,
+        to: hz,
+        wave: "sawtooth",
+      })
+      for (const detune of [-9, 9])
+        synth.tone({
+          at: at + 0.06,
+          attack: 0.004,
+          decay: 0.6,
+          detune,
+          duration: 0.65,
+          filter: { freq: 5200, to: 1100, type: "lowpass" },
+          from: hz,
+          gain: gain * 0.7 * amount,
+          pan,
+          release: 0.35,
+          sustain: 0.12,
+          vibrato: { depth: 14, rate: 11 },
+          wave: "sawtooth",
+        })
+    }
+  },
   splash: (synth, at, _amount, pan) => splash(synth, at, 1, pan),
   star: (synth, at, amount) => {
     bell(synth, at, [84, 88, 91][Math.round(amount)] ?? 84, 0.16)
