@@ -259,9 +259,9 @@ export const CLUES: Record<string, string> = {
     "Agda’s scarf is written in Morse: “11 OVER”. Eleven people got across the bay tonight.",
   "Halsduken är morse": "The scarf is Morse code",
   "”Sluta förfölja mig”": "“Stop following me”",
-  "Attila kör Tesla. Han säger att han köpte den innan man visste. I kväll står den hemma på laddning. Det är 1943, och ingen annan verkar tycka att det är konstigt.":
-    "Attila drives a Tesla. He says he bought it before anyone knew. Tonight it is at home, charging. It’s 1943, and nobody else seems to find that odd.",
-  "Attila kör Tesla": "Attila drives a Tesla",
+  "Attila har lagt elva års sparpengar på en racercykel. Han säger att den väger nästan ingenting. I kväll står den hemma i sängkammaren. Ingen förstår varför man gör en sådan sak.":
+    "Attila has spent eleven years of savings on a racing bicycle. He says it weighs almost nothing. Tonight it is at home in his bedroom. Nobody understands why anyone would do such a thing.",
+  "Attilas racercykel": "Attila’s racing bicycle",
   "Kullbergs handduk låg på däcket vid stegen. Därifrån gick färska spår av bara fötter mot vedboden.":
     "Kullberg’s towel was lying on the deck by the ladder. From there, fresh prints of bare feet led towards the woodshed.",
   "Handduken vid stegen": "The towel by the ladder",

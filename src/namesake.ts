@@ -10,7 +10,6 @@ const NAMES = {
   kling: ["kling"],
   kullberg: ["kullberg"],
   pertti: ["pertti", "makela"],
-  tesla: ["tesla"],
   vivi: ["vivi", "stern"],
 }
 
@@ -70,7 +69,6 @@ const REMARKS = {
       "Vet Kullberg om att ni heter likadant? Säg inget, för då försöker han sälja något till dig.",
     pertti:
       "Pertti heter ju också så. Men det har jag bara hört honom säga en gång.",
-    tesla: "Du heter som bilen. Det är nog därför jag litar på den.",
     vivi: "Det är ett så fint namn. Jag vet, det säger jag varje torsdag.",
   },
   /** The keeper has called for Attila at the ladder. */

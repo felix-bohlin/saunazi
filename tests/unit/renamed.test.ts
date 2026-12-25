@@ -26,6 +26,7 @@ describe("a night saved before people were renamed", () => {
       "kariRuhig",
       "perfectSchwalbe",
       "bun",
+      "tesla",
     ],
     chapter: "ch6",
     flags: { kariFree: 1, voice: 1 },
@@ -33,6 +34,7 @@ describe("a night saved before people were renamed", () => {
     moves: [
       move("evidence", "poemsAndreas+bun"),
       move("evidence", "kari+andreas"),
+      move("evidence", "tesla"),
       move("look", "gustav"),
       move("name", "kari"),
       move("note", "andreas+kari"),
@@ -56,6 +58,7 @@ describe("a night saved before people were renamed", () => {
     expect(decode(now.moves!).map(({ value }) => value)).toEqual([
       "poemsAttila+bun",
       "elseMarie+attila",
+      "raceBicycle",
       "gunde",
       "kari",
       "andreas+kari",
@@ -114,6 +117,7 @@ it("puts the new names in old lines of the log", () => {
     "1:02.3 look at attila: Attila",
   )
   expect(updatedLine("1:02.3 + gustavClogs")).toBe("1:02.3 + gundeClogs")
+  expect(updatedLine("1:02.3 + tesla")).toBe("1:02.3 + raceBicycle")
   expect(updatedLine("1:02.3 ** NOTE: kari sits")).toBe(
     "1:02.3 ** NOTE: kari sits",
   )

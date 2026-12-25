@@ -1136,10 +1136,10 @@ export const ch3 = async (ctx: Ctx) => {
   await hideFace(scene, false)
   await story.say(
     "kullberg",
-    "Kär i hemlighet, och så körde han Tesla. Stackars karl.",
+    "Kär i hemlighet, och så la han allt han ägde på en cykel. Stackars karl.",
     "sad",
   )
-  await story.say("pertti", "Tesla.", "sad")
+  await story.say("pertti", "Cykel.", "sad")
   await story.narrate("”Stackars Attila”, säger Agda tyst för sig själv.")
   story.music("night")
   await story.say("keeper", "Var fick du tag på dikten, Kullberg?")

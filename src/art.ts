@@ -118,7 +118,7 @@ export const prints = card(
 )
 
 const LEDGER_LINES = [
-  ["19:00", t("Empsson. Tre skopor. Kör Tesla.")],
+  ["19:00", t("Empsson. Tre skopor. Dyr cykel.")],
   ["19:20", t("Kullberg. Två skopor. Pratar.")],
   ["19:40", t("Mäkelä. Fyra skopor. Tiger.")],
   ["20:00", t("Stern. Inga skopor.")],
