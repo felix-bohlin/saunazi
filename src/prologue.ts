@@ -13,7 +13,6 @@ import {
 } from "./moments.ts"
 import { remark, welcome } from "./namesake.ts"
 import { SPOT } from "./scenery.ts"
-import { PRESSED } from "./shed.ts"
 import {
   arrange,
   backdrop,
@@ -259,7 +258,7 @@ export const prologue = (ctx: Ctx) => {
           }
           // Long enough to hope that they will go on.
           await story.stillness(2200)
-          scene.stepOutside(SPOT.woodshed.x, 0.5, PRESSED)
+          scene.stepUp(0.5)
           story.sound("clog", 2.4)
           await story.wait(700)
         }

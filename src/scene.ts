@@ -18,7 +18,7 @@ import { iceStrips, type IceState } from "./ice.ts"
 import { FLOOR_Y, HEIGHT, WIDTH } from "./layout.ts"
 import { headAt } from "./people.ts"
 import { crackle, sfx, shelter } from "./sound.ts"
-import { drawShed, PASSING, type Outside } from "./shed.ts"
+import { drawShed, PASSING, pressed, type Outside } from "./shed.ts"
 import { FROST, Spray, WATER, type Burst } from "./spray.ts"
 import { shine, stars } from "./stars.ts"
 import { nearestFree, stepAll, Walker, type Point } from "./walker.ts"
@@ -168,6 +168,8 @@ const SWAN_Y = 168
 const FLAP = 1.3
 const WINGBEAT = [0, 1, 2, 1]
 const SHADE_ZOOM = 6
+/** How much of the woodshed has to be in view, from top to bottom. */
+const SHED_ROOM = 90
 /** How long he takes to fold a pair of glasses, and to turn his head. */
 const FOLDS = 1.9
 const TURNS = 0.8
@@ -1623,14 +1625,22 @@ export class LadlesScene extends Phaser.Scene {
   setInShed(on: boolean) {
     this.shed.setVisible(on)
     this.outside = null
-    this.zoom = on ? SHADE_ZOOM : ZOOM
+    // Not so close on a phone on its side that whoever comes has no head.
+    const room = Math.floor(this.scale.height / SHED_ROOM)
+    this.zoom = on ? Math.min(SHADE_ZOOM, Math.max(ZOOM, room)) : ZOOM
     this.focus(on ? { x: SPOT.woodshed.x, y: 128 } : null)
     if (!on) return
     drawShed(this.shedWall, null)
     this.snapCamera()
   }
 
-  /** Someone out there takes a step to `x`, or up to the wall. */
+  /** They step up to the wall, until there is no light left. */
+  stepUp(seconds: number) {
+    const width = this.scale.width / this.zoom
+    this.stepOutside(SPOT.woodshed.x, seconds, pressed(width))
+  }
+
+  /** Someone out there takes a step to `x`. */
   stepOutside(x: number, seconds: number, size = PASSING) {
     const at = this.outside?.at ?? { size, x: x + 8 }
     this.outside = { at, s: seconds, to: { size, x } }
