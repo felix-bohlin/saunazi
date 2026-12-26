@@ -36,6 +36,14 @@ const reachable = (tones: ToneOptions[]) => {
   }
 }
 
+/** Which note it is, where 60 is the C in the middle of a piano. */
+const midiOf = ({ from }: ToneOptions) =>
+  Math.round(69 + 12 * Math.log2(from / 440))
+
+/** The notes of the piano, which is who has the tune. */
+const sung = (tones: ToneOptions[]) =>
+  tones.filter(({ voice }) => voice === "piano").map(midiOf)
+
 /** When each bar begins, going by when the strings come in. */
 const starts = (mood: Mood) => {
   const held = written(mood, 40).filter(
@@ -65,15 +73,20 @@ const late = (voice: string) => {
 }
 
 describe("the music of the night", () => {
-  test.each(["dawn", "finale", "ice", "night", "poem", "trial"] as const)(
-    "%s goes on, soft and within reach of a phone",
-    (mood) => {
-      const tones = written(mood, 180)
-      expect(tones.length).toBeGreaterThan(30)
-      expect(tones.at(-1)!.at).toBeGreaterThan(170)
-      reachable(tones)
-    },
-  )
+  test.each([
+    "dawn",
+    "finale",
+    "ice",
+    "night",
+    "poem",
+    "trial",
+    "uneasy",
+  ] as const)("%s goes on, soft and within reach of a phone", (mood) => {
+    const tones = written(mood, 180)
+    expect(tones.length).toBeGreaterThan(30)
+    expect(tones.at(-1)!.at).toBeGreaterThan(170)
+    reachable(tones)
+  })
 
   test("the harp of the poem stays below the clarinet that sings", () => {
     const tones = hands(true, "poem", 50)
@@ -123,6 +136,27 @@ describe("the music of the night", () => {
     })
     expect(new Set(counts).size).toBe(4)
     expect(counts).toEqual(counts.toSorted((a, b) => a - b))
+  })
+
+  test("after the murder the strings are at odds, and the tune stops short", () => {
+    const half = 0.5 * 8 * 16 - 0.2
+    const [night, uneasy] = (["night", "uneasy"] as const).map((mood) =>
+      written(mood, half),
+    )
+    // One note of it is flat, and there is far less of it.
+    expect(sung(uneasy!).slice(0, 3)).toEqual([62, 65, 68])
+    expect(sung(uneasy!).length).toBeLessThan(sung(night!).length * 0.7)
+    // Somewhere in every chord are two notes a semitone or a tritone apart.
+    const held = uneasy!.filter(({ voice }) => voice === "strings")
+    const bars = [...new Set(held.map(({ at }) => at))]
+    expect(bars.length).toBe(16)
+    for (const bar of bars) {
+      const chord = held.filter(({ at }) => at === bar).map(midiOf)
+      const apart = chord.flatMap((low) =>
+        chord.map((high) => (((high - low) % 12) + 12) % 12),
+      )
+      expect(apart.some((steps) => steps === 1 || steps === 6)).toBe(true)
+    }
   })
 
   test("the night does not repeat itself every four bars", () => {
