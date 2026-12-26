@@ -157,7 +157,10 @@ if (app) {
   // any shorter, so what is being written in has to be told to move up.
   const visible = window.visualViewport
   const keyboard = () => {
-    const covered = visible ? window.innerHeight - visible.height : 0
+    // Zooming in shows less of the page too, but covers none of it.
+    const covered = visible
+      ? window.innerHeight - visible.height * visible.scale
+      : 0
     root.style.setProperty("--keyboard", `${covered > 120 ? covered : 0}px`)
   }
   visible?.addEventListener("resize", keyboard)

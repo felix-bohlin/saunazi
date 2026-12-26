@@ -15,6 +15,21 @@
   font-size: 16px;
 }
 
+/* As large as there is room for, whichever way a phone is held. */
+:root.is-largest {
+  font-size: clamp(18.5px, min(6vw, 5.8vh), 24px);
+}
+
+/* Only there for those who listen, or go from button to button. */
+.unseen {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
 /* The menu, the start screens and what is asked from them. What opui measures
    in rem has to be told in px here. */
 .ladles-drawer,
@@ -52,7 +67,7 @@ body {
   -webkit-tap-highlight-color: transparent;
   font-variant-ligatures: none;
   -webkit-touch-callout: none;
-  touch-action: none;
+  touch-action: pinch-zoom;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -334,7 +349,7 @@ body {
 }
 
 .ladles-touch {
-  touch-action: none;
+  touch-action: pinch-zoom;
   z-index: 3;
 }
 
@@ -587,7 +602,7 @@ body {
   cursor: grab;
   inset: 0;
   position: absolute;
-  touch-action: none;
+  touch-action: pinch-zoom;
   z-index: 4;
 }
 
@@ -665,7 +680,7 @@ body {
   image-rendering: pixelated;
   inset: 0;
   position: absolute;
-  touch-action: none;
+  touch-action: pinch-zoom;
   transition: opacity 0.4s;
   width: 100%;
 }
@@ -1041,7 +1056,7 @@ body {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-bottom: 0.2rem;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .choices:empty {
@@ -1127,6 +1142,16 @@ body {
   letter-spacing: 0.08em;
   opacity: 0.6;
   text-transform: uppercase;
+}
+
+.title-card small button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  padding: 0;
 }
 
 .title-card small {
@@ -1255,7 +1280,7 @@ body {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.7rem 1.1rem 0.9rem;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .sheet-foot {
@@ -1648,6 +1673,14 @@ body {
   }
 }
 
+/* It gets dark behind the words at once, without the white before it. */
+@media (prefers-reduced-motion: reduce) {
+  .ladles-cutin.is-in {
+    animation: none;
+    background: rgb(5 6 12 / 0.55);
+  }
+}
+
 .ladles.is-shaking {
   animation: shake 0.45s linear;
 }
@@ -1721,7 +1754,7 @@ body {
   display: grid;
   gap: 17.6px;
   padding: 14.4px 17.6px 17.6px;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .menu-group {
@@ -1963,7 +1996,7 @@ button.menu-row:disabled {
 }
 
 .menu-volume input {
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .menu-volume svg {
@@ -2359,15 +2392,27 @@ span.book-icon {
   padding-inline-start: 0.6rem;
 }
 
+/* Two pixels to each of its own, so that they all come out as large. */
 .think svg {
+  color: var(--amber);
   flex-shrink: 0;
-  height: 1.15em;
+  height: 24px;
   max-block-size: none;
-  width: 1.15em;
+  width: 24px;
 }
 
+/* In the colours of the thought that it leads to. */
 .ladles .think {
-  gap: 0.15em;
+  background: #13213a;
+  border: 1px solid #7a9cd0;
+  color: #cfe0ff;
+  gap: 0.35em;
+}
+
+@media (hover: hover) {
+  .ladles .think:hover {
+    background: #1d3258;
+  }
 }
 
 /* Lit when the keeper has got nowhere for a while. */
@@ -2375,7 +2420,12 @@ span.book-icon {
 .ladles [data-throw].is-lit {
   animation: think 1.6s ease-in-out infinite;
   background: var(--amber);
+  border-color: var(--amber);
   color: #2a2118;
+}
+
+.think.is-lit svg {
+  color: inherit;
 }
 
 @keyframes think {
@@ -2659,7 +2709,7 @@ span.book-icon {
   overflow: auto;
   overflow-wrap: anywhere;
   padding: 8px;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   -webkit-touch-callout: default;
   -webkit-user-select: text;
   user-select: text;
@@ -2917,6 +2967,14 @@ span.book-icon {
   }
 }
 
+/* English says it in more letters, and has no room there for a large icon. */
+@media (max-width: 22rem) {
+  .choices[data-kind="testimony"]:has(.warm) > .think:lang(en) svg {
+    height: 12px;
+    width: 12px;
+  }
+}
+
 /* Three that help share a row on a phone, each as wide as what it says. */
 @media (max-width: 39.99rem) and (orientation: portrait) {
   .ladles .choices[data-kind="testimony"]:has(.warm) {
@@ -2938,7 +2996,7 @@ span.book-icon {
   }
 
   .ladles:lang(en) .choices[data-kind="testimony"]:has(.warm) .ui-button {
-    font-size: min(0.98rem, 4.7vw - 3.5px);
+    font-size: min(0.98rem, 3.6vw);
   }
 }
 
@@ -3015,6 +3073,17 @@ span.book-icon {
 }
 
 .ladles :focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* Places that are read, and not pressed. */
+.ladles [tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* The button itself is out of sight, so what it turns is marked. */
+.ladles :is(.dialog, .closeup-card):has([data-on]:focus-visible) {
   outline: 3px solid var(--amber);
   outline-offset: 2px;
 }
@@ -3313,4 +3382,49 @@ span.book-icon {
   object-fit: cover;
   object-position: 50% 52%;
   width: 100%;
+}
+
+/* What can be done in the scene, as buttons. They come up for those who tab
+   to them. Everyone else taps the scene. */
+.ladles-ways {
+  bottom: calc(var(--safe-bottom, 0px) + 0.6rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+  left: 0.5rem;
+  position: absolute;
+  right: 0.5rem;
+  z-index: 4;
+}
+
+/* One row on a phone on its side, or they would hide what they are about. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .ladles-ways {
+    flex-wrap: nowrap;
+    justify-content: start;
+    overflow-x: auto;
+    padding: 0.4rem;
+  }
+
+  .ladles-ways button {
+    flex: none;
+  }
+}
+
+.ladles-ways:not(:has(:focus-visible)) {
+  clip-path: inset(50%);
+}
+
+/* Arrows that point and letters that jump out do so by standing still. */
+@media (prefers-reduced-motion: reduce) {
+  .is-bump,
+  .caption[data-kind="name"],
+  .dialog-next,
+  .heard i,
+  .ladle-way,
+  .ladles-edge,
+  .ladles-toast.is-in {
+    animation: none;
+  }
 }
