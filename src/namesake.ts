@@ -144,13 +144,13 @@ const REGULARS: { lines: Remark[]; names: string[] }[] = [
   {
     lines: [
       {
-        feeling: "sad",
+        feeling: ["thoughtful", "sad"],
         text: "Jag hörde att du har köpt en Tesla. Jag beklagar.",
         who: "attila",
       },
-      { text: "Med flit, lilla vän?", who: "agda" },
+      { feeling: "doubtful", text: "Med flit, lilla vän?", who: "agda" },
       {
-        feeling: "smug",
+        feeling: "stern",
         text: "Den får inte stå vid min ponton.",
         who: "kallfors",
       },
@@ -164,9 +164,13 @@ const REGULARS: { lines: Remark[]; names: string[] }[] = [
         text: "Vilken stilig karl du är gift med! Bra valt.",
         who: "attila",
       },
-      { text: "En sådan ser man inte varje torsdag, lilla vän.", who: "agda" },
       {
-        feeling: "smug",
+        feeling: "sly",
+        text: "En sådan ser man inte varje torsdag, lilla vän.",
+        who: "agda",
+      },
+      {
+        feeling: ["thoughtful", "smug"],
         text: "Mycket stilig. Det är antecknat.",
         who: "kallfors",
       },
@@ -176,12 +180,17 @@ const REGULARS: { lines: Remark[]; names: string[] }[] = [
   {
     lines: [
       {
-        feeling: "sad",
+        feeling: ["warm", "sad"],
         text: "Hur mår din hund? Är den fortfarande deprimerad?",
         who: "attila",
       },
-      { text: "Stackars liten. Klappa den från mig.", who: "agda" },
       {
+        feeling: ["sad", "warm"],
+        text: "Stackars liten. Klappa den från mig.",
+        who: "agda",
+      },
+      {
+        feeling: ["stern", "warm"],
         text: "Hundar får inte vara på pontonen. Men den kan få ett undantag.",
         who: "kallfors",
       },
@@ -195,9 +204,13 @@ const REGULARS: { lines: Remark[]; names: string[] }[] = [
         text: "Snälla, ge oss inga fler gnissliga leksaker.",
         who: "attila",
       },
-      { text: "Den förra gnisslar än, lilla vän.", who: "agda" },
       {
-        feeling: "angry",
+        feeling: "tired",
+        text: "Den förra gnisslar än, lilla vän.",
+        who: "agda",
+      },
+      {
+        feeling: ["angry", "stern"],
         text: "Hundra elva gnissel bara i går. Jag räknade.",
         who: "kallfors",
       },
@@ -212,8 +225,12 @@ const REGULARS: { lines: Remark[]; names: string[] }[] = [
         text: "Dobro veče! Baš mi je drago što te vidim!",
         who: "attila",
       },
-      { text: "Dobro nam došla, zvijezdo naša!", who: "agda" },
-      { feeling: "smug", text: "Jedan, dva, tri … Živjeli!", who: "kallfors" },
+      { feeling: "warm", text: "Dobro nam došla, zvijezdo naša!", who: "agda" },
+      {
+        feeling: ["stern", "happy"],
+        text: "Jedan, dva, tri … Živjeli!",
+        who: "kallfors",
+      },
     ],
     names: ["zvjezda", "zvjezdana", "zvezda", "zvezdana"],
   },

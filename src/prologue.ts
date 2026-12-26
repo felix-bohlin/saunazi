@@ -126,7 +126,7 @@ const lastRound = async ({ scene, story }: Ctx) => {
         await story.say(
           "attila",
           "Tack, {name}. Utan dem ser jag bara att det är någon snäll.",
-          "happy",
+          "warm",
         )
       },
       x: SPOT.attilaSeat.x,
@@ -336,7 +336,7 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "agda",
           "God afton, badmästarn. Tror du att isen går att resonera med i kväll?",
-          "happy",
+          ["warm", "sly"],
         )
         const polite = await story.choose([
           "Den ger sig nog, fru Wallin.",
@@ -347,7 +347,7 @@ export const prologue = (ctx: Ctx) => {
           polite === 0
             ? "Så bra. När man har hunnit bli åttioett år vill man inte bråka i onödan."
             : "Det är mycket man inte ska göra, lilla vän. Jag har gjort det ändå i åttioett år.",
-          "happy",
+          ["warm", "sly"],
         )
         await story.walk("agda", SPOT.ladder, "stand", true)
         story.closeLine()
@@ -364,6 +364,7 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "agda",
           "Man tar armbågen först, det gör man alltid. Kom ihåg det.",
+          ["warm", "sly"],
         )
         story.closeLine()
         scene.focus({ x: SPOT.ladder.x + 8, y: 130 }, 4)
@@ -385,7 +386,7 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "agda",
           "Så fint det blev! Svanen Gunde ligger väl där nere någonstans och planerar något otyg.",
-          "happy",
+          ["happy", "sly"],
         )
         await story.narrate("En badmästare ser allt men säger inget.")
         await story.narrate(
@@ -422,6 +423,7 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "kallfors",
           "God afton, badmästarn. Tolv minuter per omgång, träskor på däcket av hygieniska skäl, och man frågar innan man kastar på.",
+          "stern",
         )
         const bird = await story.choose([
           "Ja, direktörn.",
@@ -431,13 +433,13 @@ export const prologue = (ctx: Ctx) => {
           await story.say(
             "kallfors",
             "Då får han vänja sig. Det har alla andra fått göra.",
-            "angry",
+            ["angry", "stern"],
           )
         await story.walk("kallfors", SPOT.ledger, "stand", false)
         await story.say(
           "agda",
           "Kalla fötter har han, och regler för allting. Och så klampar han. Det har Gunde aldrig kunnat förlåta.",
-          "smug",
+          ["doubtful", "doubtful", "sly"],
         )
         story.gain("gundeClogs", true)
       },
@@ -455,11 +457,13 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "kallfors",
           "Badmästarn, får jag tala med er ett ögonblick?",
+          "calm",
         )
         scene.setPose("kallfors", "bow")
         await story.say(
           "kallfors",
           "Klockan halv tio i kväll är det mörkläggningsövning i hela stan. Då ska varenda lampa här på pontonen vara släckt, och ni tänder dem inte igen förrän tio i tio.",
+          "stern",
         )
         const ask = await story.choose([
           "Varför just tio i, direktörn?",
@@ -469,7 +473,7 @@ export const prologue = (ctx: Ctx) => {
           await story.say(
             "kallfors",
             "För att resten av stan kommer att slarva, men det gör inte vi. Huvudströmbrytaren sitter i vedboden, och där är ni ju ändå och eldar.",
-            "smug",
+            ["smug", "calm"],
           )
         scene.setPose("kallfors", "stand")
         await pay(scene, "kallfors")
@@ -505,7 +509,7 @@ export const prologue = (ctx: Ctx) => {
         await story.walk("attila", { x: 318, y: FLOOR_Y }, "stand", true)
         await story.say("attila", "God afton, {name}.", "happy")
         const shared = remark("greeting", story.name)
-        if (shared) await story.say("attila", shared)
+        if (shared) await story.say("attila", shared, "warm")
         for (const { feeling, text, who } of welcome(story.name))
           await story.say(who, text, feeling)
         const greet = await story.choose([
@@ -513,7 +517,7 @@ export const prologue = (ctx: Ctx) => {
           "God afton, herr Empsson.",
         ])
         if (greet === 1)
-          await story.say("attila", "Attila räcker bra, det vet du.")
+          await story.say("attila", "Attila räcker bra, det vet du.", "warm")
         await story.narrate(
           "Ingen annan här kallar dig vid namn. Attila Empsson har gjort det varje torsdag i sex år.",
         )
@@ -526,17 +530,22 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "attila",
           "Cykeln fick stå hemma i sängkammaren i kväll. Den tål inte snö.",
+          "thoughtful",
         )
         await story.narrate(
           "Attila har lagt elva års sparpengar på en racercykel. Alla på pontonen vet vad den kostade, och ingen förstår varför.",
         )
         await story.say("attila", "Den väger nästan ingenting.", "happy")
-        await story.say("agda", "Det gör inte din plånbok heller, lilla vän.")
+        await story.say(
+          "agda",
+          "Det gör inte din plånbok heller, lilla vän.",
+          "sly",
+        )
         story.gain("raceBicycle", true)
         await story.say(
           "attila",
           "Ska vi gå in i värmen? Jag har bara nio tår kvar, och dem vill jag behålla.",
-          "happy",
+          ["warm", "happy"],
         )
         story.gain("nineToes", true)
         const reply = await story.choose([
@@ -544,7 +553,11 @@ export const prologue = (ctx: Ctx) => {
           "Då går vi in, herr Empsson.",
         ])
         if (reply === 0) {
-          await story.say("attila", "Jag badar bastu. Jag är ingen säl.")
+          await story.say(
+            "attila",
+            "Jag badar bastu. Jag är ingen säl.",
+            "smug",
+          )
           story.gain("neverSwims", true)
         }
         await story.walk("attila", SPOT.attilaSeat, "sit")
@@ -555,7 +568,7 @@ export const prologue = (ctx: Ctx) => {
         )
         await story.say("attila", "Nu får du fråga mig.", "happy")
         await story.choose(["”Får jag kasta på?”"])
-        await story.say("attila", "Tre skopor, inte fler.")
+        await story.say("attila", "Tre skopor, inte fler.", "stern")
         let startled = false
         for (let throws = 0; throws < 3; throws++) {
           const force = await story.throwWater()
@@ -570,6 +583,7 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "attila",
           "Den regeln fick jag av Agda, när jag hade svimmat två gånger den första vintern. Det är elva år sedan nu, och jag har inte svimmat en enda gång till.",
+          ["shy", "happy"],
         )
         story.gain("agdaRule", true)
         story.gain("neverFaints", true)
@@ -603,18 +617,18 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "kullberg",
           "Är det Empsson som sitter där inne, han med racercykeln? Jag lever på att sälja kullager, men så mycket har jag aldrig sett någon betala för något som rullar.",
-          "angry",
+          ["doubtful", "surprised"],
         )
         await story.say(
           "kullberg",
           "Och så sköter han mina böcker om kvällarna. Nu frågar han om femhundra kronor som jag inte kan förklara.",
-          "uneasy",
+          ["thoughtful", "uneasy"],
         )
         story.gain("kullbergBooks", true)
         await story.say(
           "kullberg",
           "Jag skulle vilja be om en liten tjänst. Kan du låta bli att låsa nyckelskåpet under övningen? Jag tappar alltid bort min nyckel, och när det dessutom är mörkt… ja, du förstår. Du får två kronor.",
-          "uneasy",
+          ["shy", "uneasy", "shy", "shy", "sly"],
         )
         const take = await story.choose([
           "Ta emot pengarna.",
@@ -624,7 +638,7 @@ export const prologue = (ctx: Ctx) => {
           await story.say(
             "kullberg",
             "Självklart, självklart! Då säger vi att pengarna är en present, och presenter kan man inte tacka nej till.",
-            "happy",
+            ["happy", "sly"],
           )
           await story.narrate(
             "Innan du hinner säga ifrån har han stoppat ner mynten i ditt förkläde.",
@@ -655,7 +669,7 @@ export const prologue = (ctx: Ctx) => {
         await story.narrate(
           "Pertti Mäkelä är finländare och säger ungefär fyra ord om dagen. Du har börjat räkna dem.",
         )
-        await story.say("pertti", "Halv tio. Släpp inte in någon.")
+        await story.say("pertti", "Halv tio. Släpp inte in någon.", "stern")
         await pay(scene, "pertti")
         await story.narrate(
           "Han trycker ett finskt femmarksmynt i handen på dig. Här i Sverige går det inte att handla för, och det ser han ut att veta.",
@@ -666,7 +680,7 @@ export const prologue = (ctx: Ctx) => {
           "Varför just halv tio, herr Mäkelä?",
         ])
         if (why === 1) {
-          await story.say("pertti", "Mörkt.")
+          await story.say("pertti", "Mörkt.", "stern")
           await story.narrate("Han säger det som om det förklarade allt.")
         }
         await story.walk("pertti", SPOT.perttiSeat, "sit")
@@ -676,12 +690,13 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "attila",
           "Har herr Mäkelä tänkt på att han kastar på i takt? Kort, kort, långt. Jag har räknat det varje torsdag.",
+          ["happy", "thoughtful", "happy"],
         )
         scene.hold("pertti", "ladle")
         await story.narrate(
           "Pertti håller i skopan så hårt att knogarna vitnar.",
         )
-        await story.say("pertti", "Räkna inte.")
+        await story.say("pertti", "Räkna inte.", "cold")
         story.gain("attilaCounts", true)
         story.closeLine()
         scene.addPrints(262, 236)
@@ -699,7 +714,7 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "agda",
           "Jag tittade bara till isen, lilla vän. Den sjunger så fint i kväll.",
-          "happy",
+          ["surprised", "warm"],
         )
       },
     },
@@ -741,11 +756,12 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "vivi",
           "”Din röst är bryggeriets lunchvissla. / Den säger mig att det är dags för lunch, / och för dig.”",
+          "doubtful",
         )
         await story.say(
           "vivi",
           "Så där håller det på varje torsdag, och aldrig något namn. Vem har nyckel till mitt skåp, badmästarn?",
-          "angry",
+          ["tired", "stern"],
         )
         story.gain("poemsVivi", true)
         await story.choose([
@@ -755,7 +771,7 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "vivi",
           "Och nyckelskåpet är det du som sköter. Då kan du hälsa min beundrare från mig, vem det nu är och vad han nu vill.",
-          "angry",
+          ["doubtful", "cold"],
         )
       },
     },
@@ -782,20 +798,20 @@ export const prologue = (ctx: Ctx) => {
           "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er racercykel utanför klubben där jag sjunger.",
           "angry",
         )
-        await story.say(
-          "attila",
-          "Va… ja? Fröken Stern, jag skulle bara…",
-          "uneasy",
-        )
+        await story.say("attila", "Va… ja? Fröken Stern, jag skulle bara…", [
+          "surprised",
+          "surprised",
+          "shy",
+        ])
         await story.say(
           "vivi",
           "Sluta förfölja mig. Annars ser jag till att ni slutar, och det vill ni inte vara med om.",
-          "angry",
+          ["angry", "cold"],
         )
         story.gain("stopFollowing", true)
         await story.walk("vivi", SPOT.viviSeat, "sit")
         await story.wait(600)
-        await story.say("attila", "Brukar jag förfölja folk, {name}?")
+        await story.say("attila", "Brukar jag förfölja folk, {name}?", "sad")
         const answer = await story.choose([
           "Ni brukar följa reglerna, herr Empsson.",
           "Bara till bastun, herr Empsson.",
@@ -805,7 +821,7 @@ export const prologue = (ctx: Ctx) => {
           answer === 0
             ? "Ha! Ja, det gör jag verkligen. Tre skopor."
             : "Ha! Ja, till tredje brädan från kaminen, varenda gång.",
-          "happy",
+          ["happy", "warm"],
         )
         await story.walk("attila", SPOT.hutBench, "rest")
       },
@@ -838,7 +854,7 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "agda",
           "På söndag bär isen, och sedan kommer det inga båtar över fjärden förrän i april. Var försiktig vid stegen i kväll, lilla vän.",
-          "uneasy",
+          ["thoughtful", "uneasy"],
         )
         const kallforsWalk = story.walk("kallfors", SPOT.lowerSeat, "sit")
         story.walk("kullberg", kullberg, "sit")
@@ -846,11 +862,12 @@ export const prologue = (ctx: Ctx) => {
         await kallforsWalk
         await story.walk("keeper", SPOT.stove, "work", true)
         story.sound("log")
-        await story.say("kallfors", "Får jag kasta på, herr Empsson?")
-        await story.say("attila", "Tre skopor, inte fler.")
+        await story.say("kallfors", "Får jag kasta på, herr Empsson?", "calm")
+        await story.say("attila", "Tre skopor, inte fler.", "stern")
         await story.say(
           "attila",
           "Det har direktörn frågat mig varje torsdag i tre år nu.",
+          "warm",
         )
         await story.say(
           "kallfors",
@@ -896,11 +913,13 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "agda",
           "Badmästarn, klockan är snart halv! Skynda dig till vedboden, annars drar han av på lönen.",
+          ["surprised", "uneasy"],
         )
         // The last he says to the keeper, but for the name.
         await story.say(
           "attila",
           "Jag blundar ju ändå, {name}, så för min del får det gärna bli mörkt.‖ Vi ses när det blir ljust igen.",
+          ["calm", "warm"],
         )
         await story.task("Gå till vedboden och huvudströmbrytaren", SPOT.switch)
       },
@@ -1091,6 +1110,7 @@ export const prologue = (ctx: Ctx) => {
           await story.say(
             "agda",
             "Det är bara någon som tar sig ett dopp, lilla vän.‖ Gå in igen innan du fryser.",
+            ["warm", "uneasy"],
           )
           story.gain("d2141", true)
           await story.narrate(
@@ -1106,6 +1126,7 @@ export const prologue = (ctx: Ctx) => {
           await story.say(
             "agda",
             "Det är bara någon som tar sig ett dopp, lilla vän. Stanna där inne så att du inte fryser.",
+            ["warm", "uneasy"],
           )
           story.gain("d2141", true)
           await story.narrate("Du hade inte sagt något, men hon svarade ändå.")
@@ -1182,6 +1203,7 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "kallfors",
           "Mina damer och herrar, nu stänger vi. Ni har tolv minuter på er att klä på er. Jag räknar in alla innan jag låser upp grinden.",
+          "stern",
         )
         story.walk("pertti", floor(290), "stand")
         story.walk("vivi", floor(337), "stand", true)
@@ -1297,11 +1319,13 @@ export const prologue = (ctx: Ctx) => {
         await story.say(
           "kallfors",
           "Det är en fruktansvärd olycka. Han tålde inte värmen, så han gick ut för att svalka sig och svimmade vid stegen. Sådant händer varje vinter.",
+          ["sad", "stern", "calm"],
         )
-        await story.say("pertti", "En olycka.")
+        await story.say("pertti", "En olycka.", "uneasy")
         await story.say(
           "kallfors",
           "Jag har ringt polisen, men bron är öppen för ett fartyg som har fastnat i isen, så de kommer inte förrän i gryningen. Ingen får lämna pontonen innan dess. Hämta mer ved, badmästarn.",
+          ["calm", "stern"],
         )
         const objection = await story.choose([
           "Ja, direktörn.",
@@ -1312,7 +1336,7 @@ export const prologue = (ctx: Ctx) => {
           await story.say(
             "kallfors",
             "Ni har haft en lång kväll, badmästarn. Hämta mer ved, sa jag.",
-            "angry",
+            ["smug", "angry"],
           )
         }
         await story.thought(

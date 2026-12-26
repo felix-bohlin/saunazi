@@ -38,15 +38,24 @@ export const delivery = (marked: string): Delivery => {
   return { beats, slow: marked.startsWith(SLOW), text }
 }
 
-/** The beats of each page, counted from its first letter. */
-export const beatsOf = ({ beats, text }: Delivery, pages: string[]) => {
+/** Where each page starts in the text. */
+export const startsOf = (text: string, pages: string[]) => {
   let from = 0
   return pages.map((page) => {
     const start = Math.max(from, text.indexOf(page, from))
     from = start + page.length
+    return start
+  })
+}
+
+/** The beats of each page, counted from its first letter. */
+export const beatsOf = ({ beats, text }: Delivery, pages: string[]) => {
+  const starts = startsOf(text, pages)
+  return pages.map((page, index) => {
+    const start = starts[index] ?? 0
     return new Map(
       [...beats]
-        .filter(([at]) => at > start && at < from)
+        .filter(([at]) => at > start && at < start + page.length)
         .map(([at, count]) => [at - start, count]),
     )
   })

@@ -25,12 +25,12 @@ export const unheard = async ({ scene, story }: Ctx) => {
     )
   }
   await story.choose(["”Får jag kasta på?”"])
-  await story.say("keeper", "Får jag kasta på?")
+  await story.say("keeper", "Får jag kasta på?", "stern")
   await story.narrate(HEARD[voices(story.flags)] ?? "")
   await story.say(
     "kallfors",
     "Man frågar först, och sedan rättar man sig efter svaret. För tre skopor borde det väl behövas minst tre som säger ja?",
-    "smug",
+    ["stern", "smug"],
   )
   const way = await story.choose(["Kasta på ändå.", "Häng tillbaka skopan."])
   if (way === 0) {
@@ -59,19 +59,21 @@ export const swim = async (
   await story.say(
     "kallfors",
     "Sedan har vi en människosmugglare också. Det är fru Wallin där borta. Badmästarn kan intyga det.",
-    "smug",
+    ["smug", "cold"],
   )
   await story.say(
     "agda",
     "Jag brukar ta ett morgondopp vid den här tiden, konstapeln.",
-    "uneasy",
+    "sly",
   )
-  await story.say("kling", "Nu? Det är ju arton minusgrader!", "scared")
-  await story.say(
-    "agda",
-    "Man tar armbågen först, lilla vän. Kom ihåg det.",
-    "happy",
-  )
+  await story.say("kling", "Nu? Det är ju arton minusgrader!", [
+    "surprised",
+    "scared",
+  ])
+  await story.say("agda", "Man tar armbågen först, lilla vän. Kom ihåg det.", [
+    "warm",
+    "sly",
+  ])
   story.closeLine()
   // Whoever is stuck by the ladder is in her way, so she goes over him.
   await plunge(scene, 38)
@@ -130,7 +132,7 @@ export const empty = async (
     )
   }
   await story.choose(["”Får jag kasta på?”"])
-  await story.say("keeper", "Får jag kasta på?")
+  await story.say("keeper", "Får jag kasta på?", "sad")
   await story.wait(1500)
   for (const throwIt of "..-") {
     const long = throwIt === "-"
@@ -222,12 +224,13 @@ export const accident = async (
   await story.say(
     "kling",
     "Konstapel Kling från Söderpolisen. I telefon sa de att det var en olycka.",
+    ["stern", "doubtful"],
   )
   scene.hold("kallfors", "book")
   await story.say(
     "kallfors",
     "En fruktansvärd olycka, konstapeln. Jag har skrivit ner alltihop, med klockslag.",
-    "smug",
+    ["sad", "smug"],
   )
   await give(scene, "kallfors", "book", "kling")
   await story.narrate(
@@ -241,7 +244,7 @@ export const accident = async (
     )
   }
   scene.hold("kling", "pad")
-  await story.say("kling", "Och badmästarn, då? Var det en olycka?")
+  await story.say("kling", "Och badmästarn, då? Var det en olycka?", "doubtful")
   const self = await story.choose(["Berätta allt", "”Det var en olycka.”"])
   if (self === 0) {
     await story.say(
@@ -252,7 +255,7 @@ export const accident = async (
     await story.say(
       "kling",
       "Då står badmästarns ord mot direktörens. Men jag skriver ner det i alla fall, och med bläck.",
-      "sad",
+      ["thoughtful", "warm"],
     )
     await story.narrate(
       "Kallfors ler. Men han släpper inte pennan med blicken förrän Kling har skrivit klart.",
@@ -289,7 +292,7 @@ export const accident = async (
     await story.say(
       "kallfors",
       "Jag har fått läsa polisens papper. Ni har gott minne, badmästarn.",
-      "smug",
+      "warm",
     )
     await story.narrate("Han säger det vänligt, och det är det värsta med det.")
   } else {
@@ -301,13 +304,13 @@ export const accident = async (
   await story.say("kallfors", "Badmästarn, får jag kasta på?", "smug")
   const answer = await story.choose(["”Nej.”", "”Tre skopor, inte fler.”"])
   if (answer === 0) {
-    await story.say("keeper", "Nej.", "angry")
+    await story.say("keeper", "Nej.", "stern")
     await story.wait(1200)
     await story.narrate(
       "Det har ingen sagt till honom förut. Det tar en stund innan han förstår att det var ett svar.",
     )
   } else {
-    await story.say("keeper", "Tre skopor, inte fler.", "sad")
+    await story.say("keeper", "Tre skopor, inte fler.", "stern")
     await throwLadle(scene, 1)
     story.sound("steam")
     scene.puff(2)

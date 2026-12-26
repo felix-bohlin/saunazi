@@ -31,6 +31,8 @@ import {
 } from "./weather.ts"
 
 export const ATLAS = "sprites"
+/** The faces beside the lines, see `faceAt`. */
+export const FACES = "faces"
 /** How wide the canvas is. The camera zooms by whole canvas pixels in this. */
 export const VIEW_WIDTH = 450
 export type Cast =
@@ -553,6 +555,7 @@ export class LadlesScene extends Phaser.Scene {
 
   preload() {
     this.load.atlas(ATLAS, "/assets/sprites.png", "/assets/sprites.json")
+    this.load.image(FACES, "/assets/faces.png")
   }
 
   create() {
