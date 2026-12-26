@@ -2476,6 +2476,7 @@ test("the text can come at once, and the choice is kept", async ({
     .getByRole("button", { name: "Direkt" })
   await inMenu(page, () => instant.click())
   await page.reload()
+  await page.locator("[data-dialog]").waitFor({ state: "attached" })
   await page.evaluate(() => {
     const times: number[] = []
     ;(window as unknown as { typed: number[] }).typed = times
