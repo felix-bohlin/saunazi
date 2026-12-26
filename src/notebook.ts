@@ -739,7 +739,7 @@ export const ENTRIES = {
     kind: "dark",
     text: "21:41 · Någon står vid stegen och fäller lugnt ihop ett par glasögon.",
     thread: "dark",
-    title: "21:41 Någon fäller glasögonen",
+    title: "21:41 Någon fäller ihop glasögon",
   },
   scarfMorse: {
     about: "agda",

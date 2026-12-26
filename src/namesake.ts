@@ -59,7 +59,7 @@ const REMARKS = {
       "Det är ju jag som heter så. Men jag är ganska säker på att det inte är mig de letar efter.",
     elseMarie:
       "Vi heter likadant, men det är nog inte rätt läge att säga det nu.",
-    kaltfuss: "Det är vad jag heter också. Jag tror att jag byter.",
+    kaltfuss: "Det heter jag också. Jag tror att jag byter.",
     kling: "Han heter som jag. Men en badmästare ser allt och säger inget.",
   },
   /** Tommy says good evening, as he has every Thursday. */
@@ -79,7 +79,7 @@ const REMARKS = {
   },
   /** The keeper has called for Tommy at the ladder. */
   called: {
-    tommy: "Det är mitt namn också. Nu är det bara jag som svarar på det.",
+    tommy: "Det är mitt namn också. Nu är det bara jag som lystrar till det.",
   },
   /** The last Thursday, when Pertti says it. */
   perttiSaysIt: {

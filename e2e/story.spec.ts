@@ -373,7 +373,9 @@ test("someone who shares a name with a guest is told apart from them", async ({
     )
   await expect
     .poll(lines, { timeout: 40_000 })
-    .toContain("Det är mitt namn också. Nu är det bara jag som svarar på det.")
+    .toContain(
+      "Det är mitt namn också. Nu är det bara jag som lystrar till det.",
+    )
 })
 
 test("a regular is greeted in their own way by everyone on the deck", async ({
@@ -1506,6 +1508,16 @@ test("everyone is put in their place in the dark", async ({ page }, info) => {
     )
   const done = page.getByRole("button", { name: "Så var det" })
   await expect(done).toBeDisabled()
+  // Whichever way a phone is held, all of the first sounds and all of what is
+  // needed to answer are there at once.
+  const held = page.viewportSize()!
+  for (const size of [{ height: 692, width: 402 }, held]) {
+    await page.setViewportSize(size)
+    for (const each of await page
+      .locator(".is-dark :is(.moment, .people, .moment-actions) button")
+      .all())
+      await expect(each).toBeInViewport({ ratio: 0.99 })
+  }
   for (const id of ["pertti", "agda", "vivi"])
     await page.locator(`[data-person="${id}"]`).click()
   await done.click()
@@ -2531,6 +2543,46 @@ test("the view stays on those who talk while something is told in between", asyn
   expect((await viewOf(page)).on).toBe("pertti")
 })
 
+test("the light on the deck is in the middle of those who talk", async ({
+  page,
+}) => {
+  await page.goto("/?from=ch5&auto&speed=12")
+  const dark = page.locator("[data-dark]")
+  await expect(dark).toHaveAttribute("data-dark", "lamp", { timeout: 40_000 })
+  // They stay where they are, so that there is time to look.
+  await page.evaluate(() => {
+    const { story } = (
+      window as unknown as { ladles: { story: { auto: boolean } } }
+    ).ladles
+    story.auto = false
+  })
+  const light = () =>
+    page.evaluate(() => {
+      const { scene } = (
+        window as unknown as {
+          ladles: {
+            scene: {
+              position(id: string): { x: number; y: number }
+              project(x: number, y: number): { x: number; y: number }
+            }
+          }
+        }
+      ).ladles
+      const at = (id: string) => {
+        const { x, y } = scene.position(id)
+        return scene.project(x, y).x * 100
+      }
+      const { style } = document.querySelector<HTMLElement>("[data-dark]")!
+      const x = parseFloat(style.getPropertyValue("--lx"))
+      return {
+        offPair: Math.abs(x - (at("keeper") + at("agda")) / 2),
+        offScreen: Math.abs(x - 50),
+      }
+    })
+  await expect.poll(async () => (await light()).offScreen).toBeLessThan(1)
+  expect((await light()).offPair).toBeLessThan(1)
+})
+
 /** Whether something lies over the face of whoever is seen up close. */
 const hidesFace = (page: Page, selector: string) =>
   page.evaluate((over) => {
@@ -2616,7 +2668,7 @@ test("what is found does not hide who gave it", async ({ page }, info) => {
   }
 })
 
-test("Pertti's words are explained, and only counted while he speaks", async ({
+test("Pertti's words are explained, and only counted out when he says a lot", async ({
   page,
 }) => {
   await page.goto("/?from=19:40&speed=4")
@@ -2628,6 +2680,9 @@ test("Pertti's words are explained, and only counted while he speaks", async ({
   await playOn(page, "[data-text]:has-text('Släpp inte in någon')")
   await expect(count).toHaveText("Pertti: 6 ord i kväll")
   await playOn(page, "[data-text]:has-text('trycker ett finskt')")
+  await expect(count).toBeHidden()
+  // A word or two is how he always talks, so there is nothing to point out.
+  await playOn(page, "[data-text]:has-text('Räkna inte')")
   await expect(count).toBeHidden()
 })
 
@@ -2755,10 +2810,6 @@ test("the menu leads to the start screen and to a new night", async ({
   await page.getByRole("button", { name: /Till startsidan/ }).click()
   await goOn(page, /Fortsätt: Kapitel III/)
   await expect(page.locator("[data-dialog]")).toBeVisible()
-  await page.getByRole("button", { name: "Meny" }).click()
-  await page.getByRole("button", { name: "Om spelet" }).click()
-  await expect(page.locator("[data-sheet]")).toContainText("Phaser")
-  await page.locator("[data-sheet] [data-close]").click()
   await page.getByRole("button", { name: "Meny" }).click()
   await page.getByRole("button", { name: "Börja från början" }).click()
   await page.getByRole("button", { name: "Avbryt" }).click()

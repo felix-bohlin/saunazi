@@ -157,8 +157,8 @@ export const crossroadText = (at: Crossroad, flags: Flags) =>
       : "00:00 · Du lovade att glömma det du hörde i mörkret.",
     ch4: flags.elseMarieIn
       ? flags.elseMarieFree
-        ? "02:00 · Du tog med Else-Marie in som vittne, men släppte ut henne sedan."
-        : "02:00 · Du tog med Else-Marie in som vittne."
+        ? "02:00 · Du tog in Else-Marie som vittne, men släppte ut henne sedan."
+        : "02:00 · Du tog in Else-Marie som vittne."
       : "02:00 · Du gömde Else-Marie.",
     ch5: flags.exposed
       ? "03:00 · Du avslöjade Agda."

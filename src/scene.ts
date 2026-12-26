@@ -408,6 +408,9 @@ const own = ({ look }: Actor) => look.length * 1.7 + look.charCodeAt(0) * 0.31
 const sits = (actor: Actor) =>
   actor.x < 190 && !actor.walking && isSeated(actor)
 
+/** How near someone has to stand to share the light of the lantern. */
+const BESIDE = 20
+
 /** Where someone's head is, or the air above it, for each way to rest. */
 const above = (
   actor: Actor,
@@ -466,6 +469,8 @@ export class LadlesScene extends Phaser.Scene {
   private visitors: Phaser.GameObjects.Image[] = []
   /** Whether it is dark, and there is something to listen for. */
   private hushed = false
+  /** Whether there is only the light of the lantern to see by. */
+  private byLantern = false
   private readonly stars = stars()
   private starLayer!: Phaser.GameObjects.Graphics
   private starsDrawn = -1
@@ -1181,6 +1186,7 @@ export class LadlesScene extends Phaser.Scene {
     hushed = false,
   ) {
     this.hushed = hushed || mode !== "none"
+    this.byLantern = hushed
     this.pitchDark = mode === "black" || mode === "blackout"
     this.night.setVisible(mode !== "none").setAlpha(DARKNESS[mode])
     this.cityAbove.setVisible(mode === "city")
@@ -2504,7 +2510,23 @@ export class LadlesScene extends Phaser.Scene {
   private get nearFace() {
     if (!this.closeUp || this.still.matches) return null
     const actor = this.actors.get(this.closeUp)
-    return actor ? above(actor, 10, 18, 5) : null
+    if (!actor) return null
+    const face = above(actor, 10, 18, 5)
+    const lit = this.byLantern ? this.lanternLight : null
+    // Those who share the light are seen together, with it in the middle.
+    return lit && Math.abs(face.x - lit.x) < BESIDE
+      ? { x: lit.x, y: face.y }
+      : face
+  }
+
+  /** The middle of what the lantern lights: the keeper and those beside. */
+  get lanternLight() {
+    const keeper = this.actors.get("keeper")
+    if (!keeper) return null
+    const lit = [...this.actors.values()]
+      .filter(({ x }) => Math.abs(x - keeper.x) < BESIDE)
+      .map(({ x }) => x)
+    return { x: (Math.min(...lit) + Math.max(...lit)) / 2, y: keeper.y - 14 }
   }
 
   /** How much the view is lifted, to clear what lies over it. */
