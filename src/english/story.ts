@@ -1446,7 +1446,7 @@ export const STORY: Record<string, string> = {
     "Someone has said no to the Director. All of Söder is talking about it.",
   "Tommys regel gäller fortfarande. Direktören har aldrig klarat den tredje skopan.":
     "Tommy’s rule still stands. The Director has never managed the third ladle.",
-  "Kullberg ställde sig aldrig upp för dig. När det gällde ville han hellre komma hem.":
+  "Kullberg ställde aldrig upp för dig. När det gällde ville han hellre komma hem.":
     "Kullberg never stood up for you. When it came to it, he would rather go home.",
   "Du håller ett öga på Agda. Hon märker det, och flyttar stickningen så att du ska se bättre.":
     "You keep an eye on Agda. She notices, and moves her knitting so that you can see better.",
