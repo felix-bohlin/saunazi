@@ -147,6 +147,7 @@ import {
   Testimony,
   type Aftermath,
   type Contradiction,
+  type Heard,
 } from "./testimony.ts"
 import { moments, Timeline, type Moment, type Who } from "./timeline.ts"
 
@@ -220,6 +221,14 @@ const NEARLY = {
   elsewhere: "Det är sant, men det biter bättre på något annat som sägs här.",
   near: "Det säger något om {who}, men det motbevisar inte det här.",
   said: "Det har jag redan sagt, och det räckte inte.",
+}
+
+/** What to think of a statement after a miss, for those who are helped. */
+const MISSES: Record<Heard, string> = {
+  lie: "Det är något konstigt med det här, men det var inte det jag visade som avslöjar det.",
+  nothing:
+    "Det där stämmer nog. Jag får leta efter lögnen i något annat som sägs.",
+  weak: "Det här går kanske att ifrågasätta, men det avgör ingenting. Den stora lögnen är något annat som sägs.",
 }
 
 const COUNTED =
@@ -2409,12 +2418,7 @@ export class Story {
           outcome.misses > 1 ? "angry" : "doubtful",
         )
         if (outcome.kind === "lost") return lose()
-        if (outcome.doubtful !== undefined)
-          await this.thought(
-            outcome.doubtful
-              ? "Det är något konstigt med det här, men det var inte det jag visade som avslöjar det."
-              : "Det där stämmer nog. Jag får leta efter lögnen i något annat som sägs.",
-          )
+        if (outcome.heard) await this.thought(MISSES[outcome.heard])
         if (turn.counts) await warn()
       } else {
         this.stats.missed("near")
