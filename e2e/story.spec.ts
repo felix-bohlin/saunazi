@@ -2411,13 +2411,13 @@ test("nothing lies over the face of whoever gives a testimony", async ({
     const task = "[data-task][data-kind='testimony']"
     // Plays by itself until then, and stays there.
     await page.waitForFunction((selector) => {
+      const label = document.querySelector(selector)?.textContent ?? ""
+      if (!label.includes("/5")) return false
       const { story } = (
         window as unknown as {
           ladles: { story: { auto: boolean; speed: number } }
         }
       ).ladles
-      const label = document.querySelector(selector)?.textContent ?? ""
-      if (!label.includes("/5")) return false
       Object.assign(story, { auto: false, speed: 1 })
       return true
     }, task)

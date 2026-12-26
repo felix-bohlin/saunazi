@@ -18,7 +18,7 @@ const LOWEST = 96
 const ZOOMS = [3, 4, 2, 5, 7]
 
 const split = (size: number): Pixels | null => {
-  const zoom = ZOOMS.find((zoom) => size % zoom === 0)
+  const zoom = ZOOMS.find((step) => size % step === 0)
   return zoom ? { dots: size / zoom, zoom } : null
 }
 
