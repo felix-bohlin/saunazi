@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest"
+import { describe, expect, test, vi } from "vitest"
 import { Music, type Lead, type Mood } from "../../src/audio/music.ts"
 import {
   midiToHz,
@@ -36,6 +36,34 @@ const reachable = (tones: ToneOptions[]) => {
   }
 }
 
+/** When each bar begins, going by when the strings come in. */
+const starts = (mood: Mood) => {
+  const held = written(mood, 40).filter(
+    ({ attack = 0, voice }) => voice === "strings" && attack > 0.2,
+  )
+  return [...new Set(held.map(({ at }) => at))]
+}
+
+/** What is written when every hand is as late and as soft as it gets, or not at all. */
+const hands = (most: boolean, ...how: Parameters<typeof written>) => {
+  const random = vi.spyOn(Math, "random").mockReturnValue(most ? 1 : 0)
+  try {
+    return written(...how)
+  } finally {
+    random.mockRestore()
+  }
+}
+
+/** How late a voice is at the most in a trial, for all that chance can do. */
+const late = (voice: string) => {
+  const [on, off] = [false, true].map((most) =>
+    hands(most, "trial", 60, 3, { lead: "vivi" }).filter(
+      (tone) => tone.voice === voice,
+    ),
+  )
+  return Math.max(...on!.map(({ at }, index) => off![index]!.at - at))
+}
+
 describe("the music of the night", () => {
   test.each(["dawn", "finale", "ice", "night", "poem", "trial"] as const)(
     "%s goes on, soft and within reach of a phone",
@@ -46,6 +74,16 @@ describe("the music of the night", () => {
       reachable(tones)
     },
   )
+
+  test("the harp of the poem stays below the clarinet that sings", () => {
+    const tones = hands(true, "poem", 50)
+    const heard = (voice: string) =>
+      tones.filter((tone) => tone.voice === voice)
+    const loud = heard("harp").filter(({ gain }) => gain > 0.03)
+    expect(Math.max(...loud.map(({ from }) => from))).toBeLessThan(
+      Math.min(...heard("clarinet").map(({ from }) => from)),
+    )
+  })
 
   test.each([
     "agda",
@@ -101,6 +139,73 @@ describe("the music of the night", () => {
     expect(written("trial", 20, 3).length).toBeGreaterThan(
       written("trial", 20).length,
     )
+  })
+
+  test("the strings hold a whole chord, and move as little as they can", () => {
+    // Held notes come in slowly, which is how they are told from the rest.
+    const held = written("night", 0.46 * 8 * 16 - 0.2).filter(
+      ({ attack = 0, voice }) => voice === "strings" && attack > 1,
+    )
+    const chords: number[][] = []
+    for (const start of new Set(held.map(({ at }) => at)))
+      chords.push(
+        held
+          .filter(({ at }) => at === start)
+          .map(({ from }) => Math.round(69 + 12 * Math.log2(from / 440))),
+      )
+    expect(chords.length).toBe(16)
+    // Three different notes: a triad.
+    for (const chord of chords)
+      expect(new Set(chord.map((midi) => midi % 12)).size).toBe(3)
+    for (const [index, chord] of chords.entries()) {
+      const next = chords[index + 1]
+      for (const [voice, midi] of chord.entries())
+        if (next)
+          expect(Math.abs((next[voice] ?? 0) - midi)).toBeLessThanOrEqual(3)
+    }
+  })
+
+  test("the tune is played by a hand: after the beat, and never twice alike", () => {
+    const tune = written("night", 120).filter(({ voice }) => voice === "piano")
+    expect(tune.length).toBeGreaterThan(40)
+    expect(new Set(tune.map(({ gain }) => gain)).size).toBe(tune.length)
+    const [on, off] = [false, true].map((most) =>
+      hands(most, "night", 120).filter(({ voice }) => voice === "piano"),
+    )
+    for (const [index, tone] of on!.entries()) {
+      const after = off![index]!.at - tone.at
+      expect(after).toBeGreaterThan(0.005)
+      expect(after).toBeLessThan(0.03)
+      // Never louder than it is written, and never much softer.
+      expect(off![index]!.gain).toBeLessThan(tone.gain)
+      expect(off![index]!.gain).toBeGreaterThan(tone.gain * 0.85)
+    }
+  })
+
+  test("a tune lets go in the last of its four bars", () => {
+    const tune = hands(false, "night", 0.46 * 8 * 4 - 0.2).filter(
+      ({ voice }) => voice === "piano",
+    )
+    const last = tune.filter(({ at }) => at > 0.46 * 8 * 3)
+    const before = tune.filter(({ at }) => at < 0.46 * 8 * 3)
+    expect(last.length).toBeGreaterThan(1)
+    expect(Math.max(...last.map(({ gain }) => gain))).toBeLessThan(
+      Math.min(...before.map(({ gain }) => gain)),
+    )
+  })
+
+  test("a pulse is kept closer to the beat than a tune is", () => {
+    expect(late("bass")).toBeLessThan(0.0045)
+    expect(late("trumpet")).toBeGreaterThan(0.01)
+  })
+
+  test("the last bar of four draws breath, where there is no pulse to keep", () => {
+    const bars = starts("night")
+    const long = (index: number) => (bars[index + 1] ?? 0) - (bars[index] ?? 0)
+    expect(long(0)).toBeCloseTo(0.46 * 8, 3)
+    expect(long(3)).toBeGreaterThan(long(0) * 1.01)
+    expect(long(3)).toBeLessThan(long(0) * 1.05)
+    expect(long(4)).toBeCloseTo(long(0), 3)
   })
 
   test("silence writes nothing", () => {

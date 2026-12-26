@@ -1,4 +1,4 @@
-/** Pixel icons on a 16 by 16 grid. `#` is a filled pixel. */
+/** Pixel icons on a square grid, mostly 16 by 16. `#` is a filled pixel. */
 const icon = (name: string, rows: string[]) => {
   const path = rows
     .flatMap((row, y) =>
@@ -7,7 +7,7 @@ const icon = (name: string, rows: string[]) => {
       ),
     )
     .join("")
-  return `<svg class="icon-${name}" aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="${path}"/></svg>`
+  return `<svg class="icon-${name}" aria-hidden="true" viewBox="0 0 ${rows.length} ${rows.length}" shape-rendering="crispEdges"><path fill="currentColor" d="${path}"/></svg>`
 }
 
 export const ICONS = {
@@ -66,22 +66,18 @@ export const ICONS = {
     "................",
   ]),
   help: icon("help", [
-    "................",
-    "....########....",
-    "...##########...",
-    "..####....####..",
-    "..###......###..",
-    "...........###..",
-    "..........####..",
-    ".........####...",
-    "........####....",
-    ".......####.....",
-    ".......###......",
-    ".......###......",
-    "................",
-    ".......###......",
-    ".......###......",
-    "................",
+    "...######...",
+    ".##########.",
+    ".###....###.",
+    "###..##..###",
+    "#######..###",
+    "######..####",
+    "#####..#####",
+    "############",
+    "#####..#####",
+    ".####..####.",
+    ".##########.",
+    "...######...",
   ]),
   journal: icon("journal", [
     "................",

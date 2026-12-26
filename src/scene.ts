@@ -13,6 +13,7 @@ import {
   SPOT,
   STONES,
 } from "./scenery.ts"
+import { asset } from "./asset.ts"
 import { Ambient, type Layer, type Visitor } from "./ambient.ts"
 import { Breath } from "./breath.ts"
 import type { BridgeState } from "./bridge.ts"
@@ -579,8 +580,8 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.atlas(ATLAS, "/assets/sprites.png", "/assets/sprites.json")
-    this.load.image(FACES, "/assets/faces.png")
+    this.load.atlas(ATLAS, asset("sprites.png"), asset("sprites.json"))
+    this.load.image(FACES, asset("faces.png"))
   }
 
   create() {

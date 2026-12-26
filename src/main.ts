@@ -1,12 +1,3 @@
-import "@fontsource/literata/400.css"
-import "@fontsource/literata/400-italic.css"
-import "@fontsource/literata/700.css"
-import "@fontsource/courier-prime/400.css"
-import "@fontsource/courier-prime/400-italic.css"
-import "opui-css/css/imports.css"
-import "./theme.css"
-import "./ladles.css"
-import "./start.css"
 import Phaser from "phaser"
 import { fetchPictures } from "./art.ts"
 import { keepAwake } from "./awake.ts"
@@ -53,6 +44,12 @@ const isChapter = (value: string | null): value is Chapter =>
 const begun = ({ chapter, from, moves }: Run) =>
   chapter !== "prologue" || !!from || /(^| )n/.test(moves ?? "")
 
+/** Fetches everything else too, so not until the start screen is up. */
+const keepForOffline = () => {
+  if (import.meta.env.PROD && "serviceWorker" in navigator)
+    void navigator.serviceWorker.register("/sw.js").catch(() => {})
+}
+
 const params = new URLSearchParams(location.search)
 const app = document.getElementById("app")
 
@@ -91,6 +88,8 @@ if (app) {
     banner: false,
     disableContextMenu: true,
     height: size.height,
+    // As the page has asked for them already, see `scripts/preload.ts`.
+    loader: { imageLoadType: "HTMLImageElement" },
     parent: "ladles-game",
     pixelArt: true,
     // It is sized by hand below, to whole pixels of the screen.
@@ -180,7 +179,10 @@ if (app) {
   // any shorter, so what is being written in has to be told to move up.
   const visible = window.visualViewport
   const keyboard = () => {
-    const covered = visible ? window.innerHeight - visible.height : 0
+    // Zooming in shows less of the page too, but covers none of it.
+    const covered = visible
+      ? window.innerHeight - visible.height * visible.scale
+      : 0
     root.style.setProperty("--keyboard", `${covered > 120 ? covered : 0}px`)
   }
   visible?.addEventListener("resize", keyboard)
@@ -203,6 +205,7 @@ if (app) {
     splash?.classList.add("is-gone")
     setTimeout(() => splash?.remove(), 500)
     story.pictures = fetchPictures()
+    keepForOffline()
     const ctx = { scene, story }
     // The replay tool puts a chapter from a pasted log where the save goes.
     const replay = (window as { ladlesStep?: OnStep }).ladlesStep
@@ -249,6 +252,3 @@ if (app) {
   }
   Object.assign(window, { ladles: { game, scene, story, untranslated } })
 }
-
-if (import.meta.env.PROD && "serviceWorker" in navigator)
-  void navigator.serviceWorker.register("/sw.js").catch(() => {})

@@ -47,7 +47,15 @@ Five characters lose their manner of speaking once each in the night, and shout 
 
 ## The size of the text
 
-The text of the night is large unless the player picks "Liten" under "Text i spelet" in the menu (`src/text-size.ts`). It sets the size of the root, so what belongs to the night is measured in `rem`. The start screens, the menu and the boxes opened from them look the same either way, so they are measured in `px`.
+The text of the night is large unless the player picks "Liten" or "Störst" under "Text i spelet" in the menu (`src/text-size.ts`). It sets the size of the root, so what belongs to the night is measured in `rem`. The start screens, the menu and the boxes opened from them look the same whatever is picked, so they are measured in `px`.
+
+Two fingers zoom in anywhere, so nothing may have `touch-action: none`. Use `pinch-zoom` for what is dragged, and `pan-y pinch-zoom` for what scrolls.
+
+## Without seeing or pointing
+
+- What is said, heard and shown is told to screen readers as it happens (`story.tell`, `src/aloud.ts`). Something new that is only seen has to be told there too.
+- What is tapped in the scene is there as buttons as well, which come up for those who tab to them. The focus goes along with the story for those who play from button to button (`src/reach.ts`).
+- With reduced motion on, nothing flashes, shakes or bounces.
 
 ## Saves and the log
 
@@ -73,13 +81,20 @@ The same report is at `/api/dev/report.md?days=30`, with the header `Authorizati
 
 The page needs the secret `DEV_KEY`, at least 16 characters. Add it as a repository secret and deploy. Without it the page stays closed. When developing, copy `.dev.vars.example` to `.dev.vars`.
 
+## Loading
+
+`src/boot.ts` is what the page runs. It fetches the English only for those who play in it, and then starts the game. `scripts/preload.ts` has the page ask at once for everything the start screen needs, and the rest is fetched when that screen is up.
+
+- Only the parts of Phaser that are listed in `src/phaser.js` are included, but its types are those of the whole. If something in Phaser is not a function when the game runs, add its file there.
+- The pictures have a version in their address (`src/asset.ts`), so a browser that has them does not ask for them again until one is redrawn.
+
 ## The share card
 
 `public/preview.png` is the picture shown with a link to the game. It is the start screen without its buttons, so take it again with `pnpm share-card` when that screen changes, and raise the `v` after `preview.png` in `index.html`, since chats keep the picture they have seen.
 
 ## Offline
 
-The game can be put on the home screen (`public/app.webmanifest`). A build also writes a service worker (`scripts/offline.ts`) that keeps every file, so the game opens without a connection. It only runs in a build, so try it with `pnpm preview`.
+The game can be put on the home screen (`public/app.webmanifest`). A build also writes a service worker (`scripts/offline.ts`) that keeps every file a player needs, so the game opens without a connection. It only runs in a build, so try it with `pnpm preview`.
 
 To see what the player saw, save a pasted log to a file and replay it:
 
