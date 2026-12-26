@@ -1810,7 +1810,7 @@ export class Story {
         <h3>${t("Gjort med")}</h3>
         <p>Phaser · opui</p>
         <h3>${t("Musik")}</h3>
-        <p>${t("Instrumenten är inspelningar ur {one} och {two}.", { one: "VSCO 2 CE", two: "VCSL" })}</p>
+        <p>VSCO 2 CE · VCSL</p>
         <h3>${t("Typsnitt")}</h3>
         <p>Literata · Courier Prime · Jersey 20</p>
       </div>`,

@@ -339,8 +339,6 @@ export const MENUS: Record<string, string> = {
   "I bastun": "In the sauna",
   "Svanen spelar sig själv.": "The swan plays himself.",
   "Gjort med": "Made with",
-  "Instrumenten är inspelningar ur {one} och {two}.":
-    "The instruments are recordings from {one} and {two}.",
   Typsnitt: "Typefaces",
 
   // journal.ts
