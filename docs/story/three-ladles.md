@@ -303,15 +303,17 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 - **The question:** who built a code on a harmless man's habit?
 - **You turn the etiquette into a weapon.** You've learned the sign, so you ask "Får jag kasta på?" and listen to how each person answers.
   - Kallfors bought that answer, so Agda never gives it where he can hear. Asked while he sits there, she sends you to him first. He answers "Två skopor, inte fler" and leaves for the heat, and only then does she slip.
-- **You remember whose rule it was.** Tommy told you in the prologue: "Agda's rule." Then Agda's scarf, read as Morse: "11 ÖVER".
-- **The reveal is a quiet scene on the ice.** Agda: "I've moved forty-eight people this year. Tonight eleven more crossed the bay while that man was busy with poor Tommy. I'm sorry, dear. I'd do it again."
-- **The second reveal:** she was the voice that sent you back inside.
+- **You remember whose rule it was.** Tommy told you in the prologue: "Agda's rule."
+- **You read the scarf yourself.** You put the pattern together with Pertti's counting in longs and shorts, then throw its first figure on the stones: one short, four long. Pertti answers "One" in his sleep. Only then does Agda hand him the scarf, and he reads the rest: "11 ÖVER".
+- **The reveal is a quiet scene on the ice, and you make it.** Agda asks what you think of her and says she won't deny it if you're right. You put the code together with who made it: she is Eisvogel. She confirms it: "I've moved forty-eight people this year. Tonight eleven more crossed the bay while that man was busy with poor Tommy. I'm sorry, dear. I'd do it again."
+- **The second reveal is yours too.** She asks where she was in the dark, and you go back to the fifteen minutes and place her at the blue light and at the voice that sent you back inside. Her row for the voice doesn't carry her name.
 
 ### Round 6, 05:00: Ordnung
 
 - **The timeline is almost complete.** Only one gap is left: who walked Tommy out.
-- **The pieces:** the clogs, the size 46, the ledger written in darkness you created, the scar, the counting.
-- **Then you have to place yourself:** the krona, the lamp kept off until 21:50, your name in the dark. Whether you went towards the voice or stayed, you did not come, and the lines about it say so ("kom du inte") to be true on both paths.
+- **The pieces:** the clogs, the size 46, the ledger written in darkness you created, the scar, the counting. The keeper never thinks the answer before the player has given it, and a hint points to where to look, not to whom.
+- **Then you say it all, to the swan.** At the ladder you go through the dark one last time and place Kallfors, Tommy and yourself. Once there is someone behind every sound, the fifteen minutes play back from first to last, each sound from where it came.
+- **Then you have to place yourself:** you put the krona together with your name in the dark, and say it in your own words. Whether you went towards the voice or stayed, you did not come, and the lines about it say so ("kom du inte") to be true on both paths.
 
 ### Dawn, 06:00: Kasta på
 
@@ -401,18 +403,22 @@ Kallfors is the killer on every path, so the clues stay fair. What branches is w
 | 03:00, Agda       | Keep her secret           | Nothing is lost.                                                                                                                                                                                |
 |                   | Name her as Eisvogel      | Kallfors has what he came for. Agda, Pertti and Vivi stop trusting you.                                                                                                                         |
 
-- **Doubt:** a testimony allows three wrong objections. The third ends it, adds doubt, and someone else brings out what you missed, so the night always moves on. At two doubt, Kullberg stays silent. Losing the dawn testimony always silences him.
+- **Doubt:** a testimony allows three wrong objections. The third ends it, adds doubt, and someone else brings out what you missed, so the night always moves on. At two doubt when the police come, Kullberg stays silent.
+- **Losing at dawn:** the last testimony is the one that decides. A keeper who can't prove that Kallfors lied has given the bench nothing to stand on: nobody answers, and Kallfors walks free, whoever was willing before. Agda is gone before the police arrive.
 - **Wrong guesses:** every third wrong guess in a deduction over the whole night adds doubt. Thinking it over never does.
 - **Winning at dawn:** proving that Kallfors lied takes one doubt away. The end card lets the player go back to that testimony.
 - **Three voices:** dawn needs three people to say "kasta på", like the three ladles.
+- **Who is on the keeper's side:** the player is told all of the above. At 23:00 the keeper thinks that the police won't listen to a keeper on their own, and that three of the others must say what they say. From then on the apron begins with "Vem står på min sida?": the four faces, how many of them the keeper has, and, when it is opened, what the keeper has seen of each. It says who would speak up if the dawn is won, so Kullberg is counted until three doubt. He is "not quite sure" at one, wavers at two and is lost at three. Vivi and Pertti under a threat are counted, with a mark that says they have to.
+- **When someone changes their mind:** a notice comes up with their face and a few words, when the scene that changed it is over. It waits for a clue or a tip to be read first.
+- **At 05:00** the keeper counts who they have before choosing where to go, while the door and Vivi can still change it. At the door the keeper thinks through what unlocking costs before choosing.
 
 | Ending               | When                                                                                                                               |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Alla kastar på       | Three or more voices, Agda and Kullberg among them. Kullberg only stands up if the doubt is low, so the detective work decides it. |
 | Tom lave             | Three or more voices, with Vivi and Pertti forced. Kallfors falls, and nobody comes back.                                          |
 | Tre röster           | Three voices, but Agda has left with Else-Marie or Kullberg has stopped believing you                                              |
-| En olycka            | Agda lied for Else-Marie and Kullberg stays silent. Kallfors walks free.                                                           |
-| Kungsfiskaren flyger | You named Agda. Kallfors walks free, and Agda swims across the bay.                                                                |
+| En olycka            | Agda lied for Else-Marie and Kullberg stays silent, or you couldn't prove at dawn that Kallfors lied. Kallfors walks free.         |
+| Kungsfiskaren flyger | You named Agda, and too few stand with you or nothing was proved. Kallfors walks free, and Agda swims across the bay.              |
 
 Before the end card come short scenes, one for each of its lines and one for whom the keeper suspected at 23:00. They play in the order that things happened. A tap goes on to the next scene, and "Hoppa över" goes past them all.
 
@@ -451,7 +457,7 @@ The whole night is playable on the index page.
   - **Two**, unless the player says otherwise: the whole notebook. Each wrong guess gives more help and what was right stays picked, but three misses still end a testimony.
   - **Three:** the whole notebook, and help only for those who ask.
 - **Heat:** in some testimonies the keeper can throw a little water or a lot. At three they sweat when they lie; at four they all go out to cool off, which counts as a wrong objection. It cools each time the statements start over. In chapter II, heat is what makes Pertti talk and drives Kallfors out; at dawn it cracks him.
-- **Back in the dark:** once Kullberg has told what he knows, and again before dawn, the keeper goes through the sounds from the drill and places everyone. The last to be placed is the keeper.
+- **Back in the dark:** three times the keeper goes through the sounds from the drill and places people: once Kullberg has told what he knows, on the ice with Agda, and before dawn. The last to be placed is the keeper, and then the whole of it is played back.
 - **Music:** quiet at night, and tighter in a testimony the closer it is to being lost. The poem, the ice and what comes after have themes of their own. It can be turned off in the menu. Under it, and with the sound, the stove crackles and the wind blows.
   - **The band:** the music is played from recordings of instruments, one note at a time (`src/audio/band`, made by `scripts/band.ts`). Tommy's tune is an upright piano. Each of the six has an instrument of their own: a glockenspiel for Agda, a fiddle for Else-Marie, a trombone for Kallfors, a bassoon for Kullberg, a psaltery for Pertti (the nearest there is to a kantele) and a muted trumpet for Vivi. Until the recordings have arrived, and where a browser cannot read them, a synth makes every note.
   - **The hall:** the band plays in a hall of its own, larger than anywhere in the story. Each of them has a seat, a little to one side and so far back: the piano and the bass in front, the strings and what is bowed furthest away. The strings hold whole chords, and each of the three moves as little as it can from one bar to the next. Tunes are played a hair after the beat and never twice as loud, they let go in the last of their four bars, and that bar slows a little towards its end. A pulse is kept all but on the beat.
@@ -464,7 +470,7 @@ The whole night is playable on the index page.
 - **URL parameters:**
   - `?from=ch1` … `ch6`, `dawn`, `epilogue`: jump to a chapter with the notebook seeded from earlier chapters
   - `?from=21:30`: jump to a beat of the prologue
-  - `?flags=voice,hold,released,elseMarieIn,elseMarieFree,exposed,krona,proved,doubt=2`: set what happened when jumping to a chapter
+  - `?flags=voice,hold,released,elseMarieIn,elseMarieFree,exposed,krona,proved,lost,doubt=2`: set what happened when jumping to a chapter
   - `?auto`: auto mode solves every puzzle, for testing
   - `?speed=N`: shortens the waits
 

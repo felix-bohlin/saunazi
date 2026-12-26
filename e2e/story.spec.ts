@@ -77,7 +77,7 @@ test("the night plays from the first hour to the end card", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
-  test.setTimeout(240_000)
+  test.setTimeout(300_000)
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(String(error)))
   await page.goto("/?auto&speed=12&from=ch1")
@@ -544,6 +544,19 @@ for (const [heading, flags, picks, scenes] of [
       "Fredag morgon, ute på isen",
       "Fredag, hos Söderpolisen",
       "Torsdag, vid loggboken",
+      "Torsdag kväll, vid hinken",
+    ],
+  ],
+  [
+    "En olycka",
+    "suspect=1,lost,doubt=2",
+    ["Berätta allt", "”Nej.”"],
+    [
+      "Torsdag, klockan elva",
+      "Fredag, klockan sex",
+      "Fredag, hos Söderpolisen",
+      "Torsdag, vid loggboken",
+      "Torsdag, vid Agdas låda",
       "Torsdag kväll, vid hinken",
     ],
   ],
@@ -1448,6 +1461,264 @@ test("everyone is put in their place in the dark", async ({ page }, info) => {
   await page.getByRole("button", { name: "Tillbaka till mörkret" }).click()
   await expect(page.locator(".moment.is-placed")).toHaveCount(3)
   await expect(page.locator('[data-moment="d2142"]')).toContainText("Vem?")
+})
+
+const bookOf = (page: Page) =>
+  page.evaluate(
+    () =>
+      (window as unknown as { ladles: { story: { book: string[] } } }).ladles
+        .story.book,
+  )
+
+const flagsOf = (page: Page) =>
+  page.evaluate(
+    () =>
+      (
+        window as unknown as {
+          ladles: { story: { flags: Record<string, number> } }
+        }
+      ).ladles.story.flags,
+  )
+
+test("the keeper throws the scarf on the stones, and Pertti reads it", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch5")
+  await skipTo(page, ".morse")
+  const text = page.locator("[data-text]")
+  const made = page.locator("[data-made]")
+  // One knit and four purl: a short throw and four long ones.
+  for (const [index, sign] of ["Kort", "Långt", "Långt", "Långt"].entries()) {
+    await page.getByRole("button", { exact: true, name: sign }).click()
+    await expect(made).toHaveText(new RegExp(`^(\\S ?){${index + 1}}$`))
+  }
+  await page.getByRole("button", { exact: true, name: "Långt" }).click()
+  await expect(text).toContainText("Ett.")
+  await skipTo(page, "[data-closeup]:not([hidden])")
+  await expect(page.locator("[data-closeup]")).toContainText("11 ÖVER")
+  await playAgain(page, [await saved(page)])
+})
+
+test("Agda is found out by placing her in the dark", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch5")
+  await skipTo(page, ".is-dark")
+  const text = page.locator("[data-text]")
+  const open = page.locator(".moment:not(.is-placed)")
+  await expect(open).toHaveCount(2)
+  // Her name is not on the row for what she said.
+  await expect(page.locator('[data-moment="d2141"]')).not.toContainText("Agda")
+  const done = page.getByRole("button", { name: "Så var det" })
+  for (const id of ["agda", "kullberg"])
+    await page.locator(`[data-person="${id}"]`).click()
+  await done.click()
+  await expect(text).toContainText("nästan rätt")
+  await tapOn(page, ".is-dark")
+  await expect(open).toHaveCount(1)
+  await page.locator('[data-person="agda"]').click()
+  await done.click()
+  await expect(text).toContainText("Det var din lampa")
+  await tapOn(page, '[data-choice="0"]')
+  expect(await bookOf(page)).toContain("agdaVoice")
+  await playAgain(page, [await saved(page)])
+})
+
+test("the dark is played back once there is someone behind every sound", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch6")
+  await skipTo(page, ".is-dark")
+  const open = page.locator(".moment:not(.is-placed)")
+  const ids = await open.evaluateAll((rows) =>
+    rows.map((row) => (row as HTMLElement).dataset["moment"]),
+  )
+  expect(ids).toEqual(["d2133", "d2134", "d2140", "d2142", "yourPart"])
+  for (const id of ["kallfors", "tommy", "tommy", "kallfors", "keeper"])
+    await page.locator(`[data-person="${id}"]`).click()
+  await page.getByRole("button", { name: "Så var det" }).click()
+  const caption = page.locator(".caption:not(.is-gone)")
+  await expect(caption).toContainText("Kort, kort, långt · Pertti")
+  // The clock goes back with it, and is five in the morning again after.
+  const clock = page.locator("[data-clock]")
+  await expect(clock).toHaveText("21:31")
+  await expect(caption).toContainText("Ett blått ljus · Agda", {
+    timeout: 20_000,
+  })
+  await expect(caption).toContainText(
+    "Träskor går därifrån · Direktör Kallfors",
+    {
+      timeout: 20_000,
+    },
+  )
+  // What the keeper did is the last thing to work out, and theirs to say.
+  const sheet = page.locator("[data-sheet]")
+  await tapOn(page, "[data-sheet]:not([hidden])")
+  await expect(sheet).toContainText("Och du själv?")
+  await expect(clock).toHaveText("05:00")
+  const join = page.getByRole("button", { exact: true, name: "Lägg ihop" })
+  for (const id of ["krona", "d2143"]) await pick(page, id)
+  await join.click()
+  await expect(page.locator("[data-text]")).toContainText("har med saken")
+  await tapOn(page, "[data-sheet]:not([hidden])")
+  await pick(page, "d2140")
+  await join.click()
+  await expect(page.locator("[data-text]")).toContainText("Jag höll pontonen")
+  expect(await bookOf(page)).toContain("yourPart")
+})
+
+/** Holds up a clue that has nothing to do with what is being said. */
+const objectWith = (page: Page, id: string) =>
+  page.evaluate(
+    (clue) =>
+      (
+        window as unknown as {
+          ladles: {
+            story: { moves: { answer(kind: string, value: string): void } }
+          }
+        }
+      ).ladles.story.moves.answer("evidence", clue),
+    id,
+  )
+
+test("a keeper who proves nothing at dawn has nobody to stand with them", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=dawn")
+  const text = page.locator("[data-text]")
+  for (const left of [2, 1, 0]) {
+    await tapOn(page, ".choices .think")
+    await page.getByRole("button", { name: "Det stämmer inte!" }).click()
+    await expect(page.locator("[data-sheet]")).toBeVisible()
+    // Something that has nothing to do with where he sat.
+    await objectWith(page, "nineToes")
+    if (left > 0) await expect(page.locator("[data-sheet]")).toBeHidden()
+  }
+  await tapOn(page, '[data-text]:has-text("slutat lyssna")')
+  await skipTo(page, '[data-choice]:has-text("Får jag kasta på?")')
+  await expect(text).toContainText("inte kunnat visa")
+  expect(await flagsOf(page)).toMatchObject({ lost: 1 })
+  await page.getByRole("button", { name: /Får jag kasta på/ }).click()
+  await tapOn(page, '[data-choice="1"]')
+  await expect(
+    page.getByRole("button", { name: "Kasta på ändå." }),
+  ).toBeVisible()
+})
+
+test("the keeper is told that they need three of the others, and who they have", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch1&flags=voice")
+  await skipTo(page, '[data-text]:has-text("Säger alla som han")')
+  // Kallfors has just told everyone that the keeper was out in the dark.
+  await tapOn(page, "[data-toast][data-leaning]")
+  const swayed = page.locator("[data-toast][data-leaning]")
+  await expect(swayed).toContainText("Vem står på min sida?")
+  await expect(swayed).toContainText("Kullberg är inte helt säker på mig")
+  await expect(swayed).toHaveAttribute("data-leaning", "with")
+  await expect(swayed.locator("img")).toHaveCount(1)
+
+  await page.getByRole("button", { name: /^Förklädet/ }).click()
+  const sides = page.locator("[data-sides]")
+  await expect(sides).toContainText("4 av 4")
+  // Closed, it is four faces. It has a dot, since Kullberg has changed.
+  await expect(sides).not.toHaveAttribute("open")
+  await expect(sides).toHaveClass(/has-new/)
+  await expect(sides.locator(".sides-faces img")).toHaveCount(4)
+  await sides.locator("summary").click()
+  await expect(sides).toContainText("Minst tre av dem måste säga som jag")
+  await expect(sides).toContainText("Kullberg har börjat titta bort")
+  await expect(sides.locator("li")).toHaveCount(3)
+  await page.getByRole("button", { name: "Stäng" }).click()
+  await page.getByRole("button", { name: /^Förklädet/ }).click()
+  await expect(sides).not.toHaveClass(/has-new/)
+})
+
+test("a keeper who was not caught is shown where to look for who they have", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch1")
+  await skipTo(page, '[data-text]:has-text("Säger alla som han")')
+  await tapOn(page, '[data-toast]:has-text("Vem står på min sida?")')
+  const toast = page.locator("[data-toast]")
+  await expect(toast).toContainText("Vem står på min sida?")
+  await expect(toast).toContainText("Nytt i förklädet")
+  await expect(toast).not.toHaveAttribute("data-leaning")
+})
+
+test("a lost testimony is seen on Kullberg's face, and then in the apron", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch1&flags=taught,warned,doubt=1")
+  const sheet = page.locator("[data-sheet]")
+  for (const left of [2, 1, 0]) {
+    await skipTo(page, ".choices .think")
+    await page.getByRole("button", { name: "Det stämmer inte!" }).click()
+    await expect(sheet).toBeVisible()
+    await objectWith(page, "gate")
+    if (left > 0) await expect(sheet).toBeHidden()
+  }
+  await tapOn(page, '[data-text]:has-text("slutat lyssna")')
+  const swayed = page.locator("[data-toast][data-leaning]")
+  await expect(swayed).toContainText("Kullberg tvekar")
+  await expect(swayed).toHaveAttribute("data-leaning", "unsure")
+  expect(await flagsOf(page)).toMatchObject({ doubt: 2 })
+  await page.getByRole("button", { name: /^Förklädet/ }).click()
+  const sides = page.locator("[data-sides]")
+  await expect(sides).toContainText("4 av 4")
+  await sides.locator("summary").click()
+  await expect(sides.locator('li[data-leaning="unsure"]')).toContainText(
+    "en enda gång till",
+  )
+})
+
+test("at five the keeper counts who they have, and can still change it", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch6&flags=elseMarieIn,doubt=2")
+  const text = page.locator("[data-text]")
+  await skipTo(page, '[data-text]:has-text("tre av de andra på min sida")')
+  await expect(text).toContainText("Det har jag precis")
+  await page.getByRole("button", { name: /^Förklädet/ }).click()
+  const sides = page.locator("[data-sides]")
+  await expect(sides).toContainText("3 av 4")
+  await sides.locator("summary").click()
+  await expect(sides.locator('li[data-leaning="silent"]')).toContainText(
+    "Så länge den är låst",
+  )
+  await page.getByRole("button", { name: "Stäng" }).click()
+
+  // Letting Else-Marie out wins Agda back, and costs what was left of Kullberg.
+  await skipTo(page, '[data-text]:has-text("Släpper jag ut henne")')
+  const swayed = page.locator("[data-toast][data-leaning]")
+  await skipTo(page, '[data-toast][data-leaning]:has-text("Agda")')
+  await expect(swayed).toContainText("Agda är på min sida")
+  await expect(swayed).toContainText("Kullberg är inte på min sida", {
+    timeout: 15_000,
+  })
+  await expect(swayed).toHaveAttribute("data-leaning", "silent")
+  expect(await flagsOf(page)).toMatchObject({ doubt: 3, elseMarieFree: 1 })
+})
+
+test("with too few on their side, the apron lies open at who they are", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch6&flags=exposed,doubt=3")
+  await skipTo(page, '[data-text]:has-text("tre av de andra på min sida")')
+  await expect(page.locator("[data-text]")).toContainText("Det har jag inte")
+  await page.getByRole("button", { name: /^Förklädet/ }).click()
+  const sides = page.locator("[data-sides]")
+  await expect(sides).toHaveAttribute("open")
+  await expect(sides).toHaveAttribute("data-enough", "false")
+  await expect(sides).toContainText("0 av 4")
+  await expect(sides.locator('li[data-leaning="silent"]')).toHaveCount(3)
 })
 
 test("the clock is set to when the line was written", async ({

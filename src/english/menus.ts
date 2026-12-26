@@ -162,6 +162,47 @@ export const MENUS: Record<string, string> = {
   "Markera det du vill ha och välj Kopiera.":
     "Select what you want and choose Copy.",
   "Nytt i förklädet": "New in the apron",
+  "Att hålla reda på": "To keep track of",
+  "Vem står på min sida?": "Who stands with me?",
+  "Minst tre av dem måste säga som jag när polisen kommer.":
+    "At least three of them must say what I say when the police come.",
+  Ja: "Yes",
+  Tvekar: "Wavering",
+  Måste: "Has to",
+  Nej: "No",
+  "Kullberg är på min sida": "Kullberg stands with me",
+  "Kullberg lyssnar på mig. Han vill att någon annan ska reda ut det här.":
+    "Kullberg listens to me. He wants someone else to sort this out.",
+  "Kullberg är inte helt säker på mig": "Kullberg is not quite sure of me",
+  "Kullberg har börjat titta bort när jag pratar, men än lyssnar han.":
+    "Kullberg has started to look away when I talk, but he is still listening.",
+  "Kullberg tvekar": "Kullberg is wavering",
+  "Kullberg tvekar. Tappar jag bort mig en enda gång till tänker han tiga.":
+    "Kullberg is wavering. If I lose my way one more time, he means to keep quiet.",
+  "Kullberg är inte på min sida": "Kullberg does not stand with me",
+  "Kullberg tror inte att jag vet vad jag gör. Han tänker tiga när polisen kommer.":
+    "Kullberg doesn’t believe I know what I am doing. He means to keep quiet when the police come.",
+  "Agda är på min sida": "Agda stands with me",
+  "Agda har suttit på översta bänken längre än jag har arbetat här. Hon litar på mig.":
+    "Agda has sat on the top bench for longer than I have worked here. She trusts me.",
+  "Agda är inte på min sida": "Agda does not stand with me",
+  "När direktören låste in Else-Marie tittade Agda på mig och inte på dörren. Så länge den är låst säger hon inte som jag.":
+    "When the Director locked Else-Marie in, Agda looked at me and not at the door. As long as it is locked, she won’t say what I say.",
+  "Jag sa till direktören att Agda är Eisvogel. Hon säger ingenting för min skull efter det.":
+    "I told the Director that Agda is Eisvogel. She will say nothing for my sake after that.",
+  "Vivi och Pertti är på min sida": "Vivi and Pertti stand with me",
+  "Vivi och Pertti vet att jag kan tiga. De litar på mig.":
+    "Vivi and Pertti know that I can keep quiet. They trust me.",
+  "Jag hotade Vivi och Pertti, men jag tog tillbaka det. Nu gör de som de själva vill, och de vill detsamma som jag.":
+    "I threatened Vivi and Pertti, but I took it back. Now they do as they please, and they want what I want.",
+  "Vivi och Pertti gör som jag säger": "Vivi and Pertti do as I say",
+  "Jag hotade Vivi och Pertti. De säger som jag för att de måste, och inte för min skull.":
+    "I threatened Vivi and Pertti. They say what I say because they must, and not for my sake.",
+  "Jag hotade Vivi och Pertti, och sedan lämnade jag ut Agda. De säger som jag bara så länge de måste.":
+    "I threatened Vivi and Pertti, and then I gave Agda away. They say what I say only for as long as they must.",
+  "Vivi och Pertti är inte på min sida": "Vivi and Pertti do not stand with me",
+  "Jag lämnade ut Agda till direktören. Vivi och Pertti litar inte på mig efter det.":
+    "I gave Agda away to the Director. Vivi and Pertti don’t trust me after that.",
   "Förklädet, 1 sak": "The apron, 1 item",
   Stäng: "Close",
   Ljud: "Sound",
@@ -378,8 +419,8 @@ export const MENUS: Record<string, string> = {
     "No. Several of them can’t have been there.",
   "Jag borde inte gissa. Var tredje gång jag gissar fel tappar någon tron på mig.":
     "I shouldn’t guess. Every third time I guess wrong, someone loses a little faith in me.",
-  "Nu har jag gissat fel tre gånger, och det har märkts. Kullberg har börjat titta bort.":
-    "That’s three wrong guesses now, and it has been noticed. Kullberg has started to look away.",
+  "Nu har jag gissat fel tre gånger, och det har märkts.":
+    "That’s three wrong guesses now, and it has been noticed.",
   "{count} min tidigare": "{count} min earlier",
   "{count} min senare": "{count} min later",
   "Det var då": "That was when",

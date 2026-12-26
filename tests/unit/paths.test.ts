@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest"
 import {
   after,
+  decided,
   ending,
   knownFlags,
+  onMySide,
+  sides,
   standing,
   suspected,
   suspecting,
@@ -12,6 +15,15 @@ import {
 } from "../../src/paths.ts"
 
 const night = (...what: Happening[]) => what.reduce<Flags>(after, {})
+
+const leanings = (flags: Flags) =>
+  Object.fromEntries(
+    sides(flags).flatMap(({ leaning, who }) =>
+      who.map((each) => [each, leaning]),
+    ),
+  )
+
+const kullbergAt = (doubt: number) => leanings({ doubt }).kullberg
 
 describe("paths through the night", () => {
   it("has everyone standing when every secret is kept", () => {
@@ -29,8 +41,16 @@ describe("paths through the night", () => {
   })
 
   it("has everyone stand only behind a keeper who proves it", () => {
-    expect(ending(night("lostTheDawn"))).toBe("three")
     expect(ending(night("wonTheDawn"))).toBe("all")
+    expect(voices(night("lostTheDawn"))).toBe(0)
+    expect(ending(night("lostTheDawn"))).toBe("accident")
+  })
+
+  it("lets Kallfors walk from a keeper who proves nothing, whoever was willing", () => {
+    expect(ending(night("threatenedViviAndPertti", "lostTheDawn"))).toBe(
+      "accident",
+    )
+    expect(ending(night("exposedAgda", "lostTheDawn"))).toBe("swallow")
   })
 
   it("wins back a little trust at dawn, but not all of it", () => {
@@ -108,5 +128,89 @@ describe("paths through the night", () => {
 
   it("leaves out what the night does not know", () => {
     expect(knownFlags({ doubt: 1, fate: 2, hodl: 1 })).toEqual({ doubt: 1 })
+  })
+
+  describe("who is on the keeper's side", () => {
+    it("is everyone on a night where nothing has gone wrong", () => {
+      expect(onMySide({})).toBe(4)
+      expect(new Set(Object.values(leanings({})))).toEqual(new Set(["with"]))
+    })
+
+    it("says beforehand who will speak up if the dawn is won", () => {
+      const every = [0, 1]
+      for (const doubt of [0, 1, 2, 3, 4])
+        for (const exposed of every)
+          for (const hold of every)
+            for (const released of every)
+              for (const elseMarieIn of every)
+                for (const elseMarieFree of every) {
+                  const flags: Flags = {
+                    doubt,
+                    elseMarieFree,
+                    elseMarieIn,
+                    exposed,
+                    hold,
+                    released,
+                  }
+                  const won = after(flags, "wonTheDawn")
+                  const told = leanings(flags)
+                  for (const [who, stands] of Object.entries(standing(won)))
+                    expect(told[who] !== "silent", JSON.stringify(flags)).toBe(
+                      stands,
+                    )
+                  expect(onMySide(flags)).toBe(voices(won))
+                  // And once it is won, it says what happened.
+                  expect(onMySide(won)).toBe(voices(won))
+                }
+    })
+
+    it("has Kullberg waver one step before he is lost", () => {
+      expect([0, 1, 2, 3].map(kullbergAt)).toEqual([
+        "with",
+        "with",
+        "unsure",
+        "silent",
+      ])
+      expect(sides({ doubt: 0 })[1]!.title).not.toBe(
+        sides({ doubt: 1 })[1]!.title,
+      )
+    })
+
+    it("tells a threat apart from trust", () => {
+      expect(leanings(night("threatenedViviAndPertti"))).toMatchObject({
+        pertti: "held",
+        vivi: "held",
+      })
+      const let_go = night("threatenedViviAndPertti", "releasedViviAndPertti")
+      expect(leanings(let_go)).toMatchObject({ pertti: "with", vivi: "with" })
+    })
+
+    it("has nobody on the side of a keeper who lost the dawn", () => {
+      const lost = night("lostTheDawn")
+      expect(decided(lost)).toBe(true)
+      expect(voices(lost)).toBe(0)
+    })
+
+    it("gives every state words of its own", () => {
+      const titles = new Set<string>()
+      const whys = new Set<string>()
+      for (const flags of [
+        {},
+        { doubt: 1 },
+        { doubt: 2 },
+        { doubt: 3 },
+        { exposed: 1 },
+        { elseMarieIn: 1 },
+        { hold: 1 },
+        { exposed: 1, hold: 1 },
+        { hold: 1, released: 1 },
+      ] satisfies Flags[])
+        for (const { title, why } of sides(flags)) {
+          titles.add(title)
+          whys.add(why)
+        }
+      expect(titles.size).toBe(9)
+      expect(whys.size).toBe(12)
+    })
   })
 })

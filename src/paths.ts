@@ -17,6 +17,7 @@ const FLAGS = [
   "elseMarieFree",
   "elseMarieIn",
   "krona",
+  "lost",
   "objected",
   "placed",
   "proved",
@@ -80,8 +81,11 @@ const EVENTS = {
   exposedAgda: () => ({ exposed: 1 }),
   freedElseMarie: (flags) => ({ doubt: doubt(flags) + 1, elseMarieFree: 1 }),
   lostTestimony: (flags) => ({ doubt: doubt(flags) + 1 }),
-  /** The last testimony, where Kullberg gives up on the keeper for good. */
-  lostTheDawn: (flags) => ({ doubt: Math.max(DOUBTED, doubt(flags)) }),
+  /** The last testimony. With nothing proved, nobody has anything to stand on. */
+  lostTheDawn: (flags) => ({
+    doubt: Math.max(DOUBTED, doubt(flags)),
+    lost: 1,
+  }),
   objected: () => ({ objected: 1 }),
   releasedViviAndPertti: () => ({ released: 1 }),
   /** The meter that shows how hot it is has come up. */
@@ -131,15 +135,129 @@ export const suspected = ({ suspect }: Flags) =>
 /** Pertti and Vivi are still held to their promise by a threat. */
 export const forced = (flags: Flags) => !!flags.hold && !flags.released
 
+/**
+ * Who speaks up for the keeper when the police are on their way. Nobody does
+ * for a keeper who could not prove at dawn that Kallfors lied.
+ */
 export const standing = (flags: Flags) => ({
-  agda: !flags.exposed && !elseMarieLocked(flags),
-  kullberg: !doubted(flags),
-  pertti: forced(flags) || !flags.exposed,
-  vivi: forced(flags) || !flags.exposed,
+  agda: !flags.lost && !flags.exposed && !elseMarieLocked(flags),
+  kullberg: !flags.lost && !doubted(flags),
+  pertti: !flags.lost && (forced(flags) || !flags.exposed),
+  vivi: !flags.lost && (forced(flags) || !flags.exposed),
 })
 
 export const voices = (flags: Flags) =>
   Object.values(standing(flags)).filter(Boolean).length
+
+/** The guests who can speak up for the keeper, from the stove and outwards. */
+export const BENCH = ["agda", "kullberg", "pertti", "vivi"] as const
+
+export type Guest = (typeof BENCH)[number]
+
+/**
+ * Where someone stands, as far as the keeper can tell: with them, with them
+ * but only just, with them because of a threat, or not with them.
+ */
+export type Leaning = "held" | "silent" | "unsure" | "with"
+
+/** Those who make up their minds together, and what the keeper makes of it. */
+export type Side = {
+  leaning: Leaning
+  /** A few words for when it changes. */
+  title: string
+  who: readonly Guest[]
+  /** What the keeper has seen that says so. */
+  why: string
+}
+
+/** The dawn is over, and those who were going to speak have spoken. */
+export const decided = (flags: Flags) => !!flags.proved || !!flags.lost
+
+const kullbergsSide = (flags: Flags): Omit<Side, "who"> => {
+  // Proving at dawn that Kallfors lied takes one doubt away.
+  const left = DOUBTED + (decided(flags) ? 0 : 1) - doubt(flags)
+  if (left <= 0)
+    return {
+      leaning: "silent",
+      title: "Kullberg är inte på min sida",
+      why: "Kullberg tror inte att jag vet vad jag gör. Han tänker tiga när polisen kommer.",
+    }
+  if (left === 1 && !decided(flags))
+    return {
+      leaning: "unsure",
+      title: "Kullberg tvekar",
+      why: "Kullberg tvekar. Tappar jag bort mig en enda gång till tänker han tiga.",
+    }
+  return doubt(flags) > 0
+    ? {
+        leaning: "with",
+        title: "Kullberg är inte helt säker på mig",
+        why: "Kullberg har börjat titta bort när jag pratar, men än lyssnar han.",
+      }
+    : {
+        leaning: "with",
+        title: "Kullberg är på min sida",
+        why: "Kullberg lyssnar på mig. Han vill att någon annan ska reda ut det här.",
+      }
+}
+
+const agdasSide = (flags: Flags): Omit<Side, "who"> =>
+  flags.exposed
+    ? {
+        leaning: "silent",
+        title: "Agda är inte på min sida",
+        why: "Jag sa till direktören att Agda är Eisvogel. Hon säger ingenting för min skull efter det.",
+      }
+    : elseMarieLocked(flags)
+      ? {
+          leaning: "silent",
+          title: "Agda är inte på min sida",
+          why: "När direktören låste in Else-Marie tittade Agda på mig och inte på dörren. Så länge den är låst säger hon inte som jag.",
+        }
+      : {
+          leaning: "with",
+          title: "Agda är på min sida",
+          why: "Agda har suttit på översta bänken längre än jag har arbetat här. Hon litar på mig.",
+        }
+
+const theirSide = (flags: Flags): Omit<Side, "who"> =>
+  forced(flags)
+    ? {
+        leaning: "held",
+        title: "Vivi och Pertti gör som jag säger",
+        why: flags.exposed
+          ? "Jag hotade Vivi och Pertti, och sedan lämnade jag ut Agda. De säger som jag bara så länge de måste."
+          : "Jag hotade Vivi och Pertti. De säger som jag för att de måste, och inte för min skull.",
+      }
+    : flags.exposed
+      ? {
+          leaning: "silent",
+          title: "Vivi och Pertti är inte på min sida",
+          why: "Jag lämnade ut Agda till direktören. Vivi och Pertti litar inte på mig efter det.",
+        }
+      : {
+          leaning: "with",
+          title: "Vivi och Pertti är på min sida",
+          why: flags.hold
+            ? "Jag hotade Vivi och Pertti, men jag tog tillbaka det. Nu gör de som de själva vill, och de vill detsamma som jag."
+            : "Vivi och Pertti vet att jag kan tiga. De litar på mig.",
+        }
+
+/**
+ * Who would speak up for a keeper who proves at dawn that Kallfors lied. It
+ * goes by `standing`, which is what happens when the police come.
+ */
+export const sides = (flags: Flags): Side[] => [
+  { ...agdasSide(flags), who: ["agda"] },
+  { ...kullbergsSide(flags), who: ["kullberg"] },
+  { ...theirSide(flags), who: ["pertti", "vivi"] },
+]
+
+/** How many of the four that is. */
+export const onMySide = (flags: Flags) =>
+  sides(flags)
+    .filter(({ leaning }) => leaning !== "silent")
+    .reduce((sum, { who }) => sum + who.length, 0)
 
 export const ending = (flags: Flags): Ending => {
   if (voices(flags) < VOICES) return flags.exposed ? "swallow" : "accident"
@@ -170,3 +288,6 @@ export const crossroadText = (at: Crossroad, flags: Flags) =>
       ? "21:40 · Du gick ut mot rösten."
       : "21:40 · Du stannade där du var.",
   })[at]
+
+/** Whether that is as many as the police will listen to. */
+export const enough = (flags: Flags) => onMySide(flags) >= VOICES

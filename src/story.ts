@@ -1,11 +1,16 @@
 import {
   after,
+  BENCH,
   CROSSROADS,
   crossroadText,
+  decided,
   ENDINGS,
+  enough,
   GUESSES,
   isCrossroad,
   knownFlags,
+  onMySide,
+  sides,
   suspected,
   suspecting,
   SUSPECTS,
@@ -13,9 +18,12 @@ import {
   type Ending,
   type Flags,
   type Happening,
+  type Leaning,
+  type Side,
 } from "./paths.ts"
 import type Phaser from "phaser"
 import {
+  CHAPTERS,
   GAME_TITLE,
   NEXT_THURSDAY,
   THURSDAY,
@@ -147,7 +155,14 @@ import {
   type Aftermath,
   type Contradiction,
 } from "./testimony.ts"
-import { moments, Timeline, type Moment, type Who } from "./timeline.ts"
+import {
+  LAST,
+  moments,
+  Timeline,
+  type Moment,
+  type Part,
+  type Who,
+} from "./timeline.ts"
 
 /** What the swan has to say about being poked, in turn. */
 const SQUAWKS = ["KVACK!", "KVACK! KVACK!", "HSSSS!"]
@@ -384,6 +399,25 @@ const HASTE = 600
 
 /** How long answers take to come up, in ms, as in `.choices.is-arriving`. */
 const ARRIVAL = 320
+
+/** The question that is answered by who is on the keeper's side. */
+const SIDES = "Vem står på min sida?"
+
+/** A word for each way of leaning, under the face. */
+const LEANS: Record<Leaning, string> = {
+  held: "Måste",
+  silent: "Nej",
+  unsure: "Tvekar",
+  with: "Ja",
+}
+
+/** How they look at the keeper. */
+const FELT: Record<Leaning, Feeling> = {
+  held: "cold",
+  silent: "doubtful",
+  unsure: "uneasy",
+  with: "warm",
+}
 
 /** Seconds a toast takes to fade, as in `.ladles-toast.is-out`. */
 const TOAST_FADE = 0.4
@@ -709,6 +743,12 @@ export class Story {
   private taskLabel = ""
   private taskFocus: Point | null = null
   private toastUntil = 0
+  /** What the keeper last made of where each of the others stands. */
+  private leanings = sides({}).map(({ title }) => title)
+  /** Those who have changed their minds, and have yet to be shown. */
+  private swayed: Side[] = []
+  /** And what the apron said of them when it was last open. */
+  private sidesRead = this.leanings
   /** When the tip at the heat has been up long enough to be read. */
   private tipUntil = 0
   private ear: Ear | null = null
@@ -969,9 +1009,42 @@ export class Story {
       .replaceAll("{NAME}", this.name.toUpperCase())
   }
 
-  /** Notes something that the rest of the night depends on. */
-  happened(what: Happening) {
+  /**
+   * Notes something that the rest of the night depends on. With `tell` off,
+   * who it has swayed is not shown until the next thing happens.
+   */
+  happened(what: Happening, tell = true) {
     this.flags = after(this.flags, what)
+    if (tell) this.weigh()
+  }
+
+  /** Whether it matters yet who is on the keeper's side, and still can change. */
+  private get takesSides() {
+    const at = CHAPTERS.indexOf(this.chapter)
+    return at > 0 && at <= CHAPTERS.indexOf("dawn") && !decided(this.flags)
+  }
+
+  /** From here on it matters who is on the keeper's side, and the apron says. */
+  takeSides() {
+    this.journal.add("takes sides")
+    this.weigh()
+    // Whoever has changed their mind already says the same, with a face.
+    if (this.swayed.length === 0) this.toast("Att hålla reda på", SIDES)
+    this.updateCount(true)
+  }
+
+  /** Shows whoever has changed their mind about the keeper since last time. */
+  weigh() {
+    const before = this.leanings
+    const now = sides(this.flags)
+    this.leanings = now.map(({ title }) => title)
+    if (!this.takesSides) return
+    for (const [index, side] of now.entries()) {
+      if (side.title === before[index]) continue
+      this.journal.add(`side: ${side.who.join(" ")} ${side.leaning}`)
+      // A night that is being caught up with shows where it ended, in the apron.
+      if (!this.clockwork.virtual) this.swayed.push(side)
+    }
   }
 
   has(id: EntryId) {
@@ -1271,6 +1344,9 @@ export class Story {
   restore(saved: Omit<Run, "chapter" | "words"> & { words?: number }) {
     this.book = saved.book.filter((id) => id in ENTRIES)
     this.flags = knownFlags(saved.flags)
+    this.leanings = sides(this.flags).map(({ title }) => title)
+    this.sidesRead = this.leanings
+    this.swayed = []
     this.looked = new Map(
       Object.entries(saved.looked ?? {}) as [Speaker, number][],
     )
@@ -1380,6 +1456,15 @@ export class Story {
       toast.classList.add("is-out")
       if (time > this.toastUntil + TOAST_FADE) toast.hidden = true
     }
+    // One at a time, when there is no clue, tip, picture or sheet to read.
+    if (
+      this.swayed.length > 0 &&
+      toast.hidden &&
+      !this.root.querySelector(
+        ":is([data-tip], [data-closeup], [data-sheet], [data-unveiled]):not([hidden])",
+      )
+    )
+      this.sway(this.swayed.shift()!)
     for (const caption of this.captions) {
       if (!caption.at) continue
       const point = scene.project(caption.at.x, caption.at.y)
@@ -1536,10 +1621,30 @@ export class Story {
     button.classList.add("is-bump")
   }
 
+  /** Someone has changed their mind about the keeper. */
+  private sway({ leaning, title, who }: Side) {
+    const toast = $(this.root, "[data-toast]")
+    const shown = this.fill(title)
+    const feeling = FELT[leaning]
+    toast.innerHTML = `<div>${who.map(() => `<i data-leaning="${leaning}"><img alt=""></i>`).join("")}</div><small>${t(SIDES)}</small><span></span>`
+    for (const [index, image] of toast.querySelectorAll("img").entries())
+      image.src = this.face(who[index]!, feeling)
+    $(toast, "span").textContent = shown
+    toast.dataset.leaning = leaning
+    toast.hidden = false
+    toast.classList.remove("is-in", "is-out")
+    void toast.offsetWidth
+    toast.classList.add("is-in")
+    this.toastUntil = this.now + readingTime(shown)
+    this.buzz(leaning === "with" ? 20 : [30, 50, 30])
+    this.tell(shown, t(SIDES))
+  }
+
   private toast(label: string, text: string) {
     this.dropTip()
     const toast = $(this.root, "[data-toast]")
     const shown = this.fill(text)
+    delete toast.dataset.leaning
     toast.innerHTML = `<small></small><span></span><b>${t("Nytt i förklädet")}</b>`
     $(toast, "small").textContent = t(label)
     $(toast, "span").textContent = shown
@@ -1689,10 +1794,54 @@ export class Story {
     return sheet
   }
 
+  /**
+   * Who is on the keeper's side, as the first question in the apron. Closed, it
+   * shows their faces. Open, it says what the keeper has seen of each.
+   */
+  private sidesSection() {
+    const count = onMySide(this.flags)
+    const titles = sides(this.flags).map(({ title }) => title)
+    const box = html(
+      `<details class="book-section sides" data-sides data-enough="${enough(this.flags)}">
+        <summary><span>${t(SIDES)}</span><b class="book-count">${t("{count} av {all}", { all: BENCH.length, count })}</b><div class="sides-faces"></div></summary>
+        <p class="book-why">${t("Minst tre av dem måste säga som jag när polisen kommer.")}</p>
+        <ul></ul>
+      </details>`,
+    ) as HTMLDetailsElement
+    for (const { leaning, who, why } of sides(this.flags)) {
+      const faces = () =>
+        who.map((each) => {
+          const face = html(`<i data-leaning="${leaning}"><img alt=""></i>`)
+          $<HTMLImageElement>(face, "img").src = this.face(each, FELT[leaning])
+          return face
+        })
+      const row = html(
+        `<li data-leaning="${leaning}"><div></div><b>${t(LEANS[leaning])}</b><p></p></li>`,
+      )
+      $(row, "div").append(...faces())
+      $(row, "p").textContent = this.fill(why)
+      $(box, "ul").append(row)
+      $(box, ".sides-faces").append(...faces())
+    }
+    // It lies open when there are too few, and has a dot when it has changed.
+    const news = titles.some((title, index) => title !== this.sidesRead[index])
+    box.open = !enough(this.flags)
+    box.classList.toggle("has-new", news)
+    this.sidesRead = titles
+    $(box, "summary").addEventListener("click", () => {
+      sfx("click", 0.3)
+      for (const each of box.parentElement?.children ?? [])
+        if (each !== box && each instanceof HTMLDetailsElement)
+          each.open = false
+    })
+    return box
+  }
+
   private sheet() {
     const sheet = this.open("Förklädet", "<div data-book></div>")
     if (!sheet) return
     this.showBook(sheet, this.sought)
+    if (this.takesSides) $(sheet, "[data-book]").prepend(this.sidesSection())
     if (this.has("d2143")) {
       const back = html(
         `<button class="ui-button ui-tonal" type="button" data-dark-again>${t("Tillbaka till mörkret")}</button>`,
@@ -2465,17 +2614,17 @@ export class Story {
       )
     if (guesses % GUESSES === 0)
       await this.thought(
-        "Nu har jag gissat fel tre gånger, och det har märkts. Kullberg har börjat titta bort.",
+        "Nu har jag gissat fel tre gånger, och det har märkts.",
       )
   }
 
   /** The keeper knows something new. */
-  private async concluded(gives: EntryId) {
+  private async concluded(gives: EntryId, told = ENTRIES[gives].text) {
     this.about = ""
     this.setTask("")
     this.gain(gives, true)
     sfx("star", 0.5)
-    await this.thought(ENTRIES[gives].text)
+    await this.thought(told)
   }
 
   /** Has the player point someone out. */
@@ -2739,7 +2888,10 @@ export class Story {
     if (!sheet) return
     this.journal.add("> returns to the dark")
     $(sheet, ".sheet-card").classList.add("is-dark")
-    const known = (this.flags.placed ?? 0) as 0 | 1 | 2
+    // Nights from before Agda had a sitting of her own were through at two.
+    const known = this.has("yourPart")
+      ? LAST
+      : (Math.min(LAST, this.flags.placed ?? 0) as 0 | Part)
     this.darkRows(
       $(sheet, ".moments"),
       moments(this.book, known),
@@ -2751,12 +2903,13 @@ export class Story {
   }
 
   /** Has the player put someone behind every sound they can account for. */
-  async darkness(part: 1 | 2) {
+  async darkness(part: Part) {
     const prompt = WHOSE
     const timeline = new Timeline(moments(this.book, part), part)
     const sheet = $(this.root, "[data-sheet]")
-    this.sought = part === 1 ? "alibi" : "known"
+    this.sought = part === 1 ? "alibi" : part === 2 ? "dark" : "known"
     this.closeLine()
+    let skipped = false
     while (timeline.open.length > 0) {
       this.wonder(prompt)
       this.journal.add(`dark ${part}: ${timeline.open.map(({ id }) => id)}`)
@@ -2837,7 +2990,10 @@ export class Story {
       this.journal.add(`> places ${answer || "nobody"}`)
       sheet.hidden = true
       delete sheet.dataset.picking
-      if (answer === SKIPS) break
+      if (answer === SKIPS) {
+        skipped = true
+        break
+      }
       if (answer === ASKS) timeline.think()
       else if (!answer) {
         await this.freeLook({
@@ -2861,6 +3017,42 @@ export class Story {
     this.about = ""
     this.happened("placedPeople")
     this.setTask("")
+    if (part === LAST && !skipped) await this.relive(timeline.moments)
+  }
+
+  /**
+   * The dark once more, from first to last, now that there is someone behind
+   * every sound in it. Each is heard from where it came.
+   */
+  private async relive(all: Moment[]) {
+    const dark = $(this.root, "[data-dark]").dataset.dark as Dark | undefined
+    // Only what the clock and the date say goes back, not the night itself.
+    const clock = $(this.root, "[data-clock]")
+    const date = $(this.root, "[data-date]")
+    const now = { clock: clock.textContent, date: date.textContent }
+    this.journal.add("the dark, as it was")
+    this.dark("black")
+    date.textContent = t(THURSDAY)
+    await this.wait(500)
+    for (const moment of all) {
+      const heard = this.fill(ROWS[moment.id] ?? ENTRIES[moment.id].title)
+      const [time] = /^\d\d:\d\d/.exec(heard) ?? []
+      if (time) clock.textContent = time
+      // A night that is being caught up with has no time to listen.
+      if (!this.clockwork.virtual) void this.echo(moment)
+      this.journal.add(`dark: ${moment.id} was ${moment.who}`)
+      this.meet(`dark: ${moment.id}`)
+      await this.captioned(
+        `${heard} · ${this.nameOf(moment.who, "line")}`,
+        null,
+        1500,
+        "sound",
+      )
+    }
+    await this.wait(400)
+    clock.textContent = now.clock
+    date.textContent = now.date
+    this.dark(dark ?? "none")
   }
 
   private shortName(id: Speaker) {
@@ -2879,6 +3071,8 @@ export class Story {
     hint: string,
     /** Good ideas that prove nothing yet, and what to say of them. */
     hunches: Partial<Record<EntryId, string>> = {},
+    /** How the keeper says it to themselves, when not as the apron does. */
+    told?: string,
   ) {
     const deduction = new Deduction(
       first,
@@ -2914,7 +3108,7 @@ export class Story {
         : this.guessed(UNFIT[result.kind]))
       if (result.hint) await this.thought(hint)
     }
-    await this.concluded(gives)
+    await this.concluded(gives, told)
   }
 
   private async remember(ids: EntryId[]) {
@@ -3497,11 +3691,21 @@ export class Story {
   async caption(text: string, at: Point | null, ms = 2400, kind = "sound") {
     this.journal.add(`${kind}: ${text}`)
     this.meet(`${kind}: ${text}`)
-    this.said.add({ kind: "sound", text: this.fill(text), who: null })
-    this.tell(this.fill(text))
+    await this.captioned(this.fill(text), at, ms, kind)
+  }
+
+  /** A caption whose words are in the player's language already. */
+  private async captioned(
+    shown: string,
+    at: Point | null,
+    ms: number,
+    kind: string,
+  ) {
+    this.said.add({ kind: "sound", text: shown, who: null })
+    this.tell(shown)
     for (const old of this.captions) old.element.classList.add("is-gone")
     const element = html(`<div class="caption" data-kind="${kind}"></div>`)
-    element.textContent = this.fill(text)
+    element.textContent = shown
     element.style.setProperty("--letters", `${element.textContent.length}`)
     if (!at) {
       element.style.left = "50%"
@@ -3511,7 +3715,7 @@ export class Story {
     const caption = { at, element }
     this.captions.push(caption)
     this.frameUpdate()
-    await this.wait(Math.max(ms, glance(this.fill(text))))
+    await this.wait(Math.max(ms, glance(shown)))
     element.classList.add("is-gone")
     void this.clockwork.wait(600).then(() => {
       element.remove()

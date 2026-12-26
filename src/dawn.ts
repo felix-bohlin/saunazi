@@ -2,6 +2,7 @@ import { introduced, remark } from "./namesake.ts"
 import { bun } from "./art.ts"
 import { FRIDAY, NEXT_THURSDAY } from "./chapters.ts"
 import {
+  BENCH,
   ending,
   forced,
   elseMarieLocked,
@@ -25,8 +26,6 @@ import {
 import { aWeekLater, onRecord, type Dawn } from "./thursday.ts"
 import { accident, empty, swim, unheard } from "./unheard.ts"
 import type { Remark } from "./story.ts"
-
-const BENCH = ["agda", "kullberg", "pertti", "vivi"] as const
 
 export const dawn = async (ctx: Ctx) => {
   const { scene, story } = ctx
@@ -334,7 +333,7 @@ export const dawn = async (ctx: Ctx) => {
       {
         at: 3,
         // That Tommy gave the answer by chance says whose code it was.
-        evidence: ["agdaCode", "countersign"],
+        evidence: ["eisvogel", "agdaCode", "countersign"],
         run: () => story.thought(hush),
       },
       {
@@ -462,6 +461,11 @@ export const dawn = async (ctx: Ctx) => {
     ["scared", "angry"],
   )
   await story.wait(1000)
+  // Nobody can stand behind a keeper who has shown them nothing.
+  if (story.flags.lost) {
+    await unheard(ctx)
+    return
+  }
   const speakers = standing(story.flags)
   const held = forced(story.flags)
   if (speakers.pertti) await story.say("pertti", "Jag.", "stern")

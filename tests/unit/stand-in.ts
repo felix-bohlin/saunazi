@@ -187,6 +187,10 @@ export class StandIn implements Telling {
     this.flags = after(this.flags, what)
   }
 
+  takeSides() {}
+
+  weigh() {}
+
   mark(at: Crossroad) {
     const { flags, name } = this
     this.marks.set(at, { book: [...this.book], flags, name })

@@ -22,8 +22,16 @@ describe("Timeline", () => {
     expect(timeline.open).toEqual([])
   })
 
-  it("has the first part in place in the second, and ends with the keeper", () => {
-    const timeline = new Timeline(moments(HEARD, 2), 2)
+  it("asks only about Agda once she is found out", () => {
+    const heard: EntryId[] = [...HEARD, "d2138", "d2141"]
+    const timeline = new Timeline(moments(heard, 2), 2)
+    expect(timeline.placed.get("d2131")).toBe("pertti")
+    expect(timeline.open.map(({ id }) => id)).toEqual(["d2138", "d2141"])
+    expect(timeline.place(["agda", "agda"])).toBe(0)
+  })
+
+  it("has the parts before it in place in the last, and ends with the keeper", () => {
+    const timeline = new Timeline(moments(HEARD, 3), 3)
     expect(timeline.placed.get("d2131")).toBe("pertti")
     expect(timeline.open.map(({ who }) => who)).toEqual([
       "tommy",
@@ -56,7 +64,7 @@ describe("Timeline", () => {
 
   it("takes either of two who walked together", () => {
     for (const who of ["kallfors", "tommy"] as const) {
-      const timeline = new Timeline(moments(["d2134"], 2), 2)
+      const timeline = new Timeline(moments(["d2134"], 3), 3)
       expect(timeline.place([who, "keeper"])).toBe(0)
       expect(timeline.placed.get("d2134")).toBe(who)
     }
