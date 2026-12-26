@@ -217,7 +217,7 @@ const agdasSide = (flags: Flags): Omit<Side, "who"> =>
       : {
           leaning: "with",
           title: "Agda är på min sida",
-          why: "Agda har suttit här varje torsdag sedan 1932. Hon litar på mig.",
+          why: "Agda har suttit på översta bänken längre än jag har arbetat här. Hon litar på mig.",
         }
 
 const theirSide = (flags: Flags): Omit<Side, "who"> =>

@@ -2,6 +2,7 @@ import { introduced, remark } from "./namesake.ts"
 import { bun } from "./art.ts"
 import { FRIDAY, NEXT_THURSDAY } from "./chapters.ts"
 import {
+  BENCH,
   ending,
   forced,
   elseMarieLocked,
@@ -25,8 +26,6 @@ import {
 import { aWeekLater, onRecord, type Dawn } from "./thursday.ts"
 import { accident, empty, swim, unheard } from "./unheard.ts"
 import type { Remark } from "./story.ts"
-
-const BENCH = ["agda", "kullberg", "pertti", "vivi"] as const
 
 export const dawn = async (ctx: Ctx) => {
   const { scene, story } = ctx

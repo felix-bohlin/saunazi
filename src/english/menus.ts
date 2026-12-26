@@ -183,8 +183,8 @@ export const MENUS: Record<string, string> = {
   "Kullberg tror inte att jag vet vad jag gör. Han tänker tiga när polisen kommer.":
     "Kullberg doesn’t believe I know what I am doing. He means to keep quiet when the police come.",
   "Agda är på min sida": "Agda stands with me",
-  "Agda har suttit här varje torsdag sedan 1932. Hon litar på mig.":
-    "Agda has sat here every Thursday since 1932. She trusts me.",
+  "Agda har suttit på översta bänken längre än jag har arbetat här. Hon litar på mig.":
+    "Agda has sat on the top bench for longer than I have worked here. She trusts me.",
   "Agda är inte på min sida": "Agda does not stand with me",
   "När direktören låste in Else-Marie tittade Agda på mig och inte på dörren. Så länge den är låst säger hon inte som jag.":
     "When the Director locked Else-Marie in, Agda looked at me and not at the door. As long as it is locked, she won’t say what I say.",
