@@ -397,8 +397,8 @@ body {
   background: radial-gradient(
     circle at var(--lx, 50%) var(--ly, 60%),
     transparent 0,
-    transparent 12%,
-    rgb(2 3 8 / 0.88) 26%,
+    transparent calc(var(--unit, 3px) * 20),
+    rgb(2 3 8 / 0.88) calc(var(--unit, 3px) * 40),
     rgb(2 3 8 / 0.96) 100%
   );
 }

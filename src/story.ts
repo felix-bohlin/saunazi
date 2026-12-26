@@ -1397,10 +1397,12 @@ export class Story {
       caption.element.style.left = this.within(caption.element, point.x)
       caption.element.style.top = `${Math.min(80, Math.max(12, point.y * 100))}%`
     }
-    const keeper = scene.position("keeper")
-    if (keeper) {
-      const point = scene.project(keeper.x, keeper.y - 12)
+    const light = scene.lanternLight
+    if (light) {
+      const point = scene.project(light.x, light.y)
       const dark = $(this.root, "[data-dark]")
+      const unit = dark.clientWidth / scene.viewWidth
+      dark.style.setProperty("--unit", `${unit}px`)
       dark.style.setProperty("--lx", `${point.x * 100}%`)
       dark.style.setProperty("--ly", `${point.y * 100}%`)
     }
