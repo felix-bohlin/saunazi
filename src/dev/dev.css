@@ -371,3 +371,26 @@ article details[open] summary {
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+/* A sound to tap, how loud and long it is, and a recording to try for it. */
+.sounds {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.sound {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+
+.sound > .value {
+  color: var(--ui-text);
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+h3 {
+  font-size: 1rem;
+}

@@ -522,6 +522,7 @@ export const ch5 = async (ctx: Ctx) => {
   }
   await story.radio(
     "Det här är Radiotjänst. Klockan är tre. Ångaren Birgitta har kommit loss, och klockan sex stängs Liljeholmsbron så att trafiken kan komma i gång igen.",
+    true,
   )
   await story.thought(
     "Mannen vid stegen letade efter Eisvogel, en stammis som svarar något om tre skopor. Det gjorde ju Tommy varje torsdag.",
@@ -542,11 +543,26 @@ export const ch5 = async (ctx: Ctx) => {
   await story.freeLook({ button: "Börja fråga" })
   const people = ["Pertti", "Vivi", "Kullberg", "Kallfors", "Agda"]
   const left = [...people]
+  /** Agda has been asked while Kallfors could hear, and has put it off. */
+  let putOff = false
   while (left.includes("Agda") || left.length > 2) {
+    const asked = left.filter(
+      (person) => person !== "Agda" || !putOff || !left.includes("Kallfors"),
+    )
     const pick =
-      left[await story.choose(left.map((person) => `Fråga ${person}`))]
-    left.splice(left.indexOf(pick ?? ""), 1)
+      asked[await story.choose(asked.map((person) => `Fråga ${person}`))]
     await story.say("keeper", "Får jag kasta på?", "calm")
+    // He bought that answer, so she does not give it where he can hear it.
+    if (pick === "Agda" && left.includes("Kallfors")) {
+      putOff = true
+      await story.say(
+        "agda",
+        "Fråga direktörn först, lilla vän. Han har ju regler för allt.",
+        "sly",
+      )
+      continue
+    }
+    left.splice(left.indexOf(pick ?? ""), 1)
     if (pick === "Pertti") await story.say("pertti", "Ja.", "stern")
     if (pick === "Vivi")
       await story.say("vivi", "Om du måste. Det brukar du ju göra.", [
@@ -564,6 +580,14 @@ export const ch5 = async (ctx: Ctx) => {
       await story.narrate(
         "Han svarar snabbt, som om han hade väntat på frågan.",
       )
+      await story.say(
+        "kallfors",
+        "Ni får ursäkta mig. Det är värmen, och hjärtat.",
+        ["uneasy", "tired"],
+      )
+      void story.walk("kallfors", floor(300))
+      await story.wait(900)
+      scene.remove("kallfors")
     }
     if (pick === "Agda") {
       await story.say("agda", "Tre skopor, inte fler,‖ lilla vän.", [
@@ -578,14 +602,6 @@ export const ch5 = async (ctx: Ctx) => {
       story.gain("agdaAnswers")
     }
   }
-  await story.say(
-    "kallfors",
-    "Ni får ursäkta mig. Det är värmen, och hjärtat.",
-    ["uneasy", "tired"],
-  )
-  void story.walk("kallfors", floor(300))
-  await story.wait(900)
-  scene.remove("kallfors")
   await story.who(
     "Vem hittade på koden?",
     ["agda", "kullberg", "pertti", "vivi"],
@@ -804,6 +820,7 @@ export const ch6 = async (ctx: Ctx) => {
   })
   await story.radio(
     "Klockan är fem. Om en timme stängs Liljeholmsbron. Polisen är underrättad.",
+    true,
   )
   await story.narrate(
     "De andra har somnat i värmen. Till och med Perttis snarkningar går kort, kort, långt. Du har en timme på dig.",
@@ -813,7 +830,7 @@ export const ch6 = async (ctx: Ctx) => {
       "Pertti och Vivi har satt sig så långt från dig som de kan. Agda är vaken och sitter med händerna i knät. Stickningen har hon lagt undan.",
     )
   await story.thought(
-    "Nu är det bara en sak kvar. Vem var det i träskor som gick med Tommy till stegen?",
+    "Nu är det bara en sak kvar. Kallfors ljög om var han satt, men en lögn räcker inte för polisen. Vem var det i träskor som gick med Tommy till stegen?",
   )
   const PLACES = [
     "Träskostället",
