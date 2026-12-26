@@ -448,16 +448,24 @@ test("the blue light across the bay is seen for as long as it is told of", async
   if (info.project.name === "phone")
     await page.setViewportSize({ height: 682, width: 402 })
   await page.goto("/?from=ch5&auto&speed=12")
-  const dark = page.locator("[data-dark]")
-  await expect(dark).toHaveAttribute("data-dark", "city", { timeout: 50_000 })
+  await expect(page.locator("[data-dark]")).toBeAttached()
+  // It stops there by itself, as the line could be gone before anyone asks.
   await page.evaluate(() => {
     const { story } = (
-      window as unknown as { ladles: { story: { auto: boolean } } }
+      window as unknown as {
+        ladles: { story: { auto: boolean; dark(mode: string): void } }
+      }
     ).ladles
-    story.auto = false
+    const dark = story.dark.bind(story)
+    story.dark = (mode) => {
+      if (mode === "city") story.auto = false
+      dark(mode)
+    }
   })
   const line = page.locator("[data-panel]")
-  await expect(line).toContainText("Agda är nära att vinka.")
+  await expect(line).toContainText("Agda är nära att vinka.", {
+    timeout: 50_000,
+  })
   const seen = () =>
     page.evaluate(() => {
       const { game, scene } = (
