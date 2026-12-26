@@ -339,6 +339,7 @@ test("someone who shares a name with a guest is told apart from them", async ({
   await expect(name).toHaveText("Tommy")
 
   await page.goto("/?from=22:00&name=Tommy&auto&speed=12")
+  await page.waitForFunction(() => "ladles" in window)
   const lines = () =>
     page.evaluate(() =>
       (

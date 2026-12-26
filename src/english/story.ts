@@ -1638,6 +1638,12 @@ export const STORY: Record<string, string> = {
     "Just don’t jump off the roof, dear.",
   "Imponerande. Hur många armhävningar blir det?":
     "Impressive. How many push-ups does that take?",
+  "Det är ju du! Du som spelar i Skuggorna!":
+    "It’s you! You play in Skuggorna!",
+  "Kan du skriva din autograf på stickningen, lilla vän?":
+    "Could you sign my knitting, dear?",
+  "Jag har alla era skivor. Två av varje.":
+    "I have all your records. Two of each.",
   "Dobro veče! Baš mi je drago što te vidim!":
     "Dobro veče! Baš mi je drago što te vidim!",
   "Dobro nam došla, zvijezdo naša!": "Dobro nam došla, zvijezdo naša!",

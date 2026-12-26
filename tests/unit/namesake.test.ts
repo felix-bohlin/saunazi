@@ -59,6 +59,7 @@ describe("welcome", () => {
     expect(first("Amar")).toContain("trettio")
     expect(first("Kris")).toContain("ringt")
     expect(first("Filip")).toContain("fallskärmsjägare")
+    expect(first("Jokke")).toContain("Skuggorna")
     for (const name of ["Zvjezda", "Zvjezdana", "Zvezdana"])
       expect(first(name), name).toContain("Dobro veče")
   })
@@ -88,6 +89,7 @@ describe("welcome", () => {
       "Amar",
       "Kris",
       "Filip",
+      "Jokke",
       "Zvjezda",
     ])
       for (const { text } of welcome(name)) expect(text).not.toContain(name)
