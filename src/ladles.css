@@ -2939,40 +2939,6 @@ span.book-icon {
   background: #ffe1c4;
 }
 
-.dialog[data-feeling="scared"] .dialog-face {
-  animation: sweat 0.09s steps(2) 6;
-}
-
-.dialog[data-feeling="angry"] .dialog-face {
-  animation: outburst 0.24s ease-out;
-}
-
-.dialog[data-feeling="surprised"] .dialog-face {
-  animation: startle 0.26s ease-out;
-}
-
-.dialog.is-sweating .dialog-face {
-  animation: sweat 0.5s steps(2) infinite;
-}
-
-@keyframes outburst {
-  40% {
-    transform: scale(1.14) rotate(-3deg);
-  }
-}
-
-@keyframes startle {
-  35% {
-    transform: translateY(-0.3rem);
-  }
-}
-
-@keyframes sweat {
-  50% {
-    transform: translateX(1px);
-  }
-}
-
 /* The dark, to go back to. */
 .sheet-card.is-dark {
   background: #0a0d18;
@@ -3072,12 +3038,6 @@ span.book-icon {
 
 .moment-actions .ui-primary {
   flex: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dialog:is(.is-sweating, [data-feeling]) .dialog-face {
-    animation: none;
-  }
 }
 
 @media (max-height: 30rem) and (orientation: landscape) {
