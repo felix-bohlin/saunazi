@@ -55,7 +55,7 @@ describe("welcome", () => {
     expect(first("andreas")).toContain("Tesla")
     expect(first("Ida Berg")).toContain("stilig")
     expect(first("JULIA")).toContain("hund")
-    expect(first("Ulf")).toContain("gnissliga leksaker")
+    expect(first("Ulf")).toContain("pipande leksaker")
     expect(first("Amar")).toContain("trettio")
     expect(first("Kris")).toContain("ringt")
     expect(first("Filip")).toContain("fallskärmsjägare")

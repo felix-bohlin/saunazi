@@ -35,7 +35,7 @@ export const recap = (chapter: Chapter, flags: Flags): string[] =>
       "Else-Marie låg gömd under däcket och hörde en man säga: ”Ruhig, Herr Empsson.”",
       "Kullberg har sålt ett tips om att någon som kallas Eisvogel svarar något om tre skopor.",
       flags.elseMarieIn
-        ? "Du tog med Else-Marie in som vittne, och nu sitter hon inlåst i omklädningsrummet."
+        ? "Du tog in Else-Marie som vittne, och nu sitter hon inlåst i omklädningsrummet."
         : "Du gömde Else-Marie, så de andra vet inte att hon är här.",
     ],
     ch6: [

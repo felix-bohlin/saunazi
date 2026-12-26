@@ -147,6 +147,7 @@ import {
   Testimony,
   type Aftermath,
   type Contradiction,
+  type Heard,
 } from "./testimony.ts"
 import { moments, Timeline, type Moment, type Who } from "./timeline.ts"
 
@@ -220,6 +221,14 @@ const NEARLY = {
   elsewhere: "Det är sant, men det biter bättre på något annat som sägs här.",
   near: "Det säger något om {who}, men det motbevisar inte det här.",
   said: "Det har jag redan sagt, och det räckte inte.",
+}
+
+/** What to think of a statement after a miss, for those who are helped. */
+const MISSES: Record<Heard, string> = {
+  lie: "Det är något konstigt med det här, men det var inte det jag visade som avslöjar det.",
+  nothing:
+    "Det där stämmer nog. Jag får leta efter lögnen i något annat som sägs.",
+  weak: "Det här går kanske att ifrågasätta, men det avgör ingenting. Den stora lögnen är något annat som sägs.",
 }
 
 const COUNTED =
@@ -598,17 +607,6 @@ const startCard = (kind: "cover" | "menu", actions: string) =>
     </header>
     <div class="start-dock">${actions}<div class="start-asides">${soundSwitch()}${otherLanguage()}</div></div>
   </div>`
-
-/** Who is in the credits: those the player meets before anything happens. */
-const CREDITED: Speaker[] = [
-  "agda",
-  "tommy",
-  "kallfors",
-  "kullberg",
-  "pertti",
-  "vivi",
-  "gunde",
-]
 
 /** How high each of them speaks, where 1 is the keeper. */
 const VOICES: Record<Speaker, number> = {
@@ -1400,10 +1398,12 @@ export class Story {
       caption.element.style.left = this.within(caption.element, point.x)
       caption.element.style.top = `${Math.min(80, Math.max(12, point.y * 100))}%`
     }
-    const keeper = scene.position("keeper")
-    if (keeper) {
-      const point = scene.project(keeper.x, keeper.y - 12)
+    const light = scene.lanternLight
+    if (light) {
+      const point = scene.project(light.x, light.y)
       const dark = $(this.root, "[data-dark]")
+      const unit = dark.clientWidth / scene.viewWidth
+      dark.style.setProperty("--unit", `${unit}px`)
       dark.style.setProperty("--lx", `${point.x * 100}%`)
       dark.style.setProperty("--ly", `${point.y * 100}%`)
     }
@@ -1478,10 +1478,14 @@ export class Story {
     if (mode === "blackout") this.music("none")
   }
 
-  /** What is played under it all, and how tense it is, from 0 to 3. */
+  /**
+   * What is played under it all, and how tense it is, from 0 to 3. The night
+   * is uneasy from when the light has been out until the first chapter.
+   */
   music(mood: Mood, stakes = 0) {
-    this.mood = mood
-    playMusic(mood, stakes)
+    const fresh = this.chapter === "prologue" && this.has("d2143")
+    this.mood = mood === "night" && fresh ? "uneasy" : mood
+    playMusic(this.mood, stakes)
   }
 
   /** Everything is quiet for a moment, for what comes after it to be heard. */
@@ -1770,8 +1774,7 @@ export class Story {
             menuFold(
               t("Statistik"),
               `<p>${t(COUNTED)}</p>${asksNotTo() ? `<p>${t(DECLINED)}</p>` : ""}${menuSwitch("counted", t("Dela hur det går"))}`,
-            ) +
-            menuRow("credits", t("Om spelet"), true),
+            ),
         )}
       </div>`
     // Or the next key would press the button that opened it once more.
@@ -1863,10 +1866,6 @@ export class Story {
       drawer.close()
       this.askRestart(() => this.startOver())
     })
-    $(drawer, "[data-credits]").addEventListener("click", () => {
-      drawer.close()
-      this.credits()
-    })
     $(drawer, "[data-lines]").addEventListener("click", () => {
       drawer.close()
       this.readBack()
@@ -1888,29 +1887,6 @@ export class Story {
   private startOver() {
     saves.forget()
     location.href = location.pathname
-  }
-
-  /** What the game is made of. */
-  private credits() {
-    this.open(
-      "Om spelet",
-      `<div class="credits">
-        <b class="credits-title">${t(GAME_TITLE)}</b>
-        <p>${escape(t("Ett mord på Hornstulls Bad & Bastu"))}</p>
-        <h3>${t("I bastun")}</h3>
-        <ul class="credits-cast">${CREDITED.map(
-          (id) =>
-            `<li><img alt="" src="${this.face(id)}" style="--who: ${PEOPLE[id].color}"><b>${t(PEOPLE[id].name)}</b></li>`,
-        ).join("")}</ul>
-        <p>${t("Svanen spelar sig själv.")}</p>
-        <h3>${t("Gjort med")}</h3>
-        <p>Phaser · opui</p>
-        <h3>${t("Musik")}</h3>
-        <p>VSCO 2 CE · VCSL</p>
-        <h3>${t("Typsnitt")}</h3>
-        <p>Literata · Courier Prime · Jersey 20</p>
-      </div>`,
-    )
   }
 
   /** Shows what has been said lately, with the latest at the bottom. */
@@ -2412,12 +2388,7 @@ export class Story {
           outcome.misses > 1 ? "angry" : "doubtful",
         )
         if (outcome.kind === "lost") return lose()
-        if (outcome.doubtful !== undefined)
-          await this.thought(
-            outcome.doubtful
-              ? "Det är något konstigt med det här, men det var inte det jag visade som avslöjar det."
-              : "Det där stämmer nog. Jag får leta efter lögnen i något annat som sägs.",
-          )
+        if (outcome.heard) await this.thought(MISSES[outcome.heard])
         if (turn.counts) await warn()
       } else {
         this.stats.missed("near")
@@ -2735,17 +2706,21 @@ export class Story {
           `<div class="moment"><button class="moment-heard" type="button"></button><button class="moment-who" type="button"></button></div>`,
         )
         const text = ROWS[moment.id] ?? ENTRIES[moment.id].title
-        const name = id ? this.nameOf(id, "line") : t("Vem?")
         row.dataset.moment = moment.id
         row.classList.toggle("is-placed", !open && !!id)
-        $(row, ".moment-heard").textContent = this.fill(text)
+        const [, at, heard] =
+          /^(?:(\d\d:\d\d) )?(.*)$/.exec(this.fill(text)) ?? []
+        $(row, ".moment-heard").append(
+          ...(at ? [html(`<time>${at}</time>`), " "] : []),
+          Object.assign(document.createElement("span"), { textContent: heard }),
+        )
         $(row, ".moment-heard").addEventListener(
           "click",
           () => void this.echo(moment),
         )
         const slot = $<HTMLButtonElement>(row, ".moment-who")
         slot.disabled = !open
-        slot.textContent = name
+        slot.textContent = id ? this.calls(id) : t("Vem?")
         if (id) slot.prepend(this.icon(id))
         return row
       }),
@@ -2821,12 +2796,7 @@ export class Story {
       )) {
         const id = button.dataset.person as Who
         button.prepend(this.icon(id))
-        $(button, "span").textContent =
-          id === "kallfors"
-            ? "Kallfors"
-            : id === "keeper"
-              ? t("Jag")
-              : this.shortName(id)
+        $(button, "span").textContent = this.calls(id)
         button.addEventListener("click", () => {
           picked[at] = id
           sfx("click", 0.4)
@@ -2880,6 +2850,11 @@ export class Story {
     this.about = ""
     this.happened("placedPeople")
     this.setTask("")
+  }
+
+  /** What the keeper calls people when placing them in the dark. */
+  private calls(id: Who) {
+    return id === "keeper" ? t("Jag") : this.shortName(id)
   }
 
   private shortName(id: Speaker) {
@@ -3200,11 +3175,11 @@ export class Story {
     this.scene.closeUp = at === "gunde" || at === "everyone" ? null : at
   }
 
-  /** Turns whoever speaks towards whom they speak to. */
+  /** Turns whoever speaks towards whom they speak to, and the keeper back. */
   private faceWhom(who: Speaker, text: string, to?: Listener) {
     if (who === "gunde") return
-    const way = this.talk.say(who, text, this.scene.people(), to)
-    if (way) this.scene.turn(way, who)
+    for (const { id, way } of this.talk.say(who, text, this.scene.people(), to))
+      this.scene.turn(way, id)
   }
 
   /**
@@ -4140,7 +4115,6 @@ export class Story {
         </div>
         <footer class="sheet-foot end-foot">
           <button class="ui-button ui-tonal" type="button" data-again>${t("Börja om från början")}</button>
-          <button class="ui-button ui-tonal" type="button" data-credits>${t("Om spelet")}</button>
         </footer>
       </div>`
     $(screen, "[data-heading]").textContent = t(ENDINGS[result])
@@ -4161,7 +4135,6 @@ export class Story {
       seen.length === Object.keys(ENDINGS).length
     this.showBook(screen, undefined)
     $(screen, "[data-again]").addEventListener("click", () => this.startOver())
-    $(screen, "[data-credits]").addEventListener("click", () => this.credits())
     return new Promise<Crossroad>((resolve) => {
       for (const at of CROSSROADS) {
         const row = document.createElement("p")
