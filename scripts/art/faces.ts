@@ -521,7 +521,9 @@ export const drawFace = (name: string, feeling: Feeling, shape: Shape) => {
       mouth(pen, shape === "blink" ? "rest" : shape)
     },
   })
-  return drawn.crop(WINDOW.x + 1, WINDOW.y, FACE, FACE)
+  // A peak needs the room that others have in front of them.
+  const peak = kit.look.hat === "cap" ? 1 : 0
+  return drawn.crop(WINDOW.x + peak, WINDOW.y, FACE, FACE)
 }
 
 /** Everyone, one to a row, with every feeling and what the mouth does then. */
