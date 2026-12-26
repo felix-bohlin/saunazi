@@ -94,9 +94,6 @@ export const ch4 = async (ctx: Ctx) => {
     "Hon har legat här under hela kvällen, badmästarn! Rakt under oss, med en filt och en termos!",
     "surprised",
   )
-  // The coffee is hot, and for once she is easy to understand.
-  await story.outburst("elseMarie", "AJ, FAN, VAD HETT!")
-  await story.stillness(800)
   await story.say(
     "elseMarie",
     "Kaffet er godt. Det er mer än man kan säga om dikterna.",
@@ -806,11 +803,13 @@ export const ch5 = async (ctx: Ctx) => {
   else await story.wait(900)
   story.dark("city")
   await story.wait(700)
-  scene.flashBlue(SPOT.ladder.x + 54, 156, 2800)
+  scene.turn("right", "agda", "keeper")
+  scene.signalBlue(1)
   await story.narrate(
     "Långt ute på isen blinkar ett blått ljus till. Agda är nära att vinka.",
     "everyone",
   )
+  scene.setBlueLamp(false)
   if (elseMarieLocked(story.flags))
     await story.say(
       "agda",

@@ -408,6 +408,14 @@ const deckLamp = make(9, 7, (c) => {
 
 const stoneGlow = softGlow(48, 36, "#ff8a3a", 1.4)
 const lampGlow = softGlow(32, 32, "#ffcf7a", 1.8)
+/** The lamp itself is a few pixels, bright enough to be found in the dark. */
+const blueGlow = (() => {
+  const c = softGlow(23, 23, "#3f74ff", 1.3)
+  c.rect(10, 9, 3, 5, "#8fb4ff")
+  c.rect(9, 10, 5, 3, "#8fb4ff")
+  c.rect(10, 10, 3, 3, "#f2f7ff")
+  return c
+})()
 const smallGlow = softGlow(9, 9, "#ffcf7a", 1.3)
 const redGlow = softGlow(7, 7, "#ff4b4b", 1.2)
 const pixel = make(1, 1, (c) => c.set(0, 0, "#ffffff"), false)
@@ -1323,6 +1331,7 @@ export const propFrames = (): Frame[] => [
     canvas: fireFrame(frame),
     name: `fire_${frame}`,
   })),
+  { canvas: blueGlow, name: "glow_blue" },
   { canvas: lampGlow, name: "glow_lamp" },
   { canvas: redGlow, name: "glow_red" },
   { canvas: smallGlow, name: "glow_small" },

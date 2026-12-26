@@ -1192,7 +1192,6 @@ export const STORY: Record<string, string> = {
     "Ein Buchhalter! Ein Dichter! Hundertdreiundvierzig Donnerstage! Wie sollte ich das wissen?!",
   "HERREGUD, VAD DET BRÄNNER!": "GOOD GOD, THAT BURNS!",
   "JAG KOKAR JU, FÖR TUSAN!": "I’M BOILING, DAMN IT!",
-  "AJ, FAN, VAD HETT!": "OH GOD, OW, THAT’S HOT!",
   "MEN DET ÄR JU MORSE ALLTIHOP!": "BUT THE WHOLE THING IS MORSE!",
   "KASTA PÅ!": "THROW WATER!",
   "Kasta på!": "Throw water!",

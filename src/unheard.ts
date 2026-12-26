@@ -101,10 +101,11 @@ export const swim = async (
   }
   story.dark("city")
   await story.wait(600)
-  scene.flashBlue(SPOT.ladder.x + 54, 156, 2800)
+  scene.signalBlue(2)
   await story.narrate(
     "På andra sidan fjärden blinkar ett blått ljus två gånger. Ingen vet hur gammal hon är, men simma kan hon.",
   )
+  scene.setBlueLamp(false)
   story.dark("none")
 }
 
