@@ -98,6 +98,7 @@ import {
   playMusic,
   sfx,
   siren,
+  tuneWireless,
   slam,
   setMusicVolume,
   setSoundVolume,
@@ -113,7 +114,7 @@ import {
   shoutFrame,
   type Shouter,
 } from "./shouts.ts"
-import { isCounted, setCounted, Stats } from "./stats.ts"
+import { asksNotTo, isCounted, setCounted, Stats } from "./stats.ts"
 import { Steam } from "./steam.ts"
 import type { MoveKind, Run } from "./tape.ts"
 import {
@@ -201,6 +202,9 @@ const NEARLY = {
 
 const COUNTED =
   "Vad du väljer och var du kör fast skickas till den som gör spelet, liksom fel och det du skriver under ”Något är fel här”. Inget namn skickas, och allt raderas efter 90 dagar."
+
+const DECLINED =
+  "Din webbläsare ber om att inte bli räknad, så ingenting skickas härifrån."
 
 /** What the player answers when they want help rather than to pick. */
 const ASKS = "?"
@@ -292,12 +296,49 @@ const PEOPLE: Record<Speaker, Person> = {
   vivi: { color: "#9a4a7a", frame: "vivi_stand", name: "Vivi Stern" },
 }
 
-const REBUFFS = [
-  "Och vad har det med saken att göra?",
-  "Ni är trött, badmästarn. Det förstår vi ju.",
-  "Det där bevisar ingenting.",
-  "Jaså, och?",
-]
+/**
+ * What each of them answers to something that proves nothing, in their own
+ * way of speaking. Which one it is goes by how many times it has happened.
+ */
+const REBUFFS = {
+  agda: [
+    "Och vad skulle det visa, lilla vän?",
+    "Nu tror jag att du är trött, lilla vän.",
+    "Det där bevisar ingenting, och det vet du nog själv.",
+    "Nej, inte det heller.",
+  ],
+  elseMarie: [
+    "Hva har det med saken att göra?",
+    "Nei. Det stämmer ikke.",
+    "Det bevisar ingenting.",
+    "Jeg har sagt det jeg hörde.",
+  ],
+  kallfors: [
+    "Och vad har det med saken att göra?",
+    "Ni är trött, badmästarn. Det förstår vi ju.",
+    "Det där bevisar ingenting.",
+    "Jaså, och?",
+  ],
+  kullberg: [
+    "Vad har det med saken att göra, badmästarn?",
+    "Nej, nej, nej, badmästarn! Det där hör inte hit!",
+    "Det bevisar ingenting! Absolut ingenting!",
+    "Jaha, och? Mer säger jag inte.",
+  ],
+  pertti: ["Och?", "Nej.", "Fel.", "Nej. Fel."],
+  vivi: [
+    "Och vad skulle det bevisa?",
+    "Du gissar. Det hörs.",
+    "Det där bevisar ingenting, och det vet du.",
+    "Är du klar snart?",
+  ],
+} satisfies Partial<Record<Faced, string[]>>
+
+/** Whoever has none of their own answers as Kallfors would. */
+const rebuff = (who: Faced, misses: number) => {
+  const said = (REBUFFS as Partial<Record<Faced, string[]>>)[who]
+  return (said ?? REBUFFS.kallfors)[misses % 4] ?? ""
+}
 
 const $ = <T extends Element = HTMLElement>(
   root: ParentNode,
@@ -920,7 +961,7 @@ export class Story {
             <textarea id="wrong-note" rows="3" maxlength="500" placeholder="${t("En bugg, en rad som inte sitter, något som känns segt …")}" required></textarea>
           </span>
         </div>
-        ${isCounted() ? `<p>${t("Det du skriver skickas till den som gör spelet.")}</p>` : ""}
+        ${isCounted() && !asksNotTo() ? `<p>${t("Det du skriver skickas till den som gör spelet.")}</p>` : ""}
         <div class="report-foot">
           <button class="ui-button ui-filled ui-primary" type="submit" data-save>${t("Spara")}</button>
           <button class="ui-button ui-tonal" type="button" data-drop>${t("Avbryt")}</button>
@@ -942,7 +983,7 @@ export class Story {
       input.blur()
       box.innerHTML = `
         <div class="name-card">
-          <p>${t("Sparat i loggen. Fortsätt spela, eller kopiera loggen och klistra in den hos Claude.")}</p>
+          <p>${t("Sparat i loggen. Fortsätt spela, eller kopiera loggen och skicka den till den som gör spelet.")}</p>
           <div class="report-foot">
             <button class="ui-button ui-filled ui-primary" type="button" data-drop>${t("Fortsätt spela")}</button>
             <button class="ui-button ui-tonal" type="button" data-copy-log>${t("Kopiera logg")}</button>
@@ -1226,7 +1267,14 @@ export class Story {
 
   /** `from` is where in the dark it comes from, for those with headphones. */
   sound(name: Sound, amount = 1, from?: Place) {
-    sfx(name, amount, from ? from[0] * 1.6 - 0.8 : 0)
+    // What is high up in the dark is far off, and what is low down is near.
+    sfx(
+      name,
+      amount,
+      from ? from[0] * 1.6 - 0.8 : 0,
+      true,
+      from ? 1 - from[1] : 0,
+    )
     if (name === "steam") this.scene.puff(1)
     if (name === "megaSteam") this.scene.puff(2)
   }
@@ -1466,7 +1514,7 @@ export class Story {
           ) +
             menuFold(
               t("Statistik"),
-              `<p>${t(COUNTED)}</p>${menuSwitch("counted", t("Dela hur det går"))}`,
+              `<p>${t(COUNTED)}</p>${asksNotTo() ? `<p>${t(DECLINED)}</p>` : ""}${menuSwitch("counted", t("Dela hur det går"))}`,
             ),
         )}
       </div>`
@@ -1516,7 +1564,9 @@ export class Story {
       counted.setAttribute("aria-pressed", String(on))
       $(counted, "b").textContent = on ? t("på") : t("av")
     }
-    share(isCounted())
+    share(isCounted() && !asksNotTo())
+    // Nothing is sent then, so the switch has nothing to turn on.
+    if (asksNotTo()) counted.setAttribute("disabled", "")
     counted.addEventListener("click", () => {
       setCounted(!isCounted())
       if (!isCounted()) this.stats.drop()
@@ -2027,7 +2077,7 @@ export class Story {
         this.wince()
         await this.say(
           who,
-          REBUFFS[outcome.misses % REBUFFS.length] ?? "Jaså.",
+          rebuff(who, outcome.misses),
           outcome.misses > 1 ? "angry" : "doubtful",
         )
         if (outcome.kind === "lost") return lose()
@@ -2781,9 +2831,15 @@ export class Story {
     return this.line(null, text, "thought", null, values)
   }
 
-  radio(text: string) {
+  /** What the wireless says. On the hour it gives the time first, in pips. */
+  async radio(text: string, onTheHour = false) {
     sfx("needle", 0.4)
-    return this.line(null, text, "radio")
+    tuneWireless(true, onTheHour)
+    try {
+      await this.line(null, text, "radio")
+    } finally {
+      tuneWireless(false)
+    }
   }
 
   closeLine() {
@@ -3205,7 +3261,10 @@ export class Story {
       this.setTask("")
       return
     }
-    this.setTask("Dra genom mörkret för att höra bättre", "hint")
+    this.setTask(
+      "Dra genom mörkret för att höra bättre. Med hörlurar hör du var det kommer ifrån.",
+      "hint",
+    )
     this.ear = new Ear(
       $(this.root, "[data-ear]"),
       $(this.root, "[data-touch]"),

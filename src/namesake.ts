@@ -274,6 +274,26 @@ const REGULARS: { lines: Remark[]; names: string[] }[] = [
     names: ["filip"],
   },
   {
+    lines: [
+      {
+        feeling: ["surprised", "happy"],
+        text: "Det är ju du! Du som spelar i Skuggorna!",
+        who: "tommy",
+      },
+      {
+        feeling: "shy",
+        text: "Kan du skriva din autograf på stickningen, lilla vän?",
+        who: "agda",
+      },
+      {
+        feeling: ["smug", "shy"],
+        text: "Jag har alla era skivor. Två av varje.",
+        who: "kallfors",
+      },
+    ],
+    names: ["jokke"],
+  },
+  {
     // In Serbian, whatever language the night is told in.
     lines: [
       {

@@ -1781,6 +1781,11 @@ body {
   background: rgb(190 155 90 / 0.25);
 }
 
+button.menu-row:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
 .menu-row::-webkit-details-marker {
   display: none;
 }

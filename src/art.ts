@@ -1,3 +1,4 @@
+import { asset } from "./asset.ts"
 import { escape } from "./escape.ts"
 import { language, t } from "./language.ts"
 import { measure, runs, write, type Hand } from "./pen.ts"
@@ -30,7 +31,7 @@ const PICTURES = [
 
 type Picture = (typeof PICTURES)[number]
 
-const address = (name: Picture) => `/assets/closeup-${name}.png`
+const address = (name: Picture) => asset(`closeup-${name}.png`)
 
 /** Fetches the pictures ahead of time, so that none comes up empty. */
 export const fetchPictures = () =>

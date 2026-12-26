@@ -73,13 +73,20 @@ The same report is at `/api/dev/report.md?days=30`, with the header `Authorizati
 
 The page needs the secret `DEV_KEY`, at least 16 characters. Add it as a repository secret and deploy. Without it the page stays closed. When developing, copy `.dev.vars.example` to `.dev.vars`.
 
+## Loading
+
+`src/boot.ts` is what the page runs. It fetches the English only for those who play in it, and then starts the game. `scripts/preload.ts` has the page ask at once for everything the start screen needs, and the rest is fetched when that screen is up.
+
+- Only the parts of Phaser that are listed in `src/phaser.js` are included, but its types are those of the whole. If something in Phaser is not a function when the game runs, add its file there.
+- The pictures have a version in their address (`src/asset.ts`), so a browser that has them does not ask for them again until one is redrawn.
+
 ## The share card
 
 `public/preview.png` is the picture shown with a link to the game. It is the start screen without its buttons, so take it again with `pnpm share-card` when that screen changes, and raise the `v` after `preview.png` in `index.html`, since chats keep the picture they have seen.
 
 ## Offline
 
-The game can be put on the home screen (`public/app.webmanifest`). A build also writes a service worker (`scripts/offline.ts`) that keeps every file, so the game opens without a connection. It only runs in a build, so try it with `pnpm preview`.
+The game can be put on the home screen (`public/app.webmanifest`). A build also writes a service worker (`scripts/offline.ts`) that keeps every file a player needs, so the game opens without a connection. It only runs in a build, so try it with `pnpm preview`.
 
 To see what the player saw, save a pasted log to a file and replay it:
 
