@@ -1,5 +1,7 @@
 /** What is kept of how a night is played. The game sends it, the worker keeps it. */
 export const LOGGED = [
+  /** The start screen of a new night came up. Nobody has begun it yet. */
+  "open",
   /** The player reached a chapter for the first time in this visit. */
   "start",
   /** They picked up a saved night, or went back to a crossroads. */
@@ -43,7 +45,7 @@ export type PlayBatch = {
   device: "computer" | "phone" | "tablet"
   events: PlayEvent[]
   language: string
-  /** Made up when the page is opened, and gone when it is closed. */
+  /** Made up when the page is opened, and gone when the player leaves it. */
   visit: string
 }
 

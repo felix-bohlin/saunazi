@@ -44,23 +44,24 @@ const bar = (
   )
 
 const tiles = ({ days, previous, totals }: Report) => {
+  const { played } = totals
   const before =
     previous && previous.visits > 0
-      ? `${previous.visits} the ${days === 1 ? "day" : `${days} days`} before`
-      : "times the game was opened"
+      ? `, ${previous.visits} the ${days === 1 ? "day" : `${days} days`} before`
+      : ""
   return el(
     "div",
     { class: "tiles" },
-    tile("Visits", `${totals.visits}`, before),
+    tile("Visits", `${totals.visits}`, `${played} began to play${before}`),
     tile(
       "Reached an ending",
-      share(totals.finished, totals.visits),
+      share(totals.finished, played),
       many(totals.finished, "visit"),
     ),
     tile("Typical visit", spent(totals.seconds), "half play longer"),
     tile(
       "Came back",
-      share(totals.returned, totals.visits),
+      share(totals.returned, played),
       `${totals.returned} with a saved night`,
     ),
   )
@@ -466,6 +467,7 @@ const KINDS: Record<string, string> = {
   lost: "Lost the testimony",
   near: "Almost right",
   note: "Wrote a note",
+  open: "Came to the start screen",
   resume: "Went on with a saved night",
   start: "Began the chapter",
   wrong: "Wrong",

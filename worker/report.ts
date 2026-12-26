@@ -23,20 +23,30 @@ const PICKED = `SELECT * FROM play_visits
 const EVENTS = `WITH v AS (${PICKED} AND id NOT IN (SELECT visit FROM play_mine)),
   e AS (SELECT p.* FROM play_events AS p JOIN v ON v.id = p.visit)`
 
+/** Whether any of the rows is of something that was played. */
+const PLAYED = "MAX(kind NOT IN ('open', 'away', 'error'))"
+
 /** The middle one of the numbers in `seconds`, among rows numbered by `ranked`. */
-const MIDDLE =
-  "COALESCE(AVG(CASE WHEN n IN ((of + 1) / 2, (of + 2) / 2) THEN seconds END), 0)"
+const middle = (which = "1") =>
+  `COALESCE(AVG(CASE WHEN ${which} AND n IN ((of + 1) / 2, (of + 2) / 2) THEN seconds END), 0)`
+const MIDDLE = middle()
 const ranked = (by: string) =>
   `ROW_NUMBER() OVER (PARTITION BY ${by} ORDER BY seconds) AS n, COUNT(*) OVER (PARTITION BY ${by}) AS of`
 
+/**
+ * A visit that does not begin at a beginning went on with a saved night. That
+ * is told by "resume", which went missing until the end of 2026.
+ */
 const TOTALS = `${EVENTS},
   each AS (SELECT visit, SUM(seconds) AS seconds, MAX(kind = 'end') AS finished,
-      COALESCE(MIN(CASE WHEN kind = 'resume' THEN seq END)
-        < COALESCE(MIN(CASE WHEN kind = 'start' THEN seq END), 1e9), 0) AS returned
+      ${PLAYED} AS played,
+      COALESCE(MIN(CASE WHEN kind NOT IN ('open', 'start', 'error') THEN seq END)
+        < COALESCE(MIN(CASE WHEN kind IN ('open', 'start') THEN seq END), 1e9), 0) AS returned
     FROM e GROUP BY visit)
-  SELECT COUNT(*) AS visits, COALESCE(SUM(finished), 0) AS finished,
-    COALESCE(SUM(returned), 0) AS returned, ${MIDDLE} AS seconds
-  FROM (SELECT *, ${ranked("1")} FROM each)`
+  SELECT COUNT(*) AS visits, COALESCE(SUM(played), 0) AS played,
+    COALESCE(SUM(finished), 0) AS finished,
+    COALESCE(SUM(returned), 0) AS returned, ${middle("played")} AS seconds
+  FROM (SELECT *, ${ranked("played")} FROM each)`
 
 /** What was asked and answered, once for each visit. */
 const ASKED = `${EVENTS},
@@ -101,7 +111,7 @@ const LEFT = `${EVENTS},
 
 const CHAPTERS = `${LEFT},
   each AS (SELECT visit, chapter, SUM(seconds) AS seconds, MAX(kind = 'start') AS started
-    FROM e GROUP BY visit, chapter)
+    FROM e GROUP BY visit, chapter HAVING ${PLAYED})
   SELECT chapter, COUNT(*) AS visits, SUM(started) AS started,
     SUM((visit, chapter) IN (SELECT visit, chapter FROM over)) AS "left", ${MIDDLE} AS seconds
   FROM (SELECT *, ${ranked("chapter")} FROM each) GROUP BY chapter
@@ -222,11 +232,16 @@ clock. "Tänk efter" is the help button.
 What to know when reading it:
 - A visit is one opening of the page. A player who comes back later is a new
   visit, so visits are not people, and most visits end without an ending.
+- played, in the totals, counts the visits that got past the start screen. Those
+  that did not are in no chapter, and stopped at "the start screen".
+- Visits from before 27 December 2026 have no "open". They say "start" even if
+  the player never got past the start screen, which they call "the story".
 - In "Chapters", visits played some of the chapter, started began it from its
   top, and left were put away there without an ending. Some of those who left
-  come back later as a new visit. returned, in the totals, counts such visits.
+  come back later as a new visit. returned, in the totals, counts the visits
+  that went on with a saved night.
 - Seconds are time spent playing, without time away from the page, for the
-  middle visit (the median).
+  middle visit (the median) of those that played.
 - struggled: visits that did not get the question right at once and by
   themselves. helped: visits that used "Tänk efter".
 - tries: answers given. wrong: wrong answers. near: true, but not the answer. lost: three wrong answers, so the others stopped
