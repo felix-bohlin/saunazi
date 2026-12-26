@@ -601,6 +601,8 @@ export const dawn = async (ctx: Ctx) => {
   await story.narrate(
     "Gunde har väntat hela natten på en man i träskor. Nu står han där, och han har inte ens skor på sig.",
   )
+  // On a phone held sideways, the line would cover most of it.
+  story.closeLine()
   await slip(scene, floor(SPOT.ladder.x + 4))
   scene.letLightIn(0.55)
   await story.narrate(
