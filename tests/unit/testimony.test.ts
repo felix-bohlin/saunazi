@@ -233,9 +233,14 @@ describe("Testimony for those who are helped", () => {
         return testimony.show(WRONG, 2, false)
       }),
     ).toEqual([
-      { after: [], doubtful: false, kind: "miss", misses: 1 },
-      { after: [], doubtful: true, kind: "miss", misses: 1 },
+      { after: [], heard: "nothing", kind: "miss", misses: 1 },
+      { after: [], heard: "lie", kind: "miss", misses: 1 },
     ])
+  })
+
+  it("does not keep them at what can be answered but settles nothing", () => {
+    const { show } = hear(2)
+    expect(show(WRONG)).toMatchObject({ heard: "weak", kind: "miss" })
   })
 
   it("leaves the others to themselves", () => {
