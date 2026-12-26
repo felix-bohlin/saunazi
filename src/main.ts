@@ -1,24 +1,17 @@
-import "@fontsource/literata/400.css"
-import "@fontsource/literata/400-italic.css"
-import "@fontsource/literata/700.css"
-import "@fontsource/courier-prime/400.css"
-import "@fontsource/courier-prime/400-italic.css"
-import "opui-css/css/imports.css"
-import "./theme.css"
-import "./ladles.css"
-import "./start.css"
 import Phaser from "phaser"
 import { fetchPictures } from "./art.ts"
 import { keepAwake } from "./awake.ts"
 import { CHAPTERS, chapterName, GAME_TITLE, type Chapter } from "./chapters.ts"
 import { language, t, untranslated } from "./language.ts"
+import { WIDTH } from "./layout.ts"
 import { tellNight } from "./night.ts"
 import { seedBefore } from "./notebook.ts"
 import type { OnStep } from "./moves.ts"
 import { knownFlags } from "./paths.ts"
+import { pixelsFor } from "./pixels.ts"
 import { recap } from "./recap.ts"
 import * as saves from "./saves.ts"
-import { LadlesScene, VIEW_WIDTH, WIDEST, ZOOM } from "./scene.ts"
+import { LadlesScene } from "./scene.ts"
 import { startSound } from "./sound.ts"
 import { backdrop } from "./stage.ts"
 import { startBase } from "./start.ts"
@@ -26,14 +19,21 @@ import { MARKUP, Story } from "./story.ts"
 import type { Run } from "./tape.ts"
 
 /**
- * The size of the canvas. The view is wider than the page's column where there
- * is room at its sides, and shows more of the pontoon there.
+ * The canvas for a view. It covers all of it, so it can be a little larger. The
+ * view is wider than the page's column where there is room at its sides, and
+ * shows more of the pontoon there.
  */
-const sizeOf = (box: DOMRect, column: number) => {
-  const scale = VIEW_WIDTH / (column || 1)
+const canvasFor = (box: DOMRect, column: number) => {
+  const density = window.devicePixelRatio || 1
+  const { dots, zoom } = pixelsFor(column || box.width, box.height, density)
+  const scale = density / dots
+  const across = (size: number) => Math.max(1, Math.ceil(size * scale - 0.01))
   return {
-    height: Math.max(120, Math.round(box.height * scale)),
-    width: Math.min(WIDEST, Math.round(box.width * scale)) || VIEW_WIDTH,
+    height: across(box.height),
+    /** How many pixels of the canvas there are to one of the page. */
+    scale,
+    width: Math.min(WIDTH * zoom, across(box.width)),
+    zoom,
   }
 }
 
@@ -43,6 +43,12 @@ const isChapter = (value: string | null): value is Chapter =>
 /** Past the name, so there is something to come back to. */
 const begun = ({ chapter, from, moves }: Run) =>
   chapter !== "prologue" || !!from || /(^| )n/.test(moves ?? "")
+
+/** Fetches everything else too, so not until the start screen is up. */
+const keepForOffline = () => {
+  if (import.meta.env.PROD && "serviceWorker" in navigator)
+    void navigator.serviceWorker.register("/sw.js").catch(() => {})
+}
 
 const params = new URLSearchParams(location.search)
 const app = document.getElementById("app")
@@ -75,22 +81,25 @@ if (app) {
   story.speed = Number(params.get("speed") ?? 1) || 1
   const panel = root.querySelector("[data-panel]") as HTMLElement
   const task = root.querySelector("[data-task]") as HTMLElement
-  const size = sizeOf(view.getBoundingClientRect(), root.clientWidth)
+  const size = canvasFor(view.getBoundingClientRect(), root.clientWidth)
   const game = new Phaser.Game({
     audio: { noAudio: true },
     backgroundColor: "#0d1222",
     banner: false,
     disableContextMenu: true,
     height: size.height,
+    // As the page has asked for them already, see `scripts/preload.ts`.
+    loader: { imageLoadType: "HTMLImageElement" },
     parent: "ladles-game",
     pixelArt: true,
-    scale: { autoCenter: Phaser.Scale.CENTER_BOTH, mode: Phaser.Scale.FIT },
+    // It is sized by hand below, to whole pixels of the screen.
+    scale: { mode: Phaser.Scale.NONE },
     scene: [scene],
     type: Phaser.AUTO,
     width: size.width,
   })
   /** Puts the sauna where the start screen has left room for it. */
-  const fitStart = (box: DOMRect, scale: number) => {
+  const fitStart = (box: DOMRect, unit: number) => {
     const start = story.startScreen
     if (!start) return false
     const title = start.title.getBoundingClientRect()
@@ -100,14 +109,14 @@ if (app) {
     const free = beside
       ? { bottom: box.bottom, right: title.left, top: box.top }
       : { bottom: dock.top, right: box.right, top: title.bottom }
-    scene.setInsets(0, 0)
+    scene.setInsets(0, 0, 0)
     scene.setBase(
       startBase({
-        bottom: ((free.bottom - box.top) * scale) / ZOOM,
-        height: (box.height * scale) / ZOOM,
-        right: ((free.right - box.left) * scale) / ZOOM,
-        top: ((free.top - box.top) * scale) / ZOOM,
-        width: (box.width * scale) / ZOOM,
+        bottom: (free.bottom - box.top) * unit,
+        height: box.height * unit,
+        right: (free.right - box.left) * unit,
+        top: (free.top - box.top) * unit,
+        width: box.width * unit,
       }),
     )
     scene.snapCamera()
@@ -116,9 +125,21 @@ if (app) {
   const fit = () => {
     const box = view.getBoundingClientRect()
     if (!box.width || !box.height) return
-    const { height, width } = sizeOf(box, root.clientWidth)
+    const { height, scale, width, zoom } = canvasFor(box, root.clientWidth)
     if (height !== game.scale.height || width !== game.scale.width)
-      game.scale.setGameSize(width, height)
+      game.scale.resize(width, height)
+    scene.setDetail(zoom)
+    root.style.setProperty("--pontoon", `${(WIDTH * zoom) / scale}px`)
+    // Between two pixels of the screen it would be blurred, or uneven.
+    const density = window.devicePixelRatio || 1
+    const snap = (at: number) => Math.ceil(at * density - 0.01) / density - at
+    Object.assign(game.canvas.style, {
+      height: `${height / scale}px`,
+      left: `${snap(box.left)}px`,
+      position: "absolute",
+      top: `${snap(box.top)}px`,
+      width: `${width / scale}px`,
+    })
     // Where the task has its place, even if it is shown further up.
     const above = task.offsetParent?.getBoundingClientRect().top ?? box.top
     const top = above + task.offsetTop + task.offsetHeight - box.top
@@ -131,9 +152,10 @@ if (app) {
       )
     root.style.setProperty("--safe-top", `${Math.round(top)}px`)
     root.style.setProperty("--safe-bottom", `${Math.round(bottom)}px`)
-    const scale = height / box.height
-    if (fitStart(box, scale)) return
-    scene.setInsets(top * scale, bottom * scale)
+    // From the page to the units of the scene.
+    const unit = scale / zoom
+    if (fitStart(box, unit)) return
+    scene.setInsets(top * unit, bottom * unit, box.height * unit)
   }
   const placeFrame = () => {
     const canvas = game.canvas
@@ -150,7 +172,6 @@ if (app) {
   game.scale.on("resize", placeFrame)
   const watch = new ResizeObserver(() => {
     fit()
-    game.scale.refresh()
     placeFrame()
   })
   story.onStart = fit
@@ -158,7 +179,10 @@ if (app) {
   // any shorter, so what is being written in has to be told to move up.
   const visible = window.visualViewport
   const keyboard = () => {
-    const covered = visible ? window.innerHeight - visible.height : 0
+    // Zooming in shows less of the page too, but covers none of it.
+    const covered = visible
+      ? window.innerHeight - visible.height * visible.scale
+      : 0
     root.style.setProperty("--keyboard", `${covered > 120 ? covered : 0}px`)
   }
   visible?.addEventListener("resize", keyboard)
@@ -181,6 +205,7 @@ if (app) {
     splash?.classList.add("is-gone")
     setTimeout(() => splash?.remove(), 500)
     story.pictures = fetchPictures()
+    keepForOffline()
     const ctx = { scene, story }
     // The replay tool puts a chapter from a pasted log where the save goes.
     const replay = (window as { ladlesStep?: OnStep }).ladlesStep
@@ -227,6 +252,3 @@ if (app) {
   }
   Object.assign(window, { ladles: { game, scene, story, untranslated } })
 }
-
-if (import.meta.env.PROD && "serviceWorker" in navigator)
-  void navigator.serviceWorker.register("/sw.js").catch(() => {})

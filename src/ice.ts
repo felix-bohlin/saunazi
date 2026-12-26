@@ -10,7 +10,7 @@ type Opening = { rx: number; ry: number; x: number; y: number }
 export type Strip = { color: number; w: number; x: number; y: number }
 
 const TOP = FLOOR_Y + 7
-/** Where the ice ends and the bay is still open, give or take. */
+/** Where the ice is cut through, give or take, and seen from the side. */
 const EDGE = TOP + 34
 
 const SHEET = 0x7d9fba
@@ -19,6 +19,8 @@ const SNOW = 0xc9dde7
 const RIM = 0xe6f2f6
 const CRACK = 0x52748f
 const UNDER = 0x37547a
+/** The cut from the snow down, as the light goes out of it. */
+const CUT = [0x9cc3d6, 0x79a3bd, 0x5d87a6, 0x456b8e, UNDER, UNDER, 0x2a4468]
 
 /** Where Agda has broken it, by the ladder. */
 const HOLE: Opening = { rx: 18, ry: 9, x: 250, y: TOP + 8 }
@@ -41,19 +43,6 @@ const SHARDS = [
   { h: 2, w: 5, x: 262, y: TOP + 11 },
 ]
 
-/** Loose floes, out where it has not frozen over yet. */
-const FLOES = [
-  [14, 6, 15],
-  [58, 10, 9],
-  [97, 5, 18],
-  [151, 9, 11],
-  [193, 6, 16],
-  [228, 12, 8],
-  [271, 7, 19],
-  [322, 11, 10],
-  [356, 5, 14],
-] as const
-
 /** Cracks, from the pontoon and out. */
 const CRACKS = [22, 71, 128, 159, 222, 283, 317, 361]
 
@@ -74,6 +63,10 @@ const edge = (x: number) =>
       Math.sin(x * 0.23 + 1) * 1.5 +
       noise(x >> 2, 3) * 2,
   )
+
+/** How thick the ice is, with a little hanging down here and there. */
+const thickness = (x: number) =>
+  5 + Math.round(Math.sin(x * 0.17) * 0.8 + noise(x >> 1, 7) * 1.4)
 
 const cracked = (x: number, y: number) =>
   CRACKS.some((from, index) => {
@@ -124,8 +117,13 @@ export const iceStrips = (
 
   const colorAt = (x: number, y: number) => {
     const end = edge(x)
-    if (y > end || open(x, y)) return null
-    if (y === end) return UNDER
+    if (y >= end) {
+      const down = y - end
+      const thick = thickness(x)
+      if (down >= thick) return null
+      return CUT[down === thick - 1 ? CUT.length - 1 : down]!
+    }
+    if (open(x, y)) return null
     if (y === end - 1 || open(x, y + 1) || open(x - 1, y) || open(x + 1, y))
       return RIM
     // The side of the ice, seen across the water.
@@ -137,7 +135,7 @@ export const iceStrips = (
   }
 
   const strips: Strip[] = []
-  for (let y = TOP; y <= EDGE + 6; y++) {
+  for (let y = TOP; y <= EDGE + 14; y++) {
     for (let x = 0; x < WIDTH; x++) {
       const color = colorAt(x, y)
       if (color === null) continue
@@ -155,7 +153,6 @@ export const iceStrips = (
       strips.push({ color, w: w - inset * 2, x: x + inset, y: y + row })
     }
   }
-  for (const [x, out, w] of FLOES) plate(x, EDGE + out, w, w > 12 ? 4 : 3)
   if (state === "broken") for (const { h, w, x, y } of SHARDS) plate(x, y, w, h)
   return strips
 }

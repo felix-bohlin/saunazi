@@ -75,6 +75,16 @@ describe("the music of the night", () => {
     },
   )
 
+  test("the harp of the poem stays below the clarinet that sings", () => {
+    const tones = hands(true, "poem", 50)
+    const heard = (voice: string) =>
+      tones.filter((tone) => tone.voice === voice)
+    const loud = heard("harp").filter(({ gain }) => gain > 0.03)
+    expect(Math.max(...loud.map(({ from }) => from))).toBeLessThan(
+      Math.min(...heard("clarinet").map(({ from }) => from)),
+    )
+  })
+
   test.each([
     "agda",
     "elseMarie",

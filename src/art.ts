@@ -1,7 +1,9 @@
+import { asset } from "./asset.ts"
 import { escape } from "./escape.ts"
 import { language, t } from "./language.ts"
 import { measure, runs, write, type Hand } from "./pen.ts"
 import { print } from "./type.ts"
+import { LAYERS, UNVEILED, unveiledAddress } from "./unveiled.ts"
 
 /** Neat and quick, and the same on the bun paper as in the poem. */
 const TOMMY: Hand = { lean: 0.36, nib: [0.75, 1.3], wide: 1 }
@@ -29,13 +31,18 @@ const PICTURES = [
 
 type Picture = (typeof PICTURES)[number]
 
-const address = (name: Picture) => `/assets/closeup-${name}.png`
+const address = (name: Picture) => asset(`closeup-${name}.png`)
 
 /** Fetches the pictures ahead of time, so that none comes up empty. */
 export const fetchPictures = () =>
-  PICTURES.map((name) => {
+  [
+    ...PICTURES.map(address),
+    ...UNVEILED.flatMap((who) =>
+      LAYERS.map((layer) => unveiledAddress(who, layer)),
+    ),
+  ].map((src) => {
     const image = new Image()
-    image.src = address(name)
+    image.src = src
     return image
   })
 

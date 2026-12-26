@@ -339,6 +339,7 @@ test("someone who shares a name with a guest is told apart from them", async ({
   await expect(name).toHaveText("Tommy")
 
   await page.goto("/?from=22:00&name=Tommy&auto&speed=12")
+  await page.waitForFunction(() => "ladles" in window)
   const lines = () =>
     page.evaluate(() =>
       (
@@ -901,7 +902,7 @@ test("a note is marked at the moment something looked wrong", async ({
   await page.getByText("Felsökning").click()
   await page.getByRole("button", { name: "Något är fel här" }).click()
   await page.getByLabel("Vad är fel här?").fill("Skylten hänger\nsnett")
-  await page.getByRole("button", { name: "Spara" }).click()
+  await page.getByRole("button", { exact: true, name: "Spara" }).click()
   await page.getByRole("button", { name: "Fortsätt spela" }).click()
   await page.locator("[data-done]").click()
   const before = await saved(page)
@@ -1317,7 +1318,9 @@ test("heat shows who is lying, and too much of it drives them out", async ({
   await pour("Mycket vatten")
   await expect(page.locator(".dialog.is-sweating")).toBeVisible()
   // The box is only light while they talk, or a narration cannot be read.
-  const again = page.getByText("Vi tar ett varv till, lilla vän.")
+  const again = page.getByText("Vi tar ett varv till, lilla vän.", {
+    exact: true,
+  })
   const next = page.getByRole("button", { exact: true, name: "Nästa" })
   await expect(async () => {
     if (await next.isVisible()) await next.click({ timeout: 500 })
@@ -1353,6 +1356,43 @@ test("a shout comes and goes by itself, and can be read again", async ({
   await page.getByRole("button", { name: "Läs tillbaka" }).click()
   await expect(page.locator(".said")).toContainText("AJ, FAN, VAD HETT!")
 })
+
+for (const { from, next, says, who } of [
+  {
+    from: "ch5",
+    says: "fyrtioåtta människor",
+    next: "Är du ens åttioett år?",
+    who: "agda",
+  },
+  { from: "dawn", says: "Ich bin", next: "Kaltfuß.", who: "kallfors" },
+])
+  test(`${who} is unveiled in a picture over the whole screen`, async ({
+    page,
+  }) => {
+    await page.goto(`/?from=${from}&speed=12`)
+    const picture = page.locator(`[data-unveiled="${who}"]`)
+    const text = page.locator("[data-text]")
+    await skipTo(page, `[data-unveiled="${who}"]`)
+    await expect(text).toContainText(says)
+    const { height, width } = page.viewportSize()!
+    for (const layer of await picture.locator("img").all())
+      expect(
+        await layer.evaluate(
+          (image) => (image as HTMLImageElement).naturalWidth,
+        ),
+      ).toBe(150)
+    const covers = await picture.boundingBox()
+    expect(covers).toEqual({ height, width, x: 0, y: 0 })
+    // A tap on the picture goes on, as it does on the scene.
+    await expect(async () => {
+      await page.mouse.click(width / 2, height / 2)
+      await expect(text).toContainText(next, { timeout: 100 })
+    }).toPass({ timeout: 20_000 })
+    await expect(async () => {
+      await page.mouse.click(width / 2, height / 2)
+      await expect(page.locator("[data-unveiled]")).toBeHidden({ timeout: 700 })
+    }).toPass({ timeout: 10_000 })
+  })
 
 test("Vivi answers the code when it is thrown right", async ({
   page,
@@ -2517,6 +2557,75 @@ const hiddenHeads = (page: Page) =>
     })
   })
 
+/** Whether something lies over the face of whoever is seen up close. */
+const hidesFace = (page: Page, selector: string) =>
+  page.evaluate((over) => {
+    const { scene } = (
+      window as unknown as {
+        ladles: {
+          scene: {
+            anchor(id: string): { x: number; y: number }
+            closeUp: string
+            project(x: number, y: number): { x: number; y: number }
+          }
+        }
+      }
+    ).ladles
+    const above = scene.anchor(scene.closeUp)
+    const [top, chin] = [5, 16].map((y) => scene.project(above.x, above.y + y))
+    const set = document
+      .querySelector("#ladles-game canvas")!
+      .getBoundingClientRect()
+    const card = document.querySelector(over)!.getBoundingClientRect()
+    const x = set.left + top!.x * set.width
+    return (
+      x > card.left - 10 &&
+      x < card.right + 10 &&
+      set.top + top!.y * set.height < card.bottom &&
+      set.top + chin!.y * set.height > card.top
+    )
+  }, selector)
+
+test("nothing lies over the face of whoever gives a testimony", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "it is only narrow on a phone")
+  for (const size of [
+    { height: 375, width: 667 },
+    { height: 568, width: 320 },
+  ]) {
+    await page.setViewportSize(size)
+    await page.goto("/?from=ch1&auto&speed=8")
+    const task = "[data-task][data-kind='testimony']"
+    // Plays by itself until then, and stays there.
+    await page.waitForFunction((selector) => {
+      const label = document.querySelector(selector)?.textContent ?? ""
+      if (!label.includes("/5")) return false
+      const { story } = (
+        window as unknown as {
+          ladles: { story: { auto: boolean; speed: number } }
+        }
+      ).ladles
+      Object.assign(story, { auto: false, speed: 1 })
+      return true
+    }, task)
+    await page.evaluate(() => {
+      const { story } = (
+        window as unknown as {
+          ladles: { story: { toast(label: string, text: string): void } }
+        }
+      ).ladles
+      story.toast("Föremål", "Kallfors har blöta träskor med is i sulorna")
+    })
+    // The view is on its way to whoever speaks.
+    await page.waitForTimeout(2000)
+    for (const over of [task, "[data-toast]"])
+      expect(await hidesFace(page, over), `${over} at ${size.width}`).toBe(
+        false,
+      )
+  }
+})
+
 test("what is found does not hide who gave it", async ({ page }, info) => {
   const sizes =
     info.project.name === "phone"
@@ -2562,4 +2671,126 @@ test("the keeper sees to the guests while they are all alive", async ({
   // The rest can wait.
   await page.getByRole("button", { name: "Gå vidare" }).click()
   await playOn(page, "[data-text]:has-text('loggbok')")
+})
+
+/** What was done, without when. */
+const kinds = (moves = "") => moves.split(" ").map((move) => move.slice(0, 4))
+
+const lineOf = (page: Page) => page.locator("[data-text]").textContent()
+
+/** Opens the menu and does something in it, and closes it again. */
+const inMenu = async (page: Page, act: () => Promise<void>) => {
+  await page.getByRole("button", { name: "Meny" }).click()
+  await act()
+  await page.locator("[data-drawer] [data-close]").click()
+}
+
+test("the text can come at once, and the choice is kept", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch2")
+  await page.locator(".title-card").click()
+  const instant = page
+    .getByRole("group", { name: "Textens fart" })
+    .getByRole("button", { name: "Direkt" })
+  await inMenu(page, () => instant.click())
+  await page.reload()
+  await page.locator("[data-dialog]").waitFor({ state: "attached" })
+  await page.evaluate(() => {
+    const times: number[] = []
+    ;(window as unknown as { typed: number[] }).typed = times
+    const dialog = document.querySelector("[data-dialog]")!
+    let from = 0
+    new MutationObserver(() => {
+      if (!dialog.classList.contains("is-typing")) {
+        if (from) times.push(performance.now() - from)
+        from = 0
+      } else from ||= performance.now()
+    }).observe(dialog, { attributeFilter: ["class"], attributes: true })
+  })
+  await page.locator(".title-card").click()
+  const times = () =>
+    page.evaluate(() => (window as unknown as { typed: number[] }).typed)
+  await expect.poll(async () => (await times()).length).toBeGreaterThan(0)
+  expect((await times())[0]).toBeLessThan(300)
+})
+
+test("lines go on by themselves, but not behind the menu", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch2")
+  await page.locator(".title-card").click()
+  await expect(page.locator("[data-dialog]")).toBeVisible()
+  await page.getByRole("button", { name: "Meny" }).click()
+  await page.getByRole("button", { name: /Bläddra av sig själv/ }).click()
+  const taps = async () => (await saved(page)).moves!.match(/\bt/g)?.length ?? 0
+  await page.waitForTimeout(7000)
+  expect(await taps()).toBe(0)
+  await page.locator("[data-drawer] [data-close]").click()
+  await expect.poll(taps, { timeout: 20_000 }).toBeGreaterThan(0)
+})
+
+test("what has been seen can be skipped, up to what is new", async ({
+  page,
+}) => {
+  const rush = page.locator("[data-rush]")
+  await page.goto("/?from=ch2")
+  await page.locator(".title-card").click()
+  await expect(page.locator("[data-dialog]")).toBeVisible()
+  await expect(rush).toBeHidden()
+  await tapOn(page, "[data-task]:not(:empty)")
+  const { moves } = await saved(page)
+
+  await page.goto("/?from=ch2")
+  await page.locator(".title-card").click()
+  await expect(rush).toHaveText(/Spola fram/)
+  // A tap stops it, and does nothing else. Both at once, before it is through.
+  const label = await page.evaluate(() => {
+    const button = document.querySelector<HTMLElement>("[data-rush]")!
+    button.click()
+    const { textContent } = button
+    document.querySelector<HTMLElement>("[data-dialog]")!.click()
+    return textContent
+  })
+  expect(label).toBe("Stanna")
+  await expect(rush).toHaveText(/Spola fram/)
+  await expect(page.locator(".is-typing")).toHaveCount(0)
+  const line = await lineOf(page)
+  await page.waitForTimeout(600)
+  expect(await lineOf(page)).toBe(line)
+  await rush.click()
+  // It does what there is only one way to do, and stops at what is new.
+  await expect(page.locator("[data-dialog]")).toBeHidden()
+  await expect(page.locator("[data-dialog]")).toBeVisible()
+  await expect(rush).toBeHidden()
+  const made = kinds((await saved(page)).moves)
+  expect(made.slice(0, -1)).toEqual(kinds(moves))
+  expect(made.at(-1)).toMatch(/^w/)
+})
+
+test("the menu leads to the start screen and to a new night", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch3")
+  await page.locator(".title-card").click()
+  await expect(page.locator("[data-dialog]")).toBeVisible()
+  await page.getByRole("button", { name: "Meny" }).click()
+  await page.getByRole("button", { name: /Till startsidan/ }).click()
+  await goOn(page, /Fortsätt: Kapitel III/)
+  await expect(page.locator("[data-dialog]")).toBeVisible()
+  await page.getByRole("button", { name: "Meny" }).click()
+  await page.getByRole("button", { name: "Om spelet" }).click()
+  await expect(page.locator("[data-sheet]")).toContainText("Phaser")
+  await page.locator("[data-sheet] [data-close]").click()
+  await page.getByRole("button", { name: "Meny" }).click()
+  await page.getByRole("button", { name: "Börja från början" }).click()
+  await page.getByRole("button", { name: "Avbryt" }).click()
+  expect((await saved(page)).chapter).toBe("ch3")
+  await page.getByRole("button", { name: "Meny" }).click()
+  await page.getByRole("button", { name: "Börja från början" }).click()
+  await page.getByRole("button", { name: "Börja om" }).click()
+  await expect(page.locator('.start[data-kind="cover"]')).toBeVisible()
 })

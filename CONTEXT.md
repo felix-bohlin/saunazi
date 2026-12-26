@@ -50,6 +50,10 @@ _Avoid_: Observe, inspect
 Said of a sound in the dark that is only heard by listening right where it is. The rest come through wherever the keeper listens.
 _Avoid_: Hidden, secret, bonus
 
+**Skip ahead**:
+Going fast through what the player has seen before, in this night or an earlier one. "Spola fram" in the game. It stops at what is new.
+_Avoid_: Fast-forward, auto mode
+
 **Apron**:
 Everything the keeper has found, heard and worked out. "Förklädet" in the game.
 _Avoid_: Inventory, notebook
@@ -77,6 +81,10 @@ _Avoid_: Clue, cheat, easy mode
 **Heat**:
 How hot the sauna is during a testimony, which the keeper decides with the ladle. People sweat when they lie in the heat, and leave when it gets too hot.
 _Avoid_: Temperature, pressure
+
+**Unveiling**:
+When someone turns out to be someone else, and a picture of them fills the screen while they say so. It happens twice: to Agda on the ice, and to Kallfors at dawn.
+_Avoid_: Reveal screen, splash, portrait
 
 **Suspect**:
 Whom the keeper says at 23:00 that they believe did it. It colours the night but is never a wrong guess.

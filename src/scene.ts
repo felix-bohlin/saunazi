@@ -2,15 +2,18 @@ import Phaser from "phaser"
 import { Act, type Cue } from "./acting.ts"
 import {
   BUCKET,
+  DEEP_Y,
   DOOR,
   ELSEWHERE,
   FIRE,
+  INSIDE,
   INTERIOR_LAMP,
   LOWER_BENCH_X,
   SEAT_Y,
   SPOT,
   STONES,
 } from "./scenery.ts"
+import { asset } from "./asset.ts"
 import { Ambient, type Layer, type Visitor } from "./ambient.ts"
 import { Breath } from "./breath.ts"
 import type { BridgeState } from "./bridge.ts"
@@ -33,8 +36,6 @@ import {
 export const ATLAS = "sprites"
 /** The faces beside the lines, see `faceAt`. */
 export const FACES = "faces"
-/** How wide the canvas is. The camera zooms by whole canvas pixels in this. */
-export const VIEW_WIDTH = 450
 export type Cast =
   | "agda"
   | "tommy"
@@ -125,6 +126,7 @@ const DEPTH = {
   acting: 5.03,
   body: 6,
   bench: 3,
+  deep: -4.79,
   hut: -4.5,
   lower: 4,
   marker: 9,
@@ -137,6 +139,7 @@ const DEPTH = {
 
 /** In front of what each kind of visitor is in front of. */
 const LAYERS: Record<Layer, number> = {
+  deep: DEPTH.deep + 0.02,
   ice: DEPTH.water + 0.12,
   roof: -4.4,
   sky: DEPTH.sky + 0.1,
@@ -144,11 +147,20 @@ const LAYERS: Record<Layer, number> = {
   yard: -4.65,
 }
 
-/** Whole numbers, so that every pixel of the art is as large as the next. */
-export const ZOOM = 3
-/** A canvas as wide as this shows the whole pontoon from side to side. */
-export const WIDEST = WIDTH * ZOOM
+/**
+ * How large the art is at rest, and closer, next to each other. The canvas says
+ * how many of its pixels that is, see `setDetail`.
+ */
+const ZOOM = 3
 const CLOSE_ZOOM = 5
+/** From the roof to the ice, which is what there always should be room for. */
+const ROOMY = 124
+/** How far down the view goes at most, to show what is under the ice. */
+const DEEPEST = 30
+/** What is left of the sky above the roof then. */
+const SOME_SKY = 16
+/** Where whoever sits by the door ends. */
+const INSIDE_END = 185
 /** How much of its speed time keeps in slow motion. */
 const SLOW = 0.24
 /** How much room someone needs so as not to stand in front of another. */
@@ -161,6 +173,15 @@ const SHADE_X = 246
 /** It hangs beside the lockers of the changing room. */
 const BELL = { x: 285, y: 104 }
 /** The swan keeps to the water between the sauna and the ladder. */
+/** Those who swim under the ice: how far, how fast and from where. */
+const SHOAL = [
+  { frame: "perch", from: 0.3, roam: 210, speed: 7, y: 211 },
+  { frame: "perch", from: 0.35, roam: 210, speed: 7, y: 216 },
+  { frame: "perch", from: 0.39, roam: 210, speed: 7, y: 209 },
+  { frame: "perch", from: 0.43, roam: 210, speed: 7, y: 214 },
+  { frame: "pike", from: 0.7, roam: 290, speed: 4, y: 228 },
+] as const
+const SHOAL_X = { perch: 54, pike: 40 }
 /** The funnel of the steamer that is stuck at the bridge. */
 const FUNNEL = { x: 237, y: 93 }
 const SWAN_X = 194
@@ -481,6 +502,10 @@ export class LadlesScene extends Phaser.Scene {
   private curtain!: Phaser.GameObjects.Rectangle
   private veiling = { seconds: 1, to: 0 }
   private zoom = ZOOM
+  /** How many pixels of the canvas a pixel of the art covers at rest. */
+  private detail = ZOOM
+  /** How much further down the view rests where there is height to spare. */
+  private sink = 0
   private glasses!: Phaser.GameObjects.Graphics
   private hotspot: Point | null = null
   private ice!: Phaser.GameObjects.Graphics
@@ -522,6 +547,7 @@ export class LadlesScene extends Phaser.Scene {
   private switchOn = true
   private cityLights!: Phaser.GameObjects.Image
   private cityAbove!: Phaser.GameObjects.Image
+  private fish: Phaser.GameObjects.Image[] = []
   private night!: Phaser.GameObjects.Rectangle
   private blueLamp!: Phaser.GameObjects.Image
   private ember!: Phaser.GameObjects.Image
@@ -530,6 +556,8 @@ export class LadlesScene extends Phaser.Scene {
   frozen = false
   /** How fast time goes, where 1 is as usual and less is slow motion. */
   private pace = 1
+  /** How many times faster everyone moves, for who skips ahead. */
+  haste = 1
   /** The view is a film's: in the middle of the screen, with nothing below. */
   private filming = false
   private sets: Phaser.GameObjects.Image[] = []
@@ -554,8 +582,8 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.atlas(ATLAS, "/assets/sprites.png", "/assets/sprites.json")
-    this.load.image(FACES, "/assets/faces.png")
+    this.load.atlas(ATLAS, asset("sprites.png"), asset("sprites.json"))
+    this.load.image(FACES, asset("faces.png"))
   }
 
   create() {
@@ -576,10 +604,14 @@ export class LadlesScene extends Phaser.Scene {
     this.land = image(0, 0, "land_dusk", -5).setTint(0xb8c0e0)
     this.smoke = this.add.graphics().setDepth(-4.78)
     this.add
-      .rectangle(0, HEIGHT, WIDTH, BEYOND, 0x0e142d)
+      .rectangle(0, HEIGHT, WIDTH, BEYOND, 0x070b1a)
       .setOrigin(0, 0)
       .setDepth(-5)
     this.cityLights = image(0, 0, "lights", -4.8).setAlpha(0.55)
+    image(0, DEEP_Y, "deep", DEPTH.deep)
+    this.fish = SHOAL.map(({ frame }) =>
+      this.add.image(0, 0, ATLAS, `${frame}_0`).setDepth(DEPTH.deep + 0.01),
+    )
     this.add.image(113, 115.5, ATLAS, "interior").setDepth(-4.7)
     this.add
       .image(INTERIOR_LAMP.x, INTERIOR_LAMP.y, ATLAS, "glow_lamp")
@@ -1106,7 +1138,7 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   get viewWidth() {
-    return this.cameras.main.worldView.width || VIEW_WIDTH / ZOOM
+    return this.cameras.main.worldView.width || this.scale.width / this.detail
   }
 
   /** Rests the view on a point, and moves in on it with a `zoom`. */
@@ -1411,7 +1443,7 @@ export class LadlesScene extends Phaser.Scene {
       const y = wrap(flake * 43.3 + this.time0 * speed, SNOWSCAPE.h, top)
       if (x > left + width || y > top + height) continue
       const at = { x: Math.round(x + sway * 4), y: Math.round(y) }
-      if (underRoof(at.x, at.y)) continue
+      if (at.y > DEEP_Y + 5 || underRoof(at.x, at.y)) continue
       g.fillStyle(0xf4f6f8, 0.5 + layer * 0.2).fillRect(
         at.x,
         at.y,
@@ -1629,7 +1661,8 @@ export class LadlesScene extends Phaser.Scene {
     this.shed.setVisible(on)
     this.outside = null
     // Not so close on a phone on its side that whoever comes has no head.
-    const room = Math.floor(this.scale.height / SHED_ROOM)
+    const room =
+      (Math.floor(this.scale.height / SHED_ROOM) * ZOOM) / this.detail
     this.zoom = on ? Math.min(SHADE_ZOOM, Math.max(ZOOM, room)) : ZOOM
     this.focus(on ? { x: SPOT.woodshed.x, y: 128 } : null)
     if (!on) return
@@ -1639,7 +1672,7 @@ export class LadlesScene extends Phaser.Scene {
 
   /** They step up to the wall, until there is no light left. */
   stepUp(seconds: number) {
-    const width = this.scale.width / this.zoom
+    const width = this.scale.width / this.inCanvas(this.zoom)
     this.stepOutside(SPOT.woodshed.x, seconds, pressed(width))
   }
 
@@ -1720,7 +1753,9 @@ export class LadlesScene extends Phaser.Scene {
     this.time0 = time / 1000 + this.skew
     if (!this.frozen) {
       const dt = Math.min(0.05, delta / 1000)
-      this.simulate(dt * this.pace)
+      // In as small steps as ever, so that nobody walks past their place.
+      for (let step = 0; step < this.haste; step++)
+        this.simulate(dt * this.pace)
       // The camera is not as slow as what it looks at.
       if (this.pace < 1) this.updateCamera(dt * (1 - this.pace))
     }
@@ -1758,6 +1793,7 @@ export class LadlesScene extends Phaser.Scene {
     this.renderBlinks()
     this.renderMouth()
     this.renderClogs()
+    this.renderFish()
     this.renderIce()
     this.renderSmoke()
     this.renderRide()
@@ -2286,6 +2322,24 @@ export class LadlesScene extends Phaser.Scene {
     }
   }
 
+  /** Those who live under the ice swim to and fro, each at their own pace. */
+  private renderFish() {
+    const time = this.still.matches ? 0 : this.time0
+    for (const [index, image] of this.fish.entries()) {
+      const { frame, from, roam, speed, y } = SHOAL[index]!
+      const turn = ((time * speed) / roam + from) % 2
+      const back = turn > 1
+      const beat = Math.floor(time * (frame === "pike" ? 2 : 4) + index) % 2
+      image
+        .setFrame(`${frame}_${beat}`)
+        .setFlipX(back)
+        .setPosition(
+          Math.round(SHOAL_X[frame] + (back ? 2 - turn : turn) * roam),
+          Math.round(y + Math.sin(time * 0.6 + index) * 1.5),
+        )
+    }
+  }
+
   private renderIce() {
     const roam = Math.abs(this.swan.x - SWAN_X) <= SWAN_ROAM
     const x = roam ? SWAN_X : Math.round(this.swan.x)
@@ -2395,7 +2449,9 @@ export class LadlesScene extends Phaser.Scene {
     if (this.manual !== null && keeper?.walking) this.manual = null
     if (this.manual !== null) return
     const close = this.nearFace
-    const zoom = close ? CLOSE_ZOOM : (this.focusZoom ?? this.zoom)
+    const zoom = this.inCanvas(
+      close ? CLOSE_ZOOM : (this.focusZoom ?? this.zoom),
+    )
     if (camera.zoom !== zoom) {
       const next = camera.zoom + (zoom - camera.zoom) * Math.min(1, dt * 3)
       camera.setZoom(Math.abs(next - zoom) < 0.01 ? zoom : next)
@@ -2411,17 +2467,13 @@ export class LadlesScene extends Phaser.Scene {
       )
       return
     }
-    const target =
-      close ??
-      this.focusPoint ??
-      this.base ??
-      (keeper ? { x: keeper.x, y: 122 } : null)
+    const target = close ?? this.resting
     if (!target) return
     // Not worldView, which only follows once a frame is drawn.
     const cx = camera.scrollX + camera.width / 2
     const cy = camera.scrollY + camera.height / 2
     const k = Math.min(1, dt * 3.2)
-    const ty = target.y + (this.rise * ZOOM) / camera.zoom
+    const ty = target.y + (this.rise * this.detail) / camera.zoom
     const jolt = this.jolt > 0 ? Math.sign(Math.sin(this.time0 * 70)) : 0
     camera.centerOn(cx + (target.x - cx) * k, cy + (ty - cy) * k + jolt)
   }
@@ -2438,8 +2490,37 @@ export class LadlesScene extends Phaser.Scene {
     return this.filming ? 0 : this.lift
   }
 
-  setInsets(top: number, bottom: number) {
-    this.lift = (bottom - top) / 2 / ZOOM
+  /** What lies over the view above and below, and how high it is. */
+  setInsets(top: number, bottom: number, height: number) {
+    this.lift = (bottom - top) / 2
+    const spare = height - top - bottom - ROOMY - SOME_SKY
+    this.sink = Math.max(0, Math.min(DEEPEST, spare / 2))
+  }
+
+  /** How many pixels of the canvas the art is drawn with at rest. */
+  setDetail(detail: number) {
+    if (detail === this.detail) return
+    this.detail = detail
+    this.cameras?.main?.setZoom(this.inCanvas(this.zoom))
+  }
+
+  /** Whole numbers, so that every pixel of the art is as large as the next. */
+  private inCanvas(zoom: number) {
+    return Math.max(1, Math.round((zoom * this.detail) / ZOOM))
+  }
+
+  /** Where the view is when it does not look at anything in particular. */
+  private get resting() {
+    if (this.focusPoint) return this.focusPoint
+    const sink = this.place || this.filming ? 0 : this.sink
+    if (this.base === INSIDE) {
+      // Where it is too narrow, it is the stove that is left out, not people.
+      const half = this.scale.width / this.detail / 2
+      return { x: Math.max(INSIDE.x, INSIDE_END - half), y: INSIDE.y + sink }
+    }
+    if (this.base) return this.base
+    const keeper = this.actors.get("keeper")
+    return keeper ? { x: keeper.x, y: 122 + sink } : null
   }
 
   /** Slows time down to look closely at something, or lets it go again. */
@@ -2455,10 +2536,8 @@ export class LadlesScene extends Phaser.Scene {
   snapCamera() {
     this.pace = 1
     this.weather = this.forecast
-    const keeper = this.actors.get("keeper")
-    const target =
-      this.focusPoint ?? this.base ?? (keeper ? { x: keeper.x, y: 122 } : null)
-    this.cameras.main.setZoom(this.zoom)
+    const target = this.resting
+    this.cameras.main.setZoom(this.inCanvas(this.zoom))
     if (target) this.cameras.main.centerOn(target.x, target.y + this.rise)
   }
 

@@ -15,6 +15,21 @@
   font-size: 16px;
 }
 
+/* As large as there is room for, whichever way a phone is held. */
+:root.is-largest {
+  font-size: clamp(18.5px, min(6vw, 5.8vh), 24px);
+}
+
+/* Only there for those who listen, or go from button to button. */
+.unseen {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
 /* The menu, the start screens and what is asked from them. What opui measures
    in rem has to be told in px here. */
 .ladles-drawer,
@@ -52,7 +67,7 @@ body {
   -webkit-tap-highlight-color: transparent;
   font-variant-ligatures: none;
   -webkit-touch-callout: none;
-  touch-action: none;
+  touch-action: pinch-zoom;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -306,6 +321,30 @@ body {
   }
 }
 
+/* So does the name of a testimony, which would lie over whoever gives it. The
+   heat may be there too, so it keeps to the side of the clock. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .ladles-task[data-kind="testimony"]:not(:empty) {
+    align-content: center;
+    font-size: 0.85rem;
+    height: 1.4rem;
+    justify-self: start;
+    line-height: 1.2;
+    margin-inline-start: 8.2rem;
+    text-wrap: balance;
+    translate: 0 -2.5rem;
+    width: calc(100% - 15rem);
+  }
+
+  .ladles:has([data-heat]:not([hidden]))
+    .ladles-task[data-kind="testimony"]:not(:empty) {
+    font-size: 0.72rem;
+    margin-inline-start: 5rem;
+    translate: 0 -2.1rem;
+    width: calc(100% - 20rem);
+  }
+}
+
 /* It keeps its place, or the view would move. */
 .ladles:not(.is-free) .ladles-task[data-kind="explore"] {
   visibility: hidden;
@@ -322,7 +361,10 @@ body {
   transform: translateX(-50%);
   width: max(
     100%,
-    min(100dvw - env(safe-area-inset-left) - env(safe-area-inset-right), 256%)
+    min(
+      100dvw - env(safe-area-inset-left) - env(safe-area-inset-right),
+      var(--pontoon, 256%)
+    )
   );
   z-index: 0;
 }
@@ -334,7 +376,7 @@ body {
 }
 
 .ladles-touch {
-  touch-action: none;
+  touch-action: pinch-zoom;
   z-index: 3;
 }
 
@@ -587,7 +629,7 @@ body {
   cursor: grab;
   inset: 0;
   position: absolute;
-  touch-action: none;
+  touch-action: pinch-zoom;
   z-index: 4;
 }
 
@@ -665,7 +707,7 @@ body {
   image-rendering: pixelated;
   inset: 0;
   position: absolute;
-  touch-action: none;
+  touch-action: pinch-zoom;
   transition: opacity 0.4s;
   width: 100%;
 }
@@ -699,6 +741,110 @@ body {
   inset-inline: 0.8rem 0.6rem;
   justify-content: space-between;
   position: absolute;
+}
+
+/* Someone who turns out to be someone else, over all of the screen but the
+   clock and what is said. Every layer is cut alike. */
+.ladles-unveiled {
+  container-type: size;
+  inset: 0 calc(50% - 50vw);
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  transition: opacity 0.4s;
+  z-index: 6;
+}
+
+.ladles-unveiled[data-unveiled=""] {
+  opacity: 0;
+}
+
+/* As large as it takes to cover the screen. What a layer is moved by is in
+   parts of the picture, so it lands in the same place in all of them. */
+.ladles-unveiled > div {
+  --tall: max(100cqh, 100cqw / 1.5);
+
+  aspect-ratio: 3 / 2;
+  height: var(--tall);
+  left: calc((100cqw - var(--tall) * 1.5) * 0.5);
+  position: absolute;
+  top: calc((100cqh - var(--tall)) * 0.58);
+}
+
+.ladles-unveiled img {
+  height: 100%;
+  image-rendering: pixelated;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.ladles-unveiled [data-layer="back"],
+.ladles-unveiled [data-layer="front"] {
+  animation: fade-in 0.5s ease-out;
+}
+
+/* A low screen has no room above a head, but there is some beside it. */
+@media (min-aspect-ratio: 3 / 2) {
+  .ladles-unveiled [data-layer="behind"] {
+    translate: -32% 16%;
+  }
+
+  .ladles-unveiled[data-unveiled="kallfors"] [data-layer="behind"] {
+    translate: 18% 15%;
+  }
+}
+
+/* What they are comes up behind them once they have been recognised. */
+.ladles-unveiled [data-layer="behind"] {
+  animation:
+    unveil 0.9s steps(6) 0.9s backwards,
+    hover 1.6s steps(1) 1.8s infinite;
+}
+
+/* The fire makes a shadow jump, and slams it up on the wall. */
+.ladles-unveiled[data-unveiled="kallfors"] [data-layer="behind"] {
+  animation:
+    loom 0.35s steps(5) 0.9s backwards,
+    flicker 1.1s steps(1) 1.3s infinite;
+}
+
+@keyframes unveil {
+  from {
+    opacity: 0;
+    transform: translateY(12%);
+  }
+}
+
+@keyframes hover {
+  50% {
+    transform: translateY(-1%);
+  }
+}
+
+@keyframes loom {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes flicker {
+  30% {
+    transform: translateX(0.67%);
+  }
+  55% {
+    transform: translate(-0.67%, -1%);
+  }
+  80% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ladles-unveiled[data-unveiled] img[data-layer] {
+    animation: none;
+  }
 }
 
 .ladles-closeup {
@@ -937,7 +1083,7 @@ body {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-bottom: 0.2rem;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .choices:empty {
@@ -1023,6 +1169,16 @@ body {
   letter-spacing: 0.08em;
   opacity: 0.6;
   text-transform: uppercase;
+}
+
+.title-card small button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  padding: 0;
 }
 
 .title-card small {
@@ -1151,7 +1307,7 @@ body {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.7rem 1.1rem 0.9rem;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .sheet-foot {
@@ -1189,7 +1345,8 @@ body {
 }
 
 /* It waits until a picture has been put away. */
-.ladles:has([data-closeup]:not([hidden])) .ladles-toast {
+.ladles:has([data-closeup]:not([hidden])) .ladles-toast,
+.ladles:has([data-unveiled]:not([hidden])) .ladles-toast {
   visibility: hidden;
 }
 
@@ -1215,11 +1372,35 @@ body {
     visibility: hidden;
   }
 
-  /* The heat is there while the water is thrown, and is needed more. */
-  .ladles:has([data-heat]:not([hidden])) .ladles-toast {
+  /* The heat is there while the water is thrown, and is needed more. So is the
+     name of a testimony. */
+  .ladles:is(
+      :has([data-heat]:not([hidden])),
+      :has([data-task][data-kind="testimony"]:not(:empty))
+    )
+    .ladles-toast {
     inset-inline: calc(50% - 50dvw + 0.5rem + env(safe-area-inset-left)) auto;
     max-width: min(15rem, 34vw);
     top: calc(var(--safe-top, 0px) + 0.3rem);
+  }
+}
+
+/* A small phone upright has no row to spare above whoever speaks up close, so
+   it lies over the name of the testimony for as long as it is there. */
+@media (max-height: 40rem) and (orientation: portrait) {
+  .ladles:has([data-task][data-kind="testimony"]:not(:empty)) .ladles-toast {
+    display: block;
+    line-height: 1.2;
+    padding-block: 0.25rem;
+    top: calc(var(--safe-top, 0px) - 1.7rem);
+  }
+
+  .ladles:has([data-task][data-kind="testimony"]:not(:empty))
+    .ladles-toast
+    span {
+    font-size: 0.82rem;
+    line-height: 1.2;
+    margin-inline-start: 0.4rem;
   }
 }
 
@@ -1267,6 +1448,39 @@ body {
 }
 
 /* Points up at the heat, past the line that says what to do. */
+/* It stands on the panel, where a thumb is, and says what it will do. */
+.ladles .ladles-rush {
+  background: rgb(5 6 12 / 0.75);
+  bottom: calc(var(--safe-bottom, 0px) + 0.5rem);
+  min-height: 2.75rem;
+  position: absolute;
+  right: calc(50% - min(50vw, 15rem) + 0.5rem);
+  z-index: 6;
+}
+
+.ladles .ladles-rush.is-on {
+  background: var(--amber);
+  color: #201608;
+}
+
+/* Beside the panel on a phone on its side, or it would hide someone. */
+@media (max-height: 30rem) and (min-width: 44rem) {
+  .ladles .ladles-rush {
+    bottom: 0.6rem;
+    font-size: 0.9rem;
+    left: calc(50% + 15.5rem);
+    margin: 0;
+    max-width: 5.6rem;
+    padding-inline: 0.3rem;
+    right: calc(0.3rem + env(safe-area-inset-right));
+    white-space: normal;
+  }
+}
+
+:is([data-mode="film"], [data-mode="intro"]) .ladles-rush {
+  display: none;
+}
+
 .ladles-tip {
   animation: toast-in 0.3s ease-out;
   background: var(--amber);
@@ -1543,6 +1757,14 @@ body {
   }
 }
 
+/* It gets dark behind the words at once, without the white before it. */
+@media (prefers-reduced-motion: reduce) {
+  .ladles-cutin.is-in {
+    animation: none;
+    background: rgb(5 6 12 / 0.55);
+  }
+}
+
 .ladles.is-shaking {
   animation: shake 0.45s linear;
 }
@@ -1616,7 +1838,7 @@ body {
   display: grid;
   gap: 17.6px;
   padding: 14.4px 17.6px 17.6px;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .menu-group {
@@ -1858,7 +2080,7 @@ button.menu-row:disabled {
 }
 
 .menu-volume input {
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .menu-volume svg {
@@ -1890,6 +2112,7 @@ button.menu-row:disabled {
 
   .menu-either button {
     flex: 1;
+    padding-inline: 4px;
   }
 }
 
@@ -1987,6 +2210,60 @@ button.menu-row:disabled {
 .said p[data-kind="radio"],
 .said p[data-kind="sound"] {
   font-family: var(--typed);
+}
+
+.credits {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.credits > * {
+  margin: 0;
+}
+
+.credits-title {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  line-height: 1.15;
+}
+
+.credits h3 {
+  color: #8f1d17;
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  margin-top: 0.8rem;
+  text-transform: uppercase;
+}
+
+.credits .credits-cast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  justify-content: center;
+  list-style: none;
+  padding: 0;
+  width: 100%;
+}
+
+.credits-cast li {
+  display: grid;
+  font-family: var(--ui-font-family-body);
+  font-size: 0.9rem;
+  gap: 0.25rem;
+  justify-items: center;
+  width: 6.5rem;
+}
+
+.credits-cast img {
+  background: color-mix(in srgb, var(--who) 35%, #fff);
+  border: 2px solid var(--who);
+  border-radius: 0.3rem;
+  box-sizing: border-box;
+  height: 3.65rem;
+  image-rendering: pixelated;
+  width: 3.65rem;
 }
 
 .book {
@@ -2254,15 +2531,27 @@ span.book-icon {
   padding-inline-start: 0.6rem;
 }
 
+/* Two pixels to each of its own, so that they all come out as large. */
 .think svg {
+  color: var(--amber);
   flex-shrink: 0;
-  height: 1.15em;
+  height: 24px;
   max-block-size: none;
-  width: 1.15em;
+  width: 24px;
 }
 
+/* In the colours of the thought that it leads to. */
 .ladles .think {
-  gap: 0.15em;
+  background: #13213a;
+  border: 1px solid #7a9cd0;
+  color: #cfe0ff;
+  gap: 0.35em;
+}
+
+@media (hover: hover) {
+  .ladles .think:hover {
+    background: #1d3258;
+  }
 }
 
 /* Lit when the keeper has got nowhere for a while. */
@@ -2270,7 +2559,12 @@ span.book-icon {
 .ladles [data-throw].is-lit {
   animation: think 1.6s ease-in-out infinite;
   background: var(--amber);
+  border-color: var(--amber);
   color: #2a2118;
+}
+
+.think.is-lit svg {
+  color: inherit;
 }
 
 @keyframes think {
@@ -2554,7 +2848,7 @@ span.book-icon {
   overflow: auto;
   overflow-wrap: anywhere;
   padding: 8px;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   -webkit-touch-callout: default;
   -webkit-user-select: text;
   user-select: text;
@@ -2812,6 +3106,14 @@ span.book-icon {
   }
 }
 
+/* English says it in more letters, and has no room there for a large icon. */
+@media (max-width: 22rem) {
+  .choices[data-kind="testimony"]:has(.warm) > .think:lang(en) svg {
+    height: 12px;
+    width: 12px;
+  }
+}
+
 /* Three that help share a row on a phone, each as wide as what it says. */
 @media (max-width: 39.99rem) and (orientation: portrait) {
   .ladles .choices[data-kind="testimony"]:has(.warm) {
@@ -2833,7 +3135,7 @@ span.book-icon {
   }
 
   .ladles:lang(en) .choices[data-kind="testimony"]:has(.warm) .ui-button {
-    font-size: min(0.98rem, 4.7vw - 3.5px);
+    font-size: min(0.98rem, 3.6vw);
   }
 }
 
@@ -2910,6 +3212,17 @@ span.book-icon {
 }
 
 .ladles :focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* Places that are read, and not pressed. */
+.ladles [tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* The button itself is out of sight, so what it turns is marked. */
+.ladles :is(.dialog, .closeup-card):has([data-on]:focus-visible) {
   outline: 3px solid var(--amber);
   outline-offset: 2px;
 }
@@ -3208,4 +3521,49 @@ span.book-icon {
   object-fit: cover;
   object-position: 50% 52%;
   width: 100%;
+}
+
+/* What can be done in the scene, as buttons. They come up for those who tab
+   to them. Everyone else taps the scene. */
+.ladles-ways {
+  bottom: calc(var(--safe-bottom, 0px) + 0.6rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+  left: 0.5rem;
+  position: absolute;
+  right: 0.5rem;
+  z-index: 4;
+}
+
+/* One row on a phone on its side, or they would hide what they are about. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .ladles-ways {
+    flex-wrap: nowrap;
+    justify-content: start;
+    overflow-x: auto;
+    padding: 0.4rem;
+  }
+
+  .ladles-ways button {
+    flex: none;
+  }
+}
+
+.ladles-ways:not(:has(:focus-visible)) {
+  clip-path: inset(50%);
+}
+
+/* Arrows that point and letters that jump out do so by standing still. */
+@media (prefers-reduced-motion: reduce) {
+  .is-bump,
+  .caption[data-kind="name"],
+  .dialog-next,
+  .heard i,
+  .ladle-way,
+  .ladles-edge,
+  .ladles-toast.is-in {
+    animation: none;
+  }
 }

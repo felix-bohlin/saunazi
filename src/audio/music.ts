@@ -79,10 +79,10 @@ const DAWN = [
 
 /** What a poem to Miss S. sounds like: the night's chords, up and down. */
 const POEM = [
-  [74, 0, 77, 0, 81, 0, 77, 0],
-  [70, 0, 74, 0, 77, 0, 74, 0],
-  [67, 0, 70, 0, 74, 0, 79, 0],
-  [69, 0, 73, 0, 76, 0, 0, 0],
+  [62, 0, 65, 0, 69, 0, 65, 0],
+  [58, 0, 62, 0, 65, 0, 62, 0],
+  [55, 0, 58, 0, 62, 0, 67, 0],
+  [57, 0, 61, 0, 64, 0, 0, 0],
 ]
 
 /** A few notes far apart, for a wide and empty ice. */
@@ -481,7 +481,7 @@ export class Music {
   }
 
   /**
-   * A poem to Miss S., read aloud: a harp, short, high and a little shy. After
+   * A poem to Miss S., read aloud: a harp, low and a little shy. After
    * four bars a clarinet sings Tommy's tune over it, which is where her voice
    * would be if she sang it.
    */
