@@ -90,6 +90,27 @@ test("the night plays from the first hour to the end card", async ({
   expect(errors).toEqual([])
 })
 
+test("whoever speaks to the others turns to them", async ({ page }) => {
+  await page.goto("/?from=ch1")
+  await tapOn(page, "[data-done]")
+  const looksLeft = () =>
+    page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            ladles: {
+              scene: { whereIs(id: string): { flip: boolean } | null }
+            }
+          }
+        ).ladles.scene.whereIs("kallfors")?.flip,
+    )
+  // He sits by the door, with everyone else to the left of him.
+  expect(await looksLeft()).toBe(false)
+  await page.locator("[data-done]").click()
+  await expect(page.locator("[data-dialog]")).toContainText("Mina damer")
+  expect(await looksLeft()).toBe(true)
+})
+
 test("continuing puts the player back at the same line", async ({
   context,
   page,
