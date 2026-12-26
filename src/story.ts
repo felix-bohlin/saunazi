@@ -634,9 +634,6 @@ const LETTERS = 5
 /** The least milliseconds a face is up before the same line changes it. */
 const LEAST_WORN = 450
 
-/** How much of the swan its picture shows, in pixels each way: the front. */
-const SWAN = 16
-
 /** What feelings do to a voice. */
 const TREMBLE: Record<Feeling, number> = {
   angry: 0.9,
@@ -1326,19 +1323,19 @@ export class Story {
     const canvas = document.createElement("canvas")
     const context = canvas.getContext("2d")
     if (!textures || !context) return ""
-    const from = (key: string, x: number, y: number, size: number) => {
+    canvas.width = FACE
+    canvas.height = FACE
+    const from = (key: string, x: number, y: number) => {
       const source = textures.get(key).getSourceImage() as HTMLImageElement
-      canvas.width = size
-      canvas.height = size
-      context.drawImage(source, x, y, size, size, 0, 0, size, size)
+      context.drawImage(source, x, y, FACE, FACE, 0, 0, FACE, FACE)
     }
     if (id === "gunde") {
       const frame = textures.getFrame(ATLAS, PEOPLE.gunde.frame)
       if (!frame) return ""
-      from(ATLAS, frame.cutX + 1, frame.cutY + 1, SWAN)
+      from(ATLAS, frame.cutX + 1, frame.cutY + 1)
     } else {
       const { x, y } = faceAt(id, feeling, "rest")
-      from(FACES, x, y, FACE)
+      from(FACES, x, y)
     }
     const url = canvas.toDataURL()
     this.faces.set(`${id} ${feeling}`, url)

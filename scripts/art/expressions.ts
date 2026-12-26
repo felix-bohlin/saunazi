@@ -41,14 +41,14 @@ export const SIZE = 24
 /** Top left of a face of 8x7. */
 const HEAD = { x: 8, y: 14 }
 
-const INK = P.outline
+export const INK = P.outline
 const SWEAT = "#9adcff"
-const MOUTH = "#6e1f1c"
+export const MOUTH = "#6e1f1c"
 const TONGUE = "#d8685e"
 const STEAM = "#f4f1e8b8"
 
 /** Draws from the top left of a face. */
-type Pen = {
+export type Pen = {
   dots: (color: string, ...at: [number, number][]) => void
   rect: (x: number, y: number, w: number, h: number, color: string) => void
 }
@@ -60,7 +60,7 @@ const penAt = (c: Canvas, x: number, y: number): Pen => ({
   rect: (dx, dy, w, h, color) => c.rect(x + dx, y + dy, w, h, color),
 })
 
-type Kit = {
+export type Kit = {
   brow: string
   glasses: boolean
   lid: string
@@ -84,7 +84,7 @@ const kitOf = (look: Look): Kit => {
   }
 }
 
-type Part = {
+export type Part = {
   /** How far the chin drops. */
   chin?: number
   draw: (pen: Pen, kit: Kit) => void
@@ -92,11 +92,17 @@ type Part = {
   dy?: number
   /** How far a hat jumps, or hair stands up. */
   hop?: number
+  /** Whether to show a neck, for a head that is held high. */
+  neck?: boolean
   /** Sweat and steam, which go in front and may leave the frame. */
   over?: (pen: Pen) => void
   skin?: (row: number, color: string) => string
   /** How much longer the forehead gets. */
   tall?: number
+  /** How far the ends of the whiskers go down, or up. */
+  whiskers?: number
+  /** How much wider the head is than in the sauna. */
+  wide?: number
 }
 
 /** 0 to 1 over some pictures, fast at first. */
@@ -124,7 +130,7 @@ const shutEyes = ({ rect }: Pen, { lid }: Kit, y = 3) => {
 }
 
 /** Whites as large as a face has room for, with a pupil at `x`, `y`. */
-const wideEyes = (
+export const wideEyes = (
   { dots, rect }: Pen,
   { lid, look, white }: Kit,
   h: number,
@@ -151,7 +157,7 @@ const eyes = ({ dots, rect }: Pen, { white }: Kit, pupil: 0 | 1, low = 1) => {
 }
 
 /** Where the mouth is, which whiskers push down. */
-const lipLine = ({ walrus }: Kit) => (walrus ? 6 : 5)
+export const lipLine = ({ walrus }: Kit) => (walrus ? 6 : 5)
 
 /** Wide open. Teeth are on the top row, and a tongue at the bottom. */
 const gape = (
@@ -619,19 +625,20 @@ const skull = (c: Canvas, x: number, y: number, look: Look, part: Part) => {
   const tone = (row: number, color: string) => part.skin?.(row, color) ?? color
   const top = -(part.tall ?? 0)
   const end = 6 + (part.chin ?? 0)
+  const wide = 8 + (part.wide ?? 0)
   for (let row = top; row <= end; row++) {
     const edge = row === top || row === end
     c.hline(
       x + (edge ? 1 : 0),
       y + row,
-      edge ? 6 : 8,
+      edge ? wide - 2 : wide,
       tone(row, row === end ? shade : skin),
     )
     if (!edge) c.set(x, y + row, tone(row, shade))
   }
   c.set(x + 1, y + 3, tone(3, mix(shade, INK, 0.35)))
   c.set(x + 1, y + 4, tone(4, shade))
-  c.set(x + 8, y + 4, tone(4, mix(skin, "#fff6e0", 0.35)))
+  c.set(x + wide, y + 4, tone(4, mix(skin, "#fff6e0", 0.35)))
 }
 
 const walrus = (
@@ -646,22 +653,23 @@ const walrus = (
   dots(mix(skin, "#fff6e0", 0.35), [6, 4])
 }
 
-/**
- * One picture of someone, see-through around them. `below` is how much of the
- * body to show under the frame, for where something else cuts them off.
- */
-export const portrait = (
-  name: string,
-  expression: Expression,
-  t: number,
-  below = 0,
-) => {
-  const look = LOOKS[name]
-  if (!look) throw new Error(`No one is called ${name}`)
-  const kit = kitOf(look)
-  const part = ACTS[expression](t, kit)
+/** Draws a hat on a head that is so much wider, by repeating its middle. */
+const stretch = (hat: Canvas, middle: number, by: number) => {
+  if (by === 0) return hat
+  const c = new Canvas(hat.width + by, hat.height)
+  c.blit(hat.crop(middle, 0, hat.width - middle, hat.height), middle + by, 0)
+  for (let i = 0; i < by; i++)
+    c.blit(hat.crop(middle, 0, 1, hat.height), middle + i, 0)
+  c.blit(hat.crop(0, 0, middle, hat.height), 0, 0)
+  return c
+}
+
+/** Puts a face on someone, see-through around them. */
+export const compose = (kit: Kit, part: Part, below = 0) => {
+  const { look } = kit
   const from = headAt(look, "stand")
-  const { body, hat } = bust(look)
+  const { body, hat: flat } = bust(look)
+  const hat = stretch(flat, from.x + 4, part.wide ?? 0)
   const x = HEAD.x + (part.dx ?? 0)
   const y = HEAD.y + (part.dy ?? 0)
   const tall = part.tall ?? 0
@@ -672,6 +680,7 @@ export const portrait = (
   // Room below, so that no line is drawn where the frame cuts them off.
   const c = new Canvas(SIZE, SIZE + 12)
   const pen = penAt(c, x, y)
+  if (part.neck) c.rect(HEAD.x + 2, HEAD.y + 5, 5, 3, look.skin[1])
   c.blit(body, HEAD.x - from.x, HEAD.y - from.y)
   skull(c, x, y, look, part)
   const loose = ["parted", "slick", "tufts"].includes(look.hat)
@@ -689,7 +698,10 @@ export const portrait = (
       const [left, base] = look.hat === "tufts" ? [i - 1, 2] : [i * 2, 0]
       pen.rect(left, base - tall - h, 1, h, look.hatColors[0])
     }
-  if (kit.walrus) walrus(pen, hair, look.skin[0], hop ? -1 : part.chin ? 1 : 0)
+  if (kit.walrus) {
+    const ends = part.whiskers ?? (hop ? -1 : part.chin ? 1 : 0)
+    walrus(pen, hair, look.skin[0], ends)
+  }
   withOutline(c)
 
   if (kit.glasses) {
@@ -702,6 +714,26 @@ export const portrait = (
   if (has("redNose")) pen.rect(8, 4, 2, 2, "#e0443a")
   part.over?.(pen)
   return c.crop(0, 0, SIZE, SIZE + below)
+}
+
+export const kitFor = (name: string) => {
+  const look = LOOKS[name]
+  if (!look) throw new Error(`No one is called ${name}`)
+  return kitOf(look)
+}
+
+/**
+ * One picture of someone. `below` is how much of the body to show under the
+ * frame, for where something else cuts them off.
+ */
+export const portrait = (
+  name: string,
+  expression: Expression,
+  t: number,
+  below = 0,
+) => {
+  const kit = kitFor(name)
+  return compose(kit, ACTS[expression](t, kit), below)
 }
 
 /** The top row of a head and what is on it. Steam and sweat have no outline. */
