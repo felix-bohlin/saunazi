@@ -184,6 +184,38 @@ export const ch4 = async (ctx: Ctx) => {
         },
       },
       {
+        at: 0,
+        evidence: ["faintSneeze"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Någon nös under golvet i vedboden. Det måste ha varit du. Och kunde jag höra dig, så kunde du höra oss.",
+            ["thoughtful", "thoughtful", "stern"],
+          )
+          await story.say(
+            "elseMarie",
+            "Det er kaldt der nede. Greit. Da får du høre hva jeg hørte.",
+            ["surprised", "tired", "stern"],
+          )
+        },
+      },
+      {
+        at: 0,
+        evidence: ["sawFolding"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Jag såg någon stå vid stegen. Du låg ju precis under.",
+            ["thoughtful", "doubtful"],
+          )
+          await story.say(
+            "elseMarie",
+            "Jeg låg med et helt däck over ansiktet. Jeg såg plankor, badmästarn.",
+            ["tired", "stern"],
+          )
+        },
+      },
+      {
         at: 2,
         evidence: ["gundeClogs"],
         run: async () => {
@@ -201,7 +233,30 @@ export const ch4 = async (ctx: Ctx) => {
       },
       {
         at: 3,
-        evidence: ["d2137", "d2133", "faintBookkeeper", "d2140", "d2141"],
+        evidence: ["faintOars"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Jag hörde mer än isen. Det var någon som rodde.",
+            ["thoughtful", "doubtful"],
+          )
+          await story.say(
+            "elseMarie",
+            "Jeg hørte ingen båt. Og spør ikke mer om båten.",
+            ["uneasy", "stern"],
+          )
+        },
+      },
+      {
+        at: 3,
+        evidence: [
+          "d2137",
+          "d2133",
+          "faintBookkeeper",
+          "faintWhisper",
+          "d2140",
+          "d2141",
+        ],
         final: true,
         hint: "Else-Marie säger att hon inte hörde några röster. Men jag hörde ju själv något borta vid stegen.",
         run: async (shown) => {
@@ -258,7 +313,7 @@ export const ch4 = async (ctx: Ctx) => {
     },
   )
   await story.deduce(
-    "Vem var det som talade tyska vid stegen? Välj två ledtrådar.",
+    "Vad vet jag säkert om mannen vid stegen? Välj två ledtrådar.",
     "elseMarieRuhig",
     [
       "printsClogs",
@@ -266,6 +321,8 @@ export const ch4 = async (ctx: Ctx) => {
       "printsTwo",
       "cameBack",
       "sawFolding",
+      "glasses",
+      "viviHeard",
       "d2133",
       "d2134",
       "d2137",
@@ -275,6 +332,16 @@ export const ch4 = async (ctx: Ctx) => {
     "germanKiller",
     "En ledtråd ska säga vad som sades vid stegen. Den andra ska säga att Tommy inte var ensam där.",
     {
+      d2135:
+        "Gunde väser åt träskor, så det säger något om vem som gick förbi. Men en svan är inget vittne. Finns det något som säger det rakt ut?",
+      gundeClogs:
+        "Gunde väser åt träskor, så det säger något om vem som gick förbi. Men en svan är inget vittne. Finns det något som säger det rakt ut?",
+      heardDoor:
+        "Då var Kallfors ute på däcket. Men det bevisar inte att det var han som stod vid stegen. Vad vet jag säkert om den som var där med Tommy?",
+      kallforsAsks:
+        "”Att ni alltid samma sak svarar.” Så lägger man orden på tyska. Men det bevisar inte vem som stod vid stegen. Vad vet jag säkert om den som var där med Tommy?",
+      kullbergTowel:
+        "En handduk från Berlin räcker inte för att man ska tala tyska. Vad vet jag säkert om den som var där med Tommy?",
       kallforsWords:
         "”Varmt det är i kväll.” Så säger man på tyska. Men det bevisar inte vem som stod vid stegen. Vad vet jag säkert om den som var där med Tommy?",
     },
