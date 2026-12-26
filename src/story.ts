@@ -3197,11 +3197,11 @@ export class Story {
     this.scene.closeUp = at === "gunde" || at === "everyone" ? null : at
   }
 
-  /** Turns whoever speaks towards whom they speak to. */
+  /** Turns whoever speaks towards whom they speak to, and the keeper back. */
   private faceWhom(who: Speaker, text: string, to?: Listener) {
     if (who === "gunde") return
-    const way = this.talk.say(who, text, this.scene.people(), to)
-    if (way) this.scene.turn(way, who)
+    for (const { id, way } of this.talk.say(who, text, this.scene.people(), to))
+      this.scene.turn(way, id)
   }
 
   /**
