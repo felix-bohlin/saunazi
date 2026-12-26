@@ -1,4 +1,4 @@
-import { execFileSync, spawn } from "node:child_process"
+import { execFileSync } from "node:child_process"
 import { mkdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
@@ -6,6 +6,7 @@ import { chromium } from "@playwright/test"
 import { SAVE } from "../src/saves.ts"
 import { updated } from "../src/renamed.ts"
 import { readRuns } from "../src/tape.ts"
+import { serve } from "./serve.ts"
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
@@ -51,31 +52,11 @@ const here = execFileSync("git", ["describe", "--always", "--dirty"], {
 if (header && header["build"] !== here)
   console.log(`The log is from ${header["build"]}, this is ${here}.`)
 
-const start = async () => {
-  if (values.url) return { stop: () => {}, url: values.url }
-  execFileSync("pnpm", ["build:sprites"], { stdio: "ignore" })
-  const server = spawn(
-    "node_modules/.bin/vite",
-    ["dev", "--port", values.port, "--strictPort"],
-    { stdio: "ignore" },
-  )
-  const url = `http://localhost:${values.port}`
-  for (let tries = 0; tries < 100; tries++) {
-    if (server.exitCode !== null) break
-    const up = await fetch(url).then(
-      (response) => response.ok,
-      () => false,
-    )
-    if (up) return { stop: () => server.kill(), url }
-    await new Promise((resolve) => setTimeout(resolve, 200))
-  }
-  server.kill()
-  throw new Error(`The game did not start on port ${values.port}`)
-}
-
 type Step = { index: number; kind: string; prompt: string; value: string }
 
-const { stop, url } = await start()
+const { stop, url } = values.url
+  ? { stop: () => {}, url: values.url }
+  : await serve(values.port)
 const browser = await chromium.launch()
 let failed = false
 try {

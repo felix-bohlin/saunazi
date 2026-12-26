@@ -16,6 +16,7 @@
     "opui:update": "scripts/update-opui.sh",
     "preview": "pnpm build && vite preview",
     "replay": "node --experimental-strip-types scripts/replay.ts",
+    "share-card": "node --experimental-strip-types scripts/share-card.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p worker/tsconfig.json"
   },
