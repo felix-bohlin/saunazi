@@ -10,16 +10,16 @@ export type Pixels = {
 const NARROWEST = 126
 /** And from the lamp to the deck, on a phone on its side. */
 const LOWEST = 96
-/** With fewer, there is nothing even to move in to. */
-const COARSEST = 3
-/** A finer canvas than this is more than an old phone should have to fill. */
-const FINEST = 7
+/**
+ * How fine the canvas can be, best first. With three the view moves softly, and
+ * each step from there takes longer to draw. Two is for sizes such as ten, which
+ * would need five.
+ */
+const ZOOMS = [3, 4, 2, 5, 7]
 
-/** The coarsest canvas that a pixel of the art of `size` fits evenly in. */
 const split = (size: number): Pixels | null => {
-  for (let zoom = Math.min(COARSEST, size); zoom <= FINEST; zoom++)
-    if (size % zoom === 0) return { dots: size / zoom, zoom }
-  return null
+  const zoom = ZOOMS.find((zoom) => size % zoom === 0)
+  return zoom ? { dots: size / zoom, zoom } : null
 }
 
 /**

@@ -15,7 +15,7 @@ test("the art is in whole pixels, and the benches fit across", () => {
   for (const { column, density, height } of SCREENS) {
     const { dots, zoom } = pixelsFor(column, height, density)
     expect(Number.isInteger(dots) && Number.isInteger(zoom)).toBe(true)
-    expect(zoom).toBeGreaterThanOrEqual(3)
+    expect(zoom).toBeGreaterThanOrEqual(2)
     expect(zoom).toBeLessThanOrEqual(7)
     const size = (dots * zoom) / density
     expect(column / size).toBeGreaterThanOrEqual(126)
@@ -24,7 +24,7 @@ test("the art is in whole pixels, and the benches fit across", () => {
 })
 
 test("a size that would take too fine a canvas gives way to a smaller one", () => {
-  expect(pixelsFor(126 * 11, 2000, 1)).toEqual({ dots: 2, zoom: 5 })
+  expect(pixelsFor(126 * 11, 2000, 1)).toEqual({ dots: 5, zoom: 2 })
 })
 
 test("a tiny window still gets a picture", () => {
