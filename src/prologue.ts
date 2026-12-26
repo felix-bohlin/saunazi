@@ -561,12 +561,17 @@ export const prologue = (ctx: Ctx) => {
           story.gain("neverSwims", true)
         }
         await story.walk("attila", SPOT.attilaSeat, "sit")
+        // Beside the bucket, so that both are in view on a phone.
         await story.task(
-          "Ge Attila skopan",
-          { x: 132, y: FLOOR_Y },
-          { ms: 500 },
+          "Hämta skopan",
+          { x: SPOT.bucket.x + 12, y: FLOOR_Y },
+          { flip: true, ms: 500 },
         )
-        await story.say("attila", "Nu får du fråga mig.", "happy")
+        await story.say(
+          "attila",
+          "Det kan väl få bli lite varmare här inne?",
+          "happy",
+        )
         await story.choose(["”Får jag kasta på?”"])
         await story.say("attila", "Tre skopor, inte fler.", "stern")
         let startled = false
