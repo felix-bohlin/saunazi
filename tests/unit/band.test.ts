@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs"
 import { describe, expect, test } from "vitest"
-import { BAND, Band, pageOf, type Voice } from "../../src/audio/band.ts"
+import { Band, pageOf, type Voice } from "../../src/audio/band.ts"
 import { LEADS, Music, type Mood } from "../../src/audio/music.ts"
 import type { NoiseOptions, Synth, ToneOptions } from "../../src/audio/synth.ts"
 
@@ -89,14 +89,6 @@ describe("the band", () => {
     expect(played).toEqual(["one", "two", "one"])
   })
 
-  test("has the bells play where they are at home", async () => {
-    const band = await arrived(page("bells", 84), page("bells", 96))
-    expect(band.find("bells", 72)).toMatchObject({
-      buffer: "bells-84",
-      rate: 1,
-    })
-  })
-
   test("can be sent away, and for again", async () => {
     const band = await arrived(page("piano", 62))
     band.away = true
@@ -111,11 +103,10 @@ describe("the band", () => {
       .filter((found) => found !== null)
     expect(pages.length).toBeGreaterThan(50)
     for (const { midi, voice } of asked()) {
-      const written = midi + 12 * ((BAND[voice] as { up?: number }).up ?? 0)
       const near = Math.min(
         ...pages
           .filter((found) => found.voice === voice)
-          .map((found) => Math.abs(found.midi - written)),
+          .map((found) => Math.abs(found.midi - midi)),
       )
       // Further than this, and it no longer sounds like the same instrument.
       expect(near, `${voice} ${midi}`).toBeLessThanOrEqual(3)

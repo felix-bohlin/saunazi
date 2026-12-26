@@ -140,6 +140,7 @@ const bell = (
     gain,
     pan,
     sustain: 0.05,
+    voice: "bells",
   })
   synth.tone({
     at,
@@ -147,8 +148,10 @@ const bell = (
     duration: 0.25,
     from: hz * 2.76,
     gain: gain * 0.3,
+    overtone: true,
     pan,
     sustain: 0.05,
+    voice: "bells",
   })
 }
 

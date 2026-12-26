@@ -1,3 +1,4 @@
+import type { Band } from "./band.ts"
 import { Rooms, type Place } from "./rooms.ts"
 import { level, Synth } from "./synth.ts"
 
@@ -23,12 +24,13 @@ const HEARD = 0.003
 export const measure = async (
   write: (synth: Synth) => void,
   place: Place | null = null,
+  band: Band | null = null,
   seconds = 5,
 ): Promise<Measure> => {
   const ctx = new OfflineAudioContext(2, RATE * seconds, RATE)
   const out = level(ctx, 0.8)
   out.connect(ctx.destination)
-  write(new Synth(ctx, new Rooms(ctx, out, place).in))
+  write(new Synth(ctx, new Rooms(ctx, out, place).in, band))
   const heard = await ctx.startRendering()
   const [left, right] = [heard.getChannelData(0), heard.getChannelData(1)]
   let peak = 0

@@ -116,9 +116,9 @@ const open = () => {
   limit.attack.value = 0.003
   limit.release.value = 0.2
   out.connect(limit).connect(context.destination)
-  synth = new Synth(context, out)
+  synth = new Synth(context, out, musicians)
   rooms = new Rooms(context, out, place())
-  stage = new Synth(context, rooms.in)
+  stage = new Synth(context, rooms.in, musicians)
   void samples.load(context)
   fade = level(context, 1)
   fade.connect(band)
@@ -259,6 +259,9 @@ export const sendBandAway = (away: boolean) => {
 
 /** Whether the band has arrived, and plays what the synth otherwise makes. */
 export const bandIsHere = () => musicians.ready && !musicians.away
+
+/** The band, for measuring what it plays without playing it. */
+export const theBand = () => musicians
 
 /** Leaves the places out, or puts them back. For listening to what they add. */
 export const bareSound = (on: boolean) => {

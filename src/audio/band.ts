@@ -12,8 +12,6 @@ type Player = {
   ring: number
   /** Whether it can come in slowly, as a bow or a breath does. */
   swells?: true
-  /** Octaves above what is written that it plays, where it is at home. */
-  up?: number
 }
 
 export const BAND = {
@@ -22,7 +20,7 @@ export const BAND = {
   // A bassoon, in short notes.
   bassoon: { gain: 0.8, ring: 0.08 },
   // A glockenspiel, which is as near to a music box as there is.
-  bells: { gain: 1.35, ring: 1.2, up: 1 },
+  bells: { gain: 1.8, ring: 1.2 },
   // A vibraphone, with a bow drawn along the bar.
   bowed: { gain: 2, ring: 1.5, swells: true },
   // Hands.
@@ -130,13 +128,17 @@ export class Band {
     }
   }
 
+  /** Whether a voice is played from recordings now. */
+  plays(voice: Voice) {
+    return this.ready && !this.away && this.notes.has(voice)
+  }
+
   /** The recording nearest to a note. Those of the same note take turns. */
-  find(voice: Voice, written: number): Note | null {
+  find(voice: Voice, midi: number): Note | null {
     if (!this.ready || this.away) return null
     const notes = this.notes.get(voice)
     if (!notes?.length) return null
     const player: Player = BAND[voice]
-    const midi = written + 12 * (player.up ?? 0)
     const near = Math.min(...notes.map((note) => Math.abs(note.midi - midi)))
     const nearest = notes.filter((note) => Math.abs(note.midi - midi) === near)
     const turn = this.turns.get(voice) ?? 0

@@ -20,6 +20,7 @@ import {
   slam,
   soundVolume,
   startSound,
+  theBand,
   tryRecording,
 } from "../sound.ts"
 import { button, choice, el, quiet } from "./elements.ts"
@@ -155,6 +156,7 @@ export const listening = () => {
             ? play(synth, { buffer, gain: 1 }, 0.05, 0)
             : SFX[name](synth, 0.05, amount, 0),
         OF_THE_GAME.has(name) ? null : place,
+        theBand(),
       )
       line.dataset["loud"] = found.loud.toFixed(1)
       line.dataset["peak"] = found.peak.toFixed(3)
@@ -215,10 +217,13 @@ export const listening = () => {
   players.addEventListener("change", () => {
     sendBandAway(!players.checked)
     tellArrived()
+    void gaugeAll()
   })
   // It is on its way from the moment the page is opened.
   const waiting = setInterval(() => {
     tellArrived()
+    // What it plays is measured in the place of what the synth made.
+    if (bandIsHere()) void gaugeAll()
     if (bandIsHere() || !arrived.isConnected) clearInterval(waiting)
   }, 300)
   tellArrived()

@@ -74,14 +74,14 @@ type Theme = {
 
 /** What each of them sounds like, which is heard under what they say. */
 const THEMES = {
-  // The end of a lullaby.
+  // The end of a lullaby, as high as a music box.
   agda: {
     bars: [
       [4, _, 2, _, 0, _, _, _],
       [2, _, 1, _, 0, _, _, _],
     ],
     long: 0.9,
-    octave: 1,
+    octave: 2,
     tone: { wave: "triangle" },
     voice: "bells",
   },

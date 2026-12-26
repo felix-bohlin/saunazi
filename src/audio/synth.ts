@@ -24,6 +24,11 @@ export type ToneOptions = Shape & {
   from: number
   to?: number
   vibrato?: { depth: number; rate: number }
+  /**
+   * Whether it is a part of a note that the synth adds to sound like the
+   * instrument. A recording has it already, so the band leaves it out.
+   */
+  overtone?: true
   /** Who of the band plays it, when the band is there. */
   voice?: Voice
   wave?: OscillatorType
@@ -196,6 +201,8 @@ export class Synth {
   }
 
   tone(options: ToneOptions) {
+    if (options.overtone && options.voice && this.band?.plays(options.voice))
+      return options.at
     const note =
       options.voice &&
       this.band?.find(options.voice, 69 + 12 * Math.log2(options.from / 440))
