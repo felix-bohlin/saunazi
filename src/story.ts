@@ -238,6 +238,9 @@ const PRESSES = "+"
 /** What they answer to a scene, to go past all of them. */
 const LEAVES = "!"
 
+/** About how many words Pertti says in a day, as the keeper has noticed. */
+const PERTTIS_DAY = 4
+
 /** How it shows on those who lie when it is hot. */
 const SLIPS: Partial<Record<Speaker, string>> = {
   agda: "Oj, oj.",
@@ -2954,7 +2957,7 @@ export class Story {
     this.spoken = delivery(text)
     this.moods = moodsOf(text, feelings)
     this.said.add({ kind, text: this.spoken.text, who })
-    // The count of his words belongs to him, and goes when someone else speaks.
+    // The count of his words goes when someone else speaks.
     if (who !== "pertti") $(this.root, "[data-pertti]").hidden = true
     $(dialog, "[data-name]").textContent = this.nameOf(who, kind)
     face.hidden = !who
@@ -3356,7 +3359,10 @@ export class Story {
       .split(/\s+/)
       .filter((word) => /[\p{L}\d]/u.test(word)).length
     this.words += words
-    this.showWords()
+    // A word or two is all he ever says. The count is for when he says more in
+    // one go than he usually does in a day.
+    if (words > PERTTIS_DAY) this.showWords()
+    else $(this.root, "[data-pertti]").hidden = true
   }
 
   private showWords() {
