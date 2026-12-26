@@ -745,7 +745,7 @@ body {
 /* A low screen has no room above a head, but there is some beside it. */
 @media (min-aspect-ratio: 3 / 2) {
   .ladles-unveiled [data-layer="behind"] {
-    translate: -28% 21%;
+    translate: -32% 16%;
   }
 
   .ladles-unveiled[data-unveiled="kallfors"] [data-layer="behind"] {

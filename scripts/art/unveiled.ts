@@ -43,6 +43,12 @@ const bay = layer((c) => {
   blocks(c, P.sky1, [0, 44, UNVEILED_W, SHORE - 44])
   for (let i = 0; i < 46; i++)
     c.set(pick(UNVEILED_W), pick(42), i % 3 ? "#6a78a8" : "#f0f3ff")
+  // The moon comes up behind the town, as large as it only is down there.
+  for (let y = 7; y < 44; y++) {
+    const half = Math.round(Math.sqrt(27 ** 2 - (y - 34) ** 2))
+    c.rect(75 - half, y, half * 2, 1, "#f4efd8")
+  }
+  blocks(c, "#dcd3b4", [53, 27, 5, 3], [93, 37, 6, 4])
   for (let x = -2; x < UNVEILED_W;) {
     const [w, h] = [7 + pick(7), 5 + pick(8)]
     c.rect(x, SHORE - h, w, h, P.skylineDark)
@@ -82,135 +88,79 @@ const bay = layer((c) => {
   blocks(c, P.deckLight, [bx - 2, by, 30, 1])
 })
 
-/** A kingfisher on its way up. */
+/** A kingfisher on its way past the moon. */
 const bird = layer((c) => {
-  const [LIGHT, MAIN, DEEP] = ["#7cd0f8", "#2f8cdc", "#1c5cb4"]
-  // Both wings are up, in steps.
-  for (let step = 0; step < 6; step++) {
-    const y = 16 - step * 2
-    const wide = 13 - step
-    blocks(c, DEEP, [59 - step * 2, y, wide, 2], [73 + step, y, wide, 2])
-    blocks(
-      c,
-      MAIN,
-      [63 - step * 2, y, wide - 4, 2],
-      [73 + step, y, wide - 5, 2],
-    )
-  }
-  blocks(c, DEEP, [54, 21, 8, 3])
-  blocks(c, MAIN, [60, 17, 20, 5], [76, 12, 9, 8])
-  blocks(c, LIGHT, [64, 17, 12, 1], [77, 12, 6, 1])
-  blocks(c, "#f09a4c", [61, 22, 18, 2], [80, 17, 4, 2])
-  blocks(c, "#c8602c", [63, 24, 13, 1])
-  blocks(c, P.white, [77, 17, 3, 2])
-  blocks(c, INK, [81, 14, 2, 2])
-  c.set(81, 14, "#ffffff")
-  blocks(c, P.steelLight, [85, 15, 8, 1])
-  blocks(c, P.steel, [85, 16, 5, 1])
-  withOutline(c)
+  const [MAIN, WING] = ["#2f8cdc", "#1f58b0"]
+  // One wing behind the other, both up, in steps.
+  blocks(c, WING, [66, 15, 2, 2], [67, 16, 3, 2], [68, 18, 4, 2])
+  blocks(c, WING, [69, 20, 5, 2], [70, 22, 6, 2])
+  blocks(
+    c,
+    WING,
+    [76, 15, 2, 2],
+    [75, 17, 3, 2],
+    [74, 19, 4, 2],
+    [74, 21, 4, 2],
+  )
+  blocks(c, WING, [63, 25, 4, 2])
+  blocks(c, MAIN, [67, 24, 12, 3], [78, 21, 5, 4])
+  blocks(c, "#f09a4c", [69, 27, 9, 1], [80, 24, 2, 1])
+  blocks(c, P.white, [78, 24, 2, 1])
+  blocks(c, INK, [81, 22, 1, 1])
+  blocks(c, "#6c7286", [83, 23, 5, 1])
 })
 
+/**
+ * With her hat pulled down and her scarf pulled up, there is nothing left of
+ * her but the eyes. Few and large blocks: what is small only looks like dirt.
+ */
 const agda = layer((c) => {
   const look = LOOKS["agda"]!
   const [skin, shade] = look.skin
   const [fur, under] = look.hatColors
-  const [suit, fold] = look.towel
-  const [tuft, white, grey] = ["#bfae98", "#ece7dc", "#b8b0a4"]
-  // Round shoulders, and a bathing suit whatever the weather.
-  blocks(c, skin, [55, 69, 29, 2], [52, 71, 35, 2], [51, 73, 34, 27])
-  blocks(c, shade, [51, 73, 4, 27])
-  blocks(c, suit, [59, 69, 4, 6], [76, 69, 4, 6], [57, 75, 25, 25])
-  blocks(c, fold, [57, 75, 3, 25])
-  // The arm that holds up the lamp, bent at the elbow.
-  blocks(c, skin, [84, 73, 5, 12], [86, 80, 10, 6], [91, 54, 5, 30])
-  blocks(c, shade, [87, 85, 8, 1])
-  blocks(c, INK, [85, 80, 1, 6])
-  // The face, with the hair that comes out from under the hat around it.
-  blocks(c, skin, [60, 42, 21, 19], [62, 61, 17, 2])
-  blocks(c, shade, [63, 62, 15, 2])
-  blocks(
-    c,
-    white,
-    [55, 42, 7, 13],
-    [56, 55, 6, 4],
-    [62, 42, 3, 4],
-    [78, 42, 3, 3],
-  )
-  blocks(
-    c,
-    grey,
-    [55, 46, 1, 6],
-    [58, 45, 1, 9],
-    [57, 57, 4, 2],
-    [61, 49, 1, 6],
-  )
-  // A nose that has been out in all weathers.
-  blocks(c, skin, [79, 50, 4, 2], [79, 52, 5, 3])
-  blocks(c, "#f2b0a0", [82, 52, 2, 2])
-  blocks(c, shade, [79, 55, 4, 1])
-  // She looks towards the lamp, from under lids that are a little heavy.
-  for (const x of [66, 74]) {
-    blocks(c, P.white, [x, 50, 4, 3])
-    blocks(c, INK, [x + 2, 50, 2, 3])
-    blocks(c, "#6a4a48", [x - 1, 49, 5, 1])
-    blocks(c, shade, [x, 53, 3, 1])
-    blocks(c, "#b4aea6", [x - 1, 46, 5, 2])
+  const [tuft, white, grey] = ["#bfae98", "#d9d3c6", "#8f8c88"]
+  blocks(c, look.towel[0], [52, 80, 46, 20])
+  // The face, and the white hair on both sides of it.
+  blocks(c, skin, [58, 51, 34, 10])
+  blocks(c, white, [57, 49, 4, 12], [89, 49, 4, 12])
+  blocks(c, shade, [72, 57, 6, 3], [63, 59, 3, 1], [84, 59, 3, 1])
+  // She looks straight out, from under brows that press down. In her eyes is
+  // the light of the lamp.
+  for (const x of [63, 77]) {
+    blocks(c, grey, [x, 51, 10, 2])
+    blocks(c, INK, [x, 53, 10, 1])
+    blocks(c, P.white, [x + 1, 54, 8, 4])
+    blocks(c, "#2f8cdc", [x + 4, 54, 4, 4])
+    blocks(c, INK, [x + 5, 54, 2, 4])
+    blocks(c, "#ffffff", [x + 4, 54, 1, 1])
   }
-  blocks(
-    c,
-    shade,
-    [63, 49, 2, 1],
-    [62, 51, 3, 1],
-    [63, 53, 2, 1],
-    [70, 44, 6, 1],
-  )
-  blocks(c, "#f2b0a0", [65, 55, 4, 2])
-  // A small smile that keeps most of it to herself.
-  blocks(
-    c,
-    shade,
-    [71, 55, 1, 2],
-    [70, 57, 1, 2],
-    [69, 59, 1, 2],
-    [73, 61, 4, 1],
-  )
-  blocks(c, "#8a4640", [73, 59, 5, 1], [78, 58, 1, 1], [72, 58, 1, 1])
-  // The scarf, wound around once with its end hanging down.
+  // The scarf, wound around twice with its end hanging down.
   const [red, dark] = [P.red, P.redDark]
-  blocks(
-    c,
-    red,
-    [57, 63, 25, 6],
-    [59, 62, 3, 1],
-    [79, 62, 3, 1],
-    [63, 69, 7, 17],
-  )
-  blocks(c, dark, [57, 68, 25, 1], [63, 69, 1, 17])
-  for (let x = 60; x < 81; x += 4) blocks(c, dark, [x, 65, 1, 2])
-  blocks(c, P.white, [63, 79, 7, 2], [63, 83, 7, 1])
-  for (let x = 63; x < 70; x += 2) blocks(c, red, [x, 86, 1, 2])
-  // The hat, which is most of what anyone remembers of her: tall and square,
-  // of fur that stands out at the edges.
-  blocks(c, fur, [56, 27, 26, 2], [54, 29, 30, 12], [53, 32, 32, 7])
-  blocks(c, tuft, [57, 27, 2, 1], [64, 27, 3, 1], [72, 27, 2, 1])
-  blocks(c, under, [54, 39, 30, 3], [53, 38, 1, 2], [84, 38, 1, 2])
-  for (let x = 55; x < 84; x += 6) {
-    blocks(c, tuft, [x, 30, 3, 3])
-    if (x < 79) blocks(c, tuft, [x + 3, 34, 3, 2])
-    blocks(c, under, [x, 36, 3, 3])
-    blocks(c, under, [x + 1, 42, 3, 1])
+  blocks(c, red, [56, 60, 38, 6], [54, 64, 42, 12], [57, 76, 36, 4])
+  blocks(c, dark, [54, 64, 2, 12], [54, 69, 42, 1], [56, 77, 38, 3])
+  for (let x = 57; x < 94; x += 5) {
+    blocks(c, dark, [x, 62, 1, 5], [x + 2, 71, 1, 5])
+  }
+  blocks(c, red, [60, 78, 8, 22])
+  blocks(c, P.white, [60, 84, 8, 3])
+  // The hat, which is most of what anyone remembers of her.
+  blocks(c, fur, [58, 30, 34, 3], [55, 33, 40, 13])
+  blocks(c, under, [55, 46, 40, 5])
+  for (let x = 56; x < 95; x += 6) {
+    blocks(c, tuft, [x, 34, 3, 3])
+    if (x < 90) blocks(c, tuft, [x + 3, 39, 3, 3])
+    blocks(c, under, [x, 43, 3, 3])
   }
   withOutline(c)
 
   // The lamp, and the hand around the ring of it.
   const lamp = new Canvas(c.width, c.height)
-  blocks(lamp, P.steelLight, [89, 41, 7, 2], [87, 43, 11, 2], [87, 53, 11, 2])
-  blocks(lamp, P.steel, [88, 45, 9, 8])
-  blocks(lamp, "#2f8cdc", [89, 45, 7, 8])
-  blocks(lamp, "#9adcff", [90, 46, 5, 6])
-  blocks(lamp, "#ffffff", [91, 47, 3, 4])
-  blocks(lamp, skin, [88, 37, 8, 4])
-  blocks(lamp, shade, [90, 39, 1, 2], [93, 39, 1, 2])
+  blocks(lamp, P.steelLight, [86, 68, 5, 2], [84, 70, 9, 2], [84, 80, 9, 2])
+  blocks(lamp, "#2f8cdc", [85, 72, 7, 8])
+  blocks(lamp, "#9adcff", [86, 73, 5, 6])
+  blocks(lamp, "#ffffff", [87, 74, 3, 4])
+  blocks(lamp, skin, [85, 64, 7, 4])
+  blocks(lamp, shade, [87, 66, 1, 2], [89, 66, 1, 2])
   withOutline(lamp)
   c.blit(lamp, 0, 0)
 })

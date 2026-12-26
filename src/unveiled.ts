@@ -23,7 +23,7 @@ export const VEILING = 400
 
 const LABELS: Record<Unveiled, string> = {
   agda: t(
-    "Agda på isen med sin blå lampa. Bakom henne lyfter en kungsfiskare, och en roddbåt full med folk är på väg över.",
+    "Agda på isen med sin blå lampa. En kungsfiskare flyger förbi månen, och en roddbåt full med folk är på väg över.",
   ),
   kallfors: t(
     "Kallfors, illröd och skrikande i bara handduken. Hans skugga på väggen har officersmössa.",
