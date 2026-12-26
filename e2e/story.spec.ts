@@ -441,6 +441,51 @@ for (const [flags, heading] of [
     await playAgain(page, await recorded(page))
   })
 
+test("the blue light across the bay is seen for as long as it is told of", async ({
+  page,
+}, info) => {
+  // Upright is the narrowest a phone gets, and on its side the lowest.
+  if (info.project.name === "phone")
+    await page.setViewportSize({ height: 682, width: 402 })
+  await page.goto("/?from=ch5&auto&speed=12")
+  const dark = page.locator("[data-dark]")
+  await expect(dark).toHaveAttribute("data-dark", "city", { timeout: 50_000 })
+  await page.evaluate(() => {
+    const { story } = (
+      window as unknown as { ladles: { story: { auto: boolean } } }
+    ).ladles
+    story.auto = false
+  })
+  const line = page.locator("[data-panel]")
+  await expect(line).toContainText("Agda är nära att vinka.")
+  const seen = () =>
+    page.evaluate(() => {
+      const { game, scene } = (
+        window as unknown as {
+          ladles: {
+            game: { canvas: HTMLCanvasElement }
+            scene: {
+              blueLamp: { visible: boolean; x: number; y: number }
+              project(x: number, y: number): { x: number; y: number }
+            }
+          }
+        }
+      ).ladles
+      const { visible, x, y } = scene.blueLamp
+      const at = scene.project(x, y)
+      const box = game.canvas.getBoundingClientRect()
+      const left = box.left + at.x * box.width
+      const top = box.top + at.y * box.height
+      const panel = document
+        .querySelector("[data-panel]")!
+        .getBoundingClientRect()
+      return visible && left > 0 && left < innerWidth && top < panel.top
+    })
+  // It goes on blinking for whoever looks up from the text.
+  for (const lit of [true, false, true])
+    await expect.poll(seen, { intervals: [50] }).toBe(lit)
+})
+
 test("scenes show what happened before the end card tells it", async ({
   page,
 }, info) => {
