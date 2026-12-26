@@ -921,7 +921,7 @@ body {
 }
 
 .dialog {
-  --face: 3.65rem;
+  --face: 4.65rem;
   background: var(--paper);
   border-radius: 0.35rem;
   box-shadow: 0 4px 0 rgb(0 0 0 / 0.4);
@@ -956,10 +956,10 @@ body {
   width: var(--face);
 }
 
-/* All of its pixels as large: four across, or three where the text is small. */
+/* All of its pixels as large: three across, or two where there is less room. */
 @supports (width: round(down, 1px, 1px)) {
   .dialog {
-    --face: calc(round(down, 3.75rem - 4px, 16px) + 4px);
+    --face: calc(round(down, min(5rem, 25vw) - 4px, 28px) + 4px);
   }
 }
 
@@ -1969,9 +1969,9 @@ button.menu-row:disabled {
   border: 2px solid #c8a040;
   border-radius: 0.3rem;
   box-sizing: border-box;
-  height: 3rem;
+  height: 60px;
   image-rendering: pixelated;
-  width: 3rem;
+  width: 60px;
 }
 
 .menu-sample b {
@@ -2261,9 +2261,9 @@ button.menu-row:disabled {
   border: 2px solid var(--who);
   border-radius: 0.3rem;
   box-sizing: border-box;
-  height: 3.65rem;
+  height: 74px;
   image-rendering: pixelated;
-  width: 3.65rem;
+  width: 74px;
 }
 
 .book {
@@ -2480,9 +2480,10 @@ span.held:not(span.held ~ span.held) {
 .book-icon {
   background: #c4cede;
   border-radius: 0.2rem;
-  height: 1.75rem;
+  /* One for each pixel of a face. */
+  height: 28px;
   image-rendering: pixelated;
-  width: 1.75rem;
+  width: 28px;
 }
 
 span.book-icon {
@@ -2493,8 +2494,8 @@ span.book-icon {
 }
 
 .book-icon svg {
-  height: 1.5rem;
-  width: 1.5rem;
+  height: 24px;
+  width: 24px;
 }
 
 .book-empty {
@@ -2716,6 +2717,8 @@ span.book-icon {
   }
 
   .dialog {
+    /* As large as fits, at two and a half across, which a phone can draw. */
+    --face: 74px;
     padding-block: 0.35rem;
   }
 
@@ -2874,8 +2877,6 @@ span.book-icon {
 
 .choices .book-icon {
   flex-shrink: 0;
-  height: 1.8rem;
-  width: 1.8rem;
 }
 
 .choices[data-kind="hands"] {
@@ -2937,40 +2938,6 @@ span.book-icon {
 
 .dialog.is-sweating {
   background: #ffe1c4;
-}
-
-.dialog[data-feeling="scared"] .dialog-face {
-  animation: sweat 0.09s steps(2) 6;
-}
-
-.dialog[data-feeling="angry"] .dialog-face {
-  animation: outburst 0.24s ease-out;
-}
-
-.dialog[data-feeling="surprised"] .dialog-face {
-  animation: startle 0.26s ease-out;
-}
-
-.dialog.is-sweating .dialog-face {
-  animation: sweat 0.5s steps(2) infinite;
-}
-
-@keyframes outburst {
-  40% {
-    transform: scale(1.14) rotate(-3deg);
-  }
-}
-
-@keyframes startle {
-  35% {
-    transform: translateY(-0.3rem);
-  }
-}
-
-@keyframes sweat {
-  50% {
-    transform: translateX(1px);
-  }
 }
 
 /* The dark, to go back to. */
@@ -3042,12 +3009,6 @@ span.book-icon {
   color: #ffe2a8;
 }
 
-.moment .book-icon,
-.people .book-icon {
-  height: 1.7rem;
-  width: 1.7rem;
-}
-
 .people {
   display: grid;
   gap: 0.3rem;
@@ -3072,12 +3033,6 @@ span.book-icon {
 
 .moment-actions .ui-primary {
   flex: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dialog:is(.is-sweating, [data-feeling]) .dialog-face {
-    animation: none;
-  }
 }
 
 @media (max-height: 30rem) and (orientation: landscape) {

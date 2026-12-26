@@ -34,7 +34,7 @@ export type Feeling = (typeof FEELINGS)[number]
  */
 export type Feelings = Feeling | readonly [Feeling, ...Feeling[]]
 
-/** What a face does in the meantime. The mouth follows the letters. */
+/** What a face does in the meantime. The mouth follows the words. */
 export const SHAPES = ["rest", "half", "open", "blink"] as const
 
 export type Shape = (typeof SHAPES)[number]
@@ -54,7 +54,7 @@ export const FACED = [
 
 export type Faced = (typeof FACED)[number]
 
-export const FACE = 16
+export const FACE = 28
 
 /** Where a face is on the sheet. */
 export const faceAt = (who: Faced, feeling: Feeling, shape: Shape) => ({
@@ -62,9 +62,13 @@ export const faceAt = (who: Faced, feeling: Feeling, shape: Shape) => ({
   y: FACED.indexOf(who) * FACE,
 })
 
-/** How far a mouth opens for a letter, or for the silence between two words. */
-export const mouthOf = (letter = ""): Shape =>
-  /[aoåäöáàâ]/i.test(letter) ? "open" : /\p{L}/u.test(letter) ? "half" : "rest"
+/**
+ * How far a mouth opens next, for some letters of what is said. It closes again
+ * between two vowels, but not all the way: a grin that comes back between every
+ * two words flickers.
+ */
+export const mouthAfter = (shape: Shape, letters: string): Shape =>
+  shape !== "open" && /[aoåäöáàâ]/i.test(letters) ? "open" : "half"
 
 /** Where each part of a line starts, in the text without its marks. */
 export const partsOf = (marked: string) => {

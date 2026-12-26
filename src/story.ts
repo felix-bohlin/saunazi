@@ -90,7 +90,7 @@ import {
   typingAt,
   type TextSpeed,
 } from "./pace.ts"
-import { Portrait } from "./portrait.ts"
+import { Portrait, SILENCE } from "./portrait.ts"
 import { ENTRIES, KINDS, type About, type EntryId } from "./notebook.ts"
 import {
   ATLAS,
@@ -627,6 +627,15 @@ const DEPTHS: Partial<Record<Chapter, number>> = {
   ch6: 3,
   dawn: 3,
 }
+
+/** How many letters a mouth looks ahead to, which is about a syllable. */
+const LETTERS = 5
+
+/** The least milliseconds a face is up before the same line changes it. */
+const LEAST_WORN = 450
+
+/** How much of the swan its picture shows, in pixels each way: the front. */
+const SWAN = 16
 
 /** What feelings do to a voice. */
 const TREMBLE: Record<Feeling, number> = {
@@ -1317,19 +1326,19 @@ export class Story {
     const canvas = document.createElement("canvas")
     const context = canvas.getContext("2d")
     if (!textures || !context) return ""
-    canvas.width = FACE
-    canvas.height = FACE
-    const from = (key: string, x: number, y: number) => {
+    const from = (key: string, x: number, y: number, size: number) => {
       const source = textures.get(key).getSourceImage() as HTMLImageElement
-      context.drawImage(source, x, y, FACE, FACE, 0, 0, FACE, FACE)
+      canvas.width = size
+      canvas.height = size
+      context.drawImage(source, x, y, size, size, 0, 0, size, size)
     }
     if (id === "gunde") {
       const frame = textures.getFrame(ATLAS, PEOPLE.gunde.frame)
       if (!frame) return ""
-      from(ATLAS, frame.cutX + 1, frame.cutY + 1)
+      from(ATLAS, frame.cutX + 1, frame.cutY + 1, SWAN)
     } else {
       const { x, y } = faceAt(id, feeling, "rest")
-      from(FACES, x, y)
+      from(FACES, x, y, FACE)
     }
     const url = canvas.toDataURL()
     this.faces.set(`${id} ${feeling}`, url)
@@ -2224,7 +2233,7 @@ export class Story {
     const finish = (won: boolean) => {
       this.about = ""
       this.setTask("")
-      $(this.root, "[data-dialog]").classList.remove("is-sweating")
+      this.sweat(false)
       this.music("night")
       if (warm) this.heat(1)
       return won
@@ -2291,7 +2300,7 @@ export class Story {
             ? "angry"
             : statement.feeling,
       )
-      $(this.root, "[data-dialog]").classList.toggle("is-sweating", turn.sweats)
+      this.sweat(turn.sweats)
       if (turn.sweats) this.bubble(who, SLIPS[who] ?? "Puh!")
       const { mutters } = statement
       if (mutters && !turn.picking && !pressed.has(at))
@@ -2935,9 +2944,6 @@ export class Story {
     dialog.hidden = false
     dialog.dataset.kind = kind
     dialog.classList.toggle("is-mine", isMine(who, kind))
-    // Set anew even if it is the same, so that each outburst is seen.
-    delete dialog.dataset.feeling
-    void dialog.offsetWidth
     this.spoken = delivery(text)
     this.moods = moodsOf(text, feelings)
     this.said.add({ kind, text: this.spoken.text, who })
@@ -2950,7 +2956,8 @@ export class Story {
     this.voice =
       who && (kind === "line" || kind === "testimony") ? VOICES[who] : 0
     // Whoever sweated is done talking. Their light box would hide a narration.
-    dialog.classList.remove("is-asking", "is-sweating")
+    dialog.classList.remove("is-asking")
+    this.sweat(false)
     this.split()
     this.reached = 0
     this.turnTo(0)
@@ -2974,9 +2981,18 @@ export class Story {
     this.starts = startsOf(text, this.pages)
   }
 
+  private sweat(on: boolean) {
+    $(this.root, "[data-dialog]").classList.toggle("is-sweating", on)
+    this.portrait.shivers = on
+  }
+
   /** What someone feels once they have come to a letter of a page. */
+  private moodAt(page: number, letter: number) {
+    return this.moods((this.starts[page] ?? 0) + letter)
+  }
+
   private feel(page: number, letter: number) {
-    const feeling = this.moods((this.starts[page] ?? 0) + letter)
+    const feeling = this.moodAt(page, letter)
     this.portrait.turn(feeling)
     const { dataset } = $(this.root, "[data-dialog]")
     if (dataset.feeling !== feeling) dataset.feeling = feeling
@@ -3031,19 +3047,25 @@ export class Story {
     rest.className = "is-untyped"
     rest.textContent = text
     target.append(shown, rest)
-    this.feel(page, 0)
     let pause = 0
+    let silent = false
     let ticks = 0
     const beats = [...(this.beats[page] ?? [])]
     const { atOnce, tick, voiced } = typingAt(textSpeed(), this.spoken.slow)
+    // What comes at once has the face that it ends with from the start.
+    const first = atOnce ? (beats[0]?.[0] ?? text.length) - 1 : 0
+    let face = this.feel(page, first)
+    /** Steps since the face changed. */
+    let worn = 0
     if (this.clockwork.virtual || this.rushing) {
       this.stopTyping()
       return
     }
     this.scene.talking = true
     this.typing = window.setInterval(() => {
+      worn++
       if (pause-- > 0) {
-        this.portrait.say()
+        this.portrait.breathe(silent)
         return
       }
       const from = index
@@ -3053,19 +3075,29 @@ export class Story {
       if (stop) {
         index = from + stop.index + 1
         pause = stop[0] === "," ? 3 : 7
+        // A face that is gone at once is only a flicker.
+        if (this.moodAt(page, index + 1) !== face)
+          pause = Math.max(pause, Math.ceil(LEAST_WORN / tick) - worn)
       }
       const beat = beats.find(([at]) => at > from && at <= index)
       if (beat) {
         index = beat[0]
         pause = Math.round((beat[1] * BEAT_MS) / tick)
       }
+      silent = pause * tick >= SILENCE
       shown.data = text.slice(0, index)
-      const feeling = this.feel(page, from)
-      if (ticks++ % voiced === 0) {
-        this.portrait.say(text[from])
-        if (this.voice && /\p{L}/u.test(text[from] ?? ""))
-          sfx("voice", this.voice * TREMBLE[feeling])
+      const feeling = this.feel(page, index - 1)
+      if (feeling !== face) {
+        face = feeling
+        worn = 0
       }
+      this.portrait.say(text.slice(from, from + LETTERS))
+      if (
+        ticks++ % voiced === 0 &&
+        this.voice &&
+        /\p{L}/u.test(text[from] ?? "")
+      )
+        sfx("voice", this.voice * TREMBLE[feeling])
       rest.textContent = text.slice(index)
       if (index >= text.length) this.stopTyping()
     }, tick)
