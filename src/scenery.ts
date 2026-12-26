@@ -51,6 +51,8 @@ export const SPOT = {
   clogRack: { x: 284, y: FLOOR_Y },
   clogsInside: { x: 179, y: FLOOR_Y },
   deck: { x: 232, y: FLOOR_Y },
+  /** Out on the bay, in the gap where even the narrowest screen shows it. */
+  farLight: { x: 267, y: 119 },
   gangway: { x: 400, y: FLOOR_Y },
   hutBench: { x: 320, y: 140 },
   hutBenchLeft: { x: 304, y: 140 },

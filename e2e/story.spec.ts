@@ -443,6 +443,59 @@ for (const [flags, heading] of [
     await playAgain(page, await recorded(page))
   })
 
+test("the blue light across the bay is seen for as long as it is told of", async ({
+  page,
+}, info) => {
+  // Upright is the narrowest a phone gets, and on its side the lowest.
+  if (info.project.name === "phone")
+    await page.setViewportSize({ height: 682, width: 402 })
+  await page.goto("/?from=ch5&auto&speed=12")
+  await expect(page.locator("[data-dark]")).toBeAttached()
+  // It stops there by itself, as the line could be gone before anyone asks.
+  await page.evaluate(() => {
+    const { story } = (
+      window as unknown as {
+        ladles: { story: { auto: boolean; dark(mode: string): void } }
+      }
+    ).ladles
+    const dark = story.dark.bind(story)
+    story.dark = (mode) => {
+      if (mode === "city") story.auto = false
+      dark(mode)
+    }
+  })
+  const line = page.locator("[data-panel]")
+  await expect(line).toContainText("Agda är nära att vinka.", {
+    timeout: 50_000,
+  })
+  const seen = () =>
+    page.evaluate(() => {
+      const { game, scene } = (
+        window as unknown as {
+          ladles: {
+            game: { canvas: HTMLCanvasElement }
+            scene: {
+              blueLamp: { visible: boolean; x: number; y: number }
+              project(x: number, y: number): { x: number; y: number }
+            }
+          }
+        }
+      ).ladles
+      const { visible, x, y } = scene.blueLamp
+      const at = scene.project(x, y)
+      const box = game.canvas.getBoundingClientRect()
+      const left = box.left + at.x * box.width
+      const top = box.top + at.y * box.height
+      const panel = document
+        .querySelector("[data-panel]")!
+        .getBoundingClientRect()
+      return visible && left > 0 && left < innerWidth && top < panel.top
+    })
+  // It goes on blinking for whoever looks up from the text.
+  for (const lit of [true, false, true])
+    await expect.poll(seen, { intervals: [50] }).toBe(lit)
+})
+
 test("scenes show what happened before the end card tells it", async ({
   page,
 }, info) => {
@@ -1349,10 +1402,10 @@ test("a shout comes and goes by itself, and can be read again", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
-  await page.goto("/?from=ch4")
+  await page.goto("/?from=ch5")
   const cut = page.locator('[data-cutin][data-kind="outburst"]')
   await skipTo(page, '[data-cutin][data-kind="outburst"]')
-  await expect(cut).toContainText("AJ, FAN, VAD HETT!")
+  await expect(cut).toContainText("MEN DET ÄR JU MORSE ALLTIHOP!")
   const drawn = await cut.locator("canvas").evaluate((canvas) => {
     const { height, width } = canvas as HTMLCanvasElement
     return (canvas as HTMLCanvasElement)
@@ -1362,9 +1415,11 @@ test("a shout comes and goes by itself, and can be read again", async ({
   })
   expect(drawn).toBe(true)
   await expect(cut).toBeHidden()
-  await expect(page.locator("[data-text]")).toContainText("Kaffet er godt")
+  await expect(page.locator("[data-text]")).toContainText("Elva. Över.")
   await page.getByRole("button", { name: "Läs tillbaka" }).click()
-  await expect(page.locator(".said")).toContainText("AJ, FAN, VAD HETT!")
+  await expect(page.locator(".said")).toContainText(
+    "MEN DET ÄR JU MORSE ALLTIHOP!",
+  )
 })
 
 for (const { from, next, says, who } of [
@@ -2615,7 +2670,7 @@ test("what is found does not hide who gave it", async ({ page }, info) => {
   }
 })
 
-test("Pertti's words are explained, and only counted while he speaks", async ({
+test("Pertti's words are explained, and only counted out when he says a lot", async ({
   page,
 }) => {
   await page.goto("/?from=19:40&speed=4")
@@ -2627,6 +2682,9 @@ test("Pertti's words are explained, and only counted while he speaks", async ({
   await playOn(page, "[data-text]:has-text('Släpp inte in någon')")
   await expect(count).toHaveText("Pertti: 6 ord i kväll")
   await playOn(page, "[data-text]:has-text('trycker ett finskt')")
+  await expect(count).toBeHidden()
+  // A word or two is how he always talks, so there is nothing to point out.
+  await playOn(page, "[data-text]:has-text('Räkna inte')")
   await expect(count).toBeHidden()
 })
 

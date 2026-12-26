@@ -408,6 +408,14 @@ const deckLamp = make(9, 7, (c) => {
 
 const stoneGlow = softGlow(48, 36, "#ff8a3a", 1.4)
 const lampGlow = softGlow(32, 32, "#ffcf7a", 1.8)
+/** The lamp itself is a few pixels, bright enough to be found in the dark. */
+const blueGlow = (() => {
+  const c = softGlow(23, 23, "#3f74ff", 1.3)
+  c.rect(10, 9, 3, 5, "#8fb4ff")
+  c.rect(9, 10, 5, 3, "#8fb4ff")
+  c.rect(10, 10, 3, 3, "#f2f7ff")
+  return c
+})()
 const smallGlow = softGlow(9, 9, "#ffcf7a", 1.3)
 const redGlow = softGlow(7, 7, "#ff4b4b", 1.2)
 const pixel = make(1, 1, (c) => c.set(0, 0, "#ffffff"), false)
@@ -556,25 +564,34 @@ const WING_TIPS = [
   ],
 ] as const
 
+/** A wing, from its root to the tips of its feathers. */
+const swanWing = (
+  c: Canvas,
+  tips: readonly (readonly [number, number])[],
+  x: number,
+  y: number,
+  way: 1 | -1,
+  color: string,
+) => {
+  for (const [index, [dx, dy]] of tips.entries()) {
+    const [nx, ny] = tips[index + 1] ?? [dx, dy]
+    // Filled from the root out, so that no gaps show between feathers.
+    for (let t = 0; t <= 8; t++) {
+      const long = t < 6 ? 1 : 0.85
+      const tx = Math.round((dx + ((nx - dx) * t) / 8) * long) * way
+      const ty = Math.round((dy + ((ny - dy) * t) / 8) * long)
+      for (const root of [0, 1, 2, 3])
+        c.line(x + root * way, y, x + tx, y + ty, color)
+    }
+  }
+  for (const [dx, dy] of tips) c.set(x + dx * way, y + dy, "#aeb4c6")
+}
+
 /** An angry swan: wings up, out and down, the neck stretched, the beak open. */
 const swanFlap = (frame: number) =>
   make(36, 28, (c) => {
     const tips = WING_TIPS[frame] ?? []
-    const wing = (x: number, y: number, way: 1 | -1, color: string) => {
-      for (const [index, [dx, dy]] of tips.entries()) {
-        const [nx, ny] = tips[index + 1] ?? [dx, dy]
-        // Filled from the root out, so that no gaps show between feathers.
-        for (let t = 0; t <= 8; t++) {
-          const long = t < 6 ? 1 : 0.85
-          const tx = Math.round((dx + ((nx - dx) * t) / 8) * long) * way
-          const ty = Math.round((dy + ((ny - dy) * t) / 8) * long)
-          for (const root of [0, 1, 2, 3])
-            c.line(x + root * way, y, x + tx, y + ty, color)
-        }
-      }
-      for (const [dx, dy] of tips) c.set(x + dx * way, y + dy, "#aeb4c6")
-    }
-    wing(20, 21, -1, P.swanShade)
+    swanWing(c, tips, 20, 21, -1, P.swanShade)
     c.ellipse(16, 23, 6, 3, P.swan)
     c.hline(11, 25, 10, P.swanShade)
     c.vline(21, 12, 10, P.swan)
@@ -588,22 +605,163 @@ const swanFlap = (frame: number) =>
     c.set(22, 11, P.outline)
     c.hline(25, 10, 3, "#f08a2a")
     c.hline(25, 12, 2, "#d8701c")
-    wing(16, 22, 1, P.swan)
+    swanWing(c, tips, 16, 22, 1, P.swan)
   })
 
-/** He goes for someone: low in the water, with the neck and beak shot out. */
-const swanLunge = make(26, 16, (c) => {
-  c.ellipse(7, 11, 6, 3, P.swan)
-  c.hline(2, 13, 10, P.swanShade)
-  c.map(0, 3, ["aaa.....", ".aaaaa..", "..aaaaaa", "...aaaaa"], {
-    a: P.swan,
+/** Wings arched over the back, as swans do before it gets serious. */
+const ARCHED = [
+  [
+    [-11, -5],
+    [-11, -8],
+    [-8, -10],
+    [-4, -9],
+  ],
+  [
+    [-12, -6],
+    [-12, -9],
+    [-9, -11],
+    [-5, -10],
+  ],
+] as const
+
+type Attack = {
+  beak: "bites" | "open"
+  /** Whether he stands on his feet, and not in the water. */
+  feet?: "down" | "trailing"
+  /** The bends of the neck, from the middle of the body. The head goes last. */
+  neck: readonly (readonly [number, number])[]
+  wings: readonly (readonly [number, number])[]
+}
+
+/**
+ * Gunde when he means it. The body is in the same place in each, so that the
+ * neck and the wings are what moves.
+ */
+const swanAttack = ({ beak, feet, neck, wings }: Attack) =>
+  make(48, 40, (c) => {
+    const x = 22
+    const y = feet ? 32 : 35
+    swanWing(c, wings, x + 3, y - 2, feet ? -1 : 1, P.swanShade)
+    if (feet === "down")
+      for (const [leg, color] of [
+        [x - 1, "#2b2a33"],
+        [x + 3, "#4a4854"],
+      ] as const) {
+        c.vline(leg, y + 3, 3, color)
+        c.hline(leg, y + 6, 3, color)
+      }
+    if (feet === "trailing") {
+      c.line(x - 4, y + 3, x - 8, y + 5, "#4a4854")
+      c.hline(x - 10, y + 5, 3, "#2b2a33")
+    }
+    c.ellipse(x, y, 6, 3, P.swan)
+    c.hline(x - 5, y + 2, 10, P.swanShade)
+    c.set(x - 7, y - 1, P.swan)
+    const bends = [[4, -1] as const, ...neck]
+    // An edge of its own first, to tell it from the wing behind it.
+    for (const [wide, color] of [
+      [1, P.outline],
+      [0, P.swan],
+    ] as const)
+      for (const [index, [ax, ay]] of bends.entries()) {
+        const [bx, by] = bends[index + 1] ?? [ax, ay]
+        for (let dx = -wide; dx <= 1 + wide; dx++)
+          for (let dy = -wide; dy <= 1 + wide; dy++) {
+            // Not where it grows out of the body.
+            if (wide && index === 0 && dy > 0) continue
+            const steps = Math.max(Math.abs(bx - ax), Math.abs(by - ay), 1)
+            for (let step = 0; step <= steps; step++) {
+              const px = Math.round(x + ax + dx + ((bx - ax) * step) / steps)
+              const py = Math.round(y + ay + dy + ((by - ay) * step) / steps)
+              if (!wide || c.get(px, py) > 0) c.set(px, py, color)
+            }
+          }
+      }
+    const [hx, hy] = bends.at(-1)!
+    const [left, top] = [x + hx, y + hy - 1]
+    c.rect(left, top, 4, 3, P.swan)
+    c.set(left + 2, top + 1, P.outline)
+    c.set(left + 3, top, P.outline)
+    if (beak === "open") {
+      c.hline(left + 4, top, 4, "#f08a2a")
+      c.set(left + 4, top + 1, "#b8302a")
+      c.hline(left + 4, top + 2, 3, "#d8701c")
+    } else {
+      c.hline(left + 4, top + 1, 4, "#f08a2a")
+      c.hline(left + 4, top + 2, 3, "#d8701c")
+    }
+    swanWing(c, wings, x - 1, y - 1, 1, P.swan)
   })
-  for (const dy of [0, 1]) c.line(11, 9 + dy, 17, 4 + dy, P.swan)
-  c.rect(17, 3, 4, 3, P.swan)
-  c.set(19, 4, P.outline)
-  c.hline(21, 3, 3, "#f08a2a")
-  c.hline(21, 5, 3, "#d8701c")
-})
+
+const attacks = (name: string, all: Attack[]) =>
+  all.map((attack, frame) => ({
+    canvas: swanAttack(attack),
+    name: `swan_${name}_${frame}`,
+  }))
+
+const attackFrames = (): Frame[] => {
+  const wings = (attack: Omit<Attack, "wings">) =>
+    WING_TIPS.map((tips) => ({ ...attack, wings: tips }))
+  return [
+    // The neck in an S, with a beak at the end of it.
+    ...attacks(
+      "threat",
+      ARCHED.map((arched, frame) => ({
+        beak: "open",
+        neck: [
+          [7, -4],
+          [5, -8],
+          [7 + frame, -13],
+        ],
+        wings: arched,
+      })),
+    ),
+    ...attacks("coil", [
+      {
+        beak: "open",
+        neck: [
+          [6, -4],
+          [1, -6],
+          [5, -8],
+        ],
+        wings: WING_TIPS[1],
+      },
+    ]),
+    ...attacks(
+      "fly",
+      wings({
+        beak: "open",
+        feet: "trailing",
+        neck: [
+          [8, -3],
+          [13, -2],
+        ],
+      }),
+    ),
+    ...attacks(
+      "bite",
+      wings({
+        beak: "bites",
+        feet: "down",
+        neck: [
+          [8, -3],
+          [13, -1],
+        ],
+      }),
+    ),
+    ...attacks(
+      "won",
+      wings({
+        beak: "open",
+        feet: "down",
+        neck: [
+          [6, -6],
+          [6, -14],
+        ],
+      }),
+    ),
+  ]
+}
 
 /** Agda's hat, for when she is not under it. */
 const furHat = make(12, 6, (c) => {
@@ -1173,6 +1331,7 @@ export const propFrames = (): Frame[] => [
     canvas: fireFrame(frame),
     name: `fire_${frame}`,
   })),
+  { canvas: blueGlow, name: "glow_blue" },
   { canvas: lampGlow, name: "glow_lamp" },
   { canvas: redGlow, name: "glow_red" },
   { canvas: smallGlow, name: "glow_small" },
@@ -1206,7 +1365,7 @@ export const propFrames = (): Frame[] => [
     canvas: swanFlap(frame),
     name: `swan_flap_${frame}`,
   })),
-  { canvas: swanLunge, name: "swan_lunge" },
+  ...attackFrames(),
   { canvas: swanPreen(0), name: "swan_preen_0" },
   { canvas: swanPreen(1), name: "swan_preen_1" },
   { canvas: swanDip, name: "swan_dip" },

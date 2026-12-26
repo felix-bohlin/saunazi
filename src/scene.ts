@@ -1,5 +1,5 @@
 import Phaser from "phaser"
-import { Act, type Cue } from "./acting.ts"
+import { Act, type Body, type Cue } from "./acting.ts"
 import {
   BUCKET,
   DEEP_Y,
@@ -53,12 +53,15 @@ export type Pose =
   | "caught"
   | "climb0"
   | "climb1"
+  | "cower"
   | "crouch"
   | "doze"
   | "down"
   | "drink"
   | "elbow0"
   | "elbow1"
+  | "flee0"
+  | "flee1"
   | "fog"
   | "hide"
   | "hide0"
@@ -76,6 +79,7 @@ export type Pose =
   | "stand"
   | "startle"
   | "stir"
+  | "strain"
   | "swim"
   | "tuck"
   | "walk0"
@@ -172,7 +176,6 @@ const BED_ROOM = 20
 const SHADE_X = 246
 /** It hangs beside the lockers of the changing room. */
 const BELL = { x: 285, y: 104 }
-/** The swan keeps to the water between the sauna and the ladder. */
 /** Those who swim under the ice: how far, how fast and from where. */
 const SHOAL = [
   { frame: "perch", from: 0.3, roam: 210, speed: 7, y: 211 },
@@ -184,12 +187,31 @@ const SHOAL = [
 const SHOAL_X = { perch: 54, pike: 40 }
 /** The funnel of the steamer that is stuck at the bridge. */
 const FUNNEL = { x: 237, y: 93 }
+/** The swan keeps to the water between the sauna and the ladder. */
 const SWAN_X = 194
 const SWAN_ROAM = 14
 const SWAN_Y = 168
 /** How long he flaps, in seconds, and the wings up, out, down and out again. */
 const FLAP = 1.3
 const WINGBEAT = [0, 1, 2, 1]
+
+/**
+ * What Gunde does when it is his turn: draws himself up, gathers himself,
+ * flies, bites, and has won. Swimming is what he does the rest of the time.
+ */
+export type Swanning = "bite" | "coil" | "fly" | "swim" | "threat" | "won"
+
+/** Which pictures each of it is, and how many of them a second. */
+const SWANNING: Record<
+  Exclude<Swanning, "swim">,
+  { fps: number; frames: readonly number[] }
+> = {
+  bite: { fps: 14, frames: WINGBEAT },
+  coil: { fps: 1, frames: [0] },
+  fly: { fps: 14, frames: WINGBEAT },
+  threat: { fps: 5, frames: [0, 1] },
+  won: { fps: 9, frames: WINGBEAT },
+}
 const SHADE_ZOOM = 6
 /** How much of the woodshed has to be in view, from top to bottom. */
 const SHED_ROOM = 90
@@ -234,8 +256,8 @@ type Ride = {
 /** How dark it gets. In the "dusk" of a memory, people can be made out. */
 const DARKNESS = { black: 1, blackout: 0.96, city: 0.9, dusk: 0.62, none: 0 }
 
-/** How large the light of Agda's lamp is. */
-const BLUE_LAMP = 0.7
+/** A blink of the light across the bay, the dark after it, and the rest. */
+const SIGNAL = { off: 0.4, on: 0.8, rest: 0.9 }
 
 const SNOWFLAKES = 46
 /** The most of them in the air at once, in the worst of the night. */
@@ -350,8 +372,12 @@ const SEATED: Pose[] = [
   "rest",
   "sit",
   "startle",
+  "strain",
   "wipe",
 ]
+
+/** How high the ice climbs over a towel that freezes to the deck. */
+const RIME = [1, 2, 2, 3, 4, 3, 5, 4, 3, 5, 4, 3, 3, 4, 2, 2, 1]
 
 /** The runs of a magnifying glass, as x, y and width. */
 const LENS = [
@@ -480,7 +506,6 @@ export class LadlesScene extends Phaser.Scene {
   private bell!: Phaser.GameObjects.Image
   private rung = 0
   private jolt = 0
-  private lunge: { t: number; to: number } | null = null
   /** Whether the keeper's scraper takes the prints it comes to. */
   private scraping = false
   private doorHeld = false
@@ -531,6 +556,19 @@ export class LadlesScene extends Phaser.Scene {
   /** How long he has been swimming about, which says where he is. */
   private swanSwum = 0
   private swanTarget: number | null = null
+  /** Which way he looks once he is there, if it matters. */
+  private swanFaces: "left" | "right" | null = null
+  private swanAct: Act<Swanning> | null = null
+  private readonly swanBody: Body<Swanning> = {
+    clip: null,
+    flip: false,
+    lift: 0,
+    pose: "swim",
+    x: SWAN_X,
+    y: SWAN_Y,
+  }
+  /** Where he was last in the water, which is where it stays open. */
+  private poolX = SWAN_X
   private sweat: Phaser.GameObjects.Image[] = []
   private heat = 0
   private haze!: Phaser.GameObjects.Rectangle
@@ -547,7 +585,8 @@ export class LadlesScene extends Phaser.Scene {
   private hatch = false
   /** How far up the hatch is, from 0 to 1. */
   private hatchAt = 0
-  private frost: number | null = null
+  private frost: { grown: number; x: number } | null = null
+  private rime!: Phaser.GameObjects.Graphics
   private switchBox!: Phaser.GameObjects.Graphics
   private switchOn = true
   private cityLights!: Phaser.GameObjects.Image
@@ -555,6 +594,8 @@ export class LadlesScene extends Phaser.Scene {
   private fish: Phaser.GameObjects.Image[] = []
   private night!: Phaser.GameObjects.Rectangle
   private blueLamp!: Phaser.GameObjects.Image
+  /** How many times the light across the bay blinks before it rests. */
+  private signal: { blinks: number; since: number } | null = null
   private ember!: Phaser.GameObjects.Image
   private manual: number | null = null
   /** Time stands still in the scene, except through `advance`. */
@@ -667,6 +708,7 @@ export class LadlesScene extends Phaser.Scene {
       .setOrigin(0.5, 1)
       .setDepth(DEPTH.water + 0.05)
     this.props = this.add.graphics().setDepth(DEPTH.props + 0.6)
+    this.rime = this.add.graphics().setDepth(DEPTH.acting + 0.005)
     this.haze = this.add
       .rectangle(40, 81, 146, 69, 0xf4f1e8)
       .setOrigin(0, 0)
@@ -688,10 +730,8 @@ export class LadlesScene extends Phaser.Scene {
       .setBlendMode(Phaser.BlendModes.ADD)
       .setVisible(false)
     this.blueLamp = this.add
-      .image(SPOT.agdaCorner.x, 132, ATLAS, "glow_lamp")
+      .image(SPOT.agdaCorner.x, 132, ATLAS, "glow_blue")
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setTint(0x4a7cff)
-      .setScale(BLUE_LAMP)
       .setDepth(21)
       .setVisible(false)
     this.ember = this.add
@@ -891,7 +931,12 @@ export class LadlesScene extends Phaser.Scene {
     this.spray.clear()
     this.breath.clear()
     this.scraping = false
-    this.lunge = null
+    this.swanAct?.stop()
+    this.swanAct = null
+    if (this.swanBody.pose !== "swim") {
+      this.swanBody.pose = "swim"
+      this.swan.setPosition(this.poolX, SWAN_Y)
+    }
     this.hatchAt = 0
   }
 
@@ -1018,9 +1063,14 @@ export class LadlesScene extends Phaser.Scene {
     if (actor) actor.wet = seconds
   }
 
-  /** The swan goes for someone at `x`, and is back again at once. */
-  lungeAt(x: number) {
-    this.lunge = { t: 0, to: x }
+  /** Has Gunde do something with his whole body, as `perform` has people. */
+  performSwan(cues: Cue<Swanning>[]) {
+    this.swanAct?.stop()
+    const { flipX: flip, x, y } = this.swan
+    Object.assign(this.swanBody, { flip, x, y })
+    return new Promise<void>((resolve) => {
+      this.swanAct = new Act(this.swanBody, cues, resolve)
+    })
   }
 
   ring(seconds = 1.6) {
@@ -1210,7 +1260,25 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   setBlueLamp(on: boolean) {
-    this.blueLamp.setVisible(on)
+    this.signal = null
+    this.blueLamp.setPosition(SPOT.agdaCorner.x, 132).setScale(1).setVisible(on)
+  }
+
+  /** Someone out on the bay blinks back, until the lamp is set again. */
+  signalBlue(blinks: number) {
+    this.signal = { blinks, since: this.time0 }
+    this.blueLamp.setPosition(SPOT.farLight.x, SPOT.farLight.y).setScale(1)
+    this.blinkSignal()
+  }
+
+  private blinkSignal() {
+    if (!this.signal) return
+    const { blinks, since } = this.signal
+    const each = SIGNAL.on + SIGNAL.off
+    const at = (this.time0 - since) % (blinks * each + SIGNAL.rest)
+    this.blueLamp.setVisible(
+      this.still.matches || (at < blinks * each && at % each < SIGNAL.on),
+    )
   }
 
   look(fraction: number) {
@@ -1488,7 +1556,12 @@ export class LadlesScene extends Phaser.Scene {
   /** He beats his wings, and loses a feather or two. */
   flap() {
     this.swanFlap = this.time0 + FLAP
-    if (this.frozen || this.still.matches) return
+    this.ruffle()
+  }
+
+  /** Drops and feathers fly from him. */
+  ruffle() {
+    if (!this.lively) return
     const { x, y } = this.swan
     const fly = (frame: string, dx: number, up: number, ms: number) => {
       const bit = this.add
@@ -1513,8 +1586,9 @@ export class LadlesScene extends Phaser.Scene {
     fly("feather", 9, 24, 1800)
   }
 
-  swanTo(x: number | null) {
+  swanTo(x: number | null, faces: "left" | "right" | null = null) {
     this.swanTarget = x
+    this.swanFaces = faces
   }
 
   setHeat(level: number) {
@@ -1551,15 +1625,10 @@ export class LadlesScene extends Phaser.Scene {
     }
   }
 
-  flashBlue(x: number, y: number, ms = 900, size = BLUE_LAMP) {
+  flashBlue(x: number, y: number, ms = 900, size = 1) {
     if (this.frozen) return
     this.blueLamp.setPosition(x, y).setScale(size).setVisible(true)
-    this.time.delayedCall(ms, () =>
-      this.blueLamp
-        .setVisible(false)
-        .setPosition(SPOT.agdaCorner.x, 132)
-        .setScale(BLUE_LAMP),
-    )
+    this.time.delayedCall(ms, () => this.setBlueLamp(false))
   }
 
   showTowel(at: Point | null) {
@@ -1728,8 +1797,9 @@ export class LadlesScene extends Phaser.Scene {
     this.focus(null)
   }
 
-  setFrost(x: number | null) {
-    this.frost = x
+  /** Ice around whoever sits at `x`, from 0 to 1 of all there will be. */
+  setFrost(x: number | null, grown = 1) {
+    this.frost = x === null ? null : { grown, x }
     this.drawProps()
   }
 
@@ -1753,12 +1823,27 @@ export class LadlesScene extends Phaser.Scene {
       }
     }
     if (this.frost !== null) {
-      const x = this.frost
-      g.fillStyle(0xd8ecf2, 0.9).fillRect(x - 7, FLOOR_Y - 1, 14, 2)
-      g.fillStyle(0xf4f6f8).fillRect(x - 5, FLOOR_Y - 2, 2, 1)
-      g.fillStyle(0xf4f6f8).fillRect(x + 3, FLOOR_Y - 2, 2, 1)
-      g.fillStyle(0x9fc4d4).fillRect(x - 8, FLOOR_Y, 1, 1)
-      g.fillStyle(0x9fc4d4).fillRect(x + 7, FLOOR_Y, 1, 1)
+      const { grown, x } = this.frost
+      const reach = Math.round(4 + grown * 7)
+      g.fillStyle(0xd8ecf2, 0.9).fillRect(x - reach, FLOOR_Y - 1, reach * 2, 2)
+      g.fillStyle(0x9fc4d4)
+        .fillRect(x - reach - 1, FLOOR_Y, 1, 1)
+        .fillRect(x + reach, FLOOR_Y, 1, 1)
+    }
+    this.drawRime()
+  }
+
+  /** The ice that has climbed up over the towel, in front of who sits there. */
+  private drawRime() {
+    const g = this.rime.clear()
+    if (!this.frost) return
+    const { grown, x } = this.frost
+    for (const [index, high] of RIME.entries()) {
+      const up = Math.round(high * grown)
+      if (up < 1) continue
+      const left = x - Math.floor(RIME.length / 2) + index
+      g.fillStyle(0xbcdcea).fillRect(left, FLOOR_Y + 1 - up, 1, up)
+      g.fillStyle(0xf4fbff).fillRect(left, FLOOR_Y + 1 - up, 1, 1)
     }
   }
 
@@ -1774,6 +1859,7 @@ export class LadlesScene extends Phaser.Scene {
       if (this.pace < 1) this.updateCamera(dt * (1 - this.pace))
     }
     this.renderActors()
+    this.blinkSignal()
     this.fire.setFrame(`fire_${Math.floor(this.time0 * 8) % 3}`)
     // The hotter it is, the more the stones glow.
     this.stones.setAlpha(
@@ -1783,17 +1869,24 @@ export class LadlesScene extends Phaser.Scene {
         : 0,
     )
     const beat = Math.floor((this.swanFlap - this.time0) * 12)
+    const { lift, pose, y } = this.swanBody
+    const acts = pose !== "swim"
     this.swan
       .setFrame(
-        this.flapping
-          ? `swan_flap_${WINGBEAT[beat % WINGBEAT.length]}`
-          : this.hissing
-            ? this.lunge
-              ? "swan_lunge"
-              : "swan_1"
-            : (this.ambient.swan ?? `swan_${Math.floor(this.time0 * 1.5) % 2}`),
+        acts
+          ? this.swanning(pose)
+          : this.flapping
+            ? `swan_flap_${WINGBEAT[beat % WINGBEAT.length]}`
+            : this.hissing
+              ? this.swanning("threat")
+              : (this.ambient.swan ??
+                `swan_${Math.floor(this.time0 * 1.5) % 2}`),
       )
-      .setY(SWAN_Y - (this.flapping ? beat % 2 : 0) - this.lungeUp)
+      // The pictures are of different sizes.
+      .setOrigin(0.5, 1)
+      .setY(
+        acts ? Math.round(y - lift) : SWAN_Y - (this.flapping ? beat % 2 : 0),
+      )
     this.renderDoor(Math.min(0.05, delta / 1000))
     this.renderBell()
     this.renderRipples()
@@ -1816,9 +1909,11 @@ export class LadlesScene extends Phaser.Scene {
     this.renderMarkers()
   }
 
-  /** How far up out of the water he throws himself. */
-  private get lungeUp() {
-    return this.lunge ? Math.round(Math.sin(this.lunge.t * Math.PI) * 9) : 0
+  /** The picture of what Gunde does right now. */
+  private swanning(what: Exclude<Swanning, "swim">) {
+    const { fps, frames } = SWANNING[what]
+    const beat = this.still.matches ? 0 : Math.floor(this.time0 * fps)
+    return `swan_${what}_${frames[beat % frames.length]}`
   }
 
   private renderBell() {
@@ -1918,7 +2013,7 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   private get hissing() {
-    return !!this.lunge || this.time0 < this.swanHiss
+    return this.time0 < this.swanHiss
   }
 
   /** Moves time on by hand while frozen. True while something is going on. */
@@ -1928,24 +2023,32 @@ export class LadlesScene extends Phaser.Scene {
     this.simulate(dt)
     return (
       this.flights.length > 0 ||
+      (!!this.swanAct && !this.swanAct.over) ||
       [...this.actors.values()].some((actor) => actor.walking || actor.acting)
     )
   }
 
   private simulate(dt: number) {
     stepAll([...this.actors.values()], dt)
-    if (this.swanTarget !== null) {
+    this.swanAct?.step(dt)
+    if (this.swanBody.pose !== "swim" || (this.swanAct && !this.swanAct.over)) {
+      const { flip, x, y } = this.swanBody
+      this.swan.setX(Math.round(x)).setFlipX(flip)
+      if (y >= SWAN_Y) this.poolX = this.swan.x
+    } else if (this.swanTarget !== null) {
       const dx = this.swanTarget - this.swan.x
       if (Math.abs(dx) > 0.5)
         this.swan
           .setX(this.swan.x + Math.sign(dx) * Math.min(Math.abs(dx), 34 * dt))
           .setFlipX(dx < 0)
+      else if (this.swanFaces) this.swan.setFlipX(this.swanFaces === "left")
     } else if (!this.hissing && !this.flapping) {
       this.swanSwum += dt
       this.swan
         .setX(SWAN_X + Math.sin(this.swanSwum * 0.25) * SWAN_ROAM)
         .setFlipX(Math.cos(this.swanSwum * 0.25) < 0)
     }
+    if (this.swanBody.pose === "swim") this.poolX = this.swan.x
     this.moveRide(dt)
     for (const actor of this.actors.values()) {
       actor.play(dt)
@@ -1972,10 +2075,6 @@ export class LadlesScene extends Phaser.Scene {
     this.moveVeil(dt)
     this.rung = Math.max(0, this.rung - dt)
     this.jolt = Math.max(0, this.jolt - dt)
-    if (this.lunge) {
-      this.lunge.t += dt / 0.45
-      if (this.lunge.t >= 1) this.lunge = null
-    }
     this.treadPrints(dt)
     this.updateCamera(dt)
   }
@@ -2287,7 +2386,7 @@ export class LadlesScene extends Phaser.Scene {
       this.clogs === "rack"
         ? SPOT.clogRack
         : this.clogs === "swan"
-          ? { x: this.swan.x + (this.swan.flipX ? -9 : 9), y: SWAN_Y + 2 }
+          ? { x: this.poolX + (this.swan.flipX ? -9 : 9), y: SWAN_Y + 2 }
           : kallfors && isInside(kallfors)
             ? SPOT.clogsInside
             : null
@@ -2355,8 +2454,8 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   private renderIce() {
-    const roam = Math.abs(this.swan.x - SWAN_X) <= SWAN_ROAM
-    const x = roam ? SWAN_X : Math.round(this.swan.x)
+    const roam = Math.abs(this.poolX - SWAN_X) <= SWAN_ROAM
+    const x = roam ? SWAN_X : Math.round(this.poolX)
     // A little more snow at a time, since it takes a while to draw.
     const snow = Math.round(this.weather.lying * 8) / 8
     const drawn = `${this.iceState} ${x} ${snow}`
@@ -2554,8 +2653,8 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   /** Slows time down to look closely at something, or lets it go again. */
-  slowly(point: Point | null) {
-    this.pace = point ? SLOW : 1
+  slowly(point: Point | null, pace = SLOW) {
+    this.pace = point ? pace : 1
     this.focus(point, point && !this.still.matches ? CLOSE_ZOOM : null)
   }
 
@@ -2573,7 +2672,7 @@ export class LadlesScene extends Phaser.Scene {
 
   anchor(id: Cast | "gunde") {
     if (id === "gunde")
-      return { x: this.swan.x, y: SWAN_Y - (this.flapping ? 28 : 16) }
+      return { x: this.swan.x, y: this.swan.y - (this.flapping ? 28 : 16) }
     const actor = this.actors.get(id)
     return actor ? above(actor, 24, 30, 14) : null
   }

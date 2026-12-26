@@ -31,6 +31,8 @@ The address takes a few options for testing: `?from=ch3` starts at a chapter (`c
 
 The story is written in Swedish, in the code. Its English is in `src/english/`, looked up by the Swedish text, so a line that has been added or reworded in Swedish needs its English there too. `tests/unit/english.test.ts` lists what is missing and what is no longer used.
 
+How to write lines that sound native in both is in [the writing-lines skill](.agents/skills/writing-lines/SKILL.md), which any agent or person can follow.
+
 Only what is shown is translated (`t` in `src/language.ts`, and `fill` in the story). Saves and logs go by the Swedish, so a night can be continued in the other language and a log looks the same in both.
 
 The game follows the browser the first time: Swedish for Swedish browsers, English for all others. The player can switch on the title screen, in the start menu and in the menu.
