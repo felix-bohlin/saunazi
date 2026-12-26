@@ -120,6 +120,30 @@ export const MENUS: Record<string, string> = {
     "You are tired, keeper. We quite understand.",
   "Det där bevisar ingenting.": "That proves nothing.",
   "Jaså, och?": "I see. And?",
+  "Och vad skulle det visa, lilla vän?": "And what would that show, dear?",
+  "Nu tror jag att du är trött, lilla vän.": "Now I think you are tired, dear.",
+  "Det där bevisar ingenting, och det vet du nog själv.":
+    "That proves nothing, and I expect you know it yourself.",
+  "Nej, inte det heller.": "No, not that either.",
+  "Hva har det med saken att göra?": "Hva does that have to do with it?",
+  "Nei. Det stämmer ikke.": "Nei. That is ikke right.",
+  "Det bevisar ingenting.": "It proves nothing.",
+  "Jeg har sagt det jeg hörde.": "Jeg have said what I heard.",
+  "Vad har det med saken att göra, badmästarn?":
+    "What does that have to do with anything, keeper?",
+  "Nej, nej, nej, badmästarn! Det där hör inte hit!":
+    "No, no, no, keeper! That has nothing to do with this!",
+  "Det bevisar ingenting! Absolut ingenting!":
+    "It proves nothing! Nothing whatsoever!",
+  "Jaha, och? Mer säger jag inte.": "Well, and? That is all I will say.",
+  "Och?": "And?",
+  "Fel.": "Wrong.",
+  "Nej. Fel.": "No. Wrong.",
+  "Och vad skulle det bevisa?": "And what is that supposed to prove?",
+  "Du gissar. Det hörs.": "You are guessing. I can hear it.",
+  "Det där bevisar ingenting, och det vet du.":
+    "That proves nothing, and you know it.",
+  "Är du klar snart?": "Are you nearly done?",
   Värme: "Heat",
   "Förklädet, {count} saker": "The apron, {count} items",
   Förklädet: "The apron",
@@ -130,8 +154,8 @@ export const MENUS: Record<string, string> = {
     "A bug, a line that doesn’t work, something that drags …",
   Spara: "Save",
   Avbryt: "Cancel",
-  "Sparat i loggen. Fortsätt spela, eller kopiera loggen och klistra in den hos Claude.":
-    "Saved in the log. Keep playing, or copy the log and paste it to Claude.",
+  "Sparat i loggen. Fortsätt spela, eller kopiera loggen och skicka den till den som gör spelet.":
+    "Saved in the log. Keep playing, or copy the log and send it to the maker of the game.",
   "Fortsätt spela": "Keep playing",
   "Kopiera logg": "Copy log",
   "Visa logg": "Show log",
@@ -178,7 +202,6 @@ export const MENUS: Record<string, string> = {
     "That wasn’t enough. I need something they can’t explain away. Let’s hear the rest.",
   "Det har jag redan sagt, och det räckte inte.":
     "I’ve already said that, and it wasn’t enough.",
-  "Jaså.": "I see.",
   "De börjar tröttna på mig. Har jag fel tre gånger slutar de lyssna.":
     "They’re getting tired of me. If I’m wrong three times, they’ll stop listening.",
   "Jag ska välja två saker som hör ihop.":
@@ -357,6 +380,8 @@ export const MENUS: Record<string, string> = {
   "Dela hur det går": "Share how it goes",
   "Vad du väljer och var du kör fast skickas till den som gör spelet, liksom fel och det du skriver under ”Något är fel här”. Inget namn skickas, och allt raderas efter 90 dagar.":
     "What you choose and where you get stuck is sent to the maker of the game, and so are errors and what you write under “Something is wrong here”. No name is sent, and it is all deleted after 90 days.",
+  "Din webbläsare ber om att inte bli räknad, så ingenting skickas härifrån.":
+    "Your browser asks not to be counted, so nothing is sent from here.",
   "Oj, oj.": "Dear, dear.",
   "Varmt det är!": "Warm it is!",
   "Hm.": "Hm.",

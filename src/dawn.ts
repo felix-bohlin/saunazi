@@ -355,7 +355,7 @@ export const dawn = async (ctx: Ctx) => {
       },
       {
         at: 4,
-        evidence: ["kallforsWords", "germanKiller"],
+        evidence: ["kallforsWords", "germanKiller", "elseMarieRuhig"],
         run: async () => {
           await story.say(
             "keeper",
