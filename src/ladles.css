@@ -780,7 +780,7 @@ body {
 
 @keyframes hover {
   50% {
-    transform: translateY(-0.5%);
+    transform: translateY(-1%);
   }
 }
 
@@ -793,10 +793,10 @@ body {
 
 @keyframes flicker {
   30% {
-    transform: translateX(0.33%);
+    transform: translateX(0.67%);
   }
   55% {
-    transform: translate(-0.33%, -0.5%);
+    transform: translate(-0.67%, -1%);
   }
   80% {
     transform: none;

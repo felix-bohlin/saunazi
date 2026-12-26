@@ -1365,7 +1365,7 @@ for (const { from, next, says, who } of [
         await layer.evaluate(
           (image) => (image as HTMLImageElement).naturalWidth,
         ),
-      ).toBe(300)
+      ).toBe(150)
     const covers = await picture.boundingBox()
     expect(covers).toEqual({ height, width, x: 0, y: 0 })
     // A tap on the picture goes on, as it does on the scene.

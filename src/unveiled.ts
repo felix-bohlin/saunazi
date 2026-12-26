@@ -13,8 +13,8 @@ export type Unveiled = (typeof UNVEILED)[number]
 export const LAYERS = ["back", "behind", "front"] as const
 
 /** How large a picture is, in its own pixels. */
-export const UNVEILED_W = 300
-export const UNVEILED_H = 200
+export const UNVEILED_W = 150
+export const UNVEILED_H = 100
 
 /** How long there is only the picture, in ms, before anything is said. */
 export const UNVEILING = 2400

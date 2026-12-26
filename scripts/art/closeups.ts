@@ -11,10 +11,10 @@ import { mix, P, SKIES } from "./palette.ts"
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
 /** From 0 to 1, in a pattern that makes few colors look like more. */
-export const grain = (x: number, y: number) =>
+const grain = (x: number, y: number) =>
   ((BAYER[(y & 3) * 4 + (x & 3)] ?? 0) + 0.5) / 16
 
-export const rng = (seed: number) => () => {
+const rng = (seed: number) => () => {
   seed = (seed * 1664525 + 1013904223) % 4294967296
   return seed / 4294967296
 }
@@ -25,7 +25,7 @@ const picture = (w: number, h: number, draw: (c: Canvas) => void) => {
   return c
 }
 
-export const colorAt = (c: Canvas, x: number, y: number) => {
+const colorAt = (c: Canvas, x: number, y: number) => {
   const i = (y * c.width + x) * 4
   return `#${[0, 1, 2]
     .map((part) => (c.data[i + part] ?? 0).toString(16).padStart(2, "0"))
@@ -33,7 +33,7 @@ export const colorAt = (c: Canvas, x: number, y: number) => {
 }
 
 /** Paints over what is there with a color, as much as `amount` says. */
-export const tint = (
+const tint = (
   c: Canvas,
   color: string,
   amount: (x: number, y: number) => number,
@@ -47,7 +47,7 @@ export const tint = (
     }
 }
 
-export type Mask = { has: (x: number, y: number) => boolean }
+type Mask = { has: (x: number, y: number) => boolean }
 
 const inEllipse = (
   x: number,
@@ -58,7 +58,7 @@ const inEllipse = (
   ry: number,
 ) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
 
-export const inPolygon = (
+const inPolygon = (
   x: number,
   y: number,
   corners: readonly (readonly [number, number])[],
@@ -73,7 +73,7 @@ export const inPolygon = (
 }
 
 /** Fills whatever a mask covers. The color can depend on where it is. */
-export const fill = (
+const fill = (
   c: Canvas,
   { has }: Mask,
   color: string | ((x: number, y: number) => string | null),
