@@ -625,20 +625,28 @@ export const SFX: Record<SfxName, Play> = {
       }),
     )
   },
-  schhh: (synth, at, _amount, pan) => {
+  // A long throw and a short one are told apart by ear, so the more water
+  // there is, the longer it hisses. A short one is over before the next.
+  schhh: (synth, at, amount, pan) => {
+    const hiss = Math.max(0.14, amount * 0.6 - 0.1)
     synth.noise({
       at,
-      attack: 0.03,
-      decay: 0.3,
-      duration: 0.36,
-      filter: { freq: 3800, q: 1.4, type: "bandpass" },
-      gain: 0.375,
+      attack: 0.02,
+      decay: hiss * 0.85,
+      duration: hiss,
+      filter: {
+        freq: 3800,
+        q: 1.4,
+        to: 3800 - amount * 1200,
+        type: "bandpass",
+      },
+      gain: 0.27 + amount * 0.105,
       pan,
-      release: 0.1,
+      release: 0.04 + amount * 0.06,
       sustain: 0.4,
     })
-    bell(synth, at + 0.3, 84, 0.05, pan)
-    bell(synth, at + 0.38, 91, 0.04, pan)
+    bell(synth, at + hiss - 0.06, 84, 0.05 * amount, pan)
+    if (amount > 0.5) bell(synth, at + hiss + 0.02, 91, 0.04 * amount, pan)
   },
   scratch: (synth, at) => {
     for (const [offset, from, to] of [
