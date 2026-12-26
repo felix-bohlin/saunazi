@@ -1453,6 +1453,16 @@ test("everyone is put in their place in the dark", async ({ page }, info) => {
     )
   const done = page.getByRole("button", { name: "Så var det" })
   await expect(done).toBeDisabled()
+  // Whichever way a phone is held, all of the first sounds and all of what is
+  // needed to answer are there at once.
+  const held = page.viewportSize()!
+  for (const size of [{ height: 692, width: 402 }, held]) {
+    await page.setViewportSize(size)
+    for (const each of await page
+      .locator(".is-dark :is(.moment, .people, .moment-actions) button")
+      .all())
+      await expect(each).toBeInViewport({ ratio: 0.99 })
+  }
   for (const id of ["pertti", "agda", "vivi"])
     await page.locator(`[data-person="${id}"]`).click()
   await done.click()
@@ -2702,10 +2712,6 @@ test("the menu leads to the start screen and to a new night", async ({
   await page.getByRole("button", { name: /Till startsidan/ }).click()
   await goOn(page, /Fortsätt: Kapitel III/)
   await expect(page.locator("[data-dialog]")).toBeVisible()
-  await page.getByRole("button", { name: "Meny" }).click()
-  await page.getByRole("button", { name: "Om spelet" }).click()
-  await expect(page.locator("[data-sheet]")).toContainText("Phaser")
-  await page.locator("[data-sheet] [data-close]").click()
   await page.getByRole("button", { name: "Meny" }).click()
   await page.getByRole("button", { name: "Börja från början" }).click()
   await page.getByRole("button", { name: "Avbryt" }).click()

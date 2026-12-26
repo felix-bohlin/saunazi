@@ -49,6 +49,7 @@ const AMOUNTS: [string, string][] = [
 const MOODS: [Mood, string][] = [
   ["none", "None"],
   ["night", "Night"],
+  ["uneasy", "Night, after the murder"],
   ["trial", "Trial"],
   ["poem", "Poem"],
   ["ice", "Ice"],
