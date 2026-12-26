@@ -6,6 +6,9 @@ export type Standing = { id: Cast; x: number }
 
 export type Way = "left" | "right"
 
+/** Someone who should turn, and which way. */
+export type Turn = { id: Cast; way: Way }
+
 /** Whom a line is said to, or everyone at once. */
 export type Listener = Cast | "all"
 
@@ -31,6 +34,15 @@ const crowd = (from: Standing, others: Standing[]): Way | null => {
   return sides === 0 ? null : sides < 0 ? "left" : "right"
 }
 
+const turns = (from: Standing, heard: Standing[]): Turn[] => {
+  const keeper = heard.find(({ id }) => id === "keeper")
+  const looks = [
+    { id: from.id, way: crowd(from, heard) },
+    ...(keeper ? [{ id: keeper.id, way: crowd(keeper, [from]) }] : []),
+  ]
+  return looks.flatMap(({ id, way }) => (way ? [{ id, way }] : []))
+}
+
 /** Keeps track of who talks to whom, so that they can face each other. */
 export class Talk {
   private speaker: Cast | null = null
@@ -50,30 +62,31 @@ export class Talk {
   }
 
   /**
-   * Which way `who` should look to say `text`, or nothing if it makes no
-   * difference. Unless it is given or heard whom it is said to, it is said to
-   * whoever spoke last, and to all in the room if nobody did.
+   * Who should turn when `who` says `text`: whoever speaks, and the keeper if
+   * it is said to them. The others look where they like. Unless it is given or
+   * heard whom it is said to, it is said to whoever spoke last, and to all in
+   * the room if nobody did.
    */
   say(
     who: Cast,
     text: string,
     people: Standing[],
     to: Listener | null = null,
-  ): Way | null {
+  ): Turn[] {
     const from = people.find(({ id }) => id === who)
     const listener = to ?? this.guess(who, text)
     this.speaker = who
     this.listener = listener
     // It can be said to someone who does not hear it.
     if (!from || (to && to !== "all" && !people.some(({ id }) => id === to)))
-      return null
+      return []
     const others = people.filter(({ id }) => id !== who)
     const near = others.filter((other) => indoors(other) === indoors(from))
     const one = others.find(({ id }) => id === listener)
     // Who has left the room is only spoken to if they are called.
     if (one && (to || near.includes(one) || this.calls(who, text) === one.id))
-      return crowd(from, [one])
-    return crowd(from, near)
+      return turns(from, [one])
+    return turns(from, near)
   }
 
   private calls(who: Cast, text: string) {
