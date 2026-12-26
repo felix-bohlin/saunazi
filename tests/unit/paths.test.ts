@@ -29,8 +29,16 @@ describe("paths through the night", () => {
   })
 
   it("has everyone stand only behind a keeper who proves it", () => {
-    expect(ending(night("lostTheDawn"))).toBe("three")
     expect(ending(night("wonTheDawn"))).toBe("all")
+    expect(voices(night("lostTheDawn"))).toBe(0)
+    expect(ending(night("lostTheDawn"))).toBe("accident")
+  })
+
+  it("lets Kallfors walk from a keeper who proves nothing, whoever was willing", () => {
+    expect(ending(night("threatenedViviAndPertti", "lostTheDawn"))).toBe(
+      "accident",
+    )
+    expect(ending(night("exposedAgda", "lostTheDawn"))).toBe("swallow")
   })
 
   it("wins back a little trust at dawn, but not all of it", () => {

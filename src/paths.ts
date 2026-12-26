@@ -17,6 +17,7 @@ const FLAGS = [
   "elseMarieFree",
   "elseMarieIn",
   "krona",
+  "lost",
   "objected",
   "placed",
   "proved",
@@ -80,8 +81,11 @@ const EVENTS = {
   exposedAgda: () => ({ exposed: 1 }),
   freedElseMarie: (flags) => ({ doubt: doubt(flags) + 1, elseMarieFree: 1 }),
   lostTestimony: (flags) => ({ doubt: doubt(flags) + 1 }),
-  /** The last testimony, where Kullberg gives up on the keeper for good. */
-  lostTheDawn: (flags) => ({ doubt: Math.max(DOUBTED, doubt(flags)) }),
+  /** The last testimony. With nothing proved, nobody has anything to stand on. */
+  lostTheDawn: (flags) => ({
+    doubt: Math.max(DOUBTED, doubt(flags)),
+    lost: 1,
+  }),
   objected: () => ({ objected: 1 }),
   releasedViviAndPertti: () => ({ released: 1 }),
   /** The meter that shows how hot it is has come up. */
@@ -131,11 +135,15 @@ export const suspected = ({ suspect }: Flags) =>
 /** Pertti and Vivi are still held to their promise by a threat. */
 export const forced = (flags: Flags) => !!flags.hold && !flags.released
 
+/**
+ * Who speaks up for the keeper when the police are on their way. Nobody does
+ * for a keeper who could not prove at dawn that Kallfors lied.
+ */
 export const standing = (flags: Flags) => ({
-  agda: !flags.exposed && !elseMarieLocked(flags),
-  kullberg: !doubted(flags),
-  pertti: forced(flags) || !flags.exposed,
-  vivi: forced(flags) || !flags.exposed,
+  agda: !flags.lost && !flags.exposed && !elseMarieLocked(flags),
+  kullberg: !flags.lost && !doubted(flags),
+  pertti: !flags.lost && (forced(flags) || !flags.exposed),
+  vivi: !flags.lost && (forced(flags) || !flags.exposed),
 })
 
 export const voices = (flags: Flags) =>

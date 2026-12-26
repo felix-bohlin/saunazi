@@ -609,6 +609,40 @@ export const ch5 = async (ctx: Ctx) => {
     "agdaCode",
     "Vem lärde Tommy regeln den där första vintern? Och vem svarade precis likadant nyss?",
   )
+  await story.narrate(
+    "Agda tar upp stickningen igen, som om ingenting hade hänt. En rät, fyra aviga.",
+  )
+  scene.hold("agda", "knitting")
+  await story.deduce(
+    "Vad är det Agda stickar? Välj två ledtrådar.",
+    "agdaScarf",
+    ["perttiVivi", "perttiCounts"],
+    "scarfSigns",
+    "Mönstret går i två sorters maskor. Vem mer här håller reda på två sorter?",
+  )
+  await story.closeup(
+    scarf(0),
+    "De räta maskorna är korta och de aviga är långa.",
+  )
+  await story.thought(
+    "Jag kan inte morse. Men det finns en här som inte kan låta bli att räkna.",
+  )
+  await story.walk("keeper", SPOT.stove, "work", true)
+  await story.morse(
+    ".----",
+    "Hur börjar halsduken? En rät maska är ett kort kast, och en avig är ett långt.",
+    async () => {
+      await story.narrate(
+        "Pertti rynkar pannan utan att öppna ögonen. Så började inte halsduken.",
+      )
+    },
+  )
+  await story.wait(700)
+  await story.say("pertti", "~Ett.", "tired")
+  await story.narrate(
+    "Han säger det utan att öppna ögonen, som man svarar på en fråga i sömnen. Agda slutar sticka mitt i en maska.",
+  )
+  await story.walk("keeper", SPOT.bucket)
   await story.say(
     "agda",
     "Pertti, lilla vän, kan du hjälpa mig att räkna maskorna?",
@@ -617,10 +651,6 @@ export const ch5 = async (ctx: Ctx) => {
   await give(scene, "agda", "scarf", "pertti")
   await story.narrate(
     "Hon ger honom halsduken, och Pertti läser den som om det var en tidning.",
-  )
-  await story.closeup(
-    scarf(0),
-    "De räta maskorna är korta och de aviga är långa.",
   )
   await story.outburst("pertti", "MEN DET ÄR JU MORSE ALLTIHOP!")
   await story.stillness(800)
@@ -654,12 +684,40 @@ export const ch5 = async (ctx: Ctx) => {
       "sad",
     )
     await story.wait(900)
-  } else
-    await story.say(
-      "agda",
-      "Du är klokare än du ser ut, lilla vän. Det är menat som beröm.",
-      ["sly", "warm"],
-    )
+  }
+  await story.say(
+    "agda",
+    "Nå, lilla vän. Säg vad du tror om mig. Har du rätt ska jag inte neka.",
+    ["sly", "calm"],
+  )
+  await story.deduce(
+    "Vem är Eisvogel? Välj två ledtrådar.",
+    "countersign",
+    ["agdaCode", "scarfMorse"],
+    "eisvogel",
+    "Mannen vid stegen letade efter den som brukar få frågan och ge svaret. Vems fråga och svar var det från början?",
+    {
+      agdaAge:
+        "Hon har en ny ålder åt var och en som frågar. Det är konstigt, men det säger inte vem mannen letade efter.",
+      agdaIce:
+        "Hon håller ögonen på isen. Det säger att hon väntar på någon, men inte vem mannen letade efter.",
+      agdaPrints:
+        "Hon var vid stegen före åtta. Det säger att hon har ärenden där, men inte vem mannen letade efter.",
+      agdaRope:
+        "Hon har dragit en båt i natt. Det säger vad hon gör, men inte vem mannen letade efter.",
+    },
+  )
+  await story.say(
+    "keeper",
+    "Det var dig han letade efter vid stegen. Det är du som är Eisvogel.",
+    ["thoughtful", "stern"],
+  )
+  await story.wait(900)
+  await story.say(
+    "agda",
+    "Du är klokare än du ser ut, lilla vän. Det är menat som beröm.",
+    ["sly", "warm"],
+  )
   await story.say(
     "agda",
     "För elva år sedan gav jag honom regeln för att han skulle sluta svimma. Sedan började jag använda den som kod.",
@@ -690,11 +748,21 @@ export const ch5 = async (ctx: Ctx) => {
   )
   await story.say(
     "agda",
+    "Men du hörde mer i mörkret än du har sagt till någon. Var var jag då?",
+    ["thoughtful", "uneasy"],
+  )
+  await story.darkness(2)
+  await story.say(
+    "keeper",
+    "Det lyste blått här ute vid hörnet. Det var din lampa.",
+    "thoughtful",
+  )
+  await story.say(
+    "agda",
     "Jag stod här i hörnet med min blå lampa och såg två personer gå mot stegen. Den ena hade träskor. Jag trodde att de letade efter mig, så jag släckte lampan och stod alldeles stilla.",
     ["thoughtful", "uneasy", "sad"],
   )
   story.gain("agdaSaw")
-  await story.choose(["”Det var din röst jag hörde.”"])
   await story.say(
     "keeper",
     "Det är bara någon som tar sig ett dopp, lilla vän. Det var du som sa det.",
@@ -830,7 +898,7 @@ export const ch6 = async (ctx: Ctx) => {
       "Pertti och Vivi har satt sig så långt från dig som de kan. Agda är vaken och sitter med händerna i knät. Stickningen har hon lagt undan.",
     )
   await story.thought(
-    "Nu är det bara en sak kvar. Kallfors ljög om var han satt, men en lögn räcker inte för polisen. Vem var det i träskor som gick med Tommy till stegen?",
+    "Kallfors ljög om var han satt, men en lögn räcker inte för polisen. Om en timme måste jag kunna visa vem det var som gick med Tommy till stegen.",
   )
   const PLACES = [
     "Träskostället",
@@ -853,7 +921,7 @@ export const ch6 = async (ctx: Ctx) => {
           "Längst in i träskostället är det tomt. I dammet ser man att det har stått ett par stora träskor där.",
         )
         await story.thought(
-          "Han hörde mig i mörkret. Han vet att någon har sett honom, så nu har han gjort sig av med träskorna.",
+          "Någon hörde mig i mörkret, och vet att det fanns en som såg. Nu är träskorna borta.",
         )
         await story.task("Gå ut till Gunde", SPOT.ladder, { pose: "stand" })
         scene.hiss()
@@ -874,7 +942,7 @@ export const ch6 = async (ctx: Ctx) => {
         ["agda", "kallfors", "kullberg", "pertti", "vivi"],
         "kallfors",
         "clogs46",
-        "Kullbergs lånade par var för stort för honom, men de här är ännu större. Vem har störst fötter här, och fryser alltid om dem?",
+        "Vem här har du sett gå i storlek 46? Det står i förklädet.",
       )
     }
     if (place === PLACES[1]) {
@@ -883,11 +951,9 @@ export const ch6 = async (ctx: Ctx) => {
         ledger(),
         "”21:45. Övning genomförd. Allt i ordning.” Raden är alldeles rak, utan en enda bläckplump.",
       )
-      await story.thought(
-        "Klockan 21:45 var det kolmörkt här. Ingen skriver så prydligt i mörker. Han måste ha skrivit det tidigare.",
-      )
+      await story.thought("Klockan 21:45. Jag minns vad jag såg klockan 21:45.")
       await story.setHands(
-        "När skrev han det egentligen?",
+        "När skrev han den raden?",
         "21:28",
         "ledgerTime",
         "ledgerEarly",
@@ -927,7 +993,7 @@ export const ch6 = async (ctx: Ctx) => {
         ["kallforsCounts", "kallforsWords", "perfectEisvogel", "fencingScar"],
         "countedGerman",
         "buyer",
-        "Hur räknade köparen pengarna? Och vem här räknar allting högt?",
+        "Hur räknade köparen pengarna? Har du hört någon här räkna?",
       )
     }
     if (place === "Vivi är vaken") {
@@ -997,12 +1063,25 @@ export const ch6 = async (ctx: Ctx) => {
     }
   }
   await story.task("Gå ut till stegen", SPOT.ladder, { pose: "stand" })
-  await story.thought(
-    "Nu är det bara en sak som inte är utredd. Vad gjorde jag själv klockan 21:40?",
+  scene.hiss()
+  story.sound("hiss")
+  await story.narrate(
+    "Gunde ligger i vaken och ser på dig. Han är den ende här som inte har något att dölja.",
   )
-  await story.darkness(2)
-  story.gain("yourPart", true)
   await story.thought(
+    "Om en timme ska jag säga det inför alla. Då får jag säga det till Gunde först: vem som var var i mörkret, från början till slut.",
+  )
+  await story.darkness(3)
+  await story.narrate(
+    "Gunde väser inte. Det är första gången i natt som någon har hört på dig utan att avbryta.",
+  )
+  await story.deduce(
+    "Och du själv? Välj två ledtrådar.",
+    "krona",
+    "d2140",
+    "yourPart",
+    "Vad fick du betalt för? Och vad hörde du klockan 21:40?",
+    {},
     "Jag höll pontonen mörk för en krona,‖ och när Tommy ropade på mig‖ kom jag inte.",
   )
   await story.wait(1200)

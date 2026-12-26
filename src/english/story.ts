@@ -947,8 +947,8 @@ export const STORY: Record<string, string> = {
     "The others have fallen asleep in the warmth. Even Pertti’s snores go short, short, long. You have an hour.",
   "Pertti och Vivi har satt sig så långt från dig som de kan. Agda är vaken och sitter med händerna i knät. Stickningen har hon lagt undan.":
     "Pertti and Vivi have sat as far away from you as they can. Agda is awake, with her hands in her lap. She has put her knitting away.",
-  "Nu är det bara en sak kvar. Kallfors ljög om var han satt, men en lögn räcker inte för polisen. Vem var det i träskor som gick med Tommy till stegen?":
-    "There’s only one thing left now. Kallfors lied about where he sat, but a lie is not enough for the police. Who was it in clogs that walked Tommy to the ladder?",
+  "Kallfors ljög om var han satt, men en lögn räcker inte för polisen. Om en timme måste jag kunna visa vem det var som gick med Tommy till stegen.":
+    "Kallfors lied about where he sat, but one lie is not enough for the police. In an hour I must be able to show who it was that walked Tommy to the ladder.",
   Träskostället: "The clog rack",
   Loggboken: "The logbook",
   "Kallfors sover": "Kallfors is asleep",
@@ -958,8 +958,8 @@ export const STORY: Record<string, string> = {
   "Titta på träskorna": "Look at the clogs",
   "Längst in i träskostället är det tomt. I dammet ser man att det har stått ett par stora träskor där.":
     "There is a gap at the far end of the clog rack. The dust shows that a pair of big clogs used to stand there.",
-  "Han hörde mig i mörkret. Han vet att någon har sett honom, så nu har han gjort sig av med träskorna.":
-    "He heard me in the dark. He knows that someone saw him, so now he has got rid of the clogs.",
+  "Någon hörde mig i mörkret, och vet att det fanns en som såg. Nu är träskorna borta.":
+    "Someone heard me in the dark, and knows there was one who saw. Now the clogs are gone.",
   "Gå ut till Gunde": "Go out to Gunde",
   "Gunde ligger på något och är rasande. Det är en enorm träsko, och under sulan står det 46. Den som slängde den tänkte visst inte på att trä flyter.":
     "Gunde is sitting on something, and he is furious. It is an enormous clog, with 46 under the sole. Whoever threw it in forgot that wood floats.",
@@ -983,8 +983,8 @@ export const STORY: Record<string, string> = {
     "I can’t sleep, keeper. The moment I close my eyes I hear him counting the money. He counted it twice, as if he didn’t trust the numbers.",
   "Vem köpte tipset av Kullberg? Välj två ledtrådar.":
     "Who bought the tip from Kullberg? Choose two clues.",
-  "Hur räknade köparen pengarna? Och vem här räknar allting högt?":
-    "How did the buyer count the money? And who here counts everything out loud?",
+  "Hur räknade köparen pengarna? Har du hört någon här räkna?":
+    "How did the buyer count the money? Have you heard anyone here count?",
   "Gå till Vivi": "Go to Vivi",
   "Pertti sover inte, han låtsas bara. Han ligger och räknar hur många som dör om du pratar.":
     "Pertti isn’t asleep, he’s only pretending. He’s lying there counting how many people will die if you talk.",
@@ -1010,8 +1010,15 @@ export const STORY: Record<string, string> = {
   "Du hör henne skruva på locket till termosen där inne. Du smyger därifrån utan ett ljud. Det är du bra på.":
     "You hear her screwing the lid back on the thermos in there. You slip away without a sound. You are good at that.",
   "Gå ut till stegen": "Go out to the ladder",
-  "Nu är det bara en sak som inte är utredd. Vad gjorde jag själv klockan 21:40?":
-    "There’s only one thing left to clear up. What was I doing at 21:40?",
+  "Gunde ligger i vaken och ser på dig. Han är den ende här som inte har något att dölja.":
+    "Gunde lies in the hole in the ice and looks at you. He is the only one here with nothing to hide.",
+  "Om en timme ska jag säga det inför alla. Då får jag säga det till Gunde först: vem som var var i mörkret, från början till slut.":
+    "In an hour I shall say it in front of everyone. So I had better say it to Gunde first: who was where in the dark, from beginning to end.",
+  "Gunde väser inte. Det är första gången i natt som någon har hört på dig utan att avbryta.":
+    "Gunde does not hiss. It is the first time tonight that anyone has heard you out without interrupting.",
+  "Och du själv? Välj två ledtrådar.": "And you yourself? Choose two clues.",
+  "Vad fick du betalt för? Och vad hörde du klockan 21:40?":
+    "What were you paid for? And what did you hear at 21:40?",
   "Jag höll pontonen mörk för en krona,‖ och när Tommy ropade på mig‖ kom jag inte.":
     "I kept the pontoon dark for a krona,‖ and when Tommy called for me,‖ I did not come.",
   "Kronan ligger kvar i förklädet. Den är iskall, som allt annat här.":
@@ -1352,6 +1359,10 @@ export const STORY: Record<string, string> = {
     "The ladle hangs on its hook, and all is in order. That is almost the worst part.",
   "Jag hade rätt om alltihop. Men det räcker inte att ha rätt när för få vill stå på min sida.":
     "I was right about everything. But being right is not enough when too few will stand with me.",
+  "Pertti ser på Vivi, och Vivi ser ner i golvet. De har hört dig säga mycket i natt, men du har inte kunnat visa någonting av det.":
+    "Pertti looks at Vivi, and Vivi looks down at the floor. They have heard you say a great deal tonight, but you have not been able to show any of it.",
+  "Jag hade rätt om alltihop. Men det räcker inte att ha rätt när man inte kan visa det.":
+    "I was right about all of it. But being right is not enough when you cannot show it.",
   "Sedan har vi en människosmugglare också. Det är fru Wallin där borta. Badmästarn kan intyga det.":
     "And then we have a smuggler of people as well. That is Mrs Wallin over there. The keeper can confirm it.",
   "Jag brukar ta ett morgondopp vid den här tiden, konstapeln.":
@@ -1396,6 +1407,8 @@ export const STORY: Record<string, string> = {
     "He hands over the logbook, where the line is straight and without a single blot. Kling looks so relieved that you would think someone had given him a warm blanket.",
   "Agda är borta. Omklädningsrummet står öppet, och två personer har gått ut på isen, sida vid sida. Hon ljög för Kallfors, och i gengäld släppte han Else-Marie.":
     "Agda is gone. The changing room stands open, and two people have walked out across the ice, side by side. She lied for Kallfors, and in return he let Else-Marie go.",
+  "Agda är borta. Hon gick ut på isen innan Kling hade kommit över landgången. Den som har en blå lampa väntar inte på polisen.":
+    "Agda is gone. She walked out on the ice before Kling had crossed the gangway. Someone with a blue lamp does not wait for the police.",
   "Och badmästarn, då? Var det en olycka?":
     "And you, keeper? Was it an accident?",
   "Berätta allt": "Tell him everything",
@@ -1438,6 +1451,8 @@ export const STORY: Record<string, string> = {
     "You told the truth to the wrong person. After that too few trusted you.",
   "Du hade rätt om allt, men det saknades en röst.":
     "You were right about everything, but you were one voice short.",
+  "Du hade rätt om allt, men du kunde inte visa det.":
+    "You were right about everything, but you could not show it.",
   "I polisens papper står ordet mord en enda gång, skrivet med bläck. Det var du som sa det.":
     "The word murder appears once in the police report, in ink. You were the one who said it.",
   "I polisens papper står det att det var en olycka. Du har skrivit under.":
@@ -1493,15 +1508,48 @@ export const STORY: Record<string, string> = {
   "Vem hittade på koden?": "Who came up with the code?",
   "Vem lärde Tommy regeln den där första vintern? Och vem svarade precis likadant nyss?":
     "Who taught Tommy the rule that first winter? And who gave exactly the same answer just now?",
-  "”Det var din röst jag hörde.”": "“It was your voice I heard.”",
+  "Agda tar upp stickningen igen, som om ingenting hade hänt. En rät, fyra aviga.":
+    "Agda picks up her knitting again, as if nothing had happened. Knit one, purl four.",
+  "Vad är det Agda stickar? Välj två ledtrådar.":
+    "What is it Agda is knitting? Choose two clues.",
+  "Mönstret går i två sorters maskor. Vem mer här håller reda på två sorter?":
+    "The pattern is made of two kinds of stitch. Who else here keeps track of two kinds?",
+  "Jag kan inte morse. Men det finns en här som inte kan låta bli att räkna.":
+    "I don’t know Morse. But there is someone here who can’t help counting.",
+  "Hur börjar halsduken? En rät maska är ett kort kast, och en avig är ett långt.":
+    "How does the scarf begin? A knit stitch is a short throw, and a purl stitch is a long one.",
+  "Pertti rynkar pannan utan att öppna ögonen. Så började inte halsduken.":
+    "Pertti frowns without opening his eyes. That is not how the scarf began.",
+  "~Ett.": "~One.",
+  "Han säger det utan att öppna ögonen, som man svarar på en fråga i sömnen. Agda slutar sticka mitt i en maska.":
+    "He says it without opening his eyes, the way you answer a question in your sleep. Agda stops knitting in the middle of a stitch.",
+  "Nå, lilla vän. Säg vad du tror om mig. Har du rätt ska jag inte neka.":
+    "Well, dear. Tell me what you think of me. If you are right, I won’t deny it.",
+  "Vem är Eisvogel? Välj två ledtrådar.": "Who is Eisvogel? Choose two clues.",
+  "Mannen vid stegen letade efter den som brukar få frågan och ge svaret. Vems fråga och svar var det från början?":
+    "The man at the ladder was looking for whoever is usually asked the question and gives the answer. Whose question and answer were they to begin with?",
+  "Hon har en ny ålder åt var och en som frågar. Det är konstigt, men det säger inte vem mannen letade efter.":
+    "She has a new age for everyone who asks. That is odd, but it doesn’t say who the man was looking for.",
+  "Hon håller ögonen på isen. Det säger att hon väntar på någon, men inte vem mannen letade efter.":
+    "She keeps her eyes on the ice. That says she is waiting for someone, but not who the man was looking for.",
+  "Hon var vid stegen före åtta. Det säger att hon har ärenden där, men inte vem mannen letade efter.":
+    "She was at the ladder before eight. That says she has business there, but not who the man was looking for.",
+  "Hon har dragit en båt i natt. Det säger vad hon gör, men inte vem mannen letade efter.":
+    "She has hauled a boat tonight. That says what she does, but not who the man was looking for.",
+  "Det var dig han letade efter vid stegen. Det är du som är Eisvogel.":
+    "It was you he was looking for at the ladder. You are Eisvogel.",
+  "Men du hörde mer i mörkret än du har sagt till någon. Var var jag då?":
+    "But you heard more in the dark than you have told anyone. Where was I then?",
+  "Det lyste blått här ute vid hörnet. Det var din lampa.":
+    "There was a blue light out here at the corner. It was your lamp.",
   "Det är bara någon som tar sig ett dopp, lilla vän. Det var du som sa det.":
     "It’s just someone taking a dip, dear. You were the one who said it.",
   "Vem äger träskorna?": "Whose clogs are they?",
-  "Kullbergs lånade par var för stort för honom, men de här är ännu större. Vem har störst fötter här, och fryser alltid om dem?":
-    "Kullberg’s borrowed pair was too big for him, but these are bigger still. Whose feet here are the biggest, and always cold?",
-  "Klockan 21:45 var det kolmörkt här. Ingen skriver så prydligt i mörker. Han måste ha skrivit det tidigare.":
-    "At 21:45 it was pitch dark here. Nobody writes that neatly in the dark. He must have written it earlier.",
-  "När skrev han det egentligen?": "When did he really write it?",
+  "Vem här har du sett gå i storlek 46? Det står i förklädet.":
+    "Who here have you seen wearing size 46? It is in the apron.",
+  "Klockan 21:45. Jag minns vad jag såg klockan 21:45.":
+    "21:45. I remember what I could see at 21:45.",
+  "När skrev han den raden?": "When did he write that line?",
   "Jag såg honom slå igen boken innan det blev mörkt. Det står i förklädet, under ”Vad gjorde de andra under övningen?”":
     "I saw him close the book before it got dark. It’s in the apron, under “What did the others do during the drill?”",
   "Kalla fötter har han, och regler för allting. Och så klampar han. Det har Gunde aldrig kunnat förlåta.":

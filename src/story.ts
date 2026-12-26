@@ -123,7 +123,14 @@ import {
   type Aftermath,
   type Contradiction,
 } from "./testimony.ts"
-import { moments, Timeline, type Moment, type Who } from "./timeline.ts"
+import {
+  LAST,
+  moments,
+  Timeline,
+  type Moment,
+  type Part,
+  type Who,
+} from "./timeline.ts"
 
 /** What the swan has to say about being poked, in turn. */
 const SQUAWKS = ["KVACK!", "KVACK! KVACK!", "HSSSS!"]
@@ -2119,12 +2126,12 @@ export class Story {
   }
 
   /** The keeper knows something new. */
-  private async concluded(gives: EntryId) {
+  private async concluded(gives: EntryId, told = ENTRIES[gives].text) {
     this.about = ""
     this.setTask("")
     this.gain(gives, true)
     sfx("star", 0.5)
-    await this.thought(ENTRIES[gives].text)
+    await this.thought(told)
   }
 
   /** Has the player point someone out. */
@@ -2387,7 +2394,10 @@ export class Story {
     if (!sheet) return
     this.journal.add("> returns to the dark")
     $(sheet, ".sheet-card").classList.add("is-dark")
-    const known = (this.flags.placed ?? 0) as 0 | 1 | 2
+    // Nights from before Agda had a sitting of her own were through at two.
+    const known = this.has("yourPart")
+      ? LAST
+      : (Math.min(LAST, this.flags.placed ?? 0) as 0 | Part)
     this.darkRows(
       $(sheet, ".moments"),
       moments(this.book, known),
@@ -2399,12 +2409,13 @@ export class Story {
   }
 
   /** Has the player put someone behind every sound they can account for. */
-  async darkness(part: 1 | 2) {
+  async darkness(part: Part) {
     const prompt = WHOSE
     const timeline = new Timeline(moments(this.book, part), part)
     const sheet = $(this.root, "[data-sheet]")
-    this.sought = part === 1 ? "alibi" : "known"
+    this.sought = part === 1 ? "alibi" : part === 2 ? "dark" : "known"
     this.closeLine()
+    let skipped = false
     while (timeline.open.length > 0) {
       this.wonder(prompt)
       this.journal.add(`dark ${part}: ${timeline.open.map(({ id }) => id)}`)
@@ -2485,7 +2496,10 @@ export class Story {
       this.journal.add(`> places ${answer || "nobody"}`)
       sheet.hidden = true
       delete sheet.dataset.picking
-      if (answer === SKIPS) break
+      if (answer === SKIPS) {
+        skipped = true
+        break
+      }
       if (answer === ASKS) timeline.think()
       else if (!answer) {
         await this.freeLook({
@@ -2509,6 +2523,29 @@ export class Story {
     this.about = ""
     this.happened("placedPeople")
     this.setTask("")
+    if (part === LAST && !skipped) await this.relive(timeline.moments)
+  }
+
+  /**
+   * The dark once more, from first to last, now that there is someone behind
+   * every sound in it. Each is heard from where it came.
+   */
+  private async relive(all: Moment[]) {
+    const dark = $(this.root, "[data-dark]").dataset.dark as Dark | undefined
+    this.journal.add("the dark, as it was")
+    this.dark("black")
+    await this.wait(500)
+    for (const moment of all) {
+      // A night that is being caught up with has no time to listen.
+      if (!this.clockwork.virtual) void this.echo(moment)
+      await this.caption(
+        `${this.fill(ROWS[moment.id] ?? ENTRIES[moment.id].title)} · ${this.nameOf(moment.who, "line")}`,
+        null,
+        1500,
+      )
+    }
+    await this.wait(400)
+    this.dark(dark ?? "none")
   }
 
   private shortName(id: Speaker) {
@@ -2527,6 +2564,8 @@ export class Story {
     hint: string,
     /** Good ideas that prove nothing yet, and what to say of them. */
     hunches: Partial<Record<EntryId, string>> = {},
+    /** How the keeper says it to themselves, when not as the apron does. */
+    told?: string,
   ) {
     const deduction = new Deduction(
       first,
@@ -2562,7 +2601,7 @@ export class Story {
         : this.guessed(UNFIT[result.kind]))
       if (result.hint) await this.thought(hint)
     }
-    await this.concluded(gives)
+    await this.concluded(gives, told)
   }
 
   private async remember(ids: EntryId[]) {

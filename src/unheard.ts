@@ -14,7 +14,13 @@ const HEARD = [
 ]
 
 export const unheard = async ({ scene, story }: Ctx) => {
-  if (forced(story.flags))
+  const { lost } = story.flags
+  if (lost) {
+    for (const who of ["pertti", "vivi"] as const) scene.setPose(who, "down")
+    await story.narrate(
+      "Pertti ser på Vivi, och Vivi ser ner i golvet. De har hört dig säga mycket i natt, men du har inte kunnat visa någonting av det.",
+    )
+  } else if (forced(story.flags))
     await story.narrate(
       "Vivi och Pertti gör som de har lovat, men det hörs att de inte gör det frivilligt.",
     )
@@ -46,7 +52,9 @@ export const unheard = async ({ scene, story }: Ctx) => {
     )
   story.heat(null)
   await story.thought(
-    "Jag hade rätt om alltihop. Men det räcker inte att ha rätt när för få vill stå på min sida.",
+    lost
+      ? "Jag hade rätt om alltihop. Men det räcker inte att ha rätt när man inte kan visa det."
+      : "Jag hade rätt om alltihop. Men det räcker inte att ha rätt när för få vill stå på min sida.",
   )
 }
 
@@ -240,7 +248,9 @@ export const accident = async (
     await swim(ctx, SPOT.ladder.x - 23)
   } else {
     await story.narrate(
-      "Agda är borta. Omklädningsrummet står öppet, och två personer har gått ut på isen, sida vid sida. Hon ljög för Kallfors, och i gengäld släppte han Else-Marie.",
+      elseMarieLocked(story.flags)
+        ? "Agda är borta. Omklädningsrummet står öppet, och två personer har gått ut på isen, sida vid sida. Hon ljög för Kallfors, och i gengäld släppte han Else-Marie."
+        : "Agda är borta. Hon gick ut på isen innan Kling hade kommit över landgången. Den som har en blå lampa väntar inte på polisen.",
     )
   }
   scene.hold("kling", "pad")
@@ -334,17 +344,24 @@ export const accident = async (
           line: "Agda kom över. På den här sidan tänds aldrig hennes blå lampa mer.",
           shot: "swam",
         }
-      : {
-          line: "Agda ljög för att få ut Else-Marie, och båda två kom över.",
-          shot: "overTheIce",
-        },
+      : elseMarieLocked(story.flags)
+        ? {
+            line: "Agda ljög för att få ut Else-Marie, och båda två kom över.",
+            shot: "overTheIce",
+          }
+        : {
+            line: "Agda har slutat komma på torsdagarna.",
+            shot: "emptyCrate",
+          },
     exposed
       ? {
           line: "Du sa sanningen till fel person. Efter det var det för få som litade på dig.",
           shot: "told",
         }
       : {
-          line: "Du hade rätt om allt, men det saknades en röst.",
+          line: story.flags.lost
+            ? "Du hade rätt om allt, men du kunde inte visa det."
+            : "Du hade rätt om allt, men det saknades en röst.",
           shot: "oneVoiceShort",
         },
     self === 0
