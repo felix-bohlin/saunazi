@@ -25,7 +25,7 @@ export const BAND = {
   bowed: { gain: 2, ring: 1.5, swells: true },
   // Hands.
   clap: { gain: 3, ring: 0.2 },
-  clarinet: { gain: 0.7, ring: 0.12, swells: true },
+  clarinet: { gain: 1, ring: 0.12, swells: true },
   // A violin, bowed.
   fiddle: { gain: 1.05, ring: 0.12, swells: true },
   // A finger round the rim of a wine glass.
@@ -108,12 +108,13 @@ export class Band {
 
   /** Fetches them all. They can be read before there is anything to play on. */
   async load(
-    ctx: Decoder = new OfflineAudioContext(1, 1, 48_000),
+    decoder?: Decoder,
     fetched = async (from: string) => (await fetch(from)).arrayBuffer(),
   ) {
     if (this.asked) return
     this.asked = true
     try {
+      const ctx = decoder ?? new OfflineAudioContext(1, 1, 48_000)
       await Promise.all(
         this.pages.map(async ({ from, midi, voice }) => {
           const buffer = await ctx.decodeAudioData(await fetched(from))

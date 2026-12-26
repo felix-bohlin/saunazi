@@ -452,6 +452,11 @@ The whole night is playable on the index page.
 - **Heat:** in some testimonies the keeper can throw a little water or a lot. At three they sweat when they lie; at four they all go out to cool off, which counts as a wrong objection. It cools each time the statements start over. In chapter II, heat is what makes Pertti talk and drives Kallfors out; at dawn it cracks him.
 - **Back in the dark:** once Kullberg has told what he knows, and again before dawn, the keeper goes through the sounds from the drill and places everyone. The last to be placed is the keeper.
 - **Music:** quiet at night, and tighter in a testimony the closer it is to being lost. The poem, the ice and what comes after have themes of their own. It can be turned off in the menu. Under it, and with the sound, the stove crackles and the wind blows.
+  - **The band:** the music is played from recordings of instruments, one note at a time (`src/audio/band`, made by `scripts/band.ts`). Tommy's tune is an upright piano. Each of the six has an instrument of their own: a glockenspiel for Agda, a fiddle for Else-Marie, a trombone for Kallfors, a bassoon for Kullberg, a psaltery for Pertti (the nearest there is to a kantele) and a muted trumpet for Vivi. Until the recordings have arrived, and where a browser cannot read them, a synth makes every note.
+  - **The poem:** a harp, and after four bars a clarinet that sings Tommy's tune, which is where Vivi's voice would be if she sang it.
+  - **The wireless:** each bulletin opens with the station's signal, four notes on a zither through a small speaker, and on the hour with three pips and a long one.
+  - **Places:** what happens in the night is heard as the place gives it back, close in the sauna and thin out on the ice. In the dark, what is further off is fainter and duller.
+  - **Listening to it:** under Tools on `/dev` every sound and all the music can be heard one at a time, with how loud and how long each is.
 - **Saving:** the game saves at the start of every chapter. On a reload, a start menu offers to continue.
 - **URL parameters:**
   - `?from=ch1` … `ch6`, `dawn`, `epilogue`: jump to a chapter with the notebook seeded from earlier chapters

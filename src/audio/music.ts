@@ -418,7 +418,11 @@ export class Music {
       })
   }
 
-  /** A music box: short, high and a little shy. */
+  /**
+   * A poem to Miss S., read aloud: a harp, short, high and a little shy. After
+   * four bars a clarinet sings Tommy's tune over it, which is where her voice
+   * would be if she sang it.
+   */
   private poem(at: number) {
     if (this.step % BAR === 0)
       this.synth.tone({
@@ -429,6 +433,19 @@ export class Music {
         gain: 0.03,
         release: 1.2,
         voice: "strings",
+        wave: "sine",
+      })
+    const sung = MELODY[(this.bar + 4) % MELODY.length]?.[this.step % BAR]
+    if (sung)
+      this.synth.tone({
+        at,
+        attack: 0.06,
+        duration: 1,
+        from: midiToHz(sung + 12),
+        gain: 0.045,
+        release: 0.4,
+        vibrato: { depth: 8, rate: 5 },
+        voice: "clarinet",
         wave: "sine",
       })
     const note = this.note(POEM)
