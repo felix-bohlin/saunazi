@@ -2406,6 +2406,75 @@ const hiddenHeads = (page: Page) =>
     })
   })
 
+/** Whether something lies over the face of whoever is seen up close. */
+const hidesFace = (page: Page, selector: string) =>
+  page.evaluate((over) => {
+    const { scene } = (
+      window as unknown as {
+        ladles: {
+          scene: {
+            anchor(id: string): { x: number; y: number }
+            closeUp: string
+            project(x: number, y: number): { x: number; y: number }
+          }
+        }
+      }
+    ).ladles
+    const above = scene.anchor(scene.closeUp)
+    const [top, chin] = [5, 16].map((y) => scene.project(above.x, above.y + y))
+    const set = document
+      .querySelector("#ladles-game canvas")!
+      .getBoundingClientRect()
+    const card = document.querySelector(over)!.getBoundingClientRect()
+    const x = set.left + top!.x * set.width
+    return (
+      x > card.left - 10 &&
+      x < card.right + 10 &&
+      set.top + top!.y * set.height < card.bottom &&
+      set.top + chin!.y * set.height > card.top
+    )
+  }, selector)
+
+test("nothing lies over the face of whoever gives a testimony", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "it is only narrow on a phone")
+  for (const size of [
+    { height: 375, width: 667 },
+    { height: 568, width: 320 },
+  ]) {
+    await page.setViewportSize(size)
+    await page.goto("/?from=ch1&auto&speed=8")
+    const task = "[data-task][data-kind='testimony']"
+    // Plays by itself until then, and stays there.
+    await page.waitForFunction((selector) => {
+      const label = document.querySelector(selector)?.textContent ?? ""
+      if (!label.includes("/5")) return false
+      const { story } = (
+        window as unknown as {
+          ladles: { story: { auto: boolean; speed: number } }
+        }
+      ).ladles
+      Object.assign(story, { auto: false, speed: 1 })
+      return true
+    }, task)
+    await page.evaluate(() => {
+      const { story } = (
+        window as unknown as {
+          ladles: { story: { toast(label: string, text: string): void } }
+        }
+      ).ladles
+      story.toast("Föremål", "Kallfors har blöta träskor med is i sulorna")
+    })
+    // The view is on its way to whoever speaks.
+    await page.waitForTimeout(2000)
+    for (const over of [task, "[data-toast]"])
+      expect(await hidesFace(page, over), `${over} at ${size.width}`).toBe(
+        false,
+      )
+  }
+})
+
 test("what is found does not hide who gave it", async ({ page }, info) => {
   const sizes =
     info.project.name === "phone"

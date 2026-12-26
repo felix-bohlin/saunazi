@@ -7,8 +7,8 @@ import type { Point } from "./walker.ts"
  * or lights anything up, so that nobody takes it for a clue.
  */
 
-/** Where something is drawn: far up in the sky, on a roof or on the ice. */
-export type Layer = "ice" | "roof" | "sky" | "yard"
+/** Where something is drawn: far up in the sky, on a roof, on the ice or under it. */
+export type Layer = "deep" | "ice" | "roof" | "sky" | "yard"
 
 /** One picture. It stands on `x` and `y`, and faces right unless flipped. */
 export type Sprite = Point & {
@@ -289,29 +289,28 @@ const geese: Maker = (view, random) => {
   }
 }
 
-/** A fish has a look at the air, out where the bay is open. */
+/** A fish wants a look at the air, and hits its head on the ice. */
 const fish: Maker = (view, random) => {
   const x = pick(view.left + 24, view.right - 24, random)
-  const y = 201
-  const S = 0.85
-  const ring = { count: 7, floor: y + 1, kind: "water" as const, up: 32, y }
+  const [deep, ice] = [232, 205]
+  const S = 5
   return {
     draw: (t) => {
-      const at = t / S
+      const up = Math.min(1, t / 1.4)
+      const down = Math.max(0, t - 3.2) / (S - 3.2)
+      // It bounces, and then has to think about it.
+      const bump = t > 1.4 && t < 1.7 ? 2 : 0
       return [
         {
-          flip: at > 0.65,
-          frame: at > 0.35 && at < 0.65 ? "fish_over" : "fish_up",
-          layer: "ice",
-          x: x + at * 13,
-          y: y - Math.sin(at * Math.PI) * 15,
+          alpha: Math.min(1, t * 2, (S - t) * 2),
+          flip: down > 0,
+          frame: up < 1 ? "fish_up" : "fish_over",
+          layer: "deep",
+          x: x + up * 9 - down * 16,
+          y: deep - up * up * (deep - ice) + bump + down * down * 26,
         },
       ]
     },
-    puffs: [
-      { ...ring, t: 0, x },
-      { ...ring, count: 11, t: S - 0.05, x: x + 13 },
-    ],
     s: S,
   }
 }

@@ -14,6 +14,8 @@ export const DOOR = { x: DOOR_X - 4, y: FLOOR_Y - 34 }
 export const INTERIOR_LAMP = { x: 122, y: 92 }
 export const BRIDGE_Y = 88
 export const HORIZON_Y = 110
+/** Where what is seen under the ice begins, behind the edge of it. */
+export const DEEP_Y = 186
 
 export const CRANE_LIGHTS = [
   { x: 22, y: 26 },
