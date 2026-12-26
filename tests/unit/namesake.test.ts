@@ -56,6 +56,9 @@ describe("welcome", () => {
     expect(first("Ida Berg")).toContain("stilig")
     expect(first("JULIA")).toContain("hund")
     expect(first("Ulf")).toContain("gnissliga leksaker")
+    expect(first("Amar")).toContain("trettio")
+    expect(first("Kris")).toContain("ringt")
+    expect(first("Filip")).toContain("fallskärmsjägare")
     for (const name of ["Zvjezda", "Zvjezdana", "Zvezdana"])
       expect(first(name), name).toContain("Dobro veče")
   })
@@ -68,13 +71,25 @@ describe("welcome", () => {
       "Juliana",
       "Ida-Li",
       "Ulfva",
+      "Amara",
+      "Kristin",
+      "Filippa",
       "",
     ])
       expect(welcome(name), name).toEqual([])
   })
 
   it("has only Tommy say the name", () => {
-    for (const name of ["Andreas", "Ida", "Julia", "Ulf", "Zvjezda"])
+    for (const name of [
+      "Andreas",
+      "Ida",
+      "Julia",
+      "Ulf",
+      "Amar",
+      "Kris",
+      "Filip",
+      "Zvjezda",
+    ])
       for (const { text } of welcome(name)) expect(text).not.toContain(name)
   })
 })

@@ -218,6 +218,62 @@ const REGULARS: { lines: Remark[]; names: string[] }[] = [
     names: ["ulf"],
   },
   {
+    lines: [
+      { feeling: "happy", text: "Grattis på trettioårsdagen!", who: "tommy" },
+      {
+        feeling: "sly",
+        text: "Bara trettio, lilla vän? Jag har stickor som är äldre.",
+        who: "agda",
+      },
+      {
+        feeling: ["stern", "happy"],
+        text: "Ett fyrfaldigt leve! Ett, två, tre, fyra.",
+        who: "kallfors",
+      },
+    ],
+    names: ["amar"],
+  },
+  {
+    lines: [
+      {
+        feeling: ["surprised", "tired"],
+        text: "Där är du ju! Jag har ringt dig hela veckan.",
+        who: "tommy",
+      },
+      {
+        feeling: "sly",
+        text: "Det är lättare att få tag på kungen, lilla vän.",
+        who: "agda",
+      },
+      {
+        feeling: ["stern", "angry"],
+        text: "Nitton brev har jag skickat. Inte ett svar.",
+        who: "kallfors",
+      },
+    ],
+    names: ["kris"],
+  },
+  {
+    lines: [
+      {
+        feeling: ["surprised", "happy"],
+        text: "Vilken form du är i! Du kunde ha blivit fallskärmsjägare.",
+        who: "tommy",
+      },
+      {
+        feeling: "sly",
+        text: "Hoppa inte från taket bara, lilla vän.",
+        who: "agda",
+      },
+      {
+        feeling: "thoughtful",
+        text: "Imponerande. Hur många armhävningar blir det?",
+        who: "kallfors",
+      },
+    ],
+    names: ["filip"],
+  },
+  {
     // In Serbian, whatever language the night is told in.
     lines: [
       {

@@ -1619,6 +1619,23 @@ export const STORY: Record<string, string> = {
   "Den förra gnisslar än, lilla vän.": "The last one is still squeaking, dear.",
   "Hundra elva gnissel bara i går. Jag räknade.":
     "A hundred and eleven squeaks yesterday alone. I counted.",
+  "Grattis på trettioårsdagen!": "Happy 30th birthday!",
+  "Bara trettio, lilla vän? Jag har stickor som är äldre.":
+    "Only thirty, dear? I have knitting needles older than that.",
+  "Ett fyrfaldigt leve! Ett, två, tre, fyra.":
+    "Four cheers for the keeper! One, two, three, four.",
+  "Där är du ju! Jag har ringt dig hela veckan.":
+    "There you are! I have been calling you all week.",
+  "Det är lättare att få tag på kungen, lilla vän.":
+    "It is easier to get hold of the King, dear.",
+  "Nitton brev har jag skickat. Inte ett svar.":
+    "I have sent nineteen letters. Not one reply.",
+  "Vilken form du är i! Du kunde ha blivit fallskärmsjägare.":
+    "What shape you are in! You could have been a paratrooper.",
+  "Hoppa inte från taket bara, lilla vän.":
+    "Just don’t jump off the roof, dear.",
+  "Imponerande. Hur många armhävningar blir det?":
+    "Impressive. How many push-ups does that take?",
   "Dobro veče! Baš mi je drago što te vidim!":
     "Dobro veče! Baš mi je drago što te vidim!",
   "Dobro nam došla, zvijezdo naša!": "Dobro nam došla, zvijezdo naša!",
