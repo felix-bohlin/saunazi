@@ -1,5 +1,6 @@
 import { Ambience } from "./audio/ambience.ts"
 import { Band } from "./audio/band.ts"
+import { Hall } from "./audio/hall.ts"
 import { isLead, Music, type Lead, type Mood } from "./audio/music.ts"
 import { Rooms, type Place } from "./audio/rooms.ts"
 import { play, Samples } from "./audio/samples.ts"
@@ -72,6 +73,7 @@ let noMusic = musicVolume === 0
 let master: GainNode | null = null
 let band: GainNode | null = null
 let fade: GainNode | null = null
+let hall: Hall | null = null
 let sheltered = false
 /** Whether the wind and the stove are left out, to hear one thing at a time. */
 let calm = false
@@ -127,7 +129,8 @@ const open = () => {
   wireless = new Wireless(context, rooms.in, musicians)
   fade = level(context, 1)
   fade.connect(band)
-  const players = new Synth(context, fade, musicians)
+  hall = new Hall(context, fade)
+  const players = new Synth(context, fade, musicians, hall)
   if (music) music.use(players)
   else music = new Music(players, () => !muted && !noMusic && !hushed)
   music.lead = lead
@@ -272,6 +275,9 @@ export const theRecordings = () => samples
 
 /** The band, for measuring what it plays without playing it. */
 export const theBand = () => musicians
+
+/** Takes the band's hall away, or puts it back. For listening to what it adds. */
+export const emptyHall = (on: boolean) => hall?.empty(on)
 
 /** Leaves the places out, or puts them back. For listening to what they add. */
 export const bareSound = (on: boolean) => {

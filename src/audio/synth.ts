@@ -1,4 +1,5 @@
 import type { Band, Note, Voice } from "./band.ts"
+import type { Hall } from "./hall.ts"
 
 export type Filter = {
   freq: number
@@ -17,6 +18,8 @@ type Shape = {
   pan?: number
   release?: number
   sustain?: number
+  /** Who of the band plays it, when the band is there. */
+  voice?: Voice
 }
 
 export type ToneOptions = Shape & {
@@ -29,15 +32,11 @@ export type ToneOptions = Shape & {
    * instrument. A recording has it already, so the band leaves it out.
    */
   overtone?: true
-  /** Who of the band plays it, when the band is there. */
-  voice?: Voice
   wave?: OscillatorType
 }
 
 export type NoiseOptions = Shape & {
   rate?: number
-  /** Who of the band it is a stroke of, when the band is there. */
-  voice?: Voice
 }
 
 const FLOOR = 0.0001
@@ -139,11 +138,19 @@ export class Synth {
   readonly ctx: BaseAudioContext
   readonly out: AudioNode
   private readonly band: Band | null
+  private readonly hall: Hall | null
 
-  constructor(ctx: BaseAudioContext, out: AudioNode, band: Band | null = null) {
+  /** With a `hall`, whoever plays a note is heard from their seat in it. */
+  constructor(
+    ctx: BaseAudioContext,
+    out: AudioNode,
+    band: Band | null = null,
+    hall: Hall | null = null,
+  ) {
     this.ctx = ctx
     this.out = out
     this.band = band
+    this.hall = hall
   }
 
   /** Plays a note of the band, in the place of what the synth would make. */
@@ -152,8 +159,11 @@ export class Synth {
     source.buffer = note.buffer
     source.playbackRate.value = note.rate
     // A recording needs no taming, which is what the filters are for.
-    const { cleanup, gain } = this.route({ ...shape, filter: undefined })
-    const end = held(gain.gain, shape, note)
+    const { cleanup, gain, seated } = this.route({
+      ...shape,
+      filter: undefined,
+    })
+    const end = held(gain.gain, { ...shape, gain: shape.gain * seated }, note)
     source.connect(gain)
     source.start(shape.at)
     source.stop(end + 0.02)
@@ -183,20 +193,31 @@ export class Synth {
       tail.connect(biquad)
       tail = biquad
     }
-    if (shape.pan) {
+    const [side, back] =
+      (shape.voice && this.hall?.seat(shape.voice)) || ([0, 0] as const)
+    const pan = shape.pan || side
+    // To one side, a note is shared between the speakers, and each gets less
+    // of it than of one in the middle. From a seat it is made up for.
+    const seated = !shape.pan && side ? Math.SQRT2 : 1
+    if (pan) {
       const panner = ctx.createStereoPanner()
-      panner.pan.value = Math.max(-1, Math.min(1, shape.pan))
+      panner.pan.value = Math.max(-1, Math.min(1, pan))
       tail.connect(panner)
       tail = panner
     }
     tail.connect(this.out)
+    // The further back they sit, the more of them is the room.
+    const send = back && this.hall ? level(ctx, back) : null
+    if (send && this.hall) tail.connect(send).connect(this.hall.back)
     const last = tail
     return {
       cleanup: () => {
         gain.disconnect()
         if (last !== gain) last.disconnect()
+        send?.disconnect()
       },
       gain,
+      seated,
     }
   }
 
@@ -217,8 +238,11 @@ export class Synth {
         options.at + Math.max(0.01, options.duration),
       )
     if (options.detune) osc.detune.value = options.detune
-    const { cleanup, gain } = this.route(options)
-    const end = envelope(gain.gain, options)
+    const { cleanup, gain, seated } = this.route(options)
+    const end = envelope(gain.gain, {
+      ...options,
+      gain: options.gain * seated,
+    })
     osc.connect(gain)
     let lfo: OscillatorNode | null = null
     if (options.vibrato) {
@@ -247,8 +271,11 @@ export class Synth {
     source.buffer = noiseBuffer(this.ctx)
     source.loop = true
     source.playbackRate.value = options.rate ?? 1
-    const { cleanup, gain } = this.route(options)
-    const end = envelope(gain.gain, options)
+    const { cleanup, gain, seated } = this.route(options)
+    const end = envelope(gain.gain, {
+      ...options,
+      gain: options.gain * seated,
+    })
     source.connect(gain)
     source.start(options.at, Math.random() * 1.5)
     source.stop(end + 0.02)

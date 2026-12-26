@@ -10,43 +10,49 @@ type Player = {
   gain: number
   /** Seconds a note is left to ring once it is let go of, at the least. */
   ring: number
+  /**
+   * Where it sits in the hall: how far to the right, from -1 to 1, and how
+   * far back, from 0 to 1. The piano and the bass are in front, in the
+   * middle, and what is bowed or blown for a long time is furthest back.
+   */
+  seat: readonly [side: number, back: number]
   /** Whether it can come in slowly, as a bow or a breath does. */
   swells?: true
 }
 
 export const BAND = {
   // A double bass, plucked.
-  bass: { gain: 1, ring: 0.25 },
+  bass: { gain: 1, ring: 0.25, seat: [0.1, 0.2] },
   // A bassoon, in short notes.
-  bassoon: { gain: 0.8, ring: 0.08 },
+  bassoon: { gain: 0.8, ring: 0.08, seat: [-0.25, 0.4] },
   // A glockenspiel, which is as near to a music box as there is.
-  bells: { gain: 1.8, ring: 1.2 },
+  bells: { gain: 1.8, ring: 1.2, seat: [0.35, 0.5] },
   // A vibraphone, with a bow drawn along the bar.
-  bowed: { gain: 2, ring: 1.5, swells: true },
+  bowed: { gain: 2, ring: 1.5, seat: [-0.25, 0.8], swells: true },
   // Hands.
-  clap: { gain: 3, ring: 0.2 },
-  clarinet: { gain: 1, ring: 0.12, swells: true },
+  clap: { gain: 3, ring: 0.2, seat: [-0.1, 0.4] },
+  clarinet: { gain: 1, ring: 0.12, seat: [-0.2, 0.45], swells: true },
   // A violin, bowed.
-  fiddle: { gain: 1.05, ring: 0.12, swells: true },
+  fiddle: { gain: 1.05, ring: 0.12, seat: [-0.35, 0.4], swells: true },
   // A finger round the rim of a wine glass.
-  glass: { gain: 1, ring: 1.5, swells: true },
-  harp: { gain: 1.6, ring: 1 },
+  glass: { gain: 1, ring: 1.5, seat: [0.3, 0.9], swells: true },
+  harp: { gain: 1.6, ring: 1, seat: [-0.4, 0.5] },
   // A hi-hat, closed.
-  hat: { gain: 1.5, ring: 0.1 },
+  hat: { gain: 1.5, ring: 0.1, seat: [0.15, 0.25] },
   // An upright piano.
-  piano: { gain: 1.35, ring: 0.6 },
+  piano: { gain: 1.35, ring: 0.6, seat: [-0.12, 0.3] },
   // A violin, plucked.
-  pluck: { gain: 1.3, ring: 0.3 },
+  pluck: { gain: 1.3, ring: 0.3, seat: [-0.3, 0.35] },
   // The cellos of an orchestra, together.
-  strings: { gain: 2.1, ring: 0.4, swells: true },
+  strings: { gain: 2.1, ring: 0.4, seat: [0.3, 0.6], swells: true },
   // A violin, with the bow shaking.
-  tremolo: { gain: 2.8, ring: 0.3, swells: true },
+  tremolo: { gain: 2.8, ring: 0.3, seat: [-0.4, 0.6], swells: true },
   // A trombone, in short notes.
-  trombone: { gain: 1.85, ring: 0.08 },
+  trombone: { gain: 1.85, ring: 0.08, seat: [0.3, 0.45] },
   // A trumpet with a mute in it, as in a club late at night.
-  trumpet: { gain: 1.2, ring: 0.15, swells: true },
+  trumpet: { gain: 1.2, ring: 0.15, seat: [0.25, 0.5], swells: true },
   // A psaltery, plucked, which is a cousin of the kantele.
-  zither: { gain: 1.45, ring: 1 },
+  zither: { gain: 1.45, ring: 1, seat: [0.2, 0.4] },
 } satisfies Record<string, Player>
 
 export type Voice = keyof typeof BAND

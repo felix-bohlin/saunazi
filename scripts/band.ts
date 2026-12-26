@@ -356,6 +356,20 @@ const NOTES: [
     6,
   ],
   [
+    "strings-64",
+    "vsco-2-ce/Strings/Cello Section/susvib/susvib_E3_v1_1.wav",
+    0.038,
+    6.6,
+    -3,
+  ],
+  [
+    "strings-67",
+    "vsco-2-ce/Strings/Cello Section/susvib/susvib_G3_v1_1.wav",
+    0.04,
+    6.6,
+    1,
+  ],
+  [
     "tremolo-81",
     "vsco-2-ce/Strings/Solo Violin/Trem/LLVln_trem_A4_v1_rr1.wav",
     0.006,

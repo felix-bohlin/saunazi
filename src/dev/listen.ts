@@ -10,6 +10,7 @@ import {
   calmAir,
   crackle,
   deepenMusic,
+  emptyHall,
   leadMusic,
   playMusic,
   sendBandAway,
@@ -241,6 +242,9 @@ export const listening = () => {
     if (here || !arrived.isConnected) clearInterval(waiting)
   }, 300)
   tellArrived()
+  const room = el("input", { role: "switch", type: "checkbox" })
+  room.checked = true
+  room.addEventListener("change", () => emptyHall(!room.checked))
   const stove = el("input", { role: "switch", type: "checkbox" })
   const air = el("input", { role: "switch", type: "checkbox" })
   const airs = () => {
@@ -312,10 +316,11 @@ export const listening = () => {
       {},
       el("h2", {}, "Music"),
       quiet(
-        "The band is recordings of instruments, one note at a time. Without it the synth makes every note, as it does until the band has arrived and where a browser cannot read the recordings. The stake is how tense a trial is. The depth is how much of the band plays, which grows as the truth gets closer. A tune of someone's own comes in when there is room for it.",
+        "The band is recordings of instruments, one note at a time. Without it the synth makes every note, as it does until the band has arrived and where a browser cannot read the recordings. Each of them has a seat in a hall, a little to one side and so far back, and without the hall they are heard from their seats with nothing around them. The stake is how tense a trial is. The depth is how much of the band plays, which grows as the truth gets closer. A tune of someone's own comes in when there is room for it.",
       ),
       flip(players, "Played by the band"),
       arrived,
+      flip(room, "In the hall"),
       choice("Music", MOODS, "none", (to) => playMusic(to as Mood)),
       el("h3", {}, "Stake"),
       choice("Stake", STEPS, "0", (to) => {
