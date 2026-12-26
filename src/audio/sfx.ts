@@ -30,6 +30,7 @@ export type SfxName =
   | "plink"
   | "quack"
   | "pop"
+  | "rap"
   | "sad"
   | "schhh"
   | "scratch"
@@ -609,6 +610,25 @@ export const SFX: Record<SfxName, Play> = {
       sustain: 0.05,
       to: 1100,
     })
+  },
+  // Knuckles on the bench, long or short. A long one is a heavy knock that
+  // the wood rings after, and a short one a light rap.
+  rap: (synth, at, amount, pan) => {
+    const ring = amount * 0.6 - 0.15
+    knock(synth, at, 240 - amount * 120, 0.18 + amount * 0.14, pan)
+    if (ring > 0.15)
+      synth.tone({
+        at,
+        attack: 0.004,
+        decay: ring * 0.9,
+        duration: ring,
+        from: 240,
+        gain: 0.14,
+        pan,
+        sustain: 0.05,
+        to: 200,
+        wave: "triangle",
+      })
   },
   sad: (synth, at) => {
     ;[67, 66, 65, 64].forEach((midi, index) =>

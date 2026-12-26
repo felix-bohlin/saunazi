@@ -1034,7 +1034,7 @@ export const ch2 = async (ctx: Ctx) => {
   )
   await story.wait(700)
   for (const knock of "-.--") {
-    story.sound("thud", knock === "-" ? 1 : 0.4)
+    story.sound("rap", knock === "-" ? 1 : 0.4)
     await story.wait(knock === "-" ? 700 : 320)
   }
   await story.narrate(

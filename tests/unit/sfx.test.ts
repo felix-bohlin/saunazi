@@ -1,32 +1,41 @@
 import { describe, expect, test } from "vitest"
-import { SFX } from "../../src/audio/sfx.ts"
-import type { NoiseOptions, Synth } from "../../src/audio/synth.ts"
+import { SFX, type SfxName } from "../../src/audio/sfx.ts"
+import type { NoiseOptions, Synth, ToneOptions } from "../../src/audio/synth.ts"
 
-/** The hiss of water on the stones, without anything being heard. */
-const hissOf = (amount: number) => {
-  const hisses: NoiseOptions[] = []
+/** How long a sound lasts with so much to it, without anything being heard. */
+const lengthOf = (name: SfxName, amount: number) => {
+  const parts: (NoiseOptions | ToneOptions)[] = []
   const synth = {
-    noise: (noise: NoiseOptions) => hisses.push(noise),
-    tone: () => {},
+    noise: (noise: NoiseOptions) => parts.push(noise),
+    tone: (tone: ToneOptions) => parts.push(tone),
   } as unknown as Synth
-  SFX.schhh(synth, 0, amount, 0)
-  const [hiss] = hisses
-  return (hiss?.duration ?? 0) + (hiss?.release ?? 0)
+  SFX[name](synth, 0, amount, 0)
+  return Math.max(
+    ...parts
+      // The small chime after the water is not what tells how long it was.
+      .filter(({ gain }) => gain > 0.06)
+      .map(({ at, duration, release = 0.05 }) => at + duration + release),
+  )
 }
 
-/** As the story throws them: so much water, and so long until the next. */
+/** As the story makes them: so much of it, and so long until the next. */
 const LONG = { amount: 1, wait: 0.7 }
 const SHORT = { amount: 0.4, wait: 0.32 }
 
-describe("water on the stones", () => {
-  test("hisses about three times as long for a long throw as for a short", () => {
-    expect(hissOf(LONG.amount)).toBeGreaterThan(hissOf(SHORT.amount) * 2.5)
-  })
+describe.each(["rap", "schhh"] as const)(
+  "what is said in long and short with a %s",
+  (name) => {
+    test("lasts well over twice as long when it is long", () => {
+      expect(lengthOf(name, LONG.amount)).toBeGreaterThan(
+        lengthOf(name, SHORT.amount) * 2.5,
+      )
+    })
 
-  test.each([LONG, SHORT])(
-    "is over before the next throw, with $amount of the ladle",
-    ({ amount, wait }) => {
-      expect(hissOf(amount)).toBeLessThan(wait - 0.05)
-    },
-  )
-})
+    test.each([LONG, SHORT])(
+      "is over before the next one, at $amount",
+      ({ amount, wait }) => {
+        expect(lengthOf(name, amount)).toBeLessThan(wait - 0.05)
+      },
+    )
+  },
+)
