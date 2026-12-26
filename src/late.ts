@@ -94,9 +94,6 @@ export const ch4 = async (ctx: Ctx) => {
     "Hon har legat här under hela kvällen, badmästarn! Rakt under oss, med en filt och en termos!",
     "surprised",
   )
-  // The coffee is hot, and for once she is easy to understand.
-  await story.outburst("elseMarie", "AJ, FAN, VAD HETT!")
-  await story.stillness(800)
   await story.say(
     "elseMarie",
     "Kaffet er godt. Det er mer än man kan säga om dikterna.",
