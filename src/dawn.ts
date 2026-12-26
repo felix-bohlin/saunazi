@@ -9,7 +9,7 @@ import {
   VOICES,
   voices,
 } from "./paths.ts"
-import { cuff, give, slip, thaw } from "./moments.ts"
+import { cuff, give, menace, slip, thaw } from "./moments.ts"
 import { SPOT } from "./scenery.ts"
 import { finish, type Outcome } from "./shots.ts"
 import {
@@ -571,20 +571,20 @@ export const dawn = async (ctx: Ctx) => {
   story.heat(null)
   story.music("none")
   story.sound("achtung")
-  scene.swanTo(SPOT.ladder.x + 22)
+  scene.swanTo(SPOT.ladder.x + 22, "left")
   void story.walk("kallfors", floor(SPOT.saunaDoor.x + 30))
   await story.task("Följ efter honom ut", SPOT.saunaDoor, { pose: "stand" })
   scene.setBase({ x: SPOT.ladder.x, y: 122 })
   await story.walk("kallfors", floor(SPOT.ladder.x - 6))
-  scene.hiss()
+  const rears = menace(scene)
   story.sound("hiss")
   await story.caption("[Gunde väser]", { x: SPOT.ladder.x, y: 150 }, 1400)
+  await rears
   await story.narrate(
     "Gunde har väntat hela natten på en man i träskor. Nu står han där, och han har inte ens skor på sig.",
   )
   await slip(scene, floor(SPOT.ladder.x + 4))
   scene.letLightIn(0.55)
-  scene.setFrost(SPOT.ladder.x + 4)
   await story.narrate(
     "Gunde hugger till. Kallfors halkar och sätter sig på sin egen blöta handduk, och på tre sekunder har den frusit fast i däcket.",
   )
@@ -638,7 +638,7 @@ export const epilogue = async (ctx: Ctx) => {
   for (const id of ["kullberg", "pertti", "vivi"] as const)
     scene.setPose(id, "stand", true)
   scene.setFrost(SPOT.ladder.x + 4)
-  scene.swanTo(SPOT.ladder.x + 22)
+  scene.swanTo(SPOT.ladder.x + 22, "left")
   scene.setBase({ x: SPOT.ladder.x + 22, y: 122 })
   scene.cast("kling", SPOT.gangway, "stand", true)
   scene.hold("kling", "lamp")

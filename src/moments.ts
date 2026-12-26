@@ -204,29 +204,151 @@ export const throughHatch = async (
 }
 export const HATCH_X = 205
 
-/** The swan strikes, and Kallfors goes down on his own wet towel. */
+/** Gunde draws himself up in the water, and Kallfors sees him do it. */
+export const menace = async (scene: LadlesScene) => {
+  const at = scene.position("kallfors")
+  if (!at) return
+  await Promise.all([
+    scene.performSwan([
+      { flip: true, pose: "coil", s: 0.25 },
+      {
+        arc: 3,
+        pose: "threat",
+        run: () => {
+          const { x } = scene.anchor("gunde")!
+          splash(scene, { x, y: SURFACE }, 0.25)
+        },
+        s: 0.3,
+      },
+    ]),
+    scene.perform("kallfors", [
+      { flip: false, pose: "stand", s: 0.35 },
+      { arc: 4, pose: "cower", s: 0.25, to: { x: at.x - 2 } },
+      { s: 0.3 },
+      { s: 0.25, to: { x: at.x - 4 } },
+    ]),
+  ])
+}
+
+/** How far from the middle of Gunde the tip of his beak is when he bites. */
+const BEAK = 18
+/** How far behind the middle of Kallfors his towel ends. */
+const BEHIND = 4
+/** Where Gunde stands to have his beak in the towel of someone at `x`. */
+const behind = (x: number) => x + BEHIND + BEAK
+/** How long he runs, how long Gunde is in the air, and each tug at the towel. */
+const TURN = 0.3
+const LEAP = 0.55
+const YELP = 0.34
+const TUG = 0.3
+
+/**
+ * Kallfors turns to run, but Gunde gets him by the towel. There is a tug of war
+ * on the ice, which Gunde wins by letting go.
+ */
 export const slip = async (scene: LadlesScene, to: Point) => {
-  await scene.perform("kallfors", [
-    { flip: false, pose: "stand", s: 0.1 },
+  const from = scene.position("kallfors")
+  if (!from) return
+  const caught = from.x - 3
+  const close = { x: to.x + 4, y: FLOOR_Y - 16 }
+  const pulls = [caught + 2, caught + 1, caught + 5, caught + 4, caught + 8]
+  const run = (x: number, step: number): Play =>
+    [0, 1].map((half) => ({
+      // His feet go like drumsticks, but they get no hold on the ice.
+      pose: (step + half) % 2 ? ("flee1" as const) : ("flee0" as const),
+      run: () => {
+        sfx("step", 0.4)
+        scene.burst({
+          at: { x: scene.position("kallfors")?.x ?? x, y: FLOOR_Y },
+          colors: FROST,
+          count: 4,
+          floor: FLOOR_Y + 1,
+          lean: 0.6,
+          over: 8,
+          spread: 30,
+          up: 26,
+        })
+      },
+      s: TUG / 2,
+      to: { x: half ? x : x - 1 },
+    }))
+  const pool = scene.anchor("gunde")?.x ?? to.x + 18
+  const gunde = scene.performSwan([
+    { flip: true, pose: "coil", s: TURN },
+    {
+      arc: 15,
+      pose: "fly",
+      run: () => {
+        sfx("whoosh")
+        sfx("splash", 0.7)
+        splash(scene, { x: pool, y: SURFACE }, 0.7)
+        scene.ruffle()
+        // Everyone has waited for this all night, so there is time to see it.
+        scene.slowly(close, 0.45)
+      },
+      s: LEAP,
+      to: { x: behind(caught), y: FLOOR_Y },
+    },
+    {
+      pose: "bite",
+      run: () => {
+        sfx("snap")
+        scene.slowly(close)
+        scene.shake(0.12)
+      },
+      s: YELP,
+    },
+    ...pulls.map((x, index) => ({
+      run: () => {
+        if (index === 0) scene.slowly(close, 1)
+        if (index % 2 === 0) sfx("whoosh", 0.3)
+      },
+      s: TUG,
+      to: { x: behind(x) },
+    })),
+    // He lets go, and hops out of the way of what comes.
     {
       arc: 7,
-      pose: "hit",
-      run: () => {
-        // He has waited all night for this, and so has everyone else.
-        scene.slowly({ x: to.x, y: FLOOR_Y - 16 })
-        scene.lungeAt(to.x)
-        sfx("snap")
-      },
-      s: 0.35,
+      pose: "won",
+      run: () => scene.ruffle(),
+      s: 0.4,
+      to: { x: to.x + 24 },
     },
-    { run: () => sfx("whoosh", 0.5), pose: "slip", s: 0.12 },
-    { arc: 11, s: 0.42, to },
+    { s: 0.35 },
+    { run: () => sfx("quack", 2), s: 1.1 },
+    {
+      arc: 9,
+      s: 0.4,
+      to: { x: pool, y: SURFACE + 3 },
+    },
+    {
+      pose: "swim",
+      run: () => {
+        sfx("splash", 0.6)
+        splash(scene, { x: pool, y: SURFACE }, 0.5)
+      },
+      s: 0.1,
+    },
+  ])
+  const kallfors = scene.perform("kallfors", [
+    { pose: "cower", s: TURN },
+    { flip: true, pose: "flee0", s: LEAP / 2 },
+    { pose: "flee1", s: LEAP / 2, to: { x: caught } },
+    { arc: 6, pose: "hit", s: YELP },
+    ...pulls.flatMap(run),
+    {
+      arc: 11,
+      pose: "slip",
+      run: () => sfx("whoosh", 0.5),
+      s: 0.42,
+      to,
+    },
     {
       pose: "sit",
       run: () => {
-        scene.slowly(null)
         sfx("thud")
         scene.shake(0.3)
+        scene.setFrost(to.x, 0)
         scene.burst({
           at: { x: to.x, y: FLOOR_Y - 1 },
           colors: FROST,
@@ -238,9 +360,34 @@ export const slip = async (scene: LadlesScene, to: Point) => {
           up: 44,
         })
       },
-      s: 0.5,
+      s: 0.7,
     },
+    // The towel freezes to the deck, and he finds out bit by bit.
+    ...[1, 2, 3].flatMap((bit): Play => [
+      {
+        arc: 4 - bit,
+        pose: "strain",
+        run: () => {
+          sfx("ice", 0.15 + bit * 0.1)
+          scene.setFrost(to.x, bit / 3)
+          scene.burst({
+            at: { x: to.x, y: FLOOR_Y - 3 },
+            colors: FROST,
+            count: 5,
+            floor: FLOOR_Y + 1,
+            over: 16,
+            spread: 14,
+            up: 26,
+          })
+        },
+        s: 0.26,
+      },
+      { pose: "startle", s: 0.3 },
+    ]),
+    { pose: "sit", s: 0.4 },
+    { run: () => scene.slowly(null), s: 0 },
   ])
+  await Promise.all([gunde, kallfors])
 }
 
 /** Someone tosses the keeper what they pay with, a coin at a time. */
