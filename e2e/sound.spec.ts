@@ -1,0 +1,70 @@
+import { expect, test, type Page } from "@playwright/test"
+
+/** The sounds are listened to without the key, since nothing is fetched. */
+const listen = async (page: Page) => {
+  await page.goto("/dev")
+  await page.getByRole("button", { name: "Listen" }).click()
+  await expect(page.getByText("Measured as they are")).toBeVisible({
+    timeout: 45_000,
+  })
+}
+
+/** A third of a second of one note, as a file a phone could have recorded. */
+const note = () => {
+  const rate = 22_050
+  const count = Math.round(rate * 0.3)
+  const file = Buffer.alloc(44 + count * 2)
+  file.write("RIFF", 0)
+  file.writeUInt32LE(36 + count * 2, 4)
+  file.write("WAVEfmt ", 8)
+  file.writeUInt32LE(16, 16)
+  file.writeUInt16LE(1, 20)
+  file.writeUInt16LE(1, 22)
+  file.writeUInt32LE(rate, 24)
+  file.writeUInt32LE(rate * 2, 28)
+  file.writeUInt16LE(2, 32)
+  file.writeUInt16LE(16, 34)
+  file.write("data", 36)
+  file.writeUInt32LE(count * 2, 40)
+  for (let index = 0; index < count; index++)
+    file.writeInt16LE(
+      Math.round(8000 * Math.sin((2 * Math.PI * 440 * index) / rate)),
+      44 + index * 2,
+    )
+  return file
+}
+
+test("every sound is heard, and none is too loud or goes on too long", async ({
+  page,
+}) => {
+  await listen(page)
+  const sounds = await page
+    .locator(".sound")
+    .evaluateAll((rows) =>
+      rows.map((row) => ({ ...(row as HTMLElement).dataset })),
+    )
+  expect(sounds.length).toBeGreaterThan(40)
+  for (const { loud, peak, seconds, sound } of sounds) {
+    // Louder than a phone's own hiss, and well under where it distorts.
+    expect(Number(loud), sound).toBeGreaterThan(-45)
+    expect(Number(loud), sound).toBeLessThan(-12)
+    expect(Number(peak), sound).toBeLessThan(0.7)
+    expect(Number(seconds), sound).toBeLessThan(4)
+  }
+})
+
+test("a recording can be tried in the place of a sound that is made", async ({
+  page,
+}) => {
+  await listen(page)
+  const row = page.locator('.sound[data-sound="schhh"]')
+  await row
+    .locator("input[type=file]")
+    .setInputFiles({ buffer: note(), mimeType: "audio/wav", name: "note.wav" })
+  await expect(row.locator(".value")).toHaveText(
+    /^recording, -\d+ dB · 0\.[3-5] s$/,
+  )
+  await row.getByRole("button", { name: "Recording" }).click()
+  await row.getByRole("button", { name: "Remove" }).click()
+  await expect(row.locator(".value")).toHaveText(/^-\d+ dB · \d\.\d s$/)
+})

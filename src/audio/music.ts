@@ -141,6 +141,8 @@ export type Lead = keyof typeof THEMES
 
 export const isLead = (who: string): who is Lead => who in THEMES
 
+export const LEADS = Object.keys(THEMES) as Lead[]
+
 /** D minor, which it all is in until the sun comes up. */
 const SCALE = [0, 2, 3, 5, 7, 8, 10]
 

@@ -115,4 +115,19 @@ const here = (changed: () => void) => {
   )
 }
 
-export const tools = (changed: () => void) => [jump(), here(changed)]
+const sound = (listen: () => void) =>
+  el(
+    "section",
+    {},
+    el("h2", {}, "Sound"),
+    quiet(
+      "Every sound and all the music, one at a time, with how loud and how long each one is.",
+    ),
+    el("div", { class: "row" }, button("Listen", listen)),
+  )
+
+export const tools = (changed: () => void, listen: () => void) => [
+  jump(),
+  sound(listen),
+  here(changed),
+]

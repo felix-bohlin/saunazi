@@ -55,6 +55,27 @@ export type SfxName =
 
 type Play = (synth: Synth, at: number, amount: number, pan: number) => void
 
+/**
+ * The sounds of the game itself: a line of text, a clue, a page. Every other
+ * sound is made by something in the night, and is heard in the place it is in.
+ */
+export const OF_THE_GAME: ReadonlySet<SfxName> = new Set([
+  "chime",
+  "faint",
+  "fanfare",
+  "happy",
+  "paper",
+  "plink",
+  "pop",
+  "sad",
+  "sparkle",
+  "spotted",
+  "star",
+  "tell",
+  "voice",
+  "womp",
+])
+
 const splash = (synth: Synth, at: number, size: number, pan: number) => {
   synth.noise({
     at,

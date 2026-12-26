@@ -6,12 +6,16 @@ import { KEPT_DAYS } from "../play-log.ts"
 import type { Report } from "../report-format.ts"
 import { isCounted, leaveOutMaker } from "../stats.ts"
 import { button, choice, el, field, quiet, select } from "./elements.ts"
+import { listening } from "./listen.ts"
 import { ask, forgetKey, reason, Refused, savedKey, saveKey } from "./server.ts"
 import { tools } from "./tools.ts"
 import { notes, overview, puzzles, visits, type Tab } from "./views.ts"
 import { when } from "./words.ts"
 
-const TABS: [Tab | "tools", string][] = [
+/** The sounds are reached from the tools, since a phone has room for five. */
+type Section = Tab | "sound" | "tools"
+
+const TABS: [Section, string][] = [
   ["overview", "Overview"],
   ["puzzles", "Puzzles"],
   ["notes", "Notes"],
@@ -86,15 +90,15 @@ const gate = (why = "The statistics need the key.", tried = "") => {
       ),
       form,
     ),
-    ...tools(tellCounted),
+    ...tools(tellCounted, () => root.replaceChildren(top, ...listening())),
   )
 }
 
 const open = () => {
   const body = el("div", { class: "view" })
   const status = el("span", { role: "status" })
-  let tab = (params.get("tab") ?? "overview") as Tab | "tools"
-  if (!TABS.some(([each]) => each === tab)) tab = "overview"
+  let tab = (params.get("tab") ?? "overview") as Section
+  if (tab !== "sound" && !TABS.some(([each]) => each === tab)) tab = "overview"
   let report: Report | null = null
   let forModel = ""
   let turn = 0
@@ -144,8 +148,9 @@ const open = () => {
 
   const show = () => {
     const isTools = tab === "tools"
-    filters.hidden = isTools
-    if (isTools) body.replaceChildren(...tools(tellCounted))
+    filters.hidden = isTools || tab === "sound"
+    if (isTools) body.replaceChildren(...tools(tellCounted, () => go("sound")))
+    else if (tab === "sound") body.replaceChildren(...listening())
     else if (!report) body.replaceChildren()
     else if (tab === "overview")
       body.replaceChildren(...overview(report, go, toModel()))
@@ -154,10 +159,11 @@ const open = () => {
     else body.replaceChildren(...visits(report, () => void load()))
   }
 
-  const go = (to: Tab | "tools") => {
+  const go = (to: Section) => {
     tab = to
     remember("tab", to === "overview" ? "" : to)
-    const input = root.querySelector<HTMLInputElement>(`#section-${to}`)
+    const under = to === "sound" ? "tools" : to
+    const input = root.querySelector<HTMLInputElement>(`#section-${under}`)
     if (input) input.checked = true
     show()
     scrollTo({ top: Math.min(scrollY, tabs.offsetTop) })
@@ -181,7 +187,7 @@ const open = () => {
       report = found
       forModel = text
       status.textContent = `Updated ${when(Date.now())}`
-      if (tab !== "tools") show()
+      if (tab !== "tools" && tab !== "sound") show()
     } catch (error) {
       if (mine !== turn) return
       if (error instanceof Refused && [401, 503].includes(error.status)) {
@@ -239,7 +245,13 @@ const open = () => {
       button("Reload", () => load(), "ui-text ui-small"),
     ),
   )
-  const tabs = choice("Section", TABS, tab, (to) => go(to as Tab), "ui-line")
+  const tabs = choice(
+    "Section",
+    TABS,
+    tab === "sound" ? "tools" : tab,
+    (to) => go(to as Section),
+    "ui-line",
+  )
   tabs.classList.add("sections")
   root.replaceChildren(top, tabs, filters, body)
   show()

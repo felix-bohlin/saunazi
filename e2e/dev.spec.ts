@@ -31,6 +31,15 @@ test("a night that is played shows up on the dev page", async ({ page }) => {
     )
     expect(wide).toBeLessThanOrEqual(0)
   }
+  // The sounds are a section of their own, which is reached from the tools.
+  await page.getByRole("button", { name: "Listen" }).click()
+  await expect(page.getByRole("radio", { name: "Tools" })).toBeChecked()
+  await expect(page.locator('.sound[data-sound="schhh"]')).toBeVisible()
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    ),
+  ).toBeLessThanOrEqual(0)
 })
 
 test("the dev page asks for the right key", async ({ page }) => {
