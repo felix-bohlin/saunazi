@@ -18,7 +18,7 @@ export type Section = {
 const ORDER: About[] = [
   "ladder",
   "dark",
-  "attila",
+  "tommy",
   "agda",
   "kallfors",
   "kullberg",

@@ -226,7 +226,7 @@ const RECALL = {
 
 const EVERYONE: Who[] = [
   "agda",
-  "attila",
+  "tommy",
   "kallfors",
   "elseMarie",
   "kullberg",
@@ -267,7 +267,7 @@ const NOBODY = "Badmästarn"
 
 const PEOPLE: Record<Speaker, Person> = {
   agda: { color: "#3d5a9a", frame: "agda_stand", name: "Agda" },
-  attila: { color: "#c8a040", frame: "attila_stand", name: "Attila" },
+  tommy: { color: "#c8a040", frame: "tommy_stand", name: "Tommy" },
   gunde: { color: "#c9c6bd", frame: "swan_0", name: "Gunde" },
   kallfors: {
     color: "#5d6f8a",
@@ -418,7 +418,7 @@ const textSizeRow = (face: string) => {
   )
   return `<div>
     ${menuEither(t("Text i spelet"), choices)}
-    <div class="menu-sample" aria-hidden="true"><img alt="" src="${face}"><div><b>${t(PEOPLE.attila.name)}</b><p>${t("Tre skopor, inte fler.")}</p></div></div>
+    <div class="menu-sample" aria-hidden="true"><img alt="" src="${face}"><div><b>${t(PEOPLE.tommy.name)}</b><p>${t("Tre skopor, inte fler.")}</p></div></div>
   </div>`
 }
 
@@ -494,7 +494,7 @@ const startCard = (kind: "cover" | "menu", actions: string) =>
 /** How high each of them speaks, where 1 is the keeper. */
 const VOICES: Record<Speaker, number> = {
   agda: 1.18,
-  attila: 0.92,
+  tommy: 0.92,
   elseMarie: 1.42,
   gunde: 0.86,
   kallfors: 0.68,
@@ -1447,7 +1447,7 @@ export class Story {
         )}
         ${menuGroup(
           t("Text och språk"),
-          textSizeRow(this.face("attila")) + languageRow(),
+          textSizeRow(this.face("tommy")) + languageRow(),
         )}
         ${menuGroup(
           t("Övrigt"),

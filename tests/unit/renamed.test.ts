@@ -51,13 +51,13 @@ describe("a night saved before people were renamed", () => {
 
   it("keeps what happened, and who was looked at", () => {
     expect(now.flags).toEqual({ elseMarieFree: 1, voice: 1 })
-    expect(now.looked).toEqual({ attila: 2, gunde: 1, vivi: 3 })
+    expect(now.looked).toEqual({ tommy: 2, gunde: 1, vivi: 3 })
   })
 
   it("keeps the moves, and leaves what the player wrote alone", () => {
     expect(decode(now.moves!).map(({ value }) => value)).toEqual([
-      "poemsAttila+bun",
-      "elseMarie+attila",
+      "poemsTommy+bun",
+      "elseMarie+tommy",
       "raceBicycle",
       "gunde",
       "kari",
@@ -68,6 +68,44 @@ describe("a night saved before people were renamed", () => {
 
   it("does nothing to a new one", () => {
     expect(updated(now)).toEqual(now)
+  })
+})
+
+describe("a night saved while Tommy was called Attila", () => {
+  const old = {
+    book: [
+      "attilaCounts",
+      "attilaGlasses",
+      "attilaToes",
+      "bareAttila",
+      "poemsAttila",
+    ],
+    chapter: "ch3",
+    flags: {},
+    looked: { attila: 2 },
+    moves: [
+      move("evidence", "poemsAttila+bun"),
+      move("look", "attila"),
+      move("note", "attila"),
+    ].join(" "),
+    name: "attila",
+    words: 4,
+  } as unknown as Run
+  const now = updated(old)
+
+  it("keeps every clue, and who was looked at", () => {
+    expect(new Set(now.book).size).toBe(old.book.length)
+    for (const id of now.book) expect(ENTRIES).toHaveProperty(id)
+    expect(now.looked).toEqual({ tommy: 2 })
+  })
+
+  it("keeps the moves, and leaves what the player wrote alone", () => {
+    expect(decode(now.moves!).map(({ value }) => value)).toEqual([
+      "poemsTommy+bun",
+      "tommy",
+      "attila",
+    ])
+    expect(now.name).toBe("attila")
   })
 })
 
@@ -114,7 +152,12 @@ it("puts the new names in old lines of the log", () => {
   expect(updatedLine("1:02.3 kari: Takk.")).toBe("1:02.3 elseMarie: Takk.")
   expect(updatedLine("1:02.3 olsson: Jaha.")).toBe("1:02.3 kling: Jaha.")
   expect(updatedLine("1:02.3 look at andreas: Attila")).toBe(
-    "1:02.3 look at attila: Attila",
+    "1:02.3 look at tommy: Attila",
+  )
+  expect(updatedLine("1:02.3 attila: Tack.")).toBe("1:02.3 tommy: Tack.")
+  expect(updatedLine("1:02.3 + bareAttila")).toBe("1:02.3 + bareTommy")
+  expect(updatedLine("1:02.3 ** NOTE: attila sits")).toBe(
+    "1:02.3 ** NOTE: attila sits",
   )
   expect(updatedLine("1:02.3 + gustavClogs")).toBe("1:02.3 + gundeClogs")
   expect(updatedLine("1:02.3 + tesla")).toBe("1:02.3 + raceBicycle")
@@ -135,6 +178,9 @@ describe("a question that has been reworded", () => {
 
   it("is known by each of the ways it has been asked", () => {
     const asked = askedBefore(
+      "Varför trodde mannen att Tommy var Eisvogel? Välj två ledtrådar.",
+    )
+    expect(asked).toContain(
       "Varför trodde mannen att Attila var Eisvogel? Välj två ledtrådar.",
     )
     expect(asked).toContain(

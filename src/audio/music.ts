@@ -14,7 +14,7 @@ const ROOTS = [38, 34, 31, 33]
 /** The night's, which turns to F and C the last time round. */
 const NIGHT_ROOTS = [...ROOTS, ...ROOTS, ...ROOTS, 29, 36, 31, 33]
 
-/** The night's tune, over four bars, which is Attila's. A zero is a rest. */
+/** The night's tune, over four bars, which is Tommy's. A zero is a rest. */
 const TUNE = [
   [62, 0, 0, 65, 0, 0, 69, 0],
   [0, 0, 67, 0, 65, 0, 0, 0],
@@ -318,7 +318,7 @@ export class Music {
   }
 
   /**
-   * Attila's tune, now that all of them know what happened. It begins with
+   * Tommy's tune, now that all of them know what happened. It begins with
    * little more than a pulse, and each ladle brings in more of them.
    */
   private finale(at: number) {

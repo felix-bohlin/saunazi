@@ -175,7 +175,7 @@ const BASE = {
     trim: "#c8463a",
     width: 7,
   },
-  attila: {
+  tommy: {
     extras: ["roundGlasses"],
     feet: "bare",
     hair: "#7a5434",
@@ -1961,7 +1961,7 @@ export const headAt = (look: Look, pose: Pose) => {
 /** Those who are in the night, and not only in the old game. */
 export const NIGHT = [
   "agda",
-  "attila",
+  "tommy",
   "elseMarie",
   "kallfors",
   "keeper",
@@ -1971,7 +1971,7 @@ export const NIGHT = [
   "vivi",
 ]
 
-const RESTLESS = NIGHT.filter((name) => name !== "attila")
+const RESTLESS = NIGHT.filter((name) => name !== "tommy")
 
 /** Poses that only some have a use for, which keeps the atlas small. */
 const ONLY: Partial<Record<Pose, readonly string[]>> = {
@@ -1988,7 +1988,7 @@ const ONLY: Partial<Record<Pose, readonly string[]>> = {
   // Only the old game had use for these.
   flee0: [],
   flee1: [],
-  fog: ["attila"],
+  fog: ["tommy"],
   hide: [],
   hide0: [],
   hide1: [],
@@ -2000,7 +2000,7 @@ const ONLY: Partial<Record<Pose, readonly string[]>> = {
   push0: [],
   push1: [],
   reach: ["keeper"],
-  rest: ["attila"],
+  rest: ["tommy"],
   robbed: ["kullberg"],
   scoop: ["keeper", "kling"],
   sit1: NIGHT,
@@ -2015,8 +2015,8 @@ const ONLY: Partial<Record<Pose, readonly string[]>> = {
   swim1: ["agda"],
   tuck: ["agda"],
   walk2: NIGHT,
-  wipe: ["attila", "kullberg"],
-  wipe1: ["attila"],
+  wipe: ["tommy", "kullberg"],
+  wipe1: ["tommy"],
   write: ["kallfors"],
   write1: ["kallfors"],
 }

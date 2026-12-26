@@ -45,14 +45,14 @@ export const MENUS: Record<string, string> = {
   "21:40 · Du stannade där du var.": "21:40 · You stayed where you were.",
 
   // recap.ts
-  "Attila Empsson är död. Hans glasögon låg hopfällda på isen vid stegen.":
-    "Attila Empsson is dead. His glasses were lying folded on the ice by the ladder.",
+  "Tommy Empsson är död. Hans glasögon låg hopfällda på isen vid stegen.":
+    "Tommy Empsson is dead. His glasses were lying folded on the ice by the ladder.",
   "Direktör Kallfors säger att det var en olycka, och polisen kommer inte förrän i gryningen.":
     "Director Kallfors says it was an accident, and the police won’t be here until dawn.",
-  "Men Attila doppade sig aldrig, och någon gick med honom till stegen.":
-    "But Attila never went in the water, and someone walked with him to the ladder.",
-  "Attila gick barfota till stegen, och någon i träskor gick med honom.":
-    "Attila walked barefoot to the ladder, and someone in clogs walked with him.",
+  "Men Tommy doppade sig aldrig, och någon gick med honom till stegen.":
+    "But Tommy never went in the water, and someone walked with him to the ladder.",
+  "Tommy gick barfota till stegen, och någon i träskor gick med honom.":
+    "Tommy walked barefoot to the ladder, and someone in clogs walked with him.",
   "Den personen är kvar på pontonen, för grinden är låst.":
     "That person is still on the pontoon, because the gate is locked.",
   "Nu vill du veta vad alla gjorde när det var mörkt.":
@@ -65,8 +65,8 @@ export const MENUS: Record<string, string> = {
     "You have told Vivi that you don’t remember what they said.",
   "Det prasslar i Kullbergs handduk när han rör sig.":
     "Kullberg’s towel rustles when he moves.",
-  "Attila var ingen spion. Han skrev dikter till Vivi varje torsdag.":
-    "Attila was no spy. He wrote poems to Vivi every Thursday.",
+  "Tommy var ingen spion. Han skrev dikter till Vivi varje torsdag.":
+    "Tommy was no spy. He wrote poems to Vivi every Thursday.",
   "Kullberg tog en av dikterna när han letade igenom skåpen i mörkret.":
     "Kullberg took one of the poems when he searched the lockers in the dark.",
   "När han förstod att det bara var en dikt gick han rakt ut i kylan.":
@@ -81,14 +81,14 @@ export const MENUS: Record<string, string> = {
     "You hid Else-Marie, so the others don’t know that she is here.",
   "Det är Agda som är Eisvogel. Hon har hjälpt fyrtioåtta människor över fjärden.":
     "Agda is Eisvogel. She has helped forty-eight people across the bay.",
-  "Mannen vid stegen trodde att det var Attila, för han svarade alltid rätt på hennes kod.":
-    "The man by the ladder thought it was Attila, because he always gave the right answer to her code.",
+  "Mannen vid stegen trodde att det var Tommy, för han svarade alltid rätt på hennes kod.":
+    "The man by the ladder thought it was Tommy, because he always gave the right answer to her code.",
   "Du har berättat för Kallfors vem hon är.":
     "You have told Kallfors who she is.",
   "Du har inte berättat för Kallfors vem hon är.":
     "You haven’t told Kallfors who she is.",
-  "Det var Kallfors som gick med Attila till stegen, och du höll pontonen mörk åt honom för en krona.":
-    "It was Kallfors who walked Attila to the ladder, and you kept the pontoon dark for him for a krona.",
+  "Det var Kallfors som gick med Tommy till stegen, och du höll pontonen mörk åt honom för en krona.":
+    "It was Kallfors who walked Tommy to the ladder, and you kept the pontoon dark for him for a krona.",
   "Else-Marie sitter fortfarande inlåst i omklädningsrummet.":
     "Else-Marie is still locked in the changing room.",
   "Kallfors skrev ”allt i ordning” i loggboken innan det ens hade blivit mörkt.":
@@ -104,7 +104,7 @@ export const MENUS: Record<string, string> = {
   "Tänk efter": "Think it over",
   "Det här stämmer inte: ”{lie}”": "This isn’t true: “{lie}”",
   "Vad motbevisar det här: ”{lie}”": "What disproves this: “{lie}”",
-  Attila: "Attila",
+  Tommy: "Tommy",
   Gunde: "Gunde",
   "KVACK!": "QUACK!",
   "KVACK! KVACK!": "QUACK! QUACK!",
@@ -296,7 +296,7 @@ export const MENUS: Record<string, string> = {
     "The deck through the window. Something white is lying by the ladder",
   "Isen på fjärden, med en mörk ränna av öppet vatten":
     "The ice on the bay, with a dark channel of open water",
-  "Attilas runda glasögon, nära": "Attila’s round glasses, up close",
+  "Tommys runda glasögon, nära": "Tommy’s round glasses, up close",
   stegen: "the ladder",
 
   // journal.ts

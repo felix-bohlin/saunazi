@@ -3,11 +3,16 @@ import { decode, encode, fingerprint, type Move, type Run } from "./tape.ts"
 
 /** Ids from before people and things were renamed, which saves and old logs still have. */
 const RENAMED: Record<string, string> = {
-  andreas: "attila",
-  andreasCounts: "attilaCounts",
-  andreasGlasses: "attilaGlasses",
-  andreasToes: "attilaToes",
-  bareAndreas: "bareAttila",
+  andreas: "tommy",
+  andreasCounts: "tommyCounts",
+  andreasGlasses: "tommyGlasses",
+  andreasToes: "tommyToes",
+  attila: "tommy",
+  attilaCounts: "tommyCounts",
+  attilaGlasses: "tommyGlasses",
+  attilaToes: "tommyToes",
+  bareAndreas: "bareTommy",
+  bareAttila: "bareTommy",
   gustav: "gunde",
   gustavClogs: "gundeClogs",
   kari: "elseMarie",
@@ -16,7 +21,8 @@ const RENAMED: Record<string, string> = {
   kariRuhig: "elseMarieRuhig",
   olsson: "kling",
   perfectSchwalbe: "perfectEisvogel",
-  poemsAndreas: "poemsAttila",
+  poemsAndreas: "poemsTommy",
+  poemsAttila: "poemsTommy",
   tesla: "raceBicycle",
 }
 
@@ -101,6 +107,7 @@ export const updated = (run: Run): Run => ({
 
 /** What has been reworded where the answer matters, with the latest first. */
 const REWORDED: [now: string, before: string][] = [
+  ["Tommy", "Attila"],
   ["Eisvogel", "Schwalbe"],
   ["Vivi Stern", "Vivi Strand"],
   [
@@ -117,8 +124,8 @@ export const askedBefore = (prompt: string) => {
   return asked
 }
 
-/** Those whose old names are ordinary words, so only a speaker is renamed. */
-const PEOPLE = ["andreas", "gustav", "kari", "olsson"]
+/** Those whose old ids are names that a player can write, so only a speaker is renamed. */
+const PEOPLE = ["andreas", "attila", "gustav", "kari", "olsson"]
 const SPEAKER = new RegExp(`^(\\S+ (?:look at )?)(${PEOPLE.join("|")})(?=:)`)
 const CLUE = new RegExp(
   `\\b(${Object.keys(RENAMED)

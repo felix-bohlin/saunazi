@@ -100,7 +100,7 @@ export const dawn = async (ctx: Ctx) => {
   )
   await story.say(
     "keeper",
-    "Nej, direktörn.‖ Det var ni som gick med Attila till stegen.",
+    "Nej, direktörn.‖ Det var ni som gick med Tommy till stegen.",
     ["stern", "angry"],
   )
   await story.narrate("Alla håller andan. Det knäpper i kaminen.")
@@ -211,7 +211,7 @@ export const dawn = async (ctx: Ctx) => {
             await story.say("keeper", heard, "thoughtful")
           await story.say(
             "keeper",
-            "Ni satt inte där, direktörn. Herr Kullberg letade igenom skåpen, och när Attila hade hämtats var han ensam.",
+            "Ni satt inte där, direktörn. Herr Kullberg letade igenom skåpen, och när Tommy hade hämtats var han ensam.",
             "stern",
           )
           await story.say("kullberg", "Det är sant! Tyvärr!", ["scared", "shy"])
@@ -290,13 +290,13 @@ export const dawn = async (ctx: Ctx) => {
       },
       {
         at: 3,
-        evidence: ["poemsAttila", "poem", "poemsVivi"],
+        evidence: ["poemsTommy", "poem", "poemsVivi"],
         final: true,
-        hint: "Attila hade sina hemligheter, men han var ingen spion. Vad var det han skrev varje torsdag?",
+        hint: "Tommy hade sina hemligheter, men han var ingen spion. Vad var det han skrev varje torsdag?",
         run: async () => {
           await story.say(
             "keeper",
-            "Attila var ingen spion. Han skrev dikter, varje torsdag i hundrafyrtiotre veckor.",
+            "Tommy var ingen spion. Han skrev dikter, varje torsdag i hundrafyrtiotre veckor.",
             ["angry", "sad"],
           )
           await story.wait(800)
@@ -332,7 +332,7 @@ export const dawn = async (ctx: Ctx) => {
       },
       {
         at: 3,
-        // That Attila gave the answer by chance says whose code it was.
+        // That Tommy gave the answer by chance says whose code it was.
         evidence: ["agdaCode", "countersign"],
         run: () => story.thought(hush),
       },
@@ -479,7 +479,7 @@ export const dawn = async (ctx: Ctx) => {
       ["surprised", "smug"],
     )
   } else if (speakers.vivi)
-    await story.say("vivi", "Jag med. För Attilas skull.", ["stern", "warm"])
+    await story.say("vivi", "Jag med. För Tommys skull.", ["stern", "warm"])
   if (speakers.kullberg)
     await story.say("kullberg", "Jag har ändå inget kvar att sälja. Jag med.", [
       "tired",
@@ -508,7 +508,7 @@ export const dawn = async (ctx: Ctx) => {
     await story.say("vivi", "Kasta på.", "warm")
   }
   await story.narrate(
-    "Du tar ner Attilas skopa från kroken. Den har hängt orörd hela natten.",
+    "Du tar ner Tommys skopa från kroken. Den har hängt orörd hela natten.",
   )
   /** It takes one more ladle each time, and he is worse at hiding it. */
   const LINES: Omit<Remark, "who">[] = [
@@ -662,7 +662,7 @@ export const epilogue = async (ctx: Ctx) => {
   if (fate === 0) {
     await story.say(
       "keeper",
-      "Det var han som gick med Attila till stegen, konstapeln. Han har erkänt på två språk.",
+      "Det var han som gick med Tommy till stegen, konstapeln. Han har erkänt på två språk.",
       "stern",
     )
     story.closeLine()
