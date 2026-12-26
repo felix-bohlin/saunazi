@@ -530,6 +530,8 @@ export class LadlesScene extends Phaser.Scene {
   frozen = false
   /** How fast time goes, where 1 is as usual and less is slow motion. */
   private pace = 1
+  /** How many times faster everyone moves, for who skips ahead. */
+  haste = 1
   /** The view is a film's: in the middle of the screen, with nothing below. */
   private filming = false
   private sets: Phaser.GameObjects.Image[] = []
@@ -1720,7 +1722,9 @@ export class LadlesScene extends Phaser.Scene {
     this.time0 = time / 1000 + this.skew
     if (!this.frozen) {
       const dt = Math.min(0.05, delta / 1000)
-      this.simulate(dt * this.pace)
+      // In as small steps as ever, so that nobody walks past their place.
+      for (let step = 0; step < this.haste; step++)
+        this.simulate(dt * this.pace)
       // The camera is not as slow as what it looks at.
       if (this.pace < 1) this.updateCamera(dt * (1 - this.pace))
     }

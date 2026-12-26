@@ -322,6 +322,27 @@ export const MENUS: Record<string, string> = {
   "Tommys runda glasögon, nära": "Tommy’s round glasses, up close",
   stegen: "the ladder",
 
+  // pace.ts and seen.ts, as they are shown in story.ts
+  "Textens fart": "Text speed",
+  Lugn: "Slow",
+  Vanlig: "Normal",
+  Snabb: "Fast",
+  Direkt: "Instant",
+  "Bläddra av sig själv": "Advance by itself",
+  "Nästa replik kommer när du har hunnit läsa":
+    "The next line comes once you have had time to read",
+  "Spola fram": "Skip ahead",
+  Stanna: "Stop",
+  "Till startsidan": "To the start screen",
+  "Natten sparas där du är": "The night is saved where you are",
+  "Om spelet": "About the game",
+  "I bastun": "In the sauna",
+  "Svanen spelar sig själv.": "The swan plays himself.",
+  "Gjort med": "Made with",
+  "Instrumenten är inspelningar ur {one} och {two}.":
+    "The instruments are recordings from {one} and {two}.",
+  Typsnitt: "Typefaces",
+
   // journal.ts
   "Kopierad!": "Copied!",
   "Det gick inte att kopiera loggen. Markera allt och välj Kopiera.":
