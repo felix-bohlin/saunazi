@@ -75,25 +75,14 @@ describe("the music of the night", () => {
     },
   )
 
-  test("the harp leads the poem, in front of its other notes", () => {
-    const tones = hands(false, "poem", 25)
-    expect(new Set(tones.map(({ voice }) => voice))).toEqual(
-      new Set(["harp", "strings"]),
+  test("the harp of the poem stays below the clarinet that sings", () => {
+    const tones = hands(true, "poem", 50)
+    const heard = (voice: string) =>
+      tones.filter((tone) => tone.voice === voice)
+    const loud = heard("harp").filter(({ gain }) => gain > 0.03)
+    expect(Math.max(...loud.map(({ from }) => from))).toBeLessThan(
+      Math.min(...heard("clarinet").map(({ from }) => from)),
     )
-    // The tune comes in with the fifth bar, on D, F and A.
-    const harp = tones.filter(
-      ({ at, voice }) => voice === "harp" && at > starts("poem")[4]! - 0.05,
-    )
-    const loudest = Math.max(...harp.map(({ gain }) => gain))
-    const tune = harp.filter(({ gain }) => gain > loudest / 2)
-    expect(tune.slice(0, 3).map(({ from }) => from)).toEqual(
-      [74, 77, 81].map(midiToHz),
-    )
-    // What is played behind it is far softer, and never at the same time.
-    const behind = harp.filter(({ gain }) => gain < 0.03)
-    expect(behind.length).toBeGreaterThan(5)
-    for (const { at } of behind)
-      expect(tune.map((note) => note.at)).not.toContain(at)
   })
 
   test.each([

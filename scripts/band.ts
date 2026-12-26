@@ -188,6 +188,27 @@ const NOTES: [
     -42,
   ],
   [
+    "harp-56",
+    "vcsl/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#2_v2_RR1.wav",
+    0,
+    2.6,
+    2,
+  ],
+  [
+    "harp-58",
+    "vcsl/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_A#2_v2_RR1.wav",
+    0,
+    2.6,
+    0,
+  ],
+  [
+    "harp-62",
+    "vcsl/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D3_v2_RR1.wav",
+    0,
+    2.6,
+    1,
+  ],
+  [
     "harp-66",
     "vcsl/Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#3_v2_RR1.wav",
     0,

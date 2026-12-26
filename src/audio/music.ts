@@ -79,10 +79,10 @@ const DAWN = [
 
 /** What a poem to Miss S. sounds like: the night's chords, up and down. */
 const POEM = [
-  [74, 0, 77, 0, 81, 0, 77, 0],
-  [70, 0, 74, 0, 77, 0, 74, 0],
-  [67, 0, 70, 0, 74, 0, 79, 0],
-  [69, 0, 73, 0, 76, 0, 0, 0],
+  [62, 0, 65, 0, 69, 0, 65, 0],
+  [58, 0, 62, 0, 65, 0, 62, 0],
+  [55, 0, 58, 0, 62, 0, 67, 0],
+  [57, 0, 61, 0, 64, 0, 0, 0],
 ]
 
 /** A few notes far apart, for a wide and empty ice. */
@@ -481,9 +481,9 @@ export class Music {
   }
 
   /**
-   * A poem to Miss S., read aloud: a harp, short, high and a little shy. After
-   * four bars it plays Tommy's tune too, out in front, and what it played
-   * before steps back and makes way for each note of it.
+   * A poem to Miss S., read aloud: a harp, low and a little shy. After
+   * four bars a clarinet sings Tommy's tune over it, which is where her voice
+   * would be if she sang it.
    */
   private poem(at: number) {
     if (this.step % BAR === 0)
@@ -497,36 +497,41 @@ export class Music {
         voice: "strings",
         wave: "sine",
       })
-    const bar = MELODY[(this.bar + 4) % MELODY.length] ?? []
-    const sung = bar[this.step % BAR]
-    if (sung) {
-      this.harp(at, sung + 12, 0.1 * this.arc, 1.5)
-      return
-    }
+    const sung = MELODY[(this.bar + 4) % MELODY.length]?.[this.step % BAR]
+    if (sung)
+      this.synth.tone({
+        at,
+        attack: 0.06,
+        duration: 1,
+        from: midiToHz(sung + 12),
+        gain: 0.045,
+        release: 0.4,
+        vibrato: { depth: 8, rate: 5 },
+        voice: "clarinet",
+        wave: "sine",
+      })
     const note = this.note(POEM)
     if (!note) return
-    const behind = bar.length > 0
-    this.harp(at, note, behind ? 0.026 : 0.07, 0.8)
-    if (!behind) this.harp(at, note + 12, 0.015, 0.8)
-  }
-
-  /** A string of the harp. Two at once are plucked one after the other. */
-  private harp(at: number, midi: number, gain: number, long: number) {
-    this.touch(
-      {
-        at,
-        attack: 0.004,
-        decay: long * 0.9,
-        duration: long,
-        from: midiToHz(midi),
-        gain,
-        release: 0.6,
-        sustain: 0.05,
-        voice: "harp",
-        wave: "sine",
-      },
-      0.03,
-    )
+    for (const [octave, gain] of [
+      [0, 0.07],
+      [12, 0.015],
+    ] as const)
+      this.touch(
+        {
+          at,
+          attack: 0.004,
+          decay: 0.7,
+          duration: 0.8,
+          from: midiToHz(note + octave),
+          gain,
+          release: 0.6,
+          sustain: 0.05,
+          voice: "harp",
+          wave: "sine",
+        },
+        // The two strings of an octave are plucked one after the other.
+        0.03,
+      )
   }
 
   /** An open fifth, a wind, and now and then a note a long way off. */
