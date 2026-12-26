@@ -1,5 +1,3 @@
-import { ENGLISH } from "./english/index.ts"
-
 export type Language = "en" | "sv"
 
 const KEY = "ladles-language"
@@ -63,9 +61,16 @@ export const place = (text: string, values: Values) =>
 /** What was shown without a translation, for the tests to look at. */
 export const untranslated = new Set<string>()
 
+/** The English for each Swedish text, once it has been fetched. */
+let words: Record<string, string> = {}
+
+export const learn = (english: Record<string, string>) => {
+  words = english
+}
+
 const translate = (text: string) => {
   if (language === "sv") return text
-  const english = ENGLISH[text]
+  const english = words[text]
   if (english === undefined && /\p{L}/u.test(text)) untranslated.add(text)
   return english ?? text
 }
