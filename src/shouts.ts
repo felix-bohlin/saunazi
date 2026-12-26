@@ -7,7 +7,7 @@ import type { Cast } from "./scene.ts"
  * gets a second one.
  */
 export const SHOUTS = {
-  attila: "shock",
+  tommy: "shock",
   elseMarie: "tears",
   kallfors: "rage",
   pertti: "eureka",

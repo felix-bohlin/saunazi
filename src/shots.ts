@@ -183,7 +183,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
     set: () => {
       thursday({ inside: true, people: { [who]: upper(1) } })
       scene.cast("keeper", upper(3), "sit", true)
-      scene.put("held_bun", { x: SPOT.attilaSeat.x, y: SPOT.attilaSeat.y + 1 })
+      scene.put("held_bun", { x: SPOT.tommySeat.x, y: SPOT.tommySeat.y + 1 })
     },
     slug: "Torsdag igen",
   })

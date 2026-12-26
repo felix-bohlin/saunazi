@@ -123,7 +123,7 @@ export const empty = async (
   story.clock("19:00")
   await story.closeup(
     bun(story.name),
-    "En kanelbulle i papper från bageriet. Papperet låg i skåp 7, med ditt namn på. Bullen hade Attila beställt i förväg, och bageriet skickade den ändå. Han ville aldrig ha något i gengäld.",
+    "En kanelbulle i papper från bageriet. Papperet låg i skåp 7, med ditt namn på. Bullen hade Tommy beställt i förväg, och bageriet skickade den ändå. Han ville aldrig ha något i gengäld.",
   )
   if (kept) {
     scene.put("held_scarf", { x: SPOT.saunaDoor.x + 12, y: SPOT.deck.y - 14 })
@@ -249,7 +249,7 @@ export const accident = async (
   if (self === 0) {
     await story.say(
       "keeper",
-      "Han gick med Attila till stegen. Jag fick en krona för att hålla det mörkt.",
+      "Han gick med Tommy till stegen. Jag fick en krona för att hålla det mörkt.",
       "sad",
     )
     await story.say(
@@ -362,7 +362,7 @@ export const accident = async (
           shot: "saidNo",
         }
       : {
-          line: "Attilas regel gäller fortfarande. Direktören har aldrig klarat den tredje skopan.",
+          line: "Tommys regel gäller fortfarande. Direktören har aldrig klarat den tredje skopan.",
           shot: "thirdLadle",
         },
   ])

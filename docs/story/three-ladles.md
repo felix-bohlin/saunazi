@@ -10,9 +10,9 @@ On the night of the first ice, the only bather who wasn't a spy is found dead at
 
 ## What it's about
 
-**Neutral is a choice too.** Sweden stays out of the war by selling to both sides and looking away. Everyone on the pontoon does their own version of that, the player included. The story asks what looking away costs, and who pays for it. Attila pays.
+**Neutral is a choice too.** Sweden stays out of the war by selling to both sides and looking away. Everyone on the pontoon does their own version of that, the player included. The story asks what looking away costs, and who pays for it. Tommy pays.
 
-**The small, personal spine:** you are invisible. The bathers talk in front of you as if you were the stove. Attila was the only one who ever said your name.
+**The small, personal spine:** you are invisible. The bathers talk in front of you as if you were the stove. Tommy was the only one who ever said your name.
 
 ## Tone
 
@@ -24,7 +24,7 @@ The murder is real, and so is the grief. The war and its victims stay offstage. 
 
 The game is written in Swedish first, and then translated to English.
 
-- The keeper is _badmästarn_. Guests say "badmästarn" or "du där", and only Attila uses your name.
+- The keeper is _badmästarn_. Guests say "badmästarn" or "du där", and only Tommy uses your name.
 - 1943 manners: titles in the third person ("Varför tio i, direktörn?", "Fröken själv"), and _god afton_.
 - Kallfors speaks flawless Swedish. Under heat it slips first into German word order, with the verb last ("Att ni alltid samma sak svarar"), then into German-Swedish Germlish.
 - Else-Marie mixes Norwegian and Swedish. The small words are Norwegian (_jeg_, _ikke_, _og_, _hva_, _hørte_), and every word that matters is Swedish (_träskor_, _röster_, _stegen_), so that nobody has to know Norwegian to follow her or solve anything.
@@ -59,15 +59,15 @@ In English:
 
 - You light the stove, carry water and wood, hand out ladles and towels, enforce the society's rules and lock up.
 - **You're the only clothed person on the pontoon, so you're the only one with pockets.** In a room full of naked spies, the person with pockets is the most useful person in Stockholm. People tip you for small favours and hand you things to hold, and you never ask why.
-- **The player names the keeper at the start.** Attila is the only character who uses the name. Everyone else says "keeper", "du där" (you there) or nothing.
-- **A keeper who shares a name with someone in the story** is noticed (`src/namesake.ts`). Attila remarks on it when he says good evening, and it comes back at the shout in the dark and on the last Thursday. The others don't know the keeper's name, so they say nothing. Where names are listed, the keeper's own then says "(du)".
-- **Five regulars get a greeting of their own** at 19:00 (`src/namesake.ts`), one line each from Attila, Agda and Kallfors: Andreas is mocked for buying a Tesla, Ida is praised for her handsome husband, Julia is asked about her depressed dog, Ulf is asked not to give them any more squeaky toys, and Zvjezda or Zvjezdana is welcomed in Serbian. Only Attila says the name.
+- **The player names the keeper at the start.** Tommy is the only character who uses the name. Everyone else says "keeper", "du där" (you there) or nothing.
+- **A keeper who shares a name with someone in the story** is noticed (`src/namesake.ts`). Tommy remarks on it when he says good evening, and it comes back at the shout in the dark and on the last Thursday. The others don't know the keeper's name, so they say nothing. Where names are listed, the keeper's own then says "(du)".
+- **Five regulars get a greeting of their own** at 19:00 (`src/namesake.ts`), one line each from Tommy, Agda and Kallfors: Andreas is mocked for buying a Tesla, Ida is praised for her handsome husband, Julia is asked about her depressed dog, Ulf is asked not to give them any more squeaky toys, and Zvjezda or Zvjezdana is welcomed in Serbian. Only Tommy says the name.
 
 ## The cast
 
-### Attila Empsson, the victim
+### Tommy Empsson, the victim
 
-He was called Andreas at first. `src/renamed.ts` keeps nights that were saved then working.
+He was called Andreas at first, and then Attila. `src/renamed.ts` keeps nights that were saved then working.
 
 - **Who he is:** 46, a bookkeeper at Hornstulls Bryggeri, with eleven years of Thursdays here. He always sits in the same spot: upper bench, third board from the stove.
 - **His ritual:** when anyone asks "Får jag kasta på?" (may I throw water?), he answers "Tre skopor, inte fler." (Three ladles, no more.) He takes exactly three, then rests in the cooling room with his eyes closed. It's "Agda's rule": she gave it to him his first winter, and he has never broken it.
@@ -82,15 +82,15 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 
 - **Who she seems to be:** a sea captain's widow of about eighty who swims every day of the year and breaks the ice with her elbow. Between rounds she knits on the deck in a towel and a fur hat. She's warm, nosy, funny and the best company on the pontoon. From the first hour she helps you investigate. She is our Miss Marple, and that's the trap.
 - **The truth:** she runs a British-backed network that moves people the Nazis are hunting out of the city. German intelligence doesn't know who runs it. They call the unknown spymaster _der Eisvogel_ (the Kingfisher, literally the ice bird), because whoever it is keeps to cold water and is gone before anyone gets a proper look. Tonight is the last crossing before the bay freezes: a rowing boat carrying eleven Norwegians from Långholmen to a truck waiting at Liljeholmen, timed for the darkness of the drill.
-- **Attila was her decoy:**
-  - Years ago she built her network's recognition sign on Attila's habit. The sign is "Får jag kasta på?" and the countersign is "Tre skopor, inte fler."
+- **Tommy was her decoy:**
+  - Years ago she built her network's recognition sign on Tommy's habit. The sign is "Får jag kasta på?" and the countersign is "Tre skopor, inte fler."
   - Anyone watching the bathhouse would see the man who says it every week and decide he was the contact.
   - He never knew.
 - **Tonight:**
   - She was at the far corner of the deck, guiding the boat with a shaded blue lamp.
   - She saw two figures go to the ladder.
   - She had three minutes and a boat in the water, and she chose the boat.
-  - When Attila shouted for you and you came to the door, she was the voice in the dark that sent you back.
+  - When Tommy shouted for you and you came to the door, she was the voice in the dark that sent you back.
 - **Her tells:**
   - rope burns on her palms (she rows too)
   - her scarf, knitted in knit and purl that spell Morse code
@@ -110,8 +110,8 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 - **The name joke:** Kaltfuß means cold foot. In Swedish he always has "kalla fötter", which is his excuse for the clogs, and Agda calls him "kalla fötter och varma regler". In Swedish, getting cold feet also means losing your nerve, which is what happens to him at dawn. The full name, Oberst von Kaltfuß, is only said out loud at the unmasking.
 - **What he did:**
   - He bought a tip from Kullberg: "Eisvogel is a Thursday regular who answers with three ladles."
-  - Attila fits. In the dark of the drill, Kallfors walked him to the ladder for questioning, and Attila kept saying he was a bookkeeper.
-  - When Attila said "I'm telling the keeper", Kallfors pushed him through the ice and held him under.
+  - Tommy fits. In the dark of the drill, Kallfors walked him to the ladder for questioning, and Tommy kept saying he was a bookkeeper.
+  - When Tommy said "I'm telling the keeper", Kallfors pushed him through the ice and held him under.
 - **His tells:**
   - a clean diagonal scar on his left cheek, which he calls a sledding accident; it's a German student fencing scar
   - he never sits on the upper bench ("my heart, doctor's orders"); the truth is he can't take the heat
@@ -130,7 +130,7 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 
 - **Who she seems to be:** the star of a nightclub up the hill. Glamorous, quick and impatient. She has a "boring admirer" who leaves poems in her locker.
 - **The truth:** she works for Moscow and is the channel for Pertti's Finnish feelers.
-- **Why she looks guilty:** she read the poems as coded threats, because someone knows her locker, her schedule and her Thursdays. An hour before the drill she cornered Attila in the changing room: "Stop following me." You overheard. She's the obvious suspect.
+- **Why she looks guilty:** she read the poems as coded threats, because someone knows her locker, her schedule and her Thursdays. An hour before the drill she cornered Tommy in the changing room: "Stop following me." You overheard. She's the obvious suspect.
 
 ### Torsten Kullberg, the salesman
 
@@ -139,11 +139,11 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
   - They met in a pitch-dark sauna, so he never saw the buyer's face.
   - He remembers the man counting the money twice, out loud, in German.
   - The script keeps it so: the rumour came from the courier at Vivi's club, never from the Berlin hotel, or nobody would have had to pay for it.
-- **Tonight:** he paid you to leave the key board open during the drill. Then he went through the lockers and took Attila's poem from Vivi's, thinking it was a dead drop.
+- **Tonight:** he paid you to leave the key board open during the drill. Then he went through the lockers and took Tommy's poem from Vivi's, thinking it was a dead drop.
 - **His tells:**
   - a towel embroidered with the crest of a Berlin hotel
   - a November sunburn from the hotel's sun lamp
-- **After the murder:** when he realises his tip killed Attila, he hides. He's a coward, not a monster, and becomes a reluctant source.
+- **After the murder:** when he realises his tip killed Tommy, he hides. He's a coward, not a monster, and becomes a reluctant source.
 
 ### Else-Marie Bakke, under the deck
 
@@ -166,28 +166,28 @@ He was called Andreas at first. `src/renamed.ts` keeps nights that were saved th
 
 ## What really happened
 
-| Time       | Event                                                                                                                                                                                                                                                                                                                                     |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 16:00      | You light the stove.                                                                                                                                                                                                                                                                                                                      |
-| 18:00      | The bathhouse opens.                                                                                                                                                                                                                                                                                                                      |
-| 18:30      | Kallfors gives you a krona: every lamp on the pontoon off until 21:50, strictly.                                                                                                                                                                                                                                                          |
-| 19:00      | Attila arrives with your bun and says your name. Three ladles.                                                                                                                                                                                                                                                                            |
-| 19:20      | Kullberg tips you to leave the key board open during the drill.                                                                                                                                                                                                                                                                           |
-| 19:40      | Pertti tips you to keep everyone else out of the sauna from 21:30.                                                                                                                                                                                                                                                                        |
-| 20:30      | Vivi corners Attila in the changing room: "Stop following me."                                                                                                                                                                                                                                                                            |
-| 21:00      | You scrape the deck clean. Agda knits on the deck, watching the bay. Kallfors watches Attila take his three ladles and makes up his mind. You see to the guests before the drill, and wipe Attila's glasses.                                                                                                                              |
-| 21:28      | Kallfors writes in the ledger: "21:45 Övning genomförd. Allt i ordning." (Drill complete. All in order.)                                                                                                                                                                                                                                  |
-| 21:30      | Sirens. Every light goes out. Pertti and Vivi are in the black sauna. Kullberg is at the lockers. Agda is at the far corner of the deck with her blue lamp. Else-Marie is under the deck. You are in the woodshed, stoking.                                                                                                               |
-| 21:33      | Kallfors goes to the cooling room: "Herr Empsson. Society business. A word outside." Attila follows. He always follows the rules, but Kallfors hurries him past the clog rack, so he goes barefoot.                                                                                                                                       |
-| 21:36      | At the ladder: "Who do you report to?" "I'm a bookkeeper." Gunde hisses at the clogs.                                                                                                                                                                                                                                                     |
-| 21:40      | "I'm telling the keeper about this." Kallfors pushes him through the thin ice and holds him under. Attila gets out one word: your name. If you open the woodshed door, there's only darkness and Agda's voice: "Just someone taking a dip, dear. Back inside before you freeze." If you stay, you hear her pass the door saying the same. |
-| 21:42      | Kallfors walks back to the changing room, dries his feet and sits by the ledger in the dark.                                                                                                                                                                                                                                              |
-| 21:45      | The drill ends and the city lights come back. The pontoon stays dark, because you keep it dark.                                                                                                                                                                                                                                           |
-| 21:50      | Lights on. Attila is under the ice edge beside the ladder, out of sight.                                                                                                                                                                                                                                                                  |
-| 22:00      | Closing. Attila's clothes are still in locker 7. You go looking.                                                                                                                                                                                                                                                                          |
-| 22:05      | You find him, alone, by the light of your lamp, and see the prints before anyone else tramples the deck.                                                                                                                                                                                                                                  |
-| 22:10      | Kallfors takes charge: "A terrible accident. He fainted after the sauna and fell in. Nobody leaves until the police arrive." The bridge is open for a ship stuck in the ice, and the police say they'll come at dawn.                                                                                                                     |
-| 22:10–dawn | The pontoon is cut off for the night. The only warm room is the sauna.                                                                                                                                                                                                                                                                    |
+| Time       | Event                                                                                                                                                                                                                                                                                                                                    |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 16:00      | You light the stove.                                                                                                                                                                                                                                                                                                                     |
+| 18:00      | The bathhouse opens.                                                                                                                                                                                                                                                                                                                     |
+| 18:30      | Kallfors gives you a krona: every lamp on the pontoon off until 21:50, strictly.                                                                                                                                                                                                                                                         |
+| 19:00      | Tommy arrives with your bun and says your name. Three ladles.                                                                                                                                                                                                                                                                            |
+| 19:20      | Kullberg tips you to leave the key board open during the drill.                                                                                                                                                                                                                                                                          |
+| 19:40      | Pertti tips you to keep everyone else out of the sauna from 21:30.                                                                                                                                                                                                                                                                       |
+| 20:30      | Vivi corners Tommy in the changing room: "Stop following me."                                                                                                                                                                                                                                                                            |
+| 21:00      | You scrape the deck clean. Agda knits on the deck, watching the bay. Kallfors watches Tommy take his three ladles and makes up his mind. You see to the guests before the drill, and wipe Tommy's glasses.                                                                                                                               |
+| 21:28      | Kallfors writes in the ledger: "21:45 Övning genomförd. Allt i ordning." (Drill complete. All in order.)                                                                                                                                                                                                                                 |
+| 21:30      | Sirens. Every light goes out. Pertti and Vivi are in the black sauna. Kullberg is at the lockers. Agda is at the far corner of the deck with her blue lamp. Else-Marie is under the deck. You are in the woodshed, stoking.                                                                                                              |
+| 21:33      | Kallfors goes to the cooling room: "Herr Empsson. Society business. A word outside." Tommy follows. He always follows the rules, but Kallfors hurries him past the clog rack, so he goes barefoot.                                                                                                                                       |
+| 21:36      | At the ladder: "Who do you report to?" "I'm a bookkeeper." Gunde hisses at the clogs.                                                                                                                                                                                                                                                    |
+| 21:40      | "I'm telling the keeper about this." Kallfors pushes him through the thin ice and holds him under. Tommy gets out one word: your name. If you open the woodshed door, there's only darkness and Agda's voice: "Just someone taking a dip, dear. Back inside before you freeze." If you stay, you hear her pass the door saying the same. |
+| 21:42      | Kallfors walks back to the changing room, dries his feet and sits by the ledger in the dark.                                                                                                                                                                                                                                             |
+| 21:45      | The drill ends and the city lights come back. The pontoon stays dark, because you keep it dark.                                                                                                                                                                                                                                          |
+| 21:50      | Lights on. Tommy is under the ice edge beside the ladder, out of sight.                                                                                                                                                                                                                                                                  |
+| 22:00      | Closing. Tommy's clothes are still in locker 7. You go looking.                                                                                                                                                                                                                                                                          |
+| 22:05      | You find him, alone, by the light of your lamp, and see the prints before anyone else tramples the deck.                                                                                                                                                                                                                                 |
+| 22:10      | Kallfors takes charge: "A terrible accident. He fainted after the sauna and fell in. Nobody leaves until the police arrive." The bridge is open for a ship stuck in the ice, and the police say they'll come at dawn.                                                                                                                    |
+| 22:10–dawn | The pontoon is cut off for the night. The only warm room is the sauna.                                                                                                                                                                                                                                                                   |
 
 ## The dark fifteen minutes
 
@@ -208,9 +208,9 @@ Each time you place someone, their part of the dark lights up. The last part to 
 | Clue                                                                  | Where you find it                                                                   | What it proves                                                                                                                    |
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | "Tre skopor, inte fler"                                               | Prologue: you ask before you throw                                                  | Later: it's Eisvogel's countersign. Who built a code on his habit?                                                                |
-| Attila never swims                                                    | Prologue joke; Agda and Vivi in round 1                                             | He didn't go to the ladder on his own. Someone took him.                                                                          |
+| Tommy never swims                                                     | Prologue joke; Agda and Vivi in round 1                                             | He didn't go to the ladder on his own. Someone took him.                                                                          |
 | Frozen footprints: two sets to the ladder, one back                   | You see them at 22:05, alone with your lamp; you work out what they mean in round 1 | The deck was scraped at 21:00, so two people went to the ladder after that, and only one came back.                               |
-| A four-toed left foot                                                 | The prints, plus "nine toes" from the prologue                                      | One set is Attila.                                                                                                                |
+| A four-toed left foot                                                 | The prints, plus "nine toes" from the prologue                                      | One set is Tommy.                                                                                                                 |
 | Clog prints, size 46                                                  | The prints and the clog rack, where sizes are painted on the soles                  | Kallfors wears 46, but Kullberg borrowed a pair that was far too big. The rack settles whose they are.                            |
 | Gunde hisses only at clogs                                            | Prologue; the hiss in the dark at 21:36                                             | Someone in clogs was on the deck during the drill.                                                                                |
 | Kallfors's alibi: he wrote the ledger in the changing room at 21:45   | His statement, round 2                                                              | Until 21:50 the changing room was pitch black, because you made it so. Nobody writes a neat line in the dark. He wrote it before. |
@@ -218,43 +218,43 @@ Each time you place someone, their part of the dark lights up. The last part to 
 | The "sledding" scar                                                   | Observing Kallfors; Kullberg knows legation men with the same scar                  | A German student fencing scar. He lied.                                                                                           |
 | Germlish under heat                                                   | Kallfors at high heat, from round 2 on                                              | He's German.                                                                                                                      |
 | Kallfors counts out loud; the buyer counted the money twice in German | Prologue habit; Kullberg's story                                                    | Kallfors bought the tip.                                                                                                          |
-| "Ruhig, Herr Empsson"                                                 | Else-Marie, round 4                                                                 | The killer spoke German to Attila.                                                                                                |
-| The poems                                                             | Kullberg's towel, round 3                                                           | Attila was in love, not passing codes. The handwriting matches the bun paper with your name.                                      |
+| "Ruhig, Herr Empsson"                                                 | Else-Marie, round 4                                                                 | The killer spoke German to Tommy.                                                                                                 |
+| The poems                                                             | Kullberg's towel, round 3                                                           | Tommy was in love, not passing codes. The handwriting matches the bun paper with your name.                                       |
 | The Berlin hotel towel and the sunburn                                | Observing Kullberg                                                                  | He's been to Berlin. He sells to the Germans.                                                                                     |
-| Who gave Attila his rule                                              | Prologue: Attila tells you it's "Agda's rule"                                       | The code was built on a phrase Agda taught him. Only she could have chosen it.                                                    |
+| Who gave Tommy his rule                                               | Prologue: Tommy tells you it's "Agda's rule"                                        | The code was built on a phrase Agda taught him. Only she could have chosen it.                                                    |
 | Agda's scarf                                                          | Read the knit and purl as Morse, round 5                                            | "11 ÖVER" (eleven across). She's moving people tonight.                                                                           |
 | The blue light                                                        | Else-Marie saw it from the crawlspace                                               | Someone on the deck was signalling during the drill.                                                                              |
 | Rope burns on Agda's palms                                            | Observing Agda                                                                      | She rows.                                                                                                                         |
 | "Just someone taking a dip, dear"                                     | Prologue, in the dark                                                               | She was at the deck during the murder, and she sent you back.                                                                     |
-| Your name in the dark                                                 | Prologue                                                                            | Attila was calling for you.                                                                                                       |
+| Your name in the dark                                                 | Prologue                                                                            | Tommy was calling for you.                                                                                                        |
 
 ## Red herrings, and what each one really hides
 
 | Suspicious thing                                  | What it really is                       |
 | ------------------------------------------------- | --------------------------------------- |
-| Vivi threatened Attila an hour before             | She thought his poems were threats.     |
+| Vivi threatened Tommy an hour before              | She thought his poems were threats.     |
 | Pertti lies about being alone in the sauna        | He and Vivi were talking in code.       |
 | Kullberg vanishes in the night                    | He's hiding under the deck, terrified.  |
 | Water throws in a strange rhythm during the drill | Pertti and Vivi's code, not a struggle. |
-| Attila's weekly notes in a locker                 | Love poems.                             |
+| Tommy's weekly notes in a locker                  | Love poems.                             |
 | Agda knows about the poems before you find them   | She reads everyone's lockers too.       |
 
 ## How the night plays
 
 The whole story happens in one night. After the body is found, the pontoon is cut off: the bridge is open, the police are coming at dawn, and it's minus eight. The only warm room is the sauna, so every hour everyone goes back in, and you get them all on the benches together. Each hour is one chapter with one question and one revelation.
 
-**The stakes:** at dawn Kallfors, the respected chairman, will tell the police it was an accident, and every spy on the pontoon will agree, because none of them want police attention. Unless you prove otherwise by sunrise, Attila gets filed as a drunk who fell in. He didn't even drink.
+**The stakes:** at dawn Kallfors, the respected chairman, will tell the police it was an accident, and every spy on the pontoon will agree, because none of them want police attention. Unless you prove otherwise by sunrise, Tommy gets filed as a drunk who fell in. He didn't even drink.
 
 ### Cold open
 
 - **What the player does:** gives the keeper a name ("Men i natt kommer någon att ropa ditt namn"), and puts out the light at 21:30. The swan hisses, the ice cracks, and the name fills the dark. The player chooses to go out or stay, but is not told what comes of it.
-- **What it shows:** the five suspects on the benches at 23:00, with nobody in Attila's seat, and that one of them is a murderer. Then a title card: "Sju timmar tidigare. Torsdagen den 25 november 1943."
-- **Why it works:** the first thing the player does is what makes the murder possible, and at 21:30 they have to do it again, knowing what follows. When Attila says the name at 19:00, they can guess who will shout it. It works without sound.
+- **What it shows:** the five suspects on the benches at 23:00, with nobody in Tommy's seat, and that one of them is a murderer. Then a title card: "Sju timmar tidigare. Torsdagen den 25 november 1943."
+- **Why it works:** the first thing the player does is what makes the murder possible, and at 21:30 they have to do it again, knowing what follows. When Tommy says the name at 19:00, they can guess who will shout it. It works without sound.
 - **What it must not do:** say who dies, or count the first choice as the real one.
 
 ### Prologue: Torsdag (about 15–20 minutes)
 
-- **An ordinary shift, played slowly and cosily.** You light the stove, scrape the frozen prints (this teaches the deck rule), hand out ladles and take tips. Attila brings your bun and says your name. Everything in the clue map gets planted here as normal life.
+- **An ordinary shift, played slowly and cosily.** You light the stove, scrape the frozen prints (this teaches the deck rule), hand out ladles and take tips. Tommy brings your bun and says your name. Everything in the clue map gets planted here as normal life.
 - **The drill:**
   - The lights go out and the player sits through the fifteen minutes as sound, with a few lit details.
   - Your name comes out of the dark, and you choose: go and see, or stay at your post.
@@ -269,7 +269,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 - **Everyone agrees it was an accident.**
 - **What you find:**
   - The deck is trampled now, but you remember what you saw at 22:05: two sets of prints out to the ladder, one set back, one of them four-toed. You scraped the deck at 21:00, so they're new.
-  - Agda tells you Attila never swam.
+  - Agda tells you Tommy never swam.
 - **The hook:** you say it out loud on the bench: "Someone took him to the ladder." Silence. Then Kallfors: "That is a serious thing to say, keeper. Remember who pays you."
 
 ### Round 2, 00:00: Alla ljuger (Everyone lies)
@@ -285,7 +285,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 
 - **The poems turn up in Kullberg's towel.**
 - **You read one aloud in the sauna.** It's terrible, and it's lovely. Vivi, the only person who could have answered it, hears it properly for the first time.
-- **The midpoint turn:** the handwriting matches your bun paper. Attila wasn't a spy. Then why kill him?
+- **The midpoint turn:** the handwriting matches your bun paper. Tommy wasn't a spy. Then why kill him?
 - **The hook:** Kullberg goes grey and leaves the bench.
 
 ### Round 4, 02:00: Den försvunne (The vanished man)
@@ -302,13 +302,13 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 
 - **The question:** who built a code on a harmless man's habit?
 - **You turn the etiquette into a weapon.** You've learned the sign, so you ask "Får jag kasta på?" and listen to how each person answers.
-- **You remember whose rule it was.** Attila told you in the prologue: "Agda's rule." Then Agda's scarf, read as Morse: "11 ÖVER".
-- **The reveal is a quiet scene on the ice.** Agda: "I've moved forty-eight people this year. Tonight eleven more crossed the bay while that man was busy with poor Attila. I'm sorry, dear. I'd do it again."
+- **You remember whose rule it was.** Tommy told you in the prologue: "Agda's rule." Then Agda's scarf, read as Morse: "11 ÖVER".
+- **The reveal is a quiet scene on the ice.** Agda: "I've moved forty-eight people this year. Tonight eleven more crossed the bay while that man was busy with poor Tommy. I'm sorry, dear. I'd do it again."
 - **The second reveal:** she was the voice that sent you back inside.
 
 ### Round 6, 05:00: Ordnung
 
-- **The timeline is almost complete.** Only one gap is left: who walked Attila out.
+- **The timeline is almost complete.** Only one gap is left: who walked Tommy out.
 - **The pieces:** the clogs, the size 46, the ledger written in darkness you created, the scar, the counting.
 - **Then you have to place yourself:** the krona, the lamp kept off until 21:50, your name in the dark. Whether you went towards the voice or stayed, you did not come, and the lines about it say so ("kom du inte") to be true on both paths.
 
@@ -343,7 +343,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 
 ### Principles
 
-1. **Make the player love Attila first.** The prologue is slow and cosy on purpose. He's the warm constant, and he's the only one who sees you.
+1. **Make the player love Tommy first.** The prologue is slow and cosy on purpose. He's the warm constant, and he's the only one who sees you.
 2. **Play fair.** Every clue appears before it's needed, and the player can always make the deduction a beat before the keeper says it. The game never hides anything the keeper knows.
 3. **Let the player do the deducing.** Every reveal needs the player to put two things together. The game confirms; it doesn't tell.
 4. **One thing at a time.** Each hour has one question and one answer (carried over from the plunge prototype).
@@ -351,9 +351,9 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 
 - **Timed by hand.** The biggest lines have marks for a silence (‖) and for being said slowly (~), in both languages. See `src/delivery.ts`. Keep them few.
 
-6. **Liars are loud and the truth is quiet.** Contradictions get the jarring cut-ins. The two biggest reveals, Attila's poems and Agda on the ice, get silence.
-7. **Guard the name.** Nobody but Attila says the keeper's name until the epilogue.
-8. **What is set up is used.** The last thing Attila says to you is "Vi ses när det blir ljust igen". "En badmästare ser allt men säger inget" comes back when you accuse Kallfors, and at dawn you throw with Attila's own ladle.
+6. **Liars are loud and the truth is quiet.** Contradictions get the jarring cut-ins. The two biggest reveals, Tommy's poems and Agda on the ice, get silence.
+7. **Guard the name.** Nobody but Tommy says the keeper's name until the epilogue.
+8. **What is set up is used.** The last thing Tommy says to you is "Vi ses när det blir ljust igen". "En badmästare ser allt men säger inget" comes back when you accuse Kallfors, and at dawn you throw with Tommy's own ladle.
 9. **Kallfors never learns who Eisvogel is unless you tell him.** He can sneer at Agda's ages, never at her lamp.
 10. **Thoughts are the keeper's own, in "jag".** Narration and the notebook say "du".
 11. **A line about the past is true on every path,** or it is only said on the path where it is true. End-card lines most of all.
@@ -436,13 +436,13 @@ The whole night is playable on the index page.
   - `shots.ts`: the scenes before the end card, and what is seen in them
   - `story.ts`: the runtime, which shows all of it
   - `art.ts`: the closeups
-- **Listening in the dark.** During the drill the keeper listens by dragging through the dark. Every sound a puzzle needs comes through wherever they listen. Three times something faint sounds as well: whispers in the sauna, a sneeze under the floor or paper in a locker, oars far out or Attila saying he is a bookkeeper. Of those that sound together, only one can be caught. They can contradict a testimony but are never needed.
+- **Listening in the dark.** During the drill the keeper listens by dragging through the dark. Every sound a puzzle needs comes through wherever they listen. Three times something faint sounds as well: whispers in the sauna, a sneeze under the floor or paper in a locker, oars far out or Tommy saying he is a bookkeeper. Of those that sound together, only one can be caught. They can contradict a testimony but are never needed.
 - **The notebook ("förklädet")** holds items, notes, deductions and the sounds from the dark. Entries arrive as toasts. Each has a short title, and a tap shows the rest. They are sorted under open questions such as "Vad hände vid stegen?", one open at a time. Deductions come first, and the clues that a deduction has used up are put away under "Avklarat".
 - **Planting:** every clue a later deduction or cross-examination needs is planted on the prologue's main path, not only behind optional taps. In the prologue, facts from dialogue go into the notebook quietly; only things you're handed and things you choose to look at get a toast. If a clue is ever missing, the keeper remembers it ("Du minns: …") so the game can't get stuck.
 - **Pacing:** no more than about eight lines, or 45 seconds of reading, in a row without something to do. Chapter VI is a hub of four places in any order, then the deck.
 - **Cross-examination:** a testimony loops statement by statement. "Det stämmer inte!" opens the notebook to pick what contradicts it. A hit that breaks the testimony gets the "NU LJUGER DU!" cut-in. A miss gets a rebuff and then a hint that names more each time; the third miss ends the testimony (see The branches).
 - **Deductions:** most ask for two entries that belong together, and a matching pair gives a new deduction. The rest are asked in the way that fits the question: point out a person, set the hands of a clock, throw Morse with the ladle or place people in the dark.
-- **Motives:** everyone but Agda has a reason to want Attila gone, planted before the drill: he counted Pertti's throws, asked Kullberg about 500 kronor and frightened Vivi. Agda has left prints at the ladder. At 23:00 the keeper says whom they suspect.
+- **Motives:** everyone but Agda has a reason to want Tommy gone, planted before the drill: he counted Pertti's throws, asked Kullberg about 500 kronor and frightened Vivi. Agda has left prints at the ladder. At 23:00 the keeper says whom they suspect.
 - **Help:** "Tänk efter" is there in every cross-examination and deduction. The first press gives a hint, the second points out the false statement and leaves a handful of entries to pick from, and the third picks the right ones. It never counts as a miss and never adds doubt. It lights up after two misses.
 - **Difficulty:** one, two or three ladles, chosen on the title screen or in the menu, also in the middle of a night. The story, the clues and the endings are the same.
   - **One:** only a handful of entries to pick from, with the hint shown. Once everyone has been heard, the liar sweats. Wrong guesses cost nothing.

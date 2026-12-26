@@ -206,7 +206,7 @@ test("thinking it over leads to the answer, and survives a reload", async ({
   await think.click()
   await expect(think).toBeHidden()
   await join.click()
-  await expect(page.locator("[data-text]")).toContainText("Det var Attila")
+  await expect(page.locator("[data-text]")).toContainText("Det var Tommy")
   expect((await saved(page)).flags.doubt).toBeUndefined()
 })
 
@@ -220,7 +220,7 @@ test("the apron is sorted by question, for reading and for picking", async ({
   const clue = (id: string) => page.locator(`[data-entry="${id}"]`)
 
   await page.getByRole("button", { name: /Förklädet/ }).click()
-  await section("attila").locator("summary").click()
+  await section("tommy").locator("summary").click()
   await expect(page.locator(".book-section[open]")).toHaveCount(1)
   await expect(clue("neverSwims").locator(".book-text")).toBeHidden()
   await clue("neverSwims").click()
@@ -230,13 +230,13 @@ test("the apron is sorted by question, for reading and for picking", async ({
   await page.locator("[data-done]").click()
   await tapOn(page, ".choices .think")
   await page.getByRole("button", { name: "Det stämmer inte!" }).click()
-  await expect(section("attila")).toHaveAttribute("open")
+  await expect(section("tommy")).toHaveAttribute("open")
   await clue("neverSwims").click()
-  await expect(section("attila").locator(".book-count")).toHaveText("1 vald")
+  await expect(section("tommy").locator(".book-count")).toHaveText("1 vald")
   await section("dark").locator("summary").click()
   await clue("d2135").click()
   await expect(page.locator('[data-entry][aria-pressed="true"]')).toHaveCount(1)
-  await expect(section("attila").locator(".book-count")).not.toContainText(
+  await expect(section("tommy").locator(".book-count")).not.toContainText(
     "vald",
   )
   await expect(
@@ -291,7 +291,7 @@ test("clues are held up in the places they are asked for", async ({ page }) => {
   await expect(join).toBeDisabled()
   await pick("nineToes")
   await join.click()
-  await expect(page.locator("[data-text]")).toContainText("Det var Attila")
+  await expect(page.locator("[data-text]")).toContainText("Det var Tommy")
 })
 
 test("a tip points at the heat, when it comes up and when it can be raised", async ({
@@ -328,17 +328,17 @@ test("someone who shares a name with a guest is told apart from them", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
-  await page.goto("/?from=19:00&name=Attila")
+  await page.goto("/?from=19:00&name=Tommy")
   const text = page.locator("[data-text]")
   const name = page.locator("[data-name]")
   await expect(async () => {
-    if (!(await text.textContent())?.includes("Attila och Attila"))
+    if (!(await text.textContent())?.includes("Tommy och Tommy"))
       await page.locator("[data-panel]").click({ timeout: 500 })
-    await expect(text).toContainText("Attila och Attila", { timeout: 50 })
+    await expect(text).toContainText("Tommy och Tommy", { timeout: 50 })
   }).toPass({ intervals: [50], timeout: 30_000 })
-  await expect(name).toHaveText("Attila")
+  await expect(name).toHaveText("Tommy")
 
-  await page.goto("/?from=22:00&name=Attila&auto&speed=12")
+  await page.goto("/?from=22:00&name=Tommy&auto&speed=12")
   const lines = () =>
     page.evaluate(() =>
       (
@@ -362,7 +362,7 @@ test("a regular is greeted in their own way by everyone on the deck", async ({
   const text = page.locator("[data-text]")
   const name = page.locator("[data-name]")
   for (const [who, line] of [
-    ["Attila", "Dobro veče! Baš mi je drago što te vidim!"],
+    ["Tommy", "Dobro veče! Baš mi je drago što te vidim!"],
     ["Agda", "Dobro nam došla, zvijezdo naša!"],
     ["Kallfors", "Jedan, dva, tri … Živjeli!"],
   ] as const) {
@@ -997,7 +997,7 @@ test("lines can be read again, and coming back tells what has happened", async (
   await page.goto("/")
   await page.getByRole("button", { name: /Fortsätt/ }).click()
   await expect(page.locator(".said p")).toHaveCount(3)
-  await expect(page.locator(".said")).toContainText("Attila Empsson")
+  await expect(page.locator(".said")).toContainText("Tommy Empsson")
   await page.getByRole("button", { exact: true, name: "Fortsätt" }).click()
   await expect(page.locator(".said")).toBeHidden()
   await expect(page.locator("[data-screen]")).toBeHidden()
@@ -1640,7 +1640,7 @@ test("the start screens fit, and leave the sauna in view", async ({ page }) => {
             const over = [".start-title", ".start-dock"].map((selector) =>
               document.querySelector(selector)!.getBoundingClientRect(),
             )
-            return ["attila", "pertti", "vivi", "kullberg"].filter((id) => {
+            return ["tommy", "pertti", "vivi", "kullberg"].filter((id) => {
               const { x, y } = scene.anchor(id)
               const at = scene.project(x, y + 12)
               const left = canvas.left + at.x * canvas.width
@@ -2395,13 +2395,13 @@ test("the keeper sees to the guests while they are all alive", async ({
   page,
 }) => {
   await page.goto("/?from=21:00&speed=4")
-  const attila = page.getByRole("button", { name: "Se till Attila" })
-  await playOn(page, ".choices button:has-text('Se till Attila')")
-  await attila.click()
+  const tommy = page.getByRole("button", { name: "Se till Tommy" })
+  await playOn(page, ".choices button:has-text('Se till Tommy')")
+  await tommy.click()
   await page.getByRole("button", { name: "Torka av" }).click()
   await expect(page.locator(".ladles")).toContainText("på förklädet")
   await playOn(page, ".choices button:has-text('Se till Pertti')")
-  await expect(attila).toHaveCount(0)
+  await expect(tommy).toHaveCount(0)
   // The rest can wait.
   await page.getByRole("button", { name: "Gå vidare" }).click()
   await playOn(page, "[data-text]:has-text('loggbok')")

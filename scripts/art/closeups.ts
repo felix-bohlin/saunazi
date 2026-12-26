@@ -213,7 +213,7 @@ const FOOT = [
   "........55........................",
 ]
 
-/** Attila's left foot. The gap is where he lost a toe to a skate. */
+/** Tommy's left foot. The gap is where he lost a toe to a skate. */
 const LOST = "3"
 
 /** A bare foot, with its top left at a point. A right one is turned over. */
@@ -608,7 +608,7 @@ const doodle = (c: Canvas, x: number, y: number) =>
     { "#": INK.deep, o: INK.trace },
   )
 
-/** What Attila wrote, as it lay folded in a towel. */
+/** What Tommy wrote, as it lay folded in a towel. */
 const poem = picture(232, 206, (c) => {
   const random = rng(9)
   // Terry cloth: loops in rows, and the stripe along its edge.
@@ -999,7 +999,7 @@ const clogs = picture(176, 116, (c) => {
     sparkle(c, x, y)
 })
 
-/** Attila's glasses and what is behind them. */
+/** Tommy's glasses and what is behind them. */
 const glasses = picture(132, 72, (c) => {
   const [skin, shade, deep] = ["#f6d6ba", "#e6b796", "#c78f70"]
   c.rect(0, 0, 132, 72, skin)

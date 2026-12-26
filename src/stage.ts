@@ -93,7 +93,7 @@ export type Setting = {
 
 const CAST: Cast[] = [
   "agda",
-  "attila",
+  "tommy",
   "kallfors",
   "elseMarie",
   "kullberg",
@@ -232,7 +232,7 @@ export const backdrop = (ctx: Ctx) => {
     keeper: SPOT.stove,
     people: {
       agda: upper(4),
-      attila: upper(2),
+      tommy: upper(2),
       kullberg: lower(3),
       pertti: upper(0),
       vivi: lower(1),

@@ -4,7 +4,7 @@ import { measure, runs, write, type Hand } from "./pen.ts"
 import { print } from "./type.ts"
 
 /** Neat and quick, and the same on the bun paper as in the poem. */
-const ATTILA: Hand = { lean: 0.36, nib: [0.75, 1.3], wide: 1 }
+const TOMMY: Hand = { lean: 0.36, nib: [0.75, 1.3], wide: 1 }
 /** Upright and narrow, by someone who keeps to the lines. */
 const KALLFORS: Hand = { lean: 0.08, nib: [0.8, 1.2], wide: 0.86 }
 
@@ -87,7 +87,7 @@ const fitted = (text: string, size: number, room: number, hand: Hand) =>
 const large = (hand: Hand): Hand => ({ ...hand, nib: [1, 2.5] })
 
 export const bun = (name: string) => {
-  const hand = large(ATTILA)
+  const hand = large(TOMMY)
   const size = fitted(name, 11, 106, hand)
   const x = Math.round(88 - widthOf(name, size, hand) / 2 - size * 0.3)
   return card(
@@ -183,16 +183,16 @@ export const poem = () =>
     "poem",
     [232, 206],
     t("En dikt i prydlig handstil"),
-    byHand(t("Till fröken S."), 20, 32, 7.2, { ...ATTILA, nib: [0.8, 1.7] }) +
+    byHand(t("Till fröken S."), 20, 32, 7.2, { ...TOMMY, nib: [0.8, 1.7] }) +
       POEM_LINES.map((line, index) =>
-        byHand(line, 28, 52 + index * 16.5, 6, ATTILA),
+        byHand(line, 28, 52 + index * 16.5, 6, TOMMY),
       ).join(""),
   )
 
 /** Lines in red pencil that show how much a word leans, and how evenly. */
 const guides = (x: number, y: number, size: number, width: number) => {
   const pixels = new Set<string>()
-  const { lean } = ATTILA
+  const { lean } = TOMMY
   for (let from = 0; from <= width; from += 12)
     for (let up = -12; up <= 26; up++)
       if (up % 4 !== 3)
@@ -208,7 +208,7 @@ const guides = (x: number, y: number, size: number, width: number) => {
 }
 
 export const hands = (name: string) => {
-  const hand = large(ATTILA)
+  const hand = large(TOMMY)
   const other = t("fröken S.")
   const sample = (text: string, middle: number) => {
     const size = fitted(text, 9, 82, hand)
@@ -300,11 +300,11 @@ export const clogs = card(
   t("Ett par träskor med is i sulorna, storlek 46"),
 )
 
-/** What is behind the steam on Attila's glasses. */
+/** What is behind the steam on Tommy's glasses. */
 export const glasses = card(
   "glasses",
   [132, 72],
-  t("Attilas runda glasögon, nära"),
+  t("Tommys runda glasögon, nära"),
 )
 
 /** The bay at midnight, with an open channel where someone has rowed. */

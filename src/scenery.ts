@@ -44,7 +44,7 @@ export const SPOT = {
   agdaCorner: { x: 378, y: FLOOR_Y },
   agdaCrate: { x: 267, y: 141 },
   agdaSwim: { x: 254, y: 167 },
-  attilaSeat: { x: 132, y: SEAT_Y[1] },
+  tommySeat: { x: 132, y: SEAT_Y[1] },
   bucket: { x: 84, y: FLOOR_Y },
   clogRack: { x: 284, y: FLOOR_Y },
   clogsInside: { x: 179, y: FLOOR_Y },

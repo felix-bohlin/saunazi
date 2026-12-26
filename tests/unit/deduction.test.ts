@@ -4,7 +4,7 @@ import type { Level } from "../../src/level.ts"
 import type { EntryId } from "../../src/notebook.ts"
 
 const BOOK: EntryId[] = [
-  "attilaToes",
+  "tommyToes",
   "bun",
   "krona",
   "printsBare",
@@ -15,7 +15,7 @@ const BOOK: EntryId[] = [
 const deduce = (level: Level) => {
   const deduction = new Deduction(
     "printsBare",
-    ["nineToes", "attilaToes"],
+    ["nineToes", "tommyToes"],
     ["raceBicycle"],
   )
   const ask = () => deduction.ask(level, BOOK)
@@ -32,12 +32,12 @@ const deduce = (level: Level) => {
 describe("Deduction", () => {
   it("takes the two halves in either order", () => {
     const right = { kind: "right" }
-    expect(deduce(3).join("printsBare", "attilaToes")).toEqual(right)
+    expect(deduce(3).join("printsBare", "tommyToes")).toEqual(right)
     expect(deduce(3).join("nineToes", "printsBare")).toEqual(right)
   })
 
   it("does not take two of the same half", () => {
-    expect(deduce(3).join("nineToes", "attilaToes").kind).toBe("same")
+    expect(deduce(3).join("nineToes", "tommyToes").kind).toBe("same")
   })
 
   it("tells when one of the two is right, but not which", () => {
@@ -48,7 +48,7 @@ describe("Deduction", () => {
 
   it("asks for what the keeper has", () => {
     expect(deduce(3).ask()).toEqual({
-      expected: ["printsBare", "attilaToes"],
+      expected: ["printsBare", "tommyToes"],
       lit: false,
     })
   })

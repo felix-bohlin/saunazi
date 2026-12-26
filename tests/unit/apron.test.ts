@@ -27,12 +27,12 @@ describe("sections", () => {
   it("puts clues away once something says it all", () => {
     const book: EntryId[] = ["printsBare", "nineToes", "printsClogs"]
     expect(under(book, "used")).toEqual([])
-    expect(under([...book, "bareAttila"], "used")).toEqual([
+    expect(under([...book, "bareTommy"], "used")).toEqual([
       "printsBare",
       "nineToes",
     ])
-    expect(under([...book, "bareAttila"], "known")).toEqual(["bareAttila"])
-    expect(under([...book, "bareAttila"], "ladder")).toEqual(["printsClogs"])
+    expect(under([...book, "bareTommy"], "known")).toEqual(["bareTommy"])
+    expect(under([...book, "bareTommy"], "ladder")).toEqual(["printsClogs"])
   })
 
   it("keeps the sounds from the dark in order", () => {

@@ -37,7 +37,7 @@ export const FACES = "faces"
 export const VIEW_WIDTH = 450
 export type Cast =
   | "agda"
-  | "attila"
+  | "tommy"
   | "kallfors"
   | "elseMarie"
   | "keeper"
@@ -313,7 +313,7 @@ const HUT = { left: 279, right: 361 }
 /** The places away from the sauna that are out in the cold. */
 const OUTDOORS: Elsewhere[] = ["bay", "ice"]
 
-/** Attila's glasses fog over, and he wipes them, as often as this. */
+/** Tommy's glasses fog over, and he wipes them, as often as this. */
 const POLISH = { every: 15, fog: 2.4, wipe: 2.2 }
 
 const SEATED: Pose[] = [
@@ -2047,11 +2047,11 @@ export class LadlesScene extends Phaser.Scene {
     return (this.time0 + seed) % (BREATH + (seed % 0.8)) > BREATH * 0.6
   }
 
-  /** Attila's glasses fog over in the heat, and he takes them off to wipe. */
+  /** Tommy's glasses fog over in the heat, and he takes them off to wipe. */
   private polishes(actor: Actor): Pose | null {
-    if (actor.look !== "attila" || actor.pose !== "sit" || !isInside(actor))
+    if (actor.look !== "tommy" || actor.pose !== "sit" || !isInside(actor))
       return null
-    if (this.still.matches || actor.acting || this.speaker === "attila")
+    if (this.still.matches || actor.acting || this.speaker === "tommy")
       return null
     const since = (this.time0 + 9) % POLISH.every
     if (since < POLISH.fog) return "fog"

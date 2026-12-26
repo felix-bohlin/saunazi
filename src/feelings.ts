@@ -42,7 +42,7 @@ export type Shape = (typeof SHAPES)[number]
 /** Whose faces there are, from the top of the sheet. */
 export const FACED = [
   "agda",
-  "attila",
+  "tommy",
   "elseMarie",
   "kallfors",
   "keeper",

@@ -247,7 +247,7 @@ export const ch1 = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Attila går aldrig ut på däcket. Han sitter alltid i omklädningsrummet och blundar när han ska svalka sig.",
+            "Tommy går aldrig ut på däcket. Han sitter alltid i omklädningsrummet och blundar när han ska svalka sig.",
             "stern",
           )
           await story.say(
@@ -388,7 +388,7 @@ export const ch1 = async (ctx: Ctx) => {
         at: 4,
         evidence: ["printsTwo", "printsClogs", "printsBare"],
         final: true,
-        hint: "Var Attila verkligen ensam där ute? Jag skrapade ju däcket klockan nio, så alla spår måste ha kommit efter det.",
+        hint: "Var Tommy verkligen ensam där ute? Jag skrapade ju däcket klockan nio, så alla spår måste ha kommit efter det.",
         run: twoPeople,
       },
       {
@@ -465,8 +465,8 @@ export const ch1 = async (ctx: Ctx) => {
   await story.deduce(
     "Vem var det som gick barfota? Välj två ledtrådar.",
     "printsBare",
-    ["nineToes", "attilaToes", "glasses", "faintBookkeeper"],
-    "bareAttila",
+    ["nineToes", "tommyToes", "glasses", "faintBookkeeper"],
+    "bareTommy",
     "Den som gick barfota hade fyra tår på vänsterfoten. Vem här saknar en tå?",
   )
   await story.deduce(
@@ -503,7 +503,7 @@ export const ch1 = async (ctx: Ctx) => {
     ["angry", "cold", "stern"],
   )
   await story.thought(
-    "Pertti blev rädd när Attila räknade hans kast. Kullberg har femhundra kronor som han inte kan förklara. Vivi hotade honom. Agda var ute vid stegen. Och direktören ville ha det mörkt.",
+    "Pertti blev rädd när Tommy räknade hans kast. Kullberg har femhundra kronor som han inte kan förklara. Vivi hotade honom. Agda var ute vid stegen. Och direktören ville ha det mörkt.",
   )
   await story.suspect("Vem tror du själv att det var?")
   void story.walk("kallfors", floor(300))
@@ -683,11 +683,11 @@ export const ch2 = async (ctx: Ctx) => {
     [
       {
         at: 0,
-        evidence: ["attilaCounts"],
+        evidence: ["tommyCounts"],
         run: async () => {
           await story.say(
             "keeper",
-            "Attila hade räknat dina kast. Du sa åt honom att låta bli.",
+            "Tommy hade räknat dina kast. Du sa åt honom att låta bli.",
             "stern",
           )
           await story.say("pertti", "Ja.", "uneasy")
@@ -750,7 +750,7 @@ export const ch2 = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Attila skötte dina böcker. Han hade frågat om femhundra kronor.",
+            "Tommy skötte dina böcker. Han hade frågat om femhundra kronor.",
             "stern",
           )
           await story.say(
@@ -1226,15 +1226,15 @@ export const ch3 = async (ctx: Ctx) => {
     "Vem har skrivit dikten? Välj två ledtrådar.",
     "poem",
     "bun",
-    "poemsAttila",
+    "poemsTommy",
     "Titta på handstilen. Var brukar du se den varje torsdag?",
   )
   await story.closeup(
     hands(story.name),
-    "Handstilen lutar likadant och har samma öglor. Det är Attila som har skrivit båda.",
+    "Handstilen lutar likadant och har samma öglor. Det är Tommy som har skrivit båda.",
   )
   await story.thought(
-    "Attila var ingen spion. Han var bara kär. Varför skulle någon vilja döda honom?",
+    "Tommy var ingen spion. Han var bara kär. Varför skulle någon vilja döda honom?",
   )
   await hideFace(scene, false)
   await story.say(
@@ -1243,7 +1243,7 @@ export const ch3 = async (ctx: Ctx) => {
     ["thoughtful", "sad"],
   )
   await story.say("pertti", "Cykel.", "sad")
-  await story.narrate("”Stackars Attila”, säger Agda tyst för sig själv.")
+  await story.narrate("”Stackars Tommy”, säger Agda tyst för sig själv.")
   story.music("night")
   await story.say("keeper", "Var fick du tag på dikten, Kullberg?", "stern")
   await story.testimony(
@@ -1313,7 +1313,7 @@ export const ch3 = async (ctx: Ctx) => {
     [
       {
         at: 0,
-        evidence: ["poemsVivi", "poem", "poemsAttila"],
+        evidence: ["poemsVivi", "poem", "poemsTommy"],
         run: async () => {
           await story.say(
             "keeper",

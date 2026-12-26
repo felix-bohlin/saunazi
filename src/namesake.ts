@@ -3,7 +3,7 @@ import type { Remark } from "./story.ts"
 /** Everyone and everything in the story that a keeper can be named after. */
 const NAMES = {
   agda: ["agda", "wallin"],
-  attila: ["attila", "empsson"],
+  tommy: ["tommy", "empsson"],
   eisvogel: ["eisvogel"],
   elseMarie: ["elsemarie", "bakke"],
   gunde: ["gunde"],
@@ -42,7 +42,7 @@ const MISSED = "Ingen har sagt det namnet högt här inne på en hel vecka."
 const YOURS = "Det låter mycket bättre när det är ditt."
 
 /**
- * What is said of it, and when. Only Attila knows the keeper's name, so the
+ * What is said of it, and when. Only Tommy knows the keeper's name, so the
  * others say nothing of it until the night is over. Nothing here may give
  * away what the keeper does not know yet.
  */
@@ -50,7 +50,7 @@ const REMARKS = {
   /** The last Thursday, when Agda says it. */
   agdaSaysIt: {
     agda: "Hon smakar på det. Det är länge sedan hon hade någon att dela det med.",
-    attila: MISSED,
+    tommy: MISSED,
     kallfors: YOURS,
   },
   /** When it is said for the first time by the one who has it too. */
@@ -62,11 +62,11 @@ const REMARKS = {
     kaltfuss: "Det är vad jag heter också. Jag tror att jag byter.",
     kling: "Han heter som jag. Men en badmästare ser allt och säger inget.",
   },
-  /** Attila says good evening, as he has every Thursday. */
+  /** Tommy says good evening, as he has every Thursday. */
   greeting: {
     agda: "Vet Agda om att ni heter likadant? Säg inget, för då vill hon säkert att du ska bada också.",
-    attila:
-      "Attila och Attila. Efter sex år tycker jag fortfarande att det är lite roligt.",
+    tommy:
+      "Tommy och Tommy. Efter sex år tycker jag fortfarande att det är lite roligt.",
     gunde:
       "Den andra Gunde väste åt mig på landgången. Du är mycket trevligare.",
     kallfors:
@@ -77,20 +77,20 @@ const REMARKS = {
       "Pertti heter ju också så. Men det har jag bara hört honom säga en gång.",
     vivi: "Det är ett så fint namn. Jag vet, det säger jag varje torsdag.",
   },
-  /** The keeper has called for Attila at the ladder. */
+  /** The keeper has called for Tommy at the ladder. */
   called: {
-    attila: "Det är mitt namn också. Nu är det bara jag som svarar på det.",
+    tommy: "Det är mitt namn också. Nu är det bara jag som svarar på det.",
   },
   /** The last Thursday, when Pertti says it. */
   perttiSaysIt: {
-    attila: MISSED,
+    tommy: MISSED,
     kallfors: YOURS,
     pertti: "Han menar dig, inte sig själv.",
   },
   /** Someone shouts it in the dark. */
   shout: {
     agda: MINE_TOO,
-    attila: MINE_TOO,
+    tommy: MINE_TOO,
     gunde:
       "Det är mitt namn. Svanen heter också så, men honom är det ingen som ropar på.",
     kallfors: MINE_TOO,
@@ -100,7 +100,7 @@ const REMARKS = {
   },
   /** Kling reads it where the keeper has signed. */
   signed: {
-    attila: "Jaså, ni heter också så.",
+    tommy: "Jaså, ni heter också så.",
     kallfors: "Ni är väl inte släkt?",
     kling: "Kling? Det är ju jag som heter Kling.",
   },
@@ -123,7 +123,7 @@ export const introduced = (id: Namesake, name: string) =>
 /** The guests, whose names stand beside the keeper's own. */
 const LISTED = new Set<Namesake | undefined>([
   "agda",
-  "attila",
+  "tommy",
   "elseMarie",
   "gunde",
   "kallfors",
@@ -138,7 +138,7 @@ export const mistakable = (name: string) => LISTED.has(namesake(name))
 
 /**
  * Regulars who are not in the story, and what those on the deck say when they
- * come at seven. Only Attila knows their names, so the others never say them.
+ * come at seven. Only Tommy knows their names, so the others never say them.
  */
 const REGULARS: { lines: Remark[]; names: string[] }[] = [
   {
@@ -146,7 +146,7 @@ const REGULARS: { lines: Remark[]; names: string[] }[] = [
       {
         feeling: ["thoughtful", "sad"],
         text: "Jag hörde att du har köpt en Tesla. Jag beklagar.",
-        who: "attila",
+        who: "tommy",
       },
       { feeling: "doubtful", text: "Med flit, lilla vän?", who: "agda" },
       {
@@ -162,7 +162,7 @@ const REGULARS: { lines: Remark[]; names: string[] }[] = [
       {
         feeling: "happy",
         text: "Vilken stilig karl du är gift med! Bra valt.",
-        who: "attila",
+        who: "tommy",
       },
       {
         feeling: "sly",
@@ -182,7 +182,7 @@ const REGULARS: { lines: Remark[]; names: string[] }[] = [
       {
         feeling: ["warm", "sad"],
         text: "Hur mår din hund? Är den fortfarande deprimerad?",
-        who: "attila",
+        who: "tommy",
       },
       {
         feeling: ["sad", "warm"],
@@ -202,7 +202,7 @@ const REGULARS: { lines: Remark[]; names: string[] }[] = [
       {
         feeling: "uneasy",
         text: "Snälla, ge oss inga fler gnissliga leksaker.",
-        who: "attila",
+        who: "tommy",
       },
       {
         feeling: "tired",
@@ -223,7 +223,7 @@ const REGULARS: { lines: Remark[]; names: string[] }[] = [
       {
         feeling: "happy",
         text: "Dobro veče! Baš mi je drago što te vidim!",
-        who: "attila",
+        who: "tommy",
       },
       { feeling: "warm", text: "Dobro nam došla, zvijezdo naša!", who: "agda" },
       {

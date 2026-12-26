@@ -9,9 +9,9 @@ import {
 
 describe("namesake", () => {
   it("knows a name however it is typed", () => {
-    expect(namesake("Attila")).toBe("attila")
-    expect(namesake(" ATTILA ")).toBe("attila")
-    expect(namesake("Attila Berg")).toBe("attila")
+    expect(namesake("Tommy")).toBe("tommy")
+    expect(namesake(" TOMMY ")).toBe("tommy")
+    expect(namesake("Tommy Berg")).toBe("tommy")
     expect(namesake("Mäkelä")).toBe("pertti")
     expect(namesake("Else-Marie")).toBe("elseMarie")
     expect(namesake("else marie")).toBe("elseMarie")
@@ -26,7 +26,7 @@ describe("namesake", () => {
 
 describe("remark", () => {
   it("is only for those who share the name", () => {
-    expect(remark("greeting", "Attila")).toContain("Attila och Attila")
+    expect(remark("greeting", "Tommy")).toContain("Tommy och Tommy")
     expect(remark("greeting", "Saga")).toBeUndefined()
   })
 
@@ -63,7 +63,7 @@ describe("welcome", () => {
   it("leaves everyone else alone", () => {
     for (const name of [
       "Saga",
-      "Attila",
+      "Tommy",
       "Andrea",
       "Juliana",
       "Ida-Li",
@@ -73,7 +73,7 @@ describe("welcome", () => {
       expect(welcome(name), name).toEqual([])
   })
 
-  it("has only Attila say the name", () => {
+  it("has only Tommy say the name", () => {
     for (const name of ["Andreas", "Ida", "Julia", "Ulf", "Zvjezda"])
       for (const { text } of welcome(name)) expect(text).not.toContain(name)
   })
