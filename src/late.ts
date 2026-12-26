@@ -806,11 +806,13 @@ export const ch5 = async (ctx: Ctx) => {
   else await story.wait(900)
   story.dark("city")
   await story.wait(700)
-  scene.flashBlue(SPOT.ladder.x + 54, 156, 2800)
+  scene.turn("right", "agda", "keeper")
+  scene.signalBlue(1)
   await story.narrate(
     "Långt ute på isen blinkar ett blått ljus till. Agda är nära att vinka.",
     "everyone",
   )
+  scene.setBlueLamp(false)
   if (elseMarieLocked(story.flags))
     await story.say(
       "agda",

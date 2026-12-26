@@ -443,6 +443,59 @@ for (const [flags, heading] of [
     await playAgain(page, await recorded(page))
   })
 
+test("the blue light across the bay is seen for as long as it is told of", async ({
+  page,
+}, info) => {
+  // Upright is the narrowest a phone gets, and on its side the lowest.
+  if (info.project.name === "phone")
+    await page.setViewportSize({ height: 682, width: 402 })
+  await page.goto("/?from=ch5&auto&speed=12")
+  await expect(page.locator("[data-dark]")).toBeAttached()
+  // It stops there by itself, as the line could be gone before anyone asks.
+  await page.evaluate(() => {
+    const { story } = (
+      window as unknown as {
+        ladles: { story: { auto: boolean; dark(mode: string): void } }
+      }
+    ).ladles
+    const dark = story.dark.bind(story)
+    story.dark = (mode) => {
+      if (mode === "city") story.auto = false
+      dark(mode)
+    }
+  })
+  const line = page.locator("[data-panel]")
+  await expect(line).toContainText("Agda är nära att vinka.", {
+    timeout: 50_000,
+  })
+  const seen = () =>
+    page.evaluate(() => {
+      const { game, scene } = (
+        window as unknown as {
+          ladles: {
+            game: { canvas: HTMLCanvasElement }
+            scene: {
+              blueLamp: { visible: boolean; x: number; y: number }
+              project(x: number, y: number): { x: number; y: number }
+            }
+          }
+        }
+      ).ladles
+      const { visible, x, y } = scene.blueLamp
+      const at = scene.project(x, y)
+      const box = game.canvas.getBoundingClientRect()
+      const left = box.left + at.x * box.width
+      const top = box.top + at.y * box.height
+      const panel = document
+        .querySelector("[data-panel]")!
+        .getBoundingClientRect()
+      return visible && left > 0 && left < innerWidth && top < panel.top
+    })
+  // It goes on blinking for whoever looks up from the text.
+  for (const lit of [true, false, true])
+    await expect.poll(seen, { intervals: [50] }).toBe(lit)
+})
+
 test("scenes show what happened before the end card tells it", async ({
   page,
 }, info) => {

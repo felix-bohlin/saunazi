@@ -234,8 +234,8 @@ type Ride = {
 /** How dark it gets. In the "dusk" of a memory, people can be made out. */
 const DARKNESS = { black: 1, blackout: 0.96, city: 0.9, dusk: 0.62, none: 0 }
 
-/** How large the light of Agda's lamp is. */
-const BLUE_LAMP = 0.7
+/** A blink of the light across the bay, the dark after it, and the rest. */
+const SIGNAL = { off: 0.4, on: 0.8, rest: 0.9 }
 
 const SNOWFLAKES = 46
 /** The most of them in the air at once, in the worst of the night. */
@@ -555,6 +555,8 @@ export class LadlesScene extends Phaser.Scene {
   private fish: Phaser.GameObjects.Image[] = []
   private night!: Phaser.GameObjects.Rectangle
   private blueLamp!: Phaser.GameObjects.Image
+  /** How many times the light across the bay blinks before it rests. */
+  private signal: { blinks: number; since: number } | null = null
   private ember!: Phaser.GameObjects.Image
   private manual: number | null = null
   /** Time stands still in the scene, except through `advance`. */
@@ -688,10 +690,8 @@ export class LadlesScene extends Phaser.Scene {
       .setBlendMode(Phaser.BlendModes.ADD)
       .setVisible(false)
     this.blueLamp = this.add
-      .image(SPOT.agdaCorner.x, 132, ATLAS, "glow_lamp")
+      .image(SPOT.agdaCorner.x, 132, ATLAS, "glow_blue")
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setTint(0x4a7cff)
-      .setScale(BLUE_LAMP)
       .setDepth(21)
       .setVisible(false)
     this.ember = this.add
@@ -1210,7 +1210,25 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   setBlueLamp(on: boolean) {
-    this.blueLamp.setVisible(on)
+    this.signal = null
+    this.blueLamp.setPosition(SPOT.agdaCorner.x, 132).setScale(1).setVisible(on)
+  }
+
+  /** Someone out on the bay blinks back, until the lamp is set again. */
+  signalBlue(blinks: number) {
+    this.signal = { blinks, since: this.time0 }
+    this.blueLamp.setPosition(SPOT.farLight.x, SPOT.farLight.y).setScale(1)
+    this.blinkSignal()
+  }
+
+  private blinkSignal() {
+    if (!this.signal) return
+    const { blinks, since } = this.signal
+    const each = SIGNAL.on + SIGNAL.off
+    const at = (this.time0 - since) % (blinks * each + SIGNAL.rest)
+    this.blueLamp.setVisible(
+      this.still.matches || (at < blinks * each && at % each < SIGNAL.on),
+    )
   }
 
   look(fraction: number) {
@@ -1551,15 +1569,10 @@ export class LadlesScene extends Phaser.Scene {
     }
   }
 
-  flashBlue(x: number, y: number, ms = 900, size = BLUE_LAMP) {
+  flashBlue(x: number, y: number, ms = 900, size = 1) {
     if (this.frozen) return
     this.blueLamp.setPosition(x, y).setScale(size).setVisible(true)
-    this.time.delayedCall(ms, () =>
-      this.blueLamp
-        .setVisible(false)
-        .setPosition(SPOT.agdaCorner.x, 132)
-        .setScale(BLUE_LAMP),
-    )
+    this.time.delayedCall(ms, () => this.setBlueLamp(false))
   }
 
   showTowel(at: Point | null) {
@@ -1774,6 +1787,7 @@ export class LadlesScene extends Phaser.Scene {
       if (this.pace < 1) this.updateCamera(dt * (1 - this.pace))
     }
     this.renderActors()
+    this.blinkSignal()
     this.fire.setFrame(`fire_${Math.floor(this.time0 * 8) % 3}`)
     // The hotter it is, the more the stones glow.
     this.stones.setAlpha(
