@@ -108,6 +108,7 @@ const crate = async ({ scene, story }: Ctx, agda: "gone" | "named") => {
     agda === "named"
       ? "Agda sitter på sin låda med stickningen i knät. Hon hälsar, men hon säger inte ”lilla vän”."
       : "Lådan där Agda brukade sitta är tom. Du skrapar däcket runt den ändå.",
+    "everyone",
   )
   story.closeLine()
 }
