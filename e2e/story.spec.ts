@@ -2615,7 +2615,7 @@ test("what is found does not hide who gave it", async ({ page }, info) => {
   }
 })
 
-test("Pertti's words are explained, and only counted while he speaks", async ({
+test("Pertti's words are explained, and only counted out when he says a lot", async ({
   page,
 }) => {
   await page.goto("/?from=19:40&speed=4")
@@ -2627,6 +2627,9 @@ test("Pertti's words are explained, and only counted while he speaks", async ({
   await playOn(page, "[data-text]:has-text('Släpp inte in någon')")
   await expect(count).toHaveText("Pertti: 6 ord i kväll")
   await playOn(page, "[data-text]:has-text('trycker ett finskt')")
+  await expect(count).toBeHidden()
+  // A word or two is how he always talks, so there is nothing to point out.
+  await playOn(page, "[data-text]:has-text('Räkna inte')")
   await expect(count).toBeHidden()
 })
 

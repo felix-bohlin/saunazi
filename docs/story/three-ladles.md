@@ -124,7 +124,7 @@ He was called Andreas at first, and then Attila. `src/renamed.ts` keeps nights t
 - **Who he seems to be:** a sauna purist who says about four words a night, throws water like a religious act and counts his throws under his breath.
 - **The truth:** a Finnish envoy secretly sounding out a way for Finland to leave the war. If the Germans find out, it's a disaster for him and for his country. His channel is Vivi. They talk in the dark sauna through water throws: short and long splashes, dots and dashes.
 - **Tonight:** during the drill he was in the black sauna with Vivi, throwing in code. He's terrified of Kallfors, so he's the first to insist it was an accident.
-- **Running gag:** a count of Pertti's words. "Pertti has said thirty words tonight. Something is very wrong."
+- **Running gag:** a count of Pertti's words. "Pertti has said thirty words tonight. Something is very wrong." It only shows when he says more than four words in one go, so that it doesn't step on the lines where a single word is the point.
 
 ### Vivi Stern, the singer
 
