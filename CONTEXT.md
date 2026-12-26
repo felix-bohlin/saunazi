@@ -91,7 +91,7 @@ Whom the keeper says at 23:00 that they believe did it. It colours the night but
 _Avoid_: Accused, culprit
 
 **Visit**:
-One opening of the page, from which the statistics are counted. Someone who comes back is a new visit.
+One opening of the page, from which the statistics are counted. Someone who comes back is a new visit, but changing language or going to the start screen is not.
 _Avoid_: User, session, player
 
 **Level**:

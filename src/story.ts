@@ -694,7 +694,9 @@ export class Story {
   readonly stats = new Stats(() => ({
     chapter: this.chapter,
     level: this.level,
-    waitingFor: this.about || this.moves.question,
+    waitingFor: this.startScreen
+      ? "the start screen"
+      : this.about || this.moves.question,
   }))
   /** What an open choice is about, when its options do not say. */
   private about = ""
@@ -767,6 +769,8 @@ export class Story {
   /** The scene that is playing, and whether it has come to its end. */
   private showing: { ended: boolean } | null = null
   private readonly clockwork: Clock
+  /** Whether the chapter that begins next is one the player had left. */
+  private resumed = false
 
   constructor(root: HTMLElement, scene: LadlesScene) {
     this.root = root
@@ -1280,8 +1284,11 @@ export class Story {
     this.chapter = chapter
     deepenMusic(DEPTHS[chapter] ?? 0)
     if (isCrossroad(chapter)) this.mark(chapter)
+    // Told first, since nothing is counted while old moves are played again.
+    if (chapter === "prologue" && !from && !this.resumed) this.stats.add("open")
+    else this.stats.chapter(this.resumed)
+    this.resumed = false
     this.moves.begin({ ...this.progress(), ...(from ? { from } : {}) })
-    this.stats.chapter(this.journal.quiet)
   }
 
   private catchingUp(on: boolean) {
@@ -1314,6 +1321,8 @@ export class Story {
     this.level = saved.moves
       ? (levelOf(saved.level) ?? OLD_LEVEL)
       : chosenLevel()
+    // Only a saved night has moves. A crossroads or a test has none.
+    this.resumed = saved.moves !== undefined
     this.moves.restore(saved)
     this.updateCount()
     $(this.root, "[data-pertti]").hidden = true
@@ -1882,7 +1891,7 @@ export class Story {
       },
     )
     $(drawer, "[data-leave]").addEventListener("click", () => {
-      location.href = location.pathname
+      this.openAgain()
     })
     $(drawer, "[data-restart]").addEventListener("click", () => {
       drawer.close()
@@ -1908,6 +1917,11 @@ export class Story {
   /** Forgets the night, and opens the page again as if there had been none. */
   private startOver() {
     saves.forget()
+    this.openAgain()
+  }
+
+  private openAgain() {
+    this.stats.handOver()
     location.href = location.pathname
   }
 
@@ -1941,7 +1955,7 @@ export class Story {
   private switchLanguage() {
     chooseLanguage(other.id)
     if (this.root.dataset.mode === "play") saves.resumeAtOnce()
-    location.href = location.pathname
+    this.openAgain()
   }
 
   private nameOf(who: Speaker | null, kind: LineKind) {
@@ -3830,6 +3844,8 @@ export class Story {
     )
     button.removeEventListener("click", go)
     this.fadeScreen(rest)
+    // The night has been waiting behind the cover until now.
+    if (kind === "cover") this.stats.chapter(false)
   }
 
   private openScreen() {
