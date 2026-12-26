@@ -596,17 +596,6 @@ const startCard = (kind: "cover" | "menu", actions: string) =>
     <div class="start-dock">${actions}<div class="start-asides">${soundSwitch()}${otherLanguage()}</div></div>
   </div>`
 
-/** Who is in the credits: those the player meets before anything happens. */
-const CREDITED: Speaker[] = [
-  "agda",
-  "tommy",
-  "kallfors",
-  "kullberg",
-  "pertti",
-  "vivi",
-  "gunde",
-]
-
 /** How high each of them speaks, where 1 is the keeper. */
 const VOICES: Record<Speaker, number> = {
   agda: 1.18,
@@ -1767,8 +1756,7 @@ export class Story {
             menuFold(
               t("Statistik"),
               `<p>${t(COUNTED)}</p>${asksNotTo() ? `<p>${t(DECLINED)}</p>` : ""}${menuSwitch("counted", t("Dela hur det går"))}`,
-            ) +
-            menuRow("credits", t("Om spelet"), true),
+            ),
         )}
       </div>`
     // Or the next key would press the button that opened it once more.
@@ -1860,10 +1848,6 @@ export class Story {
       drawer.close()
       this.askRestart(() => this.startOver())
     })
-    $(drawer, "[data-credits]").addEventListener("click", () => {
-      drawer.close()
-      this.credits()
-    })
     $(drawer, "[data-lines]").addEventListener("click", () => {
       drawer.close()
       this.readBack()
@@ -1885,29 +1869,6 @@ export class Story {
   private startOver() {
     saves.forget()
     location.href = location.pathname
-  }
-
-  /** What the game is made of. */
-  private credits() {
-    this.open(
-      "Om spelet",
-      `<div class="credits">
-        <b class="credits-title">${t(GAME_TITLE)}</b>
-        <p>${escape(t("Ett mord på Hornstulls Bad & Bastu"))}</p>
-        <h3>${t("I bastun")}</h3>
-        <ul class="credits-cast">${CREDITED.map(
-          (id) =>
-            `<li><img alt="" src="${this.face(id)}" style="--who: ${PEOPLE[id].color}"><b>${t(PEOPLE[id].name)}</b></li>`,
-        ).join("")}</ul>
-        <p>${t("Svanen spelar sig själv.")}</p>
-        <h3>${t("Gjort med")}</h3>
-        <p>Phaser · opui</p>
-        <h3>${t("Musik")}</h3>
-        <p>VSCO 2 CE · VCSL</p>
-        <h3>${t("Typsnitt")}</h3>
-        <p>Literata · Courier Prime · Jersey 20</p>
-      </div>`,
-    )
   }
 
   /** Shows what has been said lately, with the latest at the bottom. */
@@ -4134,7 +4095,6 @@ export class Story {
         </div>
         <footer class="sheet-foot end-foot">
           <button class="ui-button ui-tonal" type="button" data-again>${t("Börja om från början")}</button>
-          <button class="ui-button ui-tonal" type="button" data-credits>${t("Om spelet")}</button>
         </footer>
       </div>`
     $(screen, "[data-heading]").textContent = t(ENDINGS[result])
@@ -4155,7 +4115,6 @@ export class Story {
       seen.length === Object.keys(ENDINGS).length
     this.showBook(screen, undefined)
     $(screen, "[data-again]").addEventListener("click", () => this.startOver())
-    $(screen, "[data-credits]").addEventListener("click", () => this.credits())
     return new Promise<Crossroad>((resolve) => {
       for (const at of CROSSROADS) {
         const row = document.createElement("p")
