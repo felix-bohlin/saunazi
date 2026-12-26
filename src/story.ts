@@ -3044,14 +3044,16 @@ export class Story {
     rest.className = "is-untyped"
     rest.textContent = text
     target.append(shown, rest)
-    let face = this.feel(page, 0)
-    /** Steps since the face changed. */
-    let worn = 0
     let pause = 0
     let silent = false
     let ticks = 0
     const beats = [...(this.beats[page] ?? [])]
     const { atOnce, tick, voiced } = typingAt(textSpeed(), this.spoken.slow)
+    // What comes at once has the face that it ends with from the start.
+    const first = atOnce ? (beats[0]?.[0] ?? text.length) - 1 : 0
+    let face = this.feel(page, first)
+    /** Steps since the face changed. */
+    let worn = 0
     if (this.clockwork.virtual || this.rushing) {
       this.stopTyping()
       return
