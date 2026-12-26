@@ -183,11 +183,15 @@ export class Canvas {
     this.data.fill(0, (y * this.width + x) * 4, (y * this.width + x) * 4 + 4)
   }
 
+  /** Whole areas are alike, which packs best without any filter. */
   png() {
     const png = new PNG({ height: this.height, width: this.width })
     png.data = Buffer.from(this.data)
-    // Patterns of dots pack best as they are, without a filter over them.
-    return PNG.sync.write(png, { deflateStrategy: 0, filterType: 0 })
+    return PNG.sync.write(png, {
+      deflateLevel: 9,
+      deflateStrategy: 0,
+      filterType: 0,
+    })
   }
 }
 
