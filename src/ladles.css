@@ -701,6 +701,114 @@ body {
   position: absolute;
 }
 
+/* Someone who turns out to be someone else, over all of the screen but the
+   clock and what is said. Every layer is cut alike. */
+.ladles-unveiled {
+  container-type: size;
+  inset: 0 calc(50% - 50vw);
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  transition: opacity 0.4s;
+  z-index: 6;
+}
+
+.ladles-unveiled[data-unveiled=""] {
+  opacity: 0;
+}
+
+/* As large as it takes to cover the screen. What a layer is moved by is in
+   parts of the picture, so it lands in the same place in all of them. */
+.ladles-unveiled > div {
+  --tall: max(100cqh, 100cqw / 1.5);
+
+  aspect-ratio: 3 / 2;
+  height: var(--tall);
+  left: calc((100cqw - var(--tall) * 1.5) * var(--across, 0.5));
+  position: absolute;
+  top: calc((100cqh - var(--tall)) * 0.58);
+}
+
+.ladles-unveiled img {
+  height: 100%;
+  image-rendering: pixelated;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.ladles-unveiled [data-layer="back"],
+.ladles-unveiled [data-layer="front"] {
+  animation: fade-in 0.5s ease-out;
+}
+
+.ladles-unveiled[data-unveiled="agda"] {
+  --across: 0.52;
+}
+
+/* A low screen has no room above a head, but there is some beside it. */
+@media (min-aspect-ratio: 3 / 2) {
+  .ladles-unveiled [data-layer="behind"] {
+    translate: -23% 21%;
+  }
+
+  .ladles-unveiled[data-unveiled="kallfors"] [data-layer="behind"] {
+    translate: 18% 15%;
+  }
+}
+
+/* What they are comes up behind them once they have been recognised. */
+.ladles-unveiled [data-layer="behind"] {
+  animation:
+    unveil 0.9s steps(6) 0.9s backwards,
+    hover 1.6s steps(1) 1.8s infinite;
+}
+
+/* The fire makes a shadow jump, and slams it up on the wall. */
+.ladles-unveiled[data-unveiled="kallfors"] [data-layer="behind"] {
+  animation:
+    loom 0.35s steps(5) 0.9s backwards,
+    flicker 1.1s steps(1) 1.3s infinite;
+}
+
+@keyframes unveil {
+  from {
+    opacity: 0;
+    transform: translateY(12%);
+  }
+}
+
+@keyframes hover {
+  50% {
+    transform: translateY(-0.5%);
+  }
+}
+
+@keyframes loom {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes flicker {
+  30% {
+    transform: translateX(0.33%);
+  }
+  55% {
+    transform: translate(-0.33%, -0.5%);
+  }
+  80% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ladles-unveiled[data-unveiled] img[data-layer] {
+    animation: none;
+  }
+}
+
 .ladles-closeup {
   /* What there is no room for goes below, and never in under the clock. */
   align-items: safe center;
@@ -1189,7 +1297,8 @@ body {
 }
 
 /* It waits until a picture has been put away. */
-.ladles:has([data-closeup]:not([hidden])) .ladles-toast {
+.ladles:has([data-closeup]:not([hidden])) .ladles-toast,
+.ladles:has([data-unveiled]:not([hidden])) .ladles-toast {
   visibility: hidden;
 }
 

@@ -186,7 +186,8 @@ export class Canvas {
   png() {
     const png = new PNG({ height: this.height, width: this.width })
     png.data = Buffer.from(this.data)
-    return PNG.sync.write(png)
+    // Patterns of dots pack best as they are, without a filter over them.
+    return PNG.sync.write(png, { deflateStrategy: 0, filterType: 0 })
   }
 }
 

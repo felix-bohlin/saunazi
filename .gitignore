@@ -16,6 +16,7 @@ public/assets/closeup-*.png
 public/assets/faces.png
 public/assets/sprites.png
 public/assets/sprites.json
+public/assets/unveiled-*.png
 *.log
 .DS_Store
 .prod.vars
