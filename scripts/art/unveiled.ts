@@ -115,41 +115,90 @@ const agda = layer((c) => {
   const [skin, shade] = look.skin
   const [fur, under] = look.hatColors
   const [suit, fold] = look.towel
-  const tuft = "#bfae98"
-  // Shoulders, and a bathing suit whatever the weather.
-  blocks(c, shade, [50, 70, 6, 30])
-  blocks(c, suit, [56, 66, 27, 34])
-  blocks(c, fold, [56, 66, 4, 34])
-  // The arm that holds up the lamp.
-  blocks(c, skin, [83, 70, 12, 8], [90, 54, 5, 18])
-  blocks(c, shade, [83, 76, 12, 2])
-  // The face.
-  blocks(c, skin, [59, 44, 22, 17])
-  blocks(c, shade, [61, 61, 18, 3], [59, 57, 2, 4])
-  blocks(c, "#fff0dc", [81, 53, 3, 3])
-  blocks(c, look.hair!, [57, 44, 4, 14])
-  blocks(c, "#b8b0a4", [57, 55, 4, 3])
-  blocks(c, "#9c7a62", [61, 51, 2, 2])
-  blocks(c, shade, [61, 53, 2, 3])
-  // One brow is up, and the eye below it is wide open.
-  blocks(c, "#8f8c88", [63, 48, 6, 2], [73, 46, 6, 2])
-  blocks(c, INK, [66, 51, 3, 4], [75, 50, 3, 5])
-  blocks(c, "#ffffff", [66, 51, 1, 1], [75, 50, 1, 2])
-  blocks(c, "#f2b0a0", [64, 56, 4, 3])
-  blocks(c, "#7a4a40", [70, 58, 8, 1], [78, 57, 2, 1], [69, 57, 1, 1])
-  blocks(c, "#d0685c", [72, 59, 5, 1])
-  // The scarf.
+  const [tuft, white, grey] = ["#bfae98", "#ece7dc", "#b8b0a4"]
+  // Round shoulders, and a bathing suit whatever the weather.
+  blocks(c, skin, [55, 69, 29, 2], [52, 71, 35, 2], [51, 73, 34, 27])
+  blocks(c, shade, [51, 73, 4, 27])
+  blocks(c, suit, [59, 69, 4, 6], [76, 69, 4, 6], [57, 75, 25, 25])
+  blocks(c, fold, [57, 75, 3, 25])
+  // The arm that holds up the lamp, bent at the elbow.
+  blocks(c, skin, [84, 73, 5, 12], [86, 80, 10, 6], [91, 54, 5, 30])
+  blocks(c, shade, [87, 85, 8, 1])
+  blocks(c, INK, [85, 80, 1, 6])
+  // The face, with the hair that comes out from under the hat around it.
+  blocks(c, skin, [60, 42, 21, 19], [62, 61, 17, 2])
+  blocks(c, shade, [63, 62, 15, 2])
+  blocks(
+    c,
+    white,
+    [55, 42, 7, 13],
+    [56, 55, 6, 4],
+    [62, 42, 3, 4],
+    [78, 42, 3, 3],
+  )
+  blocks(
+    c,
+    grey,
+    [55, 46, 1, 6],
+    [58, 45, 1, 9],
+    [57, 57, 4, 2],
+    [61, 49, 1, 6],
+  )
+  // A nose that has been out in all weathers.
+  blocks(c, skin, [79, 50, 4, 2], [79, 52, 5, 3])
+  blocks(c, "#f2b0a0", [82, 52, 2, 2])
+  blocks(c, shade, [79, 55, 4, 1])
+  // She looks towards the lamp, from under lids that are a little heavy.
+  for (const x of [66, 74]) {
+    blocks(c, P.white, [x, 50, 4, 3])
+    blocks(c, INK, [x + 2, 50, 2, 3])
+    blocks(c, "#6a4a48", [x - 1, 49, 5, 1])
+    blocks(c, shade, [x, 53, 3, 1])
+    blocks(c, "#b4aea6", [x - 1, 46, 5, 2])
+  }
+  blocks(
+    c,
+    shade,
+    [63, 49, 2, 1],
+    [62, 51, 3, 1],
+    [63, 53, 2, 1],
+    [70, 44, 6, 1],
+  )
+  blocks(c, "#f2b0a0", [65, 55, 4, 2])
+  // A small smile that keeps most of it to herself.
+  blocks(
+    c,
+    shade,
+    [71, 55, 1, 2],
+    [70, 57, 1, 2],
+    [69, 59, 1, 2],
+    [73, 61, 4, 1],
+  )
+  blocks(c, "#8a4640", [73, 59, 5, 1], [78, 58, 1, 1], [72, 58, 1, 1])
+  // The scarf, wound around once with its end hanging down.
   const [red, dark] = [P.red, P.redDark]
-  blocks(c, red, [57, 63, 25, 4], [61, 67, 5, 33])
-  blocks(c, dark, [57, 66, 25, 1], [61, 67, 1, 33])
-  blocks(c, P.white, [70, 63, 3, 3])
-  for (let y = 70; y < UNVEILED_H; y += 9) blocks(c, P.white, [62, y, 4, 3])
-  // The hat, which is most of what anyone remembers of her.
-  blocks(c, fur, [57, 28, 24, 3], [54, 30, 30, 10])
-  blocks(c, under, [54, 40, 30, 4])
-  for (let x = 54; x < 84; x += 6) {
-    blocks(c, tuft, [x + 3, 32, 3, 3])
-    blocks(c, under, [x + 1, 37, 3, 3])
+  blocks(
+    c,
+    red,
+    [57, 63, 25, 6],
+    [59, 62, 3, 1],
+    [79, 62, 3, 1],
+    [63, 69, 7, 17],
+  )
+  blocks(c, dark, [57, 68, 25, 1], [63, 69, 1, 17])
+  for (let x = 60; x < 81; x += 4) blocks(c, dark, [x, 65, 1, 2])
+  blocks(c, P.white, [63, 79, 7, 2], [63, 83, 7, 1])
+  for (let x = 63; x < 70; x += 2) blocks(c, red, [x, 86, 1, 2])
+  // The hat, which is most of what anyone remembers of her: tall and square,
+  // of fur that stands out at the edges.
+  blocks(c, fur, [56, 27, 26, 2], [54, 29, 30, 12], [53, 32, 32, 7])
+  blocks(c, tuft, [57, 27, 2, 1], [64, 27, 3, 1], [72, 27, 2, 1])
+  blocks(c, under, [54, 39, 30, 3], [53, 38, 1, 2], [84, 38, 1, 2])
+  for (let x = 55; x < 84; x += 6) {
+    blocks(c, tuft, [x, 30, 3, 3])
+    if (x < 79) blocks(c, tuft, [x + 3, 34, 3, 2])
+    blocks(c, under, [x, 36, 3, 3])
+    blocks(c, under, [x + 1, 42, 3, 1])
   }
   withOutline(c)
 

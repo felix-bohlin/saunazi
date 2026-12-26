@@ -724,7 +724,7 @@ body {
 
   aspect-ratio: 3 / 2;
   height: var(--tall);
-  left: calc((100cqw - var(--tall) * 1.5) * var(--across, 0.5));
+  left: calc((100cqw - var(--tall) * 1.5) * 0.5);
   position: absolute;
   top: calc((100cqh - var(--tall)) * 0.58);
 }
@@ -742,14 +742,10 @@ body {
   animation: fade-in 0.5s ease-out;
 }
 
-.ladles-unveiled[data-unveiled="agda"] {
-  --across: 0.52;
-}
-
 /* A low screen has no room above a head, but there is some beside it. */
 @media (min-aspect-ratio: 3 / 2) {
   .ladles-unveiled [data-layer="behind"] {
-    translate: -23% 21%;
+    translate: -28% 21%;
   }
 
   .ladles-unveiled[data-unveiled="kallfors"] [data-layer="behind"] {
