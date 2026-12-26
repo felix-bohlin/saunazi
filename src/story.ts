@@ -147,6 +147,7 @@ import {
   Testimony,
   type Aftermath,
   type Contradiction,
+  type Heard,
 } from "./testimony.ts"
 import { moments, Timeline, type Moment, type Who } from "./timeline.ts"
 
@@ -220,6 +221,14 @@ const NEARLY = {
   elsewhere: "Det är sant, men det biter bättre på något annat som sägs här.",
   near: "Det säger något om {who}, men det motbevisar inte det här.",
   said: "Det har jag redan sagt, och det räckte inte.",
+}
+
+/** What to think of a statement after a miss, for those who are helped. */
+const MISSES: Record<Heard, string> = {
+  lie: "Det är något konstigt med det här, men det var inte det jag visade som avslöjar det.",
+  nothing:
+    "Det där stämmer nog. Jag får leta efter lögnen i något annat som sägs.",
+  weak: "Det här går kanske att ifrågasätta, men det avgör ingenting. Den stora lögnen är något annat som sägs.",
 }
 
 const COUNTED =
@@ -1475,10 +1484,14 @@ export class Story {
     if (mode === "blackout") this.music("none")
   }
 
-  /** What is played under it all, and how tense it is, from 0 to 3. */
+  /**
+   * What is played under it all, and how tense it is, from 0 to 3. The night
+   * is uneasy from when the light has been out until the first chapter.
+   */
   music(mood: Mood, stakes = 0) {
-    this.mood = mood
-    playMusic(mood, stakes)
+    const fresh = this.chapter === "prologue" && this.has("d2143")
+    this.mood = mood === "night" && fresh ? "uneasy" : mood
+    playMusic(this.mood, stakes)
   }
 
   /** Everything is quiet for a moment, for what comes after it to be heard. */
@@ -2409,12 +2422,7 @@ export class Story {
           outcome.misses > 1 ? "angry" : "doubtful",
         )
         if (outcome.kind === "lost") return lose()
-        if (outcome.doubtful !== undefined)
-          await this.thought(
-            outcome.doubtful
-              ? "Det är något konstigt med det här, men det var inte det jag visade som avslöjar det."
-              : "Det där stämmer nog. Jag får leta efter lögnen i något annat som sägs.",
-          )
+        if (outcome.heard) await this.thought(MISSES[outcome.heard])
         if (turn.counts) await warn()
       } else {
         this.stats.missed("near")
@@ -2732,17 +2740,21 @@ export class Story {
           `<div class="moment"><button class="moment-heard" type="button"></button><button class="moment-who" type="button"></button></div>`,
         )
         const text = ROWS[moment.id] ?? ENTRIES[moment.id].title
-        const name = id ? this.nameOf(id, "line") : t("Vem?")
         row.dataset.moment = moment.id
         row.classList.toggle("is-placed", !open && !!id)
-        $(row, ".moment-heard").textContent = this.fill(text)
+        const [, at, heard] =
+          /^(?:(\d\d:\d\d) )?(.*)$/.exec(this.fill(text)) ?? []
+        $(row, ".moment-heard").append(
+          ...(at ? [html(`<time>${at}</time>`), " "] : []),
+          Object.assign(document.createElement("span"), { textContent: heard }),
+        )
         $(row, ".moment-heard").addEventListener(
           "click",
           () => void this.echo(moment),
         )
         const slot = $<HTMLButtonElement>(row, ".moment-who")
         slot.disabled = !open
-        slot.textContent = name
+        slot.textContent = id ? this.calls(id) : t("Vem?")
         if (id) slot.prepend(this.icon(id))
         return row
       }),
@@ -2818,12 +2830,7 @@ export class Story {
       )) {
         const id = button.dataset.person as Who
         button.prepend(this.icon(id))
-        $(button, "span").textContent =
-          id === "kallfors"
-            ? "Kallfors"
-            : id === "keeper"
-              ? t("Jag")
-              : this.shortName(id)
+        $(button, "span").textContent = this.calls(id)
         button.addEventListener("click", () => {
           picked[at] = id
           sfx("click", 0.4)
@@ -2877,6 +2884,11 @@ export class Story {
     this.about = ""
     this.happened("placedPeople")
     this.setTask("")
+  }
+
+  /** What the keeper calls people when placing them in the dark. */
+  private calls(id: Who) {
+    return id === "keeper" ? t("Jag") : this.shortName(id)
   }
 
   private shortName(id: Speaker) {

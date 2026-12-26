@@ -41,13 +41,19 @@ export type Turn<T> = {
   tension: number
 }
 
+/**
+ * How much there is to a statement: a `lie` that would settle the matter,
+ * something `weak` that can be answered but settles nothing, or `nothing`.
+ */
+export type Heard = "lie" | "nothing" | "weak"
+
 export type Outcome<T> =
   | { after: Aftermath; hit: T; kind: "dent" | "proof" }
   | { after: Aftermath; kind: "elsewhere" | "near" | "said" }
   | {
       after: Aftermath
-      /** For those who are helped: whether the statement is a lie at all. */
-      doubtful?: boolean
+      /** What those who are helped are told of the statement. */
+      heard?: Heard
       kind: "miss"
       misses: number
     }
@@ -224,12 +230,17 @@ export class Testimony<T extends Contradiction> {
       after: this.stall(),
       kind: "miss",
       misses,
-      ...(helps(level) && { doubtful: this.here.length > 0 }),
+      ...(helps(level) && { heard: this.heard }),
     }
   }
 
   private get here() {
     return this.hits.filter((hit) => hit.at === this.at)
+  }
+
+  private get heard(): Heard {
+    if (this.lie) return "lie"
+    return this.here.length > 0 ? "weak" : "nothing"
   }
 
   private get lie() {

@@ -261,6 +261,8 @@ export const MENUS: Record<string, string> = {
     "It says something about {who}, but it doesn’t disprove this.",
   "Det är något konstigt med det här, men det var inte det jag visade som avslöjar det.":
     "There is something odd about this, but what I showed isn’t what gives it away.",
+  "Det här går kanske att ifrågasätta, men det avgör ingenting. Den stora lögnen är något annat som sägs.":
+    "I might question this, but it settles nothing. The big lie is something else they say.",
   "Det där stämmer nog. Jag får leta efter lögnen i något annat som sägs.":
     "That is probably true. I’ll have to look for the lie in something else they say.",
   "”{clue}” har med saken att göra, men den andra har inte det.":
