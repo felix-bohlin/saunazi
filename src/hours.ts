@@ -108,7 +108,7 @@ export const ch1 = async (ctx: Ctx) => {
       ["thoughtful", "cold", "smug"],
     )
     story.gain("heardDoor", true)
-    story.happened("caughtOutside")
+    story.happened("caughtOutside", false)
     const all = ["kallfors", "kullberg", "vivi", "agda"] as const
     scene.turn("left", ...all)
     await story.narrate(
@@ -121,6 +121,10 @@ export const ch1 = async (ctx: Ctx) => {
     "I gryningen kommer polisen, och då är det bäst att vi alla säger samma sak. Därför tänkte jag gå igenom vad som hände.",
     "calm",
   )
+  await story.thought(
+    "Säger alla som han blir det en olycka. Polisen lyssnar inte på en ensam badmästare, så jag måste ha minst tre av de andra på min sida när de kommer.",
+  )
+  story.takeSides()
   let told = false
   /** Either lie leads here: there was someone else at the ladder. */
   const twoPeople = async () => {

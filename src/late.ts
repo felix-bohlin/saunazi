@@ -1,6 +1,6 @@
 import { introduced } from "./namesake.ts"
 import { clogs, deckWindow, ledger, scarf } from "./art.ts"
-import { forced, elseMarieLocked } from "./paths.ts"
+import { BENCH, elseMarieLocked, enough, forced, onMySide } from "./paths.ts"
 import { give, HATCH_X, overIce, throughHatch } from "./moments.ts"
 import { SPOT } from "./scenery.ts"
 import { floor, lower, openChapter, stage, upper, type Ctx } from "./stage.ts"
@@ -363,7 +363,8 @@ export const ch4 = async (ctx: Ctx) => {
     "Göm Else-Marie.",
     "Ta med Else-Marie in som vittne.",
   ])
-  if (elseMarie === 1) story.happened("tookElseMarieIn")
+  // Nobody makes anything of it until she has been locked in.
+  if (elseMarie === 1) story.happened("tookElseMarieIn", false)
   if (elseMarie === 0) {
     story.closeLine()
     scene.hold("elseMarie", null)
@@ -819,7 +820,7 @@ export const ch5 = async (ctx: Ctx) => {
     "”Vi tittar på stjärnorna.”",
     "”Det är hon som är Eisvogel.”",
   ])
-  if (secret === 1) story.happened("exposedAgda")
+  if (secret === 1) story.happened("exposedAgda", false)
   if (secret === 0) {
     await story.say("keeper", "Vi tittar på stjärnorna, direktörn.", "calm")
     await story.say(
@@ -865,6 +866,7 @@ export const ch5 = async (ctx: Ctx) => {
     await story.narrate(
       "Dörren till bastun står på glänt, och Pertti och Vivi har hört alltihop. De ser på dig som om du hade lämnat ytterdörren öppen i januari.",
     )
+    story.weigh()
     await story.thought(
       "Jag sa ju bara sanningen. Varför känns det som om jag har gjort något dumt?",
     )
@@ -902,6 +904,16 @@ export const ch6 = async (ctx: Ctx) => {
     )
   await story.thought(
     "Kallfors ljög om var han satt, men en lögn räcker inte för polisen. Om en timme måste jag kunna visa vem det var som gick med Tommy till stegen.",
+  )
+  // While there is still time to do something about it.
+  await story.thought(
+    !enough(story.flags)
+      ? "Och jag måste ha tre av de andra på min sida. Det har jag inte, som det ser ut nu."
+      : forced(story.flags)
+        ? "Och jag måste ha tre av de andra på min sida. Det har jag, men Vivi och Pertti är det bara för att de måste."
+        : onMySide(story.flags) === BENCH.length
+          ? "Och jag måste ha tre av de andra på min sida. Än så länge har jag alla fyra."
+          : "Och jag måste ha tre av de andra på min sida. Det har jag precis, så ingen av dem får ändra sig nu.",
   )
   const PLACES = [
     "Träskostället",
@@ -1011,7 +1023,7 @@ export const ch6 = async (ctx: Ctx) => {
         "”Vi har kommit överens.”",
       ])
       if (release === 0) {
-        story.happened("releasedViviAndPertti")
+        story.happened("releasedViviAndPertti", false)
         await story.say("keeper", "Jag har glömt vad jag hörde.", "warm")
         await story.wait(900)
         await story.say(
@@ -1019,6 +1031,7 @@ export const ch6 = async (ctx: Ctx) => {
           "Då gör vi som vi själva vill när polisen kommer.",
           "warm",
         )
+        story.weigh()
         await story.narrate(
           "Pertti slutar snarka. En stund senare börjar han igen, på riktigt.",
         )
@@ -1034,9 +1047,12 @@ export const ch6 = async (ctx: Ctx) => {
       await story.narrate(
         "Direktören har tagit nyckeln. Men du har en egen i förklädet, och ingen har kommit på tanken att fråga dig om den.",
       )
+      await story.thought(
+        "Släpper jag ut henne har jag inget vittne kvar, och det kommer de där inne att märka. Men Agda har sagt vad hon gör i gryningen om dörren är låst.",
+      )
       const open = await story.choose(["Lås upp dörren.", "Låt den vara låst."])
       if (open === 0) {
-        story.happened("freedElseMarie")
+        story.happened("freedElseMarie", false)
         story.sound("creak")
         scene.cast("elseMarie", floor(SPOT.locker7.x - 14), "stand", true)
         scene.hold("elseMarie", "thermos")
@@ -1058,6 +1074,7 @@ export const ch6 = async (ctx: Ctx) => {
         await story.narrate(
           "Hon går ut på isen längs kanten, där den bär, med termosen under armen. Ingen i bastun rör sig, men du hör att Agda har börjat sticka igen.",
         )
+        story.weigh()
         await gone
       } else
         await story.narrate(

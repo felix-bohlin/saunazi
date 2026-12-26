@@ -335,6 +335,8 @@ export const STORY: Record<string, string> = {
     "Everyone looks at you. That hasn’t happened in six years, and you don’t like it.",
   "I gryningen kommer polisen, och då är det bäst att vi alla säger samma sak. Därför tänkte jag gå igenom vad som hände.":
     "The police will be here at dawn, and it is best if we all say the same thing. So I thought I would go through what happened.",
+  "Säger alla som han blir det en olycka. Polisen lyssnar inte på en ensam badmästare, så jag måste ha minst tre av de andra på min sida när de kommer.":
+    "If everyone says what he says, it will be an accident. The police won’t listen to a keeper on their own, so I need at least three of the others to stand with me when they come.",
   Olyckan: "The accident",
   "Herr Empsson tog sina tre skopor, som han brukar.":
     "Mr Empsson took his three ladles, as he usually does.",
@@ -949,6 +951,14 @@ export const STORY: Record<string, string> = {
     "Pertti and Vivi have sat as far away from you as they can. Agda is awake, with her hands in her lap. She has put her knitting away.",
   "Kallfors ljög om var han satt, men en lögn räcker inte för polisen. Om en timme måste jag kunna visa vem det var som gick med Tommy till stegen.":
     "Kallfors lied about where he sat, but one lie is not enough for the police. In an hour I must be able to show who it was that walked Tommy to the ladder.",
+  "Och jag måste ha tre av de andra på min sida. Det har jag inte, som det ser ut nu.":
+    "And I need three of the others to stand with me. As things are now, I don’t have them.",
+  "Och jag måste ha tre av de andra på min sida. Det har jag, men Vivi och Pertti är det bara för att de måste.":
+    "And I need three of the others to stand with me. I have them, but Vivi and Pertti only because they must.",
+  "Och jag måste ha tre av de andra på min sida. Än så länge har jag alla fyra.":
+    "And I need three of the others to stand with me. So far I have all four.",
+  "Och jag måste ha tre av de andra på min sida. Det har jag precis, så ingen av dem får ändra sig nu.":
+    "And I need three of the others to stand with me. I have exactly that, so none of them can change their mind now.",
   Träskostället: "The clog rack",
   Loggboken: "The logbook",
   "Kallfors sover": "Kallfors is asleep",
@@ -1001,6 +1011,8 @@ export const STORY: Record<string, string> = {
   "Gå till omklädningsrummet": "Go to the changing room",
   "Direktören har tagit nyckeln. Men du har en egen i förklädet, och ingen har kommit på tanken att fråga dig om den.":
     "The Director has taken the key. But you have one of your own in your apron, and it hasn’t occurred to anyone to ask you about it.",
+  "Släpper jag ut henne har jag inget vittne kvar, och det kommer de där inne att märka. Men Agda har sagt vad hon gör i gryningen om dörren är låst.":
+    "If I let her out I have no witness left, and those inside will notice. But Agda has said what she will do at dawn if the door is locked.",
   "Lås upp dörren.": "Unlock the door.",
   "Låt den vara låst.": "Leave it locked.",
   "Du behöver lang tid for å tänka.":

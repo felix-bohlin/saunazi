@@ -1568,6 +1568,20 @@ test("the dark is played back once there is someone behind every sound", async (
   expect(await bookOf(page)).toContain("yourPart")
 })
 
+/** Holds up a clue that has nothing to do with what is being said. */
+const objectWith = (page: Page, id: string) =>
+  page.evaluate(
+    (clue) =>
+      (
+        window as unknown as {
+          ladles: {
+            story: { moves: { answer(kind: string, value: string): void } }
+          }
+        }
+      ).ladles.story.moves.answer("evidence", clue),
+    id,
+  )
+
 test("a keeper who proves nothing at dawn has nobody to stand with them", async ({
   page,
 }, info) => {
@@ -1579,15 +1593,7 @@ test("a keeper who proves nothing at dawn has nobody to stand with them", async 
     await page.getByRole("button", { name: "Det stämmer inte!" }).click()
     await expect(page.locator("[data-sheet]")).toBeVisible()
     // Something that has nothing to do with where he sat.
-    await page.evaluate(() =>
-      (
-        window as unknown as {
-          ladles: {
-            story: { moves: { answer(kind: string, value: string): void } }
-          }
-        }
-      ).ladles.story.moves.answer("evidence", "nineToes"),
-    )
+    await objectWith(page, "nineToes")
     if (left > 0) await expect(page.locator("[data-sheet]")).toBeHidden()
   }
   await tapOn(page, '[data-text]:has-text("slutat lyssna")')
@@ -1599,6 +1605,120 @@ test("a keeper who proves nothing at dawn has nobody to stand with them", async 
   await expect(
     page.getByRole("button", { name: "Kasta på ändå." }),
   ).toBeVisible()
+})
+
+test("the keeper is told that they need three of the others, and who they have", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch1&flags=voice")
+  await skipTo(page, '[data-text]:has-text("Säger alla som han")')
+  // Kallfors has just told everyone that the keeper was out in the dark.
+  await tapOn(page, "[data-toast][data-leaning]")
+  const swayed = page.locator("[data-toast][data-leaning]")
+  await expect(swayed).toContainText("Vem står på min sida?")
+  await expect(swayed).toContainText("Kullberg är inte helt säker på mig")
+  await expect(swayed).toHaveAttribute("data-leaning", "with")
+  await expect(swayed.locator("img")).toHaveCount(1)
+
+  await page.getByRole("button", { name: /^Förklädet/ }).click()
+  const sides = page.locator("[data-sides]")
+  await expect(sides).toContainText("4 av 4")
+  // Closed, it is four faces. It has a dot, since Kullberg has changed.
+  await expect(sides).not.toHaveAttribute("open")
+  await expect(sides).toHaveClass(/has-new/)
+  await expect(sides.locator(".sides-faces img")).toHaveCount(4)
+  await sides.locator("summary").click()
+  await expect(sides).toContainText("Minst tre av dem måste säga som jag")
+  await expect(sides).toContainText("Kullberg har börjat titta bort")
+  await expect(sides.locator("li")).toHaveCount(3)
+  await page.getByRole("button", { name: "Stäng" }).click()
+  await page.getByRole("button", { name: /^Förklädet/ }).click()
+  await expect(sides).not.toHaveClass(/has-new/)
+})
+
+test("a keeper who was not caught is shown where to look for who they have", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch1")
+  await skipTo(page, '[data-text]:has-text("Säger alla som han")')
+  await tapOn(page, '[data-toast]:has-text("Vem står på min sida?")')
+  const toast = page.locator("[data-toast]")
+  await expect(toast).toContainText("Vem står på min sida?")
+  await expect(toast).toContainText("Nytt i förklädet")
+  await expect(toast).not.toHaveAttribute("data-leaning")
+})
+
+test("a lost testimony is seen on Kullberg's face, and then in the apron", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch1&flags=taught,warned,doubt=1")
+  const sheet = page.locator("[data-sheet]")
+  for (const left of [2, 1, 0]) {
+    await skipTo(page, ".choices .think")
+    await page.getByRole("button", { name: "Det stämmer inte!" }).click()
+    await expect(sheet).toBeVisible()
+    await objectWith(page, "gate")
+    if (left > 0) await expect(sheet).toBeHidden()
+  }
+  await tapOn(page, '[data-text]:has-text("slutat lyssna")')
+  const swayed = page.locator("[data-toast][data-leaning]")
+  await expect(swayed).toContainText("Kullberg tvekar")
+  await expect(swayed).toHaveAttribute("data-leaning", "unsure")
+  expect(await flagsOf(page)).toMatchObject({ doubt: 2 })
+  await page.getByRole("button", { name: /^Förklädet/ }).click()
+  const sides = page.locator("[data-sides]")
+  await expect(sides).toContainText("4 av 4")
+  await sides.locator("summary").click()
+  await expect(sides.locator('li[data-leaning="unsure"]')).toContainText(
+    "en enda gång till",
+  )
+})
+
+test("at five the keeper counts who they have, and can still change it", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch6&flags=elseMarieIn,doubt=2")
+  const text = page.locator("[data-text]")
+  await skipTo(page, '[data-text]:has-text("tre av de andra på min sida")')
+  await expect(text).toContainText("Det har jag precis")
+  await page.getByRole("button", { name: /^Förklädet/ }).click()
+  const sides = page.locator("[data-sides]")
+  await expect(sides).toContainText("3 av 4")
+  await sides.locator("summary").click()
+  await expect(sides.locator('li[data-leaning="silent"]')).toContainText(
+    "Så länge den är låst",
+  )
+  await page.getByRole("button", { name: "Stäng" }).click()
+
+  // Letting Else-Marie out wins Agda back, and costs what was left of Kullberg.
+  await skipTo(page, '[data-text]:has-text("Släpper jag ut henne")')
+  const swayed = page.locator("[data-toast][data-leaning]")
+  await skipTo(page, '[data-toast][data-leaning]:has-text("Agda")')
+  await expect(swayed).toContainText("Agda är på min sida")
+  await expect(swayed).toContainText("Kullberg är inte på min sida", {
+    timeout: 15_000,
+  })
+  await expect(swayed).toHaveAttribute("data-leaning", "silent")
+  expect(await flagsOf(page)).toMatchObject({ doubt: 3, elseMarieFree: 1 })
+})
+
+test("with too few on their side, the apron lies open at who they are", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch6&flags=exposed,doubt=3")
+  await skipTo(page, '[data-text]:has-text("tre av de andra på min sida")')
+  await expect(page.locator("[data-text]")).toContainText("Det har jag inte")
+  await page.getByRole("button", { name: /^Förklädet/ }).click()
+  const sides = page.locator("[data-sides]")
+  await expect(sides).toHaveAttribute("open")
+  await expect(sides).toHaveAttribute("data-enough", "false")
+  await expect(sides).toContainText("0 av 4")
+  await expect(sides.locator('li[data-leaning="silent"]')).toHaveCount(3)
 })
 
 test("the clock is set to when the line was written", async ({

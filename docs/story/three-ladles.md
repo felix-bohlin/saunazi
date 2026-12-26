@@ -403,11 +403,14 @@ Kallfors is the killer on every path, so the clues stay fair. What branches is w
 | 03:00, Agda       | Keep her secret           | Nothing is lost.                                                                                                                                                                                |
 |                   | Name her as Eisvogel      | Kallfors has what he came for. Agda, Pertti and Vivi stop trusting you.                                                                                                                         |
 
-- **Doubt:** a testimony allows three wrong objections. The third ends it, adds doubt, and someone else brings out what you missed, so the night always moves on. At two doubt, Kullberg stays silent.
+- **Doubt:** a testimony allows three wrong objections. The third ends it, adds doubt, and someone else brings out what you missed, so the night always moves on. At two doubt when the police come, Kullberg stays silent.
 - **Losing at dawn:** the last testimony is the one that decides. A keeper who can't prove that Kallfors lied has given the bench nothing to stand on: nobody answers, and Kallfors walks free, whoever was willing before. Agda is gone before the police arrive.
 - **Wrong guesses:** every third wrong guess in a deduction over the whole night adds doubt. Thinking it over never does.
 - **Winning at dawn:** proving that Kallfors lied takes one doubt away. The end card lets the player go back to that testimony.
 - **Three voices:** dawn needs three people to say "kasta på", like the three ladles.
+- **Who is on the keeper's side:** the player is told all of the above. At 23:00 the keeper thinks that the police won't listen to a keeper on their own, and that three of the others must say what they say. From then on the apron begins with "Vem står på min sida?": the four faces, how many of them the keeper has, and, when it is opened, what the keeper has seen of each. It says who would speak up if the dawn is won, so Kullberg is counted until three doubt. He is "not quite sure" at one, wavers at two and is lost at three. Vivi and Pertti under a threat are counted, with a mark that says they have to.
+- **When someone changes their mind:** a notice comes up with their face and a few words, when the scene that changed it is over. It waits for a clue or a tip to be read first.
+- **At 05:00** the keeper counts who they have before choosing where to go, while the door and Vivi can still change it. At the door the keeper thinks through what unlocking costs before choosing.
 
 | Ending               | When                                                                                                                               |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
