@@ -190,12 +190,32 @@ export type Statement = {
   who: Faced
 }
 
+/** What shows who it was, and why it was none of the others. */
+export type Trace = {
+  /** What stays up while the player chooses. */
+  kept: string
+  not: Partial<Record<Speaker, string>>
+  picture: string
+  text: string
+}
+
 export type Hit = Contradiction & {
   /** `shown` is what the keeper picked, unless they were just told. */
   run: (shown?: EntryId) => Promise<void>
 } & ({ final: true; hint: string } | { final?: never; hint?: never })
 
 const HELP = "Tänk efter"
+
+/** What the button that helps does next, once there has been a hint. */
+const HELPS: Record<Step, string> = {
+  answer: HELP,
+  few: "Visa svaret",
+  hint: "Visa färre",
+}
+
+/** So long after some help, a tap is for the button that was there before. */
+const HELPED_MS = 600
+
 const MORE = "Berätta mer"
 const LIAR = "NU LJUGER DU!"
 const WRONG = "Det här stämmer inte: ”{lie}”"
@@ -299,6 +319,8 @@ type Choosing = {
   lit?: boolean
   /** Offers to ask for more, unless that has been done. */
   more?: "asked" | "open"
+  /** How much help there has been, which says what the button does next. */
+  step?: Step | undefined
   /** Offers to throw water. */
   warm?: boolean
 }
@@ -1962,7 +1984,7 @@ export class Story {
         <footer class="sheet-foot sheet-actions">
           <button class="ui-button ui-filled ui-primary" type="button" data-show disabled></button>
           <button class="ui-button ui-tonal" type="button" data-cancel>${t("Inte än")}</button>
-          <button class="ui-button ui-tonal ui-small think" type="button" data-think>${ICONS.help}<span>${t(HELP)}</span></button>
+          <button class="ui-button ui-tonal ui-small think" type="button" data-think>${ICONS.help}<span>${t(step ? HELPS[step] : HELP)}</span></button>
         </footer>
       </div>`
     $(sheet, "[data-prompt]").textContent = shownPrompt
@@ -1987,7 +2009,11 @@ export class Story {
     const think = $(sheet, "[data-think]")
     think.classList.toggle("is-lit", lit)
     think.hidden = step === "answer"
-    think.addEventListener("click", () => this.moves.answer("evidence", ASKS))
+    const opened = performance.now()
+    think.addEventListener("click", () => {
+      if (step && performance.now() - opened < HELPED_MS) return
+      this.moves.answer("evidence", ASKS)
+    })
     const few = step === "few" || step === "answer"
     const missing = answer.find((id) => !picked.includes(id))
     this.showBook(
@@ -2378,6 +2404,9 @@ export class Story {
             "Det räckte inte. Jag behöver något som de inte kan bortförklara. Vi hör på resten.",
           )
         }
+      } else if (outcome.kind === "beside") {
+        this.stats.missed("near")
+        await outcome.hit.run(id)
       } else if (outcome.kind === "miss" || outcome.kind === "lost") {
         this.stats.missed()
         sfx("womp", 0.5)
@@ -2441,12 +2470,12 @@ export class Story {
   }
 
   /** A wrong guess. The others notice when there are too many. */
-  private async guessed(text: string, values?: Values) {
+  private async guessed(text: string, values?: Values, picture?: string) {
     this.stats.missed()
     sfx("womp", 0.5)
     this.wince()
     if (counts(this.level)) this.happened("guessed")
-    await this.thought(text, values)
+    await (picture ? this.closeup(picture, text) : this.thought(text, values))
     if (!counts(this.level)) return
     const { guesses = 0 } = this.flags
     if (guesses === 1)
@@ -2475,24 +2504,39 @@ export class Story {
     answer: Speaker,
     gives: EntryId,
     hint: string,
+    trace?: Trace,
   ) {
     const lineup = new Lineup(among, answer)
+    const keep = () => {
+      if (trace) this.showLine(null, this.fill(trace.kept), "narration")
+    }
+    if (trace) await this.closeup(trace.picture, trace.text)
+    keep()
     for (;;) {
       this.wonder(prompt)
       const { lit, people } = lineup
       const pick = await this.choose(
         people.map((id) => PEOPLE[id].name),
-        { auto: people.indexOf(answer), faces: [...people], lit },
+        {
+          auto: people.indexOf(answer),
+          faces: [...people],
+          lit,
+          step: lineup.step,
+        },
       )
       if (pick === "skip") break
       if (pick === "help") {
         if (lineup.think()) await this.thought(hint)
         continue
       }
-      if (lineup.point(typeof pick === "number" ? people[pick] : undefined))
-        break
-      await this.guessed("Nej, det går inte ihop med det jag vet.")
+      const who = typeof pick === "number" ? people[pick] : undefined
+      if (lineup.point(who)) break
+      const why = who && trace?.not[who]
+      await (why
+        ? this.guessed(why, undefined, trace.picture)
+        : this.guessed("Nej, det går inte ihop med det jag vet."))
       if (lineup.forgive(this.level)) await this.thought(hint)
+      else keep()
     }
     await this.concluded(gives)
   }
@@ -2580,8 +2624,8 @@ export class Story {
   }
 
   /** The button that helps. */
-  private aside(lit: boolean) {
-    return `<button class="ui-button ui-tonal think${lit ? " is-lit" : ""}" type="button" data-aside="${ASKS}">${ICONS.help}<span>${t(HELP)}</span></button>`
+  private aside(lit: boolean, step?: Step) {
+    return `<button class="ui-button ui-tonal think${lit ? " is-lit" : ""}" type="button" data-aside="${ASKS}">${ICONS.help}<span>${t(step ? HELPS[step] : HELP)}</span></button>`
   }
 
   /** Has the player throw water in morse: a little for short, a lot for long. */
@@ -3236,6 +3280,7 @@ export class Story {
       keepLine = false,
       lit,
       more,
+      step,
       warm = false,
     }: Choosing = {},
   ) {
@@ -3268,7 +3313,7 @@ export class Story {
     if (lit !== undefined)
       box.insertAdjacentHTML(
         "beforeend",
-        this.aside(lit).replace("data-aside", "data-choice"),
+        this.aside(lit, step).replace("data-aside", "data-choice"),
       )
     box.dataset.count = `${options.length}`
     box.dataset.kind = keepLine ? "testimony" : faces ? "people" : ""

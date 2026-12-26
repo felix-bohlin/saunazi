@@ -102,6 +102,8 @@ export const MENUS: Record<string, string> = {
   "NU LJUGER DU!": "THAT’S A LIE!",
   "Berätta mer": "Tell me more",
   "Tänk efter": "Think it over",
+  "Visa färre": "Show fewer",
+  "Visa svaret": "Show the answer",
   "Det här stämmer inte: ”{lie}”": "This isn’t true: “{lie}”",
   "Vad motbevisar det här: ”{lie}”": "What disproves this: “{lie}”",
   Tommy: "Tommy",
@@ -291,6 +293,8 @@ export const MENUS: Record<string, string> = {
   "En kanelbulle i papper från bageriet med ditt namn på":
     "A cinnamon bun in bakery paper with your name on it",
   "HORNSTULLS BAGERI": "HORNSTULL BAKERY",
+  "Små fotspår med fem tår var, bredvid din hand som är större":
+    "Small footprints with five toes each, next to your hand, which is larger",
   "Frusna fotspår på däcket fram till stegen":
     "Frozen footprints on the deck, leading to the ladder",
   "Empsson. Tre skopor. Dyr cykel.": "Empsson. Three ladles. Costly bicycle.",

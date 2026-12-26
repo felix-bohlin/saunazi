@@ -7,6 +7,10 @@ import type { EntryId } from "./notebook.ts"
 export type Contradiction = {
   /** Which statement it contradicts. */
   at: number
+  /**
+   * Seems to contradict it, but does not. It costs nothing, and says why.
+   */
+  beside?: boolean
   evidence: EntryId[]
   /** Settles the matter. The others only make a dent. */
   final?: boolean
@@ -48,7 +52,7 @@ export type Turn<T> = {
 export type Heard = "lie" | "nothing" | "weak"
 
 export type Outcome<T> =
-  | { after: Aftermath; hit: T; kind: "dent" | "proof" }
+  | { after: Aftermath; hit: T; kind: "beside" | "dent" | "proof" }
   | { after: Aftermath; kind: "elsewhere" | "near" | "said" }
   | {
       after: Aftermath
@@ -210,9 +214,17 @@ export class Testimony<T extends Contradiction> {
       return { after, hit, kind: hit.final ? "proof" : "dent" }
     }
     const { lie } = this
+    const beside = this.hits.find(
+      (each) =>
+        each.beside && each.at === this.at && each.evidence.includes(id),
+    )
     if (lie) this.tried.set(lie, new Set([...(this.tried.get(lie) ?? []), id]))
     if (known.length > 0)
       return { after: [...this.stall(), ...this.next()], kind: "said" }
+    if (beside) {
+      if (helps(level)) this.narrow()
+      return { after: [], hit: beside, kind: "beside" }
+    }
     const outcome = this.miss(id, level, about)
     if (helps(level) && outcome.kind !== "lost") this.narrow()
     return outcome
@@ -220,7 +232,7 @@ export class Testimony<T extends Contradiction> {
 
   private miss(id: EntryId, level: Level, about: boolean): Outcome<T> {
     // It is true, only not of this. Nobody loses patience over that.
-    if (this.hits.some((hit) => hit.evidence.includes(id)))
+    if (this.hits.some((hit) => !hit.beside && hit.evidence.includes(id)))
       return { after: [], kind: "elsewhere" }
     if (helps(level) && about) return { after: [], kind: "near" }
     if (this.costs) this.misses++
@@ -235,7 +247,7 @@ export class Testimony<T extends Contradiction> {
   }
 
   private get here() {
-    return this.hits.filter((hit) => hit.at === this.at)
+    return this.hits.filter((hit) => !hit.beside && hit.at === this.at)
   }
 
   private get heard(): Heard {

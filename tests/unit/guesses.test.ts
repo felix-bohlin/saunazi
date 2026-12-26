@@ -91,6 +91,17 @@ describe("a guess that makes sense", () => {
     expect(show(...guess).kind).toBe("elsewhere")
   })
 
+  it.each<[string, number, EntryId]>([
+    ["Olyckan", 1, "d2131"],
+    ["Olyckan", 1, "d2136"],
+    ["Direktörens version", 1, "ledgerEarly"],
+    ["Direktörens version", 1, "ledgerTime"],
+    ["Direktörens version", 2, "notInRoom"],
+    ["Direktörens version", 2, "roomEmpty"],
+  ])("is told why not in %s at statement %i with %s", (...guess) => {
+    expect(show(...guess)).toEqual({ kind: "beside", won: false })
+  })
+
   it("is still wrong when it has nothing to do with it", () => {
     expect(show("Pappret", 1, "ledgerTime").kind).toBe("miss")
     expect(show("Under däcket", 4, "bun").kind).toBe("miss")
