@@ -187,13 +187,13 @@ export const CLUES: Record<string, string> = {
     "Kullberg had the poem in his towel. He searched the lockers during the drill.",
   "Kullberg hade dikten": "Kullberg had the poem",
   "Det prasslar i Kullbergs handduk när han rör sig, som om det låg ett papper i den.":
-    "Kullberg’s towel rustles when he moves, as if there were a paper in it.",
+    "Kullberg’s towel rustles when he moves, as if there were a piece of paper in it.",
   "Prassel i handduken": "A rustle in the towel",
   "Kullberg är solbränd, trots att det är november.":
     "Kullberg is sunburnt, even though it is November.",
   "Solbränd i november": "Sunburnt in November",
   "Kullberg sålde ett tips för 500 kronor: att Eisvogel går hit på torsdagarna och svarar något om tre skopor.":
-    "Kullberg sold a tip for 500 kronor: that Eisvogel comes here on Thursdays and answers something about three ladles.",
+    "Kullberg sold a tip for 500 kronor: that Eisvogel comes here on Thursdays and answers with something about three ladles.",
   "Kullberg sålde ett tips": "Kullberg sold a tip",
   "På Kullbergs handduk finns en guldbjörn med en nyckel och texten HOTEL LINDEN · BERLIN.":
     "Kullberg’s towel has a golden bear with a key and the words HOTEL LINDEN · BERLIN.",
@@ -260,7 +260,7 @@ export const CLUES: Record<string, string> = {
   "Halsduken är morse": "The scarf is Morse code",
   "”Sluta förfölja mig”": "“Stop following me”",
   "Tommy har lagt elva års sparpengar på en racercykel. Han säger att den väger nästan ingenting. I kväll står den hemma i sängkammaren. Ingen förstår varför man gör en sådan sak.":
-    "Tommy has spent eleven years of savings on a racing bicycle. He says it weighs almost nothing. Tonight it is at home in his bedroom. Nobody understands why anyone would do such a thing.",
+    "Tommy has spent eleven years’ savings on a racing bicycle. He says it weighs almost nothing. Tonight it is at home in his bedroom. Nobody understands why anyone would do such a thing.",
   "Tommys racercykel": "Tommy’s racing bicycle",
   "Kullbergs handduk låg på däcket vid stegen. Därifrån gick färska spår av bara fötter mot vedboden.":
     "Kullberg’s towel was lying on the deck by the ladder. From there, fresh prints of bare feet led towards the woodshed.",
