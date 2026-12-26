@@ -68,3 +68,12 @@ test("a recording can be tried in the place of a sound that is made", async ({
   await row.getByRole("button", { name: "Remove" }).click()
   await expect(row.locator(".value")).toHaveText(/^-\d+ dB · \d\.\d s$/)
 })
+
+test("the band arrives, and can be sent away", async ({ page }) => {
+  await listen(page)
+  await expect(page.getByText("The band is here.")).toBeVisible()
+  await page.getByText("Played by the band").click()
+  await expect(
+    page.getByText("The band is sent away, so the synth plays."),
+  ).toBeVisible()
+})

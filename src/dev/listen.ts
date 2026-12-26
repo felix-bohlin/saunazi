@@ -5,12 +5,14 @@ import { play } from "../audio/samples.ts"
 import { OF_THE_GAME, SFX, type SfxName } from "../audio/sfx.ts"
 import type { Synth } from "../audio/synth.ts"
 import {
+  bandIsHere,
   bareSound,
   calmAir,
   crackle,
   deepenMusic,
   leadMusic,
   playMusic,
+  sendBandAway,
   setSoundVolume,
   sfx,
   shelter,
@@ -200,6 +202,26 @@ export const listening = () => {
   }
   tellOff()
 
+  const players = el("input", { role: "switch", type: "checkbox" })
+  players.checked = true
+  const arrived = el("p", { class: "quiet", role: "status" })
+  const tellArrived = () => {
+    arrived.textContent = bandIsHere()
+      ? "The band is here."
+      : players.checked
+        ? "The band has not arrived, so the synth plays."
+        : "The band is sent away, so the synth plays."
+  }
+  players.addEventListener("change", () => {
+    sendBandAway(!players.checked)
+    tellArrived()
+  })
+  // It is on its way from the moment the page is opened.
+  const waiting = setInterval(() => {
+    tellArrived()
+    if (bandIsHere() || !arrived.isConnected) clearInterval(waiting)
+  }, 300)
+  tellArrived()
   const stove = el("input", { role: "switch", type: "checkbox" })
   const air = el("input", { role: "switch", type: "checkbox" })
   const airs = () => {
@@ -262,8 +284,10 @@ export const listening = () => {
       {},
       el("h2", {}, "Music"),
       quiet(
-        "The stake is how tense a trial is. The depth is how much of the band plays, which grows as the truth gets closer. A tune of someone's own comes in when there is room for it.",
+        "The band is recordings of instruments, one note at a time. Without it the synth makes every note, as it does until the band has arrived and where a browser cannot read the recordings. The stake is how tense a trial is. The depth is how much of the band plays, which grows as the truth gets closer. A tune of someone's own comes in when there is room for it.",
       ),
+      flip(players, "Played by the band"),
+      arrived,
       choice("Music", MOODS, "none", (to) => playMusic(to as Mood)),
       el("h3", {}, "Stake"),
       choice("Stake", STEPS, "0", (to) => {

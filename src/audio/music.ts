@@ -1,3 +1,4 @@
+import type { Voice } from "./band.ts"
 import { midiToHz, type Synth, type ToneOptions } from "./synth.ts"
 
 export type Mood =
@@ -67,6 +68,8 @@ type Theme = {
   long: number
   octave: number
   tone: Pick<ToneOptions, "filter" | "vibrato" | "wave">
+  /** Who of the band plays it. */
+  voice: Voice
 }
 
 /** What each of them sounds like, which is heard under what they say. */
@@ -80,6 +83,7 @@ const THEMES = {
     long: 0.9,
     octave: 1,
     tone: { wave: "triangle" },
+    voice: "bells",
   },
   // A fiddle, from the other side of the mountains.
   elseMarie: {
@@ -94,6 +98,7 @@ const THEMES = {
       vibrato: { depth: 9, rate: 5.5 },
       wave: "sawtooth",
     },
+    voice: "fiddle",
   },
   // A march that has one note wrong.
   kallfors: {
@@ -104,6 +109,7 @@ const THEMES = {
     long: 0.16,
     octave: -1,
     tone: { filter: { freq: 1000, type: "lowpass" }, wave: "square" },
+    voice: "trombone",
   },
   // Hops about, and lands where it should not.
   kullberg: {
@@ -114,16 +120,18 @@ const THEMES = {
     long: 0.12,
     octave: -1,
     tone: { filter: { freq: 1300, type: "lowpass" }, wave: "sawtooth" },
+    voice: "bassoon",
   },
-  // Few notes, with a lot of room around them.
+  // Few notes, with a lot of room around them, as high as a kantele.
   pertti: {
     bars: [
       [0, 0, 4, _, _, _, _, _],
       [4, _, 0, 4, _, 4, _, _],
     ],
     long: 0.35,
-    octave: -1,
+    octave: 1,
     tone: { wave: "triangle" },
+    voice: "zither",
   },
   // Late in the evening, at the end of a set.
   vivi: {
@@ -134,6 +142,7 @@ const THEMES = {
     long: 0.7,
     octave: 0,
     tone: { vibrato: { depth: 14, rate: 5 }, wave: "sine" },
+    voice: "trumpet",
   },
 } satisfies Record<string, Theme>
 
@@ -247,7 +256,7 @@ export class Music {
   private theme(at: number, gain: number) {
     const { lead } = this
     if (!lead || this.bar % 4 > 1) return
-    const { bars, long, octave, tone }: Theme = THEMES[lead]
+    const { bars, long, octave, tone, voice }: Theme = THEMES[lead]
     const steps = bars[this.bar % 2]?.[this.step % BAR]
     if (typeof steps !== "number") return
     this.synth.tone({
@@ -260,6 +269,7 @@ export class Music {
       gain,
       release: 0.2,
       sustain: 0.2,
+      voice,
     })
   }
 
@@ -278,6 +288,7 @@ export class Music {
         gain: 0.06,
         release: 0.3,
         sustain: 0.1,
+        voice: "bass",
         wave: "triangle",
       })
     if (depth >= 2) this.cello(at, 0.026)
@@ -297,6 +308,7 @@ export class Music {
       gain,
       release: 0.5,
       vibrato: { depth: 6, rate: 5 },
+      voice: "strings",
       wave: "sawtooth",
     })
   }
@@ -315,6 +327,7 @@ export class Music {
       gain,
       release: 0.2,
       sustain: 0.05,
+      voice: "harp",
       wave: "sine",
     })
   }
@@ -337,6 +350,7 @@ export class Music {
         from: midiToHz(this.root + (clap ? 19 : 12)),
         gain: 0.08,
         sustain: 0.2,
+        voice: "bass",
         wave: "sawtooth",
       })
     this.synth.noise({
@@ -347,6 +361,7 @@ export class Music {
       filter: { freq: clap ? 2200 : 6500, type: "highpass" },
       gain: clap ? 0.05 : 0.015,
       sustain: 0.1,
+      voice: clap ? "clap" : "hat",
     })
     const note = this.note(TUNE)
     for (const octave of note ? (stakes >= 3 ? [0, 12] : [0]) : [])
@@ -359,6 +374,7 @@ export class Music {
         gain: octave ? 0.035 : 0.085,
         release: 0.4,
         sustain: 0.2,
+        voice: octave ? "clarinet" : "piano",
         wave: "triangle",
       })
     if (stakes >= 1) this.cello(at, 0.03)
@@ -378,6 +394,7 @@ export class Music {
         from: midiToHz(this.root + octave),
         gain: 0.05,
         release: 1.4,
+        voice: "strings",
         wave: "triangle",
       })
     if (!dawn) {
@@ -396,6 +413,7 @@ export class Music {
         gain: 0.09,
         release: 0.5,
         sustain: 0.1,
+        voice: "piano",
         wave: "triangle",
       })
   }
@@ -410,6 +428,7 @@ export class Music {
         from: midiToHz(this.root + 24),
         gain: 0.03,
         release: 1.2,
+        voice: "strings",
         wave: "sine",
       })
     const note = this.note(POEM)
@@ -427,6 +446,7 @@ export class Music {
         gain,
         release: 0.6,
         sustain: 0.05,
+        voice: "harp",
         wave: "sine",
       })
   }
@@ -442,6 +462,7 @@ export class Music {
           from: midiToHz(this.root + above),
           gain: 0.028,
           release: 2,
+          voice: "bowed",
           wave: "sine",
         })
       this.synth.noise({
@@ -465,6 +486,7 @@ export class Music {
         release: 1.2,
         sustain: 0.04,
         vibrato: { depth: 5, rate: 4.5 },
+        voice: "glass",
         wave: "sine",
       })
   }
@@ -483,6 +505,7 @@ export class Music {
         from: midiToHz(this.root + 12),
         gain: 0.1,
         sustain: 0.2,
+        voice: "bass",
         wave: "sawtooth",
       })
     this.synth.noise({
@@ -493,6 +516,7 @@ export class Music {
       filter: { freq: 6000, type: "highpass" },
       gain: beat % 4 === 2 ? 0.05 : 0.02,
       sustain: 0.1,
+      voice: "hat",
     })
     if (stakes >= 1 && (stakes >= 2 || beat % 2 === 1))
       this.synth.tone({
@@ -504,6 +528,7 @@ export class Music {
         from: midiToHz(this.root + 24 + (WORRY[beat] ?? 0)),
         gain: 0.045 + stakes * 0.008,
         sustain: 0.15,
+        voice: "pluck",
         wave: "square",
       })
     if (stakes >= 3 && beat === 0)
@@ -515,6 +540,7 @@ export class Music {
         gain: 0.03,
         release: 0.3,
         vibrato: { depth: 22, rate: 6 },
+        voice: "tremolo",
         wave: "triangle",
       })
   }

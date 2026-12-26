@@ -1,4 +1,5 @@
 import { Ambience } from "./audio/ambience.ts"
+import { Band } from "./audio/band.ts"
 import { isLead, Music, type Lead, type Mood } from "./audio/music.ts"
 import { Rooms, type Place } from "./audio/rooms.ts"
 import { play, Samples } from "./audio/samples.ts"
@@ -13,6 +14,7 @@ let synth: Synth | null = null
 let stage: Synth | null = null
 let rooms: Rooms | null = null
 const samples = new Samples()
+const musicians = new Band()
 let music: Music | null = null
 let ambience: Ambience | null = null
 let fire = false
@@ -120,7 +122,7 @@ const open = () => {
   void samples.load(context)
   fade = level(context, 1)
   fade.connect(band)
-  const players = new Synth(context, fade)
+  const players = new Synth(context, fade, musicians)
   if (music) music.use(players)
   else music = new Music(players, () => !muted && !noMusic && !hushed)
   music.lead = lead
@@ -168,6 +170,8 @@ const wake = () => {
 
 /** Has the page make sound, from the first tap or key and while it is seen. */
 export const startSound = () => {
+  // The band is sent for at once, so that it is there when the music begins.
+  void musicians.load()
   for (const gesture of GESTURES)
     document.addEventListener(gesture, wake, { capture: true, passive: true })
   // A phone goes on playing for a page that is out of sight, unless told.
@@ -247,6 +251,14 @@ export const shelter = (on: boolean) => {
 export const calmAir = (on: boolean) => {
   calm = on
 }
+
+/** Sends the band away, or for it again. For listening to the synth alone. */
+export const sendBandAway = (away: boolean) => {
+  musicians.away = away
+}
+
+/** Whether the band has arrived, and plays what the synth otherwise makes. */
+export const bandIsHere = () => musicians.ready && !musicians.away
 
 /** Leaves the places out, or puts them back. For listening to what they add. */
 export const bareSound = (on: boolean) => {

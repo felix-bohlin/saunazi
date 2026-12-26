@@ -1,3 +1,5 @@
+import type { Band, Note, Voice } from "./band.ts"
+
 export type Filter = {
   freq: number
   q?: number
@@ -22,10 +24,16 @@ export type ToneOptions = Shape & {
   from: number
   to?: number
   vibrato?: { depth: number; rate: number }
+  /** Who of the band plays it, when the band is there. */
+  voice?: Voice
   wave?: OscillatorType
 }
 
-export type NoiseOptions = Shape & { rate?: number }
+export type NoiseOptions = Shape & {
+  rate?: number
+  /** Who of the band it is a stroke of, when the band is there. */
+  voice?: Voice
+}
 
 const FLOOR = 0.0001
 const noiseBuffers = new WeakMap<BaseAudioContext, AudioBuffer>()
@@ -69,6 +77,24 @@ const envelope = (param: AudioParam, shape: Shape) => {
   return releaseAt + release
 }
 
+/**
+ * How loud a recorded note is over time. It has a beginning and an end of its
+ * own, so it is only let in, and let go of when the note is over.
+ */
+const held = (param: AudioParam, shape: Shape, note: Note) => {
+  const { at, attack = 0.005, duration, gain, release = 0.05 } = shape
+  const peak = Math.max(FLOOR, gain * note.gain)
+  const rise = note.swells ? attack : 0.003
+  const letGo = at + Math.max(rise, duration)
+  const fade = Math.max(release, note.ring)
+  param.setValueAtTime(FLOOR, at)
+  param.linearRampToValueAtTime(peak, at + rise)
+  param.setValueAtTime(peak, letGo)
+  // A third of the way is close enough to silence to end on.
+  param.setTargetAtTime(0, letGo, fade / 3)
+  return letGo + fade
+}
+
 export const chain = (
   out: AudioNode,
   first: AudioNode,
@@ -107,10 +133,30 @@ export const level = (ctx: BaseAudioContext, value: number) => {
 export class Synth {
   readonly ctx: BaseAudioContext
   readonly out: AudioNode
+  private readonly band: Band | null
 
-  constructor(ctx: BaseAudioContext, out: AudioNode) {
+  constructor(ctx: BaseAudioContext, out: AudioNode, band: Band | null = null) {
     this.ctx = ctx
     this.out = out
+    this.band = band
+  }
+
+  /** Plays a note of the band, in the place of what the synth would make. */
+  private play(shape: Shape, note: Note) {
+    const source = this.ctx.createBufferSource()
+    source.buffer = note.buffer
+    source.playbackRate.value = note.rate
+    // A recording needs no taming, which is what the filters are for.
+    const { cleanup, gain } = this.route({ ...shape, filter: undefined })
+    const end = held(gain.gain, shape, note)
+    source.connect(gain)
+    source.start(shape.at)
+    source.stop(end + 0.02)
+    source.addEventListener("ended", () => {
+      source.disconnect()
+      cleanup()
+    })
+    return end
   }
 
   private route(shape: Shape) {
@@ -150,6 +196,10 @@ export class Synth {
   }
 
   tone(options: ToneOptions) {
+    const note =
+      options.voice &&
+      this.band?.find(options.voice, 69 + 12 * Math.log2(options.from / 440))
+    if (note) return this.play(options, note)
     const ctx = this.ctx
     const osc = ctx.createOscillator()
     osc.type = options.wave ?? "sine"
@@ -184,6 +234,8 @@ export class Synth {
   }
 
   noise(options: NoiseOptions) {
+    const stroke = options.voice && this.band?.find(options.voice, 0)
+    if (stroke) return this.play(options, stroke)
     const source = this.ctx.createBufferSource()
     source.buffer = noiseBuffer(this.ctx)
     source.loop = true
