@@ -401,6 +401,9 @@ export const STORY: Record<string, string> = {
     "I stood perfectly still! Otherwise the stars wobble!",
   "Klockan 21:40 var du vid vedboden. Du pratade med mig.":
     "At 21:40 you were at the woodshed. You talked to me.",
+  "Man får inga brännsår av att sticka, Agda. Det där är efter ett rep.":
+    "Knitting doesn’t give you burns, Agda. Those are from a rope.",
+  "Det är grovt garn, lilla vän.": "It is coarse yarn, dear.",
   "Stickningen hade jag med mig, lilla vän.":
     "I had my knitting with me, dear.",
   "Det var kolmörkt till tio i tio, direktörn. Det betalade ni mig för. Hur kunde ni skriva?":
@@ -409,6 +412,10 @@ export const STORY: Record<string, string> = {
     "I have written in that book for three years, keeper. The hand finds its own way.",
   "Jag hörde någon vid skåpen när det var mörkt. Vem var det?":
     "I heard someone by the lockers while it was dark. Who was it?",
+  "Tommy satt där och svalkade sig, som han alltid gör. Då måste ni ha suttit bredvid honom.":
+    "Tommy sat there cooling off, as he always does. Then you must have been sitting next to him.",
+  "En tyst man, herr Empsson. Honom märkte man knappt.":
+    "A quiet man, Mr Empsson. Him one hardly noticed.",
   "Det var mörkt, badmästarn. Då ser man ingenting.":
     "It was dark, keeper. One sees nothing then.",
   "Jag hörde någon vid skåpen när det var mörkt.":
@@ -427,6 +434,9 @@ export const STORY: Record<string, string> = {
   "Ni köpte ett tips av herr Kullberg, och ni räknade upp pengarna på tyska.":
     "You bought a tip from Mr Kullberg, and you counted out the money in German.",
   "Två gånger!": "Twice!",
+  "Jag hörde honom säga till er vid stegen att han var bokhållare.":
+    "I heard him tell you by the ladder that he was a bookkeeper.",
+  "Det säger de alltid, badmästarn.": "They always say that, keeper.",
   "En affärsman räknar på det språk som affären kräver.":
     "A businessman counts in the language that the business requires.",
   "Mannen vid stegen talade tyska. Och när det är varmt kastar ni om orden, direktörn.":
@@ -640,6 +650,8 @@ export const STORY: Record<string, string> = {
     "Who wrote the poem? Choose two clues.",
   "Titta på handstilen. Var brukar du se den varje torsdag?":
     "Look at the handwriting. Where do you see it every Thursday?",
+  "Han följde efter henne varje torsdag, så det kan mycket väl vara han. Men det bevisar inte vem som höll i pennan.":
+    "He followed her every Thursday, so it could very well be him. But that doesn’t prove who held the pen.",
   "Handstilen lutar likadant och har samma öglor. Det är Tommy som har skrivit båda.":
     "The writing slants the same way and has the same loops. Tommy wrote them both.",
   "Tommy var ingen spion. Han var bara kär. Varför skulle någon vilja döda honom?":
@@ -670,6 +682,8 @@ export const STORY: Record<string, string> = {
     "Kullberg says he has never opened anyone else’s locker. But what was it he paid me for?",
   "Du gav mig två kronor för att jag inte skulle låsa nyckelskåpet under övningen.":
     "You gave me two kronor to leave the key cabinet unlocked during the drill.",
+  "Låg pappret verkligen bara där? Tänk på vad det var Kullberg betalade mig för.":
+    "Was the paper really just lying there? Think about what Kullberg paid me for.",
   "Det… det var ju för min egen nyckel!": "That… that was for my own key!",
   "Men dikten låg i fröken Sterns skåp, inte i ditt.":
     "But the poem was in Miss Stern’s locker, not in yours.",
@@ -741,6 +755,18 @@ export const STORY: Record<string, string> = {
     "You had the bay in front of you. I saw a blue light out there. You did too, didn’t you?",
   "Jeg såg et ljus. Det var ikke mitt ljus. Spør ikke mer om ljuset.":
     "I saw a light. It was ikke my light. Ask no more about the light.",
+  "Någon nös under golvet i vedboden. Det måste ha varit du. Och kunde jag höra dig, så kunde du höra oss.":
+    "Someone sneezed under the woodshed floor. It must have been you. And if I could hear you, you could hear us.",
+  "Det er kaldt der nede. Greit. Da får du høre hva jeg hørte.":
+    "It is kaldt down there. Cold. Greit. Then you shall hear what I heard.",
+  "Jag såg någon stå vid stegen. Du låg ju precis under.":
+    "I saw someone standing by the ladder. You were right underneath.",
+  "Jeg låg med et helt däck over ansiktet. Jeg såg plankor, badmästarn.":
+    "I lay with a whole deck over my face. I saw planks, keeper.",
+  "Jag hörde mer än isen. Det var någon som rodde.":
+    "I heard more than the ice. Someone was rowing.",
+  "Jeg hørte ingen båt. Og spør ikke mer om båten.":
+    "I heard no boat. And ask no more about the boat.",
   "Gunde avskyr alla, men allra mest avskyr han träskor.":
     "Gunde hates everyone, but most of all he hates clogs.",
   "Da väste den mot träskorna. Ja. Det stemmer.":
@@ -758,8 +784,16 @@ export const STORY: Record<string, string> = {
     "You ask about everything except what you are afraid of. Greit. I heard a man.",
   "Han pratade lågt og snällt, som til et barn. ”Ruhig, Herr Empsson. Ganz ruhig.” Og så isen.":
     "He spoke softly and kindly, as if to et barn, a child. “Ruhig, Herr Empsson. Ganz ruhig.” Og så, the ice.",
-  "Vem var det som talade tyska vid stegen? Välj två ledtrådar.":
-    "Who was speaking German by the ladder? Choose two clues.",
+  "Vad vet jag säkert om mannen vid stegen? Välj två ledtrådar.":
+    "What do I know for certain about the man at the ladder? Choose two clues.",
+  "Gunde väser åt träskor, så det säger något om vem som gick förbi. Men en svan är inget vittne. Finns det något som säger det rakt ut?":
+    "Gunde hisses at clogs, so it says something about who walked by. But a swan is no witness. Is there something that says it outright?",
+  "Då var Kallfors ute på däcket. Men det bevisar inte att det var han som stod vid stegen. Vad vet jag säkert om den som var där med Tommy?":
+    "Then Kallfors was out on the deck. But that doesn’t prove he was the one at the ladder. What do I know for certain about whoever was there with Tommy?",
+  "”Att ni alltid samma sak svarar.” Så lägger man orden på tyska. Men det bevisar inte vem som stod vid stegen. Vad vet jag säkert om den som var där med Tommy?":
+    "“That you always the same thing answer.” That is how the words go in German. But it doesn’t prove who was at the ladder. What do I know for certain about whoever was there with Tommy?",
+  "En handduk från Berlin räcker inte för att man ska tala tyska. Vad vet jag säkert om den som var där med Tommy?":
+    "A towel from Berlin isn’t enough to make someone speak German. What do I know for certain about whoever was there with Tommy?",
   "En ledtråd ska säga vad som sades vid stegen. Den andra ska säga att Tommy inte var ensam där.":
     "One clue should say what was said by the ladder. The other should say that Tommy wasn’t alone there.",
   "Tyska. Herregud. Då är… då är det ju mitt fel.":

@@ -250,6 +250,8 @@ export const dawn = async (ctx: Ctx) => {
           "frozenClogs",
           "heardDoor",
           "printsClogs",
+          "bareTommy",
+          "viviHeard",
           "kallfors46",
           "d2134",
           "d2142",
@@ -303,6 +305,22 @@ export const dawn = async (ctx: Ctx) => {
           )
           await story.wait(800)
           await story.say("vivi", "Till mig.", "sad")
+        },
+      },
+      {
+        at: 3,
+        evidence: ["faintBookkeeper"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Jag hörde honom säga till er vid stegen att han var bokhållare.",
+            "stern",
+          )
+          await story.say(
+            "kallfors",
+            "Det säger de alltid, badmästarn.",
+            "smug",
+          )
         },
       },
       {
