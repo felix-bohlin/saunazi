@@ -27,6 +27,7 @@ const PICTURES = [
   "poem",
   "prints",
   "scarf",
+  "smallPrints",
 ] as const
 
 type Picture = (typeof PICTURES)[number]
@@ -122,6 +123,12 @@ export const prints = card(
   [176, 124],
   t("Frusna fotspår på däcket fram till stegen"),
   sign(t("stegen")),
+)
+
+export const smallPrints = card(
+  "smallPrints",
+  [176, 124],
+  t("Små fotspår med fem tår var, bredvid din hand som är större"),
 )
 
 const LEDGER_LINES = [

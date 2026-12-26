@@ -1,5 +1,5 @@
 import { FLOOR_Y } from "./layout.ts"
-import { bun, glasses, prints } from "./art.ts"
+import { bun, glasses, prints, smallPrints } from "./art.ts"
 import { GAME_TITLE, THURSDAY } from "./chapters.ts"
 import { FROM } from "./ear.ts"
 import {
@@ -375,7 +375,7 @@ export const prologue = (ctx: Ctx) => {
         await story.walk("agda", SPOT.agdaCrate, "sit", true)
         scene.hold("agda", "knitting")
         await story.narrate(
-          "Blöta fotspår fryser fast i däcket och blir vita av frost. Du skrapar däcket en gång i timmen, så hittar du spår efter det vet du att de är nya.",
+          "Blöta fotspår fryser fast i däcket och blir vita av frost. Agdas är mindre än din hand. Du skrapar däcket en gång i timmen, så hittar du spår efter det vet du att de är nya.",
         )
         await story.task(
           "Skrapa däcket",
@@ -714,15 +714,26 @@ export const prologue = (ctx: Ctx) => {
         story.closeLine()
         scene.addPrints(262, 236)
         scene.addPrints(236, 262)
-        await story.narrate(
-          "Däcket är nyskrapat, men här går färska spår av bara fötter till stegen och tillbaka. Alla fem tårna syns, och hela foten är mindre än din hand.",
-        )
         await story.who(
           "Vem har varit ute vid stegen?",
           ["agda", "tommy", "kallfors", "kullberg", "pertti"],
           "agda",
           "agdaPrints",
-          "Två av dem går i träskor och en saknar en tå. Vem är kvar, och har små fötter?",
+          "Två av dem går i träskor och en saknar en tå. Vem av de andra lämnade små spår här i eftermiddags?",
+          {
+            kept: "Små spår av bara fötter, med alla fem tårna.",
+            not: {
+              kallfors:
+                "Kallfors går alltid i träskor på däcket. Det här är spår av bara fötter.",
+              kullberg:
+                "Kullberg går i träskor som är för stora för honom. Det här är spår av bara fötter.",
+              pertti:
+                "Pertti går barfota, men han har stora fötter. De här spåren är mindre än din hand.",
+              tommy: "Tommy har bara nio tår. Här syns alla tio.",
+            },
+            picture: smallPrints,
+            text: "Däcket är nyskrapat, men här går färska spår av bara fötter till stegen och tillbaka. Alla fem tårna syns, och hela foten är mindre än din hand.",
+          },
         )
         await story.say(
           "agda",

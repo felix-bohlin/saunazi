@@ -7,7 +7,8 @@ export class Lineup {
   /** Those who are left to choose among. */
   people: readonly Speaker[]
   private readonly answer: Speaker
-  private step: Step | undefined
+  /** How far the keeper has thought it over. */
+  step: Step | undefined
   private misses = 0
   private last: Speaker | undefined
 

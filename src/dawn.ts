@@ -127,12 +127,12 @@ export const dawn = async (ctx: Ctx) => {
         more: [
           {
             feeling: "smug",
-            text: "Vid bordet, med pennan i handen. Ordning, badmästarn. Ordning.",
+            text: "Vid bordet, på min vanliga plats. Ordning, badmästarn. Ordning.",
             who: "kallfors",
           },
         ],
         mutters: { text: "Va?", who: "kullberg" },
-        text: "Under övningen satt jag i omklädningsrummet och skrev i loggboken.",
+        text: "Under övningen satt jag i omklädningsrummet, från början till slut.",
         who: "kallfors",
       },
       {
@@ -218,6 +218,24 @@ export const dawn = async (ctx: Ctx) => {
           )
           await story.say("kullberg", "Det är sant! Tyvärr!", ["scared", "shy"])
         },
+      },
+      {
+        at: 0,
+        beside: true,
+        evidence: ["ledgerEarly", "ledgerTime"],
+        run: () =>
+          story.thought(
+            "Då vet jag när han skrev i loggboken. Men nu påstår han att han satt i omklädningsrummet. Vem var egentligen där?",
+          ),
+      },
+      {
+        at: 1,
+        beside: true,
+        evidence: ["notInRoom", "roomEmpty", "kullbergLockers", "viviHeard"],
+        run: () =>
+          story.thought(
+            "Då vet jag att han inte satt i omklädningsrummet. Men nu gäller det klockslaget. När skrev han egentligen?",
+          ),
       },
       {
         at: 1,

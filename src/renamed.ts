@@ -107,6 +107,10 @@ export const updated = (run: Run): Run => ({
 
 /** What has been reworded where the answer matters, with the latest first. */
 const REWORDED: [now: string, before: string][] = [
+  [
+    "Under övningen satt jag i omklädningsrummet, från början till slut.",
+    "Under övningen satt jag i omklädningsrummet och skrev i loggboken.",
+  ],
   ["Ta in Else-Marie som vittne.", "Ta med Else-Marie in som vittne."],
   ["Tommy", "Attila"],
   ["Eisvogel", "Schwalbe"],

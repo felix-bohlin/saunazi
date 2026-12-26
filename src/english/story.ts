@@ -57,8 +57,8 @@ export const STORY: Record<string, string> = {
     "There are a great many things one shouldn’t do, dear. I’ve been doing them for eighty-one years.",
   "Man tar armbågen först, det gör man alltid. Kom ihåg det.":
     "Elbow first, always. Remember that.",
-  "Blöta fotspår fryser fast i däcket och blir vita av frost. Du skrapar däcket en gång i timmen, så hittar du spår efter det vet du att de är nya.":
-    "Wet footprints freeze to the deck and turn white with frost. You scrape the deck once an hour, so any prints you find after that must be new.",
+  "Blöta fotspår fryser fast i däcket och blir vita av frost. Agdas är mindre än din hand. Du skrapar däcket en gång i timmen, så hittar du spår efter det vet du att de är nya.":
+    "Wet footprints freeze to the deck and turn white with frost. Agda’s are smaller than your hand. You scrape the deck once an hour, so any prints you find after that must be new.",
   "Skrapa däcket": "Scrape the deck",
   "Så fint det blev! Svanen Gunde ligger väl där nere någonstans och planerar något otyg.":
     "Now doesn’t that look nice! I suppose Gunde the swan is down there somewhere, planning some mischief.",
@@ -1091,8 +1091,8 @@ export const STORY: Record<string, string> = {
   "Jaså. Då får vi ta det från början, och ordentligt den här gången.":
     "I see. Then we shall take it from the beginning, and properly this time.",
   "Direktörens version": "The Director’s version",
-  "Under övningen satt jag i omklädningsrummet och skrev i loggboken.":
-    "During the drill I sat in the changing room and wrote in the logbook.",
+  "Under övningen satt jag i omklädningsrummet, från början till slut.":
+    "During the drill I sat in the changing room, from start to finish.",
   "Klockan 21:45 skrev jag att övningen var genomförd och att allt var i ordning.":
     "At 21:45 I wrote that the drill was completed and that all was in order.",
   "Jag satte inte min fot på däcket under övningen. Mina fötter tål inte kylan.":
@@ -1552,8 +1552,24 @@ export const STORY: Record<string, string> = {
   "Däcket är nyskrapat, men här går färska spår av bara fötter till stegen och tillbaka. Alla fem tårna syns, och hela foten är mindre än din hand.":
     "The deck has just been scraped, but here are fresh prints of bare feet, to the ladder and back. All five toes can be seen, and the whole foot is smaller than your hand.",
   "Vem har varit ute vid stegen?": "Who has been out by the ladder?",
-  "Två av dem går i träskor och en saknar en tå. Vem är kvar, och har små fötter?":
-    "Two of them wear clogs, and one is missing a toe. Who is left, and has small feet?",
+  "Två av dem går i träskor och en saknar en tå. Vem av de andra lämnade små spår här i eftermiddags?":
+    "Two of them wear clogs, and one is missing a toe. Which of the others left small prints here this afternoon?",
+  "Små spår av bara fötter, med alla fem tårna.":
+    "Small, bare footprints with all five toes.",
+  "Kallfors går alltid i träskor på däcket. Det här är spår av bara fötter.":
+    "Kallfors always wears clogs on the deck. These prints are from bare feet.",
+  "Kullberg går i träskor som är för stora för honom. Det här är spår av bara fötter.":
+    "Kullberg’s clogs are too big for him, but he’s wearing them. These prints are from bare feet.",
+  "Pertti går barfota, men han har stora fötter. De här spåren är mindre än din hand.":
+    "Pertti goes barefoot, but he has big feet. These prints are smaller than your hand.",
+  "Tommy har bara nio tår. Här syns alla tio.":
+    "Tommy only has nine toes. All ten are here.",
+  "Någon kastade på när det var mörkt. Men då hade Tommy redan tagit sina tre skopor, strax efter nio. Så det här stämmer nog.":
+    "Someone threw water while it was dark. But by then Tommy had already had his three ladles, just after nine. So this is probably true.",
+  "Då vet jag när han skrev i loggboken. Men nu påstår han att han satt i omklädningsrummet. Vem var egentligen där?":
+    "That tells me when he wrote in the logbook. But now he claims he was sitting in the changing room. Who was really in there?",
+  "Då vet jag att han inte satt i omklädningsrummet. Men nu gäller det klockslaget. När skrev han egentligen?":
+    "That tells me he wasn’t sitting in the changing room. But this is about the time. When did he really write it?",
   "Jag tittade bara till isen, lilla vän. Den sjunger så fint i kväll.":
     "I was only checking on the ice, dear. It sings so beautifully tonight.",
   "Sluta förfölja mig. Annars ser jag till att ni slutar, och det vill ni inte vara med om.":
@@ -1769,8 +1785,8 @@ export const STORY: Record<string, string> = {
   "Isen knäpper. Den sier ikke ord.": "The ice creaks. It does not say words.",
   "I omklädningsrummet satt jag! Hur många gånger ska jag det säga?":
     "In the changing room I sat! How many times must I it say?",
-  "Vid bordet, med pennan i handen. Ordning, badmästarn. Ordning.":
-    "At the table, pen in hand. Order, keeper. Order.",
+  "Vid bordet, på min vanliga plats. Ordning, badmästarn. Ordning.":
+    "At the table, in my usual place. Order, keeper. Order.",
   "Va?": "What?",
   "Klockan 21:45, badmästarn! Det står ju där!":
     "At 21:45, keeper! It says so right there!",

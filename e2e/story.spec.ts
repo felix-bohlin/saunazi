@@ -2,6 +2,9 @@ import { writeFileSync } from "node:fs"
 import { expect, test, type Page } from "@playwright/test"
 import { readRuns, type Run } from "../src/tape.ts"
 
+/** Until the button that helps can be tapped again. */
+const HELPED_MS = 700
+
 const saved = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("ladles-save")!) as Run)
 
@@ -199,6 +202,7 @@ test("thinking it over leads to the answer, and survives a reload", async ({
   await page.locator("[data-done]").click()
 
   const think = page.getByRole("button", { name: "Tänk efter" })
+  const answer = page.getByRole("button", { name: "Visa svaret" })
   const task = page.locator("[data-task]")
   await tapOn(page, ".choices .think")
   await expect(task).toContainText("1/5 ●●●")
@@ -210,7 +214,8 @@ test("thinking it over leads to the answer, and survives a reload", async ({
   await expect(task).toContainText("5/5 ●●●")
   await page.getByRole("button", { name: "Det stämmer inte!" }).click()
   await expect(page.locator("[data-entry]")).toHaveCount(6)
-  await think.click()
+  await page.waitForTimeout(HELPED_MS)
+  await answer.click()
   await expect(page.locator('[aria-pressed="true"][data-entry]')).toHaveCount(1)
 
   await page.goto("/")
@@ -220,12 +225,17 @@ test("thinking it over leads to the answer, and survives a reload", async ({
   const join = page.locator("[data-show]")
   await tapOn(page, ".sheet-actions .think")
   await expect(join).toBeDisabled()
-  await think.click()
+  // The second tap of two in a row is not for the button that comes up.
+  await think.dblclick()
   await expect(page.locator("[data-hint]")).toContainText("fyra tår")
-  await think.click()
+  const fewer = page.getByRole("button", { name: "Visa färre" })
+  await expect(fewer).toBeVisible()
+  await page.waitForTimeout(HELPED_MS)
+  await fewer.click()
   await expect(page.locator("[data-entry]")).toHaveCount(6)
-  await think.click()
-  await expect(think).toBeHidden()
+  await page.waitForTimeout(HELPED_MS)
+  await answer.click()
+  await expect(page.locator(".sheet-actions .think")).toBeHidden()
   await join.click()
   await expect(page.locator("[data-text]")).toContainText("Det var Tommy")
   expect((await saved(page)).flags.doubt).toBeUndefined()

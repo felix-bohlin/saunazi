@@ -227,6 +227,15 @@ export const ch1 = async (ctx: Ctx) => {
     ],
     [
       {
+        at: 0,
+        beside: true,
+        evidence: ["d2131", "d2136"],
+        run: () =>
+          story.thought(
+            "Någon kastade på när det var mörkt. Men då hade Tommy redan tagit sina tre skopor, strax efter nio. Så det här stämmer nog.",
+          ),
+      },
+      {
         at: 1,
         evidence: ["neverFaints", "agdaRule"],
         run: async () => {
