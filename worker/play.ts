@@ -102,7 +102,8 @@ export const keep = async (request: Request, db: D1Database) => {
       .prepare(
         `INSERT INTO play_visits (id, started_at, last_at, build, device, language)
          VALUES (?1, ?2, ?2, ?3, ?4, ?5)
-         ON CONFLICT (id) DO UPDATE SET last_at = excluded.last_at`,
+         ON CONFLICT (id) DO UPDATE SET last_at = excluded.last_at,
+           language = excluded.language`,
       )
       .bind(visit, now, build, device, language),
     db

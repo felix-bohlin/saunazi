@@ -76,6 +76,7 @@ it("tells which questions are hard", async () => {
   const { chapters, choices, questions, totals } = await reported()
   expect(totals).toEqual({
     finished: 0,
+    played: 1,
     returned: 0,
     seconds: 70,
     visits: 1,
@@ -130,14 +131,78 @@ const other = (letter: string) => letter + VISIT.slice(1)
 
 it("tells what is typical, and not what one long night does to it", async () => {
   await send({ events: events({ kind: "start", seconds: 10 }) })
-  await send({ events: events({ seconds: 20 }), visit: other("a") })
+  await send({
+    events: events({ kind: "start", seconds: 20 }),
+    visit: other("a"),
+  })
   await send({
     events: events({ kind: "resume", seconds: 9000 }),
     visit: other("b"),
   })
   const { chapters, totals } = await reported()
-  expect(totals).toEqual({ finished: 0, returned: 1, seconds: 20, visits: 3 })
-  expect(chapters[0]).toMatchObject({ seconds: 20, started: 1, visits: 3 })
+  expect(totals).toEqual({
+    finished: 0,
+    played: 3,
+    returned: 1,
+    seconds: 20,
+    visits: 3,
+  })
+  expect(chapters[0]).toMatchObject({ seconds: 20, started: 2, visits: 3 })
+})
+
+it("knows who came back, also from when that was not told", async () => {
+  // How it looked while "resume" went missing: it begins in the middle.
+  await send({ events: events({ kind: "evidence" }, { kind: "away" }) })
+  await send({
+    events: events({ kind: "error" }, { kind: "start" }, { kind: "resume" }),
+    visit: other("a"),
+  })
+  await send({
+    events: events({ kind: "open" }, { kind: "start" }, {}),
+    visit: other("b"),
+  })
+  expect((await reported()).totals).toMatchObject({ returned: 1, visits: 3 })
+})
+
+it("tells those who only saw the start screen from those who played", async () => {
+  const chapter = "prologue"
+  await send({
+    events: events(
+      { chapter, kind: "open", seconds: 1 },
+      { chapter, kind: "away", prompt: "the start screen", seconds: 2 },
+    ),
+  })
+  // Leaving at once after having begun is still to have played.
+  await send({
+    events: events(
+      { chapter, kind: "open", seconds: 1 },
+      { chapter, kind: "start", seconds: 3 },
+      { chapter, kind: "away", prompt: "the story", seconds: 4 },
+    ),
+    visit: other("a"),
+  })
+  await env.DB.prepare(
+    "UPDATE play_visits SET last_at = last_at - 7200000",
+  ).run()
+  const { chapters, stops, totals } = await reported()
+  expect(totals).toMatchObject({ played: 1, seconds: 8, visits: 2 })
+  expect(chapters).toEqual([
+    { chapter, left: 1, seconds: 8, started: 1, visits: 1 },
+  ])
+  expect(stops).toContainEqual({
+    chapter,
+    prompt: "the start screen",
+    visits: 1,
+  })
+})
+
+it("keeps the language that a visit was changed to", async () => {
+  await send({ events: events({ kind: "open" }), language: "en" })
+  await send({ events: events({}, { kind: "start" }), language: "sv" })
+  const { crowd } = await reported()
+  expect(crowd.filter(({ kind }) => kind === "language")).toEqual([
+    { finished: 0, kind: "language", name: "sv", visits: 1 },
+  ])
 })
 
 it("tells about some of the visits", async () => {

@@ -9,9 +9,11 @@ export type Asked = {
 
 export type Totals = {
   finished: number
+  /** Visits that got past the start screen. */
+  played: number
   /** Visits that began by picking up a saved night. */
   returned: number
-  /** How long the middle visit lasted. */
+  /** How long the middle one of those that played lasted. */
   seconds: number
   visits: number
 }

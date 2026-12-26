@@ -7,6 +7,7 @@ import {
 } from "./play-log.ts"
 
 const OFF = "ladles-stats-off"
+const SAME = "ladles-stats-same"
 const EVERY = 15_000
 
 const wish = () => {
@@ -33,12 +34,21 @@ export const leaveOutMaker = () => {
   if (wish() === null) setCounted(false)
 }
 
+/** Those that say who they are. A Cubot is a phone, and not one of them. */
+const ROBOT = /(?<!cu)bot\b|crawler|spider|headless|lighthouse/i
+
+/** Whether a program has opened the page, such as a test or a search engine. */
+const isRobot = () => navigator.webdriver || ROBOT.test(navigator.userAgent)
+
 /** Nights that nobody plays, or that are only a test, say nothing. */
 const isTest = () => {
   const params = new URLSearchParams(location.search)
   return (
     !params.has("stats") &&
-    (params.has("auto") || params.has("from") || "ladlesStep" in window)
+    (params.has("auto") ||
+      params.has("from") ||
+      "ladlesStep" in window ||
+      isRobot())
   )
 }
 
@@ -57,6 +67,20 @@ const madeUp = () =>
     byte.toString(16).padStart(2, "0"),
   ).join("")
 
+type Same = { at: number; seq: number; visit: string }
+
+/** The visit that goes on, if the game opened the page again by itself. */
+const same = (): Same | null => {
+  try {
+    const kept = sessionStorage.getItem(SAME)
+    // Read once, so that opening the page again later is a new visit.
+    sessionStorage.removeItem(SAME)
+    return kept ? (JSON.parse(kept) as Same) : null
+  } catch {
+    return null
+  }
+}
+
 type Now = { chapter: string; level: number | null; waitingFor: string }
 
 /**
@@ -67,10 +91,14 @@ export class Stats {
   /** Set while old moves are played again, which have been counted already. */
   quiet = false
   private readonly now: () => Now
-  private readonly visit = madeUp()
+  private readonly visit: string
   private readonly able = !isTest() && !asksNotTo()
   private waiting: PlayEvent[] = []
-  private seq = 0
+  private seq: number
+  /** Seconds that the visit had lasted when the page was opened again. */
+  private readonly before: number
+  /** Set once the page is about to be opened again, as the same visit. */
+  private handed = false
   private sending = false
   private last = performance.now()
   private hiddenAt: number | null = null
@@ -79,6 +107,10 @@ export class Stats {
 
   constructor(now: () => Now) {
     this.now = now
+    const { at, seq, visit } = same() ?? { at: 0, seq: 0, visit: madeUp() }
+    this.before = at
+    this.seq = seq
+    this.visit = visit
     if (!this.able) return
     window.setInterval(() => void this.send(), EVERY)
     document.addEventListener("visibilitychange", () => {
@@ -95,12 +127,12 @@ export class Stats {
   }
 
   add(kind: Logged, prompt = "", value = "") {
-    if (this.quiet || !this.able || !isCounted()) return
+    if (this.quiet || this.handed || !this.able || !isCounted()) return
     if (this.seq >= LIMITS.visit) return
     const at = performance.now()
     const { chapter, level } = this.now()
     this.waiting.push({
-      at: Math.round(at / 1000),
+      at: Math.round(this.before + at / 1000),
       chapter,
       kind,
       level,
@@ -132,6 +164,24 @@ export class Stats {
   end(ending: string) {
     this.add("end", "", ending)
     this.ended = true
+  }
+
+  /**
+   * The game is about to open the page again, to change language or to go to
+   * the start screen. That is still the same visit.
+   */
+  handOver() {
+    if (this.seq === 0 || !this.able || !isCounted()) return
+    const at = this.before + performance.now() / 1000
+    const kept: Same = { at, seq: this.seq, visit: this.visit }
+    try {
+      sessionStorage.setItem(SAME, JSON.stringify(kept))
+      this.handed = true
+    } catch {
+      return
+    }
+    // Not every browser says that the page is hidden when it goes on like this.
+    void this.send()
   }
 
   /** Forgets what has not been sent, for someone who does not want to share. */

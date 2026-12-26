@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test"
+import type { PlayBatch } from "../src/play-log.ts"
 
 const KEY = "open-the-dev-page"
 
@@ -106,4 +107,94 @@ test("a player can turn the statistics off", async ({ page }) => {
   await putAway(page)
   await page.waitForTimeout(500)
   expect(sent).toHaveLength(1)
+})
+
+/** Every batch that the game sends, as it was sent. */
+const batches = (page: Page) => {
+  const sent: PlayBatch[] = []
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/play"))
+      sent.push(JSON.parse(request.postData() ?? "") as PlayBatch)
+  })
+  return sent
+}
+
+/** Browsers that a test steers say so, and are not counted. */
+const asPerson = (page: Page) =>
+  page.addInitScript(() =>
+    Object.defineProperty(navigator, "webdriver", { value: false }),
+  )
+
+const kinds = (sent: PlayBatch[]) =>
+  sent.flatMap(({ events }) => events.map(({ kind }) => kind))
+
+test("a browser that a program steers is not counted", async ({ page }) => {
+  const sent = batches(page)
+  await page.goto("/")
+  await expect(page.getByRole("button", { name: "Börja" })).toBeVisible()
+  await putAway(page)
+  await page.waitForTimeout(500)
+  expect(sent).toHaveLength(0)
+})
+
+test("the night starts for the statistics when the player begins it", async ({
+  page,
+}) => {
+  await asPerson(page)
+  const sent = batches(page)
+  await page.goto("/")
+  const begin = page.getByRole("button", { name: "Börja" })
+  await expect(begin).toBeVisible()
+  await putAway(page)
+  await expect.poll(() => kinds(sent)).toEqual(["open", "away"])
+  expect(sent[0]?.events[1]?.prompt).toBe("the start screen")
+  await begin.click()
+  await putAway(page)
+  await expect
+    .poll(() => kinds(sent))
+    .toEqual(["open", "away", "start", "away"])
+})
+
+test("changing language is still the same visit, and coming back is not", async ({
+  page,
+}) => {
+  await asPerson(page)
+  const sent = batches(page)
+  await page.goto("/")
+  await expect(page.getByRole("button", { name: "Börja" })).toBeVisible()
+  await page.locator("[data-language]").first().click()
+  const begin = page.locator(".ui-primary").getByText("Begin")
+  await expect(begin).toBeVisible()
+  await begin.click()
+  await putAway(page)
+  await expect
+    .poll(() => kinds(sent))
+    .toEqual(["open", "open", "start", "away"])
+  expect(new Set(sent.map(({ visit }) => visit)).size).toBe(1)
+  const all = sent.flatMap(({ events }) => events)
+  expect(all.map(({ seq }) => seq)).toEqual([0, 1, 2, 3])
+  expect(all.map(({ at }) => at)).toEqual(
+    all.map(({ at }) => at).toSorted((a, b) => a - b),
+  )
+  await page.reload()
+  await expect(begin).toBeVisible()
+  await putAway(page)
+  await expect.poll(() => new Set(sent.map(({ visit }) => visit)).size).toBe(2)
+})
+
+test("going on with a saved night is counted as coming back", async ({
+  page,
+}) => {
+  await asPerson(page)
+  await page.goto("/?from=ch1")
+  await page.locator(".title-card").click()
+  await expect(page.locator(".title-card")).toBeHidden()
+  const sent = batches(page)
+  await page.goto("/")
+  await page.getByRole("button", { name: /Fortsätt/ }).click()
+  await page.getByRole("button", { exact: true, name: "Fortsätt" }).click()
+  await expect(page.locator("[data-sheet]")).toBeHidden()
+  await expect(page.locator(".is-catching-up")).toHaveCount(0)
+  await putAway(page)
+  await expect.poll(() => kinds(sent)[0]).toBe("resume")
 })

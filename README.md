@@ -79,9 +79,10 @@ Every move the player makes is recorded in the browser: taps, choices, evidence,
 
 The game tells how a night goes, so that it can be made better: chapters begun, answers, wrong guesses, uses of "Tänk efter", endings, errors, where the player put it away, and notes from "Något är fel här". `src/stats.ts` sends it to `POST /api/play`, and the worker keeps it in the D1 tables `play_visits` and `play_events`, which it makes itself. The tables from the old shift game are left alone.
 
-- Every visit has a made-up id that is gone when the page closes, so visits cannot be tied together. The keeper's name and the network address are never kept.
+- Every visit has a made-up id that is gone when the player leaves the page, so visits cannot be tied together. It is only kept when the game itself opens the page again, to change language or go to the start screen, since that is still the same visit. The keeper's name and the network address are never kept.
 - A visit is deleted 90 days after it was last heard from, the next time someone plays.
-- The player can turn it off in the menu, under "Statistik". Global Privacy Control turns it off too. Nights opened with `?from` or `?auto` are not counted, unless `&stats` is added.
+- The player can turn it off in the menu, under "Statistik". Global Privacy Control turns it off too. Nights opened with `?from` or `?auto` are not counted, and neither are robots and browsers that a program steers, unless `stats` is added to the address.
+- A visit begins with `open` on the start screen, and `start` comes once the player begins. Someone who leaves before that is a visit, but did not play.
 
 `/dev` shows it all, for a period, a device and a language, with a button that copies a report to paste into a language model. It also jumps to a chapter.
 
