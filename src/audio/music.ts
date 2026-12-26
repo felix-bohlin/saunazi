@@ -1,3 +1,4 @@
+import type { Voice } from "./band.ts"
 import { midiToHz, type Synth, type ToneOptions } from "./synth.ts"
 
 export type Mood =
@@ -13,6 +14,40 @@ const ROOTS = [38, 34, 31, 33]
 
 /** The night's, which turns to F and C the last time round. */
 const NIGHT_ROOTS = [...ROOTS, ...ROOTS, ...ROOTS, 29, 36, 31, 33]
+
+/**
+ * The three notes the strings hold over each root, lowest first. From one bar
+ * to the next each of them moves as little as it can, as players do who
+ * listen to each other: the lowest stays on D until the A, where it gives way
+ * to the C sharp that wants to go home.
+ */
+const CHORDS: Record<number, readonly number[]> = {
+  // C, F and G minor.
+  0: [48, 55, 64],
+  5: [48, 57, 65],
+  7: [50, 58, 67],
+  // D minor, A and B flat.
+  2: [50, 57, 65],
+  9: [49, 57, 64],
+  10: [50, 58, 65],
+}
+
+/** The same at dawn, in major: G, D, A and B minor. */
+const DAWN_CHORDS: Record<number, readonly number[]> = {
+  7: [50, 59, 67],
+  2: [50, 57, 66],
+  9: [49, 57, 64],
+  11: [50, 59, 66],
+}
+
+/** How loud each of the three is. The highest is the one a phone can play. */
+const HELD = [0.04, 0.038, 0.046]
+
+/**
+ * How much is given to a note of a tune, by which of its four bars it is in:
+ * it grows towards the second and lets go in the last.
+ */
+const ARC = [0.94, 1, 0.97, 0.84]
 
 /** The night's tune, over four bars, which is Tommy's. A zero is a rest. */
 const TUNE = [
@@ -44,10 +79,10 @@ const DAWN = [
 
 /** What a poem to Miss S. sounds like: the night's chords, up and down. */
 const POEM = [
-  [74, 0, 77, 0, 81, 0, 77, 0],
-  [70, 0, 74, 0, 77, 0, 74, 0],
-  [67, 0, 70, 0, 74, 0, 79, 0],
-  [69, 0, 73, 0, 76, 0, 0, 0],
+  [62, 0, 65, 0, 69, 0, 65, 0],
+  [58, 0, 62, 0, 65, 0, 62, 0],
+  [55, 0, 58, 0, 62, 0, 67, 0],
+  [57, 0, 61, 0, 64, 0, 0, 0],
 ]
 
 /** A few notes far apart, for a wide and empty ice. */
@@ -67,19 +102,22 @@ type Theme = {
   long: number
   octave: number
   tone: Pick<ToneOptions, "filter" | "vibrato" | "wave">
+  /** Who of the band plays it. */
+  voice: Voice
 }
 
 /** What each of them sounds like, which is heard under what they say. */
 const THEMES = {
-  // The end of a lullaby.
+  // The end of a lullaby, as high as a music box.
   agda: {
     bars: [
       [4, _, 2, _, 0, _, _, _],
       [2, _, 1, _, 0, _, _, _],
     ],
     long: 0.9,
-    octave: 1,
+    octave: 2,
     tone: { wave: "triangle" },
+    voice: "bells",
   },
   // A fiddle, from the other side of the mountains.
   elseMarie: {
@@ -94,6 +132,7 @@ const THEMES = {
       vibrato: { depth: 9, rate: 5.5 },
       wave: "sawtooth",
     },
+    voice: "fiddle",
   },
   // A march that has one note wrong.
   kallfors: {
@@ -104,6 +143,7 @@ const THEMES = {
     long: 0.16,
     octave: -1,
     tone: { filter: { freq: 1000, type: "lowpass" }, wave: "square" },
+    voice: "trombone",
   },
   // Hops about, and lands where it should not.
   kullberg: {
@@ -114,16 +154,18 @@ const THEMES = {
     long: 0.12,
     octave: -1,
     tone: { filter: { freq: 1300, type: "lowpass" }, wave: "sawtooth" },
+    voice: "bassoon",
   },
-  // Few notes, with a lot of room around them.
+  // Few notes, with a lot of room around them, as high as a kantele.
   pertti: {
     bars: [
       [0, 0, 4, _, _, _, _, _],
       [4, _, 0, 4, _, 4, _, _],
     ],
     long: 0.35,
-    octave: -1,
+    octave: 1,
     tone: { wave: "triangle" },
+    voice: "zither",
   },
   // Late in the evening, at the end of a set.
   vivi: {
@@ -134,12 +176,15 @@ const THEMES = {
     long: 0.7,
     octave: 0,
     tone: { vibrato: { depth: 14, rate: 5 }, wave: "sine" },
+    voice: "trumpet",
   },
 } satisfies Record<string, Theme>
 
 export type Lead = keyof typeof THEMES
 
 export const isLead = (who: string): who is Lead => who in THEMES
+
+export const LEADS = Object.keys(THEMES) as Lead[]
 
 /** D minor, which it all is in until the sun comes up. */
 const SCALE = [0, 2, 3, 5, 7, 8, 10]
@@ -162,7 +207,8 @@ const WORRY = [0, 1, 0, 7, 0, 1, 0, 6]
 
 /**
  * The music of the night, made as it goes. A trial has a pulse, which gets
- * faster and closer the more is at stake.
+ * faster and closer the more is at stake. It is written on a grid of steps,
+ * and played a little off it, as people play.
  */
 export class Music {
   private synth: Synth
@@ -216,11 +262,33 @@ export class Music {
     }
   }
 
-  /** Seconds in a step. */
+  /**
+   * Seconds in a step. Where there is no pulse to keep, the last bar of four
+   * slows a little towards its end, as someone does who draws breath.
+   */
   private get length() {
     if (this.mood === "trial") return 0.3 - this.stakes * 0.035
     if (this.mood === "finale") return 0.31 - this.stakes * 0.02
-    return LENGTH[this.mood]
+    const beat = this.step % BAR
+    const breath = this.bar % 4 === 3 && beat >= 4 ? 0.02 * (beat - 3) : 0
+    return LENGTH[this.mood] * (1 + breath)
+  }
+
+  /**
+   * Plays a note as a hand does: a hair after the beat, by up to `loose`
+   * seconds, and no two as loud as each other.
+   */
+  private touch(tone: ToneOptions, loose = 0.014) {
+    return this.synth.tone({
+      ...tone,
+      at: tone.at + Math.random() * loose,
+      gain: tone.gain * (1 - Math.random() * 0.1),
+    })
+  }
+
+  /** How much a note of a tune is given here: most on the first beat of a bar. */
+  private get arc() {
+    return (ARC[this.bar % 4] ?? 1) * (this.step % BAR ? 0.93 : 1)
   }
 
   private get root() {
@@ -245,10 +313,10 @@ export class Music {
   private theme(at: number, gain: number) {
     const { lead } = this
     if (!lead || this.bar % 4 > 1) return
-    const { bars, long, octave, tone }: Theme = THEMES[lead]
+    const { bars, long, octave, tone, voice }: Theme = THEMES[lead]
     const steps = bars[this.bar % 2]?.[this.step % BAR]
     if (typeof steps !== "number") return
-    this.synth.tone({
+    this.touch({
       ...tone,
       at,
       attack: 0.012,
@@ -258,6 +326,7 @@ export class Music {
       gain,
       release: 0.2,
       sustain: 0.2,
+      voice,
     })
   }
 
@@ -266,7 +335,7 @@ export class Music {
     const beat = this.step % BAR
     const { depth } = this
     if (depth >= 1 && beat % 4 === 0)
-      this.synth.tone({
+      this.touch({
         at,
         attack: 0.02,
         decay: 0.7,
@@ -276,6 +345,7 @@ export class Music {
         gain: 0.06,
         release: 0.3,
         sustain: 0.1,
+        voice: "bass",
         wave: "triangle",
       })
     if (depth >= 2) this.cello(at, 0.026)
@@ -295,6 +365,7 @@ export class Music {
       gain,
       release: 0.5,
       vibrato: { depth: 6, rate: 5 },
+      voice: "strings",
       wave: "sawtooth",
     })
   }
@@ -304,7 +375,7 @@ export class Music {
     const beat = this.step % BAR
     if (beat % 2 === 0) return
     const steps = [0, 2, 4, 7][(beat - 1) / 2] ?? 0
-    this.synth.tone({
+    this.touch({
       at,
       attack: 0.004,
       decay: 0.25,
@@ -313,6 +384,7 @@ export class Music {
       gain,
       release: 0.2,
       sustain: 0.05,
+      voice: "harp",
       wave: "sine",
     })
   }
@@ -326,17 +398,22 @@ export class Music {
     const beat = this.step % BAR
     const clap = beat % 4 === 2
     if (beat % 2 === 0)
-      this.synth.tone({
-        at,
-        attack: 0.005,
-        decay: 0.2,
-        duration: 0.24,
-        filter: { freq: 700 + stakes * 200, type: "lowpass" },
-        from: midiToHz(this.root + (clap ? 19 : 12)),
-        gain: 0.08,
-        sustain: 0.2,
-        wave: "sawtooth",
-      })
+      this.touch(
+        {
+          at,
+          attack: 0.005,
+          decay: 0.2,
+          duration: 0.24,
+          filter: { freq: 700 + stakes * 200, type: "lowpass" },
+          from: midiToHz(this.root + (clap ? 19 : 12)),
+          gain: 0.08,
+          sustain: 0.2,
+          voice: "bass",
+          wave: "sawtooth",
+        },
+        // A pulse is kept, so it is all but on the beat.
+        0.004,
+      )
     this.synth.noise({
       at,
       attack: 0.001,
@@ -345,18 +422,20 @@ export class Music {
       filter: { freq: clap ? 2200 : 6500, type: "highpass" },
       gain: clap ? 0.05 : 0.015,
       sustain: 0.1,
+      voice: clap ? "clap" : "hat",
     })
     const note = this.note(TUNE)
     for (const octave of note ? (stakes >= 3 ? [0, 12] : [0]) : [])
-      this.synth.tone({
+      this.touch({
         at,
         attack: 0.01,
         decay: 0.7,
         duration: 0.8,
         from: midiToHz((note ?? 0) + octave),
-        gain: octave ? 0.035 : 0.085,
+        gain: (octave ? 0.04 : 0.1) * this.arc,
         release: 0.4,
         sustain: 0.2,
+        voice: octave ? "clarinet" : "piano",
         wave: "triangle",
       })
     if (stakes >= 1) this.cello(at, 0.03)
@@ -366,16 +445,18 @@ export class Music {
   /** At dawn it is the same tune, in major and with a fifth to warm it. */
   private night(at: number, dawn = false) {
     const beat = this.step % BAR
-    // The octave above is for phones, which cannot play the low one.
-    for (const octave of beat === 0 ? (dawn ? [12, 19, 24] : [12, 24]) : [])
+    const chord = (dawn ? DAWN_CHORDS : CHORDS)[this.root % 12] ?? []
+    for (const [index, held] of beat === 0 ? chord.entries() : [])
       this.synth.tone({
         at,
         attack: 1.2,
         duration: this.length * BAR,
         filter: { freq: 900, type: "lowpass" },
-        from: midiToHz(this.root + octave),
-        gain: 0.05,
+        from: midiToHz(held),
+        // The sun has more of them playing.
+        gain: (HELD[index] ?? 0.03) * (dawn ? 1.2 : 1),
         release: 1.4,
+        voice: "strings",
         wave: "triangle",
       })
     if (!dawn) {
@@ -385,20 +466,25 @@ export class Music {
     }
     const note = this.note(dawn ? DAWN : MELODY)
     if (note)
-      this.synth.tone({
+      this.touch({
         at,
         attack: 0.01,
         decay: 0.9,
         duration: 1.1,
         from: midiToHz(note),
-        gain: 0.09,
+        gain: 0.1 * this.arc,
         release: 0.5,
         sustain: 0.1,
+        voice: "piano",
         wave: "triangle",
       })
   }
 
-  /** A music box: short, high and a little shy. */
+  /**
+   * A poem to Miss S., read aloud: a harp, low and a little shy. After
+   * four bars a clarinet sings Tommy's tune over it, which is where her voice
+   * would be if she sang it.
+   */
   private poem(at: number) {
     if (this.step % BAR === 0)
       this.synth.tone({
@@ -408,6 +494,20 @@ export class Music {
         from: midiToHz(this.root + 24),
         gain: 0.03,
         release: 1.2,
+        voice: "strings",
+        wave: "sine",
+      })
+    const sung = MELODY[(this.bar + 4) % MELODY.length]?.[this.step % BAR]
+    if (sung)
+      this.synth.tone({
+        at,
+        attack: 0.06,
+        duration: 1,
+        from: midiToHz(sung + 12),
+        gain: 0.045,
+        release: 0.4,
+        vibrato: { depth: 8, rate: 5 },
+        voice: "clarinet",
         wave: "sine",
       })
     const note = this.note(POEM)
@@ -416,17 +516,22 @@ export class Music {
       [0, 0.07],
       [12, 0.015],
     ] as const)
-      this.synth.tone({
-        at,
-        attack: 0.004,
-        decay: 0.7,
-        duration: 0.8,
-        from: midiToHz(note + octave),
-        gain,
-        release: 0.6,
-        sustain: 0.05,
-        wave: "sine",
-      })
+      this.touch(
+        {
+          at,
+          attack: 0.004,
+          decay: 0.7,
+          duration: 0.8,
+          from: midiToHz(note + octave),
+          gain,
+          release: 0.6,
+          sustain: 0.05,
+          voice: "harp",
+          wave: "sine",
+        },
+        // The two strings of an octave are plucked one after the other.
+        0.03,
+      )
   }
 
   /** An open fifth, a wind, and now and then a note a long way off. */
@@ -440,6 +545,7 @@ export class Music {
           from: midiToHz(this.root + above),
           gain: 0.028,
           release: 2,
+          voice: "bowed",
           wave: "sine",
         })
       this.synth.noise({
@@ -463,6 +569,7 @@ export class Music {
         release: 1.2,
         sustain: 0.04,
         vibrato: { depth: 5, rate: 4.5 },
+        voice: "glass",
         wave: "sine",
       })
   }
@@ -472,17 +579,21 @@ export class Music {
     const beat = this.step % BAR
     this.theme(at, 0.055)
     if (beat % 2 === 0)
-      this.synth.tone({
-        at,
-        attack: 0.005,
-        decay: 0.18,
-        duration: 0.22,
-        filter: { freq: 800 + stakes * 250, type: "lowpass" },
-        from: midiToHz(this.root + 12),
-        gain: 0.1,
-        sustain: 0.2,
-        wave: "sawtooth",
-      })
+      this.touch(
+        {
+          at,
+          attack: 0.005,
+          decay: 0.18,
+          duration: 0.22,
+          filter: { freq: 800 + stakes * 250, type: "lowpass" },
+          from: midiToHz(this.root + 12),
+          gain: 0.1,
+          sustain: 0.2,
+          voice: "bass",
+          wave: "sawtooth",
+        },
+        0.004,
+      )
     this.synth.noise({
       at,
       attack: 0.001,
@@ -491,19 +602,24 @@ export class Music {
       filter: { freq: 6000, type: "highpass" },
       gain: beat % 4 === 2 ? 0.05 : 0.02,
       sustain: 0.1,
+      voice: "hat",
     })
     if (stakes >= 1 && (stakes >= 2 || beat % 2 === 1))
-      this.synth.tone({
-        at,
-        attack: 0.004,
-        decay: 0.12,
-        duration: 0.14,
-        filter: { freq: 1500, type: "lowpass" },
-        from: midiToHz(this.root + 24 + (WORRY[beat] ?? 0)),
-        gain: 0.045 + stakes * 0.008,
-        sustain: 0.15,
-        wave: "square",
-      })
+      this.touch(
+        {
+          at,
+          attack: 0.004,
+          decay: 0.12,
+          duration: 0.14,
+          filter: { freq: 1500, type: "lowpass" },
+          from: midiToHz(this.root + 24 + (WORRY[beat] ?? 0)),
+          gain: 0.045 + stakes * 0.008,
+          sustain: 0.15,
+          voice: "pluck",
+          wave: "square",
+        },
+        0.006,
+      )
     if (stakes >= 3 && beat === 0)
       this.synth.tone({
         at,
@@ -513,6 +629,7 @@ export class Music {
         gain: 0.03,
         release: 0.3,
         vibrato: { depth: 22, rate: 6 },
+        voice: "tremolo",
         wave: "triangle",
       })
   }

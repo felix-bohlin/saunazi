@@ -1,12 +1,25 @@
 import { Ambience } from "./audio/ambience.ts"
+import { Band } from "./audio/band.ts"
+import { Hall } from "./audio/hall.ts"
 import { isLead, Music, type Lead, type Mood } from "./audio/music.ts"
-import { SFX, type SfxName } from "./audio/sfx.ts"
+import { Rooms, type Place } from "./audio/rooms.ts"
+import { play, Samples } from "./audio/samples.ts"
+import { OF_THE_GAME, SFX, type SfxName } from "./audio/sfx.ts"
 import { level, Synth } from "./audio/synth.ts"
+import { Wireless } from "./audio/wireless.ts"
 
 export type Sound = SfxName
 
 let context: AudioContext | null = null
 let synth: Synth | null = null
+/** Where what happens in the night is played, which is heard in a place. */
+let stage: Synth | null = null
+/** The same, from further and further off. */
+let distant: Synth[] = []
+let rooms: Rooms | null = null
+let wireless: Wireless | null = null
+const samples = new Samples()
+const musicians = new Band()
 let music: Music | null = null
 let ambience: Ambience | null = null
 let fire = false
@@ -60,7 +73,13 @@ let noMusic = musicVolume === 0
 let master: GainNode | null = null
 let band: GainNode | null = null
 let fade: GainNode | null = null
+let hall: Hall | null = null
 let sheltered = false
+/** Whether the wind and the stove are left out, to hear one thing at a time. */
+let calm = false
+/** Whether places are left out, to hear what they add. */
+let bare = false
+const place = (): Place | null => (bare ? null : sheltered ? "sauna" : "ice")
 /** A change of music that waits for the old one to fade. */
 let turning: number | null = null
 
@@ -103,10 +122,15 @@ const open = () => {
   limit.attack.value = 0.003
   limit.release.value = 0.2
   out.connect(limit).connect(context.destination)
-  synth = new Synth(context, out)
+  synth = new Synth(context, out, musicians)
+  rooms = new Rooms(context, out, place())
+  stage = new Synth(context, rooms.in, musicians)
+  distant = rooms.away.map((from) => new Synth(from.context, from, musicians))
+  wireless = new Wireless(context, rooms.in, musicians)
   fade = level(context, 1)
   fade.connect(band)
-  const players = new Synth(context, fade)
+  hall = new Hall(context, fade)
+  const players = new Synth(context, fade, musicians, hall)
   if (music) music.use(players)
   else music = new Music(players, () => !muted && !noMusic && !hushed)
   music.lead = lead
@@ -114,7 +138,10 @@ const open = () => {
   music.play(mood, stakes)
   if (ambience) ambience.use(synth)
   else
-    ambience = new Ambience(synth, () => !muted && !hushed && !document.hidden)
+    ambience = new Ambience(
+      synth,
+      () => !muted && !hushed && !calm && !document.hidden,
+    )
   ambience.fire = fire
   ambience.sheltered = sheltered
 }
@@ -140,13 +167,21 @@ const wake = () => {
   claimSpeaker()
   if (!context) open()
   if (!context) return
-  if (context.state !== "running") void context.resume().catch(() => {})
+  if (context.state !== "running") {
+    // The tap that wakes it is heard, once it is awake.
+    still = null
+    void context.resume().catch(() => {})
+  }
   if (!seen || stuck || performance.now() - seen.at > PATIENCE)
     seen = { at: performance.now(), time: context.currentTime }
 }
 
 /** Has the page make sound, from the first tap or key and while it is seen. */
 export const startSound = () => {
+  // The band is sent for at once, so that it is there when the music begins,
+  // and so are the recordings. Neither needs the sound to have been let in.
+  void musicians.load()
+  void samples.load(new OfflineAudioContext(1, 1, 48_000))
   for (const gesture of GESTURES)
     document.addEventListener(gesture, wake, { capture: true, passive: true })
   // A phone goes on playing for a page that is out of sight, unless told.
@@ -212,10 +247,42 @@ export const holdBreath = (on: boolean) => {
   )
 }
 
-/** Whether what is looked at is indoors, where the wind is fainter. */
+/**
+ * Whether what is looked at is indoors, where the wind is fainter and what is
+ * heard comes back from the walls, and not from across the ice.
+ */
 export const shelter = (on: boolean) => {
   sheltered = on
   if (ambience) ambience.sheltered = on
+  rooms?.move(place())
+}
+
+/** Leaves out the wind and the stove, or puts them back. For listening. */
+export const calmAir = (on: boolean) => {
+  calm = on
+}
+
+/** Sends the band away, or for it again. For listening to the synth alone. */
+export const sendBandAway = (away: boolean) => {
+  musicians.away = away
+}
+
+/** Whether the band has arrived, and plays what the synth otherwise makes. */
+export const bandIsHere = () => musicians.ready && !musicians.away
+
+/** The recordings, for measuring what is played of them without playing it. */
+export const theRecordings = () => samples
+
+/** The band, for measuring what it plays without playing it. */
+export const theBand = () => musicians
+
+/** Takes the band's hall away, or puts it back. For listening to what it adds. */
+export const emptyHall = (on: boolean) => hall?.empty(on)
+
+/** Leaves the places out, or puts them back. For listening to what they add. */
+export const bareSound = (on: boolean) => {
+  bare = on
+  rooms?.move(place())
 }
 
 /** Whether the stove is lit, and can be heard. */
@@ -266,17 +333,82 @@ export const setMusicVolume = (to: number) => {
   glide(band, musicVolume)
 }
 
-export const sfx = (name: SfxName, amount = 1, pan = 0) => {
-  if (!synth || muted || hushed) return
-  SFX[name](synth, synth.ctx.currentTime + 0.01, amount, pan)
+/** Since when a sound has been asked for while the context stood still. */
+let still: number | null = null
+/** How long after a tap that wakes the context a sound is still let through. */
+const WAKING = 300
+
+/**
+ * Whether a sound asked for now is heard now. While the page is out of sight,
+ * or a call has taken the speaker, the context stands still and the story goes
+ * on. What is scheduled then would all be heard at once when it starts again.
+ */
+const sounding = () => {
+  if (!synth || !context || muted || hushed || document.hidden) return false
+  if (context.state === "running") {
+    still = null
+    return true
+  }
+  still ??= performance.now()
+  return performance.now() - still < WAKING
+}
+
+/**
+ * Plays a sound: a recording of it if there is one, or else as it is made.
+ * `far` is how far off it is, from 0 for here to 1 for far away.
+ */
+export const sfx = (
+  name: SfxName,
+  amount = 1,
+  pan = 0,
+  recorded = true,
+  far = 0,
+) => {
+  const there = distant[Math.round(far * (distant.length - 1))] ?? stage
+  const to = OF_THE_GAME.has(name) ? synth : there
+  if (!to || !sounding()) return
+  const at = to.ctx.currentTime + 0.01
+  const cut = recorded ? samples.pick(name, amount) : null
+  if (cut) play(to, cut, at, pan)
+  else SFX[name](to, at, amount, pan)
+}
+
+/**
+ * Has a recording stand in for a sound while the page is open, or no longer.
+ * Says whether it could be read as sound.
+ */
+export const tryRecording = async (
+  name: SfxName,
+  bytes: ArrayBuffer | null,
+) => {
+  if (!context) open()
+  try {
+    samples.try(
+      name,
+      bytes && context ? await context.decodeAudioData(bytes) : null,
+    )
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Switches the wireless on, with the station's signal and, on the hour, the
+ * pips, or switches it off again.
+ */
+export const tuneWireless = (on: boolean, pips = false) => {
+  if (!on) wireless?.tuneOut()
+  else if (wireless && sounding()) wireless.tuneIn(pips)
 }
 
 export const siren = (seconds: number, steady = false) => {
-  if (!synth || muted || hushed) return
-  const at = synth.ctx.currentTime + 0.01
+  const to = stage
+  if (!to || !sounding()) return
+  const at = to.ctx.currentTime + 0.01
   const sweep = steady ? seconds : 2.4
   for (let start = 0; start < seconds; start += sweep)
-    synth.tone({
+    to.tone({
       at: at + start,
       attack: 0.4,
       decay: 0.2,
@@ -291,9 +423,10 @@ export const siren = (seconds: number, steady = false) => {
 }
 
 export const slam = () => {
-  if (!synth || muted || hushed) return
-  const at = synth.ctx.currentTime + 0.01
-  synth.noise({
+  const to = stage
+  if (!to || !sounding()) return
+  const at = to.ctx.currentTime + 0.01
+  to.noise({
     at,
     attack: 0.001,
     decay: 0.16,
@@ -302,7 +435,7 @@ export const slam = () => {
     gain: 0.6,
     sustain: 0.1,
   })
-  synth.tone({
+  to.tone({
     at,
     attack: 0.002,
     decay: 0.45,
@@ -315,7 +448,7 @@ export const slam = () => {
     wave: "sawtooth",
   })
   for (const [index, hz] of [196, 233, 277].entries())
-    synth.tone({
+    to.tone({
       at: at + 0.04 + index * 0.03,
       attack: 0.004,
       decay: 0.35,

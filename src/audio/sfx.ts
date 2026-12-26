@@ -30,6 +30,7 @@ export type SfxName =
   | "plink"
   | "quack"
   | "pop"
+  | "rap"
   | "sad"
   | "schhh"
   | "scratch"
@@ -53,6 +54,27 @@ export type SfxName =
   | "womp"
 
 type Play = (synth: Synth, at: number, amount: number, pan: number) => void
+
+/**
+ * The sounds of the game itself: a line of text, a clue, a page. Every other
+ * sound is made by something in the night, and is heard in the place it is in.
+ */
+export const OF_THE_GAME: ReadonlySet<SfxName> = new Set([
+  "chime",
+  "faint",
+  "fanfare",
+  "happy",
+  "paper",
+  "plink",
+  "pop",
+  "sad",
+  "sparkle",
+  "spotted",
+  "star",
+  "tell",
+  "voice",
+  "womp",
+])
 
 const splash = (synth: Synth, at: number, size: number, pan: number) => {
   synth.noise({
@@ -118,6 +140,7 @@ const bell = (
     gain,
     pan,
     sustain: 0.05,
+    voice: "bells",
   })
   synth.tone({
     at,
@@ -125,8 +148,10 @@ const bell = (
     duration: 0.25,
     from: hz * 2.76,
     gain: gain * 0.3,
+    overtone: true,
     pan,
     sustain: 0.05,
+    voice: "bells",
   })
 }
 
@@ -610,6 +635,25 @@ export const SFX: Record<SfxName, Play> = {
       to: 1100,
     })
   },
+  // Knuckles on the bench, long or short. A long one is a heavy knock that
+  // the wood rings after, and a short one a light rap.
+  rap: (synth, at, amount, pan) => {
+    const ring = amount * 0.6 - 0.15
+    knock(synth, at, 240 - amount * 120, 0.18 + amount * 0.14, pan)
+    if (ring > 0.15)
+      synth.tone({
+        at,
+        attack: 0.004,
+        decay: ring * 0.9,
+        duration: ring,
+        from: 240,
+        gain: 0.14,
+        pan,
+        sustain: 0.05,
+        to: 200,
+        wave: "triangle",
+      })
+  },
   sad: (synth, at) => {
     ;[67, 66, 65, 64].forEach((midi, index) =>
       synth.tone({
@@ -625,20 +669,28 @@ export const SFX: Record<SfxName, Play> = {
       }),
     )
   },
-  schhh: (synth, at, _amount, pan) => {
+  // A long throw and a short one are told apart by ear, so the more water
+  // there is, the longer it hisses. A short one is over before the next.
+  schhh: (synth, at, amount, pan) => {
+    const hiss = Math.max(0.14, amount * 0.6 - 0.1)
     synth.noise({
       at,
-      attack: 0.03,
-      decay: 0.3,
-      duration: 0.36,
-      filter: { freq: 3800, q: 1.4, type: "bandpass" },
-      gain: 0.375,
+      attack: 0.02,
+      decay: hiss * 0.85,
+      duration: hiss,
+      filter: {
+        freq: 3800,
+        q: 1.4,
+        to: 3800 - amount * 1200,
+        type: "bandpass",
+      },
+      gain: 0.27 + amount * 0.105,
       pan,
-      release: 0.1,
+      release: 0.04 + amount * 0.06,
       sustain: 0.4,
     })
-    bell(synth, at + 0.3, 84, 0.05, pan)
-    bell(synth, at + 0.38, 91, 0.04, pan)
+    bell(synth, at + hiss - 0.06, 84, 0.05 * amount, pan)
+    if (amount > 0.5) bell(synth, at + hiss + 0.02, 91, 0.04 * amount, pan)
   },
   scratch: (synth, at) => {
     for (const [offset, from, to] of [

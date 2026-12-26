@@ -42,7 +42,8 @@ const isTest = () => {
   )
 }
 
-const asksNotTo = () =>
+/** Whether the browser asks for the visit not to be counted, whatever is wished here. */
+export const asksNotTo = () =>
   (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl ===
   true
 

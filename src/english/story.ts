@@ -551,7 +551,7 @@ export const STORY: Record<string, string> = {
     "If it’s really hot, yes. Then perhaps he’ll tell the truth.",
   "Kasta på utan att fråga": "Throw water without asking",
   "Får jag kasta på?": "May I throw water?",
-  "Kasta på, lilla vän.": "Go ahead, dear.",
+  "Kasta på, lilla vän.": "Throw water, dear.",
   "Ja, för Guds skull.": "Yes, for God’s sake.",
   "Två skopor, inte fler.": "Two ladles, no more.",
   "Man FRÅGAR först, badmästarn!": "One ASKS first, keeper!",
@@ -861,12 +861,14 @@ export const STORY: Record<string, string> = {
   "Ja.": "Yes.",
   "Om du måste. Det brukar du ju göra.": "If you must. You usually do.",
   "Ja, ja, kasta på! Ta mycket! Jag fryser fortfarande!":
-    "Yes, yes, throw it on! Lots of it! I’m still freezing!",
+    "Yes, yes, throw water! Lots of it! I’m still freezing!",
   "Han svarar snabbt, som om han hade väntat på frågan.":
     "He answers quickly, as if he had been waiting for the question.",
   "Tre skopor, inte fler,‖ lilla vän.": "Three ladles, no more,‖ dear.",
   "Hon hör det själv, samtidigt som du. Hon slutar sticka.":
     "She hears it herself, at the same moment as you. She stops knitting.",
+  "Fråga direktörn först, lilla vän. Han har ju regler för allt.":
+    "Ask the Director first, dear. He does have rules for everything.",
   "Ni får ursäkta mig. Det är värmen, och hjärtat.":
     "You must excuse me. It is the heat, and my heart.",
   "Pertti, lilla vän, kan du hjälpa mig att räkna maskorna?":
@@ -945,8 +947,8 @@ export const STORY: Record<string, string> = {
     "The others have fallen asleep in the warmth. Even Pertti’s snores go short, short, long. You have an hour.",
   "Pertti och Vivi har satt sig så långt från dig som de kan. Agda är vaken och sitter med händerna i knät. Stickningen har hon lagt undan.":
     "Pertti and Vivi have sat as far away from you as they can. Agda is awake, with her hands in her lap. She has put her knitting away.",
-  "Nu är det bara en sak kvar. Vem var det i träskor som gick med Tommy till stegen?":
-    "There’s only one thing left now. Who was it in clogs that walked Tommy to the ladder?",
+  "Nu är det bara en sak kvar. Kallfors ljög om var han satt, men en lögn räcker inte för polisen. Vem var det i träskor som gick med Tommy till stegen?":
+    "There’s only one thing left now. Kallfors lied about where he sat, but a lie is not enough for the police. Who was it in clogs that walked Tommy to the ladder?",
   Träskostället: "The clog rack",
   Loggboken: "The logbook",
   "Kallfors sover": "Kallfors is asleep",
@@ -1145,7 +1147,7 @@ export const STORY: Record<string, string> = {
     "Agda says nothing. But she moves over a little, so that you can reach the bucket.",
   "Du tar ner Tommys skopa från kroken. Den har hängt orörd hela natten.":
     "You take Tommy’s ladle down from its hook. It has hung there untouched all night.",
-  "Kasta på.": "Throw it.",
+  "Kasta på.": "Throw water.",
   "Varmt det är. Men det gör ingenting. Ordning det måste vara.":
     "Warm it is. But it matters not. Order there must be.",
   "Ni förstår inte, badmästarn. Allt jag har ordnat! Alles ist in Ordnung!":
@@ -1158,8 +1160,8 @@ export const STORY: Record<string, string> = {
   "JAG KOKAR JU, FÖR TUSAN!": "I’M BOILING, DAMN IT!",
   "AJ, FAN, VAD HETT!": "OH GOD, OW, THAT’S HOT!",
   "MEN DET ÄR JU MORSE ALLTIHOP!": "BUT THE WHOLE THING IS MORSE!",
-  "KASTA PÅ!": "THROW IT!",
-  "Kasta på!": "Throw it!",
+  "KASTA PÅ!": "THROW WATER!",
+  "Kasta på!": "Throw water!",
   "TRE SKOPOR IST KEINE BASTU!": "THREE LADLES IST KEINE SAUNA!",
   "Tre skopor ist keine Bastu, ihr Schwächlinge!":
     "Three ladles ist keine Sauna, ihr Schwächlinge!",
@@ -1340,7 +1342,7 @@ export const STORY: Record<string, string> = {
     "Pertti looks at the stones and Vivi looks at the door. They have seen what you do with other people’s secrets.",
   "Man frågar först, och sedan rättar man sig efter svaret. För tre skopor borde det väl behövas minst tre som säger ja?":
     "One asks first, and then one abides by the answer. For three ladles, surely one needs at least three who say yes?",
-  "Kasta på ändå.": "Throw it anyway.",
+  "Kasta på ändå.": "Throw water anyway.",
   "Häng tillbaka skopan.": "Hang the ladle back up.",
   "Genug!": "Genug!",
   "Det räcker, menar jag.": "That is enough, I mean.",

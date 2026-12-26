@@ -567,6 +567,7 @@ export const ch2 = async (ctx: Ctx) => {
   story.heat(1)
   await story.radio(
     "Klockan är tolv. Ångaren Birgitta sitter fortfarande fast, och bron är öppen tills vidare.",
+    true,
   )
   const eyes = suspected(story.flags)
   if (eyes) await story.narrate(EYES[eyes])
@@ -1034,7 +1035,7 @@ export const ch2 = async (ctx: Ctx) => {
   )
   await story.wait(700)
   for (const knock of "-.--") {
-    story.sound("thud", knock === "-" ? 1 : 0.4)
+    story.sound("rap", knock === "-" ? 1 : 0.4)
     await story.wait(knock === "-" ? 700 : 320)
   }
   await story.narrate(
