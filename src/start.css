@@ -51,7 +51,7 @@
   inset: 0 auto 0 50%;
   overflow: hidden auto;
   padding: 0;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   transform: translateX(-50%);
   width: calc(100dvw - env(safe-area-inset-left) - env(safe-area-inset-right));
 }
