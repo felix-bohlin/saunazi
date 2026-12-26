@@ -482,8 +482,8 @@ export class Music {
 
   /**
    * A poem to Miss S., read aloud: a harp, short, high and a little shy. After
-   * four bars a clarinet sings Tommy's tune over it, which is where her voice
-   * would be if she sang it.
+   * four bars it plays Tommy's tune too, out in front, and what it played
+   * before steps back and makes way for each note of it.
    */
   private poem(at: number) {
     if (this.step % BAR === 0)
@@ -497,41 +497,36 @@ export class Music {
         voice: "strings",
         wave: "sine",
       })
-    const sung = MELODY[(this.bar + 4) % MELODY.length]?.[this.step % BAR]
-    if (sung)
-      this.synth.tone({
-        at,
-        attack: 0.06,
-        duration: 1,
-        from: midiToHz(sung + 12),
-        gain: 0.045,
-        release: 0.4,
-        vibrato: { depth: 8, rate: 5 },
-        voice: "clarinet",
-        wave: "sine",
-      })
+    const bar = MELODY[(this.bar + 4) % MELODY.length] ?? []
+    const sung = bar[this.step % BAR]
+    if (sung) {
+      this.harp(at, sung + 12, 0.1 * this.arc, 1.5)
+      return
+    }
     const note = this.note(POEM)
     if (!note) return
-    for (const [octave, gain] of [
-      [0, 0.07],
-      [12, 0.015],
-    ] as const)
-      this.touch(
-        {
-          at,
-          attack: 0.004,
-          decay: 0.7,
-          duration: 0.8,
-          from: midiToHz(note + octave),
-          gain,
-          release: 0.6,
-          sustain: 0.05,
-          voice: "harp",
-          wave: "sine",
-        },
-        // The two strings of an octave are plucked one after the other.
-        0.03,
-      )
+    const behind = bar.length > 0
+    this.harp(at, note, behind ? 0.026 : 0.07, 0.8)
+    if (!behind) this.harp(at, note + 12, 0.015, 0.8)
+  }
+
+  /** A string of the harp. Two at once are plucked one after the other. */
+  private harp(at: number, midi: number, gain: number, long: number) {
+    this.touch(
+      {
+        at,
+        attack: 0.004,
+        decay: long * 0.9,
+        duration: long,
+        from: midiToHz(midi),
+        gain,
+        release: 0.6,
+        sustain: 0.05,
+        voice: "harp",
+        wave: "sine",
+      },
+      0.03,
+    )
   }
 
   /** An open fifth, a wind, and now and then a note a long way off. */
