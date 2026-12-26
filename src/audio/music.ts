@@ -2,7 +2,7 @@ import type { Voice } from "./band.ts"
 import { midiToHz, type Synth, type ToneOptions } from "./synth.ts"
 
 export type Mood =
-  "none" | "night" | "trial" | "poem" | "ice" | "dawn" | "finale"
+  "none" | "night" | "uneasy" | "trial" | "poem" | "ice" | "dawn" | "finale"
 
 /** Steps in a bar, and bars before it all comes round again. */
 const BAR = 8
@@ -66,6 +66,43 @@ const MELODY = [
   [0, 0, 70, 0, 67, 0, 0, 0],
   [70, 0, 0, 67, 0, 0, 62, 0],
   [0, 0, 64, 0, 0, 0, 0, 0],
+]
+
+/**
+ * After the murder. The bass stays on D, or steps up to the E flat right next
+ * to it, and only the A at the end of the four bars wants to go home.
+ */
+const UNEASY_ROOTS = [38, 38, 39, 33]
+
+/** What the strings hold over it. Two of the three are always at odds. */
+const UNEASY_CHORDS = [
+  [50, 57, 63],
+  [50, 56, 65],
+  [51, 57, 67],
+  [49, 58, 64],
+]
+
+/**
+ * Tommy's tune, as it is remembered by someone who cannot get to the end of
+ * it. Its third note is flat, except for the once, and it stops short.
+ */
+const UNEASY = [
+  [62, 0, 0, 65, 0, 0, 68, 0],
+  [],
+  [62, 0, 0, 58, 0, 0, 63, 0],
+  [],
+  [],
+  [],
+  [],
+  [0, 0, 0, 0, 61, 0, 0, 0],
+  [62, 0, 0, 65, 0, 0, 69, 0],
+  [0, 0, 68, 0, 0, 0, 0, 0],
+  [62, 0, 0, 65, 0, 0, 0, 0],
+  [],
+  [],
+  [],
+  [0, 0, 63, 0, 62, 0, 0, 0],
+  [],
 ]
 
 /** The same four bars when the sun comes up: D, G, B and A, and in major. */
@@ -200,7 +237,14 @@ const degree = (root: number, steps: number, octave = 0) => {
 }
 
 /** Seconds in a step. A trial's is worked out from what is at stake. */
-const LENGTH = { dawn: 0.5, ice: 0.62, night: 0.46, none: 0.46, poem: 0.4 }
+const LENGTH = {
+  dawn: 0.5,
+  ice: 0.62,
+  night: 0.46,
+  none: 0.46,
+  poem: 0.4,
+  uneasy: 0.5,
+}
 
 /** Two notes that sit too close together, for those who are lying. */
 const WORRY = [0, 1, 0, 7, 0, 1, 0, 6]
@@ -256,6 +300,7 @@ export class Music {
       else if (this.mood === "finale") this.finale(this.at)
       else if (this.mood === "poem") this.poem(this.at)
       else if (this.mood === "ice") this.ice(this.at)
+      else if (this.mood === "uneasy") this.uneasy(this.at)
       else this.night(this.at, this.mood === "dawn")
       this.at += this.length
       this.step = (this.step + 1) % (BAR * BARS)
@@ -297,7 +342,9 @@ export class Music {
         ? DAWN_ROOTS
         : this.mood === "night"
           ? NIGHT_ROOTS
-          : ROOTS
+          : this.mood === "uneasy"
+            ? UNEASY_ROOTS
+            : ROOTS
     return roots[Math.floor(this.step / BAR) % roots.length] ?? 38
   }
 
@@ -310,7 +357,7 @@ export class Music {
   }
 
   /** Whoever it is about, for two bars out of four. */
-  private theme(at: number, gain: number) {
+  private theme(at: number, gain: number, root = this.root) {
     const { lead } = this
     if (!lead || this.bar % 4 > 1) return
     const { bars, long, octave, tone, voice }: Theme = THEMES[lead]
@@ -322,7 +369,7 @@ export class Music {
       attack: 0.012,
       decay: long,
       duration: long + 0.05,
-      from: midiToHz(degree(this.root, steps, octave)),
+      from: midiToHz(degree(root, steps, octave)),
       gain,
       release: 0.2,
       sustain: 0.2,
@@ -474,6 +521,105 @@ export class Music {
         from: midiToHz(note),
         gain: 0.1 * this.arc,
         release: 0.5,
+        sustain: 0.1,
+        voice: "piano",
+        wave: "triangle",
+      })
+  }
+
+  /**
+   * The night once someone has been killed in it. Under the strings a heart
+   * beats, and over them something thin comes and goes. More of the band
+   * joins as the truth gets closer, as it does in the night before it.
+   */
+  private uneasy(at: number) {
+    const beat = this.step % BAR
+    const { depth } = this
+    const chord = UNEASY_CHORDS[this.bar % 4] ?? []
+    for (const [index, held] of beat === 0 ? chord.entries() : [])
+      this.synth.tone({
+        at,
+        attack: 1.4,
+        duration: this.length * BAR,
+        filter: { freq: 800, type: "lowpass" },
+        from: midiToHz(held),
+        gain: HELD[index] ?? 0.03,
+        release: 1.4,
+        voice: "strings",
+        wave: "triangle",
+      })
+    // Two beats close together, and then a wait. It beats twice a bar when
+    // they are close to the truth.
+    const beats = depth >= 2 ? beat % 4 : beat
+    if (beats < 2)
+      this.touch(
+        {
+          at,
+          attack: 0.01,
+          decay: 0.35,
+          duration: 0.4,
+          filter: { freq: 600, type: "lowpass" },
+          from: midiToHz(this.root + 12),
+          gain: beats ? 0.05 : 0.085,
+          release: 0.2,
+          sustain: 0.1,
+          voice: "bass",
+          wave: "triangle",
+        },
+        0.006,
+      )
+    // A glass and its neighbour, which rub against each other.
+    if (this.bar % 2 === 1 && (beat === 0 || beat === 3))
+      this.synth.tone({
+        at,
+        attack: 0.7,
+        duration: this.length * 4,
+        from: midiToHz(beat ? 74 : 75),
+        gain: 0.026,
+        release: 1.4,
+        vibrato: { depth: 5, rate: 4 },
+        voice: "glass",
+        wave: "sine",
+      })
+    // A bow that shakes, once in four bars, and is gone when it is noticed.
+    if (this.bar % 4 === 2 && beat === 4)
+      this.synth.tone({
+        at,
+        attack: 1.5,
+        duration: this.length * 4,
+        from: midiToHz(depth >= 3 ? 87 : 81),
+        gain: 0.022,
+        release: 0.25,
+        vibrato: { depth: 16, rate: 6 },
+        voice: "tremolo",
+        wave: "triangle",
+      })
+    if (depth >= 1 && this.bar % 2 === 0 && beat >= 4)
+      this.touch({
+        at,
+        attack: 0.004,
+        decay: 0.12,
+        duration: 0.14,
+        filter: { freq: 1400, type: "lowpass" },
+        from: midiToHz(62 + (WORRY[beat] ?? 0)),
+        gain: 0.03,
+        sustain: 0.15,
+        voice: "pluck",
+        wave: "square",
+      })
+    // The four bars where the tune is away. Whoever it is about still plays
+    // over the night's own chords, which the strings have left.
+    if (this.bar >> 2 === 1) this.theme(at, 0.05, ROOTS[this.bar % 4])
+    const note = this.note(UNEASY)
+    if (note)
+      this.touch({
+        at,
+        attack: 0.01,
+        decay: 0.9,
+        duration: 1.3,
+        from: midiToHz(note),
+        gain: 0.09 * this.arc,
+        release: 0.6,
         sustain: 0.1,
         voice: "piano",
         wave: "triangle",

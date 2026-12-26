@@ -37,7 +37,15 @@ const asked = () => {
     tone: (tone: ToneOptions) =>
       ask(tone, Math.round(69 + 12 * Math.log2(tone.from / 440))),
   } as unknown as Synth
-  for (const mood of ["dawn", "finale", "ice", "night", "poem", "trial"])
+  for (const mood of [
+    "dawn",
+    "finale",
+    "ice",
+    "night",
+    "poem",
+    "trial",
+    "uneasy",
+  ])
     for (const lead of [null, ...LEADS]) {
       const music = new Music(synth, () => true)
       music.depth = 3

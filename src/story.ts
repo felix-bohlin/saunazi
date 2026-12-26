@@ -1464,10 +1464,14 @@ export class Story {
     if (mode === "blackout") this.music("none")
   }
 
-  /** What is played under it all, and how tense it is, from 0 to 3. */
+  /**
+   * What is played under it all, and how tense it is, from 0 to 3. The night
+   * is not the same once the light has been out.
+   */
   music(mood: Mood, stakes = 0) {
-    this.mood = mood
-    playMusic(mood, stakes)
+    const killed = this.chapter !== "prologue" || this.has("d2143")
+    this.mood = mood === "night" && killed ? "uneasy" : mood
+    playMusic(this.mood, stakes)
   }
 
   /** Everything is quiet for a moment, for what comes after it to be heard. */
