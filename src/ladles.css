@@ -2254,15 +2254,27 @@ span.book-icon {
   padding-inline-start: 0.6rem;
 }
 
+/* Two pixels to each of its own, so that they all come out as large. */
 .think svg {
+  color: var(--amber);
   flex-shrink: 0;
-  height: 1.15em;
+  height: 24px;
   max-block-size: none;
-  width: 1.15em;
+  width: 24px;
 }
 
+/* In the colours of the thought that it leads to. */
 .ladles .think {
-  gap: 0.15em;
+  background: #13213a;
+  border: 1px solid #7a9cd0;
+  color: #cfe0ff;
+  gap: 0.35em;
+}
+
+@media (hover: hover) {
+  .ladles .think:hover {
+    background: #1d3258;
+  }
 }
 
 /* Lit when the keeper has got nowhere for a while. */
@@ -2270,7 +2282,12 @@ span.book-icon {
 .ladles [data-throw].is-lit {
   animation: think 1.6s ease-in-out infinite;
   background: var(--amber);
+  border-color: var(--amber);
   color: #2a2118;
+}
+
+.think.is-lit svg {
+  color: inherit;
 }
 
 @keyframes think {
@@ -2812,6 +2829,14 @@ span.book-icon {
   }
 }
 
+/* English says it in more letters, and has no room there for a large icon. */
+@media (max-width: 22rem) {
+  .choices[data-kind="testimony"]:has(.warm) > .think:lang(en) svg {
+    height: 12px;
+    width: 12px;
+  }
+}
+
 /* Three that help share a row on a phone, each as wide as what it says. */
 @media (max-width: 39.99rem) and (orientation: portrait) {
   .ladles .choices[data-kind="testimony"]:has(.warm) {
@@ -2833,7 +2858,7 @@ span.book-icon {
   }
 
   .ladles:lang(en) .choices[data-kind="testimony"]:has(.warm) .ui-button {
-    font-size: min(0.98rem, 4.7vw - 3.5px);
+    font-size: min(0.98rem, 3.6vw);
   }
 }
 
