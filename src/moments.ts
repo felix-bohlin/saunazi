@@ -402,25 +402,6 @@ export const takePaper = async (scene: LadlesScene) => {
   scene.unsettle("kullberg", 5)
 }
 
-/** Else-Marie drinks from her thermos, and finds out how hot it is. */
-export const gulp = (scene: LadlesScene) =>
-  scene.perform("elseMarie", [
-    {
-      pose: "sip",
-      run: () => {
-        scene.hold("elseMarie", "thermos_tipped")
-        sfx("slurp", 0.6)
-      },
-      s: 1,
-    },
-    {
-      arc: 4,
-      pose: "stand",
-      run: () => scene.hold("elseMarie", "thermos"),
-      s: 0.25,
-    },
-  ])
-
 /** Vivi draws the towel up over her face, or lets it down again. */
 export const hideFace = (scene: LadlesScene, on: boolean) =>
   scene.perform(

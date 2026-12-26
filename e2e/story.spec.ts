@@ -1347,10 +1347,10 @@ test("a shout comes and goes by itself, and can be read again", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
-  await page.goto("/?from=ch4")
+  await page.goto("/?from=ch5")
   const cut = page.locator('[data-cutin][data-kind="outburst"]')
   await skipTo(page, '[data-cutin][data-kind="outburst"]')
-  await expect(cut).toContainText("AJ, FAN, VAD HETT!")
+  await expect(cut).toContainText("MEN DET ÄR JU MORSE ALLTIHOP!")
   const drawn = await cut.locator("canvas").evaluate((canvas) => {
     const { height, width } = canvas as HTMLCanvasElement
     return (canvas as HTMLCanvasElement)
@@ -1360,11 +1360,10 @@ test("a shout comes and goes by itself, and can be read again", async ({
   })
   expect(drawn).toBe(true)
   await expect(cut).toBeHidden()
-  await expect(page.locator("[data-text]")).toContainText("Kaffet er godt")
+  await expect(page.locator("[data-text]")).toContainText("Elva. Över.")
   await page.getByRole("button", { name: "Läs tillbaka" }).click()
-  // The coffee comes first, or nobody knows what is so hot.
   await expect(page.locator(".said")).toContainText(
-    /Kaffet ryker i kylan.*AJ, FAN, VAD HETT!/s,
+    "MEN DET ÄR JU MORSE ALLTIHOP!",
   )
 })
 

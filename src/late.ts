@@ -1,7 +1,7 @@
 import { introduced } from "./namesake.ts"
 import { clogs, deckWindow, ledger, scarf } from "./art.ts"
 import { forced, elseMarieLocked } from "./paths.ts"
-import { give, gulp, HATCH_X, overIce, throughHatch } from "./moments.ts"
+import { give, HATCH_X, overIce, throughHatch } from "./moments.ts"
 import { SPOT } from "./scenery.ts"
 import { floor, lower, openChapter, stage, upper, type Ctx } from "./stage.ts"
 
@@ -94,15 +94,6 @@ export const ch4 = async (ctx: Ctx) => {
     "Hon har legat här under hela kvällen, badmästarn! Rakt under oss, med en filt och en termos!",
     "surprised",
   )
-  scene.fume("elseMarie", { ahead: 9, up: 20 })
-  await story.narrate(
-    "Else-Marie skruvar av korken på termosen. Kaffet ryker i kylan, men hon tar en stor klunk ändå.",
-    "elseMarie",
-  )
-  await gulp(scene)
-  // The coffee is hot, and for once she is easy to understand.
-  await story.outburst("elseMarie", "AJ, FAN, VAD HETT!")
-  await story.stillness(800)
   await story.say(
     "elseMarie",
     "Kaffet er godt. Det er mer än man kan säga om dikterna.",
