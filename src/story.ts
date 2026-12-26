@@ -80,6 +80,16 @@ import {
   moodsOf,
 } from "./feelings.ts"
 import { headAt } from "./people.ts"
+import {
+  restFor,
+  setTextSpeed,
+  setTurnsItself,
+  TEXT_SPEEDS,
+  textSpeed,
+  turnsItself,
+  typingAt,
+  type TextSpeed,
+} from "./pace.ts"
 import { Portrait } from "./portrait.ts"
 import { ENTRIES, KINDS, type About, type EntryId } from "./notebook.ts"
 import {
@@ -121,6 +131,7 @@ import {
   shoutFrame,
   type Shouter,
 } from "./shouts.ts"
+import { Seen } from "./seen.ts"
 import { asksNotTo, isCounted, setCounted, Stats } from "./stats.ts"
 import { Steam } from "./steam.ts"
 import type { MoveKind, Run } from "./tape.ts"
@@ -380,6 +391,15 @@ const TOAST_FADE = 0.4
 /** Seconds a toast stays: time to notice it, and then to read it slowly. */
 const readingTime = (text: string) => 3 + text.length * 0.06
 
+/** How many times faster it all goes while the player skips ahead. */
+const RUSH = 8
+
+/**
+ * Milliseconds that each thing is up meanwhile. Lines are light or dark, and
+ * may not flash more than three times a second.
+ */
+const GLIMPSE = { closeup: 450, line: 180, task: 180, title: 700 }
+
 /** Milliseconds it takes to read a short line that goes away by itself. */
 const glance = (text: string) => 900 + text.length * 45
 
@@ -414,6 +434,7 @@ export const MARKUP = `
     <div class="ladles-unveiled" data-unveiled hidden></div>
     <div class="ladles-closeup" data-closeup hidden></div>
     <button class="ladles-tip" type="button" data-tip hidden></button>
+    <button class="ui-button ui-text ui-small ladles-rush" type="button" data-rush hidden></button>
   </main>
   <div class="ladles-toast" data-toast hidden></div>
   <div class="ladles-ways" role="group" aria-label="${t("I bastun")}" data-ways></div>
@@ -487,6 +508,21 @@ const textSizeRow = (face: string) => {
   </div>`
 }
 
+/** How fast lines are written out. */
+const textSpeedRow = () => {
+  const names: Record<TextSpeed, string> = {
+    calm: t("Lugn"),
+    fast: t("Snabb"),
+    instant: t("Direkt"),
+    normal: t("Vanlig"),
+  }
+  const choices = TEXT_SPEEDS.map(
+    (speed) =>
+      `<button type="button" data-text-speed="${speed}">${names[speed]}</button>`,
+  )
+  return menuEither(t("Textens fart"), choices)
+}
+
 /** Both languages, each named in its own, with this one picked. */
 const languageRow = () => {
   const names = { en: "English", sv: "Svenska" }
@@ -555,6 +591,17 @@ const startCard = (kind: "cover" | "menu", actions: string) =>
     </header>
     <div class="start-dock">${actions}<div class="start-asides">${soundSwitch()}${otherLanguage()}</div></div>
   </div>`
+
+/** Who is in the credits: those the player meets before anything happens. */
+const CREDITED: Speaker[] = [
+  "agda",
+  "tommy",
+  "kallfors",
+  "kullberg",
+  "pertti",
+  "vivi",
+  "gunde",
+]
 
 /** How high each of them speaks, where 1 is the keeper. */
 const VOICES: Record<Speaker, number> = {
@@ -674,6 +721,15 @@ export class Story {
   /** Whether the story waits for something only the player should do. */
   private byHand = false
   private mood: Mood = "none"
+  /** Whether the player skips ahead through what they have seen before. */
+  private rushing = false
+  /** Whether what is said now has been said to them before. */
+  private known = false
+  /** What the story does by itself if the player skips ahead. */
+  private glimpse: { act: () => void; ms: number } | null = null
+  /** Milliseconds that what is up now has been up, for it to go by itself. */
+  private rested = 0
+  private readonly seen = new Seen()
   /** The scene that is playing, and whether it has come to its end. */
   private showing: { ended: boolean } | null = null
   private readonly clockwork: Clock
@@ -735,6 +791,12 @@ export class Story {
     })
     $(root, "[data-apron]").addEventListener("click", () => this.sheet())
     $(root, "[data-tip]").addEventListener("click", () => this.dropTip())
+    const rush = $(root, "[data-rush]")
+    rush.addEventListener("click", () => {
+      // Or the next key would press it, and not go on.
+      rush.blur()
+      this.rush(!this.rushing)
+    })
     $(root, "[data-panel]").addEventListener("click", (event) => {
       const target = event.target as HTMLElement
       if (target.closest("[data-read-back]")) this.readBack()
@@ -824,6 +886,7 @@ export class Story {
     if (key !== " " && key !== "Enter" && key !== "ArrowRight") return
     event.preventDefault()
     this.reach.letGo()
+    if (this.brake()) return
     const screen = $(this.root, "[data-screen]")
     if (this.moves.asks("title"))
       (screen.querySelector<HTMLElement>(".ui-primary") ?? screen).click()
@@ -855,7 +918,8 @@ export class Story {
 
   /** Tells what happens to those who cannot see it. */
   private tell(text: string, who = "") {
-    if (!this.clockwork.virtual) this.aloud.say(text, who)
+    // It would be told long after, if they skip ahead of it.
+    if (!this.clockwork.virtual && !this.rushing) this.aloud.say(text, who)
   }
 
   /** The page that is shown, and who it is from if it is the first. */
@@ -961,6 +1025,95 @@ export class Story {
     if (!fresh && !this.hasty) return
     box.classList.add("is-arriving")
     setTimeout(() => box.classList.remove("is-arriving"), ARRIVAL)
+  }
+
+  /**
+   * Notes that the player meets something, and whether they have before. What
+   * is new is what they skip ahead to, so they stop there.
+   */
+  private meet(what: string) {
+    this.known = this.seen.meet(what)
+    if (!this.known) this.rush(false)
+    else this.showRush()
+  }
+
+  /** Starts or stops skipping ahead. */
+  private rush(on: boolean) {
+    if (on !== this.rushing) this.journal.add(on ? "> skips ahead" : "> stops")
+    this.rushing = on
+    this.rested = 0
+    this.scene.haste = on ? RUSH : 1
+    this.showRush()
+  }
+
+  /** Stops skipping ahead at a tap, unless it was meant for something else. */
+  private brake() {
+    if (!this.rushing || this.moves.atLeisure || this.moves.asks("choice"))
+      return false
+    this.rush(false)
+    if (!$(this.root, "[data-dialog]").hidden) this.tellPage()
+    return true
+  }
+
+  /** The button to skip ahead, where there is something to skip. */
+  private showRush() {
+    const button = $(this.root, "[data-rush]")
+    button.hidden = !this.rushing && !this.known
+    button.classList.toggle("is-on", this.rushing)
+    button.textContent = this.rushing ? t("Stanna") : `${t("Spola fram")} ▶▶`
+  }
+
+  /** Nothing is being said that could be skipped. */
+  private unknow() {
+    this.known = false
+    this.showRush()
+  }
+
+  /** Waits for the player, or does it for them while they skip ahead. */
+  private async glimpsed<T>(asked: Promise<T>, ms: number, act: () => void) {
+    this.rested = 0
+    this.glimpse = { act, ms }
+    const answer = await asked
+    this.glimpse = null
+    return answer
+  }
+
+  /** Whether the player has something open in front of the story. */
+  private get isAway() {
+    return (
+      this.drawer.open ||
+      !$(this.root, "[data-sheet]").hidden ||
+      !$(this.root, "[data-note]").hidden
+    )
+  }
+
+  /** Goes on without a tap, if the player wants it to and has had the time. */
+  private goByItself(seconds: number) {
+    if (this.auto) return
+    // It starts over, for them to find their way back into what it says.
+    if (this.isAway) {
+      this.rested = 0
+      return
+    }
+    this.rested += seconds * 1000
+    if (this.rushing) {
+      const { glimpse } = this
+      if (glimpse && this.rested >= glimpse.ms) {
+        this.glimpse = null
+        glimpse.act()
+      }
+      return
+    }
+    if (
+      turnsItself() &&
+      !this.typing &&
+      this.moves.asks("tap") &&
+      !this.showing &&
+      !$(this.root, "[data-dialog]").hidden &&
+      $(this.root, "[data-closeup]").hidden &&
+      this.rested >= restFor(textSpeed(), this.pages[this.page] ?? "")
+    )
+      this.leaf()
   }
 
   private autoplay(act: () => void, ms: number) {
@@ -1098,6 +1251,7 @@ export class Story {
   }
 
   private catchingUp(on: boolean) {
+    this.rush(false)
     if (!on) {
       this.stopTyping()
       this.moves.remind()
@@ -1185,7 +1339,8 @@ export class Story {
   /** Called every frame. */
   everyFrame(seconds: number) {
     if (!this.clockwork.virtual) {
-      this.now += seconds
+      this.now += seconds * this.scene.haste
+      this.goByItself(seconds)
       this.ear?.listen(seconds)
       this.portrait.update(seconds)
     }
@@ -1347,7 +1502,8 @@ export class Story {
   }
 
   wait(ms: number) {
-    return this.clockwork.wait(ms / this.speed)
+    const haste = this.clockwork.virtual ? 1 : this.scene.haste
+    return this.clockwork.wait(ms / this.speed / haste)
   }
 
   gain(id: EntryId, quiet = false) {
@@ -1565,7 +1721,13 @@ export class Story {
             "lines",
             `${t("Läs tillbaka")}<small>${t("Se vad som har sagts")}</small>`,
             true,
-          ),
+          ) +
+            menuRow(
+              "leave",
+              `${t("Till startsidan")}<small>${t("Natten sparas där du är")}</small>`,
+              true,
+            ) +
+            menuRow("restart", t("Börja från början")),
         )}
         ${menuGroup(t("Svårighetsgrad"), levelPicker())}
         ${menuGroup(
@@ -1575,7 +1737,13 @@ export class Story {
         )}
         ${menuGroup(
           t("Text och språk"),
-          textSizeRow(this.face("tommy")) + languageRow(),
+          textSizeRow(this.face("tommy")) +
+            textSpeedRow() +
+            menuSwitch(
+              "turns",
+              `${t("Bläddra av sig själv")}<small>${t("Nästa replik kommer när du har hunnit läsa")}</small>`,
+            ) +
+            languageRow(),
         )}
         ${menuGroup(
           t("Övrigt"),
@@ -1588,7 +1756,8 @@ export class Story {
             menuFold(
               t("Statistik"),
               `<p>${t(COUNTED)}</p>${asksNotTo() ? `<p>${t(DECLINED)}</p>` : ""}${menuSwitch("counted", t("Dela hur det går"))}`,
-            ),
+            ) +
+            menuRow("credits", t("Om spelet"), true),
         )}
       </div>`
     // Or the next key would press the button that opened it once more.
@@ -1618,32 +1787,71 @@ export class Story {
       if (name === "sound")
         range.addEventListener("change", () => sfx("plink", 0.6))
     }
-    const sizes = drawer.querySelectorAll<HTMLElement>("[data-text-size]")
-    const showSize = () => {
-      for (const button of sizes)
-        button.setAttribute(
-          "aria-pressed",
-          String(button.dataset.textSize === textSize()),
-        )
+    /** Has one of a few be picked, and shows which it is. */
+    const either = (
+      name: "textSize" | "textSpeed",
+      now: () => string,
+      set: (value: string) => void,
+    ) => {
+      const buttons = [
+        ...drawer.querySelectorAll<HTMLElement>(
+          "[data-text-size], [data-text-speed]",
+        ),
+      ].filter((button) => name in button.dataset)
+      const show = () => {
+        for (const button of buttons)
+          button.setAttribute(
+            "aria-pressed",
+            String(button.dataset[name] === now()),
+          )
+      }
+      show()
+      for (const button of buttons)
+        button.addEventListener("click", () => {
+          set(button.dataset[name] ?? "")
+          show()
+        })
     }
-    showSize()
-    for (const button of sizes)
+    either("textSize", textSize, (size) => setTextSize(size as TextSize))
+    either("textSpeed", textSpeed, (speed) => setTextSpeed(speed as TextSpeed))
+    /** Has something be switched on or off, and says which it is. */
+    const toggled = (
+      name: string,
+      isOn: () => boolean,
+      set: (on: boolean) => void,
+    ) => {
+      const button = $(drawer, `[data-${name}]`)
+      const show = () => {
+        button.setAttribute("aria-pressed", String(isOn()))
+        $(button, "b").textContent = isOn() ? t("på") : t("av")
+      }
+      show()
       button.addEventListener("click", () => {
-        setTextSize(button.dataset.textSize as TextSize)
-        showSize()
+        set(!isOn())
+        show()
       })
-    const counted = $(drawer, "[data-counted]")
-    const share = (on: boolean) => {
-      counted.setAttribute("aria-pressed", String(on))
-      $(counted, "b").textContent = on ? t("på") : t("av")
     }
-    share(isCounted() && !asksNotTo())
+    toggled("turns", turnsItself, setTurnsItself)
     // Nothing is sent then, so the switch has nothing to turn on.
-    if (asksNotTo()) counted.setAttribute("disabled", "")
-    counted.addEventListener("click", () => {
-      setCounted(!isCounted())
-      if (!isCounted()) this.stats.drop()
-      share(isCounted())
+    if (asksNotTo()) $(drawer, "[data-counted]").setAttribute("disabled", "")
+    toggled(
+      "counted",
+      () => isCounted() && !asksNotTo(),
+      (on) => {
+        setCounted(on)
+        if (!isCounted()) this.stats.drop()
+      },
+    )
+    $(drawer, "[data-leave]").addEventListener("click", () => {
+      location.href = location.pathname
+    })
+    $(drawer, "[data-restart]").addEventListener("click", () => {
+      drawer.close()
+      this.askRestart(() => this.startOver())
+    })
+    $(drawer, "[data-credits]").addEventListener("click", () => {
+      drawer.close()
+      this.credits()
     })
     $(drawer, "[data-lines]").addEventListener("click", () => {
       drawer.close()
@@ -1660,6 +1868,35 @@ export class Story {
       drawer.close()
       this.report(at)
     })
+  }
+
+  /** Forgets the night, and opens the page again as if there had been none. */
+  private startOver() {
+    saves.forget()
+    location.href = location.pathname
+  }
+
+  /** What the game is made of. */
+  private credits() {
+    this.open(
+      "Om spelet",
+      `<div class="credits">
+        <b class="credits-title">${t(GAME_TITLE)}</b>
+        <p>${escape(t("Ett mord på Hornstulls Bad & Bastu"))}</p>
+        <h3>${t("I bastun")}</h3>
+        <ul class="credits-cast">${CREDITED.map(
+          (id) =>
+            `<li><img alt="" src="${this.face(id)}" style="--who: ${PEOPLE[id].color}"><b>${t(PEOPLE[id].name)}</b></li>`,
+        ).join("")}</ul>
+        <p>${t("Svanen spelar sig själv.")}</p>
+        <h3>${t("Gjort med")}</h3>
+        <p>Phaser · opui</p>
+        <h3>${t("Musik")}</h3>
+        <p>VSCO 2 CE · VCSL</p>
+        <h3>${t("Typsnitt")}</h3>
+        <p>Literata · Courier Prime · Jersey 20</p>
+      </div>`,
+    )
   }
 
   /** Shows what has been said lately, with the latest at the bottom. */
@@ -1856,7 +2093,8 @@ export class Story {
     this.root.classList.add("is-shaking")
     slam()
     this.buzz([35, 40, 90])
-    await this.wait(ms)
+    // It is timed to the face, so it is not hurried even for who skips ahead.
+    await this.clockwork.wait(ms / this.speed)
     cut.hidden = true
   }
 
@@ -1866,6 +2104,7 @@ export class Story {
    */
   async outburst(who: Shouter, text: string, kind = "outburst") {
     this.journal.add(`${who} shouts: ${text}`)
+    this.meet(`${who}: ${text}`)
     this.said.add({ kind: "line", text: this.fill(text), who })
     if (who === "pertti") this.countWords(this.fill(text))
     // Whatever was said before it is forgotten, by everyone.
@@ -1947,6 +2186,7 @@ export class Story {
   ) {
     for (const hit of hits.filter((item) => item.final))
       await this.remember(hit.evidence)
+    this.rush(false)
     const testimony = new Testimony(statements.length, hits, options.need)
     const warm = !!options.warm
     const textOf = (at: number) => statements[at]?.text ?? ""
@@ -2190,6 +2430,8 @@ export class Story {
 
   /** A question for the player to work out, and how many guesses are left. */
   private wonder(prompt: string) {
+    // What is said of a guess is there to be read.
+    this.rush(false)
     const used = (this.flags.guesses ?? 0) % GUESSES
     this.about = prompt
     this.setTask(prompt, "testimony")
@@ -2354,6 +2596,7 @@ export class Story {
 
   /** Has the player throw water in morse: a little for short, a lot for long. */
   async morse(code: string, hint: string, wrong: () => Promise<void>) {
+    this.rush(false)
     this.closeLine()
     const box = $(this.root, "[data-choices]")
     const view = $(this.root, "[data-view]")
@@ -2774,6 +3017,7 @@ export class Story {
     const text = this.pages[page] ?? ""
     const number = $(dialog, "[data-page]")
     this.page = page
+    this.rested = 0
     this.reached = Math.max(this.reached, page)
     number.hidden = count < 2
     number.textContent = `${page + 1}/${count}`
@@ -2791,8 +3035,8 @@ export class Story {
     let pause = 0
     let ticks = 0
     const beats = [...(this.beats[page] ?? [])]
-    const pace = this.spoken.slow ? 70 : 28
-    if (this.clockwork.virtual) {
+    const { atOnce, tick, voiced } = typingAt(textSpeed(), this.spoken.slow)
+    if (this.clockwork.virtual || this.rushing) {
       this.stopTyping()
       return
     }
@@ -2803,9 +3047,9 @@ export class Story {
         return
       }
       const from = index
-      index += 2
+      index += atOnce ? text.length : 2
       // A breath after a sentence, and a shorter one after a comma.
-      const stop = /[,.!?…](?=\s)/.exec(text.slice(from, index + 1))
+      const stop = !atOnce && /[,.!?…](?=\s)/.exec(text.slice(from, index + 1))
       if (stop) {
         index = from + stop.index + 1
         pause = stop[0] === "," ? 3 : 7
@@ -2813,18 +3057,18 @@ export class Story {
       const beat = beats.find(([at]) => at > from && at <= index)
       if (beat) {
         index = beat[0]
-        pause = Math.round((beat[1] * BEAT_MS) / pace)
+        pause = Math.round((beat[1] * BEAT_MS) / tick)
       }
       shown.data = text.slice(0, index)
       const feeling = this.feel(page, from)
-      if (ticks++ % 3 === 0) {
+      if (ticks++ % voiced === 0) {
         this.portrait.say(text[from])
         if (this.voice && /\p{L}/u.test(text[from] ?? ""))
           sfx("voice", this.voice * TREMBLE[feeling])
       }
       rest.textContent = text.slice(index)
       if (index >= text.length) this.stopTyping()
-    }, pace)
+    }, tick)
   }
 
   /** Turns to a page and shows all of it at once. */
@@ -2835,6 +3079,7 @@ export class Story {
 
   private stopTyping() {
     if (this.typing) clearInterval(this.typing)
+    if (this.typing) this.rested = 0
     this.typing = null
     this.scene.talking = false
     const text = this.pages[this.page] ?? ""
@@ -2845,7 +3090,7 @@ export class Story {
   }
 
   private next() {
-    if (this.steam?.covers) return
+    if (this.brake() || this.steam?.covers) return
     this.tappedAt = performance.now()
     // With the answers up, a tap leafs through the line they are about.
     if (this.moves.asks("choice")) {
@@ -2859,6 +3104,11 @@ export class Story {
       this.stopTyping()
       return
     }
+    this.leaf()
+  }
+
+  /** Turns to the next page of a line, or goes on to what comes after it. */
+  private leaf() {
     const more = this.page < this.pages.length - 1
     const reading = $(this.root, "[data-closeup]").hidden
     if (more && reading && this.moves.asks("tap")) {
@@ -2877,6 +3127,7 @@ export class Story {
   ) {
     const said = plain(place(text, values))
     this.journal.add(`${who ?? kind}: ${said}`)
+    this.meet(`${who ?? kind}: ${said}`)
     this.showLine(who, this.fill(text, values), kind, feelings)
     if (who) leadMusic(who)
     this.scene.speaker = who
@@ -2886,7 +3137,14 @@ export class Story {
       this.showPage(this.pages.length - 1)
       this.next()
     }, 80)
-    await this.moves.ask("tap", `${who ?? kind}: ${said}`)
+    await this.glimpsed(
+      this.moves.ask("tap", `${who ?? kind}: ${said}`),
+      GLIMPSE.line,
+      () => {
+        this.showPage(this.pages.length - 1)
+        this.moves.answer("tap")
+      },
+    )
     this.passTip()
     this.scene.speaker = null
   }
@@ -2922,6 +3180,7 @@ export class Story {
   }
 
   closeLine() {
+    this.unknow()
     $(this.root, "[data-dialog]").hidden = true
     this.scene.speaker = null
     this.scene.closeUp = null
@@ -2944,6 +3203,7 @@ export class Story {
       warm = false,
     }: Choosing = {},
   ) {
+    this.unknow()
     if (!keepLine) this.journal.add(`choice: ${options.join(" | ")}`)
     if (keepLine) this.stopTyping()
     else this.showPage(this.pages.length - 1)
@@ -3051,6 +3311,20 @@ export class Story {
     badge.classList.add("is-bump")
   }
 
+  /**
+   * Waits for the player to do something that can only be done in one way. It
+   * is done for them if they skip ahead, but not past someone to look at.
+   */
+  private chored(label: string, act: () => void) {
+    const met = this.seen.meet(`task: ${label}`)
+    if (!met) this.rush(false)
+    const asked = this.moves.ask("task", label)
+    const looks = Object.keys(this.observe).some((id) =>
+      this.isFresh(id as Speaker),
+    )
+    return looks ? asked : this.glimpsed(asked, GLIMPSE.task, act)
+  }
+
   walk(who: Cast, to: Point, pose: Pose = "stand", flip?: boolean) {
     return this.scene.walk(who, to, pose, flip)
   }
@@ -3081,7 +3355,7 @@ export class Story {
         : null
     this.scene.focus(this.taskFocus)
     this.autoplay(() => this.moves.answer("task"), 200)
-    await this.moves.ask("task", label)
+    await this.chored(label, () => this.moves.answer("task"))
     this.journal.add("> does the task")
     this.taskSpot = null
     this.taskFocus = null
@@ -3157,6 +3431,7 @@ export class Story {
     const y = (event.clientY - rect.top) / rect.height
     const poked = !this.ear && this.scene.onSwan(x, y)
     if (poked) this.poke()
+    if (this.brake()) return
     if (this.moves.asks("choice")) {
       this.journal.add("> taps the scene, but a choice is open")
       return
@@ -3221,6 +3496,7 @@ export class Story {
 
   async caption(text: string, at: Point | null, ms = 2400, kind = "sound") {
     this.journal.add(`${kind}: ${text}`)
+    this.meet(`${kind}: ${text}`)
     this.said.add({ kind: "sound", text: this.fill(text), who: null })
     this.tell(this.fill(text))
     for (const old of this.captions) old.element.classList.add("is-gone")
@@ -3247,6 +3523,7 @@ export class Story {
   async closeup(svg: string, text: string, steamy = false) {
     this.journal.add(`closeup: ${text}`)
     if (steamy) this.closeLine()
+    this.meet(`closeup: ${text}`)
     const box = $(this.root, "[data-closeup]")
     box.innerHTML = `<div class="closeup-card">${svg}<p></p><span class="dialog-next" aria-hidden="true">▼</span>${ON}</div>`
     $(box, "p").textContent = this.fill(text)
@@ -3262,7 +3539,14 @@ export class Story {
       this.steam?.clear(0)
       this.next()
     }, 150)
-    await this.moves.ask("tap", `closeup: ${text}`)
+    await this.glimpsed(
+      this.moves.ask("tap", `closeup: ${text}`),
+      GLIMPSE.closeup,
+      () => {
+        this.steam?.clear(0)
+        this.moves.answer("tap")
+      },
+    )
     this.steam = null
     this.toastUntil = this.now + left
     box.hidden = true
@@ -3334,7 +3618,10 @@ export class Story {
     // On the way to the bucket already, so that the throw comes at once.
     const ready = this.scene.walk("keeper", SPOT.bucket, "stand", true)
     this.byHand = measured
-    const force = Number(await this.moves.ask("task", "throw water")) || 1
+    const thrown = await (measured
+      ? this.moves.ask("task", "throw water")
+      : this.chored("throw water", toss))
+    const force = Number(thrown) || 1
     this.byHand = false
     this.journal.add(`> throws ${force}`)
     ladle.close()
@@ -3354,6 +3641,8 @@ export class Story {
   listen(on: boolean) {
     this.ear?.close()
     this.ear = null
+    // Listening is something to do, but it can be skipped once more.
+    if (on) this.rush(false)
     if (!on) {
       this.setTask("")
       return
@@ -3402,6 +3691,7 @@ export class Story {
   ) {
     this.journal.add(`${kind}: ${text}`)
     this.caught = false
+    this.meet(`${kind}: ${text}`)
     this.ear?.begin(at, this.fill(text), kind, faint)
     this.tell(this.fill(text))
     await this.wait(ms * 0.55)
@@ -3446,7 +3736,12 @@ export class Story {
     button.addEventListener("click", go)
     const rest = kind === "cover" ? this.simmer(screen) : null
     this.autoplay(() => button.click(), 150)
-    await this.moves.ask("title", lines.join(" / "))
+    if (kind !== "cover") this.meet(`title: ${lines.join(" / ")}`)
+    await this.glimpsed(
+      this.moves.ask("title", lines.join(" / ")),
+      GLIMPSE.title,
+      () => this.moves.answer("title"),
+    )
     button.removeEventListener("click", go)
     this.fadeScreen(rest)
   }
@@ -3626,6 +3921,7 @@ export class Story {
 
   /** Plays scenes that run by themselves. A tap goes on to the next one. */
   async film(shots: Shot[]) {
+    this.rush(false)
     this.closeLine()
     this.setTask("")
     this.mode("film")
@@ -3753,6 +4049,7 @@ export class Story {
 
   end(result: Ending, lines: string[]) {
     this.journal.add(`end: ${result}`)
+    this.rush(false)
     this.stats.end(result)
     this.portray()
     const suspect = suspected(this.flags)
@@ -3776,6 +4073,7 @@ export class Story {
         </div>
         <footer class="sheet-foot end-foot">
           <button class="ui-button ui-tonal" type="button" data-again>${t("Börja om från början")}</button>
+          <button class="ui-button ui-tonal" type="button" data-credits>${t("Om spelet")}</button>
         </footer>
       </div>`
     $(screen, "[data-heading]").textContent = t(ENDINGS[result])
@@ -3795,10 +4093,8 @@ export class Story {
     $(screen, "[data-more]").hidden =
       seen.length === Object.keys(ENDINGS).length
     this.showBook(screen, undefined)
-    $(screen, "[data-again]").addEventListener("click", () => {
-      saves.forget()
-      location.href = location.pathname
-    })
+    $(screen, "[data-again]").addEventListener("click", () => this.startOver())
+    $(screen, "[data-credits]").addEventListener("click", () => this.credits())
     return new Promise<Crossroad>((resolve) => {
       for (const at of CROSSROADS) {
         const row = document.createElement("p")

@@ -889,7 +889,7 @@ test("a note is marked at the moment something looked wrong", async ({
   await page.getByText("Felsökning").click()
   await page.getByRole("button", { name: "Något är fel här" }).click()
   await page.getByLabel("Vad är fel här?").fill("Skylten hänger\nsnett")
-  await page.getByRole("button", { name: "Spara" }).click()
+  await page.getByRole("button", { exact: true, name: "Spara" }).click()
   await page.getByRole("button", { name: "Fortsätt spela" }).click()
   await page.locator("[data-done]").click()
   const before = await saved(page)
@@ -2520,4 +2520,126 @@ test("the keeper sees to the guests while they are all alive", async ({
   // The rest can wait.
   await page.getByRole("button", { name: "Gå vidare" }).click()
   await playOn(page, "[data-text]:has-text('loggbok')")
+})
+
+/** What was done, without when. */
+const kinds = (moves = "") => moves.split(" ").map((move) => move.slice(0, 4))
+
+const lineOf = (page: Page) => page.locator("[data-text]").textContent()
+
+/** Opens the menu and does something in it, and closes it again. */
+const inMenu = async (page: Page, act: () => Promise<void>) => {
+  await page.getByRole("button", { name: "Meny" }).click()
+  await act()
+  await page.locator("[data-drawer] [data-close]").click()
+}
+
+test("the text can come at once, and the choice is kept", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch2")
+  await page.locator(".title-card").click()
+  const instant = page
+    .getByRole("group", { name: "Textens fart" })
+    .getByRole("button", { name: "Direkt" })
+  await inMenu(page, () => instant.click())
+  await page.reload()
+  await page.locator("[data-dialog]").waitFor({ state: "attached" })
+  await page.evaluate(() => {
+    const times: number[] = []
+    ;(window as unknown as { typed: number[] }).typed = times
+    const dialog = document.querySelector("[data-dialog]")!
+    let from = 0
+    new MutationObserver(() => {
+      if (!dialog.classList.contains("is-typing")) {
+        if (from) times.push(performance.now() - from)
+        from = 0
+      } else from ||= performance.now()
+    }).observe(dialog, { attributeFilter: ["class"], attributes: true })
+  })
+  await page.locator(".title-card").click()
+  const times = () =>
+    page.evaluate(() => (window as unknown as { typed: number[] }).typed)
+  await expect.poll(async () => (await times()).length).toBeGreaterThan(0)
+  expect((await times())[0]).toBeLessThan(300)
+})
+
+test("lines go on by themselves, but not behind the menu", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch2")
+  await page.locator(".title-card").click()
+  await expect(page.locator("[data-dialog]")).toBeVisible()
+  await page.getByRole("button", { name: "Meny" }).click()
+  await page.getByRole("button", { name: /Bläddra av sig själv/ }).click()
+  const taps = async () => (await saved(page)).moves!.match(/\bt/g)?.length ?? 0
+  await page.waitForTimeout(7000)
+  expect(await taps()).toBe(0)
+  await page.locator("[data-drawer] [data-close]").click()
+  await expect.poll(taps, { timeout: 20_000 }).toBeGreaterThan(0)
+})
+
+test("what has been seen can be skipped, up to what is new", async ({
+  page,
+}) => {
+  const rush = page.locator("[data-rush]")
+  await page.goto("/?from=ch2")
+  await page.locator(".title-card").click()
+  await expect(page.locator("[data-dialog]")).toBeVisible()
+  await expect(rush).toBeHidden()
+  await tapOn(page, "[data-task]:not(:empty)")
+  const { moves } = await saved(page)
+
+  await page.goto("/?from=ch2")
+  await page.locator(".title-card").click()
+  await expect(rush).toHaveText(/Spola fram/)
+  // A tap stops it, and does nothing else. Both at once, before it is through.
+  const label = await page.evaluate(() => {
+    const button = document.querySelector<HTMLElement>("[data-rush]")!
+    button.click()
+    const { textContent } = button
+    document.querySelector<HTMLElement>("[data-dialog]")!.click()
+    return textContent
+  })
+  expect(label).toBe("Stanna")
+  await expect(rush).toHaveText(/Spola fram/)
+  await expect(page.locator(".is-typing")).toHaveCount(0)
+  const line = await lineOf(page)
+  await page.waitForTimeout(600)
+  expect(await lineOf(page)).toBe(line)
+  await rush.click()
+  // It does what there is only one way to do, and stops at what is new.
+  await expect(page.locator("[data-dialog]")).toBeHidden()
+  await expect(page.locator("[data-dialog]")).toBeVisible()
+  await expect(rush).toBeHidden()
+  const made = kinds((await saved(page)).moves)
+  expect(made.slice(0, -1)).toEqual(kinds(moves))
+  expect(made.at(-1)).toMatch(/^w/)
+})
+
+test("the menu leads to the start screen and to a new night", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch3")
+  await page.locator(".title-card").click()
+  await expect(page.locator("[data-dialog]")).toBeVisible()
+  await page.getByRole("button", { name: "Meny" }).click()
+  await page.getByRole("button", { name: /Till startsidan/ }).click()
+  await goOn(page, /Fortsätt: Kapitel III/)
+  await expect(page.locator("[data-dialog]")).toBeVisible()
+  await page.getByRole("button", { name: "Meny" }).click()
+  await page.getByRole("button", { name: "Om spelet" }).click()
+  await expect(page.locator("[data-sheet]")).toContainText("Phaser")
+  await page.locator("[data-sheet] [data-close]").click()
+  await page.getByRole("button", { name: "Meny" }).click()
+  await page.getByRole("button", { name: "Börja från början" }).click()
+  await page.getByRole("button", { name: "Avbryt" }).click()
+  expect((await saved(page)).chapter).toBe("ch3")
+  await page.getByRole("button", { name: "Meny" }).click()
+  await page.getByRole("button", { name: "Börja från början" }).click()
+  await page.getByRole("button", { name: "Börja om" }).click()
+  await expect(page.locator('.start[data-kind="cover"]')).toBeVisible()
 })

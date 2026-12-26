@@ -57,6 +57,12 @@ Two fingers zoom in anywhere, so nothing may have `touch-action: none`. Use `pin
 - What is tapped in the scene is there as buttons as well, which come up for those who tab to them. The focus goes along with the story for those who play from button to button (`src/reach.ts`).
 - With reduced motion on, nothing flashes, shakes or bounces.
 
+## The pace
+
+Under "Textens fart" in the menu the player picks how fast lines are written out, and "Bläddra av sig själv" turns them once there has been time to read (`src/pace.ts`). The silences that are written into a line (`‖`) last as long at every speed.
+
+Everything that is said is remembered in the browser, also when the player starts over (`src/seen.ts`). When something comes up that they have seen, "Spola fram" skips ahead: lines go by, walks and waits are eight times as fast, and chores are done for them. It stops at a tap, at anything new, at puzzles, before listening in the dark and before the scenes at the end. It waits at choices, and at chores where there is someone new to look at. Lines go by at 180 ms each and no faster, since light and dark boxes in turn would flash.
+
 ## Saves and the log
 
 Every move the player makes is recorded in the browser: taps, choices, evidence, looks. "Fortsätt" puts the chapter's beginning back and plays the moves again, without waiting, so the player lands where they made their last one (`src/moves.ts`). Each move carries a fingerprint of what it answered. A line, title or task that has been reworded since still counts, since there was only one way to answer it. If a choice or a question about evidence has changed, or the order has, the story stops at the first move that no longer fits, and the player goes on from there.
