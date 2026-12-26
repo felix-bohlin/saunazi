@@ -33,6 +33,12 @@ const PLACES: [string, string][] = [
   ["ice", "Out on the ice"],
   ["", "Nowhere"],
 ]
+const AWAY: [string, string][] = [
+  ["0", "Here"],
+  ["0.34", "A little off"],
+  ["0.67", "Further off"],
+  ["1", "Far off"],
+]
 const AMOUNTS: [string, string][] = [
   ["0.4", "A little"],
   ["0.6", "Some"],
@@ -93,6 +99,7 @@ export const listening = () => {
     shelter(true)
   }
   let amount = 1
+  let far = 0
   let place: Place | null = "sauna"
   /** What a recording that is tried for a sound was read as. */
   const tried = new Map<SfxName, AudioBuffer>()
@@ -100,8 +107,8 @@ export const listening = () => {
 
   const row = (name: SfxName) => {
     const value = el("span", { class: "value" })
-    const made = button(name, () => sfx(name, amount, 0, false))
-    const recorded = button("Recording", () => sfx(name, amount))
+    const made = button(name, () => sfx(name, amount, 0, false, far))
+    const recorded = button("Recording", () => sfx(name, amount, 0, true, far))
     const file = el("input", { accept: "audio/*", hidden: "", type: "file" })
     const pick = el(
       "label",
@@ -158,6 +165,7 @@ export const listening = () => {
             : SFX[name](synth, 0.05, amount, 0),
         OF_THE_GAME.has(name) ? null : place,
         theBand(),
+        OF_THE_GAME.has(name) ? 0 : far,
       )
       line.dataset["loud"] = found.loud.toFixed(1)
       line.dataset["peak"] = found.peak.toFixed(3)
@@ -252,13 +260,19 @@ export const listening = () => {
         if (place) shelter(place === "sauna")
         void gaugeAll()
       }),
+      choice("From", AWAY, `${far}`, (to) => {
+        far = Number(to)
+        void gaugeAll()
+      }),
       choice("How much", AMOUNTS, `${amount}`, (to) => {
         amount = Number(to)
         void gaugeAll()
       }),
       status,
       el("h3", {}, "In the night"),
-      quiet("These are heard in the place that is chosen above."),
+      quiet(
+        "These are heard in the place that is chosen above, and from as far off. In the dark, what is further off is fainter and duller.",
+      ),
       list(false),
       el(
         "div",

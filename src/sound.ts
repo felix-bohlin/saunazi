@@ -13,6 +13,8 @@ let context: AudioContext | null = null
 let synth: Synth | null = null
 /** Where what happens in the night is played, which is heard in a place. */
 let stage: Synth | null = null
+/** The same, from further and further off. */
+let distant: Synth[] = []
 let rooms: Rooms | null = null
 let wireless: Wireless | null = null
 const samples = new Samples()
@@ -121,6 +123,7 @@ const open = () => {
   synth = new Synth(context, out, musicians)
   rooms = new Rooms(context, out, place())
   stage = new Synth(context, rooms.in, musicians)
+  distant = rooms.away.map((from) => new Synth(from.context, from, musicians))
   wireless = new Wireless(context, rooms.in, musicians)
   void samples.load(context)
   fade = level(context, 1)
@@ -340,9 +343,19 @@ const sounding = () => {
   return performance.now() - still < WAKING
 }
 
-/** Plays a sound: a recording of it if there is one, or else as it is made. */
-export const sfx = (name: SfxName, amount = 1, pan = 0, recorded = true) => {
-  const to = OF_THE_GAME.has(name) ? synth : stage
+/**
+ * Plays a sound: a recording of it if there is one, or else as it is made.
+ * `far` is how far off it is, from 0 for here to 1 for far away.
+ */
+export const sfx = (
+  name: SfxName,
+  amount = 1,
+  pan = 0,
+  recorded = true,
+  far = 0,
+) => {
+  const there = distant[Math.round(far * (distant.length - 1))] ?? stage
+  const to = OF_THE_GAME.has(name) ? synth : there
   if (!to || !sounding()) return
   const at = to.ctx.currentTime + 0.01
   const cut = recorded ? samples.pick(name, amount) : null

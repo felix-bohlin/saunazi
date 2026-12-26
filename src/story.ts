@@ -1260,7 +1260,14 @@ export class Story {
 
   /** `from` is where in the dark it comes from, for those with headphones. */
   sound(name: Sound, amount = 1, from?: Place) {
-    sfx(name, amount, from ? from[0] * 1.6 - 0.8 : 0)
+    // What is high up in the dark is far off, and what is low down is near.
+    sfx(
+      name,
+      amount,
+      from ? from[0] * 1.6 - 0.8 : 0,
+      true,
+      from ? 1 - from[1] : 0,
+    )
     if (name === "steam") this.scene.puff(1)
     if (name === "megaSteam") this.scene.puff(2)
   }
@@ -3219,7 +3226,10 @@ export class Story {
       this.setTask("")
       return
     }
-    this.setTask("Dra genom mörkret för att höra bättre", "hint")
+    this.setTask(
+      "Dra genom mörkret för att höra bättre. Med hörlurar hör du var det kommer ifrån.",
+      "hint",
+    )
     this.ear = new Ear(
       $(this.root, "[data-ear]"),
       $(this.root, "[data-touch]"),

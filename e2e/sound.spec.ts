@@ -77,3 +77,26 @@ test("the band arrives, and can be sent away", async ({ page }) => {
     page.getByText("The band is sent away, so the synth plays."),
   ).toBeVisible()
 })
+
+test("what is far off is fainter than what is here", async ({ page }) => {
+  await listen(page)
+  const loud = () =>
+    page
+      .locator(".sound")
+      .evaluateAll((rows) =>
+        rows.map((row) => Number((row as HTMLElement).dataset["loud"])),
+      )
+  const here = await loud()
+  await page.getByText("Far off", { exact: true }).click()
+  await expect(page.getByText("Measuring")).toBeVisible()
+  await expect(page.getByText("Measured as they are")).toBeVisible({
+    timeout: 45_000,
+  })
+  const far = await loud()
+  // Noise is not the same twice, so a decibel either way says nothing.
+  for (const [index, was] of here.entries())
+    expect(far[index]).toBeLessThan(was + 1)
+  expect(
+    far.filter((now, index) => now < (here[index] ?? 0) - 2).length,
+  ).toBeGreaterThan(20)
+})

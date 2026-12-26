@@ -212,8 +212,8 @@ export const MENUS: Record<string, string> = {
   "Gnugga bort imman": "Rub away the steam",
   "Torka av": "Wipe it off",
   "Svep uppåt för att kasta på": "Swipe up to throw water",
-  "Dra genom mörkret för att höra bättre":
-    "Drag through the dark to hear better",
+  "Dra genom mörkret för att höra bättre. Med hörlurar hör du var det kommer ifrån.":
+    "Drag through the dark to hear better. With headphones you hear where it comes from.",
   "Det här har hänt": "The story so far",
   Börja: "Begin",
   "Börja om": "Start over",

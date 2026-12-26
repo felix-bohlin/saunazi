@@ -19,18 +19,20 @@ const HEARD = 0.003
 
 /**
  * What a sound would be on its way to the speaker, without playing it: written
- * by `write`, in a place or in none, at the loudness the game starts at.
+ * by `write`, in a place or in none and from so `far` off, at the loudness
+ * the game starts at.
  */
 export const measure = async (
   write: (synth: Synth) => void,
   place: Place | null = null,
   band: Band | null = null,
+  far = 0,
   seconds = 5,
 ): Promise<Measure> => {
   const ctx = new OfflineAudioContext(2, RATE * seconds, RATE)
   const out = level(ctx, 0.8)
   out.connect(ctx.destination)
-  write(new Synth(ctx, new Rooms(ctx, out, place).in, band))
+  write(new Synth(ctx, new Rooms(ctx, out, place).from(far), band))
   const heard = await ctx.startRendering()
   const [left, right] = [heard.getChannelData(0), heard.getChannelData(1)]
   let peak = 0

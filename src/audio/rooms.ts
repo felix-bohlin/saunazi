@@ -1,4 +1,4 @@
-import { level } from "./synth.ts"
+import { filter, level } from "./synth.ts"
 
 /** How a place answers a sound. */
 type Space = {
@@ -55,11 +55,24 @@ export const answer = (ctx: BaseAudioContext, space: Space) => {
 }
 
 /**
+ * How a sound changes on its way from further off: how much of it is left,
+ * above how many hertz it is lost, and how much more of it is the place.
+ */
+const AWAY = [
+  { left: 1, lost: 0, more: 0 },
+  { left: 0.8, lost: 7000, more: 0.2 },
+  { left: 0.62, lost: 4200, more: 0.4 },
+  { left: 0.48, lost: 2600, more: 0.6 },
+]
+
+/**
  * The places a sound can be heard in. What is played into `in` is heard as it
  * is, and once more as the place it is in gives it back.
  */
 export class Rooms {
   readonly in: GainNode
+  /** Where sounds go in from further and further off, nearest first. */
+  readonly away: AudioNode[]
   private readonly sends: Record<Place, GainNode>
   private at: Place | null
 
@@ -77,6 +90,22 @@ export class Rooms {
         return [place, send]
       }),
     ) as Record<Place, GainNode>
+    this.away = AWAY.map(({ left, lost, more }) => {
+      if (!lost) return this.in
+      // Duller and fainter, and with more of the place around it.
+      const far = filter(ctx, "lowpass", lost)
+      far.connect(level(ctx, left)).connect(this.in)
+      const around = level(ctx, more)
+      far.connect(around)
+      for (const place of PLACES) around.connect(this.sends[place])
+      return far
+    })
+  }
+
+  /** Where a sound goes in from so far off, from 0 for here to 1 for far away. */
+  from(far: number) {
+    const step = Math.round(Math.max(0, Math.min(1, far)) * (AWAY.length - 1))
+    return this.away[step] ?? this.in
   }
 
   /** Goes somewhere else, or nowhere. What still rings in the old place does. */
