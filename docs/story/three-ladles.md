@@ -75,7 +75,7 @@ He was called Andreas at first, and then Attila. `src/renamed.ts` keeps nights t
 - **Every Thursday he brings the keeper a cinnamon bun** wrapped in bakery paper, with your name written on it in his tidy bookkeeper's hand. He orders the next one a week ahead and writes the paper in advance: next Thursday's lies in locker 7, with your name on it already.
 - **He has nine toes**, and jokes about it: he wants to go in where it's warm, to keep the ones he has left. He never says that his feet are cold, since that is Kallfors's tell. He lost the tenth to a skate in 1909.
 - **His secret:** he's in love with Vivi Stern, the singer. Every Thursday he leaves an unsigned poem in her locker. The poems are terrible. He has never spoken to her.
-- **His bicycle:** he has spent eleven years of savings on a racing bicycle, and nobody understands why anyone would do that. Agda teases him about his wallet, Kullberg has never seen anyone pay so much for something that rolls, Vivi has seen it outside her club, Kallfors writes it in the ledger, Pertti spends one precious word on it, and the keeper thinks he could have had a car, with a roof. All he says for it is that it weighs almost nothing. It can't take the snow, so tonight it's at home in his bedroom and he came by bus. The money was his own savings, so it isn't a clue.
+- **His bicycle:** he has spent eleven years of savings on a racing bicycle, and nobody understands why anyone would do that. Kullberg has never seen anyone pay so much for something that rolls, Vivi has seen it outside her club, Kallfors writes it in the ledger, Pertti spends one precious word on it, and the keeper thinks he could have had a car, with a roof. All he says for it is that it weighs almost nothing. It can't take the snow, so tonight it's at home in his bedroom and he came by bus. The money was his own savings, so it isn't a clue.
 - **He's not a spy.** That's the twist and the tragedy. Everything secretive about him was love.
 
 ### Agda Wallin, "Eisvogel"
@@ -175,7 +175,7 @@ He was called Andreas at first, and then Attila. `src/renamed.ts` keeps nights t
 | 19:20      | Kullberg tips you to leave the key board open during the drill.                                                                                                                                                                                                                                                                          |
 | 19:40      | Pertti tips you to keep everyone else out of the sauna from 21:30.                                                                                                                                                                                                                                                                       |
 | 20:30      | Vivi corners Tommy in the changing room: "Stop following me."                                                                                                                                                                                                                                                                            |
-| 21:00      | You scrape the deck clean. Agda knits on the deck, watching the bay. Kallfors watches Tommy take his three ladles and makes up his mind. You see to the guests before the drill, and wipe Tommy's glasses.                                                                                                                               |
+| 21:00      | You scrape the deck clean. Agda knits on the deck, watching the bay. Kallfors watches Tommy take his three ladles and makes up his mind. You wipe Tommy's glasses before the drill.                                                                                                                                                      |
 | 21:28      | Kallfors writes in the ledger: "21:45 Övning genomförd. Allt i ordning." (Drill complete. All in order.)                                                                                                                                                                                                                                 |
 | 21:30      | Sirens. Every light goes out. Pertti and Vivi are in the black sauna. Kullberg is at the lockers. Agda is at the far corner of the deck with her blue lamp. Else-Marie is under the deck. You are in the woodshed, stoking.                                                                                                              |
 | 21:33      | Kallfors goes to the cooling room: "Herr Empsson. Society business. A word outside." Tommy follows. He always follows the rules, but Kallfors hurries him past the clog rack, so he goes barefoot.                                                                                                                                       |
@@ -247,14 +247,14 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 
 ### Cold open
 
-- **What the player does:** gives the keeper a name ("Men i natt kommer någon att ropa ditt namn"), and puts out the light at 21:30. The swan hisses, the ice cracks, and the name fills the dark. The player chooses to go out or stay, but is not told what comes of it.
-- **What it shows:** the five suspects on the benches at 23:00, with nobody in Tommy's seat, and that one of them is a murderer. Then a title card: "Sju timmar tidigare. Torsdagen den 25 november 1943."
+- **What the player does:** gives the keeper a name ("Men i natt kommer någon att dö här, med ditt namn på läpparna"), and puts out the light at 21:30. The swan hisses, the ice cracks, and the name fills the dark. The player chooses to go out or stay, but is not told what comes of it.
+- **What it shows:** the five suspects on the benches at 23:00, with nobody in Tommy's seat, and that one of them is a murderer. Then a title card: "Fem timmar tidigare. Torsdagen den 25 november 1943."
 - **Why it works:** the first thing the player does is what makes the murder possible, and at 21:30 they have to do it again, knowing what follows. When Tommy says the name at 19:00, they can guess who will shout it. It works without sound.
 - **What it must not do:** say who dies, or count the first choice as the real one.
 
-### Prologue: Torsdag (about 15–20 minutes)
+### Prologue: Torsdag (about 5–8 minutes to the body, and as long again in memories)
 
-- **An ordinary shift, played slowly and cosily.** You light the stove, scrape the frozen prints (this teaches the deck rule), hand out ladles and take tips. Tommy brings your bun and says your name. Everything in the clue map gets planted here as normal life.
+- **An ordinary evening, but a short one.** It is told only with what leads to the ladder: Kallfors pays you to keep it dark, Tommy brings your bun, says your name and takes his three ladles, you scrape the deck at nine, and you see Kallfors shut the ledger. Players used to need 12 to 18 minutes to get to the body, and some left before it.
 - **The drill:**
   - The lights go out and the player sits through the fifteen minutes as sound, with a few lit details.
   - Your name comes out of the dark, and you choose: go and see, or stay at your post.
@@ -262,7 +262,8 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 - **The ending:**
   - At 22:00 locker 7 is still full. At 22:05 you find him, alone with your lamp, and you see the prints on the deck before anyone else arrives.
   - Kallfors takes charge.
-  - Title card: _Döden på översta bänken._
+  - Title card: _Döden på översta bänken. Tidigare samma dag._
+- **The memories:** the keeper goes back over the day, in sepia. Agda breaks the ice at the ladder and has fresh rope burns, Kullberg pays for the key board, Pertti pays for the empty sauna, there are small prints at the ladder, Vivi threatens Tommy, and Kallfors asks Tommy his question. In the last one the keeper wipes Tommy's glasses, right after having seen them folded on the ice. They are told as they happened, and give everything about the others that chapter I needs. Now that someone has died, each of them is a suspect from the first word.
 
 ### Round 1, 23:00: En olycklig händelse (An unfortunate event)
 
@@ -344,7 +345,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 
 ### Principles
 
-1. **Make the player love Tommy first.** The prologue is slow and cosy on purpose. He's the warm constant, and he's the only one who sees you.
+1. **Make the player love Tommy first.** The evening before the murder is short, and most of it is his. He's the warm constant, and he's the only one who sees you.
 2. **Play fair.** Every clue appears before it's needed, and the player can always make the deduction a beat before the keeper says it. The game never hides anything the keeper knows.
 3. **Let the player do the deducing.** Every reveal needs the player to put two things together. The game confirms; it doesn't tell.
 4. **One thing at a time.** Each hour has one question and one answer (carried over from the plunge prototype).
@@ -384,7 +385,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 
 ### Length
 
-About 2–3 hours: the prologue 15–20 minutes, each hour 15–20 minutes, dawn 15 minutes.
+About 2–3 hours: the prologue about 15 minutes, each hour 15–20 minutes, dawn 15 minutes.
 
 ## The branches
 
@@ -423,7 +424,7 @@ The end card counts the endings seen and offers a way back to each crossroads.
 The whole night is playable on the index page.
 
 - **Files:**
-  - `prologue.ts`: the shift, the dark and the discovery
+  - `prologue.ts`: the evening, the dark, the discovery and the memories
   - `hours.ts`: chapters I–III
   - `late.ts`: chapters IV–VI
   - `dawn.ts`: dawn and the epilogue
@@ -440,11 +441,11 @@ The whole night is playable on the index page.
   - `unveiled.ts`: Agda and Kallfors as large as the screen, for when they turn out to be Eisvogel and von Kaltfuß
 - **Listening in the dark.** During the drill the keeper listens by dragging through the dark. Every sound a puzzle needs comes through wherever they listen. Three times something faint sounds as well: whispers in the sauna, a sneeze under the floor or paper in a locker, oars far out or Tommy saying he is a bookkeeper. Of those that sound together, only one can be caught. They can contradict a testimony but are never needed.
 - **The notebook ("förklädet")** holds items, notes, deductions and the sounds from the dark. Entries arrive as toasts. Each has a short title, and a tap shows the rest. They are sorted under open questions such as "Vad hände vid stegen?", one open at a time. Deductions come first, and the clues that a deduction has used up are put away under "Avklarat".
-- **Planting:** every clue a later deduction or cross-examination needs is planted on the prologue's main path, not only behind optional taps. In the prologue, facts from dialogue go into the notebook quietly; only things you're handed and things you choose to look at get a toast. If a clue is ever missing, the keeper remembers it ("Du minns: …") so the game can't get stuck.
+- **Planting:** every clue a later deduction or cross-examination needs is planted on the prologue's main path, not only behind optional taps. What is about the others comes in the memories after the body is found, so nothing before that may need it. In the prologue, facts from dialogue go into the notebook quietly; only things you're handed and things you choose to look at get a toast. If a clue is ever missing, the keeper remembers it ("Du minns: …") so the game can't get stuck.
 - **Pacing:** no more than about eight lines, or 45 seconds of reading, in a row without something to do. Chapter VI is a hub of four places in any order, then the deck.
 - **Cross-examination:** a testimony loops statement by statement. "Det stämmer inte!" opens the notebook to pick what contradicts it. A hit that breaks the testimony gets the "NU LJUGER DU!" cut-in. A miss gets a rebuff in the witness's own way of speaking (`REBUFFS` in `story.ts`) and then a hint that names more each time; the third miss ends the testimony (see The branches). A guess that makes sense is never a miss: it gets an answer of its own, or the keeper says that it fits something else better. A lie told in several statements can be caught at any of them.
 - **Deductions:** most ask for two entries that belong together, and a matching pair gives a new deduction. The rest are asked in the way that fits the question: point out a person, set the hands of a clock, throw Morse with the ladle or place people in the dark.
-- **Motives:** everyone but Agda has a reason to want Tommy gone, planted before the drill: he counted Pertti's throws, asked Kullberg about 500 kronor and frightened Vivi. Agda has left prints at the ladder. At 23:00 the keeper says whom they suspect.
+- **Motives:** everyone but Agda has a reason to want Tommy gone, planted in the memories before chapter I: he counted Pertti's throws, asked Kullberg about 500 kronor and frightened Vivi. Agda has left prints at the ladder. At 23:00 the keeper says whom they suspect.
 - **Help:** "Tänk efter" is there in every cross-examination and deduction. The first press gives a hint, the second points out the false statement and leaves a handful of entries to pick from, and the third picks the right ones. It never counts as a miss and never adds doubt. It lights up after two misses.
 - **Difficulty:** one, two or three ladles, chosen on the title screen or in the menu, also in the middle of a night. The story, the clues and the endings are the same.
   - **One:** only a handful of entries to pick from, with the hint shown. Once everyone has been heard, the liar sweats. Wrong guesses cost nothing.

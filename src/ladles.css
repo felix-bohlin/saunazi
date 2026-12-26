@@ -3287,6 +3287,7 @@ span.book-icon {
 }
 
 /* What is remembered has faded. */
+.ladles[data-past="true"] .ladles-game,
 .ladles:has(.ladles-film[data-past="true"]:not([hidden])) .ladles-game {
   filter: sepia(0.6);
 }
