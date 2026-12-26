@@ -5,6 +5,7 @@ import { Rooms, type Place } from "./audio/rooms.ts"
 import { play, Samples } from "./audio/samples.ts"
 import { OF_THE_GAME, SFX, type SfxName } from "./audio/sfx.ts"
 import { level, Synth } from "./audio/synth.ts"
+import { Wireless } from "./audio/wireless.ts"
 
 export type Sound = SfxName
 
@@ -13,6 +14,7 @@ let synth: Synth | null = null
 /** Where what happens in the night is played, which is heard in a place. */
 let stage: Synth | null = null
 let rooms: Rooms | null = null
+let wireless: Wireless | null = null
 const samples = new Samples()
 const musicians = new Band()
 let music: Music | null = null
@@ -119,6 +121,7 @@ const open = () => {
   synth = new Synth(context, out, musicians)
   rooms = new Rooms(context, out, place())
   stage = new Synth(context, rooms.in, musicians)
+  wireless = new Wireless(context, rooms.in, musicians)
   void samples.load(context)
   fade = level(context, 1)
   fade.connect(band)
@@ -365,6 +368,15 @@ export const tryRecording = async (
   } catch {
     return false
   }
+}
+
+/**
+ * Switches the wireless on, with the station's signal and, on the hour, the
+ * pips, or switches it off again.
+ */
+export const tuneWireless = (on: boolean, pips = false) => {
+  if (!on) wireless?.tuneOut()
+  else if (wireless && sounding()) wireless.tuneIn(pips)
 }
 
 export const siren = (seconds: number, steady = false) => {

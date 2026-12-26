@@ -21,6 +21,7 @@ import {
   soundVolume,
   startSound,
   theBand,
+  tuneWireless,
   tryRecording,
 } from "../sound.ts"
 import { button, choice, el, quiet } from "./elements.ts"
@@ -264,6 +265,9 @@ export const listening = () => {
         { class: "row" },
         button("Siren", () => siren(4)),
         button("Slam", () => slam()),
+        button("Wireless", () => tuneWireless(true)),
+        button("Wireless, on the hour", () => tuneWireless(true, true)),
+        button("Wireless off", () => tuneWireless(false)),
       ),
       el("h3", {}, "Of the game itself"),
       quiet("These are heard as they are, wherever the story is."),

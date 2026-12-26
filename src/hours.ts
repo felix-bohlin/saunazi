@@ -567,6 +567,7 @@ export const ch2 = async (ctx: Ctx) => {
   story.heat(1)
   await story.radio(
     "Klockan är tolv. Ångaren Birgitta sitter fortfarande fast, och bron är öppen tills vidare.",
+    true,
   )
   const eyes = suspected(story.flags)
   if (eyes) await story.narrate(EYES[eyes])

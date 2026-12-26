@@ -522,6 +522,7 @@ export const ch5 = async (ctx: Ctx) => {
   }
   await story.radio(
     "Det här är Radiotjänst. Klockan är tre. Ångaren Birgitta har kommit loss, och klockan sex stängs Liljeholmsbron så att trafiken kan komma i gång igen.",
+    true,
   )
   await story.thought(
     "Mannen vid stegen letade efter Eisvogel, en stammis som svarar något om tre skopor. Det gjorde ju Tommy varje torsdag.",
@@ -819,6 +820,7 @@ export const ch6 = async (ctx: Ctx) => {
   })
   await story.radio(
     "Klockan är fem. Om en timme stängs Liljeholmsbron. Polisen är underrättad.",
+    true,
   )
   await story.narrate(
     "De andra har somnat i värmen. Till och med Perttis snarkningar går kort, kort, långt. Du har en timme på dig.",

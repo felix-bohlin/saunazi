@@ -98,6 +98,7 @@ import {
   playMusic,
   sfx,
   siren,
+  tuneWireless,
   slam,
   setMusicVolume,
   setSoundVolume,
@@ -2788,9 +2789,15 @@ export class Story {
     return this.line(null, text, "thought", null, values)
   }
 
-  radio(text: string) {
+  /** What the wireless says. On the hour it gives the time first, in pips. */
+  async radio(text: string, onTheHour = false) {
     sfx("needle", 0.4)
-    return this.line(null, text, "radio")
+    tuneWireless(true, onTheHour)
+    try {
+      await this.line(null, text, "radio")
+    } finally {
+      tuneWireless(false)
+    }
   }
 
   closeLine() {
