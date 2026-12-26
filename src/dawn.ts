@@ -408,6 +408,7 @@ export const dawn = async (ctx: Ctx) => {
               "agda",
               "Ta en sak i taget, lilla vän. Allt du behöver finns i förklädet.",
               ["warm", "sly"],
+              "keeper",
             )
           : story.thought(
               "Jag får ta en sak i taget. Allt jag behöver finns i förklädet.",
@@ -464,9 +465,9 @@ export const dawn = async (ctx: Ctx) => {
   await story.wait(1000)
   const speakers = standing(story.flags)
   const held = forced(story.flags)
-  if (speakers.pertti) await story.say("pertti", "Jag.", "stern")
+  if (speakers.pertti)
+    await story.say("pertti", "Jag.", "stern", held ? "keeper" : "kallfors")
   if (held) {
-    scene.turn("left", "pertti")
     await story.narrate(
       "Han tittar på dig när han säger det, inte på Kallfors.",
     )
@@ -482,10 +483,12 @@ export const dawn = async (ctx: Ctx) => {
   } else if (speakers.vivi)
     await story.say("vivi", "Jag med. För Tommys skull.", ["stern", "warm"])
   if (speakers.kullberg)
-    await story.say("kullberg", "Jag har ändå inget kvar att sälja. Jag med.", [
-      "tired",
-      "warm",
-    ])
+    await story.say(
+      "kullberg",
+      "Jag har ändå inget kvar att sälja. Jag med.",
+      ["tired", "warm"],
+      "keeper",
+    )
   else
     await story.narrate(
       "Kullberg säger ingenting. Han drar handduken tätare om sig.",
@@ -495,7 +498,8 @@ export const dawn = async (ctx: Ctx) => {
     return
   }
   const bench = BENCH.filter((id) => speakers[id])
-  if (speakers.agda) await story.say("agda", "Kasta på, lilla vän.", "warm")
+  if (speakers.agda)
+    await story.say("agda", "Kasta på, lilla vän.", "warm", "keeper")
   else {
     await scene.perform("agda", [
       { s: 0.2 },
@@ -533,6 +537,7 @@ export const dawn = async (ctx: Ctx) => {
   for (const [index, { feeling, text }] of LINES.entries()) {
     await story.choose(["”Får jag kasta på?”"])
     if (index === 0) await story.cutIn("KASTA PÅ!")
+    scene.turn("left", ...bench)
     for (const who of bench) story.bubble(who, "Kasta på!", 1600)
     story.music("finale", index)
     await story.throwWater(index > 1 ? "megaSteam" : "steam")
@@ -579,11 +584,12 @@ export const dawn = async (ctx: Ctx) => {
     "Gunde hugger till. Kallfors halkar och sätter sig på sin egen blöta handduk, och på tre sekunder har den frusit fast i däcket.",
   )
   story.sound("ice", 0.6)
-  await story.say("kallfors", "Ich… jag… jag sitter fast.", [
-    "surprised",
-    "scared",
-    "shy",
-  ])
+  await story.say(
+    "kallfors",
+    "Ich… jag… jag sitter fast.",
+    ["surprised", "scared", "shy"],
+    "keeper",
+  )
   const herald = speakers.agda ? "agda" : held ? "kullberg" : "vivi"
   void story.walk(herald, floor(SPOT.ladder.x - 15), "stand", false)
   await story.walk("keeper", floor(SPOT.ladder.x - 32), "stand", false)
@@ -650,6 +656,7 @@ export const epilogue = async (ctx: Ctx) => {
     "kallfors",
     "Direktör Sten Kallfors! Jag kräver att få tala med legationen!",
     "angry",
+    "kling",
   )
   scene.hiss()
   await story.wait(600)
@@ -797,7 +804,7 @@ export const epilogue = async (ctx: Ctx) => {
   }
   if (result === "empty") {
     await story.say("vivi", "Nu är vi kvitt, badmästarn.", "cold")
-    await story.say("pertti", "Kvitt.", "cold")
+    await story.say("pertti", "Kvitt.", "cold", "keeper")
     void story.walk("pertti", SPOT.gangway)
     await story.walk("vivi", SPOT.gangway)
     scene.remove("pertti")

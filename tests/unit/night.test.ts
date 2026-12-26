@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CHAPTERS } from "../../src/chapters.ts"
+import { DOOR_X } from "../../src/layout.ts"
 import { tellNight } from "../../src/night.ts"
 import { ENTRIES } from "../../src/notebook.ts"
 import { CROSSROADS, ending, ENDINGS } from "../../src/paths.ts"
@@ -57,6 +58,45 @@ describe("a night", () => {
   it("lets the player look at everything there is to see", () => {
     const missed = played.flatMap(({ outOfReach }) => outOfReach)
     expect([...new Set(missed)]).toEqual([])
+  })
+
+  it("has nobody talk with their back to all the others", () => {
+    const turned = played.flatMap(({ lines }) =>
+      lines
+        .filter(({ flip, people, who, x }) => {
+          const near = people.filter(
+            (other) => other.id !== who && other.x < DOOR_X === x < DOOR_X,
+          )
+          return (
+            near.length > 0 &&
+            near.every((other) => (flip ? other.x > x : other.x < x))
+          )
+        })
+        .map(({ text, who }) => `${who}: ${text}`),
+    )
+    expect([...new Set(turned)].toSorted()).toEqual([
+      // He calls out through the door, to someone on the deck.
+      "kallfors: Badmästarn? Vem är det ni pratar med?",
+      // It is said to the ice, where Tommy is.
+      "keeper: Tommy?",
+    ])
+  })
+
+  it("has them look at whoever they call by name or title", () => {
+    const turned = played.flatMap(({ lines }) =>
+      lines
+        .filter(({ flip, people, text, who, x }) => {
+          const keeper = people.find(({ id }) => id === "keeper")
+          return (
+            who !== "keeper" &&
+            /, (badmästarn|\{name\})[.!?,]/.test(text) &&
+            keeper &&
+            (flip ? keeper.x > x : keeper.x < x)
+          )
+        })
+        .map(({ text, who }) => `${who}: ${text}`),
+    )
+    expect([...new Set(turned)]).toEqual([])
   })
 
   it.each(CROSSROADS)("can go back to %s and end again", async (at) => {

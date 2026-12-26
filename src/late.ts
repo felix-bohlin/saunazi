@@ -449,7 +449,12 @@ export const ch4 = async (ctx: Ctx) => {
       "Du hör nyckeln vridas om. Agda tittar inte mot dörren, utan på dig.",
     )
     scene.turn("right", "agda")
-    await story.say("vivi", "Jag tror på henne. Och på dig.", ["stern", "warm"])
+    await story.say(
+      "vivi",
+      "Jag tror på henne. Och på dig.",
+      ["stern", "warm"],
+      "keeper",
+    )
     story.happened("viviBelievesElseMarie")
   }
   await story.say(
@@ -477,6 +482,7 @@ export const ch4 = async (ctx: Ctx) => {
     "kullberg",
     "Jag har sålt ett tips till en tysk. Det gällde en kurir som kallas Eisvogel, en av stammisarna här, som svarar något om tre skopor.",
     ["shy", "uneasy"],
+    "all",
   )
   scene.setPose("kallfors", "lean")
   await story.narrate(
@@ -559,6 +565,7 @@ export const ch5 = async (ctx: Ctx) => {
         "agda",
         "Fråga direktörn först, lilla vän. Han har ju regler för allt.",
         "sly",
+        "keeper",
       )
       continue
     }
@@ -613,6 +620,7 @@ export const ch5 = async (ctx: Ctx) => {
     "agda",
     "Pertti, lilla vän, kan du hjälpa mig att räkna maskorna?",
     "sly",
+    "pertti",
   )
   await give(scene, "agda", "scarf", "pertti")
   await story.narrate(
@@ -631,6 +639,7 @@ export const ch5 = async (ctx: Ctx) => {
     "agda",
     "Kom, lilla vän, så går vi ut. Jag vill titta till isen.",
     ["warm", "thoughtful"],
+    "keeper",
   )
   story.closeLine()
   scene.setBase(null)
@@ -784,7 +793,7 @@ export const ch5 = async (ctx: Ctx) => {
       "Han säger det mjukt, med perfekt tyskt uttal. Det är inte första gången han säger det ordet.",
     )
     story.gain("perfectEisvogel")
-    await story.say("agda", "Jaha, lilla vän. Då blev det så.", "sad")
+    await story.say("agda", "Jaha, lilla vän. Då blev det så.", "sad", "keeper")
     await story.say(
       "kallfors",
       "Tack ska ni ha, badmästarn. Då får polisen sin spion och vi får vår olycka. Nu är allt i sin ordning.",

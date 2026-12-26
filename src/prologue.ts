@@ -440,6 +440,7 @@ export const prologue = (ctx: Ctx) => {
           "agda",
           "Kalla fötter har han, och regler för allting. Och så klampar han. Det har Gunde aldrig kunnat förlåta.",
           ["doubtful", "doubtful", "sly"],
+          "keeper",
         )
         story.gain("gundeClogs", true)
       },
@@ -509,7 +510,7 @@ export const prologue = (ctx: Ctx) => {
         await story.walk("tommy", { x: 318, y: FLOOR_Y }, "stand", true)
         await story.say("tommy", "God afton, {name}.", "happy")
         const shared = remark("greeting", story.name)
-        if (shared) await story.say("tommy", shared, "warm")
+        if (shared) await story.say("tommy", shared, "warm", "keeper")
         for (const { feeling, text, who } of welcome(story.name))
           await story.say(who, text, feeling)
         const greet = await story.choose([
@@ -670,7 +671,12 @@ export const prologue = (ctx: Ctx) => {
         await story.narrate(
           "Pertti Mäkelä är finländare och säger ungefär fyra ord om dagen. Du har börjat räkna dem.",
         )
-        await story.say("pertti", "Halv tio. Släpp inte in någon.", "stern")
+        await story.say(
+          "pertti",
+          "Halv tio. Släpp inte in någon.",
+          "stern",
+          "keeper",
+        )
         await pay(scene, "pertti")
         await story.narrate(
           "Han trycker ett finskt femmarksmynt i handen på dig. Här i Sverige går det inte att handla för, och det ser han ut att veta.",
@@ -692,6 +698,7 @@ export const prologue = (ctx: Ctx) => {
           "tommy",
           "Har herr Mäkelä tänkt på att han kastar på i takt? Kort, kort, långt. Jag har räknat det varje torsdag.",
           ["happy", "thoughtful", "happy"],
+          "pertti",
         )
         scene.hold("pertti", "ladle")
         await story.narrate(
@@ -716,6 +723,7 @@ export const prologue = (ctx: Ctx) => {
           "agda",
           "Jag tittade bara till isen, lilla vän. Den sjunger så fint i kväll.",
           ["surprised", "warm"],
+          "keeper",
         )
       },
     },
@@ -753,6 +761,7 @@ export const prologue = (ctx: Ctx) => {
           "vivi",
           "Hör på det här. Det låg i mitt skåp nu igen.",
           "angry",
+          "keeper",
         )
         await story.say(
           "vivi",
@@ -798,6 +807,7 @@ export const prologue = (ctx: Ctx) => {
           "vivi",
           "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er racercykel utanför klubben där jag sjunger.",
           "angry",
+          "tommy",
         )
         await story.say("tommy", "Va… ja? Fröken Stern, jag skulle bara…", [
           "surprised",
@@ -863,7 +873,12 @@ export const prologue = (ctx: Ctx) => {
         await kallforsWalk
         await story.walk("keeper", SPOT.stove, "work", true)
         story.sound("log")
-        await story.say("kallfors", "Får jag kasta på, herr Empsson?", "calm")
+        await story.say(
+          "kallfors",
+          "Får jag kasta på, herr Empsson?",
+          "calm",
+          "tommy",
+        )
         await story.say("tommy", "Tre skopor, inte fler.", "stern")
         await story.say(
           "tommy",
@@ -1267,7 +1282,7 @@ export const prologue = (ctx: Ctx) => {
         story.gain("glasses", true)
         const call = await story.choose(["Säg hans namn.", "Säg ingenting."])
         if (call === 0) {
-          await story.say("keeper", "Tommy?", "scared")
+          await story.say("keeper", "Tommy?", "scared", "tommy")
           await story.wait(900)
           await story.narrate("Det var alltid han‖ som sa andras namn.")
           const mine = remark("called", story.name)
