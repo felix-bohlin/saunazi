@@ -722,7 +722,6 @@ export const ch5 = async (ctx: Ctx) => {
   void story.walk("agda", SPOT.ladder, "stand", false)
   await story.walk("keeper", floor(SPOT.ladder.x - 16), "stand", false)
   story.dark("lamp")
-  scene.focus({ x: SPOT.ladder.x, y: 122 })
   story.sound("ice", 0.4)
   await story.wait(1400)
   if (elseMarieLocked(story.flags)) {

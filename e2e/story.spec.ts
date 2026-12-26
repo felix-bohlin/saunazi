@@ -2490,6 +2490,46 @@ test("the view stays on those who talk while something is told in between", asyn
   expect((await viewOf(page)).on).toBe("pertti")
 })
 
+test("the light on the deck is in the middle of those who talk", async ({
+  page,
+}) => {
+  await page.goto("/?from=ch5&auto&speed=12")
+  const dark = page.locator("[data-dark]")
+  await expect(dark).toHaveAttribute("data-dark", "lamp", { timeout: 40_000 })
+  // They stay where they are, so that there is time to look.
+  await page.evaluate(() => {
+    const { story } = (
+      window as unknown as { ladles: { story: { auto: boolean } } }
+    ).ladles
+    story.auto = false
+  })
+  const light = () =>
+    page.evaluate(() => {
+      const { scene } = (
+        window as unknown as {
+          ladles: {
+            scene: {
+              position(id: string): { x: number; y: number }
+              project(x: number, y: number): { x: number; y: number }
+            }
+          }
+        }
+      ).ladles
+      const at = (id: string) => {
+        const { x, y } = scene.position(id)
+        return scene.project(x, y).x * 100
+      }
+      const { style } = document.querySelector<HTMLElement>("[data-dark]")!
+      const x = parseFloat(style.getPropertyValue("--lx"))
+      return {
+        offPair: Math.abs(x - (at("keeper") + at("agda")) / 2),
+        offScreen: Math.abs(x - 50),
+      }
+    })
+  await expect.poll(async () => (await light()).offScreen).toBeLessThan(1)
+  expect((await light()).offPair).toBeLessThan(1)
+})
+
 /** Whether something lies over the face of whoever is seen up close. */
 const hidesFace = (page: Page, selector: string) =>
   page.evaluate((over) => {
