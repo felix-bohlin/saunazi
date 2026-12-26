@@ -345,11 +345,7 @@ export const MENUS: Record<string, string> = {
   Stanna: "Stop",
   "Till startsidan": "To the start screen",
   "Natten sparas där du är": "The night is saved where you are",
-  "Om spelet": "About the game",
   "I bastun": "In the sauna",
-  "Svanen spelar sig själv.": "The swan plays himself.",
-  "Gjort med": "Made with",
-  Typsnitt: "Typefaces",
 
   // journal.ts
   "Kopierad!": "Copied!",
