@@ -100,3 +100,19 @@ test("what is far off is fainter than what is here", async ({ page }) => {
     far.filter((now, index) => now < (here[index] ?? 0) - 2).length,
   ).toBeGreaterThan(20)
 })
+
+test("a knock, a clog and a thud are recordings of wood", async ({ page }) => {
+  await listen(page)
+  for (const name of ["rap", "clog", "thud"]) {
+    const row = page.locator(`.sound[data-sound="${name}"]`)
+    await expect(row.locator(".value")).toHaveText(/^recording, /, {
+      timeout: 45_000,
+    })
+    // It can be heard next to what the synth made of it.
+    await expect(row.getByRole("button", { name: "Recording" })).toBeVisible()
+  }
+  // Water is still made, until someone records it.
+  await expect(
+    page.locator('.sound[data-sound="schhh"] .value'),
+  ).not.toHaveText(/recording/)
+})

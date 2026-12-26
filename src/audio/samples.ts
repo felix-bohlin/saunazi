@@ -15,10 +15,23 @@ export type Take = {
  * synth, as all of them were at first, and so is one whose recording has not
  * arrived yet. Several of the same sound take turns.
  *
- * A long throw and a short one are two recordings:
- * `schhh: [{ file: "throw-short.m4a" }, { file: "throw-long.m4a", least: 0.7 }]`
+ * A long knock and a short one are different recordings, so the long one
+ * asks for the most. The files are made by `scripts/takes.ts`, out of wood
+ * that was struck in front of a microphone. Water, steam and ice are still
+ * made by the synth, until someone records them in a sauna.
  */
-export const TAKES: Partial<Record<SfxName, Take[]>> = {}
+export const TAKES: Partial<Record<SfxName, Take[]>> = {
+  clog: [
+    { file: "clog.1.webm", gain: 0.19 },
+    { file: "clog.2.webm", gain: 0.19 },
+  ],
+  rap: [
+    { file: "rap-short.1.webm", gain: 0.75 },
+    { file: "rap-short.2.webm", gain: 0.75 },
+    { file: "rap-long.webm", gain: 0.55, least: 0.7 },
+  ],
+  thud: [{ file: "thud.webm", gain: 0.4 }],
+}
 
 const FILES = import.meta.glob<string>("./takes/*", {
   eager: true,
@@ -47,6 +60,8 @@ export class Samples {
   private readonly tried = new Map<SfxName, AudioBuffer>()
   private readonly turns = new Map<SfxName, number>()
   private asked = false
+  /** Whether every recording that could be fetched has arrived. */
+  ready = false
 
   constructor(takes = TAKES) {
     this.takes = takes
@@ -70,6 +85,7 @@ export class Samples {
       } catch {
         continue
       }
+    this.ready = true
   }
 
   /** Has a recording stand in for a sound, or no longer, while the page is open. */
@@ -90,10 +106,11 @@ export class Samples {
     const buffer = take && this.fetched.get(take.file)
     if (!buffer) return null
     this.turns.set(name, turn + 1)
-    // Less of a sound is the same recording, played softer.
+    // Less of a sound is the same recording, played softer, and more of it
+    // louder, as far as it goes without breaking up.
     return {
       buffer,
-      gain: (take.gain ?? 1) * Math.min(1, 0.5 + amount / 2),
+      gain: (take.gain ?? 1) * Math.max(0.3, Math.min(2.5, amount)),
     }
   }
 }

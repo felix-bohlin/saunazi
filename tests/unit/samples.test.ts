@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { fitting, Samples } from "../../src/audio/samples.ts"
+import { fitting, Samples, TAKES } from "../../src/audio/samples.ts"
 
 const SHORT = { file: "short.m4a" }
 const SHORT_TOO = { file: "short-too.m4a" }
@@ -41,12 +41,13 @@ describe("the recordings of a sound", () => {
     expect(samples.pick("schhh", 1)).toBeNull()
   })
 
-  test("are played softer when there is less of the sound", async () => {
+  test("are played softer when there is less of the sound, and louder when there is more", async () => {
     const samples = new Samples({ thud: [SHORT] })
     await samples.load(ctx, fetched)
     expect(samples.pick("thud", 1)?.gain).toBe(1)
-    expect(samples.pick("thud", 0.4)?.gain).toBeCloseTo(0.7)
-    expect(samples.pick("thud", 2.4)?.gain).toBe(1)
+    expect(samples.pick("thud", 0.4)?.gain).toBe(0.4)
+    expect(samples.pick("thud", 2.4)?.gain).toBe(2.4)
+    expect(samples.pick("thud", 9)?.gain).toBe(2.5)
   })
 
   test("give way to one that is tried, until it is taken away", async () => {
@@ -57,4 +58,17 @@ describe("the recordings of a sound", () => {
     samples.try("schhh", null)
     expect(samples.pick("schhh", 1)?.buffer).toBe(SHORT.file)
   })
+})
+
+test("a long knock has a recording of its own, and a short one has two", () => {
+  const knocks = TAKES.rap ?? []
+  expect(fitting(knocks, 1).map(({ file }) => file)).toEqual(["rap-long.webm"])
+  expect(fitting(knocks, 0.4).length).toBe(2)
+})
+
+test("every recording that is named is there to be fetched", async () => {
+  const { readdirSync } = await import("node:fs")
+  const there = readdirSync("src/audio/takes")
+  for (const { file } of Object.values(TAKES).flat())
+    expect(there).toContain(file)
 })

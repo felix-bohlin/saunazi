@@ -455,6 +455,7 @@ The whole night is playable on the index page.
   - **The band:** the music is played from recordings of instruments, one note at a time (`src/audio/band`, made by `scripts/band.ts`). Tommy's tune is an upright piano. Each of the six has an instrument of their own: a glockenspiel for Agda, a fiddle for Else-Marie, a trombone for Kallfors, a bassoon for Kullberg, a psaltery for Pertti (the nearest there is to a kantele) and a muted trumpet for Vivi. Until the recordings have arrived, and where a browser cannot read them, a synth makes every note.
   - **The poem:** a harp, and after four bars a clarinet that sings Tommy's tune, which is where Vivi's voice would be if she sang it.
   - **The wireless:** each bulletin opens with the station's signal, four notes on a zither through a small speaker, and on the hour with three pips and a long one.
+  - **Wood:** a knock on the bench, a clog on the floor and a thud are recordings of wood being struck (`src/audio/takes`, made by `scripts/takes.ts`). A long knock rings after it and a short one does not. Water, steam and ice are still made by the synth, until someone records them in a sauna.
   - **Places:** what happens in the night is heard as the place gives it back, close in the sauna and thin out on the ice. In the dark, what is further off is fainter and duller.
   - **Listening to it:** under Tools on `/dev` every sound and all the music can be heard one at a time, with how loud and how long each is.
 - **Saving:** the game saves at the start of every chapter. On a reload, a start menu offers to continue.

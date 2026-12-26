@@ -1,7 +1,7 @@
 import { measure, type Measure } from "../audio/measure.ts"
 import { LEADS, type Mood } from "../audio/music.ts"
 import type { Place } from "../audio/rooms.ts"
-import { play } from "../audio/samples.ts"
+import { play, TAKES } from "../audio/samples.ts"
 import { OF_THE_GAME, SFX, type SfxName } from "../audio/sfx.ts"
 import type { Synth } from "../audio/synth.ts"
 import {
@@ -21,6 +21,7 @@ import {
   soundVolume,
   startSound,
   theBand,
+  theRecordings,
   tuneWireless,
   tryRecording,
 } from "../sound.ts"
@@ -136,7 +137,9 @@ export const listening = () => {
       drop,
     )
     const show = () => {
-      recorded.hidden = drop.hidden = !tried.has(name)
+      // One that came with the game can be heard next to what the synth makes.
+      recorded.hidden = !tried.has(name) && !TAKES[name]
+      drop.hidden = !tried.has(name)
       pick.hidden = tried.has(name)
     }
     file.addEventListener("change", async () => {
@@ -158,11 +161,12 @@ export const listening = () => {
     /** Measures what is played, which is the recording if one is tried. */
     const gauge = async () => {
       const buffer = tried.get(name)
+      const cut = buffer
+        ? { buffer, gain: 1 }
+        : theRecordings().pick(name, amount)
       const found = await measure(
         (synth: Synth) =>
-          buffer
-            ? play(synth, { buffer, gain: 1 }, 0.05, 0)
-            : SFX[name](synth, 0.05, amount, 0),
+          cut ? play(synth, cut, 0.05, 0) : SFX[name](synth, 0.05, amount, 0),
         OF_THE_GAME.has(name) ? null : place,
         theBand(),
         OF_THE_GAME.has(name) ? 0 : far,
@@ -170,7 +174,7 @@ export const listening = () => {
       line.dataset["loud"] = found.loud.toFixed(1)
       line.dataset["peak"] = found.peak.toFixed(3)
       line.dataset["seconds"] = found.seconds.toFixed(2)
-      value.textContent = `${buffer ? "recording, " : ""}${told(found)}`
+      value.textContent = `${cut ? "recording, " : ""}${told(found)}`
     }
     show()
     return { gauge, line }
@@ -231,9 +235,10 @@ export const listening = () => {
   // It is on its way from the moment the page is opened.
   const waiting = setInterval(() => {
     tellArrived()
-    // What it plays is measured in the place of what the synth made.
-    if (bandIsHere()) void gaugeAll()
-    if (bandIsHere() || !arrived.isConnected) clearInterval(waiting)
+    const here = bandIsHere() && theRecordings().ready
+    // What is played is measured in the place of what the synth made.
+    if (here) void gaugeAll()
+    if (here || !arrived.isConnected) clearInterval(waiting)
   }, 300)
   tellArrived()
   const stove = el("input", { role: "switch", type: "checkbox" })

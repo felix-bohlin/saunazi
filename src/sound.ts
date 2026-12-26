@@ -125,7 +125,6 @@ const open = () => {
   stage = new Synth(context, rooms.in, musicians)
   distant = rooms.away.map((from) => new Synth(from.context, from, musicians))
   wireless = new Wireless(context, rooms.in, musicians)
-  void samples.load(context)
   fade = level(context, 1)
   fade.connect(band)
   const players = new Synth(context, fade, musicians)
@@ -176,8 +175,10 @@ const wake = () => {
 
 /** Has the page make sound, from the first tap or key and while it is seen. */
 export const startSound = () => {
-  // The band is sent for at once, so that it is there when the music begins.
+  // The band is sent for at once, so that it is there when the music begins,
+  // and so are the recordings. Neither needs the sound to have been let in.
   void musicians.load()
+  void samples.load(new OfflineAudioContext(1, 1, 48_000))
   for (const gesture of GESTURES)
     document.addEventListener(gesture, wake, { capture: true, passive: true })
   // A phone goes on playing for a page that is out of sight, unless told.
@@ -265,6 +266,9 @@ export const sendBandAway = (away: boolean) => {
 
 /** Whether the band has arrived, and plays what the synth otherwise makes. */
 export const bandIsHere = () => musicians.ready && !musicians.away
+
+/** The recordings, for measuring what is played of them without playing it. */
+export const theRecordings = () => samples
 
 /** The band, for measuring what it plays without playing it. */
 export const theBand = () => musicians
