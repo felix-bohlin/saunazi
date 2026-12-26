@@ -551,11 +551,13 @@ export const dawn = async (ctx: Ctx) => {
     "angry",
   )
   await scene.walk("kallfors", floor(lower(4).x), "stand", false)
+  await story.unveil("kallfors")
   await story.say("kallfors", "Ich bin‖ Oberst von Kaltfuß!", "angry")
   await story.wait(900)
   await story.say("pertti", "~Kaltfuß.", "cold")
   const mine = introduced("kaltfuss", story.name)
   if (mine) await story.thought(mine)
+  story.veil()
   story.heat(null)
   story.music("none")
   story.sound("achtung")

@@ -358,5 +358,7 @@ export class StandIn implements Telling {
   async thought() {}
   async ticking() {}
   async title() {}
+  async unveil() {}
+  veil() {}
   async wait() {}
 }
