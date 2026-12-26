@@ -34,9 +34,9 @@ export const MENUS: Record<string, string> = {
     "00:00 · You threatened Vivi and Pertti.",
   "00:00 · Du lovade att glömma det du hörde i mörkret.":
     "00:00 · You promised to forget what you heard in the dark.",
-  "02:00 · Du tog med Else-Marie in som vittne, men släppte ut henne sedan.":
+  "02:00 · Du tog in Else-Marie som vittne, men släppte ut henne sedan.":
     "02:00 · You brought Else-Marie in as a witness, but let her out later.",
-  "02:00 · Du tog med Else-Marie in som vittne.":
+  "02:00 · Du tog in Else-Marie som vittne.":
     "02:00 · You brought Else-Marie in as a witness.",
   "02:00 · Du gömde Else-Marie.": "02:00 · You hid Else-Marie.",
   "03:00 · Du avslöjade Agda.": "03:00 · You exposed Agda.",
@@ -74,8 +74,8 @@ export const MENUS: Record<string, string> = {
   "Else-Marie låg gömd under däcket och hörde en man säga: ”Ruhig, Herr Empsson.”":
     "Else-Marie was hiding under the deck and heard a man say: “Ruhig, Herr Empsson.”",
   "Kullberg har sålt ett tips om att någon som kallas Eisvogel svarar något om tre skopor.":
-    "Kullberg sold a tip that someone called Eisvogel answers something about three ladles.",
-  "Du tog med Else-Marie in som vittne, och nu sitter hon inlåst i omklädningsrummet.":
+    "Kullberg sold a tip that someone called Eisvogel answers with something about three ladles.",
+  "Du tog in Else-Marie som vittne, och nu sitter hon inlåst i omklädningsrummet.":
     "You brought Else-Marie in as a witness, and now she is locked in the changing room.",
   "Du gömde Else-Marie, så de andra vet inte att hon är här.":
     "You hid Else-Marie, so the others don’t know that she is here.",
@@ -338,7 +338,7 @@ export const MENUS: Record<string, string> = {
   Vanlig: "Normal",
   Snabb: "Fast",
   Direkt: "Instant",
-  "Bläddra av sig själv": "Advance by itself",
+  "Bläddra av sig själv": "Advance automatically",
   "Nästa replik kommer när du har hunnit läsa":
     "The next line comes once you have had time to read",
   "Spola fram": "Skip ahead",

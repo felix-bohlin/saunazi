@@ -429,7 +429,7 @@ export const ch4 = async (ctx: Ctx) => {
   )
   const elseMarie = await story.choose([
     "Göm Else-Marie.",
-    "Ta med Else-Marie in som vittne.",
+    "Ta in Else-Marie som vittne.",
   ])
   if (elseMarie === 1) story.happened("tookElseMarieIn")
   if (elseMarie === 0) {
@@ -645,7 +645,7 @@ export const ch5 = async (ctx: Ctx) => {
     left.splice(left.indexOf(pick ?? ""), 1)
     if (pick === "Pertti") await story.say("pertti", "Ja.", "stern")
     if (pick === "Vivi")
-      await story.say("vivi", "Om du måste. Det brukar du ju göra.", [
+      await story.say("vivi", "Ja, om du nu måste. Det brukar du ju.", [
         "tired",
         "doubtful",
       ])
@@ -722,7 +722,6 @@ export const ch5 = async (ctx: Ctx) => {
   void story.walk("agda", SPOT.ladder, "stand", false)
   await story.walk("keeper", floor(SPOT.ladder.x - 16), "stand", false)
   story.dark("lamp")
-  scene.focus({ x: SPOT.ladder.x, y: 122 })
   story.sound("ice", 0.4)
   await story.wait(1400)
   if (elseMarieLocked(story.flags)) {

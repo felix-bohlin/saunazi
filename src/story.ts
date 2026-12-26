@@ -247,6 +247,9 @@ const PRESSES = "+"
 /** What they answer to a scene, to go past all of them. */
 const LEAVES = "!"
 
+/** About how many words Pertti says in a day, as the keeper has noticed. */
+const PERTTIS_DAY = 4
+
 /** How it shows on those who lie when it is hot. */
 const SLIPS: Partial<Record<Speaker, string>> = {
   agda: "Oj, oj.",
@@ -1395,10 +1398,12 @@ export class Story {
       caption.element.style.left = this.within(caption.element, point.x)
       caption.element.style.top = `${Math.min(80, Math.max(12, point.y * 100))}%`
     }
-    const keeper = scene.position("keeper")
-    if (keeper) {
-      const point = scene.project(keeper.x, keeper.y - 12)
+    const light = scene.lanternLight
+    if (light) {
+      const point = scene.project(light.x, light.y)
       const dark = $(this.root, "[data-dark]")
+      const unit = dark.clientWidth / scene.viewWidth
+      dark.style.setProperty("--unit", `${unit}px`)
       dark.style.setProperty("--lx", `${point.x * 100}%`)
       dark.style.setProperty("--ly", `${point.y * 100}%`)
     }
@@ -2927,7 +2932,7 @@ export class Story {
     this.spoken = delivery(text)
     this.moods = moodsOf(text, feelings)
     this.said.add({ kind, text: this.spoken.text, who })
-    // The count of his words belongs to him, and goes when someone else speaks.
+    // The count of his words goes when someone else speaks.
     if (who !== "pertti") $(this.root, "[data-pertti]").hidden = true
     $(dialog, "[data-name]").textContent = this.nameOf(who, kind)
     face.hidden = !who
@@ -3170,11 +3175,11 @@ export class Story {
     this.scene.closeUp = at === "gunde" || at === "everyone" ? null : at
   }
 
-  /** Turns whoever speaks towards whom they speak to. */
+  /** Turns whoever speaks towards whom they speak to, and the keeper back. */
   private faceWhom(who: Speaker, text: string, to?: Listener) {
     if (who === "gunde") return
-    const way = this.talk.say(who, text, this.scene.people(), to)
-    if (way) this.scene.turn(way, who)
+    for (const { id, way } of this.talk.say(who, text, this.scene.people(), to))
+      this.scene.turn(way, id)
   }
 
   /**
@@ -3329,7 +3334,10 @@ export class Story {
       .split(/\s+/)
       .filter((word) => /[\p{L}\d]/u.test(word)).length
     this.words += words
-    this.showWords()
+    // A word or two is all he ever says. The count is for when he says more in
+    // one go than he usually does in a day.
+    if (words > PERTTIS_DAY) this.showWords()
+    else $(this.root, "[data-pertti]").hidden = true
   }
 
   private showWords() {

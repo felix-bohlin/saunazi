@@ -939,7 +939,7 @@ export const epilogue = async (ctx: Ctx) => {
             shot: "knitting",
           },
     !standing(story.flags).kullberg && {
-      line: "Kullberg ställde sig aldrig upp för dig. När det gällde ville han hellre komma hem.",
+      line: "Kullberg ställde aldrig upp för dig. När det gällde ville han hellre komma hem.",
       shot: "silentKullberg",
     },
     onRecord(self === 0),

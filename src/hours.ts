@@ -1065,7 +1065,7 @@ export const ch2 = async (ctx: Ctx) => {
   )
   if (why === 1) await reason()
   await story.narrate(
-    "Pertti har sagt mer i natt än han gjorde på hela förra året. Nu måste det vara allvar.",
+    "Pertti har sagt mer i natt än på hela förra året. Nu måste det vara allvar.",
   )
   await story.thought(
     "Det var någon som svarade honom. Om jag frågar på samma sätt kanske den personen svarar igen.",
@@ -1174,7 +1174,7 @@ export const ch2 = async (ctx: Ctx) => {
     await story.say("keeper", "Ingenting alls. Det var ju mörkt.", "uneasy")
     await story.say(
       "vivi",
-      "Du är usel på att ljuga, badmästarn. Fast jag har stått på scen med dem som är sämre.",
+      "Du är usel på att ljuga, badmästarn. Fast jag har stått på scen med sämre.",
       ["doubtful", "sly"],
     )
     await story.wait(700)
