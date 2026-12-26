@@ -140,7 +140,11 @@ const wake = () => {
   claimSpeaker()
   if (!context) open()
   if (!context) return
-  if (context.state !== "running") void context.resume().catch(() => {})
+  if (context.state !== "running") {
+    // The tap that wakes it is heard, once it is awake.
+    still = null
+    void context.resume().catch(() => {})
+  }
   if (!seen || stuck || performance.now() - seen.at > PATIENCE)
     seen = { at: performance.now(), time: context.currentTime }
 }
@@ -266,13 +270,33 @@ export const setMusicVolume = (to: number) => {
   glide(band, musicVolume)
 }
 
+/** Since when a sound has been asked for while the context stood still. */
+let still: number | null = null
+/** How long after a tap that wakes the context a sound is still let through. */
+const WAKING = 300
+
+/**
+ * Whether a sound asked for now is heard now. While the page is out of sight,
+ * or a call has taken the speaker, the context stands still and the story goes
+ * on. What is scheduled then would all be heard at once when it starts again.
+ */
+const sounding = () => {
+  if (!synth || !context || muted || hushed || document.hidden) return false
+  if (context.state === "running") {
+    still = null
+    return true
+  }
+  still ??= performance.now()
+  return performance.now() - still < WAKING
+}
+
 export const sfx = (name: SfxName, amount = 1, pan = 0) => {
-  if (!synth || muted || hushed) return
+  if (!synth || !sounding()) return
   SFX[name](synth, synth.ctx.currentTime + 0.01, amount, pan)
 }
 
 export const siren = (seconds: number, steady = false) => {
-  if (!synth || muted || hushed) return
+  if (!synth || !sounding()) return
   const at = synth.ctx.currentTime + 0.01
   const sweep = steady ? seconds : 2.4
   for (let start = 0; start < seconds; start += sweep)
@@ -291,7 +315,7 @@ export const siren = (seconds: number, steady = false) => {
 }
 
 export const slam = () => {
-  if (!synth || muted || hushed) return
+  if (!synth || !sounding()) return
   const at = synth.ctx.currentTime + 0.01
   synth.noise({
     at,
