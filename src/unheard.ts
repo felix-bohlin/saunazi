@@ -51,7 +51,7 @@ export const unheard = async ({ scene, story }: Ctx) => {
     )
   story.heat(null)
   await story.thought(
-    "Jag hade rätt om alltihop. Men det räcker inte att ha rätt när för få vill stå på min sida.",
+    "Jag hade rätt i alltihop. Men det räcker inte att ha rätt när för få vill stå på min sida.",
   )
 }
 
@@ -192,7 +192,7 @@ export const empty = async (
           },
     onRecord(confessed),
     {
-      line: "Du hade rätt om Kallfors, men du gjorde precis som han.",
+      line: "Du genomskådade Kallfors, men du gjorde precis som han.",
       shot: "sameAsHim",
     },
   ])
@@ -354,7 +354,7 @@ export const accident = async (
           shot: "told",
         }
       : {
-          line: "Du hade rätt om allt, men det saknades en röst.",
+          line: "Du hade rätt i allt, men det saknades en röst.",
           shot: "oneVoiceShort",
         },
     self === 0

@@ -99,6 +99,25 @@ describe("a night", () => {
     expect([...new Set(turned)]).toEqual([])
   })
 
+  it("has the keeper look at whoever talks to them", () => {
+    const turned = played.flatMap(({ lines }) =>
+      lines
+        .filter(({ keeper, people, text, who, x }) => {
+          if (!keeper || who === "keeper") return false
+          const near = people.filter(
+            (other) => other.id !== who && other.x < DOOR_X === x < DOOR_X,
+          )
+          const alone = near.length === 1 && near[0]?.id === "keeper"
+          const called = /, (badmästarn|\{name\})[.!?,]/.test(text)
+          return (
+            (alone || called) && (keeper.flip ? x > keeper.x : x < keeper.x)
+          )
+        })
+        .map(({ text, who }) => `${who}: ${text}`),
+    )
+    expect([...new Set(turned)]).toEqual([])
+  })
+
   it.each(CROSSROADS)("can go back to %s and end again", async (at) => {
     const { endings, told } = await play(new StandIn(dice(1), [at]))
     const again = at === "dark" ? "prologue" : at

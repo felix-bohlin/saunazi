@@ -27,6 +27,8 @@ import type { Hit, Observation, Speaker, Statement } from "../../src/story.ts"
 export type SaidLine = Point & {
   /** Whether whoever spoke looked to the left. */
   flip: boolean
+  /** Where the keeper was, and whether they looked to the left. */
+  keeper: (Point & { flip: boolean }) | null
   /** Everyone on the set, whoever spoke included. */
   people: Standing[]
   text: string
@@ -397,10 +399,13 @@ export class StandIn implements Telling {
   async radio() {}
   async say(who: Cast, text: string, _feelings: unknown, to?: Listener) {
     const people = this.scene.people()
-    const way = this.talk.say(who, text, people, to)
-    if (way) this.scene.turn(way, who)
+    for (const { id, way } of this.talk.say(who, text, people, to))
+      this.scene.turn(way, id)
     const at = this.scene.whereIs(who)
-    if (at) this.lines.push({ ...at, people, text, who })
+    if (at) {
+      const keeper = this.scene.whereIs("keeper")
+      this.lines.push({ ...at, keeper, people, text, who })
+    }
   }
   siren() {}
   sound() {}

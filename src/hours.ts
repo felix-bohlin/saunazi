@@ -307,6 +307,12 @@ export const ch1 = async (ctx: Ctx) => {
           "d2135",
           "faintOars",
           "faintSneeze",
+          "d2131",
+          "d2132",
+          "d2136",
+          "d2143",
+          "faintPaper",
+          "faintWhisper",
         ],
         run: async () => {
           await story.say(
@@ -853,6 +859,18 @@ export const ch2 = async (ctx: Ctx) => {
       },
       {
         at: 3,
+        evidence: ["agdaRope"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Man får inga brännsår av att sticka, Agda. Det där är efter ett rep.",
+            ["thoughtful", "doubtful"],
+          )
+          await story.say("agda", "Det är grovt garn, lilla vän.", "sly")
+        },
+      },
+      {
+        at: 3,
         evidence: ["d2138"],
         run: async () => {
           await story.say(
@@ -912,6 +930,22 @@ export const ch2 = async (ctx: Ctx) => {
           await story.say(
             "kallfors",
             "Det var mörkt, badmästarn. Då ser man ingenting.",
+            ["uneasy", "smug"],
+          )
+        },
+      },
+      {
+        at: 4,
+        evidence: ["coolsInside"],
+        run: async () => {
+          await story.say(
+            "keeper",
+            "Tommy satt där och svalkade sig, som han alltid gör. Då måste ni ha suttit bredvid honom.",
+            ["thoughtful", "stern"],
+          )
+          await story.say(
+            "kallfors",
+            "En tyst man, herr Empsson. Honom märkte man knappt.",
             ["uneasy", "smug"],
           )
         },
@@ -1031,7 +1065,7 @@ export const ch2 = async (ctx: Ctx) => {
   )
   if (why === 1) await reason()
   await story.narrate(
-    "Pertti har sagt mer i natt än han gjorde på hela förra året. Nu måste det vara allvar.",
+    "Pertti har sagt mer i natt än på hela förra året. Nu måste det vara allvar.",
   )
   await story.thought(
     "Det var någon som svarade honom. Om jag frågar på samma sätt kanske den personen svarar igen.",
@@ -1140,7 +1174,7 @@ export const ch2 = async (ctx: Ctx) => {
     await story.say("keeper", "Ingenting alls. Det var ju mörkt.", "uneasy")
     await story.say(
       "vivi",
-      "Du är usel på att ljuga, badmästarn. Fast jag har stått på scen med dem som är sämre.",
+      "Du är usel på att ljuga, badmästarn. Fast jag har stått på scen med sämre.",
       ["doubtful", "sly"],
     )
     await story.wait(700)
@@ -1245,6 +1279,10 @@ export const ch3 = async (ctx: Ctx) => {
     "bun",
     "poemsTommy",
     "Titta på handstilen. Var brukar du se den varje torsdag?",
+    {
+      stopFollowing:
+        "Han följde efter henne varje torsdag, så det kan mycket väl vara han. Men det bevisar inte vem som höll i pennan.",
+    },
   )
   await story.closeup(
     hands(story.name),
@@ -1271,6 +1309,33 @@ export const ch3 = async (ctx: Ctx) => {
     "stern",
     "kullberg",
   )
+  let confessed = false
+  /** Any of his lies leads here: he went through the lockers. */
+  const confess = async () => {
+    if (confessed) return
+    confessed = true
+    await story.say(
+      "keeper",
+      "Du gav mig två kronor för att jag inte skulle låsa nyckelskåpet under övningen.",
+      "stern",
+    )
+    await story.say(
+      "kullberg",
+      "Det… det var ju för min egen nyckel!",
+      "uneasy",
+    )
+    await story.say(
+      "keeper",
+      "Men dikten låg i fröken Sterns skåp, inte i ditt.",
+      "stern",
+    )
+    await story.say(
+      "kullberg",
+      "Ja, ja, jag erkänner! Jag letade igenom skåpen när det var mörkt. Det låg ett papper i samma skåp varje torsdag, så jag trodde att det var hemliga meddelanden!",
+      ["scared", "uneasy", "shy"],
+    )
+    story.gain("kullbergLockers")
+  }
   await story.testimony(
     "Pappret",
     [
@@ -1396,30 +1461,16 @@ export const ch3 = async (ctx: Ctx) => {
         evidence: ["kronor", "poemsVivi"],
         final: true,
         hint: "Kullberg säger att han aldrig har öppnat någon annans skåp. Men vad var det han betalade mig för?",
-        run: async () => {
-          await story.say(
-            "keeper",
-            "Du gav mig två kronor för att jag inte skulle låsa nyckelskåpet under övningen.",
-            "stern",
-          )
-          await story.say(
-            "kullberg",
-            "Det… det var ju för min egen nyckel!",
-            "uneasy",
-          )
-          await story.say(
-            "keeper",
-            "Men dikten låg i fröken Sterns skåp, inte i ditt.",
-            "stern",
-          )
-          await story.say(
-            "kullberg",
-            "Ja, ja, jag erkänner! Jag letade igenom skåpen när det var mörkt. Det låg ett papper i samma skåp varje torsdag, så jag trodde att det var hemliga meddelanden!",
-            ["scared", "uneasy", "shy"],
-          )
-          story.gain("kullbergLockers")
-        },
+        run: confess,
       },
+      // The money says as much about how he came by it, whatever he says.
+      ...[0, 1].map((at) => ({
+        at,
+        evidence: ["kronor" as const],
+        final: true as const,
+        hint: "Låg pappret verkligen bara där? Tänk på vad det var Kullberg betalade mig för.",
+        run: confess,
+      })),
     ],
     {
       warm: true,
@@ -1460,6 +1511,7 @@ export const ch3 = async (ctx: Ctx) => {
         )
         story.gain("kullbergLockers")
       },
+      need: 1,
     },
   )
   await story.say(
