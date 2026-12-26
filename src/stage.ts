@@ -39,6 +39,7 @@ export type Telling = Pick<
   | "narrate"
   | "observe"
   | "outburst"
+  | "past"
   | "radio"
   | "save"
   | "say"
@@ -89,6 +90,8 @@ export type Setting = {
   lamp?: boolean
   people?: Partial<Record<Cast, Place>>
   power?: boolean
+  /** Whether the keeper remembers it, rather than being there now. */
+  past?: boolean
   /** The frozen prints of two who went to the ladder, and one who came back. */
   prints?: boolean
 }
@@ -129,6 +132,7 @@ export const arrange = (
     keeper = SPOT.bucket,
     lamp = true,
     onward = false,
+    past = false,
     people = {},
     power = true,
     prints = false,
@@ -176,6 +180,7 @@ export const arrange = (
   scene.setShade(null)
   scene.swanTo(null)
   story.dark(dark)
+  story.past(past)
   story.heat(null)
   story.music(date === NEXT_THURSDAY ? after(story.flags) : "night")
 }

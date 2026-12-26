@@ -1662,7 +1662,7 @@ test("Agda's dip leaves the same evening when it is played again", async ({
   test.skip(info.project.name !== "phone", "one device is enough")
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(String(error)))
-  await page.goto("/?from=16:30&name=Saga")
+  await page.goto("/?from=16:00&name=Saga")
   const task = page.locator("[data-task]")
   const walkOn = async () => {
     const box = (await page.locator("[data-panel]").boundingBox())!
@@ -2278,46 +2278,52 @@ test("Kallfors is heard once for each step, and from out of view", async ({
   })
 })
 
-test("they walk to where the next scene has them, and do not jump", async ({
-  page,
-}, info) => {
-  test.skip(info.project.name !== "phone", "one device is enough")
-  test.setTimeout(150_000)
-  await page.goto("/?from=18:30&auto")
-  await page.waitForFunction(() => {
-    const { ladles } = window as { ladles?: { scene: { actors: Map<0, 0> } } }
-    return !!ladles?.scene.actors.size
-  })
-  const jumps = await page.evaluate(
-    () =>
-      new Promise<string[]>((resolve) => {
-        type Spot = { x: number; y: number }
-        const { scene } = (
-          window as unknown as {
-            ladles: {
-              scene: {
-                actors: Map<string, Spot>
-                events: { on: (what: string, then: () => void) => void }
+/** The evening as it is played, and what the keeper remembers of it. */
+for (const [from, end] of [
+  ["18:00", "21:28"],
+  ["19:20", "21:10"],
+] as const)
+  test(`they walk to where the next scene from ${from} has them, and do not jump`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "one device is enough")
+    test.setTimeout(150_000)
+    await page.goto(`/?from=${from}&auto`)
+    await page.waitForFunction(() => {
+      const { ladles } = window as { ladles?: { scene: { actors: Map<0, 0> } } }
+      return !!ladles?.scene.actors.size
+    })
+    const jumps = await page.evaluate(
+      (until) =>
+        new Promise<string[]>((resolve) => {
+          type Spot = { x: number; y: number }
+          const { scene } = (
+            window as unknown as {
+              ladles: {
+                scene: {
+                  actors: Map<string, Spot>
+                  events: { on: (what: string, then: () => void) => void }
+                }
               }
             }
-          }
-        ).ladles
-        const last = new Map<string, Spot>()
-        const found: string[] = []
-        scene.events.on("postupdate", () => {
-          const clock = document.querySelector("[data-clock]")?.textContent
-          for (const [id, { x, y }] of scene.actors) {
-            const was = last.get(id)
-            if (was && Math.hypot(x - was.x, y - was.y) > 16)
-              found.push(`${clock} ${id}`)
-            last.set(id, { x, y })
-          }
-          if (clock === "20:30") resolve(found)
-        })
-      }),
-  )
-  expect(jumps).toEqual([])
-})
+          ).ladles
+          const last = new Map<string, Spot>()
+          const found: string[] = []
+          scene.events.on("postupdate", () => {
+            const clock = document.querySelector("[data-clock]")?.textContent
+            for (const [id, { x, y }] of scene.actors) {
+              const was = last.get(id)
+              if (was && Math.hypot(x - was.x, y - was.y) > 16)
+                found.push(`${clock} ${id}`)
+              last.set(id, { x, y })
+            }
+            if (clock === until) resolve(found)
+          })
+        }),
+      end,
+    )
+    expect(jumps).toEqual([])
+  })
 
 test("the view goes back to the story after a look around", async ({
   page,
@@ -2457,14 +2463,14 @@ test("looking around is taught once, when the night has begun", async ({
   expect((await saved(page)).moves).toMatch(/:pertti$/)
 })
 
-test("the first afternoon is not interrupted by a lesson", async ({
+test("the memory of the afternoon is not interrupted by a lesson", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
-  await page.goto("/?from=16:30&speed=6")
+  await page.goto("/?from=16:00&speed=6")
   await playOn(page, "[data-text]:has-text('Agda har brännsår')")
   expect(await sights(page)).toEqual([])
-  await playOn(page, "[data-text]:has-text('Klockan är sex')")
+  await playOn(page, "[data-clock]:has-text('19:20')")
   await expect(page.locator("[data-done]")).toHaveCount(0)
 })
 
@@ -2698,20 +2704,34 @@ test("Pertti's words are explained, and only counted out when he says a lot", as
   await expect(count).toBeHidden()
 })
 
-test("the keeper sees to the guests while they are all alive", async ({
+test("the keeper wipes Tommy's glasses in the last memory of him", async ({
   page,
 }) => {
-  await page.goto("/?from=21:00&speed=4")
-  const tommy = page.getByRole("button", { name: "Se till Tommy" })
-  await playOn(page, ".choices button:has-text('Se till Tommy')")
-  await tommy.click()
+  await page.goto("/?from=21:10&speed=4")
+  await tapOn(page, ".steam")
   await page.getByRole("button", { name: "Torka av" }).click()
   await expect(page.locator(".ladles")).toContainText("på förklädet")
-  await playOn(page, ".choices button:has-text('Se till Pertti')")
-  await expect(tommy).toHaveCount(0)
-  // The rest can wait.
-  await page.getByRole("button", { name: "Gå vidare" }).click()
-  await playOn(page, "[data-text]:has-text('loggbok')")
+  await playOn(page, "[data-text]:has-text('någon snäll')")
+})
+
+test("the body is found first, and then the keeper remembers the others", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  const past = page.locator(".ladles")
+  await page.goto("/?from=22:10&speed=4")
+  await playOn(page, ".title-card:has-text('Tidigare samma dag')")
+  await expect(past).toHaveAttribute("data-past", "false")
+  await page.locator(".title-card").click()
+  await expect(page.locator("[data-clock]")).toHaveText("16:00")
+  await expect(past).toHaveAttribute("data-past", "true")
+
+  // What is remembered ends with the memories.
+  await page.goto("/?from=20:30&speed=4")
+  await expect(past).toHaveAttribute("data-past", "true")
+  await playOn(page, ".title-card:has-text('Kapitel I')")
+  await page.locator(".title-card").click()
+  await expect(past).toHaveAttribute("data-past", "false")
 })
 
 /** What was done, without when. */

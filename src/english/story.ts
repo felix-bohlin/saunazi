@@ -1,6 +1,29 @@
 /** Swedish to English, in the order it comes in the files named. */
 export const STORY: Record<string, string> = {
   // prologue.ts
+  "Kalla fötter har han, och regler för allting. Och så klampar han. Det har svanen Gunde aldrig kunnat förlåta.":
+    "He has cold feet, and rules for everything. And he stomps. Gunde the swan has never forgiven him for it.",
+  "Nu är alla på plats. Kullberg pratar, Pertti tiger och Vivi Stern sneglar mot dörren.":
+    "Everyone is here now. Kullberg is talking, Pertti isn’t, and Vivi Stern keeps glancing at the door.",
+  "Ljusen tänds i stan igen, i Liljeholmen, på bron och i fönstren uppe i backen. På pontonen ska det vara mörkt i fem minuter till. Det är ju det du har fått betalt för.":
+    "The lights come on in the city again, in Liljeholmen, on the bridge and in the windows up the hill. The pontoon has to stay dark for another five minutes. That’s what you were paid for, after all.",
+  "Jag har sett dem allihop i kväll. Vad var det egentligen jag såg?":
+    "I’ve seen every one of them tonight. What was it I actually saw?",
+  "God afton, badmästarn. Träskor på däcket, och man frågar innan man kastar på.":
+    "Good evening, keeper. Clogs on the deck, and one asks before one throws water.",
+  "Han räknar myntet högt, fast det bara är ett. Han räknar allt.":
+    "He counts the coin out loud, even though there’s only one. He counts everything.",
+  "Du är den enda här som har kläder på sig, så allt du får hamnar i förklädet.":
+    "You’re the only one here with any clothes on, so whatever you’re given ends up in your apron.",
+  "Det har direktörn frågat mig varje torsdag i tre år nu.":
+    "The Director has asked me that every Thursday for three years now.",
+  "Det tycker jag om. Att ni alltid samma sak svarar.":
+    "That pleases me. That you always the same thing answer.",
+  "Tidigare samma dag": "Earlier that day",
+  "Klockan är sex och badet öppnar. Fru Wallin sitter redan på däcket och stickar. Ordföranden är först genom grinden, som vanligt.":
+    "It’s six o’clock and the baths are open. Mrs Wallin is already out on the deck with her knitting. The chairman is first through the gate, as usual.",
+  "I skåp 7 hänger Tommys kläder kvar, och under dem står de välputsade skorna. Han brukar vara först med att klä på sig.":
+    "Tommy’s clothes are still hanging in locker 7, with his polished shoes underneath. He’s usually the first to get dressed.",
   "[krasch]": "[crash]",
   "Agda har brännsår efter ett rep i båda handflatorna, och de är alldeles färska. ”Det är stickningen”, säger hon när hon ser att du tittar. Men så ser ingen ut av att sticka.":
     "Agda has rope burns on both palms, and they are quite fresh. “It’s the knitting,” she says when she sees you looking. But nobody gets hands like that from knitting.",
@@ -41,10 +64,8 @@ export const STORY: Record<string, string> = {
   "En av de här fem är en mördare,‖ och det var du som släckte ljuset.":
     "One of these five is a murderer,‖ and you are the one who put out the light.",
   "Torsdagen den 25 november 1943": "Thursday 25 November 1943",
-  "Sju timmar tidigare": "Seven hours earlier",
+  "Fem timmar tidigare": "Five hours earlier",
   "Tänd kaminen": "Light the stove",
-  "Efter sex vintrar är kaminen fortfarande den enda på pontonen som gör som du säger.":
-    "After six winters, the stove is still the only one on the pontoon that does what you tell it to.",
   "Se hur isen ser ut vid stegen": "See how the ice looks by the ladder",
   "God afton, badmästarn. Tror du att isen går att resonera med i kväll?":
     "Good evening, keeper. Do you think the ice can be reasoned with tonight?",
@@ -60,39 +81,20 @@ export const STORY: Record<string, string> = {
   "Blöta fotspår fryser fast i däcket och blir vita av frost. Agdas är mindre än din hand. Du skrapar däcket en gång i timmen, så hittar du spår efter det vet du att de är nya.":
     "Wet footprints freeze to the deck and turn white with frost. Agda’s are smaller than your hand. You scrape the deck once an hour, so any prints you find after that must be new.",
   "Skrapa däcket": "Scrape the deck",
-  "Så fint det blev! Svanen Gunde ligger väl där nere någonstans och planerar något otyg.":
-    "Now doesn’t that look nice! I suppose Gunde the swan is down there somewhere, planning some mischief.",
   "En badmästare ser allt men säger inget.":
     "A keeper sees everything and says nothing.",
   "När ingen pratar kan du se dig omkring. Tryck på någon, eller dra med fingret.":
     "When nobody is talking, you can look around. Tap someone, or drag.",
-  "Klockan är sex och badet öppnar. Ordföranden kommer först, som vanligt.":
-    "It is six o’clock and the baths open. The chairman is first, as usual.",
   "HSSSS!": "HSSSS!",
-  "God afton, badmästarn. Tolv minuter per omgång, träskor på däcket av hygieniska skäl, och man frågar innan man kastar på.":
-    "Good evening, keeper. Twelve minutes a round, clogs on the deck for reasons of hygiene, and one asks before one throws water.",
   "Ja, direktörn.": "Yes, Director.",
-  "Gunde tycker inte om träskor, direktörn.":
-    "Gunde doesn’t like clogs, Director.",
-  "Då får han vänja sig. Det har alla andra fått göra.":
-    "Then he will have to get used to them. Everyone else has.",
-  "Badmästarn, får jag tala med er ett ögonblick?":
-    "Keeper, may I have a word with you?",
   "Klockan halv tio i kväll är det mörkläggningsövning i hela stan. Då ska varenda lampa här på pontonen vara släckt, och ni tänder dem inte igen förrän tio i tio.":
     "At half past nine tonight there is a blackout drill all over the city. Every last lamp on this pontoon is to be out, and you will not light them again until ten to ten.",
   "Varför just tio i, direktörn?": "Why ten to, Director?",
   "För att resten av stan kommer att slarva, men det gör inte vi. Huvudströmbrytaren sitter i vedboden, och där är ni ju ändå och eldar.":
     "Because the rest of the city will be careless, and we will not. The main switch is in the woodshed, and you will be there anyway, seeing to the fire.",
   "Det här är för besväret. En krona.": "This is for your trouble. One krona.",
-  "Han räknar upp det enda myntet i din hand. Han räknar allt högt: steg, mynt och medlemmar.":
-    "He counts the single coin into your hand. He counts everything out loud: steps, coins and members.",
-  "Du är den enda här som har kläder på sig, och därför den enda med fickor. Allt du får hamnar i förklädet.":
-    "You are the only one here with clothes on, and so the only one with pockets. Whatever you are given ends up in your apron.",
   "God afton, {name}.": "Good evening, {name}.",
   "God afton,‖ {name}.": "Good evening,‖ {name}.",
-  "God afton, Tommy.": "Good evening, Tommy.",
-  "God afton, herr Empsson.": "Good evening, Mr Empsson.",
-  "Tommy räcker bra, det vet du.": "Tommy will do, you know that.",
   "Ingen annan här kallar dig vid namn. Tommy Empsson har gjort det varje torsdag i sex år.":
     "Nobody else here calls you by your name. Tommy Empsson has done it every Thursday for six years.",
   "En kanelbulle från bageriet. Tommy har skrivit ditt namn på papperet. Han har den finaste handstilen på hela Söder.":
@@ -102,15 +104,12 @@ export const STORY: Record<string, string> = {
   "Tommy har lagt elva års sparpengar på en racercykel. Alla på pontonen vet vad den kostade, och ingen förstår varför.":
     "Tommy has spent eleven years’ savings on a racing bicycle. Everyone on the pontoon knows what it cost, and nobody understands why.",
   "Den väger nästan ingenting.": "It weighs almost nothing.",
-  "Det gör inte din plånbok heller, lilla vän.":
-    "The same goes for your wallet, dear.",
   "Ska vi gå in i värmen? Jag har bara nio tår kvar, och dem vill jag behålla.":
     "Shall we go in where it’s warm? I only have nine toes left, and I’d like to keep them.",
   "Blir det inget dopp i kväll heller, herr Empsson?":
     "No swim tonight either, Mr Empsson?",
   "Då går vi in, herr Empsson.": "In we go, then, Mr Empsson.",
   "Jag badar bastu. Jag är ingen säl.": "I’m a sauna man, not a seal.",
-  "Hämta skopan": "Fetch the ladle",
   "Det kan väl få bli lite varmare här inne?":
     "It could be a little warmer in here, couldn’t it?",
   "”Får jag kasta på?”": "“May I throw water?”",
@@ -175,22 +174,10 @@ export const STORY: Record<string, string> = {
   "På söndag bär isen, och sedan kommer det inga båtar över fjärden förrän i april. Var försiktig vid stegen i kväll, lilla vän.":
     "By Sunday the ice will bear, and then no boats will cross the bay until April. Be careful by the ladder tonight, dear.",
   "Får jag kasta på, herr Empsson?": "May I throw water, Mr Empsson?",
-  "Det har direktörn frågat mig varje torsdag i tre år nu.":
-    "The Director has asked me that every Thursday for three years now.",
-  "Det tycker jag om. Att ni alltid samma sak svarar.":
-    "That pleases me. That you always the same thing answer.",
-  "Snart är det mörkläggning. Du hinner se till gästerna först.":
-    "The blackout is not far off. You have time to see to the guests first.",
-  "Se till Tommy": "See to Tommy",
-  "Se till Pertti": "See to Pertti",
-  "Se till Vivi": "See to Vivi",
-  "Se till direktören": "See to the Director",
   "Tommys runda glasögon immar igen hela tiden. Du torkar av dem åt honom på förklädet.":
     "Tommy’s round glasses keep steaming up. You wipe them for him on your apron.",
   "Tack, {name}. Utan dem ser jag bara att det är någon snäll.":
     "Thank you, {name}. Without them, all I can see is that it’s someone kind.",
-  "Han sitter alltid på den nedre laven. ”Det är hjärtat. Läkaren har sagt till mig.” En svettdroppe rinner längs ärret.":
-    "He always sits on the lower bench. “It is my heart. Doctor’s orders.” A drop of sweat runs along the scar.",
   "Han skriver långsamt en rad i sällskapets loggbok. Sedan torkar han bläcket med läskpapper, slår igen boken och tittar på klockan.":
     "He slowly writes a line in the society’s logbook. Then he blots it, shuts the book and looks at the clock.",
   "Tack ska ni ha, badmästarn. Allt är i sin ordning.":
@@ -250,25 +237,12 @@ export const STORY: Record<string, string> = {
   "[någon kastar på i bastun: kort, kort]":
     "[someone throws water in the sauna: short, short]",
   "[faran över]": "[all clear]",
-  "Ljusen tänds i stan igen, i Liljeholmen, på bron och i fönstren uppe i backen. Men på pontonen är det fortfarande mörkt.":
-    "The lights come back on in the city, in Liljeholmen, on the bridge and in the windows up the hill. But the pontoon is still dark.",
-  "Det är fem minuter kvar. Det är ju det du har fått betalt för.":
-    "There are five minutes left. That is what you were paid for, after all.",
   "Slå på strömmen igen": "Turn the power back on",
   "Ring i klockan, det är dags att stänga": "Ring the bell, it is closing time",
   "Mina damer och herrar, nu stänger vi. Ni har tolv minuter på er att klä på er. Jag räknar in alla innan jag låser upp grinden.":
     "Ladies and gentlemen, we are closing. You have twelve minutes to get dressed. I will count everyone before I unlock the gate.",
   "Lås omklädningsrummet": "Lock the changing room",
-  "I skåp 7 hänger Tommys kläder kvar. Där är rocken, hatten och de välputsade skorna med snörena instoppade. Han brukar vara först med att klä på sig.":
-    "Tommy’s clothes are still in locker 7: his coat, his hat and his well-polished shoes with the laces tucked in. He is usually the first to get dressed.",
-  "Han har aldrig gått sist härifrån förut.":
-    "He has never been the last to leave before.",
-  "Se efter om han är kvar i bastun": "See if he is still in the sauna",
-  "Det sitter ingen på tredje brädan från kaminen. Hans skopa hänger kvar där du hängde den.":
-    "There is nobody on the third board from the stove. His ladle is still hanging where you hung it.",
   "Ta med lyktan och leta på däcket": "Take the lantern and search the deck",
-  "Lampan på däcket når inte bort till stegen. Du håller ner lyktan mot golvet.":
-    "The deck lamp does not reach as far as the ladder. You hold your lantern down to the floor.",
   "Undersök däcket": "Examine the deck",
   "Fotspåren har frusit och blivit vita av frost. Du skrapade däcket klockan nio, och efter det har två personer gått till stegen. Bara en av dem har gått tillbaka.":
     "The footprints have frozen and turned white with frost. You scraped the deck at nine o’clock, and since then two people have walked to the ladder. Only one of them has walked back.",
@@ -1537,8 +1511,6 @@ export const STORY: Record<string, string> = {
   "När skrev han det egentligen?": "When did he really write it?",
   "Jag såg honom slå igen boken innan det blev mörkt. Det står i förklädet, under ”Vad gjorde de andra under övningen?”":
     "I saw him close the book before it got dark. It’s in the apron, under “What did the others do during the drill?”",
-  "Kalla fötter har han, och regler för allting. Och så klampar han. Det har Gunde aldrig kunnat förlåta.":
-    "He has cold feet, and rules for everything. And he stomps. Gunde has never been able to forgive that.",
   "Oj! Den kändes!": "Oh! I felt that one!",
   "Han har lånat ett par av badets träskor. De är för stora och slår i däcket när han går.":
     "He has borrowed a pair of the baths’ clogs. They are too big, and they bang on the deck when he walks.",

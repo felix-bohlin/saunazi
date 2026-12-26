@@ -1503,6 +1503,11 @@ export class Story {
     this.root.dataset.mode = mode
   }
 
+  /** Colors the view like an old picture while something is remembered. */
+  past(on: boolean) {
+    this.root.dataset.past = `${on}`
+  }
+
   dark(mode: Dark) {
     $(this.root, "[data-dark]").dataset.dark = mode
     this.scene.setDark(mode === "lamp" ? "none" : mode, mode === "lamp")
@@ -3996,7 +4001,7 @@ export class Story {
     screen.innerHTML = `
       <form class="name-card">
         <p>${t("Du är badmästare, och det är aldrig någon som frågar vad du heter.")}</p>
-        <p>${t("Men i natt kommer någon att ropa ditt namn.")}</p>
+        <p>${t("Men i natt kommer någon att dö här, med ditt namn på läpparna.")}</p>
         <div class="ui-field">
           <label class="ui-label" for="keeper-name">${t("Vad heter du?")}</label>
           <span class="ui-field-container">

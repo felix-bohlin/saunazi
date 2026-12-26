@@ -224,8 +224,8 @@ export const MENUS: Record<string, string> = {
   "Fortsätt: {chapter}": "Continue: {chapter}",
   "Du är badmästare, och det är aldrig någon som frågar vad du heter.":
     "You are the keeper of a sauna, and nobody ever asks what your name is.",
-  "Men i natt kommer någon att ropa ditt namn.":
-    "But tonight someone will shout it.",
+  "Men i natt kommer någon att dö här, med ditt namn på läpparna.":
+    "But tonight someone will die here, with your name on their lips.",
   "Vad heter du?": "What is your name?",
   "Ditt namn": "Your name",
   "Det är jag": "That’s me",
