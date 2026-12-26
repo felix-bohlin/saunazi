@@ -1650,10 +1650,10 @@ export const STORY: Record<string, string> = {
   "Stackars liten. Klappa den från mig.": "Poor thing. Give it a pat from me.",
   "Hundar får inte vara på pontonen. Men den kan få ett undantag.":
     "Dogs are not allowed on the pontoon. But I can make an exception for that one.",
-  "Snälla, ge oss inga fler pipande leksaker.":
+  "Snälla, ge oss inga fler gnissliga leksaker.":
     "Please, don’t give us any more squeaky toys.",
-  "Den förra piper än, lilla vän.": "The last one is still squeaking, dear.",
-  "Hundra elva pip bara i går. Jag räknade.":
+  "Den förra gnisslar än, lilla vän.": "The last one is still squeaking, dear.",
+  "Hundra elva gnissel bara i går. Jag räknade.":
     "A hundred and eleven squeaks yesterday alone. I counted.",
   "Grattis på trettioårsdagen!": "Happy 30th birthday!",
   "Bara trettio, lilla vän? Jag har stickor som är äldre.":
