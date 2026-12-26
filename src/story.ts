@@ -2732,17 +2732,21 @@ export class Story {
           `<div class="moment"><button class="moment-heard" type="button"></button><button class="moment-who" type="button"></button></div>`,
         )
         const text = ROWS[moment.id] ?? ENTRIES[moment.id].title
-        const name = id ? this.nameOf(id, "line") : t("Vem?")
         row.dataset.moment = moment.id
         row.classList.toggle("is-placed", !open && !!id)
-        $(row, ".moment-heard").textContent = this.fill(text)
+        const [, at, heard] =
+          /^(?:(\d\d:\d\d) )?(.*)$/.exec(this.fill(text)) ?? []
+        $(row, ".moment-heard").append(
+          ...(at ? [html(`<time>${at}</time>`), " "] : []),
+          Object.assign(document.createElement("span"), { textContent: heard }),
+        )
         $(row, ".moment-heard").addEventListener(
           "click",
           () => void this.echo(moment),
         )
         const slot = $<HTMLButtonElement>(row, ".moment-who")
         slot.disabled = !open
-        slot.textContent = name
+        slot.textContent = id ? this.calls(id) : t("Vem?")
         if (id) slot.prepend(this.icon(id))
         return row
       }),
@@ -2818,12 +2822,7 @@ export class Story {
       )) {
         const id = button.dataset.person as Who
         button.prepend(this.icon(id))
-        $(button, "span").textContent =
-          id === "kallfors"
-            ? "Kallfors"
-            : id === "keeper"
-              ? t("Jag")
-              : this.shortName(id)
+        $(button, "span").textContent = this.calls(id)
         button.addEventListener("click", () => {
           picked[at] = id
           sfx("click", 0.4)
@@ -2877,6 +2876,11 @@ export class Story {
     this.about = ""
     this.happened("placedPeople")
     this.setTask("")
+  }
+
+  /** What the keeper calls people when placing them in the dark. */
+  private calls(id: Who) {
+    return id === "keeper" ? t("Jag") : this.shortName(id)
   }
 
   private shortName(id: Speaker) {
