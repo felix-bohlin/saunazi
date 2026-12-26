@@ -78,6 +78,10 @@ _Avoid_: Clue, cheat, easy mode
 How hot the sauna is during a testimony, which the keeper decides with the ladle. People sweat when they lie in the heat, and leave when it gets too hot.
 _Avoid_: Temperature, pressure
 
+**Unveiling**:
+When someone turns out to be someone else, and a picture of them fills the screen while they say so. It happens twice: to Agda on the ice, and to Kallfors at dawn.
+_Avoid_: Reveal screen, splash, portrait
+
 **Suspect**:
 Whom the keeper says at 23:00 that they believe did it. It colours the night but is never a wrong guess.
 _Avoid_: Accused, culprit

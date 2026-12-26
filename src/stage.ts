@@ -53,6 +53,8 @@ export type Telling = Pick<
   | "throwWater"
   | "ticking"
   | "title"
+  | "unveil"
+  | "veil"
   | "wait"
   | "walk"
   | "who"
