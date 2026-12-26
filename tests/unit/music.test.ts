@@ -159,16 +159,6 @@ describe("the music of the night", () => {
     }
   })
 
-  test("there is more to the uneasy night the closer they get, too", () => {
-    const counts = [0, 1, 2, 3].map((depth) => {
-      const tones = written("uneasy", 60, 0, { depth })
-      reachable(tones)
-      return tones.length
-    })
-    expect(counts).toEqual(counts.toSorted((a, b) => a - b))
-    expect(new Set(counts).size).toBeGreaterThan(2)
-  })
-
   test("the night does not repeat itself every four bars", () => {
     const four = 32 * 0.46
     const [first, second] = [0, four].map((start) =>

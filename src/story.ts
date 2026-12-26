@@ -1466,11 +1466,11 @@ export class Story {
 
   /**
    * What is played under it all, and how tense it is, from 0 to 3. The night
-   * is not the same once the light has been out.
+   * is uneasy from when the light has been out until the first chapter.
    */
   music(mood: Mood, stakes = 0) {
-    const killed = this.chapter !== "prologue" || this.has("d2143")
-    this.mood = mood === "night" && killed ? "uneasy" : mood
+    const fresh = this.chapter === "prologue" && this.has("d2143")
+    this.mood = mood === "night" && fresh ? "uneasy" : mood
     playMusic(this.mood, stakes)
   }
 

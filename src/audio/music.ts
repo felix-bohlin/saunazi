@@ -528,13 +528,11 @@ export class Music {
   }
 
   /**
-   * The night once someone has been killed in it. Under the strings a heart
-   * beats, and over them something thin comes and goes. More of the band
-   * joins as the truth gets closer, as it does in the night before it.
+   * The hour after someone has been killed. Under the strings a heart beats,
+   * and over them something thin comes and goes.
    */
   private uneasy(at: number) {
     const beat = this.step % BAR
-    const { depth } = this
     const chord = UNEASY_CHORDS[this.bar % 4] ?? []
     for (const [index, held] of beat === 0 ? chord.entries() : [])
       this.synth.tone({
@@ -548,10 +546,8 @@ export class Music {
         voice: "strings",
         wave: "triangle",
       })
-    // Two beats close together, and then a wait. It beats twice a bar when
-    // they are close to the truth.
-    const beats = depth >= 2 ? beat % 4 : beat
-    if (beats < 2)
+    // Two beats close together, and then a wait.
+    if (beat < 2)
       this.touch(
         {
           at,
@@ -560,7 +556,7 @@ export class Music {
           duration: 0.4,
           filter: { freq: 600, type: "lowpass" },
           from: midiToHz(this.root + 12),
-          gain: beats ? 0.05 : 0.085,
+          gain: beat ? 0.05 : 0.085,
           release: 0.2,
           sustain: 0.1,
           voice: "bass",
@@ -587,25 +583,12 @@ export class Music {
         at,
         attack: 1.5,
         duration: this.length * 4,
-        from: midiToHz(depth >= 3 ? 87 : 81),
+        from: midiToHz(81),
         gain: 0.022,
         release: 0.25,
         vibrato: { depth: 16, rate: 6 },
         voice: "tremolo",
         wave: "triangle",
-      })
-    if (depth >= 1 && this.bar % 2 === 0 && beat >= 4)
-      this.touch({
-        at,
-        attack: 0.004,
-        decay: 0.12,
-        duration: 0.14,
-        filter: { freq: 1400, type: "lowpass" },
-        from: midiToHz(62 + (WORRY[beat] ?? 0)),
-        gain: 0.03,
-        sustain: 0.15,
-        voice: "pluck",
-        wave: "square",
       })
     // The four bars where the tune is away. Whoever it is about still plays
     // over the night's own chords, which the strings have left.
