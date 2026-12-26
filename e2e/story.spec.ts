@@ -1362,7 +1362,10 @@ test("a shout comes and goes by itself, and can be read again", async ({
   await expect(cut).toBeHidden()
   await expect(page.locator("[data-text]")).toContainText("Kaffet er godt")
   await page.getByRole("button", { name: "Läs tillbaka" }).click()
-  await expect(page.locator(".said")).toContainText("AJ, FAN, VAD HETT!")
+  // The coffee comes first, or nobody knows what is so hot.
+  await expect(page.locator(".said")).toContainText(
+    /Kaffet ryker i kylan.*AJ, FAN, VAD HETT!/s,
+  )
 })
 
 for (const { from, next, says, who } of [

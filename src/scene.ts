@@ -70,6 +70,7 @@ export type Pose =
   | "rest"
   | "robbed"
   | "scoop"
+  | "sip"
   | "sit"
   | "sleep"
   | "slip"
@@ -108,6 +109,7 @@ export type Held =
   | "scarf"
   | "scraper"
   | "thermos"
+  | "thermos_tipped"
   | "towel"
 
 /** What someone has put down. */
@@ -318,6 +320,7 @@ const WALK = [0, 1, 2, 1] as const
 const HANDS: Partial<Record<Pose, readonly [number, number]>> = {
   reach: [9, 23],
   scoop: [9, 9],
+  sip: [8, 16],
 }
 /** How near the door someone on foot has to be for it to be open. */
 const DOORWAY = 12
@@ -1042,8 +1045,11 @@ export class LadlesScene extends Phaser.Scene {
     }
   }
 
-  /** The steam that rises from someone who has come out in the cold. */
-  fume(id: Cast) {
+  /**
+   * The steam that rises from someone who has come out in the cold, or from
+   * something hot in their hand, `ahead` of them and so high `up`.
+   */
+  fume(id: Cast, { ahead = 0, up = 24 } = {}) {
     if (this.frozen) return
     for (let puff = 0; puff < 12; puff++)
       this.time.delayedCall(puff * 550, () => {
@@ -1051,8 +1057,8 @@ export class LadlesScene extends Phaser.Scene {
         if (!actor) return
         const wisp = this.add
           .image(
-            actor.x - 5 + (puff % 3) * 5,
-            actor.y - 24,
+            actor.x + (actor.flip ? -ahead : ahead) - 5 + (puff % 3) * 5,
+            actor.y - up,
             ATLAS,
             `steam_${puff % 2}`,
           )

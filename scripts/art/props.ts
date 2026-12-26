@@ -1105,6 +1105,15 @@ const HELD: Record<string, Canvas> = {
     c.hline(1, 5, 4, P.white)
     c.rect(1, 1, 4, 2, P.steelLight)
   }),
+  /** Without its cap, and with the mouth of it down to the left. */
+  thermos_tipped: make(11, 8, (c) => {
+    for (let x = 3; x < 10; x++) {
+      const y = 4 - Math.floor((x - 3) / 2)
+      c.vline(x, y, 3, x === 5 ? P.white : "#b8403a")
+      if (x !== 5) c.set(x, y + 2, "#7d2622")
+    }
+    c.rect(1, 4, 2, 2, P.steelLight)
+  }),
   towel: make(8, 12, (c) => {
     c.rect(1, 1, 6, 10, P.white)
     c.vline(1, 1, 10, P.whiteShade)

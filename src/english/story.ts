@@ -724,6 +724,8 @@ export const STORY: Record<string, string> = {
     "Else-Marie. I am ikke here. I have not been here since Tuesday. That is viktig. Important.",
   "Hon har legat här under hela kvällen, badmästarn! Rakt under oss, med en filt och en termos!":
     "She’s been lying under here all night, keeper! Right beneath us, with a blanket and a thermos!",
+  "Else-Marie skruvar av korken på termosen. Kaffet ryker i kylan, men hon tar en stor klunk ändå.":
+    "Else-Marie unscrews the cap of the thermos. The coffee is steaming in the cold, but she takes a big gulp anyway.",
   "Kaffet er godt. Det er mer än man kan säga om dikterna.":
     "The kaffe is good. That is more than one can say for the poems.",
   "Utrymmet där nere ligger precis under stegen. Om någon har hört vad som hände så är det hon.":

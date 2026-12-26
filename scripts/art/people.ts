@@ -33,6 +33,7 @@ export const POSES = [
   "rest",
   "robbed",
   "scoop",
+  "sip",
   "sit",
   "sit1",
   "sleep",
@@ -651,6 +652,7 @@ type Arms =
   | "hide"
   | "raise"
   | "seated"
+  | "sip"
   | "stroke"
   | "swim"
   | "swing"
@@ -706,6 +708,7 @@ const RIGS: Record<Pose, Rig> = {
   rest: { arms: "seated", legs: "seated", mood: "asleep" },
   robbed: { arms: "down", legs: "asleep", mood: "snoring" },
   scoop: { arms: "forward", legs: "crouch", mood: "calm" },
+  sip: { arms: "sip", legs: "stand", mood: "calm" },
   sit: { arms: "seated", legs: "seated", mood: "calm" },
   sit1: { arms: "seated", legs: "seated", mood: "calm" },
   sleep: { arms: "down", legs: "asleep", mood: "snoring" },
@@ -1599,6 +1602,12 @@ const arms = (c: Canvas, look: Look, at: Layout, pose: Pose) => {
       if (look.watch) c.set(armX, y + 2, look.watch)
       if (look.tattoo) c.set(armX, y + 1, "#3f5f86")
       break
+    case "sip":
+      // What they drink from is in their hand, see `HANDS` in the scene.
+      drop(rear, reach, sleeveShade, shade)
+      c.line(near, y + 2, near + 3, y, sleeve)
+      c.set(near + 4, y - 1, hand)
+      break
     case "apron":
       // Dries the hands on it, one over the other.
       drop(rear, reach - 1, sleeveShade, shade)
@@ -2003,6 +2012,7 @@ const ONLY: Partial<Record<Pose, readonly string[]>> = {
   rest: ["tommy"],
   robbed: ["kullberg"],
   scoop: ["keeper", "kling"],
+  sip: ["elseMarie"],
   sit1: NIGHT,
   sleep: ["kullberg", "pertti"],
   sleep1: ["kullberg", "pertti"],
