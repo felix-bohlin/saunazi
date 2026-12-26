@@ -373,7 +373,9 @@ test("someone who shares a name with a guest is told apart from them", async ({
     )
   await expect
     .poll(lines, { timeout: 40_000 })
-    .toContain("Det är mitt namn också. Nu är det bara jag som svarar på det.")
+    .toContain(
+      "Det är mitt namn också. Nu är det bara jag som lystrar till det.",
+    )
 })
 
 test("a regular is greeted in their own way by everyone on the deck", async ({

@@ -40,7 +40,7 @@ export const wordOfKallfors = async ({ story }: Ctx, taker: Dawn["taker"]) => {
       "Någon har stuckit in ett vykort under dörren. Det har inget frimärke.",
     )
     await story.narrate(
-      "”Fremme. Han telte åretakene hele veien.” Det är inte undertecknat, men det luktar tjära och våt ylle.",
+      "”Fremme. Han telte åretakene hele veien.” Det är inte undertecknat, men det luktar tjära och vått ylle.",
     )
   }
   if (taker === "vivi") {

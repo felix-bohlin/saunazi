@@ -489,7 +489,7 @@ export const prologue = (ctx: Ctx) => {
         story.gain("kallforsCounts", true)
         story.gain("krona")
         await story.narrate(
-          "Du är den enda här som har kläder på dig, och därför den enda med fickor. Allt du får hamnar i förklädet.",
+          "Du är den enda här som har kläder på sig, och därför den enda med fickor. Allt du får hamnar i förklädet.",
         )
       },
     },

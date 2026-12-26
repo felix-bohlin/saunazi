@@ -254,7 +254,7 @@ export const CLUES: Record<string, string> = {
   "Kullberg var ensam där": "Kullberg was alone there",
   "21:41 · Någon står vid stegen och fäller lugnt ihop ett par glasögon.":
     "21:41 · Someone is standing by the ladder, calmly folding a pair of glasses.",
-  "21:41 Någon fäller glasögonen": "21:41 Someone folds the glasses",
+  "21:41 Någon fäller ihop glasögon": "21:41 Someone folds the glasses",
   "Agdas halsduk är skriven i morse: ”11 ÖVER”. Elva människor tog sig över fjärden i natt.":
     "Agda’s scarf is written in Morse: “11 OVER”. Eleven people got across the bay tonight.",
   "Halsduken är morse": "The scarf is Morse code",

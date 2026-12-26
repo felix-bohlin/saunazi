@@ -176,6 +176,12 @@ describe("a question that has been reworded", () => {
     )
   })
 
+  it("is still known when only one of its answers was reworded", () => {
+    expect(
+      askedBefore("Göm Else-Marie. | Ta in Else-Marie som vittne."),
+    ).toContain("Göm Else-Marie. | Ta med Else-Marie in som vittne.")
+  })
+
   it("is known by each of the ways it has been asked", () => {
     const asked = askedBefore(
       "Varför trodde mannen att Tommy var Eisvogel? Välj två ledtrådar.",
