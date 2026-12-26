@@ -1,3 +1,4 @@
+import { asset } from "./asset.ts"
 import { t } from "./language.ts"
 
 /**
@@ -32,7 +33,7 @@ const LABELS: Record<Unveiled, string> = {
 export const unveiledAddress = (
   who: Unveiled,
   layer: (typeof LAYERS)[number],
-) => `/assets/unveiled-${who}-${layer}.png`
+) => asset(`unveiled-${who}-${layer}.png`)
 
 export const unveiledPicture = (who: Unveiled) =>
   `<div role="img" aria-label="${LABELS[who]}">${LAYERS.map(
