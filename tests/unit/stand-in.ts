@@ -14,9 +14,24 @@ import {
   type Flags,
   type Happening,
 } from "../../src/paths.ts"
-import type { Cast, LadlesScene, Point } from "../../src/scene.ts"
+import {
+  Talk,
+  type Listener,
+  type Standing,
+  type Way,
+} from "../../src/facing.ts"
+import type { Cast, LadlesScene, Point, Pose } from "../../src/scene.ts"
 import type { Telling } from "../../src/stage.ts"
 import type { Hit, Observation, Speaker, Statement } from "../../src/story.ts"
+
+export type SaidLine = Point & {
+  /** Whether whoever spoke looked to the left. */
+  flip: boolean
+  /** Everyone on the set, whoever spoke included. */
+  people: Standing[]
+  text: string
+  who: Cast
+}
 
 /** Who plays the night: every decision that the story leaves to someone. */
 export type Player = {
@@ -54,30 +69,42 @@ export const dice = (seed: number): Player => {
 
 /** The set without a picture: who is on it, and where. */
 const emptySet = () => {
-  const actors = new Map<Cast, Point>()
-  const put = (id: Cast, { x, y }: Partial<Point>) => {
+  const actors = new Map<Cast, Point & { flip: boolean }>()
+  const put = (id: Cast, { x, y }: Partial<Point>, flip?: boolean) => {
     const at = actors.get(id)
-    actors.set(id, { x: x ?? at?.x ?? 0, y: y ?? at?.y ?? FLOOR_Y })
+    actors.set(id, {
+      flip: flip ?? at?.flip ?? false,
+      x: x ?? at?.x ?? 0,
+      y: y ?? at?.y ?? FLOOR_Y,
+    })
   }
   const known = {
-    cast: put,
+    cast: (id: Cast, at: Point, _pose?: Pose, flip = false) =>
+      put(id, at, flip),
     has: (id: Cast) => actors.has(id),
     isSeated: (id: Cast) => (actors.get(id)?.y ?? FLOOR_Y) < FLOOR_Y - 1,
     perform: async (id: Cast, cues: Cue[]) => {
       if (!actors.has(id)) return
-      for (const { run, to } of cues) {
+      for (const { flip, run, to } of cues) {
         run?.()
-        if (to) put(id, to)
+        if (flip !== undefined || to) put(id, to ?? {}, flip)
       }
     },
+    people: () => [...actors].map(([id, { x }]) => ({ id, x })),
     position: (id: Cast) => actors.get(id) ?? null,
     remove: (id: Cast) => void actors.delete(id),
-    toss: async () => {},
-    walk: async (id: Cast, to: Point) => put(id, to),
-    whereIs: (id: Cast) => {
-      const at = actors.get(id)
-      return at ? { ...at, flip: false } : null
+    setPose: (id: Cast, _pose: Pose, flip?: boolean) => {
+      if (actors.has(id)) put(id, {}, flip)
     },
+    toss: async () => {},
+    turn: (way: Way, ...ids: Cast[]) => {
+      for (const id of ids) if (actors.has(id)) put(id, {}, way === "left")
+    },
+    walk: async (id: Cast, to: Point, _pose?: Pose, flip?: boolean) => {
+      const from = actors.get(id)?.x ?? to.x
+      put(id, to, flip ?? (to.x === from ? undefined : to.x < from))
+    },
+    whereIs: (id: Cast) => actors.get(id) ?? null,
   } satisfies Partial<Record<keyof LadlesScene, unknown>>
   // The rest is only for show, so it does nothing.
   return new Proxy(known, {
@@ -100,6 +127,8 @@ export class StandIn implements Telling {
   readonly scene = emptySet()
   /** The chapters in the order that they were told. */
   readonly told: Chapter[] = []
+  /** What everyone has said, and which way they looked when they did. */
+  readonly lines: SaidLine[] = []
   /** How the night ended, and again after each time the player went back. */
   readonly endings: Ending[] = []
   /** What had to be handed over, since the player had not found it. */
@@ -107,6 +136,7 @@ export class StandIn implements Telling {
   /** Resolves when the night ends and the player does not go back. */
   readonly over: Promise<void>
 
+  private readonly talk = new Talk()
   private finish = () => {}
   private readonly marks = new Map<Crossroad, Mark>()
   private readonly putUp = new Map<Observation, string>()
@@ -204,11 +234,18 @@ export class StandIn implements Telling {
 
   choose(options: string[]): Promise<number>
   async choose(options: string[]) {
+    this.talk.answer()
     return this.player.choose(options.length)
   }
 
-  async task() {
+  async task(
+    _label: string,
+    at: Point,
+    { act, flip }: { act?: string; flip?: boolean } = {},
+  ) {
     this.lookAround()
+    await this.scene.walk("keeper", at, act ? "stand" : "work", flip)
+    this.talk.answer()
   }
 
   async freeLook() {
@@ -286,6 +323,11 @@ export class StandIn implements Telling {
     for (const { evidence } of lies) this.remember(evidence)
     if (hits.some(({ at }) => !statements[at]))
       throw new Error(`${title} contradicts something nobody says`)
+    for (const { more, text, who } of statements) {
+      await this.say(who, text, "", "keeper")
+      this.talk.answer()
+      for (const said of more) await this.say(said.who, said.text, "")
+    }
     const shown = (hit: Hit) => hit.evidence.find((id) => this.has(id))
     for (const hit of hits)
       if (!hit.final && shown(hit) && this.player.errs())
@@ -309,7 +351,7 @@ export class StandIn implements Telling {
       paper: async () => {},
       say: async () => {},
       wait: async () => {},
-      walk: (who, to) => this.walk(who, to),
+      walk: (who, to, pose, flip) => this.walk(who, to, pose, flip),
     }
     for (const shot of shots) {
       shot.set()
@@ -331,13 +373,15 @@ export class StandIn implements Telling {
     return Promise.resolve(at)
   }
 
-  async walk(who: Cast, to: Point) {
-    await this.scene.walk(who, to)
+  async walk(who: Cast, to: Point, pose?: Pose, flip?: boolean) {
+    await this.scene.walk(who, to, pose, flip)
   }
 
   bubble() {}
   async caption() {}
-  async chapterCard() {}
+  async chapterCard() {
+    this.talk.end()
+  }
   clock() {}
   closeLine() {}
   async closeup() {}
@@ -351,7 +395,13 @@ export class StandIn implements Telling {
   async narrate() {}
   async outburst() {}
   async radio() {}
-  async say() {}
+  async say(who: Cast, text: string, _feelings: unknown, to?: Listener) {
+    const people = this.scene.people()
+    const way = this.talk.say(who, text, people, to)
+    if (way) this.scene.turn(way, who)
+    const at = this.scene.whereIs(who)
+    if (at) this.lines.push({ ...at, people, text, who })
+  }
   siren() {}
   sound() {}
   async stillness() {}

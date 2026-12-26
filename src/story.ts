@@ -79,6 +79,7 @@ import {
   type Feelings,
   moodsOf,
 } from "./feelings.ts"
+import { type Listener, Talk } from "./facing.ts"
 import { headAt } from "./people.ts"
 import {
   restFor,
@@ -153,6 +154,9 @@ import { moments, Timeline, type Moment, type Who } from "./timeline.ts"
 const SQUAWKS = ["KVACK!", "KVACK! KVACK!", "HSSSS!"]
 
 export type Speaker = Cast | "gunde"
+
+/** What the view turns to: someone, or everyone who is there. */
+type Sight = Speaker | "everyone"
 
 export type Observation = {
   id: EntryId
@@ -672,6 +676,7 @@ export class Story {
   /** What an open choice is about, when its options do not say. */
   private about = ""
   readonly said = new Said()
+  private readonly talk = new Talk()
   name = NOBODY
   observe: Partial<Record<Speaker, Observation[]>> = {}
   speed = 1
@@ -2300,8 +2305,11 @@ export class Story {
       this.sweat(turn.sweats)
       if (turn.sweats) this.bubble(who, SLIPS[who] ?? "Puh!")
       const { mutters } = statement
-      if (mutters && !turn.picking && !pressed.has(at))
+      if (mutters && !turn.picking && !pressed.has(at)) {
+        this.faceWhom(mutters.who, mutters.text, who)
         this.bubble(mutters.who, mutters.text)
+      }
+      this.faceWhom(who, text, "keeper")
       leadMusic(who)
       this.scene.speaker = who
       this.lookCloser(who)
@@ -2426,11 +2434,13 @@ export class Story {
     if (cast && seat) void this.walk(cast, SPOT.saunaDoor)
     await this.narrate(
       "Det blev för varmt. Alla reser sig och går ut på däcket för att svalka sig.",
+      "everyone",
     )
     this.heat(1)
     if (cast && seat) await this.walk(cast, seat, "sit")
     await this.narrate(
       "När de har satt sig igen är de tysta och trötta på dig.",
+      "everyone",
     )
   }
 
@@ -3150,7 +3160,7 @@ export class Story {
     who: Faced | null,
     text: string,
     kind: LineKind,
-    about: Speaker | null = who,
+    about?: Sight,
     values: Values = {},
     feelings: Feelings = "calm",
   ) {
@@ -3160,7 +3170,7 @@ export class Story {
     this.showLine(who, this.fill(text, values), kind, feelings)
     if (who) leadMusic(who)
     this.scene.speaker = who
-    this.lookCloser(about)
+    this.lookCloser(about ?? who)
     if (who === "pertti") this.countWords(this.spoken.text)
     this.autoplay(() => {
       this.showPage(this.pages.length - 1)
@@ -3178,23 +3188,42 @@ export class Story {
     this.scene.speaker = null
   }
 
-  /** Moves in on whoever speaks. The keeper is heard, not looked at. */
-  private lookCloser(who: Speaker | null) {
-    if (who !== "keeper") this.scene.closeUp = who === "gunde" ? null : who
+  /**
+   * Moves in on whoever speaks, and stays there while it is told or thought
+   * about. The keeper is heard, not looked at.
+   */
+  private lookCloser(at: Sight | null) {
+    if (!at || at === "keeper") return
+    this.scene.closeUp = at === "gunde" || at === "everyone" ? null : at
   }
 
-  /** The face is not left out, so that nobody says anything without one. */
-  say(who: Faced, text: string, feelings: Feelings) {
+  /** Turns whoever speaks towards whom they speak to. */
+  private faceWhom(who: Speaker, text: string, to?: Listener) {
+    if (who === "gunde") return
+    const way = this.talk.say(who, text, this.scene.people(), to)
+    if (way) this.scene.turn(way, who)
+  }
+
+  /**
+   * The face is not left out, so that nobody says anything without one. Whom it
+   * is said to is only given where `Talk` would get it wrong.
+   */
+  say(who: Faced, text: string, feelings: Feelings, to?: Listener) {
+    this.faceWhom(who, text, to)
     sfx("pop", 0.4)
-    return this.line(who, text, "line", who, {}, feelings)
+    return this.line(who, text, "line", undefined, {}, feelings)
   }
 
-  narrate(text: string) {
-    return this.line(null, text, "narration")
+  /**
+   * The view stays on whoever spoke last, unless this is `about` someone else,
+   * or about what can only be seen from further away.
+   */
+  narrate(text: string, about?: Sight) {
+    return this.line(null, text, "narration", about)
   }
 
   thought(text: string, values?: Values) {
-    return this.line(null, text, "thought", null, values)
+    return this.line(null, text, "thought", undefined, values)
   }
 
   /** What the wireless says. On the hour it gives the time first, in pips. */
@@ -3233,6 +3262,7 @@ export class Story {
     }: Choosing = {},
   ) {
     this.unknow()
+    this.talk.answer()
     if (!keepLine) this.journal.add(`choice: ${options.join(" | ")}`)
     if (keepLine) this.stopTyping()
     else this.showPage(this.pages.length - 1)
@@ -3400,6 +3430,7 @@ export class Story {
     if (options.act) await chore(this.scene, options.act)
     else if (options.pose !== "stand") await this.wait(options.ms ?? 700)
     this.scene.setPose("keeper", "stand")
+    this.talk.answer()
   }
 
   /**
@@ -3840,6 +3871,7 @@ export class Story {
   }
 
   chapterCard(name: string, title: string, time: string) {
+    this.talk.end()
     return this.title([name, title, time], "Tryck för att börja", "chapter")
   }
 

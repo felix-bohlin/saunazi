@@ -90,6 +90,27 @@ test("the night plays from the first hour to the end card", async ({
   expect(errors).toEqual([])
 })
 
+test("whoever speaks to the others turns to them", async ({ page }) => {
+  await page.goto("/?from=ch1")
+  await tapOn(page, "[data-done]")
+  const looksLeft = () =>
+    page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            ladles: {
+              scene: { whereIs(id: string): { flip: boolean } | null }
+            }
+          }
+        ).ladles.scene.whereIs("kallfors")?.flip,
+    )
+  // He sits by the door, with everyone else to the left of him.
+  expect(await looksLeft()).toBe(false)
+  await page.locator("[data-done]").click()
+  await expect(page.locator("[data-dialog]")).toContainText("Mina damer")
+  expect(await looksLeft()).toBe(true)
+})
+
 test("continuing puts the player back at the same line", async ({
   context,
   page,
@@ -2405,6 +2426,57 @@ const hiddenHeads = (page: Page) =>
         : []
     })
   })
+
+/** Where the view is on its way to, and who it has moved in on. */
+const viewOf = (page: Page) =>
+  page.evaluate(() => {
+    const { scene } = (
+      window as unknown as {
+        ladles: {
+          scene: {
+            cameras: { main: { scrollX: number; width: number } }
+            closeUp: string | null
+            position(id: string): { x: number } | null
+          }
+        }
+      }
+    ).ladles
+    const { scrollX, width } = scene.cameras.main
+    return {
+      fromKeeper: Math.abs(scrollX + width / 2 - scene.position("keeper")!.x),
+      on: scene.closeUp,
+    }
+  })
+
+test("the view stays on those who talk while something is told in between", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=19:40")
+  const text = page.locator("[data-text]")
+  const until = (words: string) =>
+    expect(async () => {
+      const answer = page.locator("[data-choice='0']")
+      if (await answer.isVisible()) await answer.click({ timeout: 500 })
+      else if (!(await text.textContent())?.startsWith(words))
+        await page.locator("[data-panel]").click({ timeout: 500 })
+      await expect(text).toContainText(words, { timeout: 300 })
+    }).toPass({ intervals: [50], timeout: 30_000 })
+  await until("Har herr Mäkelä")
+  // The keeper is out on the deck, and the two who talk are in the sauna.
+  await expect
+    .poll(async () => (await viewOf(page)).fromKeeper)
+    .toBeGreaterThan(80)
+  await until("Pertti håller i skopan")
+  for (let looks = 0; looks < 8; looks++) {
+    const { fromKeeper, on } = await viewOf(page)
+    expect(on).toBe("pertti")
+    expect(fromKeeper).toBeGreaterThan(80)
+    await page.waitForTimeout(150)
+  }
+  await until("Räkna inte.")
+  expect((await viewOf(page)).on).toBe("pertti")
+})
 
 /** Whether something lies over the face of whoever is seen up close. */
 const hidesFace = (page: Page, selector: string) =>
