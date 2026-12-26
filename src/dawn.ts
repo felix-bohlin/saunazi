@@ -45,6 +45,7 @@ export const dawn = async (ctx: Ctx) => {
   story.heat(1)
   await story.radio(
     "Det här är Radiotjänst. Klockan är sex. Liljeholmsbron är stängd. God morgon, Stockholm.",
+    true,
   )
   await story.say(
     "kallfors",
@@ -355,7 +356,7 @@ export const dawn = async (ctx: Ctx) => {
       },
       {
         at: 4,
-        evidence: ["kallforsWords", "germanKiller"],
+        evidence: ["kallforsWords", "germanKiller", "elseMarieRuhig"],
         run: async () => {
           await story.say(
             "keeper",
