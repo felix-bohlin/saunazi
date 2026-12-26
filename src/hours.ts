@@ -113,6 +113,7 @@ export const ch1 = async (ctx: Ctx) => {
     scene.turn("left", ...all)
     await story.narrate(
       "Alla tittar på dig. Det har aldrig hänt på sex år, och du tycker inte om det.",
+      "everyone",
     )
     scene.turn("right", ...all)
   }
@@ -454,6 +455,7 @@ export const ch1 = async (ctx: Ctx) => {
         )
         await story.narrate(
           "De andra nickar, för det är enklast så. Bara Agda tittar ut mot däcket.",
+          "everyone",
         )
       },
       need: 1,
@@ -494,6 +496,7 @@ export const ch1 = async (ctx: Ctx) => {
   )
   await story.narrate(
     "Ingen säger något. Det enda som hörs är knäppandet från kaminen.",
+    "everyone",
   )
   story.sound("log", 0.6)
   await story.wait(1200)
@@ -598,6 +601,7 @@ export const ch2 = async (ctx: Ctx) => {
   )
   await story.narrate(
     "I sex år har du sagt herr och fru till dem. I natt säger du du, till alla utom direktören.",
+    "everyone",
   )
   await story.say(
     "keeper",
@@ -695,6 +699,7 @@ export const ch2 = async (ctx: Ctx) => {
           scene.turn("left", "kallfors", "vivi")
           await story.narrate(
             "Han säger inget mer. Men nu tittar alla på honom.",
+            "everyone",
           )
           scene.turn("right", "kallfors", "vivi")
         },
@@ -710,6 +715,7 @@ export const ch2 = async (ctx: Ctx) => {
           )
           await story.narrate(
             "Pertti säger ingenting, men det gör han ju sällan.",
+            "pertti",
           )
         },
       },
@@ -726,6 +732,7 @@ export const ch2 = async (ctx: Ctx) => {
           )
           await story.narrate(
             "Pertti tittar på stenarna, och Vivi tittar på dörren.",
+            "everyone",
           )
         },
       },
@@ -959,6 +966,7 @@ export const ch2 = async (ctx: Ctx) => {
   await story.wait(900)
   await story.narrate(
     "Pertti svarar inte. Hans fyra ord är slut för länge sedan. Men när det är riktigt varmt brukar han klämma fram ett femte.",
+    "pertti",
   )
   await story.thought(
     "Om det är riktigt varmt, ja. Då kanske han berättar sanningen.",
@@ -1040,6 +1048,7 @@ export const ch2 = async (ctx: Ctx) => {
   }
   await story.narrate(
     "Någon knackar på laven: långt, kort, långt, långt. Vivi tittar på sin egen hand som om den tillhörde någon annan.",
+    "vivi",
   )
   await story.say(
     "vivi",
@@ -1095,6 +1104,7 @@ export const ch2 = async (ctx: Ctx) => {
   scene.setPose("kullberg", "wipe")
   await story.narrate(
     "Kullberg torkar sig i pannan med handduken, och då prasslar det i den. Han trycker den snabbt mot magen igen.",
+    "kullberg",
   )
   scene.setPose("kullberg", "sit")
   story.gain("kullbergRustle")
@@ -1221,6 +1231,7 @@ export const ch3 = async (ctx: Ctx) => {
   await hideFace(scene, true)
   await story.narrate(
     "Vivi drar handduken över ansiktet. Alla tittar åt ett annat håll.",
+    "everyone",
   )
   void lookAway(scene, "right", "agda", "pertti", "kullberg")
   await story.deduce(
@@ -1244,7 +1255,10 @@ export const ch3 = async (ctx: Ctx) => {
     ["thoughtful", "sad"],
   )
   await story.say("pertti", "Cykel.", "sad")
-  await story.narrate("”Stackars Tommy”, säger Agda tyst för sig själv.")
+  await story.narrate(
+    "”Stackars Tommy”, säger Agda tyst för sig själv.",
+    "agda",
+  )
   story.music("night")
   await story.say("keeper", "Var fick du tag på dikten, Kullberg?", "stern")
   await story.testimony(
@@ -1447,6 +1461,7 @@ export const ch3 = async (ctx: Ctx) => {
   void story.walk("kullberg", floor(330))
   await story.narrate(
     "Kullberg bleknar. Han reser sig och går rakt ut i kylan utan handduk.",
+    "everyone",
   )
   const after = await story.choose(["Gå efter honom.", "Låt honom gå."])
   if (after === 0)
@@ -1466,9 +1481,13 @@ export const ch3 = async (ctx: Ctx) => {
       { arc: 16, s: 0.8 },
     )
   scene.setDoor(false)
-  await story.narrate("Vivi slänger ut handduken på däcket efter honom.")
+  await story.narrate(
+    "Vivi slänger ut handduken på däcket efter honom.",
+    "vivi",
+  )
   await story.narrate(
     "Direktör Kallfors ser efter honom och räknar något tyst för sig själv.",
+    "kallfors",
   )
   scene.remove("kullberg")
 }

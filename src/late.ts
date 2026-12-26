@@ -350,6 +350,7 @@ export const ch4 = async (ctx: Ctx) => {
   story.sound("click", 0.4)
   await story.narrate(
     "Någon i träskor kommer gående över däcket och räknar sina steg högt.",
+    "everyone",
   )
   await story.say("kallfors", "Badmästarn? Vem är det ni pratar med?", [
     "doubtful",
@@ -392,6 +393,7 @@ export const ch4 = async (ctx: Ctx) => {
     void leave()
     await story.narrate(
       "Kallfors tittar länge på termosen vid dina fötter. Sedan går han tillbaka och räknar stegen en gång till.",
+      "everyone",
     )
     await story.say("elseMarie", "Takk. Jeg er fortfarande ikke här.", [
       "warm",
@@ -407,6 +409,7 @@ export const ch4 = async (ctx: Ctx) => {
   }
   await story.narrate(
     "Du tar Kullberg under armen, och ni går tillbaka in i värmen.",
+    "everyone",
   )
   stage(ctx, {
     inside: true,
@@ -447,6 +450,7 @@ export const ch4 = async (ctx: Ctx) => {
     scene.turn("left", "agda")
     await story.narrate(
       "Du hör nyckeln vridas om. Agda tittar inte mot dörren, utan på dig.",
+      "agda",
     )
     scene.turn("right", "agda")
     await story.say("vivi", "Jag tror på henne. Och på dig.", ["stern", "warm"])
@@ -481,6 +485,7 @@ export const ch4 = async (ctx: Ctx) => {
   scene.setPose("kallfors", "lean")
   await story.narrate(
     "Kallfors lutar sig fram. Det är första gången i kväll som han ser intresserad ut.",
+    "kallfors",
   )
   await story.say(
     "kallfors",
@@ -491,6 +496,7 @@ export const ch4 = async (ctx: Ctx) => {
   scene.turn("left", "agda", "kallfors", "kullberg", "pertti", "vivi")
   await story.narrate(
     "Ingen säger något. Alla tittar på hinken och skopan, som om de skulle kunna svara.",
+    "everyone",
   )
   scene.focus(SPOT.bucket)
   await story.wait(1000)
@@ -617,6 +623,7 @@ export const ch5 = async (ctx: Ctx) => {
   await give(scene, "agda", "scarf", "pertti")
   await story.narrate(
     "Hon ger honom halsduken, och Pertti läser den som om det var en tidning.",
+    "pertti",
   )
   await story.closeup(
     scarf(0),
@@ -727,6 +734,7 @@ export const ch5 = async (ctx: Ctx) => {
   scene.flashBlue(SPOT.ladder.x + 54, 156, 2800)
   await story.narrate(
     "Långt ute på isen blinkar ett blått ljus till. Agda är nära att vinka.",
+    "everyone",
   )
   if (elseMarieLocked(story.flags))
     await story.say(
@@ -771,6 +779,7 @@ export const ch5 = async (ctx: Ctx) => {
     void leave()
     await story.narrate(
       "Han tittar på dig, på henne och på dig igen. Sedan går han, och för en gångs skull glömmer han att räkna stegen.",
+      "everyone",
     )
   } else {
     await story.say(
@@ -796,6 +805,7 @@ export const ch5 = async (ctx: Ctx) => {
     await story.walk("pertti", floor(SPOT.saunaDoor.x - 10), "stand", false)
     await story.narrate(
       "Dörren till bastun står på glänt, och Pertti och Vivi har hört alltihop. De ser på dig som om du hade lämnat ytterdörren öppen i januari.",
+      "everyone",
     )
     await story.thought(
       "Jag sa ju bara sanningen. Varför känns det som om jag har gjort något dumt?",
@@ -955,6 +965,7 @@ export const ch6 = async (ctx: Ctx) => {
         )
         await story.narrate(
           "Pertti slutar snarka. En stund senare börjar han igen, på riktigt.",
+          "pertti",
         )
       } else {
         await story.say("keeper", "Vi har kommit överens.", "stern")
@@ -991,6 +1002,7 @@ export const ch6 = async (ctx: Ctx) => {
         scene.hold("agda", "knitting")
         await story.narrate(
           "Hon går ut på isen längs kanten, där den bär, med termosen under armen. Ingen i bastun rör sig, men du hör att Agda har börjat sticka igen.",
+          "everyone",
         )
         await gone
       } else
