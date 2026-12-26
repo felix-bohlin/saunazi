@@ -446,6 +446,7 @@ export const ch1 = async (ctx: Ctx) => {
           "agda",
           "Tänk på däcket, lilla vän. Du skrapade det ju klockan nio.",
           ["thoughtful", "sly"],
+          "keeper",
         ),
       lost: async () => {
         await story.say(
@@ -580,6 +581,7 @@ export const ch2 = async (ctx: Ctx) => {
     "kullberg",
     "Att ni orkar sitta uppe så här sent, fru Wallin! Ni som är sextioåtta!",
     "happy",
+    "agda",
   )
   await story.say(
     "agda",
@@ -594,6 +596,7 @@ export const ch2 = async (ctx: Ctx) => {
     "agda",
     "Om du vill veta vad folk gjorde när det var mörkt får du fråga dem, lilla vän. Men lägg märke till vad de inte säger också.",
     ["thoughtful", "sly"],
+    "keeper",
   )
   await story.freeLook({ button: "Börja fråga" })
   await story.thought(
@@ -947,6 +950,7 @@ export const ch2 = async (ctx: Ctx) => {
           "agda",
           "Tänk på vad du hörde när det var mörkt, lilla vän. Vad var det som lät i bastun?",
           ["warm", "thoughtful"],
+          "keeper",
         ),
       lost: async () => {
         await story.say(
@@ -958,6 +962,7 @@ export const ch2 = async (ctx: Ctx) => {
           "agda",
           "Pertti säger att han var ensam, lilla vän. Men jag hörde att det var två som kastade på. Jag är gammal, men jag är inte döv.",
           ["thoughtful", "doubtful", "sly"],
+          "keeper",
         )
       },
     },
@@ -1260,7 +1265,12 @@ export const ch3 = async (ctx: Ctx) => {
     "agda",
   )
   story.music("night")
-  await story.say("keeper", "Var fick du tag på dikten, Kullberg?", "stern")
+  await story.say(
+    "keeper",
+    "Var fick du tag på dikten, Kullberg?",
+    "stern",
+    "kullberg",
+  )
   await story.testimony(
     "Pappret",
     [
@@ -1435,6 +1445,7 @@ export const ch3 = async (ctx: Ctx) => {
           "agda",
           "Vad var det han betalade dig för, lilla vän? Folk betalar sällan för ingenting.",
           ["thoughtful", "sly"],
+          "keeper",
         ),
       lost: async () => {
         await story.say(

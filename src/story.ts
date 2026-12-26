@@ -79,6 +79,7 @@ import {
   type Feelings,
   moodsOf,
 } from "./feelings.ts"
+import { type Listener, Talk } from "./facing.ts"
 import { headAt } from "./people.ts"
 import {
   restFor,
@@ -669,6 +670,7 @@ export class Story {
   /** What an open choice is about, when its options do not say. */
   private about = ""
   readonly said = new Said()
+  private readonly talk = new Talk()
   name = NOBODY
   observe: Partial<Record<Speaker, Observation[]>> = {}
   speed = 1
@@ -2297,8 +2299,11 @@ export class Story {
       $(this.root, "[data-dialog]").classList.toggle("is-sweating", turn.sweats)
       if (turn.sweats) this.bubble(who, SLIPS[who] ?? "Puh!")
       const { mutters } = statement
-      if (mutters && !turn.picking && !pressed.has(at))
+      if (mutters && !turn.picking && !pressed.has(at)) {
+        this.faceWhom(mutters.who, mutters.text, who)
         this.bubble(mutters.who, mutters.text)
+      }
+      this.faceWhom(who, text, "keeper")
       leadMusic(who)
       this.scene.speaker = who
       this.lookCloser(who)
@@ -3163,8 +3168,19 @@ export class Story {
     this.scene.closeUp = at === "gunde" || at === "everyone" ? null : at
   }
 
-  /** The face is not left out, so that nobody says anything without one. */
-  say(who: Faced, text: string, feelings: Feelings) {
+  /** Turns whoever speaks towards whom they speak to. */
+  private faceWhom(who: Speaker, text: string, to?: Listener) {
+    if (who === "gunde") return
+    const way = this.talk.say(who, text, this.scene.people(), to)
+    if (way) this.scene.turn(way, who)
+  }
+
+  /**
+   * The face is not left out, so that nobody says anything without one. Whom it
+   * is said to is only given where `Talk` would get it wrong.
+   */
+  say(who: Faced, text: string, feelings: Feelings, to?: Listener) {
+    this.faceWhom(who, text, to)
     sfx("pop", 0.4)
     return this.line(who, text, "line", undefined, {}, feelings)
   }
@@ -3217,6 +3233,7 @@ export class Story {
     }: Choosing = {},
   ) {
     this.unknow()
+    this.talk.answer()
     if (!keepLine) this.journal.add(`choice: ${options.join(" | ")}`)
     if (keepLine) this.stopTyping()
     else this.showPage(this.pages.length - 1)
@@ -3384,6 +3401,7 @@ export class Story {
     if (options.act) await chore(this.scene, options.act)
     else if (options.pose !== "stand") await this.wait(options.ms ?? 700)
     this.scene.setPose("keeper", "stand")
+    this.talk.answer()
   }
 
   /**
@@ -3824,6 +3842,7 @@ export class Story {
   }
 
   chapterCard(name: string, title: string, time: string) {
+    this.talk.end()
     return this.title([name, title, time], "Tryck för att börja", "chapter")
   }
 
