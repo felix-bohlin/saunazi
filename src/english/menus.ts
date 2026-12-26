@@ -236,7 +236,6 @@ export const MENUS: Record<string, string> = {
   Liten: "Small",
   Stor: "Large",
   Störst: "Largest",
-  "I bastun": "In the sauna",
   "Titta på {who}": "Look at {who}",
   Välj: "Choose",
   "Värme: {level} av {all}": "Heat: {level} of {all}",
