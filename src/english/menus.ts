@@ -325,6 +325,10 @@ export const MENUS: Record<string, string> = {
   "Isen på fjärden, med en mörk ränna av öppet vatten":
     "The ice on the bay, with a dark channel of open water",
   "Tommys runda glasögon, nära": "Tommy’s round glasses, up close",
+  "Agda på isen med sin blå lampa. En kungsfiskare flyger förbi månen, och en roddbåt full med folk är på väg över.":
+    "Agda on the ice with her blue lamp. A kingfisher flies past the moon, and a rowing boat full of people is on its way across.",
+  "Kallfors, illröd och skrikande i bara handduken. Hans skugga på väggen har officersmössa.":
+    "Kallfors, bright red and shouting in nothing but his towel. His shadow on the wall wears an officer’s cap.",
   stegen: "the ladder",
 
   // journal.ts

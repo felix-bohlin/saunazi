@@ -125,6 +125,12 @@ import { asksNotTo, isCounted, setCounted, Stats } from "./stats.ts"
 import { Steam } from "./steam.ts"
 import type { MoveKind, Run } from "./tape.ts"
 import {
+  unveiledPicture,
+  UNVEILING,
+  VEILING,
+  type Unveiled,
+} from "./unveiled.ts"
+import {
   PATIENCE,
   Testimony,
   type Aftermath,
@@ -405,6 +411,7 @@ export const MARKUP = `
     </div>
     <div class="ladles-touch" data-touch></div>
     <div class="ladles-ear" data-ear hidden></div>
+    <div class="ladles-unveiled" data-unveiled hidden></div>
     <div class="ladles-closeup" data-closeup hidden></div>
     <button class="ladles-tip" type="button" data-tip hidden></button>
   </main>
@@ -1866,6 +1873,34 @@ export class Story {
     const still = this.actOut(who)
     await this.cutIn(text, kind, who)
     still()
+  }
+
+  /**
+   * Someone turns out to be someone else, as large as the screen. It stays up
+   * behind what is said, until `veil`. The truth comes in quietly, and a liar
+   * does not.
+   */
+  async unveil(who: Unveiled) {
+    this.journal.add(`unveils ${who}`)
+    this.closeLine()
+    this.dropTip()
+    const box = $(this.root, "[data-unveiled]")
+    box.dataset.unveiled = who
+    box.innerHTML = unveiledPicture(who)
+    box.hidden = false
+    if (who === "agda") return this.stillness(UNVEILING)
+    slam()
+    this.buzz([35, 40, 90])
+    await this.wait(UNVEILING)
+  }
+
+  /** Goes back to the scene, while the story goes on. */
+  veil() {
+    const box = $(this.root, "[data-unveiled]")
+    box.dataset.unveiled = ""
+    void this.clockwork.wait(VEILING).then(() => {
+      if (!box.dataset.unveiled) box.hidden = true
+    })
   }
 
   /** Runs a face that shouts, until it is told to stop. */

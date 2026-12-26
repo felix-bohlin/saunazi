@@ -677,11 +677,14 @@ export const ch5 = async (ctx: Ctx) => {
     "sad",
   )
   await story.wait(700)
+  await story.unveil("agda")
   await story.say(
     "agda",
     "I år har jag hjälpt fyrtioåtta människor över fjärden. I natt kom elva till över, medan den där mannen höll på med stackars Tommy.",
     ["warm", "sad"],
   )
+  // It takes a question like that to make her a small old lady again.
+  story.veil()
   await story.say("keeper", "Är du ens åttioett år?", "doubtful")
   await story.say(
     "agda",

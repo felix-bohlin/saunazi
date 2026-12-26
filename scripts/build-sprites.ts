@@ -12,6 +12,7 @@ import { placeFrames } from "./art/places.ts"
 import { propFrames } from "./art/props.ts"
 import { sceneFrames } from "./art/scene.ts"
 import { traditionFrames } from "./art/traditions.ts"
+import { unveiled } from "./art/unveiled.ts"
 
 const out = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -36,6 +37,8 @@ writeFileSync(join(out, "sprites.json"), JSON.stringify(json))
 writeFileSync(join(out, "faces.png"), faceSheet().png())
 for (const [name, canvas] of Object.entries(closeups))
   writeFileSync(join(out, `closeup-${name}.png`), canvas.png())
+for (const [name, canvas] of Object.entries(unveiled))
+  writeFileSync(join(out, `unveiled-${name}.png`), canvas.png())
 for (const scale of [6, 16])
   writeFileSync(join(out, `icon-${32 * scale}.png`), appIcon(scale))
 console.log(`sprites: ${frames.length} frames, ${atlas.width}x${atlas.height}`)
