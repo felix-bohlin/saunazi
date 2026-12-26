@@ -168,6 +168,7 @@ export const arrange = (
     scene.addPrints(252, 288, { ...old, clog: true })
   }
   scene.setHotspot(null)
+  scene.closeUp = null
   scene.focus(null)
   scene.showTowel(null)
   scene.setHatch(false)

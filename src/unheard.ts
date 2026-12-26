@@ -22,11 +22,12 @@ export const unheard = async ({ scene, story }: Ctx) => {
     scene.turn("left", "pertti")
     await story.narrate(
       "Pertti tittar på stenarna och Vivi tittar på dörren. De har sett vad du gör med andras hemligheter.",
+      "everyone",
     )
   }
   await story.choose(["”Får jag kasta på?”"])
   await story.say("keeper", "Får jag kasta på?", "stern")
-  await story.narrate(HEARD[voices(story.flags)] ?? "")
+  await story.narrate(HEARD[voices(story.flags)] ?? "", "everyone")
   await story.say(
     "kallfors",
     "Man frågar först, och sedan rättar man sig efter svaret. För tre skopor borde det väl behövas minst tre som säger ja?",
@@ -39,10 +40,14 @@ export const unheard = async ({ scene, story }: Ctx) => {
     await story.say("kallfors", "Genug!", "angry")
     await story.wait(1200)
     await story.say("kallfors", "Det räcker, menar jag.", "uneasy")
-    await story.narrate("Alla hörde att det var tyska, men ingen säger något.")
+    await story.narrate(
+      "Alla hörde att det var tyska, men ingen säger något.",
+      "everyone",
+    )
   } else
     await story.narrate(
       "Skopan hänger på sin krok, och allt är i sin ordning. Det är nästan det värsta.",
+      "everyone",
     )
   story.heat(null)
   await story.thought(
@@ -241,6 +246,7 @@ export const accident = async (
   } else {
     await story.narrate(
       "Agda är borta. Omklädningsrummet står öppet, och två personer har gått ut på isen, sida vid sida. Hon ljög för Kallfors, och i gengäld släppte han Else-Marie.",
+      "everyone",
     )
   }
   scene.hold("kling", "pad")
@@ -259,6 +265,7 @@ export const accident = async (
     )
     await story.narrate(
       "Kallfors ler. Men han släpper inte pennan med blicken förrän Kling har skrivit klart.",
+      "kallfors",
     )
   } else {
     await story.say("keeper", "Det var en olycka.", "sad")
@@ -308,6 +315,7 @@ export const accident = async (
     await story.wait(1200)
     await story.narrate(
       "Det har ingen sagt till honom förut. Det tar en stund innan han förstår att det var ett svar.",
+      "kallfors",
     )
   } else {
     await story.say("keeper", "Tre skopor, inte fler.", "stern")
@@ -317,12 +325,14 @@ export const accident = async (
     scene.hold("keeper", null)
     await story.narrate(
       "Han klarar två. Den tredje kastar du själv, långsamt, och hela tiden ser du honom i ögonen.",
+      "kallfors",
     )
   }
   await goOut(ctx, "kallfors")
   story.sound("hiss")
   await story.narrate(
     "Träskorna klapprar i väg över däcket. Någonstans under pontonen väser Gunde. Han har inte glömt, och det har inte du heller.",
+    "everyone",
   )
   return finish(ctx, result, [
     {

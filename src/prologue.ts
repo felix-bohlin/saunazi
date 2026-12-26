@@ -520,6 +520,7 @@ export const prologue = (ctx: Ctx) => {
           await story.say("tommy", "Tommy räcker bra, det vet du.", "warm")
         await story.narrate(
           "Ingen annan här kallar dig vid namn. Tommy Empsson har gjort det varje torsdag i sex år.",
+          "tommy",
         )
         await story.closeup(
           bun(story.name),
@@ -669,11 +670,13 @@ export const prologue = (ctx: Ctx) => {
         await story.walk("pertti", { x: 250, y: FLOOR_Y }, "stand", true)
         await story.narrate(
           "Pertti Mäkelä är finländare och säger ungefär fyra ord om dagen. Du har börjat räkna dem.",
+          "pertti",
         )
         await story.say("pertti", "Halv tio. Släpp inte in någon.", "stern")
         await pay(scene, "pertti")
         await story.narrate(
           "Han trycker ett finskt femmarksmynt i handen på dig. Här i Sverige går det inte att handla för, och det ser han ut att veta.",
+          "everyone",
         )
         story.gain("mark")
         const why = await story.choose([
@@ -687,6 +690,7 @@ export const prologue = (ctx: Ctx) => {
         await story.walk("pertti", SPOT.perttiSeat, "sit")
         await story.narrate(
           "Så mycket har Pertti inte sagt sedan vinterkriget.",
+          "pertti",
         )
         await story.say(
           "tommy",
@@ -696,6 +700,7 @@ export const prologue = (ctx: Ctx) => {
         scene.hold("pertti", "ladle")
         await story.narrate(
           "Pertti håller i skopan så hårt att knogarna vitnar.",
+          "pertti",
         )
         await story.say("pertti", "Räkna inte.", "cold")
         story.gain("tommyCounts", true)
@@ -745,6 +750,7 @@ export const prologue = (ctx: Ctx) => {
         await story.wait(500)
         await story.narrate(
           "Vivi Stern sjunger på en nattklubb. Hon kommer alltid sist, och ser alltid ut att vara på väg därifrån.",
+          "vivi",
         )
         // She talks to the keeper over the head of the one who wrote it.
         scene.setPose("vivi", "stand", false)
@@ -1316,7 +1322,7 @@ export const prologue = (ctx: Ctx) => {
           "Backa, allihop! Ni också, badmästarn. Gå bort från däcket.",
           "angry",
         )
-        await story.narrate("Alla fem går rakt över spåren.")
+        await story.narrate("Alla fem går rakt över spåren.", "everyone")
         await story.say(
           "kallfors",
           "Det är en fruktansvärd olycka. Han tålde inte värmen, så han gick ut för att svalka sig och svimmade vid stegen. Sådant händer varje vinter.",
