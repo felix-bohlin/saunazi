@@ -47,7 +47,15 @@ Five characters lose their manner of speaking once each in the night, and shout 
 
 ## The size of the text
 
-The text of the night is large unless the player picks "Liten" under "Text i spelet" in the menu (`src/text-size.ts`). It sets the size of the root, so what belongs to the night is measured in `rem`. The start screens, the menu and the boxes opened from them look the same either way, so they are measured in `px`.
+The text of the night is large unless the player picks "Liten" or "Störst" under "Text i spelet" in the menu (`src/text-size.ts`). It sets the size of the root, so what belongs to the night is measured in `rem`. The start screens, the menu and the boxes opened from them look the same whatever is picked, so they are measured in `px`.
+
+Two fingers zoom in anywhere, so nothing may have `touch-action: none`. Use `pinch-zoom` for what is dragged, and `pan-y pinch-zoom` for what scrolls.
+
+## Without seeing or pointing
+
+- What is said, heard and shown is told to screen readers as it happens (`story.tell`, `src/aloud.ts`). Something new that is only seen has to be told there too.
+- What is tapped in the scene is there as buttons as well, which come up for those who tab to them. The focus goes along with the story for those who play from button to button (`src/reach.ts`).
+- With reduced motion on, nothing flashes, shakes or bounces.
 
 ## Saves and the log
 

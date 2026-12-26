@@ -1304,7 +1304,9 @@ test("heat shows who is lying, and too much of it drives them out", async ({
   await pour("Mycket vatten")
   await expect(page.locator(".dialog.is-sweating")).toBeVisible()
   // The box is only light while they talk, or a narration cannot be read.
-  const again = page.getByText("Vi tar ett varv till, lilla vän.")
+  const again = page.getByText("Vi tar ett varv till, lilla vän.", {
+    exact: true,
+  })
   const next = page.getByRole("button", { exact: true, name: "Nästa" })
   await expect(async () => {
     if (await next.isVisible()) await next.click({ timeout: 500 })

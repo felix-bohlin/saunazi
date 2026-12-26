@@ -36,7 +36,11 @@ export class Ladle {
       grip.classList.toggle("is-hard", this.lifted >= FAR)
     })
     grip.addEventListener("pointerup", () => this.release())
-    grip.addEventListener("pointercancel", () => this.release())
+    // The finger turned out to be one of two that zoom.
+    grip.addEventListener("pointercancel", () => {
+      this.lifted = 0
+      this.release()
+    })
     view.append(grip)
   }
 
