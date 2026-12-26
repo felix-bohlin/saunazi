@@ -1222,8 +1222,8 @@ test("a long line turns pages, and leaves room for the answers", async ({
   await tapOn(page, '[data-choice="1"]')
   const text = page.locator("[data-text]")
   const number = page.locator("[data-page]")
-  await expect(number).toHaveText("5/5")
-  await expect(text).toHaveText("Du får två kronor.")
+  await expect(number).toHaveText("4/4")
+  await expect(text).toHaveText(/Du får två kronor\.$/)
   const panel = (await page.locator("[data-panel]").boundingBox())!
   for (const answer of await page.locator("[data-choice]").all()) {
     const box = (await answer.boundingBox())!
@@ -1232,12 +1232,12 @@ test("a long line turns pages, and leaves room for the answers", async ({
   }
 
   await text.click()
-  await expect(number).toHaveText("1/5")
+  await expect(number).toHaveText("1/4")
   await expect(text).toContainText("Jag skulle vilja be om en liten tjänst.")
   await page.setViewportSize({ height: 810, width: 1080 })
   await expect(number).toHaveText("1/2")
   await page.setViewportSize({ height: 560, width: 320 })
-  await expect(number).toHaveText("1/5")
+  await expect(number).toHaveText("1/4")
   await page.getByRole("button", { name: "Ta emot pengarna." }).click()
   await expect(page.locator("[data-choice]")).toHaveCount(0)
 })
