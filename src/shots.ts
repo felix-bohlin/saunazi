@@ -71,7 +71,7 @@ const TRUTH: Record<
     run: async ({ wait }) => {
       await wait(900)
       for (const ms of [500, 500]) {
-        scene.flashBlue(SPOT.agdaCorner.x - 3, 137, ms, 1.6)
+        scene.flashBlue(SPOT.agdaCorner.x - 3, 137, ms, 2)
         story.sound("click", 0.3)
         await wait(ms * 2)
       }
@@ -224,7 +224,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
     blueLamp: () => ({
       run: async ({ wait, walk }) => {
         await wait(900)
-        scene.flashBlue(SPOT.agdaCorner.x - 3, 137, 4600, 1.6)
+        scene.flashBlue(SPOT.agdaCorner.x - 3, 137, 4600, 2)
         story.sound("click", 0.3)
         await wait(1400)
         scene.turn("left", "keeper")

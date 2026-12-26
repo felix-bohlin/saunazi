@@ -201,17 +201,17 @@ const REGULARS: { lines: Remark[]; names: string[] }[] = [
     lines: [
       {
         feeling: "uneasy",
-        text: "Snälla, ge oss inga fler pipande leksaker.",
+        text: "Snälla, ge oss inga fler gnissliga leksaker.",
         who: "tommy",
       },
       {
         feeling: "tired",
-        text: "Den förra piper än, lilla vän.",
+        text: "Den förra gnisslar än, lilla vän.",
         who: "agda",
       },
       {
         feeling: ["angry", "stern"],
-        text: "Hundra elva pip bara i går. Jag räknade.",
+        text: "Hundra elva gnissel bara i går. Jag räknade.",
         who: "kallfors",
       },
     ],

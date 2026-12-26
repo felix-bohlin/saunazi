@@ -8,7 +8,6 @@ import type { Cast } from "./scene.ts"
  */
 export const SHOUTS = {
   tommy: "shock",
-  elseMarie: "tears",
   kallfors: "rage",
   pertti: "eureka",
   vivi: "overheated",
