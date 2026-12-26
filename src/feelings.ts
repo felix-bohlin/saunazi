@@ -54,7 +54,7 @@ export const FACED = [
 
 export type Faced = (typeof FACED)[number]
 
-export const FACE = 16
+export const FACE = 28
 
 /** Where a face is on the sheet. */
 export const faceAt = (who: Faced, feeling: Feeling, shape: Shape) => ({

@@ -5,6 +5,7 @@ import { drawFace } from "../../scripts/art/faces.ts"
 import { ENGLISH } from "../../src/english/index.ts"
 import {
   FACED,
+  type Faced,
   type Feeling,
   FEELINGS,
   moodsOf,
@@ -20,7 +21,7 @@ const textsOf = (node: ts.Expression): string[] =>
       ? [...textsOf(node.whenTrue), ...textsOf(node.whenFalse)]
       : []
 
-const seen = (who: string, feeling: Feeling, shape: "open" | "rest") =>
+const seen = (who: Faced, feeling: Feeling, shape: "open" | "rest") =>
   Buffer.from(drawFace(who, feeling, shape).data).toString("base64")
 
 /** Every line that is said with more than one face, and how many it has. */
@@ -102,9 +103,9 @@ describe("a face beside a line", () => {
           (shape) => drawFace(who, feeling, shape),
         )
         // Only what is below the nose moves.
-        const { height, width } = rest!
+        const { width } = rest!
         const above = (face: typeof rest) =>
-          Buffer.from(face!.data.subarray(0, width * (height - 7) * 4))
+          Buffer.from(face!.data.subarray(0, width * 16 * 4))
         expect(above(half).equals(above(rest)), `${who} ${feeling}`).toBe(true)
         expect(above(open).equals(above(rest)), `${who} ${feeling}`).toBe(true)
       }
