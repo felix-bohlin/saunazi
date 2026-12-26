@@ -1094,6 +1094,14 @@ export class LadlesScene extends Phaser.Scene {
     if (actor) actor.shaken = seconds
   }
 
+  /** Everyone on the set, with those who walk where they are going. */
+  people() {
+    return [...this.actors.values()].map(({ destination, look }) => ({
+      id: look,
+      x: destination.x,
+    }))
+  }
+
   position(id: Cast) {
     const actor = this.actors.get(id)
     return actor ? { x: actor.x, y: actor.y } : null

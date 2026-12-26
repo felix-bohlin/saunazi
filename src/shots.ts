@@ -349,8 +349,10 @@ export const scenesFor = (ctx: Ctx): Scenes => {
         await wait(500)
         await say("keeper", "Får jag kasta på?")
         for (const who of ["pertti", "vivi", "kullberg", "agda"] as const)
-          if (stands[who]) await say(who, "Kasta på.")
-          else scene.setPose(who, who === "pertti" ? "sit" : "down")
+          if (stands[who]) {
+            scene.turn("left", who)
+            await say(who, "Kasta på.")
+          } else scene.setPose(who, who === "pertti" ? "sit" : "down")
         await wait(900)
         await say("keeper", "…")
       },
