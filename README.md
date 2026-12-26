@@ -37,7 +37,9 @@ The game follows the browser the first time: Swedish for Swedish browsers, Engli
 
 ## Faces
 
-Everything that is said comes with a face, or with one for each part of the line: `story.say("agda", "Tre skopor, inte fler,‖ lilla vän.", ["calm", "surprised"])`. The parts are what is between the silences of a line (`‖`), or its sentences if it has none, and the last face stays. The English has to have as many parts, which a test looks after. `src/feelings.ts` lists the feelings, `scripts/art/faces.ts` draws them, and `src/portrait.ts` moves the mouth to the letters.
+Everything that is said comes with a face, or with one for each part of the line: `story.say("agda", "Tre skopor, inte fler,‖ lilla vän.", ["calm", "surprised"])`. The parts are what is between the silences of a line (`‖`), or its sentences if it has none, and the last face stays. The English has to have as many parts, which a test looks after. `src/feelings.ts` lists the feelings, `scripts/art/faces.ts` draws them, and `src/portrait.ts` moves the mouth to the words.
+
+Only the mouth and the chin move while someone talks, and no faster than an eye can follow. A head that leans in or jumps does so by whole pixels within its frame, since a picture that is turned, stretched or moved by less gets smeared.
 
 In a testimony no face may tell who lies, so the nervous ones are not allowed there. The sweat is for that.
 

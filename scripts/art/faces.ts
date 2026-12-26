@@ -35,8 +35,8 @@ type Mien = Omit<Part, "draw"> & {
   cheeks?: (pen: Pen) => void
   eyes: (pen: Pen) => void
   mouth: (pen: Pen, shape: "half" | "open" | "rest") => void
-  /** How far the head goes up with an open mouth. */
-  nod?: number
+  /** Whether they barely open their mouth, so that the chin stays up. */
+  mumbles?: boolean
 }
 
 const FLUSH = "#e8402a"
@@ -73,8 +73,9 @@ const talk = (
   { dots, rect }: Pen,
   kit: Kit,
   shape: "half" | "open",
-  { teeth = false, w = 3, x = 4 }: { teeth?: boolean; w?: number; x?: number },
+  { teeth = false, w = 3 }: { teeth?: boolean; w?: number } = {},
 ) => {
+  const x = 4
   const y = lipLine(kit)
   if (kit.walrus) {
     rect(5, y, 2, shape === "open" ? 2 : 1, MOUTH)
@@ -95,6 +96,12 @@ const talk = (
   rect(x, y, w, 2, INK)
   if (teeth) rect(x + 1, y, w - 2, 1, P.white)
   rect(x + 1, y + 1, Math.max(1, w - 2), 1, MOUTH)
+}
+
+/** A mouth that is hardly opened. */
+const mumble = (pen: Pen, kit: Kit, shape: "half" | "open") => {
+  if (shape === "open") talk(pen, kit, "half")
+  else if (!kit.walrus) pen.rect(5, lipLine(kit), 2, 1, kit.lips)
 }
 
 /** How high brows go: up to the edge of a hat, or further without one. */
@@ -127,11 +134,10 @@ const MIENS: Record<Feeling, (kit: Kit) => Mien> = {
     mouth: (pen, shape) => {
       if (shape !== "rest") return talk(pen, kit, shape, { teeth: true, w: 5 })
       if (kit.walrus) return pen.rect(4, 6, 4, 1, MOUTH)
-      pen.rect(4, 5, 4, 1, kit.lips)
-      pen.dots(kit.lips, [3, 6], [8, 6])
+      pen.rect(4, 5, 3, 1, kit.lips)
+      pen.dots(kit.lips, [3, 6])
     },
     neck: true,
-    nod: 1,
     skin: (row, color) => mix(color, FLUSH, row > 2 ? 0.14 : 0.06),
     whiskers: 1,
   }),
@@ -156,7 +162,7 @@ const MIENS: Record<Feeling, (kit: Kit) => Mien> = {
       if (kit.lips !== INK) pen.dots(INK, [2, 2])
     },
     mouth: (pen, shape) => {
-      if (shape !== "rest") talk(pen, kit, shape, { w: 3 })
+      if (shape !== "rest") talk(pen, kit, shape)
       else if (!kit.walrus) pen.rect(5, 5, 2, 1, soft(kit))
     },
   }),
@@ -179,11 +185,12 @@ const MIENS: Record<Feeling, (kit: Kit) => Mien> = {
       pen.dots(INK, [4, 3], [7, 3])
     },
     mouth: (pen, shape) => {
-      if (shape !== "rest") return talk(pen, kit, "half", { w: 3 })
+      if (shape !== "rest") return mumble(pen, kit, shape)
       if (kit.walrus) return
       pen.rect(4, 5, 3, 1, kit.lips)
       pen.dots(kit.lips, [7, 4])
     },
+    mumbles: true,
     skin: (row, color) => mix(color, "#2c2848", row < 5 ? 0.42 : 0.14),
   }),
 
@@ -204,7 +211,7 @@ const MIENS: Record<Feeling, (kit: Kit) => Mien> = {
       pen.dots(INK, [4, 3], [7, 3])
     },
     mouth: (pen, shape) => {
-      if (shape !== "rest") return talk(pen, kit, shape, { w: 3, x: 5 })
+      if (shape !== "rest") return talk(pen, kit, shape)
       if (!kit.walrus) pen.dots(soft(kit), [4, 6], [5, 5], [6, 5], [7, 5])
     },
     tall: 1,
@@ -236,12 +243,10 @@ const MIENS: Record<Feeling, (kit: Kit) => Mien> = {
       if (kit.walrus) return pen.rect(4, 6, 4, shape === "open" ? 2 : 1, MOUTH)
       pen.rect(3, 5, 5, 1, kit.lips)
       pen.rect(4, 5, 3, 1, P.white)
-      pen.dots(kit.lips, [8, 4])
       pen.rect(4, 6, 3, 1, shape === "rest" ? kit.lips : MOUTH)
       if (shape === "open") pen.rect(4, 7, 3, 1, kit.lips)
     },
     neck: true,
-    nod: 1,
     whiskers: -1,
   }),
 
@@ -262,9 +267,10 @@ const MIENS: Record<Feeling, (kit: Kit) => Mien> = {
       pen.dots(kit.look.skin[0], [3, 2])
     },
     mouth: (pen, shape) => {
-      if (shape !== "rest") return talk(pen, kit, "half", { w: 2, x: 5 })
-      if (!kit.walrus) pen.dots(soft(kit), [4, 6], [5, 5], [6, 5], [7, 6])
+      if (shape !== "rest") return mumble(pen, kit, shape)
+      if (!kit.walrus) pen.dots(soft(kit), [3, 6], [4, 5], [5, 5], [6, 6])
     },
+    mumbles: true,
     whiskers: 1,
   }),
 
@@ -318,9 +324,10 @@ const MIENS: Record<Feeling, (kit: Kit) => Mien> = {
       pen.dots(INK, [2, 3], [6, 3])
     },
     mouth: (pen, shape) => {
-      if (shape !== "rest") return talk(pen, kit, "half", { w: 2, x: 5 })
+      if (shape !== "rest") return mumble(pen, kit, shape)
       if (!kit.walrus) pen.dots(soft(kit), [4, 5], [5, 6], [6, 6], [7, 5])
     },
+    mumbles: true,
   }),
 
   sly: (kit) => ({
@@ -338,10 +345,10 @@ const MIENS: Record<Feeling, (kit: Kit) => Mien> = {
       pen.dots(INK, [6, 3], [7, 2], [8, 3])
     },
     mouth: (pen, shape) => {
-      if (shape !== "rest") return talk(pen, kit, shape, { w: 3, x: 5 })
+      if (shape !== "rest") return talk(pen, kit, shape)
       if (kit.walrus) return
-      pen.rect(4, 5, 4, 1, kit.lips)
-      pen.dots(kit.lips, [3, 4], [8, 4])
+      pen.rect(4, 5, 3, 1, kit.lips)
+      pen.dots(kit.lips, [3, 4], [7, 4])
     },
     tall: 1,
     whiskers: -1,
@@ -361,10 +368,10 @@ const MIENS: Record<Feeling, (kit: Kit) => Mien> = {
     dy: -1,
     eyes: (pen) => lidded(pen, kit, 1),
     mouth: (pen, shape) => {
-      if (shape !== "rest") return talk(pen, kit, shape, { w: 3, x: 5 })
+      if (shape !== "rest") return talk(pen, kit, shape)
       if (kit.walrus) return
-      pen.rect(4, 5, 4, 1, kit.lips)
-      pen.dots(kit.lips, [8, 4])
+      pen.rect(3, 5, 4, 1, kit.lips)
+      pen.dots(kit.lips, [7, 4])
     },
     neck: true,
     whiskers: -1,
@@ -391,7 +398,7 @@ const MIENS: Record<Feeling, (kit: Kit) => Mien> = {
     },
     mouth: (pen, shape) => {
       if (shape !== "rest") return talk(pen, kit, shape, { w: 4 })
-      if (!kit.walrus) pen.rect(4, 5, 4, 1, kit.lips)
+      if (!kit.walrus) pen.rect(4, 5, 3, 1, kit.lips)
     },
   }),
 
@@ -410,7 +417,7 @@ const MIENS: Record<Feeling, (kit: Kit) => Mien> = {
     },
     hop: 1,
     mouth: (pen, shape) => {
-      if (shape !== "rest") return talk(pen, kit, shape, { w: 3 })
+      if (shape !== "rest") return talk(pen, kit, shape)
       if (kit.walrus) return pen.rect(5, 6, 2, 1, MOUTH)
       pen.rect(5, 5, 2, 2, kit.lips)
       if (kit.lips !== INK) pen.dots(MOUTH, [5, 6])
@@ -431,9 +438,10 @@ const MIENS: Record<Feeling, (kit: Kit) => Mien> = {
       whites(pen, kit, 1, 0)
     },
     mouth: (pen, shape) => {
-      if (shape !== "rest") return talk(pen, kit, "half", { w: 2, x: 5 })
+      if (shape !== "rest") return mumble(pen, kit, shape)
       if (!kit.walrus) pen.dots(soft(kit), [5, 6], [6, 5], [7, 5])
     },
+    mumbles: true,
     tall: 1,
   }),
 
@@ -454,9 +462,10 @@ const MIENS: Record<Feeling, (kit: Kit) => Mien> = {
     dy: 1,
     eyes: (pen) => lidded(pen, kit, 0),
     mouth: (pen, shape) => {
-      if (shape !== "rest") return talk(pen, kit, "half", { w: 2, x: 5 })
+      if (shape !== "rest") return mumble(pen, kit, shape)
       if (!kit.walrus) pen.rect(4, 6, 3, 1, soft(kit))
     },
+    mumbles: true,
     skin: (_, color) => mix(color, "#a9aab2", 0.25),
     whiskers: 1,
   }),
@@ -474,9 +483,8 @@ const MIENS: Record<Feeling, (kit: Kit) => Mien> = {
     // Looks at anything but you.
     eyes: (pen) => whites(pen, kit, 0, 1),
     mouth: (pen, shape) => {
-      if (shape !== "rest") return talk(pen, kit, shape, { w: 3 })
-      if (!kit.walrus)
-        pen.dots(soft(kit), [3, 6], [4, 5], [5, 6], [6, 5], [7, 6])
+      if (shape !== "rest") return talk(pen, kit, shape)
+      if (!kit.walrus) pen.dots(soft(kit), [3, 6], [4, 5], [5, 6], [6, 5])
     },
     over: ({ dots }) => dots(SWEAT, [1, 1], [1, 2]),
     tall: 1,
@@ -509,11 +517,15 @@ const MIENS: Record<Feeling, (kit: Kit) => Mien> = {
 /** Someone's head and hat in a square, as it is beside a line. */
 export const drawFace = (name: string, feeling: Feeling, shape: Shape) => {
   const kit = kitFor(name)
-  const { brows, cheeks, eyes, mouth, nod, ...part } = MIENS[feeling](kit)
-  const open = shape === "open"
+  const { brows, cheeks, eyes, mouth, mumbles, ...part } = MIENS[feeling](kit)
+  const chin = part.chin ?? 0
   const drawn = compose(kit, {
+    // Whiskers would flap with the chin.
+    whiskers: part.hop ? -1 : chin ? 1 : 0,
     ...part,
-    chin: (part.chin ?? 0) + (open ? 1 : 0),
+    // Nothing else moves with the mouth. A head that nods to every vowel looks
+    // like it has come loose.
+    chin: chin + (shape === "open" && !mumbles ? 1 : 0),
     draw: (pen) => {
       if (shape === "blink") shutEyes(pen, kit)
       else eyes(pen)
@@ -524,7 +536,6 @@ export const drawFace = (name: string, feeling: Feeling, shape: Shape) => {
       pen.dots(mix(kit.look.hair ?? INK, INK, 0.55), ...at)
       mouth(pen, shape === "blink" ? "rest" : shape)
     },
-    dy: (part.dy ?? 0) - (open ? (nod ?? 0) : 0),
   })
   return drawn.crop(WINDOW.x, WINDOW.y, FACE, FACE)
 }

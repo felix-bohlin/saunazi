@@ -8,7 +8,8 @@ import {
   type Feeling,
   FEELINGS,
   moodsOf,
-  mouthOf,
+  mouthAfter,
+  type Shape,
   partsOf,
 } from "../../src/feelings.ts"
 
@@ -87,14 +88,26 @@ describe("a face beside a line", () => {
     expect(crowded).toEqual([])
   })
 
-  it("moves its mouth to the letters", () => {
-    expect([..."Ja, å"].map(mouthOf)).toEqual([
-      "half",
-      "open",
-      "rest",
-      "rest",
-      "open",
-    ])
+  it("opens its mouth for a vowel, and closes it before the next", () => {
+    const parts = ["Tre sk", "opor, ", "inte f", "ler. Å", "t mig"]
+    let shape: Shape = "rest"
+    const shapes = parts.map((part) => (shape = mouthAfter(shape, part)))
+    expect(shapes).toEqual(["half", "open", "half", "open", "half"])
+  })
+
+  it("keeps its head still while it talks", () => {
+    for (const who of FACED)
+      for (const feeling of FEELINGS) {
+        const [rest, half, open] = (["rest", "half", "open"] as const).map(
+          (shape) => drawFace(who, feeling, shape),
+        )
+        // Only what is below the nose moves.
+        const { height, width } = rest!
+        const above = (face: typeof rest) =>
+          Buffer.from(face!.data.subarray(0, width * (height - 7) * 4))
+        expect(above(half).equals(above(rest)), `${who} ${feeling}`).toBe(true)
+        expect(above(open).equals(above(rest)), `${who} ${feeling}`).toBe(true)
+      }
   })
 
   it("looks different for everything someone can feel", () => {
