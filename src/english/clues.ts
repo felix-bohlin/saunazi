@@ -259,7 +259,7 @@ export const CLUES: Record<string, string> = {
     "Agda’s scarf is written in Morse: “11 OVER”. Eleven people got across the bay tonight.",
   "Halsduken är morse": "The scarf is Morse code",
   "Agda är Eisvogel. Det var henne mannen vid stegen letade efter, men det var Tommy som svarade.":
-    "Agda is Eisvogel. She was the one the man at the ladder was looking for, but it was Tommy who answered.",
+    "Agda is Eisvogel. She was the one the man by the ladder was looking for, but it was Tommy who answered.",
   "Agda är Eisvogel": "Agda is Eisvogel",
   "Agda stickar i korta och långa. En rät maska är kort och en avig är lång, precis som när Pertti kastar på.":
     "Agda knits in shorts and longs. A knit stitch is short and a purl stitch is long, just like when Pertti throws water.",

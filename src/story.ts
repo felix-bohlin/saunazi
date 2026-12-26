@@ -2532,19 +2532,31 @@ export class Story {
    */
   private async relive(all: Moment[]) {
     const dark = $(this.root, "[data-dark]").dataset.dark as Dark | undefined
+    // Only what the clock and the date say goes back, not the night itself.
+    const clock = $(this.root, "[data-clock]")
+    const date = $(this.root, "[data-date]")
+    const now = { clock: clock.textContent, date: date.textContent }
     this.journal.add("the dark, as it was")
     this.dark("black")
+    date.textContent = t(THURSDAY)
     await this.wait(500)
     for (const moment of all) {
+      const heard = this.fill(ROWS[moment.id] ?? ENTRIES[moment.id].title)
+      const [time] = /^\d\d:\d\d/.exec(heard) ?? []
+      if (time) clock.textContent = time
       // A night that is being caught up with has no time to listen.
       if (!this.clockwork.virtual) void this.echo(moment)
-      await this.caption(
-        `${this.fill(ROWS[moment.id] ?? ENTRIES[moment.id].title)} · ${this.nameOf(moment.who, "line")}`,
+      this.journal.add(`dark: ${moment.id} was ${moment.who}`)
+      await this.captioned(
+        `${heard} · ${this.nameOf(moment.who, "line")}`,
         null,
         1500,
+        "sound",
       )
     }
     await this.wait(400)
+    clock.textContent = now.clock
+    date.textContent = now.date
     this.dark(dark ?? "none")
   }
 
@@ -3134,10 +3146,20 @@ export class Story {
 
   async caption(text: string, at: Point | null, ms = 2400, kind = "sound") {
     this.journal.add(`${kind}: ${text}`)
-    this.said.add({ kind: "sound", text: this.fill(text), who: null })
+    await this.captioned(this.fill(text), at, ms, kind)
+  }
+
+  /** A caption whose words are in the player's language already. */
+  private async captioned(
+    shown: string,
+    at: Point | null,
+    ms: number,
+    kind: string,
+  ) {
+    this.said.add({ kind: "sound", text: shown, who: null })
     for (const old of this.captions) old.element.classList.add("is-gone")
     const element = html(`<div class="caption" data-kind="${kind}"></div>`)
-    element.textContent = this.fill(text)
+    element.textContent = shown
     element.style.setProperty("--letters", `${element.textContent.length}`)
     if (!at) {
       element.style.left = "50%"
@@ -3147,7 +3169,7 @@ export class Story {
     const caption = { at, element }
     this.captions.push(caption)
     this.frameUpdate()
-    await this.wait(Math.max(ms, glance(this.fill(text))))
+    await this.wait(Math.max(ms, glance(shown)))
     element.classList.add("is-gone")
     void this.clockwork.wait(600).then(() => {
       element.remove()

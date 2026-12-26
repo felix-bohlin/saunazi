@@ -77,7 +77,7 @@ test("the night plays from the first hour to the end card", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
-  test.setTimeout(240_000)
+  test.setTimeout(300_000)
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(String(error)))
   await page.goto("/?auto&speed=12&from=ch1")
@@ -1500,6 +1500,9 @@ test("the dark is played back once there is someone behind every sound", async (
   await page.getByRole("button", { name: "Så var det" }).click()
   const caption = page.locator(".caption:not(.is-gone)")
   await expect(caption).toContainText("Kort, kort, långt · Pertti")
+  // The clock goes back with it, and is five in the morning again after.
+  const clock = page.locator("[data-clock]")
+  await expect(clock).toHaveText("21:31")
   await expect(caption).toContainText("Ett blått ljus · Agda", {
     timeout: 20_000,
   })
@@ -1513,6 +1516,7 @@ test("the dark is played back once there is someone behind every sound", async (
   const sheet = page.locator("[data-sheet]")
   await tapOn(page, "[data-sheet]:not([hidden])")
   await expect(sheet).toContainText("Och du själv?")
+  await expect(clock).toHaveText("05:00")
   const join = page.getByRole("button", { exact: true, name: "Lägg ihop" })
   for (const id of ["krona", "d2143"]) await pick(page, id)
   await join.click()

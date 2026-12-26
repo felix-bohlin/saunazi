@@ -846,8 +846,8 @@ export const STORY: Record<string, string> = {
     "Agda has rope burns on both palms. You get those from hauling a boat.",
   "Det här är Radiotjänst. Klockan är tre. Ångaren Birgitta har kommit loss, och klockan sex stängs Liljeholmsbron så att trafiken kan komma i gång igen.":
     "This is Radiotjänst. It is three o’clock. The steamer Birgitta has broken free, and at six the Liljeholm bridge will close so that traffic can resume.",
-  "Mannen vid stegen letade efter Eisvogel, en stammis som svarar något om tre skopor. Det gjorde ju Tommy varje torsdag.":
-    "The man by the ladder was looking for Eisvogel, a regular who answers something about three ladles. And that is what Tommy did every Thursday.",
+  "Mannen vid stegen letade efter Eisvogel, en stammis som svarar något om tre skopor. Och det var Tommy han tog.":
+    "The man by the ladder was looking for Eisvogel, a regular who answers something about three ladles. And it was Tommy he took.",
   "Varför trodde mannen att Tommy var Eisvogel? Välj två ledtrådar.":
     "Why did the man think that Tommy was Eisvogel? Choose two clues.",
   "Vem frågar ”Får jag kasta på?” varje torsdag, och vad brukar Tommy svara?":
@@ -1527,17 +1527,17 @@ export const STORY: Record<string, string> = {
     "Well, dear. Tell me what you think of me. If you are right, I won’t deny it.",
   "Vem är Eisvogel? Välj två ledtrådar.": "Who is Eisvogel? Choose two clues.",
   "Mannen vid stegen letade efter den som brukar få frågan och ge svaret. Vems fråga och svar var det från början?":
-    "The man at the ladder was looking for whoever is usually asked the question and gives the answer. Whose question and answer were they to begin with?",
+    "The man by the ladder was looking for whoever is usually asked the question and gives the answer. Whose question and answer were they to begin with?",
   "Hon har en ny ålder åt var och en som frågar. Det är konstigt, men det säger inte vem mannen letade efter.":
     "She has a new age for everyone who asks. That is odd, but it doesn’t say who the man was looking for.",
   "Hon håller ögonen på isen. Det säger att hon väntar på någon, men inte vem mannen letade efter.":
     "She keeps her eyes on the ice. That says she is waiting for someone, but not who the man was looking for.",
   "Hon var vid stegen före åtta. Det säger att hon har ärenden där, men inte vem mannen letade efter.":
-    "She was at the ladder before eight. That says she has business there, but not who the man was looking for.",
+    "She was by the ladder before eight. That says she has business there, but not who the man was looking for.",
   "Hon har dragit en båt i natt. Det säger vad hon gör, men inte vem mannen letade efter.":
     "She has hauled a boat tonight. That says what she does, but not who the man was looking for.",
   "Det var dig han letade efter vid stegen. Det är du som är Eisvogel.":
-    "It was you he was looking for at the ladder. You are Eisvogel.",
+    "It was you he was looking for by the ladder. You are Eisvogel.",
   "Men du hörde mer i mörkret än du har sagt till någon. Var var jag då?":
     "But you heard more in the dark than you have told anyone. Where was I then?",
   "Det lyste blått här ute vid hörnet. Det var din lampa.":

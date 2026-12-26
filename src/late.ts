@@ -525,7 +525,7 @@ export const ch5 = async (ctx: Ctx) => {
     true,
   )
   await story.thought(
-    "Mannen vid stegen letade efter Eisvogel, en stammis som svarar något om tre skopor. Det gjorde ju Tommy varje torsdag.",
+    "Mannen vid stegen letade efter Eisvogel, en stammis som svarar något om tre skopor. Och det var Tommy han tog.",
   )
   await story.deduce(
     "Varför trodde mannen att Tommy var Eisvogel? Välj två ledtrådar.",
