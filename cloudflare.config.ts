@@ -31,5 +31,9 @@ export default defineConfig((ctx) => ({
     },
     name: "saunazi",
     observability: { enabled: true },
+    // Only bastumord.com is open, since the blocking of AI crawlers is set
+    // there. Without these lines a deploy would open the workers.dev address.
+    previewUrls: false,
+    workersDev: false,
   },
 }))
