@@ -135,6 +135,10 @@ describe("a night", () => {
     expect([...new Set(turned)]).toEqual([])
   })
 
+  it("has no face give a lie away while the player looks for it", () => {
+    expect([...new Set(played.flatMap(({ nervous }) => nervous))]).toEqual([])
+  })
+
   it.each(CROSSROADS)("can go back to %s and end again", async (at) => {
     const { endings, told } = await play(new StandIn(dice(1), [at]))
     const again = at === "dark" ? "prologue" : at

@@ -383,7 +383,7 @@ test("scenes show what happened before the end card tells it", async ({
   await expect(slug).toHaveText("Senare samma dag, hos Söderpolisen", {
     timeout: 30_000,
   })
-  await expect(slug).toHaveText("Tre dagar senare, på Centralen", {
+  await expect(slug).toHaveText("Några dagar senare, på Centralen", {
     timeout: 15_000,
   })
   await page.getByRole("button", { name: /Hoppa över/ }).click()
@@ -406,7 +406,7 @@ for (const [heading, flags, picks, scenes] of [
     ["till konstapel Kling", "Säg ingenting om Agda", "Berätta om kronan"],
     [
       "Senare samma dag, hos Söderpolisen",
-      "Tre dagar senare, på Centralen",
+      "Några dagar senare, på Centralen",
       "Senare samma kväll, ute på däcket",
       "Senare samma kväll, på laven",
     ],
@@ -442,7 +442,7 @@ for (const [heading, flags, picks, scenes] of [
     "hold",
     ["till konstapel Kling", "Berätta om Agda", "Säg ingenting"],
     [
-      "Tre dagar senare, på Centralen",
+      "Några dagar senare, på Centralen",
       "Senare samma kväll, vid Agdas låda",
       "Senare samma kväll, vid loggboken",
     ],
@@ -1446,6 +1446,23 @@ test("the picture of who was where says all it shows", async ({
   await expect(told).toContainText("Stegen, det är här")
   await expect(place("ladder")).toBeFocused()
   await expect(place("ladder")).toHaveAttribute("aria-label", /det är här$/)
+})
+
+test("the keeper's own part in the dark is left for the player to say", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  test.setTimeout(120_000)
+  await page.goto("/?from=ch6&auto&speed=12")
+  const last = await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll(".caption")].find(({ textContent }) =>
+        textContent.includes("Och vem hörde ropet"),
+      )?.textContent,
+    undefined,
+    { timeout: 100_000 },
+  )
+  expect(await last.jsonValue()).toBe("Och vem hörde ropet, men kom inte?")
 })
 
 test("going back to the dark does not show who was where", async ({

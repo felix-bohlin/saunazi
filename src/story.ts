@@ -2570,7 +2570,10 @@ export class Story {
       this.journal.add(`dark: ${moment.id} was ${moment.who}`)
       this.meet(`dark: ${moment.id}`)
       await this.captioned(
-        `${heard} · ${this.nameOf(moment.who, "line")}`,
+        // Whose part the last one was is for the player to say.
+        moment.who === "keeper"
+          ? heard
+          : `${heard} · ${this.nameOf(moment.who, "line")}`,
         null,
         1500,
         "sound",

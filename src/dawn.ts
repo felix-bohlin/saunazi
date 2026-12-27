@@ -695,7 +695,7 @@ export const epilogue = async (ctx: Ctx) => {
   const kept = agdaHere && agda === 0
   const fates: Outcome[] = [
     {
-      line: "Tre dagar senare satt Kallfors på ett tåg söderut. Men hans namn finns kvar hos polisen.",
+      line: "Några dagar senare satt Kallfors på ett tåg söderut. Men hans namn finns kvar hos polisen.",
       shot: "train",
     },
     {

@@ -55,7 +55,7 @@ const accident = async ({ story }: Ctx) => {
         await story.say(
           "kallfors",
           "Ni hörde is, badmästarn. Den knäpper så här års.",
-          ["uneasy", "stern"],
+          ["thoughtful", "stern"],
         )
         // Two people went by there, so he was not alone.
         return "enough"
@@ -337,7 +337,10 @@ const hearing = async ({ story }: Ctx) => {
           "Då satt ni där båda två. Hörde ni varandra?",
           "thoughtful",
         )
-        await story.say("vivi", "Jo då. Direktören andades.", ["uneasy", "sly"])
+        await story.say("vivi", "Jo då. Direktören andades.", [
+          "thoughtful",
+          "sly",
+        ])
         await story.say(
           "kallfors",
           "Fröken Stern satt så tyst att jag inte märkte henne.",
@@ -357,7 +360,7 @@ const hearing = async ({ story }: Ctx) => {
         await story.say(
           "kullberg",
           "Javisst! Hon satt ju där… där hon brukar sitta!",
-          ["happy", "uneasy"],
+          ["happy", "thoughtful"],
         )
         await story.say(
           "agda",
@@ -376,7 +379,7 @@ const hearing = async ({ story }: Ctx) => {
         await story.say(
           "agda",
           "Stickningen hade jag med mig, lilla vän.",
-          "uneasy",
+          "calm",
         )
       },
       ladder:
@@ -714,7 +717,7 @@ const paper = async ({ story }: Ctx) => {
     },
     hint: "Dikten låg i Vivis skåp. Och någon öppnade ett skåp när det var mörkt.",
     replies: {
-      deck: "Där säger han att han var. Men Agda satt ju där, och hon såg honom inte.",
+      deck: "Där säger han att han var. Men därifrån kommer man inte åt Vivis skåp.",
       ladder:
         "Vem som stod där vet jag inte än. Men dikten hittade han inte på isen.",
       sauna: "Där satt Pertti och Vivi, och de ville vara i fred.",
