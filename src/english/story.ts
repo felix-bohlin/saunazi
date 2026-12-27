@@ -3,8 +3,12 @@ export const STORY: Record<string, string> = {
   // prologue.ts
   "Kalla fötter har han, och regler för allting. Och så klampar han. Det har svanen Gunde aldrig kunnat förlåta.":
     "He has cold feet, and rules for everything. And he stomps. Gunde the swan has never forgiven him for it.",
-  "Nu är alla på plats. Kullberg pratar, Pertti tiger och Vivi Stern sneglar mot dörren.":
-    "Everyone is here now. Kullberg is talking, Pertti isn’t, and Vivi Stern keeps glancing at the door.",
+  "Nu är alla på plats. I bastun pratar herr Kullberg på, fast ingen svarar honom.":
+    "Everyone is here now. In the sauna, Mr Kullberg is chatting away, though nobody is answering him.",
+  "Pertti Mäkelä tiger, som han brukar.":
+    "Pertti Mäkelä is saying nothing, as usual.",
+  "Och Vivi Stern sneglar mot dörren, som om hon redan var på väg.":
+    "And Vivi Stern keeps glancing at the door, as if she were already leaving.",
   "Ljusen tänds i stan igen, i Liljeholmen, på bron och i fönstren uppe i backen. På pontonen ska det vara mörkt i fem minuter till. Det är ju det du har fått betalt för.":
     "The lights come on in the city again, in Liljeholmen, on the bridge and in the windows up the hill. The pontoon has to stay dark for another five minutes. That’s what you were paid for, after all.",
   "Jag har sett dem allihop i kväll. Vad var det egentligen jag såg?":
@@ -1154,10 +1158,10 @@ export const STORY: Record<string, string> = {
     "The krona is at the bottom of the bay now.",
   "Bra. Då är vi överens.": "Good. Then we are agreed.",
   "Nej. Då är vi båda skyldiga.": "No. Then we are both guilty.",
-  "Och ni andra då? Här har vi en finsk spion, en sångerska som har kontakt med Moskva och en man som säljer tips. Ni såg hur det gick för fru Wallin. Vem vill berätta något för badmästarn nu?":
-    "And the rest of you? Here we have a Finnish spy, a singer with contacts in Moscow and a man who sells tips. You saw what happened to Mrs Wallin. Who wants to tell the keeper anything now?",
-  "Och ni andra då? Här har vi en finsk spion, en sångerska som har kontakt med Moskva, en man som säljer tips och en tant som har en ny ålder åt var och en som frågar. Vem av er vill prata med polisen?":
-    "And the rest of you? Here we have a Finnish spy, a singer with contacts in Moscow, a man who sells tips and an old lady with a new age for everyone who asks. Which of you wants to talk to the police?",
+  "Och ni andra då? Här har vi en finsk spion, en sångerska som hjälper honom och en man som säljer tips. Ni såg hur det gick för fru Wallin. Vem vill berätta något för badmästarn nu?":
+    "And the rest of you? Here we have a Finnish spy, a singer who helps him and a man who sells tips. You saw what happened to Mrs Wallin. Who wants to tell the keeper anything now?",
+  "Och ni andra då? Här har vi en finsk spion, en sångerska som hjälper honom, en man som säljer tips och en tant som har en ny ålder åt var och en som frågar. Vem av er vill prata med polisen?":
+    "And the rest of you? Here we have a Finnish spy, a singer who helps him, a man who sells tips and an old lady with a new age for everyone who asks. Which of you wants to talk to the police?",
   "Jag.": "Me.",
   "Han tittar på dig när han säger det, inte på Kallfors.":
     "He looks at you when he says it, not at Kallfors.",
@@ -1572,8 +1576,8 @@ export const STORY: Record<string, string> = {
   "Jag såg honom slå igen boken innan det blev mörkt. Det står i förklädet, under ”Vad gjorde de andra under övningen?”":
     "I saw him close the book before it got dark. It’s in the apron, under “What did the others do during the drill?”",
   "Oj! Den kändes!": "Oh! I felt that one!",
-  "Han har lånat ett par av badets träskor. De är för stora och slår i däcket när han går.":
-    "He has borrowed a pair of the baths’ clogs. They are too big, and they bang on the deck when he walks.",
+  "Han har lånat ett par av badets träskor. De är för stora och slår i däcket när han går. Bara direktörens egna är större, och det är fyrtiosexor.":
+    "He has borrowed a pair of the baths’ clogs. They are too big, and they bang on the deck when he walks. Only the Director’s own are bigger, and those are size 46.",
   "Och så sköter han mina böcker om kvällarna. Nu frågar han om femhundra kronor som jag inte kan förklara.":
     "And he keeps my books in the evenings. Now he’s asking about five hundred kronor that I can’t explain.",
   "Har herr Mäkelä tänkt på att han kastar på i takt? Kort, kort, långt. Jag har räknat det varje torsdag.":

@@ -1245,6 +1245,18 @@ test("steam is rubbed away before the story goes on", async ({
   await tapOn(page, ".steam")
   const text = page.locator(".closeup-card p")
   await expect(text).toBeHidden()
+  const size = page.viewportSize()!
+  for (const small of [
+    { height: 320, width: 568 },
+    { height: 568, width: 320 },
+    size,
+  ]) {
+    await page.setViewportSize(small)
+    await expect(page.locator(".steam-wipe button")).toBeInViewport({
+      ratio: 1,
+    })
+    await expect(page.locator(".steam")).toBeInViewport({ ratio: 1 })
+  }
   const before = (await saved(page)).moves
   await page.mouse.move(...(await middle(page, ".steam", 0.05, 0.1)))
   await page.mouse.down()
@@ -1871,6 +1883,27 @@ test("the clock is set to when the line was written", async ({
   await expect(hands).toHaveText("21:28")
   await page.getByRole("button", { name: "Det var då" }).click()
   await expect(page.locator("[data-text]")).toContainText("redan klockan 21:28")
+})
+
+test("the clock fits a small phone, and says when it has no more help", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.addInitScript(() =>
+    localStorage.setItem("ladles-text-size", "largest"),
+  )
+  await page.setViewportSize({ height: 568, width: 320 })
+  await page.goto("/?from=ch6")
+  await skipTo(page, ".hands")
+  for (const turn of await page.locator("[data-turn]").all())
+    await expect(turn).toBeInViewport({ ratio: 1 })
+  const think = page.getByRole("button", { name: "Tänk efter" })
+  await expect(async () => {
+    if (await think.isVisible()) await think.click({ timeout: 1000 })
+    await tapOn(page, ".hands")
+    await expect(think).toBeHidden({ timeout: 100 })
+  }).toPass({ intervals: [HELPED_MS] })
+  await expect(page.locator("[data-set]")).toBeVisible()
 })
 
 test("the swan flaps and quacks when he is poked", async ({ page }) => {

@@ -55,6 +55,12 @@ describe("a night", () => {
     expect(thorough.flatMap(({ reminded }) => reminded)).toEqual([])
   })
 
+  it("tells whose clogs are the largest to someone who looks at nothing", async () => {
+    // The clogs in chapter VI are asked about as if that were in the apron.
+    for (const { book } of await nights(20, { looks: () => false }))
+      expect(book).toContain("kallfors46")
+  })
+
   it("lets the player look at everything there is to see", () => {
     const missed = played.flatMap(({ outOfReach }) => outOfReach)
     expect([...new Set(missed)]).toEqual([])

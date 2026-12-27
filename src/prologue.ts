@@ -439,9 +439,15 @@ export const prologue = (ctx: Ctx) => {
           "På söndag bär isen, och sedan kommer det inga båtar över fjärden förrän i april. Var försiktig vid stegen i kväll, lilla vän.",
           ["thoughtful", "uneasy"],
         )
+        // The first time the player hears who they are, so each is in view.
         await story.narrate(
-          "Nu är alla på plats. Kullberg pratar, Pertti tiger och Vivi Stern sneglar mot dörren.",
-          "everyone",
+          "Nu är alla på plats. I bastun pratar herr Kullberg på, fast ingen svarar honom.",
+          "kullberg",
+        )
+        await story.narrate("Pertti Mäkelä tiger, som han brukar.", "pertti")
+        await story.narrate(
+          "Och Vivi Stern sneglar mot dörren, som om hon redan var på väg.",
+          "vivi",
         )
       },
     },
@@ -996,9 +1002,10 @@ export const prologue = (ctx: Ctx) => {
           "happy",
         )
         await story.narrate(
-          "Han har lånat ett par av badets träskor. De är för stora och slår i däcket när han går.",
+          "Han har lånat ett par av badets träskor. De är för stora och slår i däcket när han går. Bara direktörens egna är större, och det är fyrtiosexor.",
         )
         story.gain("kullbergClogs", true)
+        story.gain("kallfors46", true)
         await story.say(
           "kullberg",
           "Är det Empsson som sitter där inne, han med racercykeln? Jag lever på att sälja kullager, men så mycket har jag aldrig sett någon betala för något som rullar.",

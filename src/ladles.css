@@ -698,7 +698,10 @@ body {
 }
 
 .steam-pane {
+  margin-inline: auto;
   position: relative;
+  /* The steam has to cover the picture exactly, so both shrink together. */
+  width: min(100%, var(--picture-room) * var(--picture-ratio));
 }
 
 .steam {
@@ -865,6 +868,8 @@ body {
 }
 
 .closeup-card {
+  --picture-room: calc(100dvh - 17rem);
+
   animation: fade-in 0.4s ease-out;
   background: var(--paper);
   border-radius: 0.3rem;
@@ -881,7 +886,7 @@ body {
 .closeup-card svg {
   display: block;
   image-rendering: pixelated;
-  max-height: calc(100dvh - 17rem);
+  max-height: var(--picture-room);
   width: 100%;
 }
 
@@ -2916,15 +2921,14 @@ span.book-icon {
   }
 
   .closeup-card {
+    /* All that is left under the clock, less the card's own edges. */
+    --picture-room: calc(100dvh - var(--safe-top, 7rem) - 2.6rem);
+
     align-items: center;
     display: grid;
     gap: 0.8rem;
     grid-template-columns: 3fr 2fr;
     width: min(46rem, 100% - 1.2rem);
-  }
-
-  .closeup-card svg {
-    max-height: calc(100dvh - 9rem);
   }
 
   .is-steamy .steam-wipe {
@@ -3051,7 +3055,9 @@ span.book-icon {
 }
 
 .hands .ui-button {
-  min-width: 3rem;
+  /* All four fit beside the time, on a small phone with the largest text too. */
+  min-width: min(3rem, 14vw);
+  padding-inline: 0;
 }
 
 .hands output {
@@ -3059,7 +3065,7 @@ span.book-icon {
   border-radius: 0.3rem;
   color: var(--amber);
   font-family: var(--typed);
-  font-size: 1.9rem;
+  font-size: min(1.9rem, 8vw);
   line-height: 1.5;
   text-align: center;
 }

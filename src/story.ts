@@ -2780,6 +2780,7 @@ export class Story {
     const box = $(this.root, "[data-choices]")
     const hands = new Hands(answer)
     this.sought = sectionOf(this.book, clue)
+    let helped: Step | undefined
     for (;;) {
       this.wonder(prompt)
       this.journal.add(`clock: ${prompt}`)
@@ -2792,7 +2793,7 @@ export class Story {
           ${[1, 5].map((by) => `<button class="ui-button ui-tonal" type="button" data-turn="${by}" aria-label="${t("{count} min senare", { count: by })}">+${by}</button>`).join("")}
         </div>
         <button class="ui-button ui-filled ui-primary" type="button" data-set>${t("Det var då")}</button>
-        ${this.aside(false)}`
+        ${helped === "answer" ? "" : this.aside(false)}`
       const show = () => ($(box, "[data-hands]").textContent = hands.time)
       show()
       for (const button of box.querySelectorAll<HTMLElement>("[data-turn]"))
@@ -2804,8 +2805,8 @@ export class Story {
       $(box, "[data-set]").addEventListener("click", () =>
         this.moves.answer("evidence", hands.time),
       )
-      const aside = $(box, "[data-aside]")
-      aside.addEventListener("click", () =>
+      const aside = box.querySelector<HTMLElement>("[data-aside]")
+      aside?.addEventListener("click", () =>
         this.moves.answer("evidence", aside.dataset.aside),
       )
       this.autoplay(() => this.moves.answer("evidence", answer), 120)
@@ -2818,8 +2819,10 @@ export class Story {
         if (step === "hint") await this.thought(hint)
         if (step === "few") await this.thought(ENTRIES[clue].text)
       }
-      if (set === ASKS) await tell(hands.think())
-      else {
+      if (set === ASKS) {
+        helped = hands.think()
+        await tell(helped)
+      } else {
         const result = hands.set(set)
         if (result === "right") break
         await this.guessed(
@@ -3568,7 +3571,8 @@ export class Story {
         "beforeend",
         `<button class="ui-button ui-tonal warm" type="button" data-choice="${HEATS}">${t("Kasta på")}</button>`,
       )
-    if (lit !== undefined)
+    // Once it has given the answer away, there is nothing more it can do.
+    if (lit !== undefined && step !== "answer")
       box.insertAdjacentHTML(
         "beforeend",
         this.aside(lit, step).replace("data-aside", "data-choice"),
@@ -3922,6 +3926,7 @@ export class Story {
     this.steam = steam
     const pane = document.createElement("div")
     pane.className = "steam-pane"
+    pane.style.setProperty("--picture-ratio", String(width / height))
     picture.replaceWith(pane)
     pane.append(picture, steam.canvas)
     const wipe = html(
