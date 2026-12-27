@@ -3016,6 +3016,10 @@ span.book-icon {
   .choices.has-notes {
     grid-template-columns: 1fr 1fr;
   }
+
+  .choices.has-notes .ui-button {
+    padding-block: 0.1rem;
+  }
 }
 
 /* Beside the button on the smallest phones it still says it on one line. */
@@ -3147,11 +3151,6 @@ span.book-icon {
 
 .is-cut .film-frame::after {
   opacity: 1;
-}
-
-/* What is remembered has faded. */
-.ladles[data-past="true"] .ladles-game {
-  filter: sepia(0.6);
 }
 
 .film-slug {

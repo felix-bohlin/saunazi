@@ -1529,11 +1529,6 @@ export class Story {
     this.root.dataset.mode = mode
   }
 
-  /** Colors the view like an old picture while something is remembered. */
-  past(on: boolean) {
-    this.root.dataset.past = `${on}`
-  }
-
   dark(mode: Dark) {
     $(this.root, "[data-dark]").dataset.dark = mode
     this.scene.setDark(mode === "lamp" ? "none" : mode, mode === "lamp")
