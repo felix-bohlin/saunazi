@@ -629,7 +629,6 @@ const startCard = (kind: "cover" | "menu", actions: string) =>
   `<div class="title-card start" data-kind="${kind}">
     <header class="start-title">
       <p class="game-logo" role="heading" aria-level="1">${logo()}</p>
-      <p>${escape(t("Ett mord på Hornstulls Bad & Bastu"))}</p>
     </header>
     <div class="start-dock">${actions}<div class="start-asides">${soundSwitch()}${otherLanguage()}</div></div>
   </div>`
