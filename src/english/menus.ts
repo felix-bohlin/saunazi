@@ -432,10 +432,6 @@ export const MENUS: Record<string, string> = {
   "{count} min tidigare": "{count} min earlier",
   "{count} min senare": "{count} min later",
   "Det var då": "That was when",
-  "Kort svep är kort, långt svep är långt":
-    "A short swipe is short, a long swipe is long",
-  Kort: "Short",
-  Långt: "Long",
   "Vem?": "Who?",
   "I mörkret": "In the dark",
   "Så var det": "That’s how it was",

@@ -67,15 +67,7 @@ import {
   language,
 } from "./language.ts"
 import { Ladle } from "./ladle.ts"
-import {
-  caught,
-  chore,
-  ontoStones,
-  stung,
-  throwLadle,
-  type Chore,
-} from "./moments.ts"
-import { Morse } from "./morse.ts"
+import { caught, chore, stung, throwLadle, type Chore } from "./moments.ts"
 import { lessMotion, setLessMotion } from "./motion.ts"
 import { Moves } from "./moves.ts"
 import { mistakable } from "./namesake.ts"
@@ -422,10 +414,6 @@ const html = (markup: string) => {
   template.innerHTML = markup.trim()
   return template.content.firstElementChild as HTMLElement
 }
-
-/** Morse as it is shown to the player. */
-const signs = (code: string) =>
-  [...code].map((sign) => (sign === "-" ? "▬" : "•")).join(" ")
 
 /** How long it is dark between two scenes, in ms, as in `.film-frame`. */
 const FILM_CUT = 420
@@ -2842,84 +2830,6 @@ export class Story {
   /** The button that helps. */
   private aside(lit: boolean, step?: Step) {
     return `<button class="ui-button ui-tonal think${lit ? " is-lit" : ""}" type="button" data-aside="${ASKS}">${ICONS.help}<span>${t(step ? HELPS[step] : HELP)}</span></button>`
-  }
-
-  /** Has the player throw water in morse: a little for short, a lot for long. */
-  async morse(code: string, hint: string, wrong: () => Promise<void>) {
-    this.rush(false)
-    this.closeLine()
-    const box = $(this.root, "[data-choices]")
-    const view = $(this.root, "[data-view]")
-    const morse = new Morse(code, this.level)
-    for (;;) {
-      const { step } = morse
-      let ladle: Ladle | null = null
-      let over = false
-      const show = () => {
-        this.setTask("Kort svep är kort, långt svep är långt", "hint")
-        $(box, "[data-made]").textContent = signs(morse.made) || "…"
-        for (const button of box.querySelectorAll<HTMLElement>("[data-throw]"))
-          button.classList.toggle("is-lit", button.dataset.throw === morse.next)
-      }
-      const lift = () => {
-        if (over || ladle) return
-        ladle = new Ladle(view, this.picture("ladle"), (force) =>
-          add(force > 1 ? "-" : "."),
-        )
-      }
-      const add = (sign: string) => {
-        if (morse.full) return
-        morse.add(sign)
-        this.sound("schhh", sign === "-" ? 1 : 0.4)
-        ontoStones(this.scene, sign === "-" ? 1 : 0.5)
-        this.scene.puff(sign === "-" ? 2 : 1)
-        ladle?.close()
-        ladle = null
-        show()
-        const { full, made } = morse
-        setTimeout(() => {
-          if (full) this.moves.answer("evidence", made)
-          else lift()
-        }, 420)
-      }
-      this.journal.add(`morse: ${code}`)
-      box.dataset.count = ""
-      box.dataset.kind = "morse"
-      box.innerHTML = `
-        <p class="morse">${step ? `<small data-hint></small>` : ""}<b data-made></b></p>
-        <button class="ui-button ui-tonal" type="button" data-throw=".">${t("Kort")}</button>
-        <button class="ui-button ui-tonal" type="button" data-throw="-">${t("Långt")}</button>
-        ${step === "answer" ? "" : this.aside(morse.lit)}`
-      if (step)
-        $(box, "[data-hint]").textContent =
-          step === "hint" ? t(hint) : signs(code)
-      show()
-      for (const button of box.querySelectorAll<HTMLElement>("[data-throw]"))
-        button.addEventListener("click", () => add(button.dataset.throw ?? "."))
-      const aside = box.querySelector<HTMLElement>("[data-aside]")
-      aside?.addEventListener("click", () =>
-        this.moves.answer("evidence", aside.dataset.aside),
-      )
-      lift()
-      this.autoplay(() => this.moves.answer("evidence", code), 200)
-      const thrown = await this.moves.ask("evidence", `morse ${code}`)
-      over = true
-      // Set again by `add`, which the type checker cannot see. It is only
-      // thrown when there is water in it, and not when the keeper thinks.
-      ;(ladle as Ladle | null)?.putDown()
-      this.journal.add(`> throws ${thrown}`)
-      box.innerHTML = ""
-      this.setTask("")
-      if (thrown === SKIPS) return
-      if (thrown === ASKS) {
-        morse.think()
-        continue
-      }
-      if (morse.heard(thrown, this.level)) return
-      this.stats.missed()
-      await wrong()
-      this.closeLine()
-    }
   }
 
   /** Plays what was heard at a moment in the dark once more. */

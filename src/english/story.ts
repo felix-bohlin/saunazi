@@ -196,8 +196,8 @@ export const STORY: Record<string, string> = {
   "Slå av strömmen": "Turn off the power",
   "Det blir kolsvart. Du ser inte handen framför dig. Du trevar dig fram, lägger in mer ved och lyssnar.":
     "It goes pitch black. You can’t see your hand in front of your face. You feel your way, put more wood in and listen.",
-  "[någon kastar på i bastun: kort, kort, långt]":
-    "[someone throws water in the sauna: short, short, long]",
+  "[någon kastar på i bastun, och det låter som en fråga]":
+    "[someone throws water in the sauna, and it sounds like a question]",
   "[en skåpdörr öppnas långsamt]": "[a locker door opens slowly]",
   "[någon säger lågt: ”…det gäller sällskapet… kan ni följa med ut ett tag…”]":
     "[someone says quietly: “…society business… would you step outside for a moment…”]",
@@ -209,8 +209,8 @@ export const STORY: Record<string, string> = {
   "[någon nyser under golvet]": "[someone sneezes under the floor]",
   "[någon bläddrar bland papper i ett skåp]":
     "[someone leafs through papers in a locker]",
-  "[någon kastar på i bastun: långt, kort, långt, långt]":
-    "[someone throws water in the sauna: long, short, long, long]",
+  "[någon kastar på i bastun igen, och det låter som ett svar]":
+    "[someone throws water in the sauna again, and it sounds like an answer]",
   "[några pratar vid stegen, men du hör inte vad de säger]":
     "[people talk by the ladder, but you can’t hear what they say]",
   "[”…men jag är ju bokhållare…”]": "[“…but I’m a bookkeeper…”]",
@@ -238,8 +238,8 @@ export const STORY: Record<string, string> = {
     "You hadn’t said anything, but she answered all the same.",
   "[någon i träskor går lugnt därifrån]":
     "[someone in clogs calmly walks away]",
-  "[någon kastar på i bastun: kort, kort]":
-    "[someone throws water in the sauna: short, short]",
+  "[någon kastar på i bastun en sista gång]":
+    "[someone throws water in the sauna one last time]",
   "[faran över]": "[all clear]",
   "Slå på strömmen igen": "Turn the power back on",
   "Ring i klockan, det är dags att stänga": "Ring the bell, it is closing time",
@@ -505,8 +505,8 @@ export const STORY: Record<string, string> = {
     "Pertti says nothing, but then he seldom does.",
   "Pertti säger att han satt ensam i bastun. Men vad var det jag hörde därifrån när det var mörkt?":
     "Pertti says he was alone in the sauna. But what was it I heard from there in the dark?",
-  "Du var inte ensam. Jag hörde någon kasta på, först kort, kort, långt och sedan långt, kort, långt, långt. Det var någon som svarade dig, Pertti.":
-    "You weren’t alone. I heard someone throwing water, first short, short, long and then long, short, long, long. Someone was answering you, Pertti.",
+  "Du var inte ensam. Jag hörde dig kasta på, och sedan var det någon som svarade. Vem var det, Pertti?":
+    "You weren’t alone. I heard you throwing water, and then someone answered. Who was it, Pertti?",
   "Pertti tittar på stenarna, och Vivi tittar på dörren.":
     "Pertti looks at the stones, and Vivi looks at the door.",
   "Jag hörde en skåpdörr öppnas klockan 21:32, när det var mörkt.":
@@ -554,8 +554,8 @@ export const STORY: Record<string, string> = {
   "”Hur?”": "“How?”",
   "Finland vill ut ur kriget. Någon måste fråga Moskva hur.":
     "Finland wants out of the war. Someone must ask Moscow how.",
-  "Vi pratar med vatten, för här kan vem som helst lyssna. Kort, kort, långt betyder: är vi ensamma? Långt, kort, långt, långt betyder: ja. Kort, kort betyder: slut.":
-    "We talk with water, because anyone can be listening here. Short, short, long means: are we alone? Long, short, long, long means: yes. Short, short means: over.",
+  "Vi pratar med vatten, för här kan vem som helst lyssna. Korta och långa kast. Jag frågade om vi var ensamma, och jag fick ett ja.":
+    "We talk with water, because anyone can be listening here. Short throws and long ones. I asked if we were alone, and I got a yes.",
   "Pertti har sagt mer i natt än på hela förra året. Nu måste det vara allvar.":
     "Pertti has said more tonight than he did in the whole of last year. This must be serious.",
   Agda: "Agda",
@@ -957,8 +957,8 @@ export const STORY: Record<string, string> = {
     "I only told the truth. Why does it feel as if I’ve done something foolish?",
   "Klockan är fem. Om en timme stängs Liljeholmsbron. Polisen är underrättad.":
     "It is five o’clock. In one hour the Liljeholm bridge will close. The police have been informed.",
-  "De andra har somnat i värmen. Till och med Perttis snarkningar går kort, kort, långt. Du har en timme på dig.":
-    "The others have fallen asleep in the warmth. Even Pertti’s snores go short, short, long. You have an hour.",
+  "De andra har somnat i värmen. Till och med Perttis snarkningar låter som en fråga. Du har en timme på dig.":
+    "The others have fallen asleep in the warmth. Even Pertti’s snores sound like a question. You have an hour.",
   "Pertti och Vivi har satt sig så långt från dig som de kan. Agda är vaken och sitter med händerna i knät. Stickningen har hon lagt undan.":
     "Pertti and Vivi have sat as far away from you as they can. Agda is awake, with her hands in her lap. She has put her knitting away.",
   "Kallfors ljög om var han satt, men en lögn räcker inte för polisen. Om en timme måste jag kunna visa vem det var som gick med Tommy till stegen.":
@@ -1407,9 +1407,9 @@ export const STORY: Record<string, string> = {
     "A cinnamon bun in bakery paper. The paper was in locker 7, with your name on it. Tommy had ordered the bun in advance, and the bakery sent it all the same. He never wanted anything in return.",
   "Agda har hängt en halsduk på dörren, men hon kom aldrig in. Hon har stickat in ett ord i den. Det står TACK, eller om det är TAKT. Du är inte säker.":
     "Agda has hung a scarf on the door, but she never came in. She has knitted a word into it. It says THANKS, or possibly TANKS. You aren’t sure.",
-  "Handen gör det av sig själv. Kort, kort, långt. Det betyder: är vi ensamma?":
-    "Your hand does it by itself. Short, short, long. It means: are we alone?",
-  "Långt, kort, långt, långt.": "Long, short, long, long.",
+  "Handen gör det av sig själv. Det är Perttis fråga: är vi ensamma?":
+    "Your hand does it by itself. It is Pertti’s question: are we alone?",
+  "Svara med vatten.": "Answer with water.",
   "Skopan hänger rakt och allt är i ordning. Direktören skulle ha varit nöjd.":
     "The ladle hangs straight and all is in order. The Director would have been pleased.",
   "Vivi och Pertti vittnade som de hade lovat, men de har inte varit här sedan dess.":
@@ -1517,13 +1517,9 @@ export const STORY: Record<string, string> = {
     "An old lady has to walk up and down a little, dear. Otherwise she seizes up.",
   "Det var någon som svarade honom. Om jag frågar på samma sätt kanske den personen svarar igen.":
     "Someone answered him. If I ask in the same way, perhaps that person will answer again.",
-  "Nej. Kort. Kort. Långt.": "No. Short. Short. Long.",
-  "Hur svarade Vivi när Pertti undrade om de var ensamma?":
-    "How did Vivi answer when Pertti asked if they were alone?",
-  "Hur kastade Pertti när han undrade om de var ensamma?":
-    "How did Pertti throw when he asked if they were alone?",
-  "Någon knackar på laven: långt, kort, långt, långt. Vivi tittar på sin egen hand som om den tillhörde någon annan.":
-    "Someone knocks on the bench: long, short, long, long. Vivi looks at her own hand as if it belonged to somebody else.",
+  "Ställ samma fråga med vatten.": "Ask the same question with water.",
+  "Någon knackar på laven till svar. Vivi tittar på sin egen hand som om den tillhörde någon annan.":
+    "Someone knocks on the bench in answer. Vivi looks at her own hand as if it belonged to somebody else.",
   "Nu börjar jag förstå vad det var jag hörde. Pertti och Vivi satt i bastun. Kullberg stod vid skåpen.":
     "I’m beginning to understand what it was I heard. Pertti and Vivi were in the sauna. Kullberg was at the lockers.",
   "Kallfors säger att han satt i omklädningsrummet. Men där var bara Kullberg kvar. Kallfors ljuger.":
@@ -1539,10 +1535,8 @@ export const STORY: Record<string, string> = {
     "The pattern is made up of two kinds of stitch. Who else here keeps track of two kinds?",
   "Jag kan inte morse. Men det finns en här som inte kan låta bli att räkna.":
     "I don’t know Morse. But there is someone here who can’t help counting.",
-  "Hur börjar halsduken? En rät maska är ett kort kast, och en avig är ett långt.":
-    "How does the scarf begin? A knit stitch is a short throw, and a purl stitch is a long one.",
-  "Pertti rynkar pannan utan att öppna ögonen. Så började inte halsduken.":
-    "Pertti frowns without opening his eyes. That is not how the scarf began.",
+  "Kasta på efter mönstret i halsduken.":
+    "Throw water to the pattern in the scarf.",
   "~Ett.": "~One.",
   "Han säger det utan att öppna ögonen, som man svarar på en fråga i sömnen. Agda slutar sticka mitt i en maska.":
     "He says it without opening his eyes, the way you answer a question in your sleep. Agda stops knitting in the middle of a stitch.",
@@ -1580,8 +1574,8 @@ export const STORY: Record<string, string> = {
     "He has borrowed a pair of the baths’ clogs. They are too big, and they bang on the deck when he walks. Only the Director’s own are bigger, and those are size 46.",
   "Och så sköter han mina böcker om kvällarna. Nu frågar han om femhundra kronor som jag inte kan förklara.":
     "And he keeps my books in the evenings. Now he’s asking about five hundred kronor that I can’t explain.",
-  "Har herr Mäkelä tänkt på att han kastar på i takt? Kort, kort, långt. Jag har räknat det varje torsdag.":
-    "Has Mr Mäkelä noticed that he throws water in a rhythm? Short, short, long. I’ve counted it every Thursday.",
+  "Har herr Mäkelä tänkt på att han alltid kastar på i samma takt? Jag brukar räkna kasten.":
+    "Has Mr Mäkelä noticed that he always throws water in the same rhythm? I usually count the throws.",
   "Pertti håller i skopan så hårt att knogarna vitnar.":
     "Pertti grips the ladle so hard that his knuckles turn white.",
   "Räkna inte.": "Don’t count.",
@@ -1610,8 +1604,6 @@ export const STORY: Record<string, string> = {
     "I was only checking on the ice, dear. It sings so beautifully tonight.",
   "Sluta förfölja mig. Annars ser jag till att ni slutar, och det vill ni inte vara med om.":
     "Stop following me. Or I’ll see to it that you stop, and you won’t enjoy that.",
-  "Handen tvekar. Långt, kort, långt, långt.":
-    "The hand hesitates. Long, short, long, long.",
   "Torsdag igen": "Thursday again",
   "Torsdag, tjugo i tio": "Thursday, twenty to ten",
   "En torsdag i december": "A Thursday in December",

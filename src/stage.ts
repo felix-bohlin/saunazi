@@ -33,7 +33,6 @@ export type Telling = Pick<
   | "listen"
   | "mark"
   | "mode"
-  | "morse"
   | "music"
   | "name"
   | "narrate"

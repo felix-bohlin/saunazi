@@ -302,10 +302,6 @@ export class StandIn implements Telling {
     this.gain(gives)
   }
 
-  async morse(_code: string, _hint: string, wrong: () => Promise<void>) {
-    if (this.player.errs()) await wrong()
-  }
-
   async darkness() {
     this.guess()
     this.happened("placedPeople")

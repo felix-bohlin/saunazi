@@ -1,7 +1,7 @@
 import { introduced } from "./namesake.ts"
 import { clogs, deckWindow, ledger, scarf } from "./art.ts"
 import { BENCH, elseMarieLocked, enough, forced, onMySide } from "./paths.ts"
-import { give, HATCH_X, overIce, throughHatch } from "./moments.ts"
+import { give, HATCH_X, overIce, throughHatch, throwCode } from "./moments.ts"
 import { SPOT } from "./scenery.ts"
 import { floor, lower, openChapter, stage, upper, type Ctx } from "./stage.ts"
 
@@ -705,22 +705,14 @@ export const ch5 = async (ctx: Ctx) => {
   await story.thought(
     "Jag kan inte morse. Men det finns en här som inte kan låta bli att räkna.",
   )
-  await story.walk("keeper", SPOT.stove, "work", true)
-  await story.morse(
-    ".----",
-    "Hur börjar halsduken? En rät maska är ett kort kast, och en avig är ett långt.",
-    async () => {
-      await story.narrate(
-        "Pertti rynkar pannan utan att öppna ögonen. Så började inte halsduken.",
-      )
-    },
-  )
+  await story.choose(["Kasta på efter mönstret i halsduken."])
+  await story.walk("keeper", SPOT.bucket)
+  await throwCode(ctx, ".----")
   await story.wait(700)
   await story.say("pertti", "~Ett.", "tired")
   await story.narrate(
     "Han säger det utan att öppna ögonen, som man svarar på en fråga i sömnen. Agda slutar sticka mitt i en maska.",
   )
-  await story.walk("keeper", SPOT.bucket)
   await story.say(
     "agda",
     "Pertti, lilla vän, kan du hjälpa mig att räkna maskorna?",
@@ -980,7 +972,7 @@ export const ch6 = async (ctx: Ctx) => {
     true,
   )
   await story.narrate(
-    "De andra har somnat i värmen. Till och med Perttis snarkningar går kort, kort, långt. Du har en timme på dig.",
+    "De andra har somnat i värmen. Till och med Perttis snarkningar låter som en fråga. Du har en timme på dig.",
   )
   if (exposed)
     await story.narrate(

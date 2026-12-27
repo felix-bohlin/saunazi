@@ -1,6 +1,6 @@
 import { channel, hands, ledger, poem } from "./art.ts"
 import { FLOOR_Y } from "./layout.ts"
-import { hideFace, lookAway, takePaper } from "./moments.ts"
+import { hideFace, lookAway, takePaper, throwCode } from "./moments.ts"
 import { suspected } from "./paths.ts"
 import { DOOR, SPOT } from "./scenery.ts"
 import { floor, lower, openChapter, upper, type Ctx } from "./stage.ts"
@@ -749,7 +749,7 @@ export const ch2 = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Du var inte ensam. Jag hörde någon kasta på, först kort, kort, långt och sedan långt, kort, långt, långt. Det var någon som svarade dig, Pertti.",
+            "Du var inte ensam. Jag hörde dig kasta på, och sedan var det någon som svarade. Vem var det, Pertti?",
             ["stern", "thoughtful", "stern"],
           )
           await story.narrate(
@@ -1073,7 +1073,7 @@ export const ch2 = async (ctx: Ctx) => {
   if (why === 0) await reason()
   await story.say(
     "pertti",
-    "Vi pratar med vatten, för här kan vem som helst lyssna. Kort, kort, långt betyder: är vi ensamma? Långt, kort, långt, långt betyder: ja. Kort, kort betyder: slut.",
+    "Vi pratar med vatten, för här kan vem som helst lyssna. Korta och långa kast. Jag frågade om vi var ensamma, och jag fick ett ja.",
     ["stern", "thoughtful"],
   )
   if (why === 1) await reason()
@@ -1083,23 +1083,15 @@ export const ch2 = async (ctx: Ctx) => {
   await story.thought(
     "Det var någon som svarade honom. Om jag frågar på samma sätt kanske den personen svarar igen.",
   )
-  await story.morse(
-    "..-",
-    "Hur kastade Pertti när han undrade om de var ensamma?",
-    async () => {
-      await story.say("pertti", "Nej. Kort. Kort. Långt.", [
-        "stern",
-        "thoughtful",
-      ])
-    },
-  )
+  await story.choose(["Ställ samma fråga med vatten."])
+  await throwCode(ctx, "..-")
   await story.wait(700)
   for (const knock of "-.--") {
     story.sound("rap", knock === "-" ? 1 : 0.4)
     await story.wait(knock === "-" ? 700 : 320)
   }
   await story.narrate(
-    "Någon knackar på laven: långt, kort, långt, långt. Vivi tittar på sin egen hand som om den tillhörde någon annan.",
+    "Någon knackar på laven till svar. Vivi tittar på sin egen hand som om den tillhörde någon annan.",
     "vivi",
   )
   await story.say(

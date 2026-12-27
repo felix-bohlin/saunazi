@@ -528,7 +528,7 @@ export const prologue = (ctx: Ctx) => {
         story.clock("21:31")
         void water("..-")
         await story.hear(
-          "[någon kastar på i bastun: kort, kort, långt]",
+          "[någon kastar på i bastun, och det låter som en fråga]",
           FROM.sauna,
         )
         story.gain("d2131", true)
@@ -585,7 +585,7 @@ export const prologue = (ctx: Ctx) => {
         story.clock("21:36")
         void water("-.--")
         await story.hear(
-          "[någon kastar på i bastun: långt, kort, långt, långt]",
+          "[någon kastar på i bastun igen, och det låter som ett svar]",
           FROM.sauna,
         )
         story.gain("d2136", true)
@@ -708,7 +708,7 @@ export const prologue = (ctx: Ctx) => {
         story.clock("21:43")
         void water("..")
         await story.caption(
-          "[någon kastar på i bastun: kort, kort]",
+          "[någon kastar på i bastun en sista gång]",
           { x: 110, y: 110 },
           1800,
         )
@@ -1090,8 +1090,8 @@ export const prologue = (ctx: Ctx) => {
         )
         await story.say(
           "tommy",
-          "Har herr Mäkelä tänkt på att han kastar på i takt? Kort, kort, långt. Jag har räknat det varje torsdag.",
-          ["happy", "thoughtful", "happy"],
+          "Har herr Mäkelä tänkt på att han alltid kastar på i samma takt? Jag brukar räkna kasten.",
+          ["thoughtful", "happy"],
           "pertti",
         )
         scene.hold("pertti", "ladle")

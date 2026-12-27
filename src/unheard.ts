@@ -1,7 +1,14 @@
 import { bun } from "./art.ts"
 import { FRIDAY, NEXT_THURSDAY } from "./chapters.ts"
 import { forced, elseMarieLocked, voices, type Ending } from "./paths.ts"
-import { give, layCoin, plunge, sinkHat, throwLadle } from "./moments.ts"
+import {
+  give,
+  layCoin,
+  plunge,
+  sinkHat,
+  throwCode,
+  throwLadle,
+} from "./moments.ts"
 import { SPOT } from "./scenery.ts"
 import { finish, type Outcome } from "./shots.ts"
 import { after, comeIn, floor, goOut, stage, type Ctx } from "./stage.ts"
@@ -148,31 +155,16 @@ export const empty = async (
   await story.choose(["”Får jag kasta på?”"])
   await story.say("keeper", "Får jag kasta på?", "sad")
   await story.wait(1500)
-  for (const throwIt of "..-") {
-    const long = throwIt === "-"
-    await throwLadle(scene, long ? 1 : 0.5)
-    story.sound("schhh", long ? 1 : 0.4)
-    scene.puff(long ? 2 : 1)
-    await story.wait(long ? 500 : 120)
-  }
-  scene.hold("keeper", null)
+  await throwCode({ scene, story }, "..-")
   await story.narrate(
-    "Handen gör det av sig själv. Kort, kort, långt. Det betyder: är vi ensamma?",
+    "Handen gör det av sig själv. Det är Perttis fråga: är vi ensamma?",
   )
   const answer = await story.choose([
-    "Långt, kort, långt, långt.",
+    "Svara med vatten.",
     "Häng tillbaka skopan.",
   ])
   if (answer === 0) {
-    await story.walk("keeper", SPOT.stove, "work", true)
-    await story.morse(
-      "-.--",
-      "Hur svarade Vivi när Pertti undrade om de var ensamma?",
-      async () => {
-        await story.narrate("Handen tvekar. Långt, kort, långt, långt.")
-      },
-    )
-    await story.walk("keeper", SPOT.bucket)
+    await throwCode({ scene, story }, "-.--")
     await story.wait(900)
     await story.narrate("Ja.")
   } else

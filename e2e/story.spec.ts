@@ -688,7 +688,6 @@ for (const [heading, flags, picks, scenes] of [
             }
           ).ladles.story
           if (choice !== null) moves.answer("choice", choice)
-          if (document.querySelector(".morse")) moves.answer("evidence", "-.--")
           if (document.querySelector(filming)) return
           for (const kind of ["tap", "task", "title"]) moves.answer(kind)
         },
@@ -1523,38 +1522,20 @@ for (const { from, next, says, who } of [
     }).toPass({ timeout: 10_000 })
   })
 
-test("Vivi answers the code when it is thrown right", async ({
-  page,
-}, info) => {
+test("Vivi answers when the keeper asks with water", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.goto("/?from=ch2")
-  await skipTo(page, ".morse")
-  const text = page.locator("[data-text]")
-  const send = async (...signs: string[]) => {
-    for (const [index, sign] of signs.entries()) {
-      await page.getByRole("button", { exact: true, name: sign }).click()
-      await expect(page.locator("[data-made]")).toHaveText(
-        new RegExp(`^(\\S ?){${index + 1}}$`),
-      )
-    }
-  }
-  await send("Långt", "Kort", "Kort")
-  await expect(text).toContainText("Nej. Kort.")
-  await tapOn(page, ".morse")
-  // A wrong throw comes with a hint. Thinking it over helps a little more each
-  // time, and throws nothing.
-  const think = page.getByRole("button", { name: "Tänk efter" })
-  const hint = page.locator(".morse [data-hint]")
-  await expect(hint).toContainText("ensamma")
-  await expect(page.locator(".ladles-ladle")).toHaveCount(1)
-  await expect(page.locator(".ladles-ladle.is-thrown")).toHaveCount(0)
-  await think.click()
-  await expect(hint).not.toContainText("ensamma")
-  await think.click()
-  await expect(think).toHaveCount(0)
-  await expect(page.locator("[data-throw].is-lit")).toHaveText("Kort")
-  await send("Kort", "Kort", "Långt")
-  await expect(text).toContainText("Någon knackar på laven")
+  const ask = page.getByRole("button", {
+    name: "Ställ samma fråga med vatten.",
+  })
+  await skipTo(page, '[data-choice="0"]:text("Ställ samma fråga")')
+  // The keeper knows the code, so there is nothing to throw by hand.
+  await expect(page.locator(".ladles-ladle")).toHaveCount(0)
+  await ask.click()
+  await expect(page.locator("[data-text]")).toContainText(
+    "Någon knackar på laven",
+    { timeout: 15_000 },
+  )
   await playAgain(page, [await saved(page)])
 })
 
@@ -1624,16 +1605,13 @@ test("the keeper throws the scarf on the stones, and Pertti reads it", async ({
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.goto("/?from=ch5")
-  await skipTo(page, ".morse")
-  const text = page.locator("[data-text]")
-  const made = page.locator("[data-made]")
-  // One knit and four purl: a short throw and four long ones.
-  for (const [index, sign] of ["Kort", "Långt", "Långt", "Långt"].entries()) {
-    await page.getByRole("button", { exact: true, name: sign }).click()
-    await expect(made).toHaveText(new RegExp(`^(\\S ?){${index + 1}}$`))
-  }
-  await page.getByRole("button", { exact: true, name: "Långt" }).click()
-  await expect(text).toContainText("Ett.")
+  await skipTo(page, '[data-choice="0"]:text("Kasta på efter mönstret")')
+  await page
+    .getByRole("button", { name: "Kasta på efter mönstret i halsduken." })
+    .click()
+  await expect(page.locator("[data-text]")).toContainText("Ett.", {
+    timeout: 20_000,
+  })
   await skipTo(page, "[data-closeup]:not([hidden])")
   await expect(page.locator("[data-closeup]")).toContainText("11 ÖVER")
   await playAgain(page, [await saved(page)])
@@ -1678,7 +1656,7 @@ test("the dark is played back once there is someone behind every sound", async (
     await page.locator(`[data-person="${id}"]`).click()
   await page.getByRole("button", { name: "Så var det" }).click()
   const caption = page.locator(".caption:not(.is-gone)")
-  await expect(caption).toContainText("Kort, kort, långt · Pertti")
+  await expect(caption).toContainText("Kasten låter som en fråga · Pertti")
   // The clock goes back with it, and is five in the morning again after.
   const clock = page.locator("[data-clock]")
   await expect(clock).toHaveText("21:31")

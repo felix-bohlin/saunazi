@@ -3020,7 +3020,7 @@ span.book-icon {
   margin-top: 12.8px;
 }
 
-/* Something to work out: faces to choose from, a clock and morse. */
+/* Something to work out: faces to choose from, and a clock. */
 .choices[data-kind="people"] {
   grid-template-columns: 1fr 1fr;
 }
@@ -3049,8 +3049,7 @@ span.book-icon {
 }
 
 .hands .ui-button,
-.choices[data-kind="hands"] > .ui-button,
-.choices[data-kind="morse"] > .ui-button {
+.choices[data-kind="hands"] > .ui-button {
   justify-content: center;
 }
 
@@ -3068,26 +3067,6 @@ span.book-icon {
   font-size: min(1.9rem, 8vw);
   line-height: 1.5;
   text-align: center;
-}
-
-.choices[data-kind="morse"] {
-  grid-template-columns: 1fr 1fr auto;
-}
-
-.morse {
-  background: #14100c;
-  border-radius: 0.3rem;
-  color: var(--amber);
-  display: grid;
-  font-size: 1.3rem;
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: 0.3rem;
-  text-align: center;
-}
-
-.morse small {
-  opacity: 0.6;
 }
 
 .is-hard .ladle {
@@ -3305,9 +3284,9 @@ span.book-icon {
   }
 }
 
-/* Beside the throws on the smallest phones it still says it on one line. */
+/* Beside the button on the smallest phones it still says it on one line. */
 @media (max-width: 22rem) {
-  .choices:is([data-kind="morse"], [data-kind="hands"]) > .think {
+  .choices[data-kind="hands"] > .think {
     font-size: 0.86rem;
     padding-inline: 0.35rem;
   }

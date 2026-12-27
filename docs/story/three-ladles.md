@@ -193,7 +193,7 @@ He was called Andreas at first, and then Attila. `src/renamed.ts` keeps nights t
 
 This is the central puzzle. The player was there during the drill and heard everything without understanding any of it. Between rounds the game replays those fifteen minutes as a black timeline of sounds:
 
-- water throws in a strange rhythm
+- water throws that sound like a question, and more that sound like an answer
 - a locker door
 - clogs on wood
 - Gunde hissing
@@ -278,7 +278,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 - **Everyone gives an account of the drill, and sauna logic breaks each one:**
   - whose hair was wet
   - whose glasses didn't fog
-  - two rhythms of water throws in a room Pertti swears he was alone in
+  - water throws that ask and answer in a room Pertti swears he was alone in
 - **The first spy reveal:** Pertti and Vivi are both spies, talking to each other. "Are you a spy?" A very long pause. "…Ja."
 - **Kallfors's alibi goes on record:** he was writing the ledger in the changing room at 21:45.
 
@@ -436,7 +436,7 @@ The whole night is playable on the index page.
   - `dawn.ts`: dawn and the epilogue
   - `notebook.ts`: every entry the player can learn
   - `paths.ts`: the crossroads, who stands with you, and the endings
-  - `testimony.ts`, `deduction.ts`, `lineup.ts`, `hands.ts`, `morse.ts` and `timeline.ts`: the rules of each puzzle, without the screen
+  - `testimony.ts`, `deduction.ts`, `lineup.ts`, `hands.ts` and `timeline.ts`: the rules of each puzzle, without the screen
   - `heat.ts`: how hot it is in a testimony
   - `help.ts` and `level.ts`: how much help there is, and what the ladles change
   - `thursday.ts`: what the dawn choices led to, a week later
@@ -450,7 +450,7 @@ The whole night is playable on the index page.
 - **Planting:** every clue a later deduction or cross-examination needs is planted on the prologue's main path, not only behind optional taps. What is about the others comes in the memories after the body is found, so nothing before that may need it. In the prologue, facts from dialogue go into the notebook quietly; only things you're handed and things you choose to look at get a toast. If a clue is ever missing, the keeper remembers it ("Du minns: …") so the game can't get stuck.
 - **Pacing:** no more than about eight lines, or 45 seconds of reading, in a row without something to do. Chapter VI is a hub of four places in any order, then the deck.
 - **Cross-examination:** a testimony loops statement by statement. "Det stämmer inte!" opens the notebook to pick what contradicts it. A hit that breaks the testimony gets the "NU LJUGER DU!" cut-in. A miss gets a rebuff in the witness's own way of speaking (`REBUFFS` in `story.ts`) and then a hint that names more each time; the third miss ends the testimony (see The branches). A guess that makes sense is never a miss: it gets an answer of its own, or the keeper says that it fits something else better. A lie told in several statements can be caught at any of them.
-- **Deductions:** most ask for two entries that belong together, and a matching pair gives a new deduction. The rest are asked in the way that fits the question: point out a person, set the hands of a clock, throw Morse with the ladle or place people in the dark.
+- **Deductions:** most ask for two entries that belong together, and a matching pair gives a new deduction. The rest are asked in the way that fits the question: point out a person, set the hands of a clock or place people in the dark.
 - **Motives:** everyone but Agda has a reason to want Tommy gone, planted in the memories before chapter I: he counted Pertti's throws, asked Kullberg about 500 kronor and frightened Vivi. Agda has left prints at the ladder. At 23:00 the keeper says whom they suspect.
 - **Help:** "Tänk efter" is there in every cross-examination and deduction. The first press gives a hint, the second points out the false statement and leaves a handful of entries to pick from, and the third picks the right ones. It never counts as a miss and never adds doubt. It lights up after two misses.
 - **Difficulty:** one, two or three ladles, chosen on the title screen or in the menu, also in the middle of a night. The story, the clues and the endings are the same.
