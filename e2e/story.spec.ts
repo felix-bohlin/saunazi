@@ -2688,6 +2688,39 @@ test("nothing lies over the face of whoever is being questioned", async ({
   }
 })
 
+test("nobody is in the sauna at nine without having come in", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  const inside = () =>
+    page.evaluate(() => {
+      const { scene } = (
+        window as unknown as {
+          ladles: { scene: { actors: Map<string, unknown> } }
+        }
+      ).ladles
+      return ["kullberg", "pertti", "vivi"].filter((id) => scene.actors.has(id))
+    })
+  await page.goto("/?from=21:00&speed=4")
+  await playOn(page, "[data-task]:has-text('Lägg in mer ved')")
+  expect(await inside()).toEqual([])
+  await playOn(page, "[data-text]:has-text('Först herr')")
+  expect(await inside()).toEqual(["kullberg"])
+  await playOn(page, "[data-text]:has-text('dikt i skåpet')")
+  expect(await inside()).toEqual(["kullberg", "pertti", "vivi"])
+})
+
+test("the dark goes on at a tap when it is played back", async ({ page }) => {
+  await page.goto("/?from=ch6")
+  const heard = page.locator(".caption:not(.is-gone)")
+  await skipTo(page, ".caption:has-text('21:31')")
+  await page.locator("[data-dark]").click({ force: true })
+  // Otherwise each of them is there for at least a second and a half.
+  await expect(heard).toContainText("21:32", { timeout: 1_000 })
+  await page.keyboard.press("Space")
+  await expect(heard).toContainText("21:33", { timeout: 1_000 })
+})
+
 test("what is found does not hide who gave it", async ({ page }, info) => {
   const sizes =
     info.project.name === "phone"

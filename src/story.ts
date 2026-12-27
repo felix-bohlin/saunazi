@@ -673,6 +673,9 @@ export class Story {
   private textures: Phaser.Textures.TextureManager | null = null
   private bubbles: Bubble[] = []
   private captions: Caption[] = []
+
+  /** Goes on to the next sound, while the dark is played back. */
+  private onward: (() => void) | null = null
   private faces = new Map<string, string>()
   /** Takes away the screen that is fading, if one is. */
   private fading: (() => void) | null = null
@@ -886,7 +889,8 @@ export class Story {
     this.reach.letGo()
     if (this.brake()) return
     const screen = $(this.root, "[data-screen]")
-    if (this.moves.asks("title"))
+    if (this.onward) this.next()
+    else if (this.moves.asks("title"))
       (screen.querySelector<HTMLElement>(".ui-primary") ?? screen).click()
     else if (this.moves.asks("tap") || this.moves.asks("choice")) {
       if (this.moves.asks("choice") && buttons.length === 1) buttons[0]?.click()
@@ -2548,13 +2552,18 @@ export class Story {
       if (!this.clockwork.virtual) void this.echo(moment)
       this.journal.add(`dark: ${moment.id} was ${moment.who}`)
       this.meet(`dark: ${moment.id}`)
-      await this.captioned(
-        `${heard} · ${this.nameOf(moment.who, "line")}`,
-        null,
-        1500,
-        "sound",
-      )
+      const tapped = new Promise<void>((resolve) => (this.onward = resolve))
+      await Promise.race([
+        this.captioned(
+          `${heard} · ${this.nameOf(moment.who, "line")}`,
+          null,
+          1500,
+          "sound",
+        ),
+        tapped,
+      ])
     }
+    this.onward = null
     await this.wait(400)
     clock.textContent = now.clock
     date.textContent = now.date
@@ -2599,6 +2608,10 @@ export class Story {
   private next() {
     if (this.brake() || this.steam?.covers) return
     this.tappedAt = performance.now()
+    if (this.onward) {
+      this.onward()
+      return
+    }
     // With the answers up, a tap leafs through the line they are about.
     if (this.moves.asks("choice")) {
       if (this.lines.leaf()) this.tellPage()
@@ -2943,7 +2956,7 @@ export class Story {
       this.journal.add("> taps the scene, but a choice is open")
       return
     }
-    if (this.moves.asks("tap") || this.lines.isTyping) {
+    if (this.onward || this.moves.asks("tap") || this.lines.isTyping) {
       this.next()
       return
     }

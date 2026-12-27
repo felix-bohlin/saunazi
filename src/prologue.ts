@@ -12,6 +12,7 @@ import {
   writeLog,
 } from "./moments.ts"
 import { remark, welcome } from "./namesake.ts"
+import type { Cast, Point } from "./scene.ts"
 import { SPOT } from "./scenery.ts"
 import {
   arrange,
@@ -127,6 +128,12 @@ export const prologue = (ctx: Ctx) => {
   /** Tommy always shuts his eyes when he cools down. */
   const resting = { ...SPOT.hutBench, pose: "rest" as const }
   const evening = { ...survivors, tommy: resting }
+
+  /** Someone comes from the changing room, and takes their seat in the sauna. */
+  const sitDown = (who: Cast, seat: Point) => {
+    scene.cast(who, SPOT.hutDoor, "stand", true)
+    return story.walk(who, seat, "sit", false)
+  }
 
   const beats: Beat[] = [
     {
@@ -304,7 +311,7 @@ export const prologue = (ctx: Ctx) => {
         })
         story.sound("chime")
         await story.narrate(
-          "Klockan är sex och badet öppnar. Fru Wallin har redan doppat sig, och ordföranden är först genom grinden, som vanligt.",
+          "Klockan är sex och badet öppnar. Först genom grinden är som vanligt direktör Kallfors, ordförande i Hornstulls Badsällskap.",
         )
         const going = story.walk(
           "kallfors",
@@ -440,9 +447,6 @@ export const prologue = (ctx: Ctx) => {
             agda,
             tommy: resting,
             kallfors,
-            kullberg: lower(1),
-            pertti: SPOT.perttiSeat,
-            vivi: SPOT.viviSeat,
           },
         })
         story.sound("chime")
@@ -459,10 +463,13 @@ export const prologue = (ctx: Ctx) => {
           ["thoughtful", "uneasy"],
         )
         await story.task("Lägg in mer ved", SPOT.stove, { act: "stoke" })
-        // They are introduced by what each of them wants, so that all of them
-        // turn out to have some business with the dark or with Tommy.
+        // They come in one at a time, and are introduced by what they want, so
+        // that all of them have some business with the dark or with Tommy.
+        scene.focus({ x: SPOT.saunaDoor.x - 20, y: 122 })
+        story.sound("creak", 0.6)
+        await sitDown("kullberg", lower(1))
         await story.narrate(
-          "Nu är alla på plats. Herr Kullberg säljer kullager, och han pratar oavbrutet.",
+          "Nu kommer de andra, en i taget. Först herr Kullberg, som säljer kullager och pratar oavbrutet.",
           "kullberg",
         )
         await story.say(
@@ -475,6 +482,7 @@ export const prologue = (ctx: Ctx) => {
           "Kan du låta bli att låsa nyckelskåpet under övningen? Jag tappar alltid bort min nyckel, och när det dessutom är mörkt… ja, du förstår. Du får två kronor.",
           ["shy", "uneasy", "shy", "sly"],
         )
+        const pertti = sitDown("pertti", SPOT.perttiSeat)
         const take = await story.choose([
           "Ta emot pengarna.",
           "Nyckelskåpet ska vara låst, herr Kullberg.",
@@ -491,6 +499,9 @@ export const prologue = (ctx: Ctx) => {
         }
         await pay(scene, "kullberg", 2)
         story.gain("kronor")
+        story.closeLine()
+        await pertti
+        const vivi = sitDown("vivi", SPOT.viviSeat)
         await story.narrate(
           "Pertti Mäkelä är finländare och säger ungefär fyra ord om dagen. Du har börjat räkna dem.",
           "pertti",
@@ -507,6 +518,8 @@ export const prologue = (ctx: Ctx) => {
           "pertti",
         )
         story.gain("mark")
+        story.closeLine()
+        await vivi
         await story.narrate(
           "Vivi Stern sjunger på en nattklubb, och ser alltid ut att vara på väg därifrån.",
           "vivi",
@@ -537,10 +550,15 @@ export const prologue = (ctx: Ctx) => {
           onward: true,
           people: evening,
         })
+        // He has to be seen before anything is told about him.
+        story.closeLine()
+        scene.focus({ x: SPOT.ledger.x - 8, y: 122 }, 2)
+        await story.wait(1600)
         const ticking = story.ticking("21:20", "21:28", 160)
         const writing = writeLog(scene)
         await story.narrate(
-          "Han skriver långsamt en rad i sällskapets loggbok. Sedan torkar han bläcket med läskpapper, slår igen boken och tittar på klockan.",
+          "I omklädningsrummet skriver direktör Kallfors långsamt en rad i sällskapets loggbok. Sedan torkar han bläcket med läskpapper, slår igen boken och tittar på klockan.",
+          "kallfors",
         )
         await ticking
         await writing
@@ -786,7 +804,7 @@ export const prologue = (ctx: Ctx) => {
           clock: "21:45",
           dark: "city",
           keeper: SPOT.switch,
-          people: survivors,
+          people: { ...survivors, kullberg: SPOT.hutBench },
           power: false,
         })
         await story.narrate(
@@ -827,6 +845,7 @@ export const prologue = (ctx: Ctx) => {
           "Mina damer och herrar, nu stänger vi. Jag räknar in alla innan jag låser upp grinden.",
           "stern",
         )
+        story.walk("agda", floor(316), "stand", true)
         story.walk("pertti", floor(290), "stand")
         story.walk("vivi", floor(337), "stand", true)
         await story.task("Lås omklädningsrummet", SPOT.locker7)
@@ -849,6 +868,7 @@ export const prologue = (ctx: Ctx) => {
           lamp: false,
           onward: true,
           people: {
+            agda: { ...floor(316), flip: true },
             kallfors,
             kullberg: SPOT.hutBench,
             pertti: floor(290),

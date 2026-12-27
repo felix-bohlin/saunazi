@@ -102,8 +102,8 @@ export const STORY: Record<string, string> = {
     "Tommy’s round glasses keep steaming up. You wipe them for him on your apron.",
   "Tack, {name}. Utan dem ser jag bara att det är någon snäll.":
     "Thank you, {name}. Without them, all I can see is that it’s someone kind.",
-  "Han skriver långsamt en rad i sällskapets loggbok. Sedan torkar han bläcket med läskpapper, slår igen boken och tittar på klockan.":
-    "He slowly writes a line in the society’s logbook. Then he blots it, shuts the book and looks at the clock.",
+  "I omklädningsrummet skriver direktör Kallfors långsamt en rad i sällskapets loggbok. Sedan torkar han bläcket med läskpapper, slår igen boken och tittar på klockan.":
+    "In the changing room, Director Kallfors slowly writes a line in the society’s logbook. Then he blots it, shuts the book and looks at the clock.",
   "Tack ska ni ha, badmästarn. Allt är i sin ordning.":
     "Thank you, keeper. All is in order.",
   "Jag blundar ju ändå, {name}, så för min del får det gärna bli mörkt.‖ Vi ses när det blir ljust igen.":
@@ -1540,14 +1540,14 @@ export const STORY: Record<string, string> = {
   "Kan inte förklara 500 kronor": "Can’t explain 500 kronor",
   "Blev vit när Tommy räknade": "Went white when Tommy counted",
   "Hotade Tommy": "Threatened Tommy",
-  "Klockan är sex och badet öppnar. Fru Wallin har redan doppat sig, och ordföranden är först genom grinden, som vanligt.":
-    "It is six o’clock and the baths are open. Mrs Wallin has already had her dip, and the chairman is first through the gate, as usual.",
+  "Klockan är sex och badet öppnar. Först genom grinden är som vanligt direktör Kallfors, ordförande i Hornstulls Badsällskap.":
+    "It is six o’clock and the baths are open. First through the gate, as usual, is Director Kallfors, chairman of the Hornstull Bathing Society.",
   "När man är åttioett år har man inte tid att vänta på våren.":
     "At eighty-one you haven’t got time to wait for spring.",
   "Kalla fötter har han, och regler för allting. Och så klampar han omkring i storlek fyrtiosex. Det har svanen Gunde aldrig kunnat förlåta.":
     "He has cold feet, and rules for everything. And he stomps about in size forty-six. Gunde the swan has never forgiven him for it.",
-  "Nu är alla på plats. Herr Kullberg säljer kullager, och han pratar oavbrutet.":
-    "Everyone is here now. Mr Kullberg sells ball bearings, and he never stops talking.",
+  "Nu kommer de andra, en i taget. Först herr Kullberg, som säljer kullager och pratar oavbrutet.":
+    "Here come the others, one at a time. First Mr Kullberg, who sells ball bearings and never stops talking.",
   "Du får ett finskt femmarksmynt. Här i Sverige går det inte att handla för, och det ser han ut att veta.":
     "He gives you a Finnish five-mark coin. You can’t spend it here in Sweden, and he looks as if he knows it.",
   "Vivi Stern sjunger på en nattklubb, och ser alltid ut att vara på väg därifrån.":
