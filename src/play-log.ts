@@ -11,11 +11,11 @@ export const LOGGED = [
   "evidence",
   "look",
   "hear",
-  /** What came of an answer, when it was not right. */
-  "near",
+  /** The answer was not right. */
   "wrong",
   "help",
-  /** Too many wrong answers in a testimony. */
+  /** Only in nights from before the puzzles changed, on the 27th of December. */
+  "near",
   "lost",
   "end",
   /** The page was put away. The prompt is what the story waited for. */

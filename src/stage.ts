@@ -1,6 +1,7 @@
 import { CARDS, NEXT_THURSDAY } from "./chapters.ts"
 import { FLOOR_Y } from "./layout.ts"
 import { ending, type Flags } from "./paths.ts"
+import { knownAt } from "./places.ts"
 import type { Cast, Clogs, Held, LadlesScene, Point, Pose } from "./scene.ts"
 import { BENCH, INSIDE, SPOT } from "./scenery.ts"
 import type { Dark, Story } from "./story.ts"
@@ -30,6 +31,7 @@ export type Telling = Pick<
   | "has"
   | "hear"
   | "heat"
+  | "learn"
   | "listen"
   | "mark"
   | "mode"
@@ -234,7 +236,7 @@ export const openChapter = async (
   await story.chapterCard(name, title, time)
   stage(ctx, { inside: true, ...setting })
   story.observe = {}
-  story.places(null)
+  story.places(knownAt(chapter))
 }
 
 /** The sauna on any other Thursday, to rest the eyes on at the start. */

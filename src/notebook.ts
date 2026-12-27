@@ -191,8 +191,8 @@ export const ENTRIES = {
     about: "kallfors",
     chapter: "ch6",
     kind: "deduction",
-    text: "Träskorna i storlek 46 är Kallfors. Bara han och Kullberg går i träskor, och Kullberg var vid skåpen. Alltså var det Kallfors som gick med Tommy till stegen.",
-    title: "Kallfors var vid stegen",
+    text: "Träskorna i storlek 46 är Kallfors. Bara han och Kullberg går i träskor, och Kullberg var vid skåpen.",
+    title: "Kallfors äger träskorna",
   },
   coolsInside: {
     about: "tommy",

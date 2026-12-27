@@ -2,7 +2,6 @@ import { channel, hands, ledger, poem } from "./art.ts"
 import { FLOOR_Y } from "./layout.ts"
 import { hideFace, lookAway, takePaper, throwCode } from "./moments.ts"
 import { suspected } from "./paths.ts"
-import { knownAt, type Whereabouts } from "./places.ts"
 import { DOOR, SPOT } from "./scenery.ts"
 import { floor, lower, openChapter, upper, type Ctx } from "./stage.ts"
 
@@ -20,66 +19,65 @@ const EYES = {
 
 /** The director's version, and the place that says something else. */
 const accident = async ({ story }: Ctx) => {
-  for (;;) {
-    const at = await story.where(
-      "Vilken plats stämmer inte med det direktören säger?",
-      {
-        answer: "ladder",
-        hint: "Hur många gick till stegen, och hur många kom tillbaka?",
-      },
-    )
-    if (at === "ladder") break
-    if (at === "sauna")
-      await story.thought(
+  await story.where("Vilken plats visar att det inte stämmer?", {
+    said: {
+      text: "Han var ensam där ute. Ingen såg eller hörde något.",
+      who: "kallfors",
+    },
+    answer: "ladder",
+    hint: "Hur många gick till stegen, och hur många kom tillbaka?",
+    replies: {
+      sauna:
         "Någon kastade på när det var mörkt. Men då hade Tommy redan tagit sina tre skopor, strax efter nio.",
-      )
-    if (at === "lockers") {
-      await story.say(
-        "keeper",
-        "Tommy går aldrig ut på däcket. Han sitter alltid i omklädningsrummet och blundar när han ska svalka sig.",
-        "stern",
-      )
-      await story.say(
-        "agda",
-        "Han doppade sig aldrig, inte en enda gång på elva år.",
-        "sad",
-      )
-      await story.say(
-        "kallfors",
-        "Då var väl det också första gången. Fortsätt.",
-        ["smug", "stern"],
-      )
-    }
-    if (at === "deck") {
-      await story.say(
-        "keeper",
-        "Jag hörde någon i träskor gå över däcket.",
-        "stern",
-      )
-      await story.say(
-        "kallfors",
-        "Ni hörde is, badmästarn. Den knäpper så här års.",
-        ["uneasy", "stern"],
-      )
-    }
-    if (at === "woodshed") {
-      await story.say(
-        "keeper",
-        "Jag var vaken hela tiden. Det hände saker där ute i mörkret, och de hördes.",
-        "stern",
-      )
-      await story.say(
-        "kallfors",
-        "Ni hörde flyglarmet, badmästarn. Man hör så mycket konstigt när det är mörkt.",
-        "smug",
-      )
-    }
-  }
+      lockers: async () => {
+        await story.say(
+          "keeper",
+          "Tommy går aldrig ut på däcket. Han sitter alltid i omklädningsrummet och blundar när han ska svalka sig.",
+          "stern",
+        )
+        await story.say(
+          "agda",
+          "Han doppade sig aldrig, inte en enda gång på elva år.",
+          "sad",
+        )
+        await story.say(
+          "kallfors",
+          "Då var väl det också första gången. Fortsätt.",
+          ["smug", "stern"],
+        )
+      },
+      deck: async () => {
+        await story.say(
+          "keeper",
+          "Jag hörde någon i träskor gå över däcket.",
+          "stern",
+        )
+        await story.say(
+          "kallfors",
+          "Ni hörde is, badmästarn. Den knäpper så här års.",
+          ["uneasy", "stern"],
+        )
+        // Two people went by there, so he was not alone.
+        return "enough"
+      },
+      woodshed: async () => {
+        await story.say(
+          "keeper",
+          "Jag var vaken hela tiden. Det hände saker där ute i mörkret, och de hördes.",
+          "stern",
+        )
+        await story.say(
+          "kallfors",
+          "Ni hörde flyglarmet, badmästarn. Man hör så mycket konstigt när det är mörkt.",
+          "smug",
+        )
+      },
+    },
+  })
 }
 
 export const ch1 = async (ctx: Ctx) => {
   const { scene, story } = ctx
-  const places = knownAt("ch1")
   await openChapter(ctx, "ch1", {
     people: {
       agda: upper(0),
@@ -90,7 +88,6 @@ export const ch1 = async (ctx: Ctx) => {
       vivi: upper(3),
     },
   })
-  story.places(places)
   scene.dress("vivi", "teary")
   story.observe = {
     agda: [
@@ -237,7 +234,7 @@ export const ch1 = async (ctx: Ctx) => {
     "Det kan ju ha varit vem som helst! Någon som kom från… från land!",
     ["scared", "thoughtful", "scared"],
   )
-  places.stranger = "ladder"
+  story.learn("someoneWithTommy")
   await story.wherever("Någon stod vid stegen med Tommy.", "ladder")
   await story.thought(
     "Det fanns två spår till stegen. Den ena gick barfota och hade fyra tår på vänsterfoten. Den andra hade stora träskor och gick både dit och tillbaka.",
@@ -301,99 +298,91 @@ export const ch1 = async (ctx: Ctx) => {
 }
 
 /** Everyone says where they were, and one of the places does not add up. */
-const hearing = async ({ story }: Ctx, places: Whereabouts) => {
+const hearing = async ({ story }: Ctx) => {
   await story.say("pertti", "Bastun. Ensam.", "stern")
-  places.claims("pertti", "sauna", "”Bastun. Ensam.”")
+  story.learn("perttiClaims")
   await story.say("kullberg", "Så pratsam!", "happy")
   await story.say(
     "vivi",
     "Jag satt i omklädningsrummet och väntade på att ljuset skulle komma tillbaka.",
     "tired",
   )
-  places.claims("vivi", "lockers", "”Jag väntade på ljuset.”")
+  story.learn("viviClaims")
   await story.say(
     "kullberg",
     "Jag var ute på däcket och tittade på stjärnorna! När hela stan är mörklagd ser man dem så bra.",
     "happy",
   )
-  places.claims("kullberg", "deck", "”Jag tittade på stjärnorna!”")
+  story.learn("kullbergClaims")
   await story.say(
     "agda",
     "Jag satt på däcket och stickade. Det klarar jag utan att se något.",
     "warm",
   )
-  places.claims("agda", "deck", "”Jag satt och stickade.”")
+  story.learn("agdaClaims")
   await story.say(
     "kallfors",
     "Jag satt i omklädningsrummet och skrev i loggboken, som jag brukar.",
     "stern",
   )
-  places.claims("kallfors", "lockers", "”Jag skrev i loggboken.”")
-  for (;;) {
-    const at = await story.where(
-      "Vilken plats stämmer inte med det du hörde?",
-      {
-        answer: "sauna",
-        hint: "Hur många var det som kastade på när det var mörkt?",
+  story.learn("kallforsClaims")
+  await story.where("Vilken plats stämmer inte med det du hörde?", {
+    said: { text: "Nu har alla sagt var de var." },
+    answer: "sauna",
+    hint: "Hur många var det som kastade på när det var mörkt?",
+    replies: {
+      lockers: async () => {
+        await story.say(
+          "keeper",
+          "Då satt ni där båda två. Hörde ni varandra?",
+          "thoughtful",
+        )
+        await story.say("vivi", "Jo då. Direktören andades.", ["uneasy", "sly"])
+        await story.say(
+          "kallfors",
+          "Fröken Stern satt så tyst att jag inte märkte henne.",
+          "smug",
+        )
+        await story.thought(
+          "Hon hörde honom andas, och han märkte henne inte ens. Så trevligt de verkar ha haft det.",
+        )
+        story.learn("viviHeardKallfors")
       },
-    )
-    if (at === "sauna") break
-    if (at === "lockers") {
-      await story.say(
-        "keeper",
-        "Då satt ni där båda två. Hörde ni varandra?",
-        "thoughtful",
-      )
-      await story.say("vivi", "Jo då. Direktören andades.", ["uneasy", "sly"])
-      await story.say(
-        "kallfors",
-        "Fröken Stern satt så tyst att jag inte märkte henne.",
-        "smug",
-      )
-      await story.thought(
-        "Hon hörde honom andas, och han märkte henne inte ens. Så trevligt de verkar ha haft det.",
-      )
-      places.note(
-        at,
-        "Vivi säger att hon hörde Kallfors. Han märkte inte henne.",
-      )
-    }
-    if (at === "deck") {
-      await story.say(
-        "keeper",
-        "Då måste du ha sett Agda, Kullberg.",
-        "thoughtful",
-      )
-      await story.say(
-        "kullberg",
-        "Javisst! Hon satt ju där… där hon brukar sitta!",
-        ["happy", "uneasy"],
-      )
-      await story.say(
-        "agda",
-        "Och herr Kullberg stod så stilla att jag inte såg honom alls.",
-        "sly",
-      )
-      await story.say("kullberg", "Precis! Alldeles stilla!", "happy")
-      places.note(at, "Agda säger att hon inte såg Kullberg.")
-    }
-    if (at === "woodshed") {
-      await story.say(
-        "keeper",
-        "Klockan 21:40 var du vid vedboden, Agda. Du pratade med mig.",
-        "doubtful",
-      )
-      await story.say(
-        "agda",
-        "Stickningen hade jag med mig, lilla vän.",
-        "uneasy",
-      )
-    }
-    if (at === "ladder")
-      await story.thought(
+      deck: async () => {
+        await story.say(
+          "keeper",
+          "Då måste du ha sett Agda, Kullberg.",
+          "thoughtful",
+        )
+        await story.say(
+          "kullberg",
+          "Javisst! Hon satt ju där… där hon brukar sitta!",
+          ["happy", "uneasy"],
+        )
+        await story.say(
+          "agda",
+          "Och herr Kullberg stod så stilla att jag inte såg honom alls.",
+          "sly",
+        )
+        await story.say("kullberg", "Precis! Alldeles stilla!", "happy")
+        story.learn("agdaMissedKullberg")
+      },
+      woodshed: async () => {
+        await story.say(
+          "keeper",
+          "Klockan 21:40 var du vid vedboden, Agda. Du pratade med mig.",
+          "doubtful",
+        )
+        await story.say(
+          "agda",
+          "Stickningen hade jag med mig, lilla vän.",
+          "uneasy",
+        )
+      },
+      ladder:
         "Ingen säger att de var vid stegen. Men någon stod där med Tommy.",
-      )
-  }
+    },
+  })
   await story.cutIn()
   await story.say(
     "keeper",
@@ -478,8 +467,6 @@ export const ch2 = async (ctx: Ctx) => {
       },
     ],
   }
-  const places = knownAt("ch2")
-  story.places(places)
   story.heat(1)
   await story.radio(
     "Klockan är tolv. Ångaren Birgitta sitter fortfarande fast, och bron är öppen tills vidare.",
@@ -520,7 +507,7 @@ export const ch2 = async (ctx: Ctx) => {
     "Var höll ni hus vid halv tio, när det blev mörkt?",
     "stern",
   )
-  await hearing(ctx, places)
+  await hearing(ctx)
   await story.say("keeper", "Är du spion, Pertti?", "stern")
   await story.wait(900)
   await story.narrate(
@@ -606,8 +593,7 @@ export const ch2 = async (ctx: Ctx) => {
     ["stern", "sad"],
   )
   story.gain("perttiVivi")
-  places.settle("pertti", "sauna")
-  places.settle("vivi", "sauna")
+  story.learn("perttiAndViviInTheSauna")
   await story.wherever("Nu vet jag var två av dem var.", "sauna")
   await story.say("kullberg", "Är ni spioner? På mitt torsdagsbad!", [
     "surprised",
@@ -717,31 +703,25 @@ export const ch2 = async (ctx: Ctx) => {
 
 /** Where Kullberg really was, whatever he says of the paper. */
 const paper = async ({ story }: Ctx) => {
-  for (;;) {
-    const at = await story.where(
-      "Var var Kullberg egentligen när det var mörkt?",
-      {
-        answer: "lockers",
-        points: "Det var där",
-        hint: "Dikten låg i Vivis skåp. Och någon öppnade ett skåp när det var mörkt.",
-      },
-    )
-    if (at === "lockers") break
-    await story.thought(
-      {
-        deck: "Där säger han att han var. Men Agda satt ju där, och hon såg honom inte.",
-        ladder:
-          "Vem som stod där vet jag inte än. Men dikten hittade han inte på isen.",
-        sauna: "Där satt Pertti och Vivi, och de ville vara i fred.",
-        woodshed: "Där stod jag själv. Kullberg hade jag märkt.",
-      }[at],
-    )
-  }
+  await story.where("Var var Kullberg egentligen när det var mörkt?", {
+    answer: "lockers",
+    said: {
+      text: "Jag har aldrig öppnat någon annans skåp. Aldrig!",
+      who: "kullberg",
+    },
+    hint: "Dikten låg i Vivis skåp. Och någon öppnade ett skåp när det var mörkt.",
+    replies: {
+      deck: "Där säger han att han var. Men Agda satt ju där, och hon såg honom inte.",
+      ladder:
+        "Vem som stod där vet jag inte än. Men dikten hittade han inte på isen.",
+      sauna: "Där satt Pertti och Vivi, och de ville vara i fred.",
+      woodshed: "Där stod jag själv. Kullberg hade jag märkt.",
+    },
+  })
 }
 
 export const ch3 = async (ctx: Ctx) => {
   const { scene, story } = ctx
-  const places = knownAt("ch3")
   await openChapter(ctx, "ch3", {
     people: {
       agda: { ...upper(0), hold: "knitting" },
@@ -751,7 +731,6 @@ export const ch3 = async (ctx: Ctx) => {
       vivi: upper(4),
     },
   })
-  story.places(places)
   scene.dress("vivi", "teary")
   story.observe = {
     agda: [
@@ -878,7 +857,7 @@ export const ch3 = async (ctx: Ctx) => {
     ["scared", "uneasy", "shy"],
   )
   story.gain("kullbergLockers")
-  places.settle("kullberg", "lockers")
+  story.learn("kullbergAtTheLockers")
   await story.wherever("Kullberg var i omklädningsrummet.", "lockers")
   await story.say(
     "kullberg",
