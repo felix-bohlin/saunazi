@@ -215,3 +215,25 @@ test("whoever has played before goes straight on", async ({ page }, info) => {
   await expect(page.getByLabel("Vad heter du?")).toBeVisible()
   await expect(page.locator(".is-setup")).toHaveCount(0)
 })
+
+test("a choice is told to whoever skips ahead to it", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  const choice = page.locator('[data-choice="0"]')
+  // Once chapter IV begins, all of chapter III has been seen.
+  await page.goto("/?from=ch3&auto&speed=12")
+  await expect(page.locator("[data-clock]")).toHaveText("02:00", {
+    timeout: 60_000,
+  })
+  await page.goto("/?from=ch3")
+  await page.locator(".title-card").click()
+  await page.locator("[data-rush]").click()
+  await expect(choice).toHaveText("Läs dikten högt.", { timeout: 30_000 })
+  await expect(page.locator("[data-rush]")).toHaveText("Stanna")
+  const line = await page.locator("[data-text]").textContent()
+  await expect(told(page)).toContainText(line!)
+  await expect(told(page)).toContainText(
+    "Välj: Läs dikten högt. / Läs dikten tyst.",
+  )
+})

@@ -1305,7 +1305,7 @@ test("nobody has to remember who was where at midnight", async ({ page }) => {
   await page.goto("/?from=ch2")
   await skipTo(page, ".is-where")
   const place = (id: string) => page.locator(`[data-place="${id}"]`)
-  const wrong = page.getByRole("button", { name: "Det stämmer inte!" })
+  const wrong = page.locator(".is-where [data-show]")
   await expect(wrong).toBeDisabled()
   await place("lockers").click()
   await expect(page.locator(".place-told")).toContainText("loggboken")
@@ -1392,8 +1392,8 @@ test("an old hand who holds up the wrong things loses the dawn", async ({
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.addInitScript(() => localStorage.setItem("ladles-level", "3"))
   await page.goto("/?from=dawn")
-  for (let miss = 0; miss < 3; miss++) {
-    await skipTo(page, '[data-task]:has-text("Vad säger emot honom?")')
+  for (const left of ["●●●", "●●○", "●○○"]) {
+    await skipTo(page, `[data-task]:has-text("${left}")`)
     await page
       .locator(".choices button[data-choice]")
       .filter({ hasNotText: "Kullberg" })
@@ -1401,6 +1401,80 @@ test("an old hand who holds up the wrong things loses the dawn", async ({
       .click()
   }
   await skipTo(page, '[data-text]:has-text("mycket prat och lite bevis")')
+})
+
+test("an old hand can think it over at dawn", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ladles-level", "3"))
+  await page.goto("/?from=dawn")
+  const asked = '[data-task]:has-text("Vad säger emot honom?")'
+  const cards = page.locator('.choices button:not([data-choice="?"])')
+  const think = page.locator(".choices .think")
+  await skipTo(page, asked)
+  for (const each of await page.locator(".choices button").all())
+    await expect(each).toBeInViewport({ ratio: 0.99 })
+  await think.click()
+  await expect(page.locator("[data-text]")).toContainText("Vem mer var i")
+  await skipTo(page, ".choices .think")
+  await think.click()
+  await expect(cards).toHaveCount(2)
+  await think.click()
+  await expect(cards).toHaveText(["Kullberg vid skåpen"])
+  await expect(think).toHaveCount(0)
+  await expect(page.locator("[data-task]")).toContainText("●●●")
+  await cards.click()
+  await expect(page.locator("[data-cutin]")).toContainText("NU LJUGER DU!")
+})
+
+test("the picture of who was where says all it shows", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch4")
+  const told = page.locator("[data-aloud]")
+  const place = (id: string) => page.locator(`[data-place="${id}"]`)
+  await skipTo(page, ".is-where")
+  await expect(place("lockers")).toHaveAttribute(
+    "aria-label",
+    /Kallfors säger sig ha varit här, Kullberg/,
+  )
+  const think = page.locator(".is-where .think")
+  await think.focus()
+  await page.keyboard.press("Enter")
+  await expect(told).toContainText("Hon låg precis under stegen")
+  await expect(think).toBeFocused()
+  await page.keyboard.press("Enter")
+  await expect(told).toContainText("Stegen, det är här")
+  await expect(place("ladder")).toBeFocused()
+  await expect(place("ladder")).toHaveAttribute("aria-label", /det är här$/)
+})
+
+test("going back to the dark does not show who was where", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  test.setTimeout(180_000)
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "ladles-crossroads",
+      JSON.stringify({
+        dark: {
+          book: [],
+          chapter: "prologue",
+          flags: {},
+          name: "Saga",
+          words: 0,
+        },
+      }),
+    ),
+  )
+  await page.goto("/?auto&speed=12&from=dawn")
+  await page.locator('[data-back="dark"]').click({ timeout: 150_000 })
+  await expect(page.locator(".end-card")).toHaveCount(0)
+  await page.locator("[data-apron]").evaluate((each) => {
+    ;(each as HTMLElement).click()
+  })
+  await expect(page.locator("[data-sheet] .sheet-card")).toBeVisible()
+  await expect(page.locator("[data-place]")).toHaveCount(0)
 })
 
 test("whoever guesses wrong all night still gets through it", async ({
@@ -1456,6 +1530,32 @@ test("whoever guesses wrong all night still gets through it", async ({
     { polling: 30, timeout: 220_000 },
   )
   expect(errors).toEqual([])
+})
+
+test("what the picture is held up against is there to read", async ({
+  page,
+}) => {
+  await page.goto("/?from=ch1")
+  await skipTo(page, ".is-where")
+  const said = page.locator(".where-said")
+  await expect(said).toContainText("Direktör Kallfors")
+  await expect(said).toContainText("Han var ensam där ute.")
+  await expect(said).toBeInViewport({ ratio: 1 })
+  const give = page.locator(".is-where [data-show]")
+  await expect(give).toHaveText("Välj en plats")
+  await expect(give).toBeDisabled()
+  await page.locator('[data-place="sauna"]').click()
+  await expect(give).toHaveText("Svara: Bastun")
+  await give.click()
+  // One that has been tried is still there to look at.
+  await skipTo(page, ".is-where")
+  await page.locator('[data-place="sauna"]').click()
+  await expect(give).toHaveText("Redan provat")
+  await expect(give).toBeDisabled()
+  await expect(said).toBeVisible()
+  await page.locator('[data-place="lockers"]').click()
+  for (const each of await page.locator(".is-where button").all())
+    await expect(each).toBeInViewport({ ratio: 0.99 })
 })
 
 test("Vivi answers when the keeper asks with water", async ({ page }, info) => {
@@ -1744,7 +1844,7 @@ test("the story can be played with the keyboard", async ({ page }, info) => {
   // The place that does not add up is pointed out with the keys too.
   await page.locator('[data-place="ladder"]').focus()
   await page.keyboard.press("Enter")
-  await page.getByRole("button", { name: "Det stämmer inte!" }).focus()
+  await page.locator(".is-where [data-show]").focus()
   await page.keyboard.press("Enter")
   await expect(page.locator(".is-where")).toBeHidden()
 })
@@ -2065,7 +2165,7 @@ const wonder = async (page: Page, level: number) => {
 /** Points a place out, and goes on to when the next can be pointed out. */
 const pointAt = async (page: Page, id: string) => {
   await page.locator(`[data-place="${id}"]`).click()
-  await page.getByRole("button", { name: "Det stämmer inte!" }).click()
+  await page.locator(".is-where [data-show]").click()
   await expect(page.locator(".is-where")).toBeHidden()
 }
 
@@ -2076,7 +2176,7 @@ test.describe("how hard it is", () => {
     test.skip(info.project.name !== "phone", "one device is enough")
     await wonder(page, 1)
     await expect(page.locator(".is-where")).toContainText("Hur många gick")
-    await pointAt(page, "deck")
+    await pointAt(page, "woodshed")
     await skipTo(page, ".is-where")
     await expect(page.locator('[data-place="ladder"]')).toHaveClass(/is-lit/)
     await pointAt(page, "ladder")
@@ -2084,13 +2184,28 @@ test.describe("how hard it is", () => {
     expect((await saved(page)).flags.guesses).toBeUndefined()
   })
 
+  test("the deck proves that Tommy was not alone, like the ladder", async ({
+    page,
+  }) => {
+    await wonder(page, 2)
+    await page.locator('[data-place="deck"]').click()
+    await expect(page.locator(".place-told")).toContainText("gick två förbi")
+    await page.locator(".is-where [data-show]").click()
+    await expect(page.locator("[data-text]")).toContainText("i träskor gå över")
+    await skipTo(page, "[data-cutin]")
+    await expect(page.locator("[data-cutin]")).toContainText("NU LJUGER DU!")
+    await skipTo(page, ".is-where")
+    await expect(page.locator(".sheet-head")).toContainText("Någon stod vid")
+    await playAgain(page, [await saved(page)])
+  })
+
   test("three ladles only help those who ask", async ({ page }, info) => {
     test.skip(info.project.name !== "phone", "one device is enough")
     await wonder(page, 3)
-    const hint = page.locator(".is-where .sheet-head p")
+    const hint = page.locator(".is-where .where-hint")
     const lit = page.locator(".is-where .is-lit")
     await expect(hint).toHaveCount(0)
-    await pointAt(page, "deck")
+    await pointAt(page, "woodshed")
     await skipTo(page, ".is-where")
     await expect(hint).toHaveCount(0)
     await pointAt(page, "sauna")
@@ -2108,7 +2223,7 @@ test.describe("how hard it is", () => {
   }, info) => {
     test.skip(info.project.name !== "phone", "one device is enough")
     await wonder(page, 3)
-    await pointAt(page, "deck")
+    await pointAt(page, "woodshed")
     await skipTo(page, ".is-where")
     const { level, ...before } = await saved(page)
     expect(level).toBe(3)

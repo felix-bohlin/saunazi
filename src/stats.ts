@@ -156,9 +156,9 @@ export class Stats {
     this.add(kind, prompt, value)
   }
 
-  /** What was answered last was not right, or only almost. */
-  missed(kind: "lost" | "near" | "wrong" = "wrong") {
-    this.add(kind, this.asked.prompt, this.asked.value)
+  /** What was answered last was not right. */
+  missed() {
+    this.add("wrong", this.asked.prompt, this.asked.value)
   }
 
   end(ending: string) {

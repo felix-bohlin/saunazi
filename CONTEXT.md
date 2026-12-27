@@ -66,20 +66,28 @@ _Avoid_: Category, filter, group
 Said of a clue that something else the keeper knows now covers. "Avklarat" in the game. It can still be read and picked.
 _Avoid_: Archived, solved, removed
 
-**Testimony**:
-Statements told in turn, which the keeper can contradict with something from the apron.
-_Avoid_: Interrogation, trial
+**Whereabouts**:
+The picture of who was where while it was dark, as far as the keeper knows. The player points at a place in it to answer a question. "Var var alla när det var mörkt?" in the game.
+_Avoid_: Map, board, timeline
+
+**Claim**:
+Where someone says they were in the dark. It stays in the whereabouts until the keeper knows better.
+_Avoid_: Testimony, alibi, statement
+
+**Discovery**:
+Something the keeper learns that changes the whereabouts for the rest of the night, such as a claim, where someone really was, or what was heard at a place.
+_Avoid_: Update, fact
 
 **Deduction**:
-Something the keeper works out by putting two things from the apron together.
+Something the keeper has worked out by answering a question. It is kept in the apron under "Slutsatser".
 _Avoid_: Combination, puzzle
 
 **Help**:
-What the keeper gets by thinking it over, one step at a time: a hint, then a handful to pick from, then the answer. "Tänk efter" in the game. It is never a wrong guess and never adds doubt.
+What the keeper gets by thinking it over, one step at a time: a hint, then sometimes fewer to choose among, then the answer. "Tänk efter" in the game. It is never a wrong guess and never adds doubt.
 _Avoid_: Clue, cheat, easy mode
 
 **Heat**:
-How hot the sauna is during a testimony, which the keeper decides with the ladle. People sweat when they lie in the heat, and leave when it gets too hot.
+How hot the sauna is, which the keeper decides with the ladle and a meter shows. It makes people say what they would rather not.
 _Avoid_: Temperature, pressure
 
 **Unveiling**:
@@ -95,11 +103,11 @@ One opening of the page, from which the statistics are counted. Someone who come
 _Avoid_: User, session, player
 
 **Level**:
-How hard the night is, counted in ladles from one to three. It changes how much help the clue puzzles give and what a wrong guess costs, never the story.
+How hard the night is, counted in ladles from one to three. It changes how much help the questions give and whether a wrong guess costs anything, never the clues.
 _Avoid_: Mode, difficulty setting
 
 **Doubt**:
-How much the others have stopped believing the keeper. A lost testimony adds to it, and so do every third wrong guess and some choices. Proving at dawn that Kallfors lied takes some away.
+How much the others have stopped believing the keeper. Some choices add to it, and at three ladles so do every third wrong guess and failing to prove at dawn that Kallfors lied. Proving it takes some away.
 _Avoid_: Score, health
 
 **Voice**:
