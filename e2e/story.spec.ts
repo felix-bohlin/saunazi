@@ -768,6 +768,31 @@ test("the menu copies a log that survives a reload", async ({
   expect(again.match(/== ch2/g)).toHaveLength(2)
 })
 
+test("the log is copied where the browser refuses or never answers", async ({
+  context,
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = () =>
+      location.search.includes("name=Saga")
+        ? Promise.reject(new DOMException("", "NotAllowedError"))
+        : new Promise(() => {})
+  })
+  for (const address of ["/?from=ch2&name=Saga", "/?from=ch2"]) {
+    await page.goto(address)
+    await page.locator(".title-card").click()
+    await page.getByRole("button", { name: "Meny" }).click()
+    await page.getByText("Felsökning").click()
+    await page.getByRole("button", { name: "Kopiera logg" }).click()
+    await expect(page.getByRole("button", { name: "Kopierad!" })).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+      `page loaded ${address}`,
+    )
+  }
+})
+
 test("a log that cannot be copied is shown instead", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "clipboard", { value: undefined })
@@ -778,11 +803,15 @@ test("a log that cannot be copied is shown instead", async ({ page }) => {
   await page.getByRole("button", { exact: true, name: "Meny" }).click()
   await page.getByText("Felsökning").click()
   await page.getByRole("button", { name: "Kopiera logg" }).click()
-  const log = page.getByRole("region", { name: /Det gick inte att kopiera/ })
-  await expect(log).toContainText(/Saunazi log[^]*== ch2/)
+  const log = page.getByRole("textbox", { name: /Det gick inte att kopiera/ })
+  await expect(log).toHaveValue(/Saunazi log[^]*== ch2[^]*could not copy: /)
   const selected = () => page.evaluate(() => String(getSelection()))
   await page.getByRole("button", { name: "Markera allt" }).click()
-  expect(await selected()).toBe(await log.textContent())
+  const whole = await log.inputValue()
+  expect(await selected()).toBe(whole)
+  // It takes a finger like any field, but what is in it stays.
+  await page.keyboard.type("oj")
+  await expect(log).toHaveValue(whole)
   await page.locator("[data-note] [data-drop]").click()
   await expect(log).toBeHidden()
 
@@ -790,7 +819,7 @@ test("a log that cannot be copied is shown instead", async ({ page }) => {
   await page.getByRole("button", { exact: true, name: "Meny" }).click()
   await page.getByText("Felsökning").click()
   await page.getByRole("button", { name: "Visa logg" }).click()
-  const shown = page.getByRole("region", { name: /Markera det du vill ha/ })
+  const shown = page.getByRole("textbox", { name: /Markera det du vill ha/ })
   await shown.dblclick({ position: { x: 20, y: 16 } })
   expect((await selected()).trim()).toBe("Saunazi")
 })

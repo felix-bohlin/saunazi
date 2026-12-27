@@ -1,8 +1,7 @@
 import { CHAPTERS } from "../chapters.ts"
-import { copyText } from "../clipboard.ts"
 import { saved } from "../saves.ts"
 import { isCounted, setCounted } from "../stats.ts"
-import { button, el, field, quiet, select } from "./elements.ts"
+import { button, copier, el, field, quiet, select } from "./elements.ts"
 import { savedKey } from "./server.ts"
 import { nameOf } from "./words.ts"
 
@@ -71,18 +70,7 @@ const here = (changed: () => void) => {
     setCounted(input.checked)
     changed()
   })
-  const told = el("p", { class: "quiet", role: "status" })
-  const copier = (label: string, text: () => string, done: string) => {
-    const made = button(label, async () => {
-      const copied = text()
-      told.textContent = !copied
-        ? "There is nothing to copy."
-        : (await copyText(copied, made))
-          ? done
-          : "It could not be copied."
-    })
-    return made
-  }
+  const told = el("div", { class: "told", role: "status" })
   return el(
     "section",
     {},
@@ -99,10 +87,11 @@ const here = (changed: () => void) => {
     el(
       "div",
       { class: "row" },
-      copier("Copy the game's log", log, "Copied."),
+      copier(told, "Copy the game's log", log, "Copied."),
       ...(savedKey()
         ? [
             copier(
+              told,
               "Copy the key",
               savedKey,
               "Copied. Paste it where the page asks for the key.",

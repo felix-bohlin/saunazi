@@ -74,7 +74,11 @@ export class Journal {
   /** Says on the button that it was copied, and gives back whether it was. */
   async copy(text: string, button: HTMLElement) {
     const label = button.textContent
-    if (!(await copyText(text, button))) return false
+    const refused = await copyText(text, button)
+    if (refused) {
+      this.add(`-- could not copy: ${refused}`)
+      return false
+    }
     button.textContent = t("Kopierad!")
     window.setTimeout(() => {
       button.textContent = label
