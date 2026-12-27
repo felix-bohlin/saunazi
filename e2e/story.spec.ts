@@ -2015,6 +2015,7 @@ test.describe("on a phone held upright", () => {
     await page.waitForTimeout(900)
     await expect(begin).toBeVisible()
     await begin.click()
+    await page.locator(".is-setup .ui-primary").click()
     await expect(cover).toBeHidden()
   })
 
