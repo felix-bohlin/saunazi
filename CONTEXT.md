@@ -83,8 +83,12 @@ Something the keeper has worked out by answering a question. It is kept in the a
 _Avoid_: Combination, puzzle
 
 **Help**:
-What the keeper gets by thinking it over, one step at a time: a hint, then sometimes fewer to choose among, then the answer. "Tänk efter" in the game. It is never a wrong guess and never adds doubt.
+What the keeper gets by thinking it over, one step at a time: a hint, then sometimes fewer to choose among, then the answer. "Tänk efter" in the game. It is never a guess and never adds doubt.
 _Avoid_: Clue, cheat, easy mode
+
+**Guess**:
+A wrong answer to something the keeper is to work out. The first on each question is let pass at two ladles, and those after it cost something. At three ladles they all do.
+_Avoid_: Mistake, strike, life
 
 **Heat**:
 How hot the sauna is, which the keeper decides with the ladle and a meter shows. It makes people say what they would rather not.
@@ -95,7 +99,7 @@ When someone turns out to be someone else, and a picture of them fills the scree
 _Avoid_: Reveal screen, splash, portrait
 
 **Suspect**:
-Whom the keeper says at 23:00 that they believe did it. It colours the night but is never a wrong guess.
+Whom the keeper says at 23:00 that they believe did it. It colours the night but is never a guess.
 _Avoid_: Accused, culprit
 
 **Visit**:
@@ -103,11 +107,11 @@ One opening of the page, from which the statistics are counted. Someone who come
 _Avoid_: User, session, player
 
 **Level**:
-How hard the night is, counted in ladles from one to three. It changes how much help the questions give and whether a wrong guess costs anything, never the clues.
+How hard the night is, counted in ladles from one to three. It changes how much help the questions give and which wrong guesses cost something, never the clues.
 _Avoid_: Mode, difficulty setting
 
 **Doubt**:
-How much the others have stopped believing the keeper. Some choices add to it, and at three ladles so do every third wrong guess, other than at a place, and failing to prove at dawn that Kallfors lied. Proving it takes some away.
+How much the others have stopped believing the keeper. Some choices add to it, and so do guessing too much and failing to prove at dawn that Kallfors lied. Proving it takes some away.
 _Avoid_: Score, health
 
 **Voice**:

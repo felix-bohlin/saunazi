@@ -3,6 +3,7 @@ import {
   after,
   decided,
   ending,
+  guessing,
   knownFlags,
   onMySide,
   sides,
@@ -21,6 +22,12 @@ const leanings = (flags: Flags) =>
     sides(flags).flatMap(({ leaning, who }) =>
       who.map((each) => [each, leaning]),
     ),
+  )
+
+const guesses = (count: number, patience: number) =>
+  Array.from({ length: count }).reduce<Flags>(
+    (flags) => guessing(flags, patience),
+    {},
   )
 
 const kullbergAt = (doubt: number) => leanings({ doubt }).kullberg
@@ -59,10 +66,22 @@ describe("paths through the night", () => {
     expect(ending(night(...twice, "caughtOutside", "wonTheDawn"))).toBe("three")
   })
 
-  it("makes every third wrong guess cost some trust", () => {
-    expect(night("guessed", "guessed").doubt).toBeUndefined()
-    const flags = night("guessed", "guessed", "guessed", "guessed")
-    expect(flags).toMatchObject({ doubt: 1, guesses: 4 })
+  it("makes one wrong guess too many cost some trust", () => {
+    expect(guesses(2, 3).doubt).toBeUndefined()
+    expect(guesses(4, 3)).toMatchObject({ doubt: 1, guesses: 4 })
+    expect(guesses(4, 2)).toMatchObject({ doubt: 2, guesses: 4 })
+  })
+
+  it("lets Kallfors walk from a keeper who has only guessed", () => {
+    // Bullberg goes first, and that can still be won without him.
+    expect(ending(after(guesses(6, 2), "wonTheDawn"))).toBe("three")
+    expect(ending(after(guesses(8, 2), "wonTheDawn"))).toBe("three")
+    expect(ending(after(guesses(10, 2), "wonTheDawn"))).toBe("accident")
+  })
+
+  it("never has choices alone turn Vivi and Pertti away", () => {
+    const doubting = ["caughtOutside", "freedElseMarie"] as const
+    expect(standing(night(...doubting)).vivi).toBe(true)
   })
 
   it("remembers whom the keeper suspected", () => {
@@ -138,7 +157,7 @@ describe("paths through the night", () => {
 
     it("says beforehand who will speak up if the dawn is won", () => {
       const every = [0, 1]
-      for (const doubt of [0, 1, 2, 3, 4])
+      for (const doubt of [0, 1, 2, 3, 4, 5, 6])
         for (const exposed of every)
           for (const hold of every)
             for (const released of every)
@@ -199,6 +218,8 @@ describe("paths through the night", () => {
         { doubt: 1 },
         { doubt: 2 },
         { doubt: 3 },
+        { doubt: 4 },
+        { doubt: 5 },
         { exposed: 1 },
         { elseMarieIn: 1 },
         { hold: 1 },
@@ -209,8 +230,8 @@ describe("paths through the night", () => {
           titles.add(title)
           whys.add(why)
         }
-      expect(titles.size).toBe(9)
-      expect(whys.size).toBe(12)
+      expect(titles.size).toBe(10)
+      expect(whys.size).toBe(14)
     })
   })
 })

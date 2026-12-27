@@ -1,6 +1,12 @@
 import { bun } from "./art.ts"
 import { FRIDAY } from "./chapters.ts"
-import { forced, elseMarieLocked, voices, type Ending } from "./paths.ts"
+import {
+  elseMarieLocked,
+  forced,
+  mistrusted,
+  voices,
+  type Ending,
+} from "./paths.ts"
 import {
   lookDown,
   give,
@@ -37,6 +43,11 @@ export const unheard = async ({ scene, story }: Ctx) => {
     await story.narrate(
       "Pertti tittar på stenarna och Vivi tittar på dörren. De har sett vad du gör med andras hemligheter.",
       "everyone",
+    )
+  } else if (mistrusted(story.flags)) {
+    for (const who of ["pertti", "vivi"] as const) scene.setPose(who, "down")
+    await story.narrate(
+      "Vivi öppnar munnen men stänger den igen, och Pertti tittar ner i golvet. De har hört dig gissa hela natten. Nu vet de inte vad de ska tro.",
     )
   }
   await story.choose(["”Får jag kasta på?”"])
@@ -363,7 +374,9 @@ export const accident = async (
       : {
           line: story.flags.lost
             ? "Du hade rätt i allt, men du kunde inte visa det."
-            : "Du hade rätt i allt, men det saknades en röst.",
+            : mistrusted(story.flags)
+              ? "Du hade rätt till slut. Men du hade gissat så mycket att ingen trodde på dig."
+              : "Du hade rätt i allt, men det saknades en röst.",
         },
     record,
     answer === 0

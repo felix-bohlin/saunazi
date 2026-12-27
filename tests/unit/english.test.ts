@@ -58,6 +58,7 @@ const TEXTS = new Set([
   "ROWS",
   "SIDES",
   "SQUAWKS",
+  "WARNINGS",
   "WHERE",
   "YOURS",
 ])

@@ -273,12 +273,17 @@ export type Reply = string | (() => Promise<"enough" | void>)
 export type Replies<Answer extends PlaceId> =
   Record<Exclude<PlaceId, Answer>, Reply> | string
 
-/** Asks until the right place is pointed out, and replies to the others. */
+/**
+ * Asks until the right place is pointed out, and replies to the others. To
+ * point at a place where there is nothing is to `miss`, but where all of them
+ * have the same reply there is nothing to work out, and it is only `thought`.
+ */
 export const untilRight = async <Answer extends PlaceId>(
   answer: Answer,
   replies: Replies<Answer>,
   ask: () => Promise<PlaceId>,
-  think: (text: string) => Promise<void>,
+  miss: (text: string) => Promise<void>,
+  thought: (text: string) => Promise<void>,
 ) => {
   for (;;) {
     const at = await ask()
@@ -287,7 +292,8 @@ export const untilRight = async <Answer extends PlaceId>(
       typeof replies === "string"
         ? replies
         : replies[at as Exclude<PlaceId, Answer>]
-    const came = await (typeof reply === "string" ? think(reply) : reply())
+    const say = typeof replies === "string" ? thought : miss
+    const came = await (typeof reply === "string" ? say(reply) : reply())
     if (came === "enough") return
   }
 }

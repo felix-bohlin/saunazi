@@ -278,6 +278,7 @@ for (const [flags, heading] of [
   ["exposed,hold", "Tom lave"],
   ["elseMarieIn,doubt=3", "En olycka"],
   ["doubt=3", "Tre röster"],
+  ["doubt=5", "En olycka"],
 ] as const)
   test(`dawn ends in "${heading}" with ${flags}`, async ({ page }, info) => {
     test.skip(info.project.name !== "phone", "one device is enough")
@@ -1249,7 +1250,10 @@ const skipTo = async (page: Page, until: string) => {
       ).ladles.story
       for (const kind of ["title", "tap", "task", "done"]) moves.answer(kind)
       const box = document.querySelector<HTMLElement>("[data-choices]")!
-      moves.answer("choice", box.dataset.kind ? "!" : "0")
+      const asks = document.querySelector<HTMLElement>("[data-task]")!
+      // What there is a right answer to is skipped, since guessing costs.
+      const wonders = box.dataset.kind || asks.dataset.kind === "question"
+      moves.answer("choice", wonders ? "!" : "0")
       if (moves.asks("evidence")) moves.answer("evidence", "!")
     })
     await expect(page.locator(until)).toBeVisible({ timeout: 50 })
@@ -1317,7 +1321,7 @@ test("nobody has to remember who was where at midnight", async ({ page }) => {
   for (const each of await page.locator(".is-where button").all())
     await expect(each).toBeInViewport({ ratio: 0.99 })
 
-  // A wrong place is worth asking about, and costs nothing.
+  // Someone has something to say about it, so it costs nothing to ask.
   const guesses = () =>
     page.evaluate(
       () =>
@@ -1380,7 +1384,7 @@ test("Kallfors is caught out with what the keeper knows by dawn", async ({
 }) => {
   await page.goto("/?from=dawn")
   const text = page.locator("[data-text]")
-  const cards = page.locator(".choices button[data-choice]")
+  const cards = page.locator('.choices button:not([data-choice="?"])')
   const cut = page.locator("[data-cutin]")
   const ready = page.locator('[data-task]:has-text("Vad säger emot honom?")')
   const right = [
@@ -1414,6 +1418,24 @@ test("Kallfors is caught out with what the keeper knows by dawn", async ({
   }
 })
 
+test("a keeper who only guesses at dawn loses it", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=dawn")
+  // One wrong thing is let pass, and then the hint comes by itself.
+  for (const left of ["●●", "●●", "●○"]) {
+    await skipTo(
+      page,
+      `.ladles:has(.choices button) [data-task]:has-text("${left}")`,
+    )
+    await page
+      .locator('.choices button:not([data-choice="?"])')
+      .filter({ hasNotText: "Bullberg" })
+      .first()
+      .click()
+  }
+  await skipTo(page, '[data-text]:has-text("mycket prat och lite bevis")')
+})
+
 test("an old hand who holds up the wrong things loses the dawn", async ({
   page,
 }, info) => {
@@ -1423,7 +1445,7 @@ test("an old hand who holds up the wrong things loses the dawn", async ({
   for (const left of ["●●●", "●●○", "●○○"]) {
     await skipTo(page, `[data-task]:has-text("${left}")`)
     await page
-      .locator(".choices button[data-choice]")
+      .locator('.choices button:not([data-choice="?"])')
       .filter({ hasNotText: "Bullberg" })
       .first()
       .click()
@@ -1564,7 +1586,7 @@ test("whoever guesses wrong all night still gets through it", async ({
       // The last answer is the wrong one more often than not.
       const last = [
         ...document.querySelectorAll<HTMLElement>(
-          ".choices button[data-choice]",
+          '.choices button:not([data-choice="?"])',
         ),
       ].at(-1)
       if (last && story.moves.asks("choice"))
@@ -1575,6 +1597,8 @@ test("whoever guesses wrong all night still gets through it", async ({
     { polling: 30, timeout: 220_000 },
   )
   expect(errors).toEqual([])
+  // They get to the end, but not to the truth.
+  expect((await saved(page)).flags.lost).toBe(1)
 })
 
 test("what the picture is held up against is there to read", async ({
@@ -2221,6 +2245,44 @@ test.describe("how hard it is", () => {
     await pointAt(page, "ladder")
     await skipTo(page, '.choices[data-kind="people"]')
     expect((await saved(page)).flags.guesses).toBeUndefined()
+  })
+
+  test("two ladles forgive one wrong guess on each question", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "one device is enough")
+    await wonder(page, 2)
+    const task = page.locator("[data-task]")
+    // Kallfors has something to say about that, so it was worth asking.
+    await pointAt(page, "woodshed")
+    await skipTo(page, ".is-where")
+    await expect(page.locator(".sheet-head h2")).toContainText("●●")
+    await pointAt(page, "ladder")
+    const people = page.locator('.choices[data-kind="people"]')
+    await skipTo(page, '.choices[data-kind="people"]')
+    await people.getByRole("button", { name: "Agda" }).click()
+    await skipTo(page, '[data-text]:has-text("En gång kan man ha fel.")')
+    await skipTo(page, '.choices[data-kind="people"]')
+    await expect(task).toContainText("●●")
+    await people.getByRole("button", { name: "Vivi" }).click()
+    await skipTo(page, '.choices[data-kind="people"]')
+    await expect(task).toContainText("●○")
+    await people.getByRole("button", { name: "Tommy" }).click()
+    // Whoever thinks it over gets there without having to guess.
+    const think = page.locator(".choices .think")
+    const options = page.locator('.choices button:not([data-choice="?"])')
+    await skipTo(page, '.choices:has-text("Hem för att sova")')
+    await think.click()
+    await expect(page.locator("[data-text]")).toContainText("grinden var låst")
+    await skipTo(page, '.choices:has-text("Hem för att sova")')
+    await think.click()
+    await expect(options).toHaveCount(2)
+    await expect(think).toContainText("Visa svaret")
+    await think.click()
+    await expect(options).toHaveText(["Tillbaka in till oss"])
+    await expect(think).toHaveCount(0)
+    await expect(task).toContainText("●○")
+    await playAgain(page, [await saved(page)])
   })
 
   test("the deck proves that Tommy was not alone, like the ladder", async ({

@@ -1209,6 +1209,25 @@ export const STORY: Record<string, string> = {
     "Agda lied to get Else-Marie out, and they both made it across.",
   "Du sa sanningen till fel person. Efter det var det för få som litade på dig.":
     "You told the truth to the wrong person. After that, too few people trusted you.",
+  "Spåren efter träskorna går tillbaka från stegen. Och grinden var låst.":
+    "The clog prints lead back from the ladder. And the gate was locked.",
+  "”Ganz ruhig.” Vilka pratar så?": "“Ganz ruhig.” Who talks like that?",
+  "Vad var det Eisvogel brukade svara, enligt Bullberg?":
+    "What did Bullberg say Eisvogel always answers?",
+  "En rät, fyra aviga. Det påminner om när Pertti kastar på.":
+    "One knit, four purl. It reminds me of Pertti throwing water.",
+  "Det var hon som hittade på koden. Vad var det nu Bullberg sa att kuriren kallades?":
+    "She was the one who made up the code. Now, what did Bullberg say they called the courier?",
+  "Raden är alldeles rak. Så skriver man bara när man ser något.":
+    "The line is perfectly straight. You only write like that when you can see.",
+  "Vad var det Bullberg sa om herrarna på legationen och deras ärr?":
+    "What was it Bullberg said about the gentlemen at the legation and their scars?",
+  "Fyra av dem vet jag var de var. Vem blir kvar?":
+    "I know where four of them were. Who does that leave?",
+  "Vivi öppnar munnen men stänger den igen, och Pertti tittar ner i golvet. De har hört dig gissa hela natten. Nu vet de inte vad de ska tro.":
+    "Vivi opens her mouth but closes it again, and Pertti looks down at the floor. They have heard you guessing all night. Now they don’t know what to believe.",
+  "Du hade rätt till slut. Men du hade gissat så mycket att ingen trodde på dig.":
+    "You were right in the end. But you had guessed so much that nobody believed you.",
   "Du hade rätt i allt, men det saknades en röst.":
     "You were right about everything, but you were one voice short.",
   "Du hade rätt i allt, men du kunde inte visa det.":

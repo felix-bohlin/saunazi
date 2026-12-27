@@ -64,12 +64,18 @@ export const isCrossroad = (value: string): value is Crossroad =>
 /** So much doubt that Bullberg no longer stands with the keeper. */
 const DOUBTED = 2
 
+/**
+ * So much that Vivi and Pertti do not either, and then there are too few left.
+ * What the keeper chooses to do never adds up to it, only guessing does.
+ */
+const MISTRUSTED = 4
+
 const doubt = (flags: Flags) => flags.doubt ?? 0
 
 export const doubted = (flags: Flags) => doubt(flags) >= DOUBTED
 
-/** So many wrong guesses over the night that the others notice. */
-export const GUESSES = 3
+/** Whether even Vivi and Pertti have stopped believing the keeper. */
+export const mistrusted = (flags: Flags) => doubt(flags) >= MISTRUSTED
 
 const EVENTS = {
   /** Kallfors tells everyone that the keeper was out during the drill. */
@@ -88,17 +94,11 @@ const EVENTS = {
   sankTheKrona: () => ({ krona: 1 }),
   threatenedViviAndPertti: () => ({ hold: 1 }),
   tookElseMarieIn: () => ({ elseMarieIn: 1 }),
-  /** A wrong guess at something. Every third adds to the doubt. */
-  guessed: (flags) => {
-    const guesses = (flags.guesses ?? 0) + 1
-    return {
-      guesses,
-      ...(guesses % GUESSES === 0 && { doubt: doubt(flags) + 1 }),
-    }
-  },
   /** Else-Marie's story makes Vivi believe the keeper. */
   viviBelievesElseMarie: (flags) => ({ doubt: Math.max(0, doubt(flags) - 1) }),
   wentToTheVoice: () => ({ voice: 1 }),
+  /** The keeper has seen that guessing costs something. */
+  warned: () => ({ warned: 1 }),
   /** Every lie Kallfors told at dawn is proved, which wins some trust back. */
   wonTheDawn: (flags) => ({ doubt: Math.max(0, doubt(flags) - 1), proved: 1 }),
 } satisfies Record<string, (flags: Flags) => Flags>
@@ -112,6 +112,16 @@ export const after = (flags: Flags, what: Happening): Flags => ({
   ...flags,
   ...EVENTS[what](flags),
 })
+
+/** A wrong guess that costs. Each time it is one too many, there is more doubt. */
+export const guessing = (flags: Flags, patience: number): Flags => {
+  const guesses = (flags.guesses ?? 0) + 1
+  return {
+    ...flags,
+    guesses,
+    ...(guesses % patience === 0 && { doubt: doubt(flags) + 1 }),
+  }
+}
 
 export const suspecting = (flags: Flags, index: number): Flags => ({
   ...flags,
@@ -132,12 +142,16 @@ export const forced = (flags: Flags) => !!flags.hold && !flags.released
  * Who speaks up for the keeper when the police are on their way. Nobody does
  * for a keeper who could not prove at dawn that Kallfors lied.
  */
-export const standing = (flags: Flags) => ({
-  agda: !flags.lost && !flags.exposed && !elseMarieLocked(flags),
-  kullberg: !flags.lost && !doubted(flags),
-  pertti: !flags.lost && (forced(flags) || !flags.exposed),
-  vivi: !flags.lost && (forced(flags) || !flags.exposed),
-})
+export const standing = (flags: Flags) => {
+  const both =
+    !flags.lost && (forced(flags) || (!flags.exposed && !mistrusted(flags)))
+  return {
+    agda: !flags.lost && !flags.exposed && !elseMarieLocked(flags),
+    kullberg: !flags.lost && !doubted(flags),
+    pertti: both,
+    vivi: both,
+  }
+}
 
 export const voices = (flags: Flags) =>
   Object.values(standing(flags)).filter(Boolean).length
@@ -166,9 +180,15 @@ export type Side = {
 /** The dawn is over, and those who were going to speak have spoken. */
 export const decided = (flags: Flags) => !!flags.proved || !!flags.lost
 
+/**
+ * How much more doubt someone puts up with, who has had enough at `limit`.
+ * Proving at dawn that Kallfors lied takes one doubt away.
+ */
+const leeway = (flags: Flags, limit: number) =>
+  limit + (decided(flags) ? 0 : 1) - doubt(flags)
+
 const kullbergsSide = (flags: Flags): Omit<Side, "who"> => {
-  // Proving at dawn that Kallfors lied takes one doubt away.
-  const left = DOUBTED + (decided(flags) ? 0 : 1) - doubt(flags)
+  const left = leeway(flags, DOUBTED)
   if (left <= 0)
     return {
       leaning: "silent",
@@ -213,28 +233,42 @@ const agdasSide = (flags: Flags): Omit<Side, "who"> =>
           why: "Agda har suttit på översta bänken längre än jag har arbetat här. Hon litar på mig.",
         }
 
-const theirSide = (flags: Flags): Omit<Side, "who"> =>
-  forced(flags)
-    ? {
-        leaning: "held",
-        title: "Vivi och Pertti gör som jag säger",
-        why: flags.exposed
-          ? "Jag hotade Vivi och Pertti, och sedan lämnade jag ut Agda. De säger som jag bara så länge de måste."
-          : "Jag hotade Vivi och Pertti. De säger som jag för att de måste, och inte för min skull.",
-      }
-    : flags.exposed
-      ? {
-          leaning: "silent",
-          title: "Vivi och Pertti är inte på min sida",
-          why: "Jag lämnade ut Agda till direktören. Vivi och Pertti litar inte på mig efter det.",
-        }
-      : {
-          leaning: "with",
-          title: "Vivi och Pertti är på min sida",
-          why: flags.hold
-            ? "Jag hotade Vivi och Pertti, men jag tog tillbaka det. Nu gör de som de själva vill, och de vill detsamma som jag."
-            : "Vivi och Pertti vet att jag kan tiga. De litar på mig.",
-        }
+const theirSide = (flags: Flags): Omit<Side, "who"> => {
+  if (forced(flags))
+    return {
+      leaning: "held",
+      title: "Vivi och Pertti gör som jag säger",
+      why: flags.exposed
+        ? "Jag hotade Vivi och Pertti, och sedan lämnade jag ut Agda. De säger som jag bara så länge de måste."
+        : "Jag hotade Vivi och Pertti. De säger som jag för att de måste, och inte för min skull.",
+    }
+  if (flags.exposed)
+    return {
+      leaning: "silent",
+      title: "Vivi och Pertti är inte på min sida",
+      why: "Jag lämnade ut Agda till direktören. Vivi och Pertti litar inte på mig efter det.",
+    }
+  const left = leeway(flags, MISTRUSTED)
+  if (left <= 0)
+    return {
+      leaning: "silent",
+      title: "Vivi och Pertti är inte på min sida",
+      why: "Vivi och Pertti tror att jag bara gissar. De tänker tiga när polisen kommer.",
+    }
+  if (left === 1 && !decided(flags))
+    return {
+      leaning: "unsure",
+      title: "Vivi och Pertti tvekar",
+      why: "Vivi och Pertti undrar om jag bara gissar. Fortsätter jag så här tänker de tiga.",
+    }
+  return {
+    leaning: "with",
+    title: "Vivi och Pertti är på min sida",
+    why: flags.hold
+      ? "Jag hotade Vivi och Pertti, men jag tog tillbaka det. Nu gör de som de själva vill, och de vill detsamma som jag."
+      : "Vivi och Pertti vet att jag kan tiga. De litar på mig.",
+  }
+}
 
 /**
  * Who would speak up for a keeper who proves at dawn that Kallfors lied. It

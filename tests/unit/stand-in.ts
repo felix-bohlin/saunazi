@@ -7,6 +7,7 @@ import { FLOOR_Y } from "../../src/layout.ts"
 import type { EntryId } from "../../src/notebook.ts"
 import {
   after,
+  guessing,
   isCrossroad,
   SUSPECTS,
   suspecting,
@@ -209,7 +210,7 @@ export class StandIn implements Telling {
   }
 
   private guess() {
-    if (this.player.errs()) this.happened("guessed")
+    if (this.player.errs()) this.flags = guessing(this.flags, 2)
   }
 
   has(id: EntryId) {
@@ -277,8 +278,14 @@ export class StandIn implements Telling {
     if (caught && this.player.listens()) this.gain(caught.id)
   }
 
-  get costly() {
-    return !this.player.wins()
+  isCostly() {
+    return true
+  }
+
+  async nudge() {}
+
+  isLost(cost: number) {
+    return cost > 2 && !this.player.wins()
   }
 
   async answer(prompt: string, gives: EntryId, answers: Answer[]) {
@@ -323,6 +330,9 @@ export class StandIn implements Telling {
       replies,
       async () =>
         this.player.errs() ? all[this.player.choose(all.length)]! : answer,
+      async () => {
+        this.flags = guessing(this.flags, 2)
+      },
       (text) => this.thought(text),
     )
     this.pointing = false

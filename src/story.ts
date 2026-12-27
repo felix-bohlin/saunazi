@@ -6,7 +6,7 @@ import {
   decided,
   ENDINGS,
   enough,
-  GUESSES,
+  guessing,
   isCrossroad,
   knownFlags,
   onMySide,
@@ -47,8 +47,10 @@ import {
   chosenLevel,
   LEVELS,
   levelOf,
-  counts,
+  costs,
+  helps,
   OLD_LEVEL,
+  PATIENCE,
   type Level,
 } from "./level.ts"
 import {
@@ -233,6 +235,8 @@ export type Refuting = {
   right: string
   /** How far the keeper has thought it over. */
   step?: Step
+  /** How many wrong ones have been held up against it. */
+  wrong?: number
 }
 
 type Choosing = {
@@ -567,6 +571,12 @@ const volumeRow = (name: string, label: string, value: number) =>
     <output for="volume-${name}"></output>
   </div>`
 
+/** What the keeper makes of guessing, the first time it matters. */
+const WARNINGS: Partial<Record<Level, string>> = {
+  2: "En gång kan man ha fel. Men fortsätter jag gissa slutar de andra tro på mig. Då är det bättre att tänka efter.",
+  3: "Jag borde inte gissa. Var tredje gång jag gissar fel tappar någon tron på mig.",
+}
+
 /** What each level is called, and what it changes. */
 const LADLES: Record<Level, { ladles: string; name: string; text: string }> = {
   1: {
@@ -577,7 +587,7 @@ const LADLES: Record<Level, { ladles: string; name: string; text: string }> = {
   2: {
     ladles: "Två skopor",
     name: "Lagom",
-    text: "Du får gissa hur mycket du vill, och gissar du fel får du hjälp.",
+    text: "Du får ha fel en gång på varje fråga. Fortsätter du gissa slutar de andra tro på dig.",
   },
   3: {
     ladles: "Tre skopor",
@@ -2149,16 +2159,20 @@ export class Story {
     return () => clearInterval(running)
   }
 
-  /** A question for the player to work out, and how many guesses are left. */
-  private wonder(prompt: string, used = (this.flags.guesses ?? 0) % GUESSES) {
+  /** How many wrong guesses there are left before it is one too many. */
+  private left(used = (this.flags.guesses ?? 0) % PATIENCE[this.level]) {
+    const all = PATIENCE[this.level]
+    if (all === Infinity) return ""
+    return ` ${"●".repeat(Math.max(0, all - used))}${"○".repeat(Math.min(all, used))}`
+  }
+
+  /** A question for the player to work out. */
+  private wonder(prompt: string, used?: number) {
     // What is said of a guess is there to be read.
     this.rush(false)
     this.about = prompt
     this.setTask(prompt, "question")
-    if (!counts(this.level)) return
-    $(this.root, "[data-task]").append(
-      ` ${"●".repeat(GUESSES - used)}${"○".repeat(used)}`,
-    )
+    $(this.root, "[data-task]").append(this.left(used))
   }
 
   /** Shows at a glance that something was wrong, before it is said. */
@@ -2170,23 +2184,27 @@ export class Story {
     this.buzz([30, 50, 30])
   }
 
-  /** A wrong guess. The others notice when there are too many. */
-  private async guessed(text: string, values?: Values) {
+  /**
+   * A wrong guess, and how many there have been on the same question. The
+   * others notice when it costs too often.
+   */
+  private async guessed(text: string, wrong: number) {
     this.stats.missed()
     sfx("womp", 0.5)
     this.wince()
-    if (counts(this.level)) this.happened("guessed")
-    await this.thought(text, values)
-    if (!counts(this.level)) return
-    const { guesses = 0 } = this.flags
-    if (guesses === 1)
-      await this.thought(
-        "Jag borde inte gissa. Var tredje gång jag gissar fel tappar någon tron på mig.",
-      )
-    if (guesses % GUESSES === 0)
-      await this.thought(
-        "Nu har jag gissat fel tre gånger, och det har märkts.",
-      )
+    const patience = PATIENCE[this.level]
+    const cost = costs(this.level, wrong)
+    if (cost) this.flags = guessing(this.flags, patience)
+    const noticed = cost && (this.flags.guesses ?? 0) % patience === 0
+    await this.thought(text)
+    const warning = WARNINGS[this.level]
+    if (warning && !this.flags.warned) {
+      this.happened("warned")
+      await this.thought(warning)
+    }
+    if (!noticed) return
+    await this.thought("Nu har jag gissat för mycket, och det har märkts.")
+    this.weigh()
   }
 
   /**
@@ -2207,9 +2225,12 @@ export class Story {
     answer: Speaker,
     gives: EntryId,
     hint: string,
+    /** What speaks for each of the others. */
+    why: Partial<Record<Speaker, string>> = {},
   ) {
     const lineup = new Lineup(among, answer)
     let told = false
+    let wrong = 0
     if (this.level === 1 && lineup.think()) await this.thought(hint)
     for (;;) {
       this.wonder(prompt)
@@ -2233,7 +2254,10 @@ export class Story {
       }
       const who = typeof pick === "number" ? people[pick] : undefined
       if (lineup.point(who)) break
-      await this.guessed("Nej, det går inte ihop med det jag vet.")
+      await this.guessed(
+        (who && why[who]) ?? "Nej, det går inte ihop med det jag vet.",
+        ++wrong,
+      )
       if (lineup.forgive(this.level)) await this.thought(hint)
     }
     this.concluded(gives)
@@ -2254,34 +2278,79 @@ export class Story {
     return among[typeof pick === "number" ? pick : 0]!
   }
 
-  /** Whether a wrong answer brings the keeper closer to being given up on. */
-  get costly() {
-    return counts(this.level)
+  /**
+   * Gives the hint to whoever has held up something wrong, unless they want it
+   * hard or have had it. It comes before the lie is told again, so that the
+   * lie is what is there to read.
+   */
+  async nudge(lie: Refuting) {
+    if (!helps(this.level) || lie.step) return
+    lie.step = "hint"
+    await this.thought(lie.hint)
+  }
+
+  /** Whether nobody listens after so many wrong ones that cost, at dawn. */
+  isLost(cost: number) {
+    return cost >= PATIENCE[this.level]
+  }
+
+  /** Whether it costs to be wrong so many times about the same thing. */
+  isCostly(wrong: number) {
+    return costs(this.level, wrong)
   }
 
   /**
    * Has the player answer in words. A wrong answer is told why, and is gone
    * from then on, so whoever only wants the story gets there too.
    */
-  async answer(prompt: string, gives: EntryId, answers: Answer[]) {
+  async answer(
+    prompt: string,
+    gives: EntryId,
+    answers: Answer[],
+    hint: string,
+  ) {
     const left = [...answers]
+    let step: Step | undefined
+    let wrong = 0
+    const think = async () => {
+      step = nextStep(step)
+      if (step === "hint") await this.thought(hint)
+      // One of the wrong ones at a time, so that the last to go is the answer.
+      else
+        left.splice(
+          left.findIndex(({ why }) => why),
+          1,
+        )
+    }
+    if (this.level === 1) await think()
     for (;;) {
       this.wonder(prompt)
       const pick = await this.choose(
         left.map(({ text }) => text),
-        { auto: left.findIndex(({ why }) => !why) },
+        {
+          auto: left.findIndex(({ why }) => !why),
+          ...(left.length > 1 && {
+            lit: wrong > 0 && !step,
+            // With two left, one fewer is the answer.
+            step: step && left.length === 2 ? "few" : step,
+          }),
+        },
       )
+      if (pick === "help") {
+        await think()
+        continue
+      }
       const picked = typeof pick === "number" ? left[pick] : undefined
       if (!picked?.why) break
       left.splice(left.indexOf(picked), 1)
-      await this.guessed(picked.why)
+      await this.guessed(picked.why, ++wrong)
     }
     this.concluded(gives)
   }
 
   /**
-   * Has the player hold something up against what was just said. Where wrong
-   * ones cost, they see how many are left and can think it over.
+   * Has the player hold something up against what was just said, after so
+   * many wrong ones that cost.
    */
   async refute(prompt: string, lie: Refuting, used: number) {
     const { hint, right } = lie
@@ -2290,7 +2359,10 @@ export class Story {
       this.wonder(prompt, used)
       pick = await this.choose(lie.cards, {
         auto: lie.cards.indexOf(right),
-        ...(this.costly && { lit: used > 0 && !lie.step, step: lie.step }),
+        ...(lie.cards.length > 1 && {
+          lit: !!lie.wrong && !lie.step,
+          step: lie.step,
+        }),
       })
       if (pick !== "help") break
       lie.step = nextStep(lie.step)
@@ -2308,6 +2380,7 @@ export class Story {
     this.setTask("")
     const shown = (typeof pick === "number" && cards[pick]) || right
     if (shown !== right) {
+      lie.wrong = (lie.wrong ?? 0) + 1
       this.stats.missed()
       sfx("womp", 0.5)
       this.wince()
@@ -2348,14 +2421,17 @@ export class Story {
   }
 
   /**
-   * Has the player point out the place that does not add up. Whatever they
-   * pick is worth asking about, and help comes by itself.
+   * Has the player point out the place that does not add up. A place that
+   * someone has something to say about is worth asking about, but the others
+   * are wrong guesses.
    */
   where<At extends PlaceId>(prompt: string, { replies, ...how }: Asking<At>) {
+    let wrong = 0
     return untilRight(
       how.answer,
       replies,
-      () => this.point(prompt, how),
+      () => this.point(prompt, how, typeof replies !== "string"),
+      (text) => this.guessed(text, ++wrong),
       (text) => this.thought(text),
     )
   }
@@ -2363,6 +2439,8 @@ export class Story {
   private async point(
     prompt: string,
     { answer, hint, said }: Omit<Asking<PlaceId>, "replies">,
+    /** Whether it can cost something to be wrong. */
+    costly: boolean,
   ): Promise<PlaceId> {
     const { whereabouts } = this
     if (!whereabouts) return answer
@@ -2379,7 +2457,7 @@ export class Story {
       sheet.dataset.picking = "true"
       sheet.innerHTML = `
         <div class="sheet-card is-picking is-dark is-where">
-          <header class="sheet-head">${this.saidBefore(said)}<h2>${t(prompt)}</h2>${help ? `<p class="where-hint">${t(hint)}</p>` : ""}</header>
+          <header class="sheet-head">${this.saidBefore(said)}<h2>${t(prompt)}${costly ? this.left() : ""}</h2>${help ? `<p class="where-hint">${t(hint)}</p>` : ""}</header>
           <div class="sheet-body"><div data-places></div></div>
           <footer class="sheet-foot"><div class="moment-actions">
             <button class="ui-button ui-filled ui-primary" type="button" data-show disabled>${t("Välj en plats")}</button>

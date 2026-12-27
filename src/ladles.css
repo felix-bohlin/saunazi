@@ -2718,6 +2718,7 @@ span.book-icon {
   }
 
   .choices[data-count="3"],
+  .choices[data-count="4"]:has(.think),
   .choices[data-count="5"],
   .choices[data-count="6"] {
     grid-template-columns: 1fr 1fr 1fr;

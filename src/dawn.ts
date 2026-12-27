@@ -41,9 +41,6 @@ type Lie = {
   text: string
 }
 
-/** So many wrong ones that nobody listens any more, where it is hard. */
-const PATIENCE = 3
-
 /** What he says to what has nothing to do with it. The last one is kept to. */
 const SCOFFS: [text: string, feeling: Feelings][] = [
   ["Och vad har det med saken att göra?", "smug"],
@@ -169,7 +166,8 @@ const accuse = async ({ story }: Ctx) => {
   ]
   // Not in the order he lies in, or there would be nothing to work out.
   const cards = [3, 0, 4, 2, 1].map((at) => lies[at]!.card)
-  let misses = 0
+  let wrong = 0
+  let cost = 0
   for (const [
     stakes,
     { card, caught, feeling, hint, mutters, text },
@@ -179,13 +177,14 @@ const accuse = async ({ story }: Ctx) => {
     await story.say("kallfors", text, feeling)
     const lie: Refuting = { cards: [...cards], hint, right: card }
     for (;;) {
-      const shown = await story.refute("Vad säger emot honom?", lie, misses)
+      const shown = await story.refute("Vad säger emot honom?", lie, cost)
       if (shown === card) break
       lie.cards = lie.cards.filter((each) => each !== shown)
-      const [scoff, how] = SCOFFS[Math.min(misses, SCOFFS.length - 1)]!
-      misses++
+      const [scoff, how] = SCOFFS[Math.min(wrong, SCOFFS.length - 1)]!
+      wrong++
+      if (story.isCostly(lie.wrong ?? 0)) cost++
       await story.say("kallfors", scoff, how)
-      if (story.costly && misses >= PATIENCE) {
+      if (story.isLost(cost)) {
         story.music("night")
         story.happened("lostTheDawn")
         await story.say(
@@ -199,6 +198,7 @@ const accuse = async ({ story }: Ctx) => {
         )
         return false
       }
+      await story.nudge(lie)
       await story.say("kallfors", text, "angry")
     }
     cards.splice(cards.indexOf(card), 1)
