@@ -537,6 +537,7 @@ test("scenes show what happened before the end card tells it", async ({
   }).toPass({ intervals: [50], timeout: 90_000 })
   await expect(page.locator(".end-card")).toHaveCount(0)
   await expect(slug).toHaveText("Samma morgon, vid landgången")
+  await expect(film.locator("[data-day='now']")).toHaveText("Dagen efter")
   // A tap goes on to the next scene, and only that one.
   await film.click({ position: { x: 100, y: 100 } })
   await expect(slug).toHaveText("Senare samma dag, hos Söderpolisen", {
@@ -554,6 +555,9 @@ test("scenes show what happened before the end card tells it", async ({
   })
   await page.getByRole("button", { name: /Hoppa över/ }).click()
   // Only the scenes are skipped, not the Thursday that comes after them.
+  await expect(page.locator(".title-card [data-day='now']")).toHaveText(
+    "En vecka senare",
+  )
   await expect(page.locator(".title-card")).toContainText(
     "En vecka efter mordet",
   )

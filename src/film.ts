@@ -1,3 +1,4 @@
+import type { Day } from "./days.ts"
 import type { Cast, Point, Pose } from "./scene.ts"
 import type { Speaker } from "./story.ts"
 
@@ -13,6 +14,7 @@ export type Reel = {
 
 /** A scene that runs by itself, without anything for the player to do. */
 export type Shot = {
+  day: Day
   run: (reel: Reel) => Promise<void>
   /** Puts people and things in place, before there is anything to see. */
   set: () => void

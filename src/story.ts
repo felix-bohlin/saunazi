@@ -32,6 +32,7 @@ import {
 import { Aloud } from "./aloud.ts"
 import { Apron, hold, sectionOf, type Section } from "./apron.ts"
 import { Clock } from "./clock.ts"
+import { daysLine, type Day } from "./days.ts"
 import { Deduction } from "./deduction.ts"
 import { bridgeAt } from "./bridge.ts"
 import { Ear, type Faint, type Place } from "./ear.ts"
@@ -532,6 +533,7 @@ export const MARKUP = `
     <div class="film-frame">
       <div class="film-paper" data-paper hidden></div>
       <p class="film-slug" data-slug></p>
+      <div class="film-days" data-days></div>
     </div>
     <button class="ui-button ui-text ui-small film-skip" type="button" data-skip-film>${t("Hoppa över")} ▶▶</button>
   </div>
@@ -4059,7 +4061,13 @@ export class Story {
     this.ear?.hushed()
   }
 
-  async title(lines: string[], tap = "Tryck för att fortsätta", kind = "") {
+  async title(
+    lines: string[],
+    tap = "Tryck för att fortsätta",
+    kind = "",
+    /** The days of the story, with where it is now last. */
+    days: Day[] = [],
+  ) {
     this.journal.add(`title: ${lines.join(" / ")}`)
     const screen = this.openScreen()
     screen.innerHTML =
@@ -4076,7 +4084,7 @@ export class Story {
             )
             .join(
               "",
-            )}<small><button type="button" data-on>${escape(t(tap))}</button></small></div>`
+            )}${days.length > 0 ? daysLine(days, days.at(-1)!) : ""}<small><button type="button" data-on>${escape(t(tap))}</button></small></div>`
     this.showLevel()
     this.tell(lines.map((line) => this.fill(line)).join(". "))
     // A title that came up under a tapping finger stays to be read.
@@ -4312,8 +4320,11 @@ export class Story {
     return name
   }
 
-  /** Plays scenes that run by themselves. A tap goes on to the next one. */
-  async film(shots: Shot[]) {
+  /**
+   * Plays scenes that run by themselves, with `days` to show where in the story
+   * they are. A tap goes on to the next one.
+   */
+  async film(shots: Shot[], days: Day[]) {
     this.rush(false)
     this.closeLine()
     this.setTask("")
@@ -4329,7 +4340,7 @@ export class Story {
     film.classList.add("is-cut")
     film.hidden = false
     film.addEventListener("click", leave)
-    for (const shot of shots) if (await this.show(shot, film)) break
+    for (const shot of shots) if (await this.show(shot, film, days)) break
     film.removeEventListener("click", leave)
     film.hidden = true
     this.scene.film(false)
@@ -4337,7 +4348,11 @@ export class Story {
   }
 
   /** Plays one scene. True if the player wants to go past the rest. */
-  private async show({ run, set, slug }: Shot, film: HTMLElement) {
+  private async show(
+    { day, run, set, slug }: Shot,
+    film: HTMLElement,
+    days: Day[],
+  ) {
     this.journal.add(`film: ${slug}`)
     const showing = { ended: false }
     const paper = $(film, "[data-paper]")
@@ -4385,6 +4400,7 @@ export class Story {
     paper.hidden = true
     $(film, "[data-slug]").textContent = this.fill(slug)
     this.tell(this.fill(slug))
+    $(film, "[data-days]").innerHTML = daysLine(days, day)
     this.showing = showing
     const tapped = this.moves.ask("tap", `film: ${slug}`)
     film.classList.remove("is-cut")

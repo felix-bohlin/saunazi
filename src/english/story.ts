@@ -1290,6 +1290,10 @@ export const STORY: Record<string, string> = {
     "They go ashore without looking back. You still know the code by heart, but you have nobody to talk to.",
   "Torsdagen den 2 december 1943": "Thursday 2 December 1943",
   "En vecka efter mordet": "A week after the murder",
+  Mordet: "The murder",
+  "Dagen efter": "The day after",
+  "Tre dagar senare": "Three days later",
+  "En vecka senare": "A week later",
   "Tryck för att fortsätta": "Tap to continue",
   "Kaminen tar sig, som den alltid gör. Allt annat är annorlunda.":
     "The fire catches, as it always does. Everything else is different.",

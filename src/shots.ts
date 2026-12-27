@@ -1,4 +1,5 @@
 import { NEXT_THURSDAY } from "./chapters.ts"
+import { daysOf } from "./days.ts"
 import type { Shot } from "./film.ts"
 import { FLOOR_Y } from "./layout.ts"
 import type { Crossroad, Ending } from "./paths.ts"
@@ -68,6 +69,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
       elsewhere("office")
       scene.cast("kling", there(-6, FLOOR_Y - 6))
     },
+    day: "after",
     slug: "Senare samma dag, hos Söderpolisen",
   })
   const bun = (who: "agda" | "pertti"): Shot => ({
@@ -82,6 +84,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
       scene.cast("keeper", upper(3), "sit", true)
       scene.put("held_bun", { x: SPOT.tommySeat.x, y: SPOT.tommySeat.y + 1 })
     },
+    day: "week",
     slug: "Senare samma kväll, på laven",
   })
 
@@ -105,6 +108,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
         story.dark("dusk")
         onDeck(309)
       },
+      day: "week",
       slug: "Senare samma kväll, ute på däcket",
     }),
     boat: () => ({
@@ -130,6 +134,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
           "kallfors",
         )
       },
+      day: "after",
       slug: "Samma kväll, ute på fjärden",
     }),
     bunFromAgda: () => bun("agda"),
@@ -149,6 +154,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
         scene.setSnow(true)
         onDeck(SPOT.agdaCrate.x - 10)
       },
+      day: "week",
       slug: "Senare samma kväll, vid Agdas låda",
     }),
     inOrder: () => ({
@@ -164,6 +170,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
         scene.hold("kallfors", "book")
         onDeck(309)
       },
+      day: "week",
       slug: "Senare samma kväll, vid loggboken",
     }),
     murderInInk: () => report(["Olycka.", "Olycka.", "Mord."]),
@@ -180,6 +187,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
         scene.cast("elseMarie", there(-46))
         scene.hold("elseMarie", "lantern")
       },
+      day: "after",
       slug: "Samma morgon, ute på isen",
     }),
     salon: () => ({
@@ -195,6 +203,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
         scene.cast("kallfors", there(0, FLOOR_Y - 9), "sit")
         scene.dress("kallfors", "coat")
       },
+      day: "after",
       slug: "Samma kväll, på Östermalm",
     }),
     sameAsHim: () => ({
@@ -210,6 +219,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
         scene.hold("keeper", "book")
         onDeck(309)
       },
+      day: "week",
       slug: "Senare samma kväll, vid loggboken",
     }),
     signed: () => report(["En olycka.", "Intygas:", "{name}"]),
@@ -235,6 +245,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
         scene.setSnow(true)
         onDeck(309)
       },
+      day: "after",
       slug: "Samma morgon, vid landgången",
     }),
     train: () => ({
@@ -253,25 +264,32 @@ export const scenesFor = (ctx: Ctx): Scenes => {
         scene.dress("kallfors", "coat")
         scene.board("train", ELSEWHERE.x + 11, FLOOR_Y + 3, "kallfors")
       },
+      day: "monday",
       slug: "Tre dagar senare, på Centralen",
     }),
   } satisfies Record<ShotId, () => Shot>
 }
 
-const show = (ctx: Ctx, order: readonly ShotId[], outcomes: Outcome[]) => {
+const shotsOf = (ctx: Ctx, order: readonly ShotId[], outcomes: Outcome[]) => {
   const all = scenesFor(ctx)
-  return ctx.story.film(program(order, outcomes).map((id) => all[id]()))
+  return program(order, outcomes).map((id) => all[id]())
 }
+
+/** The days that this ending goes through. */
+const daysIn = (ctx: Ctx, outcomes: Outcome[]) =>
+  daysOf(shotsOf(ctx, DAYS_AFTER, outcomes).map(({ day }) => day))
 
 /** Shows the days after the night, and then says that a week has passed. */
 export const aWeekPasses = async (ctx: Ctx, outcomes: Outcome[]) => {
   const { story } = ctx
-  await show(ctx, DAYS_AFTER, outcomes)
+  const days = daysIn(ctx, outcomes)
+  await story.film(shotsOf(ctx, DAYS_AFTER, outcomes), days)
   story.dark("black")
   await story.title(
     ["Torsdagen den 2 december 1943", "En vecka efter mordet", "16:00"],
     "Tryck för att fortsätta",
     "chapter",
+    days,
   )
   stage(ctx, {
     clock: "16:00",
@@ -287,7 +305,10 @@ export const finish = async (
   result: Ending,
   outcomes: Outcome[],
 ): Promise<Crossroad> => {
-  await show(ctx, LAST_EVENING, outcomes)
+  await ctx.story.film(
+    shotsOf(ctx, LAST_EVENING, outcomes),
+    daysIn(ctx, outcomes),
+  )
   return ctx.story.end(
     result,
     outcomes.map(({ line }) => line),
