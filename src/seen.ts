@@ -25,6 +25,10 @@ export class Seen {
     this.marks = new Set(kept.split(" ").filter(Boolean))
   }
 
+  get isEmpty() {
+    return this.marks.size === 0
+  }
+
   /** Whether it has been seen before now. From here on it has. */
   meet(text: string) {
     const key = mark(text)

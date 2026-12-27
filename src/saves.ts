@@ -104,6 +104,12 @@ export const crossroads = () =>
 export const saveCrossroad = (at: Crossroad, run: Run) =>
   write(MARKS, { ...crossroads(), [at]: run })
 
+/** Whether the player has come to an end of the night. */
+export const hasEnding = () => {
+  const seen = read<unknown>(SEEN, [])
+  return Array.isArray(seen) && seen.length > 0
+}
+
 /** Adds an ending to those the player has seen, and gives them all. */
 export const see = (ending: Ending) => {
   const before = read<unknown>(SEEN, [])

@@ -1,3 +1,4 @@
+import { lessMotion } from "./motion.ts"
 import {
   FACE,
   type Faced,
@@ -58,7 +59,6 @@ export class Portrait {
   private felt = 0
   /** Seconds since the mouth or the eyes last moved. */
   private held = 0
-  private readonly still = matchMedia("(prefers-reduced-motion: reduce)")
   private shape: Shape = "rest"
   private sheet: CanvasImageSource | null = null
   private talking = false
@@ -93,7 +93,7 @@ export class Portrait {
 
   /** Says some letters. It is asked more often than a mouth can move. */
   say(letters: string) {
-    if (this.still.matches) return
+    if (lessMotion()) return
     this.talking = true
     if (this.held >= MOUTH) this.take(mouthAfter(this.shape, letters))
   }
@@ -113,7 +113,7 @@ export class Portrait {
   /** Called every frame. */
   update(seconds: number) {
     if (!this.who) return
-    if (this.still.matches) {
+    if (lessMotion()) {
       this.take("rest")
       return
     }
@@ -136,7 +136,7 @@ export class Portrait {
   private feel(feeling: Feeling) {
     this.feeling = feeling
     this.felt = 0
-    this.at = this.still.matches ? PLACE : this.place()
+    this.at = lessMotion() ? PLACE : this.place()
   }
 
   /** Where the head is just now. */

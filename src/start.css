@@ -360,7 +360,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+:root.is-still {
   .start-title,
   .start-dock {
     animation: none;

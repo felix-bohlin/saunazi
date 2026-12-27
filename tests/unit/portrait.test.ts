@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { FACE, FEELINGS, SHAPES } from "../../src/feelings.ts"
+import { setLessMotion } from "../../src/motion.ts"
 import { Portrait } from "../../src/portrait.ts"
 
 const FRAME = 1 / 60
 
 /** A portrait on a screen that notes down what is on it at every frame. */
 const sit = (still = false) => {
-  vi.stubGlobal("matchMedia", () => ({ matches: still }))
+  setLessMotion(still)
   let drawn = { feeling: "", shape: "", x: 0, y: 0 }
   const canvas = {
     getContext: () => ({

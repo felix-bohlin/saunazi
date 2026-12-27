@@ -14,6 +14,9 @@ const tapOn = async (page: Page, until: string) => {
   await expect(async () => {
     if (await goal.isVisible()) return
     const title = page.locator(".title-card")
+    // Whoever has not played before is asked how they want the text.
+    const setup = page.locator(".is-setup .ui-primary")
+    if (await setup.isVisible()) await setup.click({ timeout: 1000 })
     // A title can come up in between, and then the panel cannot be clicked.
     const begin = title.locator(".ui-primary")
     if (await begin.isVisible()) await begin.click({ timeout: 1000 })
