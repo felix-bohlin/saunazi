@@ -366,6 +366,13 @@ export const ENTRIES = {
     thread: "dark",
     title: "21:43 Kort, kort",
   },
+  eisvogel: {
+    about: "agda",
+    chapter: "ch5",
+    kind: "deduction",
+    text: "Agda är Eisvogel. Det var henne mannen vid stegen letade efter, men det var Tommy som svarade.",
+    title: "Agda är Eisvogel",
+  },
   fencingScar: {
     about: "kallfors",
     chapter: "ch6",
@@ -748,6 +755,13 @@ export const ENTRIES = {
     text: "Agdas halsduk är skriven i morse: ”11 ÖVER”. Elva människor tog sig över fjärden i natt.",
     title: "Halsduken är morse",
   },
+  scarfSigns: {
+    about: "agda",
+    chapter: "ch5",
+    kind: "deduction",
+    text: "Agda stickar i korta och långa. En rät maska är kort och en avig är lång, precis som när Pertti kastar på.",
+    title: "Stickat i korta och långa",
+  },
   stopFollowing: {
     about: "vivi",
     chapter: "prologue",
@@ -821,7 +835,7 @@ export const SAYS_IT_ALL: Partial<Record<EntryId, EntryId[]>> = {
   ledgerEarly: ["ledgerTime", "kallforsAlibi"],
   notInRoom: ["roomEmpty"],
   poemsTommy: ["poem", "bun"],
-  scarfMorse: ["agdaScarf"],
+  scarfMorse: ["agdaScarf", "scarfSigns"],
   yourPart: ["krona", "d2140"],
 }
 

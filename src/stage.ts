@@ -48,6 +48,7 @@ export type Telling = Pick<
   | "sound"
   | "stillness"
   | "suspect"
+  | "takeSides"
   | "task"
   | "testimony"
   | "thought"
@@ -58,6 +59,7 @@ export type Telling = Pick<
   | "veil"
   | "wait"
   | "walk"
+  | "weigh"
   | "who"
 >
 
