@@ -133,5 +133,4 @@ export const onRecord = (confessed: boolean): Outcome =>
       }
     : {
         line: "Polisen fick aldrig veta vad du gjorde under övningen.",
-        shot: "alone",
       }

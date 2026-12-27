@@ -41,6 +41,7 @@ const SHOWS = new Set([
 ])
 const TEXTS = new Set([
   "COUNTED",
+  "DAYS",
   "DECLINED",
   "EYES",
   "HELP",

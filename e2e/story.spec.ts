@@ -369,41 +369,46 @@ test("scenes show what happened before the end card tells it", async ({
     await expect(film).toBeVisible({ timeout: 50 })
   }).toPass({ intervals: [50], timeout: 90_000 })
   await expect(page.locator(".end-card")).toHaveCount(0)
-  await expect(slug).toHaveText("Torsdag, klockan elva")
+  await expect(slug).toHaveText("Samma morgon, vid landgången")
+  await expect(film.locator("[data-day='now']")).toHaveText("Dagen efter")
   // A tap goes on to the next scene, and only that one.
   await film.click({ position: { x: 100, y: 100 } })
-  await expect(slug).toHaveText("Fredag morgon, vid landgången", {
+  await expect(slug).toHaveText("Senare samma dag, hos Söderpolisen", {
     timeout: 15_000,
   })
   // A reload comes back to the scene, which then plays to its end by itself.
   await page.goto("/")
   await goOn(page)
   // The whole chapter is played again first, which takes a slow machine a while.
-  await expect(slug).toHaveText("Fredag morgon, vid landgången", {
+  await expect(slug).toHaveText("Senare samma dag, hos Söderpolisen", {
     timeout: 30_000,
   })
-  await expect(slug).toHaveText("Fredag, hos Söderpolisen", {
+  await expect(slug).toHaveText("Tre dagar senare, på Centralen", {
     timeout: 15_000,
   })
   await page.getByRole("button", { name: /Hoppa över/ }).click()
-  await expect(page.locator(".end-card h1")).toHaveText("Tre röster")
-  await expect(page.locator("[data-lines] p")).toHaveCount(6)
+  // Only the scenes are skipped, not the Thursday that comes after them.
+  await expect(page.locator(".title-card [data-day='now']")).toHaveText(
+    "En vecka senare",
+  )
+  await expect(page.locator(".title-card")).toContainText(
+    "En vecka efter mordet",
+  )
   await expect(film).toBeHidden()
   expect(errors).toEqual([])
 })
 
-/** Every ending, and between them every scene that can come before its card. */
+/** Every ending, and between them every scene that can come before or after the week has passed. */
 for (const [heading, flags, picks, scenes] of [
   [
     "Alla kastar på",
     "suspect=2",
     ["till konstapel Kling", "Säg ingenting om Agda", "Berätta om kronan"],
     [
-      "Torsdag, klockan elva",
-      "Fredag, hos Söderpolisen",
-      "Måndag kväll, Centralen",
-      "En torsdag i december",
-      "Torsdag igen",
+      "Senare samma dag, hos Söderpolisen",
+      "Tre dagar senare, på Centralen",
+      "Senare samma kväll, ute på däcket",
+      "Senare samma kväll, på laven",
     ],
   ],
   [
@@ -411,12 +416,9 @@ for (const [heading, flags, picks, scenes] of [
     "suspect=1,doubt=2",
     ["till Vivis vänner", "Berätta om Agda", "Säg ingenting"],
     [
-      "Torsdag, tjugo i tio",
-      "Torsdag, klockan elva",
-      "Fredag morgon, vid landgången",
-      "Sent på natten, Östermalm",
-      "Torsdag, vid Agdas låda",
-      "Torsdag igen",
+      "Samma morgon, vid landgången",
+      "Samma kväll, på Östermalm",
+      "Senare samma kväll, på laven",
     ],
   ],
   [
@@ -424,36 +426,25 @@ for (const [heading, flags, picks, scenes] of [
     "suspect=4,elseMarieIn",
     ["till Vivis vänner", "Säg ingenting om Agda", "Säg ingenting"],
     [
-      "Torsdag, tjugo i tio",
-      "Torsdag, klockan elva",
-      "Fredag morgon, ute på isen",
-      "Sent på natten, Östermalm",
-      "Torsdag igen",
+      "Samma morgon, ute på isen",
+      "Samma kväll, på Östermalm",
+      "Senare samma kväll, på laven",
     ],
   ],
   [
     "Tom lave",
     "suspect=5,hold",
     ["till Agdas vänner", "Säg ingenting om Agda", "Säg ingenting"],
-    [
-      "Torsdag, tjugo i tio",
-      "Torsdag, klockan elva",
-      "Fredag kväll, ute på fjärden",
-      "Torsdag, vid bastudörren",
-      "Torsdag kväll, och varmt i bastun",
-      "Torsdag, vid loggboken",
-    ],
+    ["Samma kväll, ute på fjärden", "Senare samma kväll, vid loggboken"],
   ],
   [
     "Tom lave",
     "hold",
     ["till konstapel Kling", "Berätta om Agda", "Säg ingenting"],
     [
-      "Torsdag, tjugo i tio",
-      "Måndag kväll, Centralen",
-      "Torsdag, vid Agdas låda",
-      "Torsdag kväll, och varmt i bastun",
-      "Torsdag, vid loggboken",
+      "Tre dagar senare, på Centralen",
+      "Senare samma kväll, vid Agdas låda",
+      "Senare samma kväll, vid loggboken",
     ],
   ],
   [
@@ -461,12 +452,9 @@ for (const [heading, flags, picks, scenes] of [
     "suspect=3,elseMarieIn,doubt=3",
     ["Berätta allt", "”Nej.”"],
     [
-      "Torsdag, klockan elva",
-      "Fredag, klockan sex",
-      "Fredag morgon, ute på isen",
-      "Fredag, hos Söderpolisen",
-      "Torsdag, vid loggboken",
-      "Torsdag kväll, vid hinken",
+      "Samma morgon, ute på isen",
+      "Senare samma dag, hos Söderpolisen",
+      "Senare samma kväll, vid loggboken",
     ],
   ],
   [
@@ -474,28 +462,19 @@ for (const [heading, flags, picks, scenes] of [
     "suspect=1,lost,doubt=2",
     ["Berätta allt", "”Nej.”"],
     [
-      "Torsdag, klockan elva",
-      "Fredag, klockan sex",
-      "Fredag, hos Söderpolisen",
-      "Torsdag, vid loggboken",
-      "Torsdag, vid Agdas låda",
-      "Torsdag kväll, vid hinken",
+      "Senare samma dag, hos Söderpolisen",
+      "Senare samma kväll, vid Agdas låda",
+      "Senare samma kväll, vid loggboken",
     ],
   ],
   [
     "Kungsfiskaren flyger",
     "exposed",
     ["”Det var en olycka.”", "”Tre skopor, inte fler.”"],
-    [
-      "Klockan tre, vid stegen",
-      "Fredag morgon, ute på fjärden",
-      "Fredag, hos Söderpolisen",
-      "Torsdag, vid loggboken",
-      "Torsdag kväll, tre skopor",
-    ],
+    ["Senare samma dag, hos Söderpolisen", "Senare samma kväll, vid loggboken"],
   ],
 ] as const)
-  test(`"${heading}" with ${flags} shows a scene for every line`, async ({
+  test(`"${heading}" with ${flags} shows its scenes in order`, async ({
     page,
   }, info) => {
     test.skip(info.project.name !== "phone", "one device is enough")
@@ -544,7 +523,6 @@ for (const [heading, flags, picks, scenes] of [
         return log.flatMap((line) => line.split("film: ")[1] ?? [])
       })
       .toEqual(scenes)
-    await expect(page.locator("[data-lines] p")).toHaveCount(scenes.length)
     expect(errors).toEqual([])
   })
 

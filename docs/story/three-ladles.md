@@ -420,7 +420,7 @@ Kallfors is the killer on every path, so the clues stay fair. What branches is w
 | En olycka            | Agda lied for Else-Marie and Kullberg stays silent, or you couldn't prove at dawn that Kallfors lied. Kallfors walks free.         |
 | Kungsfiskaren flyger | You named Agda, and too few stand with you or nothing was proved. Kallfors walks free, and Agda swims across the bay.              |
 
-Before the end card come short scenes, one for each of its lines and one for whom the keeper suspected at 23:00. They play in the order that things happened. A tap goes on to the next scene, and "Hoppa över" goes past them all.
+Short scenes show what the night led to, and time only ever goes forward: the police on Friday morning, scenes from the days after, a card that says "En vecka efter mordet", the next Thursday, scenes from later that evening, and the end card. Each scene says how long after the one before it is ("Samma kväll", "Tre dagar senare"), never only a weekday. A row of dots goes from "Mordet" to "En vecka senare", with the day it is now lit up, over the scenes and on the card (`src/days.ts`). What the player has already seen happen gets a line on the end card but no scene, and nobody tells of later days before the story has come to them. A tap goes on to the next scene, and "Hoppa över" goes past the rest of them.
 
 The end card counts the endings seen and offers a way back to each crossroads.
 
