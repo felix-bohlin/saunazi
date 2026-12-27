@@ -34,15 +34,16 @@ const TABLES = [
   "CREATE TABLE IF NOT EXISTS play_mine (visit TEXT PRIMARY KEY)",
 ]
 
-let ready: Promise<unknown> | null = null
+let made = false
 
-/** Makes the tables the first time they are needed. */
-export const tables = (db: D1Database) => {
-  ready ??= db.batch(TABLES.map((sql) => db.prepare(sql))).catch((error) => {
-    ready = null
-    throw error
-  })
-  return ready
+/**
+ * Makes the tables the first time they are needed. Requests must not wait for
+ * each other here: if the one that began is called off, it is never done.
+ */
+export const tables = async (db: D1Database) => {
+  if (made) return
+  await db.batch(TABLES.map((sql) => db.prepare(sql)))
+  made = true
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
