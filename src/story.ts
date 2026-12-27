@@ -65,12 +65,12 @@ import {
   type Values,
   language,
 } from "./language.ts"
-import { mapAddress } from "./art.ts"
 import { Ladle } from "./ladle.ts"
 import { caught, chore, throwLadle, type Chore } from "./moments.ts"
 import { lessMotion, setLessMotion } from "./motion.ts"
 import { Moves } from "./moves.ts"
 import { mistakable } from "./namesake.ts"
+import { drawPicture } from "./picture.ts"
 import {
   FACE,
   type Faced,
@@ -92,11 +92,8 @@ import {
 } from "./pace.ts"
 import { Portrait } from "./portrait.ts"
 import {
-  BOTTOM,
   DISCOVERIES,
-  MAP,
   PLACES,
-  TOP,
   untilRight,
   type Discovery,
   type PlaceId,
@@ -232,6 +229,9 @@ const ROWS: Partial<Record<EntryId, string>> = {
 
 /** The first and last minute the hands can be set to, and where they start. */
 
+/** Something that was said, or what the keeper has to go on. */
+export type Statement = { text: string; who?: Exclude<Who, "keeper"> }
+
 /** Something said that one of the cards proves wrong. */
 export type Refuting = {
   /** Those that are left to hold up. */
@@ -292,16 +292,11 @@ const html = (markup: string) => {
 }
 
 /** A row of the places that someone can have been at. */
-const placesRow = (ids: PlaceId[]) =>
-  `<div class="places-row">${ids.map((id) => `<button class="place" type="button" data-place="${id}" aria-pressed="false"><b>${t(PLACES[id].name)}</b><span></span></button>`).join("")}</div>`
-
 /** Minutes after midnight as they are shown on a clock. */
 const timeOf = (minute: number) =>
   [Math.floor(minute / 60) % 24, minute % 60]
     .map((part) => `${part}`.padStart(2, "0"))
     .join(":")
-
-const portion = (at: number, of: number) => `${(100 * at) / of}%`
 
 /** How long it is dark between two scenes, in ms, as in `.film-frame`. */
 const FILM_CUT = 420
@@ -642,9 +637,9 @@ const DEPTHS: Partial<Record<Chapter, number>> = {
 export type Asking<At extends PlaceId> = {
   answer: At
   hint: string
-  /** What the button says that points a place out. */
-  points?: string
   replies: Replies<At>
+  /** What the question is about, so that nobody has to remember it. */
+  said: Statement
 }
 
 type Bubble = { element: HTMLElement; until: number; who: Speaker }
@@ -2312,78 +2307,31 @@ export class Story {
     return shown
   }
 
-  /** The places on the map, with whoever is there. A tap opens one. */
+  /** The picture of who was where. A tap opens one of the places. */
   private drawPlaces(
     box: HTMLElement,
     whereabouts: Whereabouts,
-    picked?: { lit?: PlaceId | undefined; tapped: (place: PlaceId) => void },
+    picking?: Parameters<typeof drawPicture>[3],
   ) {
-    box.className = "places"
-    box.innerHTML = `
-      ${placesRow(TOP)}
-      <div class="places-map"><img alt="" src="${mapAddress()}"><img alt="" src="${mapAddress()}" data-light hidden></div>
-      ${placesRow(BOTTOM)}
-      <div class="place-told" aria-live="polite"><p>${t("Tryck på en plats för att se vad du hörde där.")}</p></div>`
-    const light = $<HTMLElement>(box, "[data-light]")
-    const show = (id: PlaceId) => {
-      for (const each of box.querySelectorAll<HTMLElement>("[data-place]"))
-        each.setAttribute("aria-pressed", `${each.dataset.place === id}`)
-      const { h, w, x, y } = PLACES[id].at
-      light.style.clipPath = `inset(${portion(y, MAP.height)} ${portion(MAP.width - x - w, MAP.width)} ${portion(MAP.height - y - h, MAP.height)} ${portion(x, MAP.width)})`
-      light.hidden = false
-      const told = $(box, ".place-told")
-      told.replaceChildren(
-        ...whereabouts.at(id).flatMap(({ says, who }) => {
-          if (!says) return []
-          const line = html(`<p class="place-says"><b></b> <span></span></p>`)
-          $(line, "b").textContent = `${this.calls(who)}:`
-          $(line, "span").textContent = this.fill(says)
-          return [line]
-        }),
-        ...(whereabouts.notes.get(id) ?? []).map((note) => {
-          const line = document.createElement("p")
-          line.textContent = this.fill(note)
-          return line
-        }),
-      )
-      told.scrollIntoView({ block: "nearest" })
-    }
-    for (const button of box.querySelectorAll<HTMLElement>("[data-place]")) {
-      const id = button.dataset.place as PlaceId
-      const people = whereabouts.at(id)
-      button.classList.toggle("is-lit", picked?.lit === id)
-      $(button, "span").append(
-        ...people.map(({ lies, sure, who }) => {
-          const face = html(`<i data-sure="${sure}"></i>`)
-          face.classList.toggle("is-lying", !!lies)
-          face.append(this.icon(who))
-          face.title = this.calls(who)
-          return face
-        }),
-        ...(id === whereabouts.stranger
-          ? [html(`<i class="place-nobody">?</i>`)]
-          : []),
-      )
-      button.setAttribute(
-        "aria-label",
-        [
-          t(PLACES[id].name),
-          ...people.map(({ lies, sure, who }) => {
-            const name = this.calls(who)
-            if (lies) return t("{name} ljuger om att ha varit här", { name })
-            return sure ? name : t("{name} säger sig ha varit här", { name })
-          }),
-          ...(id === whereabouts.stranger ? [t("någon till")] : []),
-          ...(picked?.lit === id ? [t("det är här")] : []),
-        ].join(", "),
-      )
-      button.addEventListener("click", () => {
-        sfx("click", 0.4)
-        show(id)
-        picked?.tapped(id)
-      })
-    }
-    return show
+    box.addEventListener("click", ({ target }) => {
+      if ((target as Element).closest("[data-place]")) sfx("click", 0.4)
+    })
+    return drawPicture(
+      box,
+      whereabouts,
+      {
+        calls: (who) => this.calls(who),
+        face: (who) => this.icon(who),
+        fill: (text) => this.fill(text),
+      },
+      picking,
+    )
+  }
+
+  /** What was said that a place is held up against, as it was said. */
+  private saidBefore({ text, who }: Statement) {
+    if (!who) return `<p class="where-told">${escape(this.fill(text))}</p>`
+    return `<blockquote class="where-said"><img alt="" src="${this.face(who)}"><div><cite>${t(PEOPLE[who].name)}</cite><p>${escape(this.fill(text))}</p></div></blockquote>`
   }
 
   /** Something is learnt of the whereabouts. */
@@ -2406,7 +2354,7 @@ export class Story {
 
   private async point(
     prompt: string,
-    { answer, hint, points }: Omit<Asking<PlaceId>, "replies">,
+    { answer, hint, said }: Omit<Asking<PlaceId>, "replies">,
   ): Promise<PlaceId> {
     const { whereabouts } = this
     if (!whereabouts) return answer
@@ -2423,23 +2371,26 @@ export class Story {
       sheet.dataset.picking = "true"
       sheet.innerHTML = `
         <div class="sheet-card is-picking is-dark is-where">
-          <header class="sheet-head"><h2>${t(prompt)}</h2>${help ? `<p>${t(hint)}</p>` : ""}</header>
+          <header class="sheet-head">${this.saidBefore(said)}<h2>${t(prompt)}</h2>${help ? `<p class="where-hint">${t(hint)}</p>` : ""}</header>
           <div class="sheet-body"><div data-places></div></div>
           <footer class="sheet-foot"><div class="moment-actions">
-            <button class="ui-button ui-filled ui-primary" type="button" data-show disabled>${points ? t(points) : t("Det stämmer inte!")}</button>
+            <button class="ui-button ui-filled ui-primary" type="button" data-show disabled>${t("Välj en plats")}</button>
             ${help === "place" ? "" : this.aside(false, help && "few")}
           </div></footer>
         </div>`
-      const said = $<HTMLButtonElement>(sheet, "[data-show]")
+      const give = $<HTMLButtonElement>(sheet, "[data-show]")
       let at: PlaceId | undefined
       this.drawPlaces($(sheet, "[data-places]"), whereabouts, {
         lit: help === "place" ? answer : undefined,
         tapped: (id) => {
           at = id
-          said.disabled = whereabouts.asked.has(id)
+          give.disabled = whereabouts.asked.has(id)
+          give.textContent = give.disabled
+            ? t("Redan provat")
+            : t("Svara: {place}", { place: t(PLACES[id].name) })
         },
       })
-      said.addEventListener("click", () => this.moves.answer("evidence", at))
+      give.addEventListener("click", () => this.moves.answer("evidence", at))
       sheet
         .querySelector("[data-aside]")
         ?.addEventListener("click", () => this.moves.answer("evidence", ASKS))

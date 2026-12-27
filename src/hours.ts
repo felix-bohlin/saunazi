@@ -19,7 +19,11 @@ const EYES = {
 
 /** The director's version, and the place that says something else. */
 const accident = async ({ story }: Ctx) => {
-  await story.where("Vilken plats stämmer inte med det direktören säger?", {
+  await story.where("Vilken plats visar att det inte stämmer?", {
+    said: {
+      text: "Han var ensam där ute. Ingen såg eller hörde något.",
+      who: "kallfors",
+    },
     answer: "ladder",
     hint: "Hur många gick till stegen, och hur många kom tillbaka?",
     replies: {
@@ -323,6 +327,7 @@ const hearing = async ({ story }: Ctx) => {
   )
   story.learn("kallforsClaims")
   await story.where("Vilken plats stämmer inte med det du hörde?", {
+    said: { text: "Nu har alla sagt var de var." },
     answer: "sauna",
     hint: "Hur många var det som kastade på när det var mörkt?",
     replies: {
@@ -528,7 +533,10 @@ export const ch2 = async (ctx: Ctx) => {
       await story.say("kallfors", "Två skopor, inte fler.", "stern")
     } else if (way === 1 && !rude) {
       rude = true
-      await story.say("kallfors", "Man FRÅGAR först, badmästarn!", "angry")
+      // He has gone out by then if it is hot already.
+      if (heat < 3)
+        await story.say("kallfors", "Man FRÅGAR först, badmästarn!", "angry")
+      else await story.say("agda", "Man frågar först, lilla vän.", "stern")
     }
     const before = heat
     heat += await story.throwWater("steam", true)
@@ -700,7 +708,10 @@ export const ch2 = async (ctx: Ctx) => {
 const paper = async ({ story }: Ctx) => {
   await story.where("Var var Kullberg egentligen när det var mörkt?", {
     answer: "lockers",
-    points: "Det var där",
+    said: {
+      text: "Jag har aldrig öppnat någon annans skåp. Aldrig!",
+      who: "kullberg",
+    },
     hint: "Dikten låg i Vivis skåp. Och någon öppnade ett skåp när det var mörkt.",
     replies: {
       deck: "Där säger han att han var. Men Agda satt ju där, och hon såg honom inte.",
@@ -858,7 +869,8 @@ export const ch3 = async (ctx: Ctx) => {
   )
   scene.dress("kullberg", "bare")
   scene.showTowel(lower(1))
-  void story.walk("kullberg", floor(330))
+  // The prints that are found at two go on from there.
+  void story.walk("kullberg", SPOT.ladder)
   await story.narrate(
     "Kullberg bleknar. Han reser sig och går rakt ut i kylan utan handduk.",
     "everyone",
