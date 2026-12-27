@@ -109,7 +109,7 @@ if (app) {
     const free = beside
       ? { bottom: box.bottom, right: title.left, top: box.top }
       : { bottom: dock.top, right: box.right, top: title.bottom }
-    scene.setInsets(0, 0, 0)
+    scene.view.setInsets(0, 0, 0)
     scene.setBase(
       startBase({
         bottom: (free.bottom - box.top) * unit,
@@ -128,7 +128,7 @@ if (app) {
     const { height, scale, width, zoom } = canvasFor(box, root.clientWidth)
     if (height !== game.scale.height || width !== game.scale.width)
       game.scale.resize(width, height)
-    scene.setDetail(zoom)
+    scene.view.setDetail(zoom)
     root.style.setProperty("--pontoon", `${(WIDTH * zoom) / scale}px`)
     // Between two pixels of the screen it would be blurred, or uneven.
     const density = window.devicePixelRatio || 1
@@ -155,7 +155,7 @@ if (app) {
     // From the page to the units of the scene.
     const unit = scale / zoom
     if (fitStart(box, unit)) return
-    scene.setInsets(top * unit, bottom * unit, box.height * unit)
+    scene.view.setInsets(top * unit, bottom * unit, box.height * unit)
   }
   const placeFrame = () => {
     const canvas = game.canvas

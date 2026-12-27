@@ -756,10 +756,11 @@ export class Story {
         if (kind === "look") void this.study(value as Speaker)
         else if (kind === "level") this.level = levelOf(value) ?? this.level
         else if (kind === "hear") this.catchSound(value as EntryId)
-        else scene.panTo(Number(value))
+        else scene.view.panTo(Number(value))
       },
     })
     $(root, "[data-menu]").addEventListener("click", () => this.menu())
+    scene.view.mayStay = () => this.looksAround
     const touch = $(root, "[data-touch]")
     touch.addEventListener("pointerdown", (event) => {
       this.drag = { panning: false, x: event.clientX }
@@ -779,14 +780,14 @@ export class Story {
       if (!drag.panning) touch.setPointerCapture(event.pointerId)
       drag.panning = true
       drag.x = event.clientX
-      this.scene.look(-dx / (touch.getBoundingClientRect().width || 1))
+      this.scene.view.look(-dx / (touch.getBoundingClientRect().width || 1))
     })
     touch.addEventListener("pointerup", (event) => {
       const panned = this.drag?.panning
       this.drag = null
       if (!panned) this.touch(event)
-      else if (this.scene.pan !== null && this.moves.atLeisure)
-        this.moves.did("pan", `${Math.round(this.scene.pan)}`)
+      else if (scene.view.pan !== null && this.moves.atLeisure)
+        this.moves.did("pan", `${Math.round(scene.view.pan)}`)
     })
     touch.addEventListener("pointercancel", () => {
       this.drag = null
@@ -1404,7 +1405,6 @@ export class Story {
   private frameUpdate() {
     const time = this.now
     const scene = this.scene
-    if (!this.looksAround) scene.letGo()
     this.bubbles = this.bubbles.filter((bubble) => {
       const anchor = scene.anchor(bubble.who)
       if (time > bubble.until || !anchor) {
