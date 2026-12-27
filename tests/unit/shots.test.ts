@@ -9,13 +9,13 @@ import {
 const outcomes: Outcome[] = [
   { line: "He took a train.", shot: "train" },
   { line: "She came with a bun.", shot: "bunFromAgda" },
-  { line: "He never spoke.", shot: "silentKullberg" },
+  { line: "He never spoke.", shot: "silentBullberg" },
   { line: "Only you know." },
 ]
 
 describe("program", () => {
   it("shows the days after in the order that they happened", () => {
-    expect(program(DAYS_AFTER, outcomes)).toEqual(["silentKullberg", "train"])
+    expect(program(DAYS_AFTER, outcomes)).toEqual(["silentBullberg", "train"])
   })
 
   it("leaves the last evening until the story has come to it", () => {

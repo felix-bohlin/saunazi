@@ -65,7 +65,7 @@ const TEXTS = new Set([
 /** Put together as the game runs. */
 const MADE = [
   "[krasch]",
-  ...["Agda", "Kallfors", "Kullberg", "Pertti", "Vivi"].map(
+  ...["Agda", "Kallfors", "Bullberg", "Pertti", "Vivi"].map(
     (name) => `Fråga ${name}`,
   ),
   ...Object.values(PLACES).map(({ name }) => name),

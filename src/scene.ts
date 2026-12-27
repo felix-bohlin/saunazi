@@ -92,7 +92,7 @@ export type Pose =
 
 /**
  * What someone has changed into. Kallfors leaves in a "blanket" or a "coat",
- * Kullberg goes "bare" or in a "sack" for want of a towel, and Vivi has a
+ * Bullberg goes "bare" or in a "sack" for want of a towel, and Vivi has a
  * "shawl" on, or is "teary". They only have the poses they need.
  */
 export type Outfit = "bare" | "blanket" | "coat" | "sack" | "shawl" | "teary"
@@ -2179,7 +2179,7 @@ export class LadlesScene extends Phaser.Scene {
     }
   }
 
-  /** Clogs are for the deck. Kullberg has borrowed a pair of his own. */
+  /** Clogs are for the deck. Bullberg has borrowed a pair of his own. */
   private footwear(actor: Actor) {
     if (actor.look === "kallfors")
       return this.clogs !== "worn" || isInside(actor) ? "barefoot" : ""

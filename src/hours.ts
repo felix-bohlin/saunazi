@@ -12,7 +12,7 @@ const EYES = {
   kallfors:
     "Du håller ett öga på direktör Kallfors. Han nickar tillbaka, som om det hörde till dina uppgifter.",
   kullberg:
-    "Du håller ett öga på herr Kullberg. Han skrattar åt något, fast ingen har sagt något.",
+    "Du håller ett öga på herr Bullberg. Han skrattar åt något, fast ingen har sagt något.",
   pertti:
     "Du håller ett öga på Pertti. Han tittar tillbaka tills det är du som tittar bort.",
   vivi: "Du håller ett öga på Vivi Stern. Hon är van vid att folk tittar, men inte på det här sättet.",
@@ -116,7 +116,7 @@ export const ch1 = async (ctx: Ctx) => {
     kullberg: [
       {
         id: "kullbergRustle",
-        text: "Kullberg trycker handduken mot magen. Den prasslar när han rör sig, som om det låg ett papper i den.",
+        text: "Bullberg trycker handduken mot magen. Den prasslar när han rör sig, som om det låg ett papper i den.",
       },
       {
         id: "kullbergTowel",
@@ -288,7 +288,7 @@ export const ch1 = async (ctx: Ctx) => {
     ["angry", "cold", "stern"],
   )
   await story.thought(
-    "Pertti blev rädd när Tommy räknade hans kast. Kullberg har femhundra kronor som han inte kan förklara. Vivi hotade honom. Agda var ute vid stegen. Och direktören ville ha det mörkt.",
+    "Pertti blev rädd när Tommy räknade hans kast. Bullberg har femhundra kronor som han inte kan förklara. Vivi hotade honom. Agda var ute vid stegen. Och direktören ville ha det mörkt.",
   )
   await story.suspect("Vem tror du själv att det var?")
   void story.walk("kallfors", floor(300))
@@ -361,7 +361,7 @@ const hearing = async ({ story }: Ctx, places: Whereabouts) => {
     if (at === "deck") {
       await story.say(
         "keeper",
-        "Då måste du ha sett Agda, Kullberg.",
+        "Då måste du ha sett Agda, Bullberg.",
         "thoughtful",
       )
       await story.say(
@@ -371,11 +371,11 @@ const hearing = async ({ story }: Ctx, places: Whereabouts) => {
       )
       await story.say(
         "agda",
-        "Och herr Kullberg stod så stilla att jag inte såg honom alls.",
+        "Och herr Bullberg stod så stilla att jag inte såg honom alls.",
         "sly",
       )
       await story.say("kullberg", "Precis! Alldeles stilla!", "happy")
-      places.note(at, "Agda säger att hon inte såg Kullberg.")
+      places.note(at, "Agda säger att hon inte såg Bullberg.")
     }
     if (at === "woodshed") {
       await story.say(
@@ -423,7 +423,7 @@ const whoAnswers = async (ctx: Ctx) => {
     await story.narrate(
       who === "agda"
         ? "Någon knackar på laven. Men det är inte Agda, för hon har händerna fulla med stickningen."
-        : "Någon knackar på laven. Men det är inte Kullberg, för han håller i handduken med båda händerna.",
+        : "Någon knackar på laven. Men det är inte Bullberg, för han håller i handduken med båda händerna.",
       who,
     )
   }
@@ -462,7 +462,7 @@ export const ch2 = async (ctx: Ctx) => {
     kullberg: [
       {
         id: "kullbergSun",
-        text: "Kullberg är solbränd, och svetten rinner om honom.",
+        text: "Bullberg är solbränd, och svetten rinner om honom.",
       },
     ],
     pertti: [
@@ -497,7 +497,7 @@ export const ch2 = async (ctx: Ctx) => {
   )
   await story.say(
     "agda",
-    "Det är stickningen som håller mig vaken, herr Kullberg.",
+    "Det är stickningen som håller mig vaken, herr Bullberg.",
     "sly",
   )
   await story.thought(
@@ -654,7 +654,7 @@ export const ch2 = async (ctx: Ctx) => {
   story.heat(null)
   scene.setPose("kullberg", "wipe")
   await story.narrate(
-    "Kullberg torkar sig i pannan med handduken, och då prasslar det i den. Han trycker den snabbt mot magen igen.",
+    "Bullberg torkar sig i pannan med handduken, och då prasslar det i den. Han trycker den snabbt mot magen igen.",
     "kullberg",
   )
   scene.setPose("kullberg", "sit")
@@ -715,11 +715,11 @@ export const ch2 = async (ctx: Ctx) => {
   ])
 }
 
-/** Where Kullberg really was, whatever he says of the paper. */
+/** Where Bullberg really was, whatever he says of the paper. */
 const paper = async ({ story }: Ctx) => {
   for (;;) {
     const at = await story.where(
-      "Var var Kullberg egentligen när det var mörkt?",
+      "Var var Bullberg egentligen när det var mörkt?",
       {
         answer: "lockers",
         points: "Det var där",
@@ -733,7 +733,7 @@ const paper = async ({ story }: Ctx) => {
         ladder:
           "Vem som stod där vet jag inte än. Men dikten hittade han inte på isen.",
         sauna: "Där satt Pertti och Vivi, och de ville vara i fred.",
-        woodshed: "Där stod jag själv. Kullberg hade jag märkt.",
+        woodshed: "Där stod jag själv. Bullberg hade jag märkt.",
       }[at],
     )
   }
@@ -771,9 +771,9 @@ export const ch3 = async (ctx: Ctx) => {
     "Det här är Radiotjänst. Isbrytaren Atle är på väg från Norrköping. I Stockholm är det fjorton minusgrader, och det väntas bli ännu kallare.",
   )
   await story.narrate(
-    "Kullberg har somnat på den nedre laven med öppen mun. Handduken har glidit ner, och ett hopvikt papper sticker fram.",
+    "Bullberg har somnat på den nedre laven med öppen mun. Handduken har glidit ner, och ett hopvikt papper sticker fram.",
   )
-  await story.task("Ta pappret ur Kullbergs handduk", {
+  await story.task("Ta pappret ur Bullbergs handduk", {
     x: lower(1).x,
     y: SPOT.deck.y,
   })
@@ -839,7 +839,7 @@ export const ch3 = async (ctx: Ctx) => {
   story.music("night")
   await story.say(
     "keeper",
-    "Var fick du tag på dikten, Kullberg?",
+    "Var fick du tag på dikten, Bullberg?",
     "stern",
     "kullberg",
   )
@@ -879,7 +879,7 @@ export const ch3 = async (ctx: Ctx) => {
   )
   story.gain("kullbergLockers")
   places.settle("kullberg", "lockers")
-  await story.wherever("Kullberg var i omklädningsrummet.", "lockers")
+  await story.wherever("Bullberg var i omklädningsrummet.", "lockers")
   await story.say(
     "kullberg",
     "Men om dikterna bara var dikter… då var det ju…",
@@ -889,7 +889,7 @@ export const ch3 = async (ctx: Ctx) => {
   scene.showTowel(lower(1))
   void story.walk("kullberg", floor(330))
   await story.narrate(
-    "Kullberg bleknar. Han reser sig och går rakt ut i kylan utan handduk.",
+    "Bullberg bleknar. Han reser sig och går rakt ut i kylan utan handduk.",
     "everyone",
   )
   const after = await story.choose(["Gå efter honom.", "Låt honom gå."])

@@ -215,7 +215,7 @@ const PERTTIS_DAY = 4
 const RECALL = {
   agda: "Klockan elva misstänkte du Agda. Hon hade annat för sig.",
   kallfors: "Redan klockan elva misstänkte du Kallfors.",
-  kullberg: "Klockan elva misstänkte du Kullberg. Han stal bara en dikt.",
+  kullberg: "Klockan elva misstänkte du Bullberg. Han stal bara en dikt.",
   pertti: "Klockan elva misstänkte du Pertti. Han räknade bara kast.",
   vivi: "Klockan elva misstänkte du Vivi. Hon trodde att en dikt var ett hot.",
 }
@@ -260,7 +260,7 @@ const PEOPLE: Record<Speaker, Person> = {
   kullberg: {
     color: "#d9a43c",
     frame: "kullberg_stand",
-    name: "Herr Kullberg",
+    name: "Herr Bullberg",
   },
   kling: { color: "#2b3d66", frame: "kling_stand", name: "Konstapel Kling" },
   pertti: { color: "#3466b8", frame: "pertti_stand", name: "Pertti" },
