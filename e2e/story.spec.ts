@@ -1476,6 +1476,23 @@ test("the picture of who was where says all it shows", async ({
   await expect(place("ladder")).toHaveAttribute("aria-label", /det är här$/)
 })
 
+test("the keeper's own part in the dark is left for the player to say", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  test.setTimeout(120_000)
+  await page.goto("/?from=ch6&auto&speed=12")
+  const last = await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll(".caption")].find(({ textContent }) =>
+        textContent.includes("Och vem hörde ropet"),
+      )?.textContent,
+    undefined,
+    { timeout: 100_000 },
+  )
+  expect(await last.jsonValue()).toBe("Och vem hörde ropet, men kom inte?")
+})
+
 test("going back to the dark does not show who was where", async ({
   page,
 }, info) => {

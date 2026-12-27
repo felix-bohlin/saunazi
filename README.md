@@ -45,7 +45,7 @@ The faces are the heads from the sauna, one pixel wider, so that there is skin b
 
 Only the mouth and the chin move while someone talks, and no faster than an eye can follow. A head that leans in or jumps does so by whole pixels within its frame, since a picture that is turned, stretched or moved by less gets smeared.
 
-While the player is asked who lies, no face may tell, so the nervous ones are not allowed there.
+While the player is asked who lies, no face may tell, so the nervous ones are not allowed there. A test looks after that.
 
 ## Shouts
 

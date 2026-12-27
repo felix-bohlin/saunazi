@@ -64,7 +64,7 @@ const accident = async ({ story }: Ctx) => {
         await story.say(
           "kallfors",
           "Ni hörde is, badmästarn. Den knäpper så här års.",
-          ["uneasy", "stern"],
+          ["thoughtful", "stern"],
         )
         // Two people went by there, so he was not alone.
         return "enough"
@@ -421,7 +421,10 @@ const hearing = async ({ story }: Ctx) => {
           "Då satt ni där båda två. Hörde ni varandra?",
           "thoughtful",
         )
-        await story.say("vivi", "Jo då. Direktören andades.", ["uneasy", "sly"])
+        await story.say("vivi", "Jo då. Direktören andades.", [
+          "thoughtful",
+          "sly",
+        ])
         await story.say(
           "kallfors",
           "Fröken Stern satt så tyst att jag inte märkte henne.",
@@ -441,7 +444,7 @@ const hearing = async ({ story }: Ctx) => {
         await story.say(
           "kullberg",
           "Javisst! Hon satt ju där… där hon brukar sitta!",
-          ["happy", "uneasy"],
+          ["happy", "thoughtful"],
         )
         await story.say(
           "agda",
@@ -460,7 +463,7 @@ const hearing = async ({ story }: Ctx) => {
         await story.say(
           "agda",
           "Stickningen hade jag med mig, lilla vän.",
-          "uneasy",
+          "calm",
         )
       },
       ladder:

@@ -2555,7 +2555,10 @@ export class Story {
       const tapped = new Promise<void>((resolve) => (this.onward = resolve))
       await Promise.race([
         this.captioned(
-          `${heard} · ${this.nameOf(moment.who, "line")}`,
+          // Whose part the last one was is for the player to say.
+          moment.who === "keeper"
+            ? heard
+            : `${heard} · ${this.nameOf(moment.who, "line")}`,
           null,
           1500,
           "sound",
