@@ -73,9 +73,9 @@ export const CLUES: Record<string, string> = {
   "”Får jag kasta på?” och ”Tre skopor, inte fler” är en kod. Den som hörde Tommy svara trodde att han var Eisvogel.":
     "“May I throw water?” and “Three ladles, no more” are a code. Whoever heard Tommy answer thought that he was Eisvogel.",
   "Frågan och svaret är en kod": "The question and answer are a code",
-  "21:31 · Någon kastar på i bastun. Det låter som en fråga.":
-    "21:31 · Someone throws water in the sauna. It sounds like a question.",
-  "21:31 Kasten låter som en fråga": "21:31 The throws sound like a question",
+  "21:31 · Någon kastar på i bastun.":
+    "21:31 · Someone throws water in the sauna.",
+  "21:31 Någon kastar på": "21:31 Someone throws water",
   "21:32 · En skåpdörr öppnas långsamt.": "21:32 · A locker door opens slowly.",
   "21:32 En skåpdörr": "21:32 A locker door",
   "21:33 · Någon säger lågt: ”…det gäller sällskapet… kan ni följa med ut ett tag…”":
@@ -95,9 +95,9 @@ export const CLUES: Record<string, string> = {
   "21:35 · Någon bläddrar bland papper i ett av skåpen.":
     "21:35 · Someone leafs through papers in one of the lockers.",
   "21:35 Prassel i ett skåp": "21:35 Rustling in a locker",
-  "21:36 · Någon kastar på i bastun igen. Det låter som ett svar.":
-    "21:36 · Someone throws water in the sauna again. It sounds like an answer.",
-  "21:36 Kasten låter som ett svar": "21:36 The throws sound like an answer",
+  "21:36 · Nu är det någon annan som kastar på i bastun.":
+    "21:36 · Now someone else is throwing water in the sauna.",
+  "21:36 Någon annan kastar på": "21:36 Someone else throws water",
   "21:37 · Några pratar vid stegen, men det går inte att höra vad de säger.":
     "21:37 · People talk by the ladder, but it is impossible to hear what they say.",
   "21:37 Röster vid stegen": "21:37 Voices by the ladder",

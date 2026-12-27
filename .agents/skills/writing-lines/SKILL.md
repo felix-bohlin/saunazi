@@ -54,5 +54,6 @@ All of these were in the game.
 The owner has decided these, so leave them as they are:
 
 - Squeaky toys _gnisslar_ and are _gnissliga_. Not _piper_.
+- Sounds in the dark say plainly what is heard, such as _någon annan kastar på_. Not what they are like, as in _det låter som en fråga_, which is contrived.
 
 When the owner corrects a line, add it here or to a table above in the same pull request.

@@ -527,10 +527,7 @@ export const prologue = (ctx: Ctx) => {
         await story.wait(900)
         story.clock("21:31")
         void water("..-")
-        await story.hear(
-          "[någon kastar på i bastun, och det låter som en fråga]",
-          FROM.sauna,
-        )
+        await story.hear("[någon kastar på i bastun]", FROM.sauna)
         story.gain("d2131", true)
         story.clock("21:32")
         story.sound("creak", 1, FROM.lockers)
@@ -585,7 +582,7 @@ export const prologue = (ctx: Ctx) => {
         story.clock("21:36")
         void water("-.--")
         await story.hear(
-          "[någon kastar på i bastun igen, och det låter som ett svar]",
+          "[nu är det någon annan som kastar på i bastun]",
           FROM.sauna,
         )
         story.gain("d2136", true)

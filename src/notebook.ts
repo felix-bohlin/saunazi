@@ -221,9 +221,9 @@ export const ENTRIES = {
     about: "dark",
     chapter: "prologue",
     kind: "dark",
-    text: "21:31 · Någon kastar på i bastun. Det låter som en fråga.",
+    text: "21:31 · Någon kastar på i bastun.",
     thread: "dark",
-    title: "21:31 Kasten låter som en fråga",
+    title: "21:31 Någon kastar på",
   },
   d2132: {
     about: "dark",
@@ -288,9 +288,9 @@ export const ENTRIES = {
     about: "dark",
     chapter: "prologue",
     kind: "dark",
-    text: "21:36 · Någon kastar på i bastun igen. Det låter som ett svar.",
+    text: "21:36 · Nu är det någon annan som kastar på i bastun.",
     thread: "dark",
-    title: "21:36 Kasten låter som ett svar",
+    title: "21:36 Någon annan kastar på",
   },
   d2137: {
     about: "dark",

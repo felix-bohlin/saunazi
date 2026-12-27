@@ -193,7 +193,7 @@ He was called Andreas at first, and then Attila. `src/renamed.ts` keeps nights t
 
 This is the central puzzle. The player was there during the drill and heard everything without understanding any of it. Between rounds the game replays those fifteen minutes as a black timeline of sounds:
 
-- water throws that sound like a question, and more that sound like an answer
+- someone throwing water in the sauna, and then someone else
 - a locker door
 - clogs on wood
 - Gunde hissing
@@ -278,7 +278,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 - **Everyone gives an account of the drill, and sauna logic breaks each one:**
   - whose hair was wet
   - whose glasses didn't fog
-  - water throws that ask and answer in a room Pertti swears he was alone in
+  - two people throwing water in a room Pertti swears he was alone in
 - **The first spy reveal:** Pertti and Vivi are both spies, talking to each other. "Are you a spy?" A very long pause. "…Ja."
 - **Kallfors's alibi goes on record:** he was writing the ledger in the changing room at 21:45.
 

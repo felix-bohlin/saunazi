@@ -969,7 +969,7 @@ export const ch6 = async (ctx: Ctx) => {
     true,
   )
   await story.narrate(
-    "De andra har somnat i värmen. Till och med Perttis snarkningar låter som en fråga. Du har en timme på dig.",
+    "De andra har somnat i värmen. Pertti snarkar i samma takt som han kastar på. Du har en timme på dig.",
   )
   if (exposed)
     await story.narrate(

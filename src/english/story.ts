@@ -196,8 +196,7 @@ export const STORY: Record<string, string> = {
   "Slå av strömmen": "Turn off the power",
   "Det blir kolsvart. Du ser inte handen framför dig. Du trevar dig fram, lägger in mer ved och lyssnar.":
     "It goes pitch black. You can’t see your hand in front of your face. You feel your way, put more wood in and listen.",
-  "[någon kastar på i bastun, och det låter som en fråga]":
-    "[someone throws water in the sauna, and it sounds like a question]",
+  "[någon kastar på i bastun]": "[someone throws water in the sauna]",
   "[en skåpdörr öppnas långsamt]": "[a locker door opens slowly]",
   "[någon säger lågt: ”…det gäller sällskapet… kan ni följa med ut ett tag…”]":
     "[someone says quietly: “…society business… would you step outside for a moment…”]",
@@ -209,8 +208,8 @@ export const STORY: Record<string, string> = {
   "[någon nyser under golvet]": "[someone sneezes under the floor]",
   "[någon bläddrar bland papper i ett skåp]":
     "[someone leafs through papers in a locker]",
-  "[någon kastar på i bastun igen, och det låter som ett svar]":
-    "[someone throws water in the sauna again, and it sounds like an answer]",
+  "[nu är det någon annan som kastar på i bastun]":
+    "[now someone else is throwing water in the sauna]",
   "[några pratar vid stegen, men du hör inte vad de säger]":
     "[people talk by the ladder, but you can’t hear what they say]",
   "[”…men jag är ju bokhållare…”]": "[“…but I’m a bookkeeper…”]",
@@ -505,8 +504,8 @@ export const STORY: Record<string, string> = {
     "Pertti says nothing, but then he seldom does.",
   "Pertti säger att han satt ensam i bastun. Men vad var det jag hörde därifrån när det var mörkt?":
     "Pertti says he was alone in the sauna. But what was it I heard from there in the dark?",
-  "Du var inte ensam. Jag hörde dig kasta på, och sedan var det någon som svarade. Vem var det, Pertti?":
-    "You weren’t alone. I heard you throwing water, and then someone answered. Who was it, Pertti?",
+  "Du var inte ensam. Jag hörde att det var två som kastade på. Vem var den andra, Pertti?":
+    "You weren’t alone. I heard two people throwing water. Who was the other one, Pertti?",
   "Pertti tittar på stenarna, och Vivi tittar på dörren.":
     "Pertti looks at the stones, and Vivi looks at the door.",
   "Jag hörde en skåpdörr öppnas klockan 21:32, när det var mörkt.":
@@ -957,8 +956,8 @@ export const STORY: Record<string, string> = {
     "I only told the truth. Why does it feel as if I’ve done something foolish?",
   "Klockan är fem. Om en timme stängs Liljeholmsbron. Polisen är underrättad.":
     "It is five o’clock. In one hour the Liljeholm bridge will close. The police have been informed.",
-  "De andra har somnat i värmen. Till och med Perttis snarkningar låter som en fråga. Du har en timme på dig.":
-    "The others have fallen asleep in the warmth. Even Pertti’s snores sound like a question. You have an hour.",
+  "De andra har somnat i värmen. Pertti snarkar i samma takt som han kastar på. Du har en timme på dig.":
+    "The others have fallen asleep in the warmth. Pertti snores in the same rhythm as he throws water. You have an hour.",
   "Pertti och Vivi har satt sig så långt från dig som de kan. Agda är vaken och sitter med händerna i knät. Stickningen har hon lagt undan.":
     "Pertti and Vivi have sat as far away from you as they can. Agda is awake, with her hands in her lap. She has put her knitting away.",
   "Kallfors ljög om var han satt, men en lögn räcker inte för polisen. Om en timme måste jag kunna visa vem det var som gick med Tommy till stegen.":

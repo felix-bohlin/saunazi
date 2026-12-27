@@ -1645,7 +1645,7 @@ test("the dark is played back once there is someone behind every sound", async (
     await page.locator(`[data-person="${id}"]`).click()
   await page.getByRole("button", { name: "Så var det" }).click()
   const caption = page.locator(".caption:not(.is-gone)")
-  await expect(caption).toContainText("Kasten låter som en fråga · Pertti")
+  await expect(caption).toContainText("Någon kastar på · Pertti")
   // The clock goes back with it, and is five in the morning again after.
   const clock = page.locator("[data-clock]")
   await expect(clock).toHaveText("21:31")

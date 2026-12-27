@@ -749,7 +749,7 @@ export const ch2 = async (ctx: Ctx) => {
         run: async () => {
           await story.say(
             "keeper",
-            "Du var inte ensam. Jag hörde dig kasta på, och sedan var det någon som svarade. Vem var det, Pertti?",
+            "Du var inte ensam. Jag hörde att det var två som kastade på. Vem var den andra, Pertti?",
             ["stern", "thoughtful", "stern"],
           )
           await story.narrate(
