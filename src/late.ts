@@ -161,12 +161,7 @@ export const ch4 = async (ctx: Ctx) => {
   story.learn("elseMarieUnderneath")
   await story.say(
     "elseMarie",
-    "Jeg låg under däcket hele kvällen. Jeg såg ingenting.",
-    "stern",
-  )
-  await story.say(
-    "elseMarie",
-    "Jeg hørte träskor på däcket. Tunga. Lugna.",
+    "Jeg såg ingenting. Men jeg hørte träskor på däcket. Tunga. Lugna.",
     "stern",
   )
   await story.say("elseMarie", "Svanen väste. Den väser mot alle.", "tired")
@@ -244,13 +239,8 @@ export const ch4 = async (ctx: Ctx) => {
     if (question === questions[2]) {
       await story.say(
         "kullberg",
-        "Jag var i omklädningsrummet. Jag letade igenom skåpen efter hennes meddelanden, för dem tänkte jag också sälja.",
-        ["scared", "shy"],
-      )
-      await story.say(
-        "kullberg",
-        "Någon kom och hämtade Empsson. Han viskade, så jag hörde inte vem det var, och själv vågade jag inte ens andas. Efter det var det ingen annan där, inte på hela övningen.",
-        ["scared", "uneasy"],
+        "Vid skåpen, det vet du ju. Då kom någon och hämtade Empsson. Han viskade, så jag hörde inte vem det var, och själv vågade jag inte ens andas. Efter det var det ingen annan där, inte på hela övningen.",
+        ["shy", "scared", "uneasy"],
       )
       story.gain("roomEmpty")
       await story.say("elseMarie", "Du er en usling, Bullberg.", "angry")
@@ -258,9 +248,6 @@ export const ch4 = async (ctx: Ctx) => {
       await story.say("elseMarie", "Än så lenge.", "cold")
     }
   }
-  await story.thought(
-    "Nu börjar jag förstå vad det var jag hörde. Pertti och Vivi satt i bastun. Bullberg stod vid skåpen.",
-  )
   await empty(ctx)
   story.learn("kallforsLies")
   story.gain("notInRoom", true)
@@ -410,8 +397,8 @@ export const ch4 = async (ctx: Ctx) => {
   }
   await story.say(
     "kullberg",
-    "Jag har sålt ett tips till en tysk. Det gällde en kurir som kallas Eisvogel, en av stammisarna här, som svarar något om tre skopor.",
-    ["shy", "uneasy"],
+    "Jag har sålt ett tips till en tysk, om en kurir som går hit och svarar något om tre skopor. Och nu är Empsson död.",
+    ["shy", "sad"],
     "all",
   )
   scene.setPose("kallfors", "lean")
@@ -501,7 +488,7 @@ export const ch5 = async (ctx: Ctx) => {
     ],
   )
   await story.thought(
-    "Tommy har fått kodfrågan hundra gånger och svarat rätt varje gång, utan att veta om det. Men någon måste ha hittat på koden.",
+    "Det är alltså en kod. Tommy har fått frågan hundra gånger och svarat rätt varje gång, utan att veta om det. Men någon måste ha hittat på den.",
   )
   await story.thought(
     "Jag frågar dem om jag får kasta på, så får jag höra vad de svarar.",
@@ -511,7 +498,8 @@ export const ch5 = async (ctx: Ctx) => {
   const left = [...people]
   /** Agda has been asked while Kallfors could hear, and has put it off. */
   let putOff = false
-  while (left.includes("Agda") || left.length > 2) {
+  // Nobody has anything to add to what she lets slip.
+  while (left.includes("Agda")) {
     const asked = left.filter(
       (person) => person !== "Agda" || !putOff || !left.includes("Kallfors"),
     )
@@ -711,11 +699,6 @@ export const ch5 = async (ctx: Ctx) => {
   )
   await blueLight(ctx)
   story.learn("agdaWithTheLamp")
-  await story.say(
-    "keeper",
-    "Det lyste blått här ute vid hörnet. Det var din lampa.",
-    "thoughtful",
-  )
   await story.say(
     "agda",
     "Jag stod här i hörnet med min blå lampa och såg två personer gå mot stegen. Den ena hade träskor. Jag trodde att de letade efter mig, så jag släckte lampan och stod alldeles stilla.",
@@ -937,13 +920,6 @@ export const ch6 = async (ctx: Ctx) => {
         )
         story.gain("frozenClogs")
       }
-      await story.who(
-        "Vem äger träskorna?",
-        ["agda", "kallfors", "kullberg", "pertti", "vivi"],
-        "kallfors",
-        "clogs46",
-        "Vem av dem har du sett gå i storlek 46? Det står i förklädet.",
-      )
     }
     if (place === PLACES[1]) {
       await story.task("Öppna loggboken", SPOT.ledger, { pose: "stand" })
@@ -987,6 +963,11 @@ export const ch6 = async (ctx: Ctx) => {
         },
         { text: "När han fäktades i Tyskland" },
       ])
+      await story.narrate(
+        "Han räknar i sömnen. Han har kommit till fyrahundratolv.",
+        "kallfors",
+      )
+      story.gain("kallforsCounts", true)
     }
     if (place === PLACES[3]) {
       await story.task("Sätt dig hos Bullberg", floor(lower(0).x), {
@@ -997,13 +978,6 @@ export const ch6 = async (ctx: Ctx) => {
         "kullberg",
         "Jag kan inte sova, badmästarn. Så fort jag blundar hör jag honom räkna pengarna. Han räknade dem två gånger, som om han inte litade på siffrorna.",
         ["tired", "scared", "uneasy"],
-      )
-      await story.who(
-        "Vem köpte tipset av Bullberg?",
-        ["agda", "kallfors", "pertti", "vivi"],
-        "kallfors",
-        "buyer",
-        "Hur räknade köparen pengarna? Har du hört någon här räkna?",
       )
     }
     if (place === "Vivi är vaken") {
@@ -1090,8 +1064,13 @@ export const ch6 = async (ctx: Ctx) => {
     "Om en timme ska jag säga det inför alla. Då får jag säga det till Gunde först: vem som var var i mörkret, från början till slut.",
   )
   await stranger(ctx)
+  // Everything has pointed at him, and this is the only time he is named.
+  await story.thought(
+    "Han går i storlek fyrtiosex, och han räknar allting högt. Och han satt aldrig där han sa att han satt.",
+  )
+  story.gain("clogs46", true)
+  story.gain("buyer", true)
   story.learn("kallforsWithTommy")
-  await story.wherever("Nu vet jag var alla var.", "ladder")
   await story.relive()
   await story.narrate(
     "Gunde väser inte. Det är första gången i natt som någon har hört på dig utan att avbryta.",
