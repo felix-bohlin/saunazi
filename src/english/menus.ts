@@ -300,6 +300,8 @@ export const MENUS: Record<string, string> = {
   "Mindre rörelse": "Less motion",
   "Inget blinkar eller skakar": "Nothing flashes or shakes",
   "Spola fram": "Skip ahead",
+  "Du får en knapp som spolar förbi det du redan har sett":
+    "Gives you a button to speed past what you have already seen",
   Stanna: "Stop",
   "Till startsidan": "To the start screen",
   "Natten sparas där du är": "The night is saved where you are",

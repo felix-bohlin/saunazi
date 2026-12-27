@@ -221,6 +221,9 @@ test("a choice is told to whoever skips ahead to it", async ({
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   const choice = page.locator('[data-choice="0"]')
+  await page.addInitScript(() =>
+    localStorage.setItem("ladles-skips-ahead", "1"),
+  )
   // Once chapter IV begins, all of chapter III has been seen.
   await page.goto("/?from=ch3&auto&speed=12")
   await expect(page.locator("[data-clock]")).toHaveText("02:00", {
