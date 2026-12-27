@@ -944,16 +944,19 @@ export class Story {
     return $(this.root, "[data-frame]")
   }
 
-  /** Tells what happens to those who cannot see it. */
-  private tell(text: string, who = "") {
-    // It would be told long after, if they skip ahead of it.
-    if (!this.clockwork.virtual && !this.rushing) this.aloud.say(text, who)
+  /**
+   * Tells what happens to those who cannot see it. What they skip ahead of
+   * would be told long after, unless the story `waits` there for them.
+   */
+  private tell(text: string, who = "", waits = false) {
+    if (this.clockwork.virtual || (this.rushing && !waits)) return
+    this.aloud.say(text, who)
   }
 
   /** The page that is shown, and who it is from if it is the first. */
-  private tellPage() {
+  private tellPage(waits = false) {
     const name = $(this.root, "[data-name]").textContent
-    this.tell(this.pages[this.page] ?? "", this.page === 0 ? name : "")
+    this.tell(this.pages[this.page] ?? "", this.page === 0 ? name : "", waits)
   }
 
   /** What can be done in the scene now, with a word for each. */
@@ -1731,12 +1734,11 @@ export class Story {
     $(this.root, "[data-heat]").classList.remove("is-pointed-at")
   }
 
-  private setTask(label: string, kind = "task", values?: Values) {
+  private setTask(label: string, kind = "task", waits = false) {
     const task = $(this.root, "[data-task]")
-    task.textContent = this.fill(label, values)
+    task.textContent = this.fill(label)
     task.dataset.kind = kind
-    // The number of each statement would come before all that is said in one.
-    if (!label.includes("{count}")) this.tell(task.textContent)
+    this.tell(task.textContent, "", waits)
     if (kind === "explore" && this.lesson)
       task.insertAdjacentHTML("afterbegin", ICONS.look)
   }
@@ -2261,7 +2263,7 @@ export class Story {
 
   /** Has the player pick someone. Nobody is a wrong guess. */
   async pick<Id extends Speaker>(prompt: string, among: Id[]) {
-    this.setTask(prompt, "hint")
+    this.setTask(prompt, "hint", true)
     this.about = prompt
     const pick = await this.choose(
       among.map((id) => PEOPLE[id].name),
@@ -2474,7 +2476,7 @@ export class Story {
 
   /** Whom the keeper believes it was, when nobody can know yet. */
   async suspect(prompt: string) {
-    this.setTask(prompt, "hint")
+    this.setTask(prompt, "hint", true)
     this.about = prompt
     const pick = await this.choose(
       SUSPECTS.map((id) => PEOPLE[id].name),
@@ -2952,7 +2954,14 @@ export class Story {
     box.dataset.kind = faces ? "people" : ""
     this.settle(box, fresh)
     sfx("pop", 0.25)
-    this.tell(options.map((option) => this.fill(option)).join(" / "), t("Välj"))
+    // Whoever skipped ahead to here has not been told what it is about.
+    if (this.rushing && !$(this.root, "[data-dialog]").hidden)
+      this.tellPage(true)
+    this.tell(
+      options.map((option) => this.fill(option)).join(" / "),
+      t("Välj"),
+      true,
+    )
     this.autoplay(() => {
       this.showPage(this.pages.length - 1)
       $(box, `[data-choice="${auto}"]`).click()
@@ -3008,17 +3017,18 @@ export class Story {
   }
 
   /**
-   * Waits for the player to do something that can only be done in one way. It
-   * is done for them if they skip ahead, but not past someone to look at.
+   * Notes that the player comes to something that can only be done in one way.
+   * It is done for them if they skip ahead, but not past someone to look at.
+   * True if it waits for them.
    */
-  private chored(label: string, act: () => void) {
-    const met = this.seen.meet(`task: ${label}`)
-    if (!met) this.rush(false)
+  private comesTo(label: string) {
+    if (!this.seen.meet(`task: ${label}`)) this.rush(false)
+    return Object.keys(this.observe).some((id) => this.isFresh(id as Speaker))
+  }
+
+  private chored(label: string, waits: boolean, act: () => void) {
     const asked = this.moves.ask("task", label)
-    const looks = Object.keys(this.observe).some((id) =>
-      this.isFresh(id as Speaker),
-    )
-    return looks ? asked : this.glimpsed(asked, GLIMPSE.task, act)
+    return waits ? asked : this.glimpsed(asked, GLIMPSE.task, act)
   }
 
   walk(who: Cast, to: Point, pose: Pose = "stand", flip?: boolean) {
@@ -3032,7 +3042,8 @@ export class Story {
   ) {
     this.closeLine()
     this.taskLabel = label
-    this.setTask(label)
+    const waits = this.comesTo(label)
+    this.setTask(label, "task", waits)
     this.journal.add(`task: ${label}`)
     this.taskSpot = at
     this.scene.setHotspot(at)
@@ -3051,7 +3062,7 @@ export class Story {
         : null
     this.scene.focus(this.taskFocus)
     this.autoplay(() => this.moves.answer("task"), 200)
-    await this.chored(label, () => this.moves.answer("task"))
+    await this.chored(label, waits, () => this.moves.answer("task"))
     this.journal.add("> does the task")
     this.taskSpot = null
     this.taskFocus = null
@@ -3086,7 +3097,7 @@ export class Story {
     this.closeLine()
     this.lesson = lesson
     this.taskLabel = label
-    this.setTask(label, "explore")
+    this.setTask(label, "explore", true)
     this.journal.add(`free look: ${label}`)
     const box = $(this.root, "[data-choices]")
     const fresh = !box.hasChildNodes()
@@ -3297,10 +3308,13 @@ export class Story {
     measured = false,
   ) {
     this.closeLine()
+    const waits = measured || this.comesTo("throw water")
     this.setTask(
       measured
         ? "Svep kort för lite vatten, långt för mycket"
         : "Svep uppåt för att kasta på",
+      "task",
+      waits,
     )
     this.journal.add("throw water")
     const box = $(this.root, "[data-choices]")
@@ -3326,9 +3340,7 @@ export class Story {
     // On the way to the bucket already, so that the throw comes at once.
     const ready = this.scene.walk("keeper", SPOT.bucket, "stand", true)
     this.byHand = measured
-    const thrown = await (measured
-      ? this.moves.ask("task", "throw water")
-      : this.chored("throw water", toss))
+    const thrown = await this.chored("throw water", waits, toss)
     const force = Number(thrown) || 1
     this.byHand = false
     this.journal.add(`> throws ${force}`)
@@ -3418,6 +3430,7 @@ export class Story {
     days: Day[] = [],
   ) {
     this.journal.add(`title: ${lines.join(" / ")}`)
+    if (kind !== "cover") this.meet(`title: ${lines.join(" / ")}`)
     const screen = this.openScreen()
     screen.innerHTML =
       kind === "cover"
@@ -3450,7 +3463,6 @@ export class Story {
     button.addEventListener("click", go)
     const rest = kind === "cover" ? this.simmer(screen) : null
     this.autoplay(() => button.click(), 150)
-    if (kind !== "cover") this.meet(`title: ${lines.join(" / ")}`)
     await this.glimpsed(
       this.moves.ask("title", lines.join(" / ")),
       GLIMPSE.title,
