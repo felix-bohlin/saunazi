@@ -568,7 +568,7 @@ export const prologue = (ctx: Ctx) => {
           "keeper",
         )
         await story.narrate(
-          "Pertti Mäkelä brukar säga fyra ord om dagen. Så pratsam har han inte varit sedan vinterkriget.",
+          "Pertti Mäkelä brukar säga fyra ord om dagen. Så här pratsam har han inte varit sedan vinterkriget.",
           "pertti",
         )
         await pay(scene, "pertti")

@@ -24,7 +24,7 @@ export const STORY: Record<string, string> = {
   "De hade kardemummabullar också, men jag vet ju att du helst vill ha kanel.":
     "They had cardamom buns too, but I know you like cinnamon best.",
   "Cykeln fick stå hemma i sängkammaren i kväll. Den tål inte snö.":
-    "I left the bicycle at home in the bedroom tonight. It can’t take the snow.",
+    "The bicycle stayed at home in my bedroom tonight. It can’t take the snow.",
   "Tommy har lagt elva års sparpengar på en racercykel. Alla på pontonen vet vad den kostade, och ingen förstår varför.":
     "Tommy has spent eleven years’ savings on a racing bicycle. Everyone on the pontoon knows what it cost, and nobody understands why.",
   "Den väger nästan ingenting.": "It weighs almost nothing.",
@@ -39,7 +39,7 @@ export const STORY: Record<string, string> = {
   "Jag lever på att sälja kullager, men jag skulle sälja min egen mor för ett par fickor.":
     "I sell ball bearings for a living, but I’d sell my own mother for a pair of pockets.",
   "Halv tio. Släpp inte in någon.": "Half past nine. Let nobody in.",
-  "Pertti Mäkelä brukar säga fyra ord om dagen. Så pratsam har han inte varit sedan vinterkriget.":
+  "Pertti Mäkelä brukar säga fyra ord om dagen. Så här pratsam har han inte varit sedan vinterkriget.":
     "Pertti Mäkelä usually says four words a day. He hasn’t been this talkative since the Winter War.",
   "Han trycker ett finskt femmarksmynt i handen på dig. Här i Sverige går det inte att handla för, och det ser han ut att veta.":
     "He presses a Finnish five-mark coin into your hand. You can’t spend it here in Sweden, and he looks as if he knows it.",
