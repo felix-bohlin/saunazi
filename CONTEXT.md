@@ -107,7 +107,7 @@ How hard the night is, counted in ladles from one to three. It changes how much 
 _Avoid_: Mode, difficulty setting
 
 **Doubt**:
-How much the others have stopped believing the keeper. Some choices add to it, and at three ladles so do every third wrong guess and failing to prove at dawn that Kallfors lied. Proving it takes some away.
+How much the others have stopped believing the keeper. Some choices add to it, and at three ladles so do every third wrong guess, other than at a place, and failing to prove at dawn that Kallfors lied. Proving it takes some away.
 _Avoid_: Score, health
 
 **Voice**:

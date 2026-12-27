@@ -1,6 +1,7 @@
 import type { Cue } from "../../src/acting.ts"
 import type { Chapter } from "../../src/chapters.ts"
 import type { Faint } from "../../src/ear.ts"
+import type { Feelings } from "../../src/feelings.ts"
 import type { Reel, Shot } from "../../src/film.ts"
 import { FLOOR_Y } from "../../src/layout.ts"
 import type { EntryId } from "../../src/notebook.ts"
@@ -30,6 +31,9 @@ import type {
   Refuting,
   Speaker,
 } from "../../src/story.ts"
+
+/** Faces that would tell who lies. */
+const NERVOUS = new Set<unknown>(["scared", "uneasy"])
 
 export type SaidLine = Point & {
   /** Whether whoever spoke looked to the left. */
@@ -140,6 +144,8 @@ export class StandIn implements Telling {
   readonly lines: SaidLine[] = []
   /** What was learnt of the whereabouts in each chapter that was told. */
   readonly learnt: Discovery[][] = []
+  /** What was said with a nervous face while the player was pointing. */
+  readonly nervous: string[] = []
   /** How the night ended, and again after each time the player went back. */
   readonly endings: Ending[] = []
   /** Resolves when the night ends and the player does not go back. */
@@ -147,6 +153,7 @@ export class StandIn implements Telling {
 
   private readonly talk = new Talk()
   private finish = () => {}
+  private pointing = false
   private readonly marks = new Map<Crossroad, Mark>()
   private readonly putUp = new Map<Observation, string>()
   private readonly inReach = new Set<Observation>()
@@ -305,15 +312,20 @@ export class StandIn implements Telling {
     this.learnt.at(-1)?.push(what)
   }
 
-  where<At extends PlaceId>(_prompt: string, { answer, replies }: Asking<At>) {
+  async where<At extends PlaceId>(
+    _prompt: string,
+    { answer, replies }: Asking<At>,
+  ) {
+    this.pointing = true
     const all: PlaceId[] = ["deck", "ladder", "lockers", "sauna", "woodshed"]
-    return untilRight(
+    await untilRight(
       answer,
       replies,
       async () =>
         this.player.errs() ? all[this.player.choose(all.length)]! : answer,
       (text) => this.thought(text),
     )
+    this.pointing = false
   }
 
   async pick<Who>(_prompt: string, among: Who[]) {
@@ -376,7 +388,9 @@ export class StandIn implements Telling {
   async narrate() {}
   async outburst() {}
   async radio() {}
-  async say(who: Cast, text: string, _feelings: unknown, to?: Listener) {
+  async say(who: Cast, text: string, feelings: Feelings, to?: Listener) {
+    if (this.pointing && [feelings].flat().some((each) => NERVOUS.has(each)))
+      this.nervous.push(`${who}: ${text}`)
     const people = this.scene.people()
     for (const { id, way } of this.talk.say(who, text, people, to))
       this.scene.turn(way, id)
