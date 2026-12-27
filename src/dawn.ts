@@ -599,6 +599,11 @@ export const epilogue = async (ctx: Ctx) => {
       "En svart bil väntar redan vid Hornstull. Den åker till Östermalm så fort Kallfors har tinat loss.",
       "everyone",
     )
+    await story.say(
+      "kling",
+      "Vilken bil? Jag ser så dåligt med den här cykellyktan.",
+      "sly",
+    )
   }
   if (!exposed) scene.hold("kling", "pad")
   if (!exposed)
@@ -661,7 +666,7 @@ export const epilogue = async (ctx: Ctx) => {
       ["warm", "sad"],
     )
     await story.narrate(
-      "Agda vänder sig mot fönstret och tittar ut över isen. Hon säger inget mer.",
+      "Agda vänder sig om och tittar ut över isen. Hon säger inget mer.",
       "agda",
     )
   }

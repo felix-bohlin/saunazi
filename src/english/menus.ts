@@ -79,8 +79,8 @@ export const MENUS: Record<string, string> = {
     "You brought Else-Marie in as a witness, and now she is locked in the changing room.",
   "Du gömde Else-Marie, så de andra vet inte att hon är här.":
     "You hid Else-Marie, so the others don’t know that she is here.",
-  "Det är Agda som är Eisvogel. Hon har hjälpt fyrtioåtta människor över fjärden.":
-    "Agda is Eisvogel. She has helped forty-eight people across the bay.",
+  "Det är Agda som är Eisvogel. Hon har hjälpt femtionio människor över fjärden.":
+    "Agda is Eisvogel. She has helped fifty-nine people across the bay.",
   "Mannen vid stegen trodde att det var Tommy, för han svarade alltid rätt på hennes kod.":
     "The man by the ladder thought it was Tommy, because he always gave the right answer to her code.",
   "Du har berättat för Kallfors vem hon är.":

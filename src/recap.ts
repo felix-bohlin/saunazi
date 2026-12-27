@@ -39,7 +39,7 @@ export const recap = (chapter: Chapter, flags: Flags): string[] =>
         : "Du gömde Else-Marie, så de andra vet inte att hon är här.",
     ],
     ch6: [
-      "Det är Agda som är Eisvogel. Hon har hjälpt fyrtioåtta människor över fjärden.",
+      "Det är Agda som är Eisvogel. Hon har hjälpt femtionio människor över fjärden.",
       "Mannen vid stegen trodde att det var Tommy, för han svarade alltid rätt på hennes kod.",
       flags.exposed
         ? "Du har berättat för Kallfors vem hon är."

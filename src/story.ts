@@ -35,6 +35,7 @@ import { Apron } from "./apron.ts"
 import { Clock } from "./clock.ts"
 import { daysLine, type Day } from "./days.ts"
 import { bridgeAt } from "./bridge.ts"
+import { liftsFor } from "./bubbles.ts"
 import { Ear, type Faint, type Place } from "./ear.ts"
 import { escape } from "./escape.ts"
 import type { Reel, Shot } from "./film.ts"
@@ -1415,6 +1416,7 @@ export class Story {
       bubble.element.style.top = `max(${point.y * 100}%, var(--safe-top, 0px) + 2.6rem)`
       return true
     })
+    this.spreadBubbles()
     this.pointTip()
     const toast = $(this.root, "[data-toast]")
     if (!toast.hidden && time > this.toastUntil) {
@@ -1480,6 +1482,26 @@ export class Story {
   }
 
   /** Where to put the middle of something so that all of it is in view. */
+  /** Keeps those who speak at once from covering what the others say. */
+  private spreadBubbles() {
+    const lifts =
+      this.bubbles.length > 1
+        ? liftsFor(
+            this.bubbles.map(({ element }) => ({
+              bottom:
+                element.offsetTop - parseFloat(element.style.marginTop || "0"),
+              height: element.offsetHeight,
+              width: element.offsetWidth,
+              x: element.offsetLeft,
+            })),
+            // The bubbles are drawn a little above the place they are given.
+            parseFloat(this.root.style.getPropertyValue("--safe-top")) + 6,
+          )
+        : [0]
+    for (const [index, { element }] of this.bubbles.entries())
+      element.style.marginTop = `${-(lifts[index] ?? 0)}px`
+  }
+
   private within({ offsetParent, offsetWidth }: HTMLElement, x: number) {
     const half = (offsetWidth / (offsetParent?.clientWidth || 1)) * 50 + 2
     return `${Math.min(100 - half, Math.max(half, x * 100))}%`
@@ -3010,6 +3032,11 @@ export class Story {
   }
 
   bubble(who: Speaker, text: string, ms = 2400) {
+    // Whoever speaks again is done with what they said before.
+    this.bubbles = this.bubbles.filter((bubble) => {
+      if (bubble.who === who) bubble.element.remove()
+      return bubble.who !== who
+    })
     const element = html(`<div class="bubble" data-kind="${who}"></div>`)
     element.textContent = this.fill(text)
     $(this.root, "[data-bubbles]").append(element)

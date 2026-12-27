@@ -224,7 +224,7 @@ export const ch1 = async (ctx: Ctx) => {
   if (story.flags.objected)
     await story.say(
       "kallfors",
-      "Badmästarn höll inte med mig vid stegen. Det är bra, då går vi igenom det ordentligt.",
+      "Badmästarn höll inte med mig vid stegen. Det är bra, då tar vi det en gång till.",
       ["doubtful", "smug"],
     )
   if (story.flags.voice) {
@@ -375,7 +375,7 @@ export const ch1 = async (ctx: Ctx) => {
   scene.hiss()
   story.sound("hiss")
   await story.narrate(
-    "Hans träskor klapprar över däcket, och under pontonen väser Gunde.",
+    "Direktörens träskor klapprar över däcket, och under pontonen väser Gunde.",
   )
 }
 
