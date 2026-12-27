@@ -131,6 +131,8 @@ Run `pnpm check` before opening a pull request, since GitHub does not check it. 
 
 Every push to `main` deploys to Cloudflare once the checks pass (the last step in `.github/workflows/ci.yml`). It needs the repository secrets `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `PIN_PEPPER`, under Settings → Secrets and variables → Actions.
 
+The game is at [bastumord.com](https://bastumord.com), which is tied to the worker in the Cloudflare dashboard. Its `workers.dev` address is closed in `cloudflare.config.ts`.
+
 `DEV_KEY` is optional, and opens [/dev](#statistics-and-dev).
 
 `PIN_PEPPER` and the other tables in the D1 database belong to the sauna shift game that used to live here. Nothing uses them now, but they stay so that its accounts and scores are kept. The game itself is in the git history, up to `ffc2b77`.
