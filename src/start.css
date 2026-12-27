@@ -105,16 +105,7 @@
 .start-title {
   z-index: 1;
   animation: start-title 0.7s ease-out backwards;
-  padding: clamp(16px, 4.5dvh, 48px) 16px 0;
-}
-
-.start-title p:nth-child(2) {
-  font-family: var(--serif);
-  font-size: min(16.8px, 4.6vw);
-  letter-spacing: 0.01em;
-  margin: 11.2px 0 0;
-  opacity: 0.85;
-  text-shadow: 0 1px 0 #05060c;
+  padding: clamp(16px, 4.5dvh, 48px) 16px 8px;
 }
 
 .start-dock {
@@ -285,10 +276,6 @@
   .start-title {
     padding-top: 20px;
   }
-
-  .start-title p:nth-child(2) {
-    margin-top: 8px;
-  }
 }
 
 /* On a low screen the names of the levels say enough. */
@@ -297,18 +284,7 @@
     --size: min(80px, 22vw, 17dvh);
   }
 
-  .start-title p:nth-child(2) {
-    margin-top: 6.4px;
-  }
-
   .ladles .start-dock .levels p {
-    display: none;
-  }
-}
-
-/* And on a low phone the sign on the roof says where this is. */
-@media (max-height: 42rem) and (orientation: portrait) {
-  .start-title p:nth-child(2) {
     display: none;
   }
 }
@@ -348,11 +324,6 @@
 
   .game-logo {
     --size: min(73.6px, 12vw, 20dvh);
-  }
-
-  .start-title p:nth-child(2) {
-    font-size: min(16px, 2.4vw);
-    margin-top: 4.8px;
   }
 
   .ladles .start-dock .ui-primary {
