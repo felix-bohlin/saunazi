@@ -1004,6 +1004,7 @@ export const prologue = (ctx: Ctx) => {
           },
           prints: true,
         })
+        scene.trample(true)
         const clogs = story.walk(
           "kallfors",
           { x: 258, y: FLOOR_Y },

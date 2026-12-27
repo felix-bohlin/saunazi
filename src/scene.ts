@@ -529,6 +529,7 @@ export class LadlesScene extends Phaser.Scene {
   private lit = false
   private markers!: Phaser.GameObjects.Graphics
   private prints: Print[] = []
+  private trampling = false
   private printLayer!: Phaser.GameObjects.Graphics
   private stones!: Phaser.GameObjects.Image
   private swan!: Phaser.GameObjects.Image
@@ -1354,7 +1355,13 @@ export class LadlesScene extends Phaser.Scene {
   }
 
   clearPrints() {
+    this.trampling = false
     this.prints = []
+  }
+
+  /** Whether the prints go where people walk over them. */
+  trample(on: boolean) {
+    this.trampling = on
   }
 
   /** Lets the view be a film's, or gives it back to the game. */
@@ -2081,6 +2088,12 @@ export class LadlesScene extends Phaser.Scene {
       const owner = print.yet && this.actors.get(print.yet)
       if (print.yet && (!owner || Math.abs(owner.x - print.x) < 3))
         print.yet = null
+    }
+    if (this.trampling) {
+      const feet = [...this.actors.values()].filter(({ walking }) => walking)
+      this.prints = this.prints.filter(({ x }) =>
+        feet.every((actor) => Math.abs(actor.x - x) > 4),
+      )
     }
     if (this.scraping)
       this.prints = this.prints.filter(({ x }) => Math.abs(x - blade) > 4)

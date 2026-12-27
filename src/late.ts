@@ -404,7 +404,7 @@ export const ch4 = async (ctx: Ctx) => {
     )
     await story.say(
       "kallfors",
-      "Då satt jag väl på bänken utanför. Man ser dåligt när det är mörkt, badmästarn. Det borde ni om någon veta.",
+      "Då såg väl herr Bullberg fel. Man ser dåligt när det är mörkt, badmästarn. Det borde ni om någon veta.",
       ["uneasy", "stern", "cold"],
     )
   }
@@ -773,7 +773,7 @@ export const ch5 = async (ctx: Ctx) => {
     ["angry", "doubtful"],
   )
   await story.thought(
-    "Hon har räddat fyrtioåtta människor. Men Tommy fick aldrig veta vad han hjälpte till med.",
+    "Femtionio människor har hon räddat. Men Tommy fick aldrig veta vad han hjälpte till med.",
   )
   const secret = await story.choose([
     "”Vi tittar på stjärnorna.”",
