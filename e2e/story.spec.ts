@@ -811,6 +811,30 @@ test("the start screen switches the sound off, and on as it was", async ({
   await expect(page.locator('.title-card[data-kind="cover"]')).toBeVisible()
 })
 
+test("switching the sound on brings the music back too", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem("ladles-volume")) return
+    localStorage.setItem("ladles-volume", "0")
+    localStorage.setItem("ladles-music-volume", "0")
+  })
+  const music = () =>
+    page.evaluate(() => localStorage.getItem("ladles-music-volume"))
+  const sound = page.getByRole("button", { exact: true, name: "Ljud" })
+  await page.goto("/")
+  await expect(sound).toHaveText("Ljud av")
+  await sound.click()
+  await expect(sound).toHaveText("Ljud på")
+  expect(await music()).toBe("1")
+
+  // Music that is only turned down is left as it was.
+  await page.evaluate(() => localStorage.setItem("ladles-music-volume", "0.3"))
+  await page.reload()
+  await sound.click()
+  await sound.click()
+  await expect(sound).toHaveText("Ljud på")
+  expect(await music()).toBe("0.3")
+})
+
 test("a phone where the sound was off still has it off", async ({
   page,
 }, info) => {
