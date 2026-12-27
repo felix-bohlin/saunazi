@@ -257,8 +257,11 @@ export const knownAt = (chapter: Chapter) => {
   return places
 }
 
-/** What comes of pointing at a wrong place: a thought, or more than that. */
-export type Reply = string | (() => Promise<unknown>)
+/**
+ * What comes of pointing at another place than the answer: a thought, or more
+ * than that. It can be `enough` to go on, if that place says it too.
+ */
+export type Reply = string | (() => Promise<"enough" | void>)
 
 /** Every place but the answer has a reply, or they all have the same. */
 export type Replies<Answer extends PlaceId> =
@@ -269,7 +272,7 @@ export const untilRight = async <Answer extends PlaceId>(
   answer: Answer,
   replies: Replies<Answer>,
   ask: () => Promise<PlaceId>,
-  think: (text: string) => Promise<unknown>,
+  think: (text: string) => Promise<void>,
 ) => {
   for (;;) {
     const at = await ask()
@@ -278,6 +281,7 @@ export const untilRight = async <Answer extends PlaceId>(
       typeof replies === "string"
         ? replies
         : replies[at as Exclude<PlaceId, Answer>]
-    await (typeof reply === "string" ? think(reply) : reply())
+    const came = await (typeof reply === "string" ? think(reply) : reply())
+    if (came === "enough") return
   }
 }

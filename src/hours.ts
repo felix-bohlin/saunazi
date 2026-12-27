@@ -53,6 +53,8 @@ const accident = async ({ story }: Ctx) => {
           "Ni hörde is, badmästarn. Den knäpper så här års.",
           ["uneasy", "stern"],
         )
+        // Two people went by there, so he was not alone.
+        return "enough"
       },
       woodshed: async () => {
         await story.say(

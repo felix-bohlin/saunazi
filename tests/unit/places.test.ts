@@ -84,14 +84,34 @@ describe("asking until the right place is pointed out", () => {
       {
         deck: "Inte där.",
         lockers: "Inte där heller.",
-        sauna: async () => said.push("Nej, sa Agda."),
+        sauna: async () => {
+          said.push("Nej, sa Agda.")
+        },
         woodshed: "Där var jag.",
       },
       async () => tries.shift()!,
-      async (text) => said.push(text),
+      async (text) => {
+        said.push(text)
+      },
     )
     expect(said).toEqual(["Inte där.", "Nej, sa Agda.", "Inte där."])
     expect(tries).toEqual(["lockers"])
+  })
+
+  it("goes on from another place, if that is enough", async () => {
+    const tries: PlaceId[] = ["sauna", "deck", "ladder"]
+    await untilRight(
+      "ladder",
+      {
+        deck: async () => "enough",
+        lockers: "Nej.",
+        sauna: "Nej.",
+        woodshed: "Nej.",
+      },
+      async () => tries.shift()!,
+      async () => {},
+    )
+    expect(tries).toEqual(["ladder"])
   })
 })
 
