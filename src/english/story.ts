@@ -1037,13 +1037,13 @@ export const STORY: Record<string, string> = {
   "En vecka efter mordet": "A week after the murder",
   Mordet: "The murder",
   "Dagen efter": "The day after",
-  "Tre dagar senare": "Three days later",
+  "På måndagen": "On Monday",
   "En vecka senare": "A week later",
   "Tryck för att fortsätta": "Tap to continue",
   "Kaminen tar sig, som den alltid gör. Allt annat är annorlunda.":
     "The fire catches, as it always does. Everything else is different.",
-  "Tre dagar senare satt Kallfors på ett tåg söderut. Men hans namn finns kvar hos polisen.":
-    "Three days later Kallfors was on a train heading south. But the police still have his name.",
+  "På måndagen satt Kallfors på ett tåg söderut. Men hans namn finns kvar hos polisen.":
+    "On the Monday Kallfors was on a train heading south. But the police still have his name.",
   "Kallfors lämnade pontonen i en roddbåt. Ingen i Stockholm såg honom igen.":
     "Kallfors left the pontoon in a rowing boat. Nobody in Stockholm saw him again.",
   "Kallfors pratade länge på Östermalm, på ett språk som han inte trodde att han kunde.":
@@ -1303,7 +1303,7 @@ export const STORY: Record<string, string> = {
   "Samma morgon, vid landgången": "That same morning, by the gangway",
   "Kallfors, Sten": "Kallfors, Sten",
   Mord: "Murder",
-  "Tre dagar senare, på Centralen": "Three days later, at Central Station",
+  "På måndagen, på Centralen": "Monday, at Central Station",
 
   // namesake.ts
   "Det är mitt namn. Men det är någon annans också.":
@@ -1474,8 +1474,8 @@ export const STORY: Record<string, string> = {
     "Where was Bullberg really while it was dark?",
   "Dikten låg i Vivis skåp. Och någon öppnade ett skåp när det var mörkt.":
     "The poem was in Vivi’s locker. And someone opened a locker while it was dark.",
-  "Där säger han att han var. Men Agda satt ju där, och hon såg honom inte.":
-    "That’s where he says he was. But Agda was sitting there, and she didn’t see him.",
+  "Där säger han att han var. Men därifrån kommer man inte åt Vivis skåp.":
+    "That’s where he says he was. But nobody can reach Vivi’s locker from there.",
   "Vem som stod där vet jag inte än. Men dikten hittade han inte på isen.":
     "I don’t know yet who stood there. But he didn’t find the poem on the ice.",
   "Där satt Pertti och Vivi, och de ville vara i fred.":

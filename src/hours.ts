@@ -802,7 +802,7 @@ const paper = async ({ story }: Ctx) => {
     },
     hint: "Dikten låg i Vivis skåp. Och någon öppnade ett skåp när det var mörkt.",
     replies: {
-      deck: "Där säger han att han var. Men Agda satt ju där, och hon såg honom inte.",
+      deck: "Där säger han att han var. Men därifrån kommer man inte åt Vivis skåp.",
       ladder:
         "Vem som stod där vet jag inte än. Men dikten hittade han inte på isen.",
       sauna: "Där satt Pertti och Vivi, och de ville vara i fred.",

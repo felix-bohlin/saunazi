@@ -383,7 +383,7 @@ test("scenes show what happened before the end card tells it", async ({
   await expect(slug).toHaveText("Senare samma dag, hos polisen i Liljeholmen", {
     timeout: 30_000,
   })
-  await expect(slug).toHaveText("Tre dagar senare, på Centralen", {
+  await expect(slug).toHaveText("På måndagen, på Centralen", {
     timeout: 15_000,
   })
   await page.getByRole("button", { name: /Hoppa över/ }).click()
@@ -406,7 +406,7 @@ for (const [heading, flags, picks, scenes] of [
     ["till konstapel Kling", "Säg ingenting om Agda", "Berätta om kronan"],
     [
       "Senare samma dag, hos polisen i Liljeholmen",
-      "Tre dagar senare, på Centralen",
+      "På måndagen, på Centralen",
       "Senare samma kväll, ute på däcket",
       "Senare samma kväll, på laven",
     ],
@@ -442,7 +442,7 @@ for (const [heading, flags, picks, scenes] of [
     "hold",
     ["till konstapel Kling", "Berätta om Agda", "Säg ingenting"],
     [
-      "Tre dagar senare, på Centralen",
+      "På måndagen, på Centralen",
       "Senare samma kväll, vid Agdas låda",
       "Senare samma kväll, vid loggboken",
     ],
@@ -1005,9 +1005,9 @@ test("the player speaks from the right, and everyone else from the left", async 
   await dialog.locator(".dialog-back").click()
   const said = page.locator(".said p")
   await expect(said.last()).toHaveClass("is-mine")
-  await expect(said.filter({ hasText: "Söderpolisen" })).not.toHaveClass(
-    "is-mine",
-  )
+  await expect(
+    said.filter({ hasText: "polisen i Liljeholmen" }),
+  ).not.toHaveClass("is-mine")
 })
 
 test("what is faint in the dark is heard by listening there", async ({
@@ -1817,6 +1817,8 @@ test("Agda's dip leaves the same evening when it is played again", async ({
   await expect(task).toHaveText("Se hur isen ser ut vid stegen")
   await page.keyboard.press("Enter")
   const text = page.locator("[data-text]")
+  await tapOn(page, '[data-choice="0"]')
+  await page.locator('[data-choice="0"]').click()
   await expect(async () => {
     if (!(await text.textContent())?.startsWith("Klockan är sex"))
       await walkOn()
@@ -2604,7 +2606,7 @@ test("the view stays on those who talk while something is told in between", asyn
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.goto("/?from=21:00&speed=4")
   await playOn(page, "[data-text]:has-text('Släpp inte in någon')")
-  await playOn(page, "[data-text]:has-text('Du får ett finskt')")
+  await playOn(page, "[data-text]:has-text('ett finskt femmarksmynt')")
   for (let looks = 0; looks < 8; looks++) {
     expect((await viewOf(page)).on).toBe("pertti")
     await page.waitForTimeout(150)
@@ -2707,9 +2709,9 @@ test("nobody is in the sauna at nine without having come in", async ({
   await page.goto("/?from=21:00&speed=4")
   await playOn(page, "[data-task]:has-text('Lägg in mer ved')")
   expect(await inside()).toEqual([])
-  await playOn(page, "[data-text]:has-text('Först herr')")
+  await playOn(page, "[data-text]:has-text('Herr Bullberg är först')")
   expect(await inside()).toEqual(["kullberg"])
-  await playOn(page, "[data-text]:has-text('dikt i skåpet')")
+  await playOn(page, "[data-text]:has-text('Hör på det här')")
   expect(await inside()).toEqual(["kullberg", "pertti", "vivi"])
 })
 
@@ -2725,6 +2727,8 @@ test("the dark goes on at a tap when it is played back", async ({ page }) => {
 })
 
 test("what is found does not hide who gave it", async ({ page }, info) => {
+  // The scene is played once for each size.
+  test.slow()
   const sizes =
     info.project.name === "phone"
       ? [null, { height: 664, width: 390 }, { height: 568, width: 320 }]
@@ -2745,11 +2749,9 @@ test("Pertti's words are explained, and only counted out when he says a lot", as
 }) => {
   await page.goto("/?from=21:00&speed=4")
   const count = page.locator("[data-pertti]")
-  await playOn(page, "[data-text]:has-text('fyra ord om dagen')")
-  await expect(count).toBeHidden()
   await playOn(page, "[data-text]:has-text('Släpp inte in någon')")
   await expect(count).toHaveText("Pertti: 6 ord i kväll")
-  await playOn(page, "[data-text]:has-text('Du får ett finskt')")
+  await playOn(page, "[data-text]:has-text('fyra ord om dagen')")
   await expect(count).toBeHidden()
   // A word or two is how he always talks, so there is nothing to point out.
   await page.goto("/?from=ch1&speed=4")

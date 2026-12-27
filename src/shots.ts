@@ -265,7 +265,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
         scene.board("train", ELSEWHERE.x + 11, FLOOR_Y + 3, "kallfors")
       },
       day: "monday",
-      slug: "Tre dagar senare, på Centralen",
+      slug: "På måndagen, på Centralen",
     }),
   } satisfies Record<ShotId, () => Shot>
 }
