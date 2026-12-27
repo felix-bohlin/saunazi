@@ -2,10 +2,10 @@ import { asset } from "./asset.ts"
 import { t } from "./language.ts"
 
 /**
- * The two who turn out to be someone else, each in a picture that fills the
- * screen while they say so. `scripts/art/unveiled.ts` draws them.
+ * Whoever turns out to be someone else, in a picture that fills the screen
+ * while they say so. `scripts/art/unveiled.ts` draws them.
  */
-export const UNVEILED = ["agda", "kallfors"] as const
+export const UNVEILED = ["kallfors"] as const
 
 export type Unveiled = (typeof UNVEILED)[number]
 
@@ -22,9 +22,6 @@ export const UNVEILING = 2400
 export const VEILING = 400
 
 const LABELS: Record<Unveiled, string> = {
-  agda: t(
-    "Agda på isen med sin blå lampa. En kungsfiskare flyger förbi månen, och en roddbåt full med folk är på väg över.",
-  ),
   kallfors: t(
     "Kallfors, illröd och skrikande i bara handduken. Hans skugga på väggen har officersmössa.",
   ),
