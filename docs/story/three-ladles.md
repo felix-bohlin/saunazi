@@ -404,7 +404,7 @@ Kallfors is the killer on every path, so the clues stay fair. What branches is w
 |                   | Name her as Eisvogel      | Kallfors has what he came for. Agda, Pertti and Vivi stop trusting you.                                                                                                                         |
 
 - **Doubt:** only what the keeper chooses to do adds doubt, except at three ladles. At two doubt when the police come, Kullberg stays silent.
-- **Losing at dawn:** at three ladles, a keeper who holds up three wrong things against Kallfors has given the bench nothing to stand on: nobody answers, and he walks free, whoever was willing before. Agda is gone before the police arrive. At one and two ladles nobody can lose it by guessing.
+- **Losing at dawn:** at three ladles, a keeper who holds up three wrong things against Kallfors has given the bench nothing to stand on: nobody answers, and he walks free, whoever was willing before. Agda is gone before the police arrive. At three ladles they see how many are left, and can think it over. At one and two ladles nobody can lose it by guessing.
 - **Wrong guesses:** cost nothing at one and two ladles. At three, every third wrong guess over the whole night adds doubt. Thinking it over never does.
 - **Winning at dawn:** proving that Kallfors lied takes one doubt away. The end card lets a player who lost go back and try again.
 - **Three voices:** dawn needs three people to say "kasta på", like the three ladles.

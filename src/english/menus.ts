@@ -362,6 +362,9 @@ export const MENUS: Record<string, string> = {
   "Tryck på en plats för att se vad du hörde där.":
     "Tap a place to see what you heard there.",
   "någon till": "someone else",
+  "{name} säger sig ha varit här": "{name} claims to have been here",
+  "{name} ljuger om att ha varit här": "{name} is lying about being here",
+  "det är här": "this is the place",
   Bastun: "The sauna",
   Däcket: "The deck",
   Omklädningsrummet: "The changing room",
