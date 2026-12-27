@@ -438,6 +438,7 @@ The whole night is playable on the index page.
   - `paths.ts`: the crossroads, who stands with you, and the endings
   - `testimony.ts`, `deduction.ts`, `lineup.ts`, `hands.ts` and `timeline.ts`: the rules of each puzzle, without the screen
   - `heat.ts`: how hot it is in a testimony
+  - `places.ts`: who was where in the dark, on one picture
   - `help.ts` and `level.ts`: how much help there is, and what the ladles change
   - `thursday.ts`: what the dawn choices led to, a week later
   - `unheard.ts`: dawn and epilogue when Kallfors walks free
@@ -457,6 +458,7 @@ The whole night is playable on the index page.
   - **One:** only a handful of entries to pick from, with the hint shown. Once everyone has been heard, the liar sweats. Wrong guesses cost nothing.
   - **Two**, unless the player says otherwise: the whole notebook. Each wrong guess gives more help and what was right stays picked, but three misses still end a testimony.
   - **Three:** the whole notebook, and help only for those who ask.
+- **Who was where:** at midnight everyone says where they were, and it all shows on one picture of the pontoon with what the keeper heard at each place. The player taps the place that does not fit. A wrong place is worth asking about and costs nothing, a hint comes after one try and the place itself after two. This is on trial in chapter II only.
 - **Heat:** in some testimonies the keeper can throw a little water or a lot. At three they sweat when they lie; at four they all go out to cool off, which counts as a wrong objection. It cools each time the statements start over. In chapter II, heat is what makes Pertti talk and drives Kallfors out; at dawn it cracks him.
 - **Back in the dark:** three times the keeper goes through the sounds from the drill and places people: once Kullberg has told what he knows, on the ice with Agda, and before dawn. The last to be placed is the keeper, and then the whole of it is played back.
 - **Music:** quiet at night, and tighter in a testimony the closer it is to being lost. The poem, the ice and what comes after have themes of their own. It can be turned off in the menu. Under it, and with the sound, the stove crackles and the wind blows.

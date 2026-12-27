@@ -370,33 +370,8 @@ export const STORY: Record<string, string> = {
   "En dörr är inget vittne, badmästarn.": "A door is not a witness, keeper.",
   "Jag var vaken hela tiden. Det hände saker där ute i mörkret, och de hördes.":
     "I was awake the whole time. Things were happening out there in the dark, and they could be heard.",
-  "Någon i träskor gick till stegen. Du har träskor, Kullberg.":
-    "Someone in clogs walked to the ladder. You have clogs, Kullberg.",
-  "De är lånade! Och så stora att jag knappt kan gå i dem!":
-    "They’re borrowed! And so big that I can hardly walk in them!",
-  "Jag såg inga spår efter dig på däcket.":
-    "I saw no prints of yours on the deck.",
-  "Jag stod alldeles stilla! Annars skakar stjärnorna!":
-    "I stood perfectly still! Otherwise the stars wobble!",
-  "Klockan 21:40 var du vid vedboden. Du pratade med mig.":
-    "At 21:40 you were at the woodshed. You talked to me.",
-  "Man får inga brännsår av att sticka, Agda. Det där är efter ett rep.":
-    "Knitting doesn’t give you burns, Agda. Those are from a rope.",
-  "Det är grovt garn, lilla vän.": "It is coarse yarn, dear.",
   "Stickningen hade jag med mig, lilla vän.":
     "I had my knitting with me, dear.",
-  "Det var kolmörkt till tio i tio, direktörn. Det betalade ni mig för. Hur kunde ni skriva?":
-    "It was pitch dark until ten to ten, Director. You paid me for that. How could you write?",
-  "Jag har skrivit i den boken i tre år, badmästarn. Handen hittar själv.":
-    "I have written in that book for three years, keeper. The hand finds its own way.",
-  "Jag hörde någon vid skåpen när det var mörkt. Vem var det?":
-    "I heard someone by the lockers while it was dark. Who was it?",
-  "Tommy satt där och svalkade sig, som han alltid gör. Då måste ni ha suttit bredvid honom.":
-    "Tommy sat there cooling off, as he always does. Then you must have been sitting next to him.",
-  "En tyst man, herr Empsson. Honom märkte man knappt.":
-    "A quiet man, Mr Empsson. One hardly noticed him.",
-  "Det var mörkt, badmästarn. Då ser man ingenting.":
-    "It was dark, keeper. One sees nothing then.",
   "Jag hörde någon vid skåpen när det var mörkt.":
     "I heard someone by the lockers while it was dark.",
   "Det kan ha varit mitt eget skåp! Man får väl öppna sitt eget skåp!":
@@ -488,7 +463,6 @@ export const STORY: Record<string, string> = {
   "Börja fråga": "Start asking",
   "Var höll ni hus vid halv tio, när det blev mörkt?":
     "Where were you all at half past nine, when the lights went out?",
-  Mörkläggningen: "The blackout",
   "Bastun. Ensam.": "Sauna. Alone.",
   "Jag satt i omklädningsrummet och väntade på att ljuset skulle komma tillbaka.":
     "I sat in the changing room and waited for the lights to come back on.",
@@ -498,41 +472,10 @@ export const STORY: Record<string, string> = {
     "I sat on the deck and knitted. I can do that without seeing a thing.",
   "Jag satt i omklädningsrummet och skrev i loggboken, som jag brukar.":
     "I sat in the changing room and wrote in the logbook, as I always do.",
-  "Du betalade mig för att ingen skulle gå in i bastun efter halv tio. Varför gjorde du det, om du ändå skulle sitta ensam?":
-    "You paid me to keep everyone out of the sauna after half past nine. Why would you do that, if you were going to be alone anyway?",
-  "Pertti säger ingenting, men det gör han ju sällan.":
-    "Pertti says nothing, but then he seldom does.",
-  "Pertti säger att han satt ensam i bastun. Men vad var det jag hörde därifrån när det var mörkt?":
-    "Pertti says he was alone in the sauna. But what was it I heard from there in the dark?",
   "Du var inte ensam. Jag hörde att det var två som kastade på. Vem var den andra, Pertti?":
     "You weren’t alone. I heard two people throwing water. Who was the other one, Pertti?",
   "Pertti tittar på stenarna, och Vivi tittar på dörren.":
     "Pertti looks at the stones, and Vivi looks at the door.",
-  "Jag hörde en skåpdörr öppnas klockan 21:32, när det var mörkt.":
-    "I heard a locker door open at 21:32, in the dark.",
-  "Det var inte mitt skåp. Fråga någon annan.":
-    "It wasn’t my locker. Ask somebody else.",
-  "Jag fick två kronor för att inte låsa nyckelskåpet. Var det också för stjärnornas skull?":
-    "I was paid two kronor to leave the key cabinet unlocked. Was that for the stars as well?",
-  "Det var ju för min nyckel! Jag är så glömsk, badmästarn, det vet hela Söder.":
-    "That was for my key! I’m so forgetful, keeper, everyone on Söder knows it.",
-  "Jag såg ett blått ljus långt ut på däcket.":
-    "I saw a blue light far out on the deck.",
-  "Det var nog bara stjärnorna, lilla vän. Herr Kullberg såg dem ju också.":
-    "I expect that was just the stars, dear. Mr Kullberg saw them too.",
-  "Ni säger att ni hörde dörren till vedboden, direktörn. Hörde ni den ända in i omklädningsrummet, genom två väggar och ett flyglarm?":
-    "You say you heard the woodshed door, Director. All the way from the changing room, through two walls and a siren?",
-  "Jag hör mycket bra.": "I have very good hearing.",
-  "Det har jag aldrig märkt när jag sjunger, direktörn.":
-    "I’ve never noticed that when I sing, Director.",
-  "Jag såg honom slå igen loggboken klockan 21:28. Men det bevisar inte att han skrev raden i förväg. Jag lägger det på minnet.":
-    "I saw him shut the logbook at 21:28. But that doesn’t prove he wrote the line in advance. I’ll keep it in mind.",
-  "Tänk på vad du hörde när det var mörkt, lilla vän. Vad var det som lät i bastun?":
-    "Think of what you heard in the dark, dear. What was that sound from the sauna?",
-  "Jaså, nu förhör badmästarn gästerna. Det skriver jag upp.":
-    "I see, so now the keeper is questioning the guests. I shall make a note of that.",
-  "Pertti säger att han var ensam, lilla vän. Men jag hörde att det var två som kastade på. Jag är gammal, men jag är inte döv.":
-    "Pertti says he was alone, dear. But I heard two people throwing water. I’m old, but I’m not deaf.",
   "Är du spion, Pertti?": "Are you a spy, Pertti?",
   "Pertti svarar inte. Hans fyra ord är slut för länge sedan. Men när det är riktigt varmt brukar han klämma fram ett femte.":
     "Pertti doesn’t answer. He ran out of his four words long ago. But when it is really hot, he can usually squeeze out a fifth.",
@@ -1498,25 +1441,10 @@ export const STORY: Record<string, string> = {
   "Pertti blev rädd när Tommy räknade hans kast. Kullberg har femhundra kronor som han inte kan förklara. Vivi hotade honom. Agda var ute vid stegen. Och direktören ville ha det mörkt.":
     "Pertti was frightened when Tommy counted his throws. Kullberg has five hundred kronor he can’t explain. Vivi threatened him. Agda was out by the ladder. And the Director wanted it dark.",
   "Vem tror du själv att det var?": "Who do you think it was?",
-  "Folk har svårare att ljuga när det är varmt. Kastar jag på lagom mycket börjar den som ljuger svettas. Men blir det för varmt går de sin väg.":
-    "People find it harder to lie when it’s hot. If I throw just enough water, whoever is lying starts to sweat. But if it gets too hot, they leave.",
   "I sex år har du sagt herr och fru till dem. I natt säger du du, till alla utom direktören.":
     "For six years you have called them Mr and Mrs. Tonight you drop the titles, for everyone but the Director.",
-  "Tommy hade räknat dina kast. Du sa åt honom att låta bli.":
-    "Tommy had counted your throws. You told him not to.",
-  "Han säger inget mer. Men nu tittar alla på honom.":
-    "He says no more. But now everyone is looking at him.",
-  "Tommy skötte dina böcker. Han hade frågat om femhundra kronor.":
-    "Tommy kept your books. He had asked about five hundred kronor.",
-  "Frågat, ja! Man slår väl inte ihjäl sin bokhållare för en fråga! Då skulle det inte finnas några kvar!":
-    "Asked, yes! You don’t kill your bookkeeper over a question! There would be none left!",
-  "Du var ute vid stegen redan före åtta. Jag såg dina spår.":
-    "You were out by the ladder before eight. I saw your footprints.",
-  "En gammal tant går lite fram och tillbaka, lilla vän. Annars stelnar hon.":
-    "An old lady has to walk up and down a little, dear. Otherwise she seizes up.",
   "Det var någon som svarade honom. Om jag frågar på samma sätt kanske den personen svarar igen.":
     "Someone answered him. If I ask in the same way, perhaps that person will answer again.",
-  "Ställ samma fråga med vatten.": "Ask the same question with water.",
   "Någon knackar på laven till svar. Vivi tittar på sin egen hand som om den tillhörde någon annan.":
     "Someone knocks on the bench in answer. Vivi looks at her own hand as if it belonged to somebody else.",
   "Nu börjar jag förstå vad det var jag hörde. Pertti och Vivi satt i bastun. Kullberg stod vid skåpen.":
@@ -1752,29 +1680,7 @@ export const STORY: Record<string, string> = {
   "Ingen här har sett någonting! Inte jag i alla fall!":
     "Nobody here has seen a thing! Not me, anyway!",
   "Säger ni, ja.": "So you say.",
-  "Bastun. Ensam. Fortfarande.": "Sauna. Alone. Still.",
-  "Det var allt.": "That was all.",
   "Så pratsam!": "So talkative!",
-  "Omklädningsrummet. Jag väntade på ljuset, som jag sa.":
-    "The changing room. I was waiting for the light, as I said.",
-  "Jag höll i turbanen och väntade. Vad gör man annars när det är mörkt?":
-    "I held on to my turban and waited. What else does one do in the dark?",
-  "Stjärnorna, badmästarn! De var där hela tiden, och det var jag också!":
-    "The stars, keeper! They were there the whole time, and so was I!",
-  "Karlavagnen! Och så den där andra, som ser ut som en stekpanna!":
-    "The Plough! And that other one, that looks like a frying pan!",
-  "Det är samma, herr Kullberg.": "That is the same one, Mr Kullberg.",
-  "Stjärnor.": "Stars.",
-  "På däcket, med stickningen. Det säger jag gärna en gång till, lilla vän.":
-    "On the deck, with my knitting. I’m happy to say it once more, dear.",
-  "Räta och aviga känner man med fingrarna, lilla vän.":
-    "You can feel knit and purl with your fingers, dear.",
-  "Jag skrev i loggboken. Det börjar bli tjatigt, badmästarn.":
-    "I was writing in the logbook. This is getting tiresome, keeper.",
-  "Klockslag, väder och närvarande. Någon måste hålla ordning här.":
-    "Times, weather and those present. Someone has to keep order here.",
-  "Närvarande? Då vet ni alltså redan var vi var, direktörn.":
-    "Those present? Then you already know where we were, Director.",
   "På golvet, badmästarn! Golvet i omklädningsrummet!":
     "On the floor, keeper! The floor of the changing room!",
   "Precis där! Vid bänken! Eller möjligen vid den andra bänken!":
@@ -1838,11 +1744,6 @@ export const STORY: Record<string, string> = {
   "En gång till, då. Jag har hela natten på mig, men inte hela tålamodet.":
     "Once more, then. I have all night, but not all the patience in the world.",
   "För allra sista gången, badmästarn!": "For the very last time, keeper!",
-  "Vi tar ett varv till, lilla vän.": "Let’s go around once more, dear.",
-  "Ska vi hålla på så här hela natten?":
-    "Are we going to go on like this all night?",
-  "En gång till, från början. Jag har haft kortare turnéer.":
-    "Once more, from the top. I have had shorter tours.",
   "Från början? Ja, ja! Gärna!": "From the beginning? Yes, yes! Gladly!",
   "Jag säger samma sak varje gång! Då måste det ju vara sant!":
     "I say the same thing every time! So it must be true!",
@@ -1856,4 +1757,57 @@ export const STORY: Record<string, string> = {
     "That you do not listen, that I notice. From the beginning!",
   "Hur många gånger ska en oskyldig man det säga?":
     "How many times must an innocent man it say?",
+  "Vivi var aldrig i omklädningsrummet. Då är det bara direktören själv som säger att han satt där.":
+    "Vivi was never in the changing room. So only the Director himself says that he was sitting there.",
+  "Nu vet jag var två av dem var.": "Now I know where two of them were.",
+  "21:31 kastade någon på.": "21:31 someone threw water.",
+  "21:36 var det någon annan som kastade på.":
+    "21:36 someone else threw water.",
+  "21:32 öppnade någon ett skåp.": "21:32 someone opened a locker.",
+  "21:33 bad någon en annan att följa med ut.":
+    "21:33 someone asked somebody else to come outside.",
+  "21:34 gick två förbi, en i träskor och en barfota.":
+    "21:34 two people walked past, one in clogs and one barefoot.",
+  "21:38 lyste det blått.": "21:38 there was a blue light.",
+  "21:39 sprack isen.": "21:39 the ice broke.",
+  "21:40 ropade Tommy på mig. Någon var där med honom.":
+    "21:40 Tommy called for me. Someone was there with him.",
+  "Här stod jag och eldade.": "This is where I was, feeding the fire.",
+  "21:40 pratade Agda med mig utanför dörren.":
+    "21:40 Agda talked to me outside the door.",
+  "”Bastun. Ensam.”": "“Sauna. Alone.”",
+  "”Jag väntade på ljuset.”": "“I was waiting for the lights.”",
+  "”Jag tittade på stjärnorna!”": "“I was looking at the stars!”",
+  "”Jag satt och stickade.”": "“I was knitting.”",
+  "”Jag skrev i loggboken.”": "“I was writing in the ledger.”",
+  "Vilken plats stämmer inte med det du hörde?":
+    "Which place doesn’t fit what you heard?",
+  "Hur många var det som kastade på när det var mörkt?":
+    "How many people threw water while it was dark?",
+  "Då satt ni där båda två. Hörde ni varandra?":
+    "So you were both in there. Did you hear each other?",
+  "Jo då. Direktören andades.": "Oh yes. The Director was breathing.",
+  "Fröken Stern satt så tyst att jag inte märkte henne.":
+    "Miss Stern sat so quietly that I didn’t notice her.",
+  "Hon hörde honom andas, och han märkte henne inte ens. Så trevligt de verkar ha haft det.":
+    "She heard him breathing, and he didn’t even notice her. What a lovely time they seem to have had.",
+  "Vivi säger att hon hörde Kallfors. Han märkte inte henne.":
+    "Vivi says she heard Kallfors. He didn’t notice her.",
+  "Då måste du ha sett Agda, Kullberg.":
+    "Then you must have seen Agda, Kullberg.",
+  "Javisst! Hon satt ju där… där hon brukar sitta!":
+    "Of course! She was sitting where… where she always sits!",
+  "Och herr Kullberg stod så stilla att jag inte såg honom alls.":
+    "And Mr Kullberg stood so still that I didn’t see him at all.",
+  "Precis! Alldeles stilla!": "Exactly! Perfectly still!",
+  "Agda säger att hon inte såg Kullberg.": "Agda says she didn’t see Kullberg.",
+  "Klockan 21:40 var du vid vedboden, Agda. Du pratade med mig.":
+    "At 21:40 you were by the woodshed, Agda. You talked to me.",
+  "Ingen säger att de var vid stegen. Men någon stod där med Tommy.":
+    "Nobody says they were at the ladder. But someone was standing there with Tommy.",
+  "Vem tittar du på när du frågar?": "Who do you watch while you ask?",
+  "Någon knackar på laven. Men det är inte Agda, för hon har händerna fulla med stickningen.":
+    "Someone knocks on the bench. But it isn’t Agda, because she has her hands full of knitting.",
+  "Någon knackar på laven. Men det är inte Kullberg, för han håller i handduken med båda händerna.":
+    "Someone knocks on the bench. But it isn’t Kullberg, because he is holding on to his towel with both hands.",
 }

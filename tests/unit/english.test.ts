@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs"
+import { PLACES } from "../../src/places.ts"
 import ts from "typescript"
 import { describe, expect, it } from "vitest"
 import { ENGLISH } from "../../src/english/index.ts"
@@ -75,6 +76,7 @@ const MADE = [
   ...["Agda", "Kallfors", "Kullberg", "Pertti", "Vivi"].map(
     (name) => `Fråga ${name}`,
   ),
+  ...Object.values(PLACES).map(({ name }) => name),
 ]
 
 const isProse = (text: string) =>

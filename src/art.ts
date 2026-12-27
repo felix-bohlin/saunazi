@@ -24,6 +24,7 @@ const PICTURES = [
   "glasses",
   "hands",
   "ledger",
+  "map",
   "poem",
   "prints",
   "scarf",
@@ -33,6 +34,9 @@ const PICTURES = [
 type Picture = (typeof PICTURES)[number]
 
 const address = (name: Picture) => asset(`closeup-${name}.png`)
+
+/** The pontoon from end to end, for the picture of who was where. */
+export const mapAddress = () => address("map")
 
 /** Fetches the pictures ahead of time, so that none comes up empty. */
 export const fetchPictures = () =>

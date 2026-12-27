@@ -470,4 +470,12 @@ export const MENUS: Record<string, string> = {
     "06:00 · You proved that Kallfors lied.",
   "06:00 · Du kunde inte bevisa att Kallfors ljög.":
     "06:00 · You could not prove that Kallfors lied.",
+  "Tryck på en plats för att se vad du hörde där.":
+    "Tap a place to see what you heard there.",
+  "någon till": "someone else",
+  Bastun: "The sauna",
+  Däcket: "The deck",
+  Omklädningsrummet: "The changing room",
+  Stegen: "The ladder",
+  Vedboden: "The woodshed",
 }

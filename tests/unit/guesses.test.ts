@@ -74,8 +74,6 @@ describe("a guess that makes sense", () => {
   it.each<[string, number, EntryId]>([
     ["Olyckan", 5, "faintWhisper"],
     ["Olyckan", 5, "d2131"],
-    ["Mörkläggningen", 4, "agdaRope"],
-    ["Mörkläggningen", 5, "coolsInside"],
     ["Under däcket", 1, "faintSneeze"],
     ["Under däcket", 1, "sawFolding"],
     ["Under däcket", 4, "faintOars"],

@@ -20,6 +20,7 @@ import {
   type Standing,
   type Way,
 } from "../../src/facing.ts"
+import type { PlaceId } from "../../src/places.ts"
 import type { Cast, LadlesScene, Point, Pose } from "../../src/scene.ts"
 import type { Telling } from "../../src/stage.ts"
 import type { Hit, Observation, Speaker, Statement } from "../../src/story.ts"
@@ -300,6 +301,19 @@ export class StandIn implements Telling {
   ) {
     this.guess()
     this.gain(gives)
+  }
+
+  places() {}
+
+  async wherever() {}
+
+  async where(_prompt: string, { answer }: { answer: PlaceId }) {
+    const all: PlaceId[] = ["deck", "ladder", "lockers", "sauna", "woodshed"]
+    return this.player.errs() ? all[this.player.choose(all.length)]! : answer
+  }
+
+  async pick<Who>(_prompt: string, among: Who[]) {
+    return among[this.player.choose(among.length)]!
   }
 
   async darkness() {

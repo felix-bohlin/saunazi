@@ -66,6 +66,7 @@ import {
   type Values,
   language,
 } from "./language.ts"
+import { mapAddress } from "./art.ts"
 import { Ladle } from "./ladle.ts"
 import { caught, chore, stung, throwLadle, type Chore } from "./moments.ts"
 import { lessMotion, setLessMotion } from "./motion.ts"
@@ -93,6 +94,14 @@ import {
   type TextSpeed,
 } from "./pace.ts"
 import { Portrait, SILENCE } from "./portrait.ts"
+import {
+  BOTTOM,
+  MAP,
+  PLACES,
+  TOP,
+  type PlaceId,
+  type Whereabouts,
+} from "./places.ts"
 import { ENTRIES, KINDS, type About, type EntryId } from "./notebook.ts"
 import {
   ATLAS,
@@ -308,6 +317,7 @@ const EVERYONE: Who[] = [
 ]
 
 const WHOSE = "Vem var det du hörde i mörkret?"
+const WHERE = "Var var alla när det var mörkt?"
 /** What the rows of the dark say when a title would say too much. */
 const ROWS: Partial<Record<EntryId, string>> = {
   d2141: "21:40 ”Bara ett dopp, lilla vän”",
@@ -414,6 +424,12 @@ const html = (markup: string) => {
   template.innerHTML = markup.trim()
   return template.content.firstElementChild as HTMLElement
 }
+
+/** A row of the places that someone can have been at. */
+const placesRow = (ids: PlaceId[]) =>
+  `<div class="places-row">${ids.map((id) => `<button class="place" type="button" data-place="${id}" aria-pressed="false"><b>${t(PLACES[id].name)}</b><span></span></button>`).join("")}</div>`
+
+const portion = (at: number, of: number) => `${(100 * at) / of}%`
 
 /** How long it is dark between two scenes, in ms, as in `.film-frame`. */
 const FILM_CUT = 420
@@ -795,6 +811,7 @@ type Caption = { at: Point | null; element: HTMLElement }
 export class Story {
   auto = false
   book: EntryId[] = []
+  private whereabouts: Whereabouts | null = null
   chapter: Chapter = "prologue"
   flags: Flags = {}
   readonly journal = new Journal()
@@ -1724,13 +1741,20 @@ export class Story {
     this.book.push(id)
     this.journal.add(`+ ${id}`)
     this.updateCount(true)
-    if (quiet) return true
+    if (quiet || this.whereabouts) return true
     const spec = ENTRIES[id]
     // Its title is enough. All of it would hide the faces, and is in the apron.
     this.toast(KINDS[spec.kind], spec.title)
     sfx(spec.kind === "deduction" ? "star" : "sparkle", 0.5)
     this.buzz(spec.kind === "deduction" ? [20, 60, 30] : 20)
     return true
+  }
+
+  /** Has the picture of who was where take the place of the clues. */
+  places(whereabouts: Whereabouts | null) {
+    this.whereabouts = whereabouts
+    this.root.classList.toggle("has-places", !!whereabouts)
+    this.updateCount()
   }
 
   private updateCount(bump = false) {
@@ -1743,6 +1767,7 @@ export class Story {
         count,
       }),
     )
+    if (this.whereabouts) button.setAttribute("aria-label", t(WHERE))
     if (!bump) return
     button.classList.remove("is-bump")
     void button.offsetWidth
@@ -1966,6 +1991,14 @@ export class Story {
   }
 
   private sheet() {
+    if (this.whereabouts) {
+      const sheet = this.open(WHERE, "<div data-places></div>")
+      if (!sheet) return
+      $(sheet, ".sheet-card").classList.add("is-dark", "is-where")
+      this.drawPlaces($(sheet, "[data-places]"), this.whereabouts)
+      this.journal.add("> looks at who was where")
+      return
+    }
     const sheet = this.open("Förklädet", "<div data-book></div>")
     if (!sheet) return
     this.showBook(sheet, this.sought)
@@ -2738,6 +2771,166 @@ export class Story {
       else keep()
     }
     await this.concluded(gives)
+  }
+
+  /** Has the player pick someone. Nobody is a wrong guess. */
+  async pick<Id extends Speaker>(prompt: string, among: Id[]) {
+    this.setTask(prompt, "hint")
+    this.about = prompt
+    const pick = await this.choose(
+      among.map((id) => PEOPLE[id].name),
+      { faces: [...among] },
+    )
+    this.about = ""
+    this.setTask("")
+    return among[typeof pick === "number" ? pick : 0]!
+  }
+
+  /** The places on the map, with whoever is there. A tap opens one. */
+  private drawPlaces(
+    box: HTMLElement,
+    whereabouts: Whereabouts,
+    picked?: { lit?: PlaceId | undefined; tapped: (place: PlaceId) => void },
+  ) {
+    box.className = "places"
+    box.innerHTML = `
+      ${placesRow(TOP)}
+      <div class="places-map"><img alt="" src="${mapAddress()}"><img alt="" src="${mapAddress()}" data-light hidden></div>
+      ${placesRow(BOTTOM)}
+      <div class="place-told" aria-live="polite"><p>${t("Tryck på en plats för att se vad du hörde där.")}</p></div>`
+    const light = $<HTMLElement>(box, "[data-light]")
+    const show = (id: PlaceId) => {
+      for (const each of box.querySelectorAll<HTMLElement>("[data-place]"))
+        each.setAttribute("aria-pressed", `${each.dataset.place === id}`)
+      const { h, w, x, y } = PLACES[id].at
+      light.style.clipPath = `inset(${portion(y, MAP.height)} ${portion(MAP.width - x - w, MAP.width)} ${portion(MAP.height - y - h, MAP.height)} ${portion(x, MAP.width)})`
+      light.hidden = false
+      const told = $(box, ".place-told")
+      told.replaceChildren(
+        ...whereabouts.at(id).flatMap(({ says, who }) => {
+          if (!says) return []
+          const line = html(`<p class="place-says"><b></b> <span></span></p>`)
+          $(line, "b").textContent = `${this.calls(who)}:`
+          $(line, "span").textContent = this.fill(says)
+          return [line]
+        }),
+        ...(whereabouts.notes.get(id) ?? []).map((note) => {
+          const line = document.createElement("p")
+          line.textContent = this.fill(note)
+          return line
+        }),
+      )
+      told.scrollIntoView({ block: "nearest" })
+    }
+    for (const button of box.querySelectorAll<HTMLElement>("[data-place]")) {
+      const id = button.dataset.place as PlaceId
+      const people = whereabouts.at(id)
+      button.classList.toggle("is-lit", picked?.lit === id)
+      $(button, "span").append(
+        ...people.map(({ sure, who }) => {
+          const face = html(`<i data-sure="${sure}"></i>`)
+          face.append(this.icon(who))
+          face.title = this.calls(who)
+          return face
+        }),
+        // Someone was there with Tommy, and nobody has said who.
+        ...(id === "ladder" ? [html(`<i class="place-nobody">?</i>`)] : []),
+      )
+      button.setAttribute(
+        "aria-label",
+        [
+          t(PLACES[id].name),
+          ...people.map(({ who }) => this.calls(who)),
+          ...(id === "ladder" ? [t("någon till")] : []),
+        ].join(", "),
+      )
+      button.addEventListener("click", () => {
+        sfx("click", 0.4)
+        show(id)
+        picked?.tapped(id)
+      })
+    }
+    return show
+  }
+
+  /**
+   * Has the player point out the place that does not add up. Whatever they
+   * pick is worth asking about, and help comes by itself.
+   */
+  async where(
+    prompt: string,
+    { answer, hint }: { answer: PlaceId; hint: string },
+  ): Promise<PlaceId> {
+    const { whereabouts } = this
+    if (!whereabouts) return answer
+    this.rush(false)
+    this.closeLine()
+    this.about = prompt
+    const sheet = $(this.root, "[data-sheet]")
+    let pointed: PlaceId | undefined
+    while (!pointed) {
+      const { help } = whereabouts
+      sheet.dataset.picking = "true"
+      sheet.innerHTML = `
+        <div class="sheet-card is-picking is-dark is-where">
+          <header class="sheet-head"><h2>${t(prompt)}</h2>${help ? `<p>${t(hint)}</p>` : ""}</header>
+          <div class="sheet-body"><div data-places></div></div>
+          <footer class="sheet-foot"><div class="moment-actions">
+            <button class="ui-button ui-filled ui-primary" type="button" data-show disabled>${t("Det stämmer inte!")}</button>
+            ${help === "place" ? "" : this.aside(false, help && "few")}
+          </div></footer>
+        </div>`
+      const said = $<HTMLButtonElement>(sheet, "[data-show]")
+      let at: PlaceId | undefined
+      this.drawPlaces($(sheet, "[data-places]"), whereabouts, {
+        lit: help === "place" ? answer : undefined,
+        tapped: (id) => {
+          at = id
+          said.disabled = whereabouts.asked.has(id)
+        },
+      })
+      said.addEventListener("click", () => this.moves.answer("evidence", at))
+      sheet
+        .querySelector("[data-aside]")
+        ?.addEventListener("click", () => this.moves.answer("evidence", ASKS))
+      sheet.hidden = false
+      this.autoplay(() => this.moves.answer("evidence", answer), 150)
+      const picked = await this.moves.ask("evidence", prompt)
+      this.journal.add(`> points at ${picked}`)
+      if (picked === ASKS) whereabouts.think()
+      else pointed = picked === SKIPS ? answer : (picked as PlaceId)
+    }
+    sheet.hidden = true
+    delete sheet.dataset.picking
+    this.about = ""
+    whereabouts.ask(pointed)
+    return pointed
+  }
+
+  /** Shows the picture as it is now, once something in it has changed. */
+  async wherever(text: string, at: PlaceId) {
+    const { whereabouts } = this
+    if (!whereabouts) return
+    this.closeLine()
+    const sheet = $(this.root, "[data-sheet]")
+    sheet.dataset.picking = "true"
+    sheet.innerHTML = `
+      <div class="sheet-card is-picking is-dark is-where">
+        <header class="sheet-head"><h2>${t(text)}</h2></header>
+        <div class="sheet-body"><div data-places></div></div>
+        <footer class="sheet-foot"><button class="ui-button ui-filled ui-primary" type="button" data-show>${t("Gå vidare")}</button></footer>
+      </div>`
+    this.drawPlaces($(sheet, "[data-places]"), whereabouts)(at)
+    $(sheet, "[data-show]").addEventListener("click", () =>
+      this.moves.answer("evidence"),
+    )
+    sheet.hidden = false
+    sfx("star", 0.5)
+    this.tell(t(text))
+    this.autoplay(() => this.moves.answer("evidence"), 150)
+    await this.moves.ask("evidence", text)
+    sheet.hidden = true
+    delete sheet.dataset.picking
   }
 
   /** Whom the keeper believes it was, when nobody can know yet. */

@@ -38,6 +38,8 @@ export type Telling = Pick<
   | "narrate"
   | "observe"
   | "outburst"
+  | "places"
+  | "pick"
   | "past"
   | "radio"
   | "save"
@@ -59,6 +61,8 @@ export type Telling = Pick<
   | "wait"
   | "walk"
   | "weigh"
+  | "where"
+  | "wherever"
   | "who"
 >
 
@@ -230,6 +234,7 @@ export const openChapter = async (
   await story.chapterCard(name, title, time)
   stage(ctx, { inside: true, ...setting })
   story.observe = {}
+  story.places(null)
 }
 
 /** The sauna on any other Thursday, to rest the eyes on at the start. */

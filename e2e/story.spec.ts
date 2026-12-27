@@ -348,6 +348,7 @@ test("a tip points at the heat, when it comes up and when it can be raised", asy
   await tip.click()
   await expect(tip).toBeHidden()
 
+  await page.goto("/?from=ch3")
   await skipTo(page, ".choices .warm")
   await expect(tip).toContainText("Vid tre streck")
   await pointsAtHeat()
@@ -1432,7 +1433,7 @@ test("heat shows who is lying, and too much of it drives them out", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
-  await page.goto("/?from=ch2")
+  await page.goto("/?from=ch3")
   await skipTo(page, ".choices .warm")
   const task = page.locator("[data-task]")
   const pour = async (amount: string) => {
@@ -1440,11 +1441,11 @@ test("heat shows who is lying, and too much of it drives them out", async ({
     await page.getByRole("button", { name: amount }).click()
     await tapOn(page, ".choices .warm")
   }
-  await expect(task).toContainText("1/5 ●●●")
+  await expect(task).toContainText("1/4 ●●●")
   await pour("Mycket vatten")
   await expect(page.locator(".dialog.is-sweating")).toBeVisible()
   // The box is only light while they talk, or a narration cannot be read.
-  const again = page.getByText("Vi tar ett varv till, lilla vän.", {
+  const again = page.getByText("Från början? Ja, ja! Gärna!", {
     exact: true,
   })
   const next = page.getByRole("button", { exact: true, name: "Nästa" })
@@ -1456,7 +1457,7 @@ test("heat shows who is lying, and too much of it drives them out", async ({
   await tapOn(page, ".choices .warm")
   await pour("Lite vatten")
   await pour("Lite vatten")
-  await expect(task).toContainText("1/5 ●●○")
+  await expect(task).toContainText("1/4 ●●○")
   await expect(page.locator(".dialog.is-sweating")).toHaveCount(0)
   await playAgain(page, [await saved(page)])
 })
@@ -1511,20 +1512,70 @@ test("Kallfors is unveiled in a picture over the whole screen", async ({
   }).toPass({ timeout: 10_000 })
 })
 
+test("nobody has to remember who was where at midnight", async ({ page }) => {
+  await page.goto("/?from=ch2")
+  await skipTo(page, ".is-where")
+  const place = (id: string) => page.locator(`[data-place="${id}"]`)
+  const wrong = page.getByRole("button", { name: "Det stämmer inte!" })
+  await expect(wrong).toBeDisabled()
+  await place("lockers").click()
+  await expect(page.locator(".place-told")).toContainText("loggboken")
+  for (const each of await page.locator(".is-where button").all())
+    await expect(each).toBeInViewport({ ratio: 0.99 })
+
+  // A wrong place is worth asking about, and costs nothing.
+  const guesses = () =>
+    page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            ladles: { story: { flags: { guesses?: number } } }
+          }
+        ).ladles.story.flags.guesses ?? 0,
+    )
+  await wrong.click()
+  await expect(page.locator("[data-text]")).toContainText("Då satt ni där")
+  await skipTo(page, ".is-where")
+  await expect(page.locator(".is-where")).toContainText("Hur många var det")
+  await place("lockers").click()
+  await expect(wrong).toBeDisabled()
+  await place("deck").click()
+  await wrong.click()
+  await skipTo(page, ".is-where")
+  await expect(place("sauna")).toHaveClass(/is-lit/)
+  expect(await guesses()).toBe(0)
+  await place("sauna").click()
+  await wrong.click()
+
+  // The picture is there to look at again from then on.
+  await expect(page.locator("[data-text]")).toContainText("Du var inte ensam", {
+    timeout: 15_000,
+  })
+  await page.locator("[data-apron]").click()
+  await place("deck").click()
+  await expect(page.locator(".place-told")).toContainText("stjärnorna")
+  await page.locator("[data-sheet] [data-close]").click()
+  await playAgain(page, [await saved(page)])
+})
+
 test("Vivi answers when the keeper asks with water", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.goto("/?from=ch2")
-  const ask = page.getByRole("button", {
-    name: "Ställ samma fråga med vatten.",
-  })
-  await skipTo(page, '[data-choice="0"]:text("Ställ samma fråga")')
+  const people = page.locator('.choices[data-kind="people"]')
+  const text = page.locator("[data-text]")
+  await skipTo(page, '.choices[data-kind="people"]')
   // The keeper knows the code, so there is nothing to throw by hand.
   await expect(page.locator(".ladles-ladle")).toHaveCount(0)
-  await ask.click()
-  await expect(page.locator("[data-text]")).toContainText(
-    "Någon knackar på laven",
-    { timeout: 15_000 },
-  )
+  await people.getByRole("button", { name: "Agda" }).click()
+  await expect(text).toContainText("det är inte Agda", { timeout: 15_000 })
+  await skipTo(page, '.choices[data-kind="people"]')
+  await expect(people.getByRole("button", { name: "Agda" })).toHaveCount(0)
+  await people.getByRole("button", { name: "Vivi" }).click()
+  await expect(text).toContainText("Vivi tittar på sin egen hand", {
+    timeout: 15_000,
+  })
+  await skipTo(page, ".is-where")
+  await expect(page.locator('[data-place="sauna"] i')).toHaveCount(2)
   await playAgain(page, [await saved(page)])
 })
 
