@@ -3524,7 +3524,19 @@ span.book-icon {
 }
 
 /* Who was where, on a map of the pontoon. */
-.is-where .sheet-head p {
+.sheet-card.is-where {
+  max-width: 28rem;
+}
+
+.sheet-card.is-where h2 {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  letter-spacing: 0;
+  line-height: 1.25;
+  text-transform: none;
+}
+
+.is-where :is(.where-hint, .where-told) {
   color: var(--amber);
   font-family: var(--serif);
   font-size: 0.95rem;
@@ -3532,34 +3544,42 @@ span.book-icon {
   margin: 0;
 }
 
-.sheet-card.is-where h2 {
+.is-where .where-told {
+  color: inherit;
+}
+
+/* As it looked when it was said. */
+.where-said {
+  background: var(--paper);
+  border-radius: 0.3rem;
+  color: var(--paper-ink);
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.45rem;
+}
+
+.where-said img {
+  background: #c5d0e6;
+  border: 2px solid #5b76a8;
+  border-radius: 0.25rem;
+  height: 3rem;
+  image-rendering: pixelated;
+  width: 3rem;
+}
+
+.where-said cite {
+  font-size: 0.8rem;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.where-said p {
   font-family: var(--serif);
-  font-size: 1.15rem;
-  letter-spacing: 0;
+  font-size: 1rem;
   line-height: 1.25;
-  text-transform: none;
-}
-
-.sheet-card.is-where {
-  max-width: 28rem;
-}
-
-.places {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.places-row {
-  display: grid;
-  gap: 0.35rem;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-}
-
-/* The name of the changing room is the longest. */
-.places-row:has([data-place="lockers"]) {
-  grid-auto-flow: row;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
+  margin: 0;
 }
 
 .is-where .moment-actions {
@@ -3567,47 +3587,102 @@ span.book-icon {
   flex-wrap: nowrap;
 }
 
+/* The longest name has to fit beside the help. */
+.is-where .moment-actions .ui-button {
+  font-size: 0.88rem;
+  min-width: 0;
+  padding-inline: 0.5rem;
+}
+
+.is-where:not(.is-picking) .sheet-foot {
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.is-where.is-picking .sheet-body {
+  align-content: stretch;
+}
+
+.places,
+.places-all {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.places-all {
+  flex: 1 0 auto;
+}
+
+.places-row {
+  display: grid;
+  flex: 1 1 4.9rem;
+  gap: 0.4rem;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  max-height: 8rem;
+  min-height: 4.9rem;
+}
+
+/* A piece of the pontoon, with the people who are in it. */
 .place {
-  align-content: start;
-  background: #1a2032;
+  align-items: center;
+  background: #05060c;
   border: 2px solid #2f3852;
   border-radius: 0.3rem;
-  color: inherit;
+  color: #fff;
   cursor: pointer;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   font: inherit;
   font-size: 0.85rem;
-  gap: 0.25rem;
-  justify-items: center;
-  min-height: 4rem;
-  padding: 0.25rem 0.1rem;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+}
+
+.place-view {
+  filter: brightness(0.6);
+  image-rendering: pixelated;
+  inset: 50% auto auto 50%;
+  max-block-size: none;
+  max-width: none;
+  position: absolute;
 }
 
 .place > b {
-  font-size: min(1em, 3.5vw);
+  background: rgb(5 6 12 / 0.78);
+  font-size: min(1em, 3.6vw);
   font-weight: 400;
   line-height: 1.1;
+  padding: 0.25rem 0;
+  position: relative;
+  width: 100%;
 }
 
-.place > span {
+.place-people {
   display: flex;
-  gap: 0.25rem;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  position: relative;
 }
 
-.place i {
-  border: 2px solid transparent;
+.place i,
+.place-legend i {
+  background: #c5d0e6;
+  border: 2px solid var(--amber);
   border-radius: 0.3rem;
   display: block;
   height: 2.25rem;
+  position: relative;
   width: 2.25rem;
 }
 
-.place i[data-sure="false"] {
-  border: 2px dashed #8e99b8;
-}
-
-.place i[data-sure="true"] {
-  border-color: var(--amber);
+/* They say so themselves, and nobody else does. */
+.place i[data-sure="false"],
+.place-legend i[data-sure="false"] {
+  border: 2px dashed #fff;
 }
 
 .place i .book-icon {
@@ -3617,6 +3692,7 @@ span.book-icon {
 }
 
 .place .place-nobody {
+  background: #1a2032;
   border: 2px dashed var(--amber);
   color: var(--amber);
   font-size: 1.3rem;
@@ -3624,46 +3700,86 @@ span.book-icon {
   line-height: 2rem;
 }
 
-.place[aria-pressed="true"] {
-  background: #3a3018;
+.place[aria-pressed="true"],
+.place.is-lit {
   border-color: var(--amber);
+}
+
+.place[aria-pressed="true"] .place-view {
+  filter: none;
+}
+
+.place[aria-pressed="true"] > b {
+  background: var(--amber);
+  color: #1b1405;
 }
 
 .place.is-lit {
-  border-color: var(--amber);
-  box-shadow: 0 0 0 3px rgb(255 200 90 / 0.35);
+  box-shadow: 0 0 0 3px rgb(255 200 90 / 0.45);
 }
 
-.places-map {
-  position: relative;
+.place.is-asked:not([aria-pressed="true"]) {
+  opacity: 0.5;
 }
 
-.places-map img {
-  display: block;
-  filter: brightness(0.4) saturate(0.7);
-  image-rendering: pixelated;
-  width: 100%;
+/* Said to have been there, and was not. */
+.places i.is-lying {
+  border: 2px solid #e0584c;
 }
 
-.places-map [data-light] {
-  filter: none;
+.places i.is-lying::after {
+  background:
+    linear-gradient(45deg, #0000 45%, #e0584c 45% 55%, #0000 55%),
+    linear-gradient(-45deg, #0000 45%, #e0584c 45% 55%, #0000 55%);
+  content: "";
   inset: 0;
   position: absolute;
 }
 
-.places-map [data-light][hidden] {
+.place-legend {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  gap: 0.2rem 0.9rem;
+  margin: 0;
+}
+
+.place-legend[hidden] {
   display: none;
 }
 
+.place-legend span {
+  align-items: center;
+  display: flex;
+  gap: 0.35rem;
+}
+
+.place-legend i {
+  background: none;
+  border-radius: 0.2rem;
+  height: 1rem;
+  width: 1rem;
+}
+
+/* In the colours of a thought, since it is what the keeper knows. */
 .place-told {
-  background: var(--paper);
-  border-radius: 0.3rem;
-  color: var(--paper-ink);
-  display: grid;
   align-content: start;
+  background: #13213a;
+  border: 1px dashed #7a9cd0;
+  border-radius: 0.3rem;
+  color: #cfe0ff;
+  display: grid;
+  flex: 1 0 auto;
   gap: 0.3rem;
-  min-height: 6.4rem;
+  min-height: 6.6rem;
   padding: 0.55rem 0.7rem;
+}
+
+.place-told h4 {
+  color: var(--amber);
+  font-size: 0.85rem;
+  font-weight: 400;
+  margin: 0;
 }
 
 .place-told p {
@@ -3673,7 +3789,21 @@ span.book-icon {
   margin: 0;
 }
 
-/* On its side, what is told of a place is beside the map. */
+.place-told .place-says {
+  align-items: center;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.place-says .book-icon {
+  background: #c5d0e6;
+  border-radius: 0.2rem;
+  flex-shrink: 0;
+  height: 1.6rem;
+  width: 1.6rem;
+}
+
+/* On its side, what is asked and what is known are beside the places. */
 @media (max-height: 30rem) and (orientation: landscape) {
   .ladles-sheet:has(.is-where) {
     inset-inline: calc(50% - 50dvw);
@@ -3683,116 +3813,120 @@ span.book-icon {
   .sheet-card.is-dark.is-where {
     border-radius: 0;
     display: grid;
-    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.15fr) minmax(0, 1fr);
     height: 100%;
     max-height: none;
     max-width: none;
     padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
 
-  .is-dark.is-where .sheet-head {
-    padding: 0.4rem 0.75rem;
+  .is-dark.is-where:not(.is-picking) {
+    display: flex;
   }
 
-  .is-dark.is-where .sheet-foot {
-    border-inline-start: 0;
-    grid-area: auto;
-    padding: 0.4rem 0.75rem calc(env(safe-area-inset-bottom) + 0.4rem);
+  .is-dark.is-where:not(.is-picking) .places {
+    flex-direction: row;
   }
 
-  .is-where .sheet-body {
-    padding-block: 0.4rem;
+  .is-where:not(.is-picking) :is(.places-all, .place-told) {
+    flex: 1 1 0;
   }
 
-  .is-where .places {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  .is-dark.is-where.is-picking .sheet-head {
+    align-content: start;
+    border: 0;
+    gap: 0.3rem;
+    grid-area: 1 / 2;
+    padding: 0.5rem 0.75rem 0.3rem 0;
   }
 
-  .is-where :is(.places-row, .places-map) {
-    grid-column: 1;
+  .is-where.is-picking :is(.sheet-body, .places) {
+    display: contents;
   }
 
-  .is-where .place-told {
-    grid-area: 1 / 2 / 4 / 3;
+  .is-where.is-picking .places-all {
+    grid-area: 1 / 1 / 4 / 2;
+    padding: 0.5rem 0.75rem;
   }
 
-  .is-where .places-map {
-    height: clamp(1.5rem, 100dvh - 16.8rem, 3.9rem);
-    justify-self: center;
-  }
-
-  .is-where .places-map img {
-    height: 100%;
-    width: auto;
-  }
-
-  .is-where .place {
+  .is-where.is-picking .places-row {
+    max-height: none;
     min-height: 0;
-    padding-block: 0.1rem;
   }
 
-  .is-where .place i {
-    height: 2rem;
-    width: 2rem;
+  .is-where.is-picking .place-told {
+    grid-area: 2 / 2;
+    margin-inline-end: 0.75rem;
+    min-height: 0;
+    overflow-y: auto;
   }
 
-  .is-where .place .place-nobody {
-    line-height: 1.75rem;
+  .is-dark.is-where.is-picking .sheet-foot {
+    border: 0;
+    grid-area: 3 / 2;
+    overflow: visible;
+    padding: 0.4rem 0.75rem calc(env(safe-area-inset-bottom) + 0.5rem) 0;
+  }
+
+  .where-said {
+    padding: 0.3rem;
+  }
+
+  .where-said img {
+    height: 2.4rem;
+    width: 2.4rem;
+  }
+
+  .where-said p {
+    font-size: 0.9rem;
+  }
+
+  .sheet-card.is-where h2 {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 22rem), (max-height: 30rem) and (orientation: landscape) {
+  /* Only the question mark is seen, but the words are still read out. */
+  .is-where .think span {
+    clip-path: inset(50%);
+    position: absolute;
+  }
+}
+
+@media (max-width: 22rem), (max-height: 21rem) and (orientation: landscape) {
+  .is-where .moment-actions .ui-button {
+    font-size: 0.8rem;
+  }
+
+  .place > b {
+    font-size: 0.68rem;
   }
 }
 
 @media (max-width: 22rem) {
-  .is-where .moment-actions .ui-button {
-    font-size: 0.8rem;
-    padding-inline: 0.35rem;
+  .is-where .place-legend {
+    display: none;
+  }
+
+  .where-said img {
+    height: 2.4rem;
+    width: 2.4rem;
+  }
+
+  .is-where .places-row {
+    flex-basis: 4.2rem;
+    min-height: 4.2rem;
+  }
+
+  .is-where .place i {
+    height: 1.9rem;
+    line-height: 1.65rem;
+    width: 1.9rem;
   }
 
   .place-told p {
     font-size: 0.9rem;
+    line-height: 1.2;
   }
-}
-
-/* The faces and the names go before the map when there is no room for all. */
-@media (max-width: 22rem), (max-height: 21rem) and (orientation: landscape) {
-  .place > span {
-    gap: 0.1rem;
-  }
-
-  .is-where .place i {
-    height: 1.8rem;
-    width: 1.8rem;
-  }
-
-  .is-where .place .place-nobody {
-    line-height: 1.55rem;
-  }
-}
-
-@media (max-height: 21rem) and (orientation: landscape) {
-  .is-dark.is-where .sheet-head p {
-    font-size: 0.85rem;
-  }
-
-  .is-where .place > b {
-    font-size: 0.68rem;
-  }
-
-  .is-where .places-map {
-    display: none;
-  }
-}
-
-/* Said to have been there, and was not. */
-.place i.is-lying {
-  border-color: #e0584c;
-  position: relative;
-}
-
-.place i.is-lying::after {
-  background:
-    linear-gradient(45deg, #0000 45%, #e0584c 45% 55%, #0000 55%),
-    linear-gradient(-45deg, #0000 45%, #e0584c 45% 55%, #0000 55%);
-  content: "";
-  inset: 0;
-  position: absolute;
 }

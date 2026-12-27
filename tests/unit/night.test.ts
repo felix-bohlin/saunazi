@@ -4,6 +4,7 @@ import { DOOR_X } from "../../src/layout.ts"
 import { tellNight } from "../../src/night.ts"
 import { ENTRIES } from "../../src/notebook.ts"
 import { CROSSROADS, ending, ENDINGS } from "../../src/paths.ts"
+import { DISCOVERIES, type Discovery } from "../../src/places.ts"
 import { dice, StandIn, type Player } from "./stand-in.ts"
 
 const play = async (story: StandIn) => {
@@ -19,6 +20,9 @@ const nights = (count: number, how: Partial<Player> = {}) =>
       play(new StandIn({ ...dice(seed), ...how })),
     ),
   )
+
+/** Whether it is still known in the chapters to come. */
+const lasts = (what: Discovery) => !("passes" in DISCOVERIES[what])
 
 const played = await nights(300)
 
@@ -50,6 +54,20 @@ describe("a night", () => {
     expect(Object.keys(ENTRIES).filter((id) => !found.has(id))).toEqual([])
   })
 
+  it("learns all there is to know of the whereabouts, when it is said to", () => {
+    // Later chapters begin with it, whether the one before told it or not.
+    const all = Object.keys(DISCOVERIES) as Discovery[]
+    const inChapter = (chapter: string) =>
+      all.filter((what) => DISCOVERIES[what].chapter === chapter)
+    for (const { learnt, told } of played)
+      for (const [index, chapter] of told.entries()) {
+        if (chapter === "prologue") continue
+        const here = learnt[index] ?? []
+        expect(here.filter(lasts)).toEqual(inChapter(chapter).filter(lasts))
+        expect(inChapter(chapter)).toEqual(expect.arrayContaining(here))
+      }
+  })
+
   it("tells whose clogs are the largest to someone who looks at nothing", async () => {
     // The clogs in chapter VI are asked about as if that were in the apron.
     for (const { book } of await nights(20, { looks: () => false }))
@@ -76,8 +94,6 @@ describe("a night", () => {
         .map(({ text, who }) => `${who}: ${text}`),
     )
     expect([...new Set(turned)].toSorted()).toEqual([
-      // He calls out through the door, to someone on the deck.
-      "kallfors: Badmästarn? Vem är det ni pratar med?",
       // It is said to the ice, where Tommy is.
       "keeper: Tommy?",
     ])

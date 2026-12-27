@@ -328,6 +328,7 @@ export const STORY: Record<string, string> = {
   "Ja, för Guds skull.": "Yes, for God’s sake.",
   "Två skopor, inte fler.": "Two ladles, no more.",
   "Man FRÅGAR först, badmästarn!": "One ASKS first, keeper!",
+  "Man frågar först, lilla vän.": "You ask first, dear.",
   "Puh!": "Phew!",
   "Varmt det är i kväll.": "Warm it is tonight.",
   "Ni får ursäkta mig. Det är hjärtat.": "You must excuse me. It is my heart.",
@@ -945,8 +946,8 @@ export const STORY: Record<string, string> = {
     "Kling writes for a long time. Agda looks at you.",
   "Du gjorde nog rätt, lilla vän. Men bra blev det inte.":
     "I expect you did the right thing, dear. But no good came of it.",
-  "Efter den natten tänds aldrig den blå lampan igen.":
-    "After that night the blue lamp is never lit again.",
+  "Agda vänder sig mot fönstret och tittar ut över isen. Hon säger inget mer.":
+    "Agda turns to the window and looks out over the ice. She says nothing more.",
   "Och badmästarn själv? Var höll ni hus under övningen?":
     "And you, keeper? Where were you during the drill?",
   "Berätta om kronan": "Tell him about the krona",
@@ -1329,6 +1330,7 @@ export const STORY: Record<string, string> = {
   "Säger ni, ja.": "So you say.",
   "Så pratsam!": "So talkative!",
   "Jaha, du.": "I see.",
+  "Bäst att jag tittar till grinden.": "I had better check the gate.",
   "Träskor. Tunga. Lugna. Skal jeg si det en gang till?":
     "Clogs. Heavy. Calm. Shall I say it once more?",
   "Va?": "What?",
@@ -1379,8 +1381,16 @@ export const STORY: Record<string, string> = {
   "Tommys dikter": "Tommy’s poems",
   Fäktningen: "The fencing",
   "Vad säger emot honom?": "What proves him wrong?",
-  "Vilken plats stämmer inte med det direktören säger?":
-    "Which place doesn’t fit what the Director says?",
+  "Vem mer var i omklädningsrummet när det var mörkt?":
+    "Who else was in the changing room while it was dark?",
+  "Hur kunde han se vad han skrev klockan 21:45?":
+    "How could he see what he was writing at 21:45?",
+  "Vad hade den som gick med Tommy på fötterna?":
+    "What did the person who walked with Tommy have on their feet?",
+  "Vad var det egentligen Tommy skrev varje torsdag?":
+    "What was Tommy really writing every Thursday?",
+  "Vem får ett så rakt ärr av att åka kälke?":
+    "Who gets a scar that straight from sledging?",
   "Hur många gick till stegen, och hur många kom tillbaka?":
     "How many went to the ladder, and how many came back?",
   "Någon stod vid stegen med Tommy.": "Someone stood at the ladder with Tommy.",
@@ -1509,8 +1519,6 @@ export const STORY: Record<string, string> = {
     "Tommy called for you at 21:40. Where were you standing?",
   "Nej. Där var jag inte, hur gärna jag än vill.":
     "No. I wasn’t there, however much I wish I had been.",
-  "Det var där": "It was there",
-  "Där var jag": "I was there",
   "21:31 kastade någon på.": "21:31 someone threw water.",
   "21:36 var det någon annan som kastade på.":
     "21:36 someone else threw water.",
@@ -1569,4 +1577,9 @@ export const STORY: Record<string, string> = {
     "Ladies and gentlemen, we are closing. I will count everyone before I unlock the gate.",
   "Kär i hemlighet, och så la han elva års sparpengar på en racercykel. Stackars karl.":
     "Secretly in love, and he spent eleven years’ savings on a racing bicycle. Poor fellow.",
+  "Vilken plats visar att det inte stämmer?":
+    "Which place shows that this isn’t true?",
+  "Nu har alla sagt var de var.": "Now everyone has said where they were.",
+  "Jag var ensam i omklädningsrummet.": "I was alone in the changing room.",
+  "{NAME}!": "{NAME}!",
 }

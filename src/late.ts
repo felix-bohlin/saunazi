@@ -2,63 +2,56 @@ import { introduced } from "./namesake.ts"
 import { clogs, deckWindow, ledger, scarf } from "./art.ts"
 import { BENCH, elseMarieLocked, enough, forced, onMySide } from "./paths.ts"
 import { give, HATCH_X, overIce, throughHatch, throwCode } from "./moments.ts"
-import { knownAt } from "./places.ts"
 import { SPOT } from "./scenery.ts"
-import { floor, lower, openChapter, stage, upper, type Ctx } from "./stage.ts"
+import {
+  floor,
+  goOut,
+  lower,
+  openChapter,
+  stage,
+  upper,
+  type Ctx,
+} from "./stage.ts"
 
 /** Else-Marie says that she heard no voices, right under where they were. */
 const underneath = async ({ story }: Ctx) => {
-  for (;;) {
-    const at = await story.where(
-      "Var pratade någon, så nära att hon måste ha hört det?",
-      {
-        answer: "ladder",
-        points: "Det var där",
-        hint: "Hon låg precis under stegen. Vem var det som ropade på dig därifrån?",
+  await story.where("Var pratade någon, så nära att hon måste ha hört det?", {
+    answer: "ladder",
+    said: { text: "Jeg hørte ingen röster. Bare isen.", who: "elseMarie" },
+    hint: "Hon låg precis under stegen. Vem var det som ropade på dig därifrån?",
+    replies: {
+      lockers:
+        "Där var Kullberg, och han smög. Det är inte honom jag vill veta något om.",
+      sauna: "Dit är det för långt. Och där inne pratade de med vatten.",
+      woodshed: "Där stod jag, och jag pratar inte med mig själv.",
+      deck: async () => {
+        await story.say(
+          "elseMarie",
+          "Träskor. Tunga. Lugna. Skal jeg si det en gang till?",
+          "stern",
+        )
       },
-    )
-    if (at === "ladder") break
-    if (at === "deck") {
-      await story.say(
-        "elseMarie",
-        "Träskor. Tunga. Lugna. Skal jeg si det en gang till?",
-        "stern",
-      )
-      continue
-    }
-    await story.thought(
-      {
-        lockers:
-          "Där var Kullberg, och han smög. Det är inte honom jag vill veta något om.",
-        sauna: "Dit är det för långt. Och där inne pratade de med vatten.",
-        woodshed: "Där stod jag, och jag pratar inte med mig själv.",
-      }[at],
-    )
-  }
+    },
+  })
 }
 
 /** Kullberg was alone in the changing room, so someone else was not there. */
 const empty = async ({ story }: Ctx) => {
-  for (;;) {
-    const at = await story.where("Vilken plats stämmer inte längre?", {
-      answer: "lockers",
-      hint: "Kullberg var ensam i omklädningsrummet. Vem mer säger att han satt där?",
-    })
-    if (at === "lockers") break
-    await story.thought(
-      {
-        deck: "Agda säger att hon satt där, och det är det ingen som har sagt emot.",
-        ladder: "Vem som stod där med Tommy vet jag fortfarande inte.",
-        sauna: "Där satt Pertti och Vivi. Det har de erkänt båda två.",
-        woodshed: "Där stod jag, och under golvet låg Else-Marie.",
-      }[at],
-    )
-  }
+  await story.where("Vilken plats stämmer inte längre?", {
+    said: { text: "Jag var ensam i omklädningsrummet.", who: "kullberg" },
+    answer: "lockers",
+    hint: "Kullberg var ensam i omklädningsrummet. Vem mer säger att han satt där?",
+    replies: {
+      deck: "Agda säger att hon satt där, och det är det ingen som har sagt emot.",
+      ladder: "Vem som stod där med Tommy vet jag fortfarande inte.",
+      sauna: "Där satt Pertti och Vivi. Det har de erkänt båda två.",
+      woodshed: "Där stod jag, och under golvet låg Else-Marie.",
+    },
+  })
 }
 
 export const ch4 = async (ctx: Ctx) => {
   const { scene, story } = ctx
-  const places = knownAt("ch4")
   await openChapter(ctx, "ch4", {
     people: {
       agda: { ...upper(0), hold: "knitting" },
@@ -67,7 +60,6 @@ export const ch4 = async (ctx: Ctx) => {
       vivi: upper(4),
     },
   })
-  story.places(places)
   await story.radio(
     "Det här är Radiotjänst. Vid Skeppsholmen är det arton minusgrader, och alla som kan uppmanas att stanna inne.",
   )
@@ -116,6 +108,9 @@ export const ch4 = async (ctx: Ctx) => {
     )
     await story.wait(900)
   }
+  // He is off the bench before there is anyone for him to hear.
+  story.bubble("kallfors", "Bäst att jag tittar till grinden.")
+  const toTheGate = story.walk("kallfors", SPOT.gangway, "stand", false)
   await story.task("Öppna luckan i vedboden", SPOT.woodshed, { act: "look" })
   story.sound("creak")
   scene.setHatch(true)
@@ -124,6 +119,7 @@ export const ch4 = async (ctx: Ctx) => {
   await story.say("kullberg", "Gå härifrån! Det är ingen här!", "scared")
   await story.say("elseMarie", "Det er greit. Det er bare badmästarn.", "tired")
   story.closeLine()
+  await toTheGate
   scene.cast("elseMarie", { x: HATCH_X, y: SPOT.deck.y + 30 })
   await throughHatch(scene, "elseMarie", "up")
   await story.walk("elseMarie", floor(SPOT.woodshed.x - 10), "stand", false)
@@ -155,8 +151,7 @@ export const ch4 = async (ctx: Ctx) => {
   await story.thought(
     "Utrymmet där nere ligger precis under stegen. Om någon har hört vad som hände så är det hon.",
   )
-  places.settle("elseMarie", "woodshed")
-  places.note("woodshed", "Else-Marie låg under golvet.")
+  story.learn("elseMarieUnderneath")
   await story.say(
     "elseMarie",
     "Jeg låg under däcket hele kvällen. Jeg såg ingenting.",
@@ -184,7 +179,7 @@ export const ch4 = async (ctx: Ctx) => {
   )
   await story.say("elseMarie", "~Og så‖ isen.", ["scared", "sad"])
   story.gain("elseMarieRuhig")
-  places.note("ladder", "En man sa: ”Ruhig, Herr Empsson.”")
+  story.learn("whatElseMarieHeard")
   await story.answer("Vad vet du om mannen vid stegen?", "germanKiller", [
     {
       text: "Han är norrman",
@@ -260,17 +255,20 @@ export const ch4 = async (ctx: Ctx) => {
     "Nu börjar jag förstå vad det var jag hörde. Pertti och Vivi satt i bastun. Kullberg stod vid skåpen.",
   )
   await empty(ctx)
-  places.lies("kallfors")
+  story.learn("kallforsLies")
   story.gain("notInRoom", true)
   await story.wherever(
     "Kallfors satt inte där han säger att han satt.",
     "lockers",
   )
   story.sound("click", 0.4)
+  // From the door he hears them, but the wall is in the way.
+  const back = story.walk("kallfors", SPOT.hutDoor, "stand", true)
   await story.narrate(
     "Någon i träskor kommer gående över däcket och räknar sina steg högt.",
     "everyone",
   )
+  await back
   await story.say("kallfors", "Badmästarn? Vem är det ni pratar med?", [
     "doubtful",
     "cold",
@@ -294,7 +292,6 @@ export const ch4 = async (ctx: Ctx) => {
     scene.setHatch(false)
     // The thermos is left behind, for anyone to see.
     scene.put("held_thermos", floor(SPOT.woodshed.x + 21))
-    scene.cast("kallfors", SPOT.hutDoor, "stand", true)
     void story.walk("kallfors", floor(SPOT.woodshed.x + 66), "stand", true)
     await story.say(
       "keeper",
@@ -326,6 +323,7 @@ export const ch4 = async (ctx: Ctx) => {
       "Hon låter inte arg. Hon tar med sig termosen, men filten viker hon ihop och lägger på vedtraven, som om någon annan kunde behöva den.",
     )
     scene.setHatch(false)
+    void story.walk("kallfors", lower(4), "sit", false)
   }
   await story.narrate(
     "Du tar Kullberg under armen, och ni går tillbaka in i värmen.",
@@ -431,29 +429,26 @@ export const ch4 = async (ctx: Ctx) => {
 
 /** Agda has never said what she did where she sat. */
 const blueLight = async ({ story }: Ctx) => {
-  for (;;) {
-    const at = await story.where("Var stod Agda med sin blå lampa?", {
-      answer: "deck",
-      points: "Det var där",
-      hint: "Klockan 21:38 lyste det blått någonstans.",
-    })
-    if (at === "deck") break
-    await story.thought(
-      {
-        ladder:
-          "Där stod mannen i träskor, och honom gick hon inte i närheten av.",
-        lockers: "Där var Kullberg, och han såg aldrig något ljus.",
-        sauna: "Där satt Pertti och Vivi, i kolmörkret.",
-        woodshed:
-          "Klockan 21:40 stod hon utanför min dörr. Men var stod hon innan dess?",
-      }[at],
-    )
-  }
+  await story.where("Var stod Agda med sin blå lampa?", {
+    answer: "deck",
+    said: {
+      text: "Men du hörde mer i mörkret än du har sagt till någon. Var var jag då?",
+      who: "agda",
+    },
+    hint: "Klockan 21:38 lyste det blått någonstans.",
+    replies: {
+      ladder:
+        "Där stod mannen i träskor, och honom gick hon inte i närheten av.",
+      lockers: "Där var Kullberg, och han såg aldrig något ljus.",
+      sauna: "Där satt Pertti och Vivi, i kolmörkret.",
+      woodshed:
+        "Klockan 21:40 stod hon utanför min dörr. Men var stod hon innan dess?",
+    },
+  })
 }
 
 export const ch5 = async (ctx: Ctx) => {
   const { scene, story } = ctx
-  const places = knownAt("ch5")
   await openChapter(ctx, "ch5", {
     people: {
       agda: { ...upper(0), hold: "knitting" },
@@ -463,7 +458,6 @@ export const ch5 = async (ctx: Ctx) => {
       vivi: upper(4),
     },
   })
-  story.places(places)
   story.observe = {
     agda: [
       {
@@ -550,9 +544,7 @@ export const ch5 = async (ctx: Ctx) => {
         "Ni får ursäkta mig. Det är värmen, och hjärtat.",
         ["uneasy", "tired"],
       )
-      void story.walk("kallfors", floor(300))
-      await story.wait(900)
-      scene.remove("kallfors")
+      await goOut(ctx, "kallfors")
     }
     if (pick === "Agda") {
       await story.say("agda", "Tre skopor, inte fler,‖ lilla vän.", [
@@ -710,7 +702,7 @@ export const ch5 = async (ctx: Ctx) => {
     ["thoughtful", "uneasy"],
   )
   await blueLight(ctx)
-  places.settle("agda", "deck")
+  story.learn("agdaWithTheLamp")
   await story.say(
     "keeper",
     "Det lyste blått här ute vid hörnet. Det var din lampa.",
@@ -722,10 +714,7 @@ export const ch5 = async (ctx: Ctx) => {
     ["thoughtful", "uneasy", "sad"],
   )
   story.gain("agdaSaw")
-  places.note(
-    "deck",
-    "Agda såg två personer gå mot stegen. Den ena hade träskor.",
-  )
+  story.learn("whatAgdaSaw")
   await story.say(
     "keeper",
     "Det är bara någon som tar sig ett dopp, lilla vän. Det var du som sa det.",
@@ -864,7 +853,6 @@ const stranger = async ({ story }: Ctx) => {
 
 export const ch6 = async (ctx: Ctx) => {
   const { scene, story } = ctx
-  const places = knownAt("ch6")
   const { exposed } = story.flags
   /** As far from the keeper as it goes, with Vivi, if they have heard. */
   const pertti = exposed ? { ...upper(2), x: upper(2).x + 9 } : upper(2)
@@ -880,7 +868,6 @@ export const ch6 = async (ctx: Ctx) => {
       vivi: { ...upper(4), pose: forced(story.flags) ? "sit" : "doze" },
     },
   })
-  story.places(places)
   await story.radio(
     "Klockan är fem. Om en timme stängs Liljeholmsbron. Polisen är underrättad.",
     true,
@@ -1094,21 +1081,18 @@ export const ch6 = async (ctx: Ctx) => {
     "Om en timme ska jag säga det inför alla. Då får jag säga det till Gunde först: vem som var var i mörkret, från början till slut.",
   )
   await stranger(ctx)
-  places.settle("kallfors", "ladder")
-  places.stranger = null
+  story.learn("kallforsWithTommy")
   await story.wherever("Nu vet jag var alla var.", "ladder")
   await story.relive()
   await story.narrate(
     "Gunde väser inte. Det är första gången i natt som någon har hört på dig utan att avbryta.",
   )
-  while (
-    (await story.where("Och du själv? Var var du?", {
-      answer: "woodshed",
-      points: "Där var jag",
-      hint: "Tommy ropade på dig klockan 21:40. Var stod du då?",
-    })) !== "woodshed"
-  )
-    await story.thought("Nej. Där var jag inte, hur gärna jag än vill.")
+  await story.where("Och du själv? Var var du?", {
+    answer: "woodshed",
+    said: { text: "{NAME}!", who: "tommy" },
+    hint: "Tommy ropade på dig klockan 21:40. Var stod du då?",
+    replies: "Nej. Där var jag inte, hur gärna jag än vill.",
+  })
   story.gain("yourPart", true)
   await story.thought(
     "Jag höll pontonen mörk för en krona,‖ och när Tommy ropade på mig‖ kom jag inte.",
