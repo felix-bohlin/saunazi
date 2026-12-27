@@ -6,12 +6,18 @@ import type { Cast } from "./scene.ts"
 
 export type Who = Exclude<Cast, "kling">
 
+/** One sitting with the dark. Each takes in what the ones before it did. */
+export type Part = 1 | 2 | 3
+
 export type Moment = {
   from: Place
   /** What was heard, or what the keeper did. */
   id: EntryId
-  /** How much has to be known: 1 once Kullberg has told, 2 before dawn. */
-  part: 1 | 2
+  /**
+   * How much has to be known: 1 once Kullberg has told, 2 once Agda is found
+   * out, and 3 before dawn.
+   */
+  part: Part
   who: Who
   /** Someone else who was there, and is just as right. */
   with?: Who
@@ -21,31 +27,34 @@ export type Moment = {
 const MOMENTS: Moment[] = [
   { from: FROM.sauna, id: "d2131", part: 1, who: "pertti" },
   { from: FROM.lockers, id: "d2132", part: 1, who: "kullberg" },
-  { from: FROM.lockers, id: "d2133", part: 2, who: "kallfors" },
-  { from: FROM.deck, id: "d2134", part: 2, who: "kallfors", with: "tommy" },
+  { from: FROM.lockers, id: "d2133", part: 3, who: "kallfors" },
+  { from: FROM.deck, id: "d2134", part: 3, who: "kallfors", with: "tommy" },
   { from: FROM.behindLockers, id: "faintPaper", part: 1, who: "kullberg" },
   { from: FROM.belowFloor, id: "faintSneeze", part: 1, who: "elseMarie" },
   { from: FROM.sauna, id: "d2136", part: 1, who: "vivi" },
-  { from: FROM.ladder, id: "faintBookkeeper", part: 2, who: "tommy" },
+  { from: FROM.ladder, id: "faintBookkeeper", part: 3, who: "tommy" },
   { from: FROM.corner, id: "d2138", part: 2, who: "agda" },
-  { from: FROM.ladder, id: "d2140", part: 2, who: "tommy" },
+  { from: FROM.ladder, id: "d2140", part: 3, who: "tommy" },
   { from: FROM.corner, id: "d2141", part: 2, who: "agda" },
-  { from: FROM.ladder, id: "sawFolding", part: 2, who: "kallfors" },
-  { from: FROM.deck, id: "d2142", part: 2, who: "kallfors" },
+  { from: FROM.ladder, id: "sawFolding", part: 3, who: "kallfors" },
+  { from: FROM.deck, id: "d2142", part: 3, who: "kallfors" },
 ]
+
+/** The sitting where the whole of the dark is accounted for. */
+export const LAST: Part = 3
 
 /** The last to be placed: the one who kept it dark, and went back in. */
 const KEEPER: Moment = {
   from: FROM.sauna,
   id: "yourPart",
-  part: 2,
+  part: 3,
   who: "keeper",
 }
 
 /** The dark as the keeper can put it together now. */
-export const moments = (book: readonly EntryId[], part: 0 | 1 | 2) => [
+export const moments = (book: readonly EntryId[], part: 0 | Part) => [
   ...MOMENTS.filter(({ id }) => book.includes(id)),
-  ...(part === 2 ? [KEEPER] : []),
+  ...(part === LAST ? [KEEPER] : []),
 ]
 
 /** Puts people in the dark. A wrong one has to be placed again. */
@@ -55,7 +64,7 @@ export class Timeline {
   private misses = 0
 
   /** What belongs to parts before this one has been placed already. */
-  constructor(all: Moment[], part: 1 | 2) {
+  constructor(all: Moment[], part: Part) {
     this.moments = all.filter((moment) => moment.part <= part)
     for (const { id, part: known, who } of this.moments)
       if (known < part) this.placed.set(id, who)
