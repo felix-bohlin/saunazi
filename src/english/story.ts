@@ -253,8 +253,8 @@ export const STORY: Record<string, string> = {
     "One was barefoot and has only four toes on the left foot.",
   "Den andra hade stora träskor.": "The other wore big clogs.",
   "Gå till stegen": "Go to the ladder",
-  "På isen vid stegen ligger Tommys glasögon, prydligt hopfällda, som om han bara skulle tvätta ansiktet. I skenet från lyktan ser du en vit handduk med guldkant under isen.":
-    "On the ice by the ladder lie Tommy’s glasses, neatly folded, as if he were only going to wash his face. In the light of your lantern you see a white towel with a gold border, under the ice.",
+  "På isen vid stegen ligger Tommys glasögon, prydligt hopfällda, som om han bara skulle tvätta ansiktet. Själv ligger han i vattnet, med ansiktet nedåt.":
+    "On the ice by the ladder lie Tommy’s glasses, neatly folded, as if he were only going to wash his face. Tommy himself is in the water, face down.",
   "Säg hans namn.": "Say his name.",
   "Säg ingenting.": "Say nothing.",
   "Tommy?": "Tommy?",

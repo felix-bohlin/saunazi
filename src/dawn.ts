@@ -10,7 +10,7 @@ import {
   VOICES,
   voices,
 } from "./paths.ts"
-import { cuff, give, menace, slip, thaw } from "./moments.ts"
+import { cuff, give, lookDown, menace, slip, thaw } from "./moments.ts"
 import { SPOT } from "./scenery.ts"
 import { aWeekPasses, finish, type Outcome } from "./shots.ts"
 import {
@@ -495,6 +495,7 @@ export const epilogue = async (ctx: Ctx) => {
     clock: "06:30",
     clogs: story.flags.voice ? "swan" : "rack",
     date: FRIDAY,
+    drowned: true,
     keeper: floor(SPOT.ladder.x - 32),
     people: {
       ...((agdaHere || exposed) && { agda: floor(SPOT.ladder.x - 15) }),
@@ -513,6 +514,7 @@ export const epilogue = async (ctx: Ctx) => {
   scene.setBase({ x: SPOT.ladder.x + 22, y: 122 })
   scene.cast("kling", SPOT.gangway, "stand", true)
   scene.hold("kling", "lamp")
+  await lookDown(ctx, true)
   await story.narrate(
     "En ensam polis kommer över landgången med en cykellykta i handen. Han är illröd om näsan.",
   )

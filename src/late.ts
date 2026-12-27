@@ -1,7 +1,14 @@
 import { introduced } from "./namesake.ts"
 import { clogs, deckWindow, ledger, scarf } from "./art.ts"
 import { BENCH, elseMarieLocked, enough, forced, onMySide } from "./paths.ts"
-import { give, HATCH_X, overIce, throughHatch, throwCode } from "./moments.ts"
+import {
+  give,
+  HATCH_X,
+  lookDown,
+  overIce,
+  throughHatch,
+  throwCode,
+} from "./moments.ts"
 import { SPOT } from "./scenery.ts"
 import {
   floor,
@@ -330,6 +337,7 @@ export const ch4 = async (ctx: Ctx) => {
     "everyone",
   )
   stage(ctx, {
+    drowned: true,
     inside: true,
     people: {
       agda: { ...upper(0), hold: "knitting" },
@@ -1072,6 +1080,7 @@ export const ch6 = async (ctx: Ctx) => {
     }
   }
   await story.task("Gå ut till stegen", SPOT.ladder, { pose: "stand" })
+  await lookDown(ctx)
   scene.hiss()
   story.sound("hiss")
   await story.narrate(

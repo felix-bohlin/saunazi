@@ -573,6 +573,22 @@ export const writeLog = (scene: LadlesScene) =>
     { flip: true, s: 0.1 },
   ])
 
+/** Far enough down to see what has become of Tommy, on every screen. */
+const BELOW = { x: SPOT.ladder.x + 7, y: 240 }
+
+/**
+ * The view goes down to Tommy under the ice, and then up again. A scene can
+ * also open down there.
+ */
+export const lookDown = async ({ scene, story }: Ctx, opens = false) => {
+  story.closeLine()
+  scene.focus(BELOW)
+  if (opens) scene.snapCamera()
+  await story.wait(opens ? 2000 : 2800)
+  scene.focus(null)
+  await story.wait(900)
+}
+
 /** Down from the deck, and away over the ice until nobody can see them. */
 export const overIce = async (scene: LadlesScene, id: Cast) => {
   const from = scene.position(id)

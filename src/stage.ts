@@ -81,6 +81,8 @@ export type Setting = {
   clogs?: Clogs
   dark?: Dark
   date?: string
+  /** Whether Tommy is in the water, as he is from 22:05 until the police come. */
+  drowned?: boolean
   fire?: boolean
   glasses?: boolean
   ice?: Parameters<LadlesScene["setIce"]>[0]
@@ -129,6 +131,7 @@ export const arrange = (
     clogs = "worn",
     dark = "none",
     date,
+    drowned = false,
     fire = true,
     glasses = false,
     ice = "broken",
@@ -166,6 +169,7 @@ export const arrange = (
   scene.setCityLights(true)
   scene.setIce(ice)
   scene.showGlasses(glasses)
+  scene.showDrowned(drowned)
   scene.clearPrints()
   if (prints) {
     // The ladder is to the left. Nobody has stepped in anyone else's prints.
@@ -228,7 +232,7 @@ export const openChapter = async (
   story.clock(time)
   story.dark("black")
   await story.chapterCard(name, title, time)
-  stage(ctx, { inside: true, ...setting })
+  stage(ctx, { drowned: true, inside: true, ...setting })
   story.observe = {}
   story.places(knownAt(chapter))
 }

@@ -17,6 +17,7 @@ import { asset } from "./asset.ts"
 import { Ambient, type Layer, type Visitor } from "./ambient.ts"
 import { Breath } from "./breath.ts"
 import type { BridgeState } from "./bridge.ts"
+import { drownedAt } from "./drowned.ts"
 import { iceStrips, type IceState } from "./ice.ts"
 import { FLOOR_Y, HEIGHT, WIDTH } from "./layout.ts"
 import { headAt } from "./people.ts"
@@ -175,6 +176,8 @@ const SHOAL = [
 const SHOAL_X = { perch: 54, pike: 40 }
 /** The funnel of the steamer that is stuck at the bridge. */
 const FUNNEL = { x: 237, y: 93 }
+/** How far under the ice Tommy comes up from, and how long it takes him. */
+const RISE = { deep: 24, s: 2.2 }
 /** The swan keeps to the water between the sauna and the ladder. */
 const SWAN_X = 194
 const SWAN_ROAM = 14
@@ -547,6 +550,10 @@ export class LadlesScene extends Phaser.Scene {
   }
   /** Where he was last in the water, which is where it stays open. */
   private poolX = SWAN_X
+  private drowned!: Phaser.GameObjects.Image
+  /** How far up Tommy has come, from 0 to 1, or nothing if he is not there. */
+  private risen: number | null = null
+  private hour = "16:00"
   private sweat: Phaser.GameObjects.Image[] = []
   private heat = 0
   private haze!: Phaser.GameObjects.Rectangle
@@ -696,6 +703,11 @@ export class LadlesScene extends Phaser.Scene {
       .image(SWAN_X, SWAN_Y, ATLAS, "swan_0")
       .setOrigin(0.5, 1)
       .setDepth(DEPTH.water + 0.05)
+    // In front of the ladder, and behind the ice.
+    this.drowned = this.add
+      .image(0, 0, ATLAS, "drowned_afloat")
+      .setDepth(DEPTH.water - 0.07)
+      .setVisible(false)
     this.props = this.add.graphics().setDepth(DEPTH.props + 0.6)
     this.rime = this.add.graphics().setDepth(DEPTH.acting + 0.005)
     this.haze = this.add
@@ -1280,13 +1292,37 @@ export class LadlesScene extends Phaser.Scene {
     this.iceState = state
   }
 
+  /**
+   * Whether Tommy is in the water. The hour says where, and how much is left of
+   * him. He can also `rise` to where he is, from under the edge of the ice.
+   */
+  showDrowned(show: boolean, rise = false) {
+    this.risen = show ? (rise && !lessMotion() ? 0 : 1) : null
+  }
+
+  private renderDrowned() {
+    const lies = this.risen === null ? null : drownedAt(this.hour)
+    this.drowned.setVisible(!!lies)
+    if (!lies || this.risen === null) return
+    const { look, x, y } = lies
+    const still = look === "settled" || lessMotion()
+    const sway = still ? 0 : Math.round(Math.sin(this.time0 * 0.5) * 1.4)
+    const bob = still ? 0 : Math.round(Math.sin(this.time0 * 1.1) * 0.8)
+    const left = (1 - this.risen) ** 2 * RISE.deep
+    this.drowned
+      .setFrame(`drowned_${look}`)
+      // His head is away from the buoy.
+      .setFlipX(true)
+      // The pictures are of different sizes.
+      .setOrigin(0.5)
+      .setPosition(x + sway, Math.round(y + left) + bob)
+  }
+
   showGlasses(show: boolean) {
     const g = this.glasses.clear()
     if (!show) return
     g.fillStyle(0x15131c).fillRect(244, 156, 7, 1)
     g.fillStyle(0xbfe0ff).fillRect(245, 155, 2, 2).fillRect(248, 155, 2, 2)
-    g.fillStyle(0xf4f1e8, 0.9).fillRect(252, 161, 9, 2)
-    g.fillStyle(0xc8a040, 0.9).fillRect(252, 162, 9, 1)
   }
 
   addPrints(
@@ -1399,6 +1435,7 @@ export class LadlesScene extends Phaser.Scene {
 
   /** Lets it be a certain time of night. The view glides to it, or cuts. */
   setHour(time: string) {
+    this.hour = time
     this.forecast = weatherAt(time)
   }
 
@@ -1827,6 +1864,7 @@ export class LadlesScene extends Phaser.Scene {
     this.renderMouth()
     this.renderClogs()
     this.renderFish()
+    this.renderDrowned()
     this.renderIce()
     this.renderSmoke()
     this.renderRide()
@@ -2015,6 +2053,7 @@ export class LadlesScene extends Phaser.Scene {
     }
     this.fly(dt)
     this.spray.step(dt)
+    if (this.risen !== null) this.risen = Math.min(1, this.risen + dt / RISE.s)
     this.moveHatch(dt)
     this.moveShade(dt)
     this.moveOutside(dt)
@@ -2518,14 +2557,22 @@ export class LadlesScene extends Phaser.Scene {
       : face
   }
 
-  /** The middle of what the lantern lights: the keeper and those beside. */
+  /**
+   * The middle of what the lantern lights: the keeper and those beside. It is
+   * held out over the water as Tommy comes up there.
+   */
   get lanternLight() {
     const keeper = this.actors.get("keeper")
     if (!keeper) return null
     const lit = [...this.actors.values()]
       .filter(({ x }) => Math.abs(x - keeper.x) < BESIDE)
       .map(({ x }) => x)
-    return { x: (Math.min(...lit) + Math.max(...lit)) / 2, y: keeper.y - 14 }
+    const afloat = drownedAt(this.hour)?.look === "afloat"
+    const down = afloat && lit.length === 1 ? (this.risen ?? 0) * 17 : 0
+    return {
+      x: (Math.min(...lit) + Math.max(...lit)) / 2 + down / 4,
+      y: keeper.y - 14 + down,
+    }
   }
 
   /** Slows time down to look closely at something, or lets it go again. */
