@@ -416,6 +416,7 @@ export const STORY: Record<string, string> = {
   "Ja, för Guds skull.": "Yes, for God’s sake.",
   "Två skopor, inte fler.": "Two ladles, no more.",
   "Man FRÅGAR först, badmästarn!": "One ASKS first, keeper!",
+  "Man frågar först, lilla vän.": "You ask first, dear.",
   "Puh!": "Phew!",
   "Varmt det är i kväll.": "Warm it is tonight.",
   "Ni får ursäkta mig. Det är hjärtat.": "You must excuse me. It is my heart.",
@@ -1448,6 +1449,7 @@ export const STORY: Record<string, string> = {
   "Säger ni, ja.": "So you say.",
   "Så pratsam!": "So talkative!",
   "Jaha, du.": "I see.",
+  "Bäst att jag tittar till grinden.": "I had better check the gate.",
   "Träskor. Tunga. Lugna. Skal jeg si det en gang till?":
     "Clogs. Heavy. Calm. Shall I say it once more?",
   "Va?": "What?",
