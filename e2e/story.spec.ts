@@ -2382,9 +2382,9 @@ test("the view goes back to the story after a look around", async ({
   type Game = {
     ladles: {
       scene: {
-        pan: number | null
         position: (id: string) => { x: number; y: number }
         project: (x: number, y: number) => { x: number }
+        view: { pan: number | null }
       }
       story: { moves: { asks: (kind: string) => boolean } }
     }
@@ -2396,7 +2396,7 @@ test("the view goes back to the story after a look around", async ({
       kind,
     )
   const pan = () =>
-    page.evaluate(() => (window as unknown as Game).ladles.scene.pan)
+    page.evaluate(() => (window as unknown as Game).ladles.scene.view.pan)
   /** Pulls the scene to the right, to see what is to the left. */
   const pull = async () => {
     const box = (await page.locator("[data-touch]").boundingBox())!
