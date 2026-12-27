@@ -1354,7 +1354,7 @@ body {
    the clock and the apron. */
 @media (max-height: 30rem) and (orientation: landscape) {
   .ladles:not(.is-exploring) .ladles-toast {
-    gap: 0;
+    row-gap: 0;
     inset-inline: 0;
     margin-inline: auto;
     max-width: 16rem;
@@ -1389,10 +1389,14 @@ body {
    it lies over the name of the testimony for as long as it is there. */
 @media (max-height: 40rem) and (orientation: portrait) {
   .ladles:has([data-task][data-kind="testimony"]:not(:empty)) .ladles-toast {
-    display: block;
     line-height: 1.2;
     padding-block: 0.25rem;
     top: calc(var(--safe-top, 0px) - 1.7rem);
+  }
+
+  .ladles:has([data-task][data-kind="testimony"]:not(:empty))
+    .ladles-toast:not([data-leaning]) {
+    display: block;
   }
 
   .ladles:has([data-task][data-kind="testimony"]:not(:empty))
