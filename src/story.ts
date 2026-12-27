@@ -2333,8 +2333,7 @@ export class Story {
 
   /**
    * Someone turns out to be someone else, as large as the screen. It stays up
-   * behind what is said, until `veil`. The truth comes in quietly, and a liar
-   * does not.
+   * behind what is said, until `veil`.
    */
   async unveil(who: Unveiled) {
     this.journal.add(`unveils ${who}`)
@@ -2344,7 +2343,6 @@ export class Story {
     box.dataset.unveiled = who
     box.innerHTML = unveiledPicture(who)
     box.hidden = false
-    if (who === "agda") return this.stillness(UNVEILING)
     slam()
     this.buzz([35, 40, 90])
     await this.wait(UNVEILING)
