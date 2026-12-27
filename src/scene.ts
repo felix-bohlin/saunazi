@@ -1,3 +1,4 @@
+import { lessMotion } from "./motion.ts"
 import Phaser from "phaser"
 import { Act, type Body, type Cue } from "./acting.ts"
 import {
@@ -619,7 +620,6 @@ export class LadlesScene extends Phaser.Scene {
   private forecast = this.weather
   private weatherDrawn = ""
   private drift: { from: Point; s: number; t: number; to: Point } | null = null
-  private readonly still = matchMedia("(prefers-reduced-motion: reduce)")
   private skew = 0
   private time0 = 0
 
@@ -993,7 +993,7 @@ export class LadlesScene extends Phaser.Scene {
 
   /** Whether there is anyone to see drops, chips and jolts right now. */
   private get lively() {
-    return !this.frozen && !this.still.matches
+    return !this.frozen && !lessMotion()
   }
 
   burst(burst: Burst) {
@@ -1277,7 +1277,7 @@ export class LadlesScene extends Phaser.Scene {
     const each = SIGNAL.on + SIGNAL.off
     const at = (this.time0 - since) % (blinks * each + SIGNAL.rest)
     this.blueLamp.setVisible(
-      this.still.matches || (at < blinks * each && at % each < SIGNAL.on),
+      lessMotion() || (at < blinks * each && at % each < SIGNAL.on),
     )
   }
 
@@ -1510,7 +1510,7 @@ export class LadlesScene extends Phaser.Scene {
       }
       return
     }
-    if (this.place || this.still.matches || this.weather.snow < 0.02) return
+    if (this.place || lessMotion() || this.weather.snow < 0.02) return
     // They stay where they are as the view moves, and fall in three layers.
     const count = Math.round(this.weather.snow * SNOWSTORM)
     for (let flake = 0; flake < count; flake++) {
@@ -1537,7 +1537,7 @@ export class LadlesScene extends Phaser.Scene {
 
   /** Moves the view slowly from one point to another. */
   pull(from: Point, to: Point, seconds: number) {
-    this.drift = this.still.matches ? null : { from, s: seconds, t: 0, to }
+    this.drift = lessMotion() ? null : { from, s: seconds, t: 0, to }
     this.setBase(from)
     this.snapCamera()
   }
@@ -1785,7 +1785,7 @@ export class LadlesScene extends Phaser.Scene {
     const rise = (this.rise * ZOOM) / CLOSE_ZOOM
     const lifted = ({ x, y }: Point) => ({ x, y: y + rise })
     this.cameras.main.centerOn(from.x, from.y + rise)
-    this.drift = this.still.matches
+    this.drift = lessMotion()
       ? null
       : { from: lifted(from), s: seconds, t: 0, to: lifted(to) }
   }
@@ -1912,7 +1912,7 @@ export class LadlesScene extends Phaser.Scene {
   /** The picture of what Gunde does right now. */
   private swanning(what: Exclude<Swanning, "swim">) {
     const { fps, frames } = SWANNING[what]
-    const beat = this.still.matches ? 0 : Math.floor(this.time0 * fps)
+    const beat = lessMotion() ? 0 : Math.floor(this.time0 * fps)
     return `swan_${what}_${frames[beat % frames.length]}`
   }
 
@@ -1931,7 +1931,7 @@ export class LadlesScene extends Phaser.Scene {
     if (this.floating) from.push({ x: this.floating.x, y: this.floating.y })
     for (const { x, y } of from)
       for (const part of [0, 0.5]) {
-        const age = this.still.matches ? part : (this.time0 * 0.7 + part) % 1
+        const age = lessMotion() ? part : (this.time0 * 0.7 + part) % 1
         const reach = 7 + age * 13
         g.fillStyle(0xbfe4ff, 0.75 * (1 - age))
         for (let turn = 0; turn < 40; turn++) {
@@ -1948,12 +1948,12 @@ export class LadlesScene extends Phaser.Scene {
 
   /** Each star in its own time. A few steps a second is plenty. */
   private renderStars() {
-    const step = this.still.matches ? 0 : Math.floor(this.time0 * 10)
+    const step = lessMotion() ? 0 : Math.floor(this.time0 * 10)
     if (step === this.starsDrawn) return
     this.starsDrawn = step
     const g = this.starLayer.clear()
     for (const star of this.stars) {
-      const alpha = this.still.matches ? star.alpha : shine(star, step / 10)
+      const alpha = lessMotion() ? star.alpha : shine(star, step / 10)
       g.fillStyle(star.bright ? 0xe8ecff : 0x8f9cc8, alpha)
       g.fillRect(star.x, star.y, 1, 1)
     }
@@ -2148,7 +2148,7 @@ export class LadlesScene extends Phaser.Scene {
               // towards the water would sink their feet into the planks.
               DEPTH.moving + actor.aside * 0.1
       const afloat = actor.pose === "swim" && !moving
-      const bob = afloat && !this.still.matches ? Math.sin(this.time0 * 3) : 0
+      const bob = afloat && !lessMotion() ? Math.sin(this.time0 * 3) : 0
       const y = Math.round(
         actor.y + sinks(actor) - actor.lift + (bob > 0 ? 1 : 0),
       )
@@ -2180,7 +2180,7 @@ export class LadlesScene extends Phaser.Scene {
 
   /** Whether someone is at the bottom of a breath, each in their own time. */
   private exhales(actor: Actor, look: string, pose: Pose) {
-    if (this.still.matches) return false
+    if (lessMotion()) return false
     if (pose === "write" || pose === "wipe") return this.time0 % 0.5 > 0.25
     if (pose === "hide") return this.time0 % 0.9 > 0.6
     if (pose === "idle" || pose === "stir")
@@ -2200,8 +2200,7 @@ export class LadlesScene extends Phaser.Scene {
   private polishes(actor: Actor): Pose | null {
     if (actor.look !== "tommy" || actor.pose !== "sit" || !isInside(actor))
       return null
-    if (this.still.matches || actor.acting || this.speaker === "tommy")
-      return null
+    if (lessMotion() || actor.acting || this.speaker === "tommy") return null
     const since = (this.time0 + 9) % POLISH.every
     if (since < POLISH.fog) return "fog"
     return since < POLISH.fog + POLISH.wipe ? "wipe" : null
@@ -2211,8 +2210,7 @@ export class LadlesScene extends Phaser.Scene {
   private fidgets(actor: Actor): Pose | null {
     const { look, pose } = actor
     if (pose !== "sit" && pose !== "stand") return null
-    if (actor.held || actor.walking || actor.acting || this.still.matches)
-      return null
+    if (actor.held || actor.walking || actor.acting || lessMotion()) return null
     if (this.speaker === look) return null
     const seed = own(actor)
     const since = (this.time0 + seed * 3) % (RESTLESS.every + (seed % 4))
@@ -2263,7 +2261,7 @@ export class LadlesScene extends Phaser.Scene {
   /** The needles go for as long as Agda sits still, but for a pause to count. */
   private knits(actor: Actor) {
     if (actor.pose !== "sit" || actor.walking || actor.acting) return 0
-    if (this.still.matches || (this.time0 * COUNTS) % 1 > 0.8) return 0
+    if (lessMotion() || (this.time0 * COUNTS) % 1 > 0.8) return 0
     return WALK[Math.floor(this.time0 / STITCH) % WALK.length]!
   }
 
@@ -2312,7 +2310,7 @@ export class LadlesScene extends Phaser.Scene {
   /** Now and then everyone who is awake shuts their eyes for a moment. */
   private renderBlinks() {
     const g = this.lids.clear()
-    if (this.still.matches) return
+    if (lessMotion()) return
     for (const actor of this.actors.values()) {
       const { image } = actor
       if (!image.visible || actor.acting || actor.walking || isAsleep(actor))
@@ -2342,7 +2340,7 @@ export class LadlesScene extends Phaser.Scene {
 
   /** The mouth of whoever speaks opens and shuts for as long as they do. */
   private renderMouth() {
-    if (!this.talking || !this.speaker || this.still.matches) return
+    if (!this.talking || !this.speaker || lessMotion()) return
     const actor = this.actors.get(this.speaker)
     if (!actor || actor.walking || actor.acting) return
     // Not to a beat, so that it does not look like chewing.
@@ -2368,7 +2366,7 @@ export class LadlesScene extends Phaser.Scene {
       if (!isAsleep(actor)) continue
       const from = above(actor, 20, 30, 12)
       for (const part of [0, 0.5]) {
-        const age = this.still.matches
+        const age = lessMotion()
           ? 0.3 + part
           : (this.time0 / BREATH / 1.5 + actor.x * 0.13 + part) % 1
         const left = Math.round(from.x + 5 + age * 5)
@@ -2437,7 +2435,7 @@ export class LadlesScene extends Phaser.Scene {
 
   /** Those who live under the ice swim to and fro, each at their own pace. */
   private renderFish() {
-    const time = this.still.matches ? 0 : this.time0
+    const time = lessMotion() ? 0 : this.time0
     for (const [index, image] of this.fish.entries()) {
       const { frame, from, roam, speed, y } = SHOAL[index]!
       const turn = ((time * speed) / roam + from) % 2
@@ -2501,8 +2499,7 @@ export class LadlesScene extends Phaser.Scene {
       }
       // The frost glitters now and then, one print at a time.
       const glint = Math.sin(this.time0 * 1.7 + print.x * 2.3 + top)
-      if (frost > 0.5 && glint > 0.93 && !this.still.matches)
-        dot(1, 1, top, 0xffffff)
+      if (frost > 0.5 && glint > 0.93 && !lessMotion()) dot(1, 1, top, 0xffffff)
     }
   }
 
@@ -2593,7 +2590,7 @@ export class LadlesScene extends Phaser.Scene {
 
   /** The face the view has moved in on, unless motion is unwelcome. */
   private get nearFace() {
-    if (!this.closeUp || this.still.matches) return null
+    if (!this.closeUp || lessMotion()) return null
     const actor = this.actors.get(this.closeUp)
     if (!actor) return null
     const face = above(actor, 10, 18, 5)
@@ -2655,7 +2652,7 @@ export class LadlesScene extends Phaser.Scene {
   /** Slows time down to look closely at something, or lets it go again. */
   slowly(point: Point | null, pace = SLOW) {
     this.pace = point ? pace : 1
-    this.focus(point, point && !this.still.matches ? CLOSE_ZOOM : null)
+    this.focus(point, point && !lessMotion() ? CLOSE_ZOOM : null)
   }
 
   setBase(point: Point | null) {

@@ -841,7 +841,7 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+:root.is-still {
   .ladles-unveiled[data-unveiled] img[data-layer] {
     animation: none;
   }
@@ -1623,7 +1623,7 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+:root.is-still {
   .ladles-tip,
   .ladles-heat.is-pointed-at {
     animation: none;
@@ -1737,7 +1737,7 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+:root.is-still {
   .ladles-cutin.is-in .cutin-band,
   .ladles-cutin.is-in .cutin-band :is(img, canvas) {
     animation: none;
@@ -1830,7 +1830,7 @@ body {
 }
 
 /* It gets dark behind the words at once, without the white before it. */
-@media (prefers-reduced-motion: reduce) {
+:root.is-still {
   .ladles-cutin.is-in {
     animation: none;
     background: rgb(5 6 12 / 0.55);
@@ -1856,7 +1856,7 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+:root.is-still {
   .ladles.is-shaking,
   .ladles-cutin.is-in b {
     animation: none;
@@ -2057,6 +2057,99 @@ button.menu-row:disabled {
   font-size: 1.02rem;
   line-height: 1.32;
   margin: 0;
+}
+
+/* The first settings are for those who may not see well, so all of it is large
+   and follows the size that is picked. */
+.is-setup .sheet-body > p {
+  font-family: var(--serif);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.is-setup .menu-row {
+  font-size: 1rem;
+  padding-block: 0.5rem;
+}
+
+.is-setup .menu-row small {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+/* What there is no room for is scrolled to, and not cut off. */
+.is-setup .menu-card {
+  overflow: visible;
+}
+
+.is-setup div.menu-row {
+  container-type: inline-size;
+}
+
+.is-setup .menu-either {
+  flex: 1 1 100%;
+}
+
+/* Four in a row are two and two where the text is too large for that. */
+@container (max-width: 16em) {
+  .is-setup .menu-either:has(:nth-child(4)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.is-setup .menu-either button {
+  flex: 1 1 auto;
+  min-height: 48px;
+  padding-inline: 4px;
+}
+
+.is-setup .ui-primary {
+  font-size: 1.15rem;
+  min-height: 56px;
+}
+
+/* A phone on its side has room for two columns, but not for much height. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .sheet-card.is-setup {
+    max-height: 100%;
+    max-width: 720px;
+  }
+
+  .is-setup .menu-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .is-setup .menu-card > :first-child {
+    border-inline-end: 1px solid rgb(42 33 24 / 0.14);
+    grid-row: span 2;
+  }
+
+  .is-setup .menu-card > :nth-child(2) {
+    border-top: 0;
+  }
+
+  .is-setup :is(.sheet-body, .sheet-foot) {
+    padding-block: 8px;
+  }
+
+  /* It is still what the settings are called when they are read out. */
+  .is-setup .sheet-head {
+    border: 0;
+    clip-path: inset(50%);
+    height: 1px;
+    padding: 0;
+    position: absolute;
+  }
+
+  .is-setup .menu-either button {
+    min-height: 44px;
+  }
+
+  .is-setup .ui-primary {
+    min-height: 48px;
+  }
 }
 
 /* One of a few, side by side. The one that is picked has the colour. */
@@ -2659,7 +2752,7 @@ span.book-icon {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+:root.is-still {
   .ladles .think.is-lit,
   .ladles [data-throw].is-lit {
     animation: none;
@@ -3384,7 +3477,7 @@ span.book-icon {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+:root.is-still {
   .sheet-card,
   .name-card,
   .dialog {
@@ -3505,7 +3598,7 @@ span.book-icon {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+:root.is-still {
   .film-paper {
     animation: none;
   }
@@ -3524,7 +3617,7 @@ span.book-icon {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+:root.is-still {
   .choices.is-arriving {
     animation: none;
   }
@@ -3626,7 +3719,7 @@ span.book-icon {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+:root.is-still {
   .ladles-panel.is-wrong {
     animation: none;
   }
@@ -3690,7 +3783,7 @@ span.book-icon {
 }
 
 /* Arrows that point and letters that jump out do so by standing still. */
-@media (prefers-reduced-motion: reduce) {
+:root.is-still {
   .is-bump,
   .caption[data-kind="name"],
   .dialog-next,

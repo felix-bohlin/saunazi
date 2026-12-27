@@ -55,13 +55,15 @@ Five characters lose their manner of speaking once each in the night, and shout 
 
 The text of the night is large unless the player picks "Liten" or "Störst" under "Text i spelet" in the menu (`src/text-size.ts`). It sets the size of the root, so what belongs to the night is measured in `rem`. The start screens, the menu and the boxes opened from them look the same whatever is picked, so they are measured in `px`.
 
+Someone who has not played in this browser before gets to pick the size, the speed and less motion after "Börja", before the night starts (`setUp` in `src/story.ts`). One tap on "Fortsätt" leaves it all as it is.
+
 Two fingers zoom in anywhere, so nothing may have `touch-action: none`. Use `pinch-zoom` for what is dragged, and `pan-y pinch-zoom` for what scrolls.
 
 ## Without seeing or pointing
 
 - What is said, heard and shown is told to screen readers as it happens (`story.tell`, `src/aloud.ts`). Something new that is only seen has to be told there too.
 - What is tapped in the scene is there as buttons as well, which come up for those who tab to them. The focus goes along with the story for those who play from button to button (`src/reach.ts`).
-- With reduced motion on, nothing flashes, shakes or bounces.
+- With reduced motion on, nothing flashes, shakes or bounces. The device can ask for it, and the player can turn it on or off with "Mindre rörelse" (`src/motion.ts`). Style sheets go by `:root.is-still`, and code by `lessMotion()`.
 
 ## The pace
 
@@ -105,6 +107,10 @@ The page needs the secret `DEV_KEY`, at least 16 characters. Add it as a reposit
 
 `public/preview.png` is the picture shown with a link to the game. It is the start screen without its buttons, so take it again with `pnpm share-card` when that screen changes, and raise the `v` after `preview.png` in `index.html`, since chats keep the picture they have seen.
 
+## Crawlers
+
+`public/robots.txt` asks AI crawlers to stay away and lets everyone else in, search engines and link previews included. New ones turn up now and then; [ai.robots.txt](https://github.com/ai-robots-txt/ai.robots.txt) keeps a list. It is only a request, so a crawler can ignore it.
+
 ## Offline
 
 The game can be put on the home screen (`public/app.webmanifest`). A build also writes a service worker (`scripts/offline.ts`) that keeps every file a player needs, so the game opens without a connection. It only runs in a build, so try it with `pnpm preview`.
@@ -126,6 +132,8 @@ That takes a screenshot of the moment the log was copied and of every note in th
 Run `pnpm check` before opening a pull request, since GitHub does not check it. To have it checked there anyway, run the CI workflow on its branch by hand.
 
 Every push to `main` deploys to Cloudflare once the checks pass (the last step in `.github/workflows/ci.yml`). It needs the repository secrets `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `PIN_PEPPER`, under Settings → Secrets and variables → Actions.
+
+The game is at [bastumord.com](https://bastumord.com), which is tied to the worker in the Cloudflare dashboard. Its `workers.dev` address is closed in `cloudflare.config.ts`.
 
 `DEV_KEY` is optional, and opens [/dev](#statistics-and-dev).
 

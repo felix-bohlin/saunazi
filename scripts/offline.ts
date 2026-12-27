@@ -62,12 +62,12 @@ self.addEventListener("fetch", (event) => {
 })
 `
 
-/** Only for those who are sent a link, so the game does not need it. */
-const PREVIEW = "preview.png"
+/** For chats that show a link and for crawlers, so the game needs neither. */
+const NOT_THE_GAME = new Set(["preview.png", "robots.txt"])
 
 const publicFiles = () =>
   readdirSync(PUBLIC, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name !== PREVIEW)
+    .filter((entry) => entry.isFile() && !NOT_THE_GAME.has(entry.name))
     .map((entry) => join(entry.parentPath, entry.name))
 
 /** Writes a service worker that keeps the whole game for when there is no net. */

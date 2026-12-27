@@ -76,6 +76,7 @@ import {
   type Chore,
 } from "./moments.ts"
 import { Morse } from "./morse.ts"
+import { lessMotion, setLessMotion } from "./motion.ts"
 import { Moves } from "./moves.ts"
 import { mistakable } from "./namesake.ts"
 import { paginate } from "./pages.ts"
@@ -606,6 +607,91 @@ const languageRow = () => {
   return menuEither(t("Språk"), choices)
 }
 
+/** For those who feel ill, or get a headache, from what flashes and shakes. */
+const motionRow = () =>
+  menuSwitch(
+    "still",
+    `${t("Mindre rörelse")}<small>${t("Inget blinkar eller skakar")}</small>`,
+  )
+
+/** Has one of a few be picked, and shows which it is. */
+const either = (
+  box: HTMLElement,
+  name: "textSize" | "textSpeed",
+  now: () => string,
+  set: (value: string) => void,
+) => {
+  const buttons = [
+    ...box.querySelectorAll<HTMLElement>("[data-text-size], [data-text-speed]"),
+  ].filter((button) => name in button.dataset)
+  const show = () => {
+    for (const button of buttons)
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset[name] === now()),
+      )
+  }
+  show()
+  for (const button of buttons)
+    button.addEventListener("click", () => {
+      set(button.dataset[name] ?? "")
+      show()
+    })
+}
+
+/** Has something be switched on or off, and says which it is. */
+const toggled = (
+  box: HTMLElement,
+  name: string,
+  isOn: () => boolean,
+  set: (on: boolean) => void,
+) => {
+  const button = $(box, `[data-${name}]`)
+  const show = () => {
+    button.setAttribute("aria-pressed", String(isOn()))
+    $(button, "b").textContent = isOn() ? t("på") : t("av")
+  }
+  show()
+  button.addEventListener("click", () => {
+    set(!isOn())
+    show()
+  })
+}
+
+/** Writes the sample out again, as fast as a line in the night. */
+const sampler = (box: HTMLElement) => {
+  const sample = $(box, ".menu-sample p")
+  const text = sample.textContent ?? ""
+  let typing = 0
+  return () => {
+    clearInterval(typing)
+    const { atOnce, tick } = typingAt(textSpeed(), false)
+    let index = 0
+    const step = () => {
+      index = atOnce ? text.length : index + 2
+      // What is still to come has its place already, so that nothing moves.
+      const rest = document.createElement("span")
+      rest.style.visibility = "hidden"
+      rest.textContent = text.slice(index)
+      sample.replaceChildren(text.slice(0, index), rest)
+      if (index >= text.length || !sample.isConnected) clearInterval(typing)
+    }
+    typing = window.setInterval(step, tick)
+    step()
+  }
+}
+
+/** What makes the game easier to read and look at, wherever it is set. */
+const readyComfort = (box: HTMLElement) => {
+  const sample = sampler(box)
+  either(box, "textSize", textSize, (size) => setTextSize(size as TextSize))
+  either(box, "textSpeed", textSpeed, (speed) => {
+    setTextSpeed(speed as TextSpeed)
+    sample()
+  })
+  toggled(box, "still", lessMotion, setLessMotion)
+}
+
 /** A slider for how loud something is, from nothing to all of it. */
 const volumeRow = (name: string, label: string, value: number) =>
   `<div class="ui-field menu-volume">
@@ -728,9 +814,9 @@ export class Story {
   readonly stats = new Stats(() => ({
     chapter: this.chapter,
     level: this.level,
-    waitingFor: this.startScreen
-      ? "the start screen"
-      : this.about || this.moves.question,
+    waitingFor:
+      this.about ||
+      (this.startScreen ? "the start screen" : this.moves.question),
   }))
   /** What an open choice is about, when its options do not say. */
   private about = ""
@@ -1950,12 +2036,13 @@ export class Story {
         )}
         ${menuGroup(
           t("Övrigt"),
-          menuFold(
-            t("Felsökning"),
-            menuRow("wrong", t("Något är fel här")) +
-              menuRow("copy-log", t("Kopiera logg")) +
-              menuRow("show-log", t("Visa logg")),
-          ) +
+          motionRow() +
+            menuFold(
+              t("Felsökning"),
+              menuRow("wrong", t("Något är fel här")) +
+                menuRow("copy-log", t("Kopiera logg")) +
+                menuRow("show-log", t("Visa logg")),
+            ) +
             menuFold(
               t("Statistik"),
               `<p>${t(COUNTED)}</p>${asksNotTo() ? `<p>${t(DECLINED)}</p>` : ""}${menuSwitch("counted", t("Dela hur det går"))}`,
@@ -1989,54 +2076,12 @@ export class Story {
       if (name === "sound")
         range.addEventListener("change", () => sfx("plink", 0.6))
     }
-    /** Has one of a few be picked, and shows which it is. */
-    const either = (
-      name: "textSize" | "textSpeed",
-      now: () => string,
-      set: (value: string) => void,
-    ) => {
-      const buttons = [
-        ...drawer.querySelectorAll<HTMLElement>(
-          "[data-text-size], [data-text-speed]",
-        ),
-      ].filter((button) => name in button.dataset)
-      const show = () => {
-        for (const button of buttons)
-          button.setAttribute(
-            "aria-pressed",
-            String(button.dataset[name] === now()),
-          )
-      }
-      show()
-      for (const button of buttons)
-        button.addEventListener("click", () => {
-          set(button.dataset[name] ?? "")
-          show()
-        })
-    }
-    either("textSize", textSize, (size) => setTextSize(size as TextSize))
-    either("textSpeed", textSpeed, (speed) => setTextSpeed(speed as TextSpeed))
-    /** Has something be switched on or off, and says which it is. */
-    const toggled = (
-      name: string,
-      isOn: () => boolean,
-      set: (on: boolean) => void,
-    ) => {
-      const button = $(drawer, `[data-${name}]`)
-      const show = () => {
-        button.setAttribute("aria-pressed", String(isOn()))
-        $(button, "b").textContent = isOn() ? t("på") : t("av")
-      }
-      show()
-      button.addEventListener("click", () => {
-        set(!isOn())
-        show()
-      })
-    }
-    toggled("turns", turnsItself, setTurnsItself)
+    readyComfort(drawer)
+    toggled(drawer, "turns", turnsItself, setTurnsItself)
     // Nothing is sent then, so the switch has nothing to turn on.
     if (asksNotTo()) $(drawer, "[data-counted]").setAttribute("disabled", "")
     toggled(
+      drawer,
       "counted",
       () => isCounted() && !asksNotTo(),
       (on) => {
@@ -2344,7 +2389,7 @@ export class Story {
       context.clearRect(0, 0, w, h)
       context.drawImage(source, cutX, cutY, w, h, 0, 0, w, h)
     }
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (lessMotion()) {
       draw(INTRO)
       return () => {}
     }
@@ -4052,9 +4097,13 @@ export class Story {
       () => this.moves.answer("title"),
     )
     button.removeEventListener("click", go)
+    if (kind === "cover") {
+      // The night has been waiting behind the cover until now.
+      this.stats.chapter(false)
+      if (!this.auto && !this.clockwork.virtual && this.isNewcomer())
+        await this.setUp(screen)
+    }
     this.fadeScreen(rest)
-    // The night has been waiting behind the cover until now.
-    if (kind === "cover") this.stats.chapter(false)
   }
 
   private openScreen() {
@@ -4160,7 +4209,11 @@ export class Story {
       "Det här har hänt",
       `<div class="said">${lines}</div>`,
     )
-    if (!sheet) return
+    if (sheet) await this.putDown(screen, sheet)
+  }
+
+  /** Waits at something laid over the start screen, which leads on from it. */
+  private async putDown(screen: HTMLElement, sheet: HTMLElement) {
     // What was chosen on it is chosen, so it does not come back below.
     $(screen, ".start-dock").classList.add("is-done")
     const go = $(sheet, "[data-close]")
@@ -4177,6 +4230,31 @@ export class Story {
       })
       watch.observe(sheet, { attributeFilter: ["hidden"], attributes: true })
     })
+  }
+
+  /** Whether nothing of the night has been seen in this browser. */
+  private isNewcomer() {
+    return (
+      this.seen.isEmpty &&
+      !saves.hasEnding() &&
+      Object.keys(saves.crossroads()).length === 0
+    )
+  }
+
+  /** Lets a new player see to it that they can read, before there is a lot to. */
+  private async setUp(screen: HTMLElement) {
+    const sheet = this.open(
+      "Innan vi börjar",
+      `<p>${t("Ställ in spelet som du vill ha det, eller fortsätt direkt. Du kan ändra allt i menyn sedan.")}</p>
+      <div class="menu-card">${textSizeRow(this.face("tommy"))}${textSpeedRow()}${motionRow()}</div>`,
+    )
+    if (!sheet) return
+    this.journal.add("> sets up the game")
+    this.about = "the first settings"
+    $(sheet, ".sheet-card").classList.add("is-setup")
+    readyComfort(sheet)
+    await this.putDown(screen, sheet)
+    this.about = ""
   }
 
   /** A night that is under way is not thrown away by a stray tap. */

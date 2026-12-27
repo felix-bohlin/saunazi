@@ -386,6 +386,11 @@ export const MENUS: Record<string, string> = {
   "Bläddra av sig själv": "Advance automatically",
   "Nästa replik kommer när du har hunnit läsa":
     "The next line comes once you have had time to read",
+  "Innan vi börjar": "Before we begin",
+  "Ställ in spelet som du vill ha det, eller fortsätt direkt. Du kan ändra allt i menyn sedan.":
+    "Set the game up the way you like it, or go straight on. You can change it all later in the menu.",
+  "Mindre rörelse": "Less motion",
+  "Inget blinkar eller skakar": "Nothing flashes or shakes",
   "Spola fram": "Skip ahead",
   Stanna: "Stop",
   "Till startsidan": "To the start screen",
