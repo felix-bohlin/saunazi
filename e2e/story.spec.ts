@@ -1486,42 +1486,31 @@ test("a shout comes and goes by itself, and can be read again", async ({
   )
 })
 
-for (const { from, next, says, who } of [
-  {
-    from: "ch5",
-    says: "fyrtioåtta människor",
-    next: "Är du ens åttioett år?",
-    who: "agda",
-  },
-  { from: "dawn", says: "Ich bin", next: "Kaltfuß.", who: "kallfors" },
-])
-  test(`${who} is unveiled in a picture over the whole screen`, async ({
-    page,
-  }) => {
-    await page.goto(`/?from=${from}&speed=12`)
-    const picture = page.locator(`[data-unveiled="${who}"]`)
-    const text = page.locator("[data-text]")
-    await skipTo(page, `[data-unveiled="${who}"]`)
-    await expect(text).toContainText(says)
-    const { height, width } = page.viewportSize()!
-    for (const layer of await picture.locator("img").all())
-      expect(
-        await layer.evaluate(
-          (image) => (image as HTMLImageElement).naturalWidth,
-        ),
-      ).toBe(150)
-    const covers = await picture.boundingBox()
-    expect(covers).toEqual({ height, width, x: 0, y: 0 })
-    // A tap on the picture goes on, as it does on the scene.
-    await expect(async () => {
-      await page.mouse.click(width / 2, height / 2)
-      await expect(text).toContainText(next, { timeout: 100 })
-    }).toPass({ timeout: 20_000 })
-    await expect(async () => {
-      await page.mouse.click(width / 2, height / 2)
-      await expect(page.locator("[data-unveiled]")).toBeHidden({ timeout: 700 })
-    }).toPass({ timeout: 10_000 })
-  })
+test("Kallfors is unveiled in a picture over the whole screen", async ({
+  page,
+}) => {
+  await page.goto("/?from=dawn&speed=12")
+  const picture = page.locator('[data-unveiled="kallfors"]')
+  const text = page.locator("[data-text]")
+  await skipTo(page, '[data-unveiled="kallfors"]')
+  await expect(text).toContainText("Ich bin")
+  const { height, width } = page.viewportSize()!
+  for (const layer of await picture.locator("img").all())
+    expect(
+      await layer.evaluate((image) => (image as HTMLImageElement).naturalWidth),
+    ).toBe(150)
+  const covers = await picture.boundingBox()
+  expect(covers).toEqual({ height, width, x: 0, y: 0 })
+  // A tap on the picture goes on, as it does on the scene.
+  await expect(async () => {
+    await page.mouse.click(width / 2, height / 2)
+    await expect(text).toContainText("Kaltfuß.", { timeout: 100 })
+  }).toPass({ timeout: 20_000 })
+  await expect(async () => {
+    await page.mouse.click(width / 2, height / 2)
+    await expect(page.locator("[data-unveiled]")).toBeHidden({ timeout: 700 })
+  }).toPass({ timeout: 10_000 })
+})
 
 test("Vivi answers the code when it is thrown right", async ({
   page,

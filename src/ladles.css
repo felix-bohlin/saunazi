@@ -790,39 +790,15 @@ body {
 /* A low screen has no room above a head, but there is some beside it. */
 @media (min-aspect-ratio: 3 / 2) {
   .ladles-unveiled [data-layer="behind"] {
-    translate: -32% 16%;
-  }
-
-  .ladles-unveiled[data-unveiled="kallfors"] [data-layer="behind"] {
     translate: 18% 15%;
   }
 }
 
-/* What they are comes up behind them once they have been recognised. */
-.ladles-unveiled [data-layer="behind"] {
-  animation:
-    unveil 0.9s steps(6) 0.9s backwards,
-    hover 1.6s steps(1) 1.8s infinite;
-}
-
 /* The fire makes a shadow jump, and slams it up on the wall. */
-.ladles-unveiled[data-unveiled="kallfors"] [data-layer="behind"] {
+.ladles-unveiled [data-layer="behind"] {
   animation:
     loom 0.35s steps(5) 0.9s backwards,
     flicker 1.1s steps(1) 1.3s infinite;
-}
-
-@keyframes unveil {
-  from {
-    opacity: 0;
-    transform: translateY(12%);
-  }
-}
-
-@keyframes hover {
-  50% {
-    transform: translateY(-1%);
-  }
 }
 
 @keyframes loom {
