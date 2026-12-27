@@ -136,6 +136,7 @@ const DEPTH = {
   lower: 4,
   marker: 9,
   moving: 4.5,
+  night: 20,
   props: 1,
   sky: -9.5,
   upper: 2,
@@ -592,6 +593,7 @@ export class LadlesScene extends Phaser.Scene {
   private switchOn = true
   private cityLights!: Phaser.GameObjects.Image
   private cityAbove!: Phaser.GameObjects.Image
+  private cityGlow!: Phaser.Textures.DynamicTexture
   private fish: Phaser.GameObjects.Image[] = []
   private night!: Phaser.GameObjects.Rectangle
   private blueLamp!: Phaser.GameObjects.Image
@@ -714,7 +716,8 @@ export class LadlesScene extends Phaser.Scene {
       .setOrigin(0, 0)
       .setDepth(DEPTH.lower + 0.45)
       .setAlpha(0)
-    this.markers = this.add.graphics().setDepth(DEPTH.marker)
+    // They show the way in the dark too.
+    this.markers = this.add.graphics().setDepth(DEPTH.night + 2)
     this.snores = this.add.graphics().setDepth(DEPTH.marker - 0.1)
     this.lids = this.add.graphics().setDepth(DEPTH.marker - 0.1)
     this.clogPair = this.add
@@ -724,9 +727,13 @@ export class LadlesScene extends Phaser.Scene {
     this.night = this.add
       .rectangle(0, -BEYOND, WIDTH, HEIGHT + BEYOND * 2, 0x020308)
       .setOrigin(0, 0)
-      .setDepth(20)
+      .setDepth(DEPTH.night)
       .setVisible(false)
-    this.cityAbove = image(0, 0, "lights", 21)
+    this.cityGlow = this.textures.addDynamicTexture("city", WIDTH, FLOOR_Y)!
+    this.cityAbove = this.add
+      .image(0, 0, this.cityGlow)
+      .setOrigin(0, 0)
+      .setDepth(21)
       .setBlendMode(Phaser.BlendModes.ADD)
       .setVisible(false)
     this.blueLamp = this.add
@@ -1888,6 +1895,26 @@ export class LadlesScene extends Phaser.Scene {
     this.renderSnow()
     this.renderPrints()
     this.renderMarkers()
+    this.renderCityGlow()
+  }
+
+  /**
+   * The city shines through the dark, but not through what is in front of it.
+   * Below the deck is only the light of the sauna, and that is out by then.
+   */
+  private renderCityGlow() {
+    if (!this.cityAbove.visible) return
+    const { depth, frame, texture } = this.cityLights
+    const inFront = this.children.list.filter((part) => {
+      const { alpha, blendMode, depth: at, visible } = part as typeof this.land
+      const glows = blendMode === Phaser.BlendModes.ADD
+      return visible && alpha > 0 && !glows && at > depth && at < DEPTH.night
+    })
+    this.cityGlow
+      .clear()
+      .stamp(texture.key, frame.name, 0, 0, { originX: 0, originY: 0 })
+      .erase(inFront)
+      .render()
   }
 
   /** The picture of what Gunde does right now. */
@@ -2510,7 +2537,8 @@ export class LadlesScene extends Phaser.Scene {
       for (const [x, y, w] of LENS) g.fillRect(left + x, top + y, w, 1)
     }
     const speaker = this.speaker ? this.actors.get(this.speaker) : undefined
-    if (speaker) {
+    // In pitch darkness nobody can see where a voice comes from.
+    if (speaker && !this.pitchDark) {
       const tip = above(speaker, 24, 32, 14)
       const x = Math.round(tip.x)
       const top = Math.round(tip.y) + bob
