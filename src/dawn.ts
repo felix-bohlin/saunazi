@@ -730,7 +730,7 @@ export const epilogue = async (ctx: Ctx) => {
           },
     !standing(story.flags).kullberg && {
       line: "Bullberg ställde aldrig upp för dig. När det gällde ville han hellre komma hem.",
-      shot: "silentBullberg",
+      shot: "silentKullberg",
     },
     onRecord(self === 0),
     kept

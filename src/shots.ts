@@ -10,7 +10,7 @@ import { floor, stage, upper, type Ctx, type Setting } from "./stage.ts"
 /** The scenes from the days after the night, in the order they happen. */
 export const DAYS_AFTER = [
   "overTheIce",
-  "silentBullberg",
+  "silentKullberg",
   "named",
   "signed",
   "murderInInk",
@@ -223,7 +223,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
       slug: "Senare samma kväll, vid loggboken",
     }),
     signed: () => report(["En olycka.", "Intygas:", "{name}"]),
-    silentBullberg: () => ({
+    silentKullberg: () => ({
       run: async ({ say, wait, walk }) => {
         await walk("kullberg", floor(344))
         await wait(500)
