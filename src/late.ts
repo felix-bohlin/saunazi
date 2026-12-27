@@ -13,7 +13,10 @@ const underneath = async ({ story }: Ctx) => {
       "Var pratade någon, så nära att hon måste ha hört det?",
       {
         answer: "ladder",
-        points: "Det var där",
+        said: {
+          text: "Jeg hørte ingen röster. Bare isen.",
+          who: "elseMarie",
+        },
         hint: "Hon låg precis under stegen. Vem var det som ropade på dig därifrån?",
       },
     )
@@ -41,6 +44,10 @@ const underneath = async ({ story }: Ctx) => {
 const empty = async ({ story }: Ctx) => {
   for (;;) {
     const at = await story.where("Vilken plats stämmer inte längre?", {
+      said: {
+        text: "Jag var ensam i omklädningsrummet.",
+        who: "kullberg",
+      },
       answer: "lockers",
       hint: "Kullberg var ensam i omklädningsrummet. Vem mer säger att han satt där?",
     })
@@ -434,7 +441,10 @@ const blueLight = async ({ story }: Ctx) => {
   for (;;) {
     const at = await story.where("Var stod Agda med sin blå lampa?", {
       answer: "deck",
-      points: "Det var där",
+      said: {
+        text: "Men du hörde mer i mörkret än du har sagt till någon. Var var jag då?",
+        who: "agda",
+      },
       hint: "Klockan 21:38 lyste det blått någonstans.",
     })
     if (at === "deck") break
@@ -1104,7 +1114,7 @@ export const ch6 = async (ctx: Ctx) => {
   while (
     (await story.where("Och du själv? Var var du?", {
       answer: "woodshed",
-      points: "Där var jag",
+      said: { text: "{NAME}!", who: "tommy" },
       hint: "Tommy ropade på dig klockan 21:40. Var stod du då?",
     })) !== "woodshed"
   )

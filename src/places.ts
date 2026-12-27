@@ -5,24 +5,30 @@ import type { Cast } from "./scene.ts"
 /** Where someone can have been while it was dark, from left to right. */
 export type PlaceId = "sauna" | "woodshed" | "lockers" | "ladder" | "deck"
 
-/** What the places are called, and where they are in `closeup-map.png`. */
+/**
+ * What the places are called, and what is in the middle of the picture of each,
+ * in `closeup-map.png`.
+ */
 export const PLACES: Record<
   PlaceId,
-  { at: { h: number; w: number; x: number; y: number }; name: string }
+  { at: { x: number; y: number }; name: string }
 > = {
-  sauna: { at: { h: 100, w: 162, x: 12, y: 2 }, name: "Bastun" },
-  woodshed: { at: { h: 48, w: 36, x: 178, y: 53 }, name: "Vedboden" },
-  lockers: { at: { h: 63, w: 99, x: 253, y: 38 }, name: "Omklädningsrummet" },
-  ladder: { at: { h: 45, w: 54, x: 206, y: 82 }, name: "Stegen" },
-  deck: { at: { h: 56, w: 44, x: 214, y: 46 }, name: "Däcket" },
+  sauna: { at: { x: 84, y: 66 }, name: "Bastun" },
+  woodshed: { at: { x: 196, y: 78 }, name: "Vedboden" },
+  lockers: { at: { x: 300, y: 72 }, name: "Omklädningsrummet" },
+  ladder: { at: { x: 231, y: 93 }, name: "Stegen" },
+  deck: { at: { x: 251, y: 66 }, name: "Däcket" },
 }
 
 export const MAP = { height: 130, width: 366 }
 
-export const TOP: PlaceId[] = ["sauna", "woodshed", "lockers"]
-export const BOTTOM: PlaceId[] = ["ladder", "deck"]
+/** The rooms, and under them what is outdoors, where there is less to see. */
+export const ROWS: PlaceId[][] = [
+  ["sauna", "lockers"],
+  ["woodshed", "deck", "ladder"],
+]
 
-type Who = Exclude<Cast, "kling">
+export type Who = Exclude<Cast, "kling">
 
 /**
  * Someone at a place: because they say so, because the keeper knows, or

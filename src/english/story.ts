@@ -1508,8 +1508,6 @@ export const STORY: Record<string, string> = {
     "What was Tommy really writing every Thursday?",
   "Vem får ett så rakt ärr av att åka kälke?":
     "Who gets a scar that straight from sledging?",
-  "Vilken plats stämmer inte med det direktören säger?":
-    "Which place doesn’t fit what the Director says?",
   "Hur många gick till stegen, och hur många kom tillbaka?":
     "How many went to the ladder, and how many came back?",
   "Någon kastade på när det var mörkt. Men då hade Tommy redan tagit sina tre skopor, strax efter nio.":
@@ -1640,8 +1638,6 @@ export const STORY: Record<string, string> = {
     "Tommy called for you at 21:40. Where were you standing?",
   "Nej. Där var jag inte, hur gärna jag än vill.":
     "No. I wasn’t there, however much I wish I had been.",
-  "Det var där": "It was there",
-  "Där var jag": "I was there",
   "21:31 kastade någon på.": "21:31 someone threw water.",
   "21:36 var det någon annan som kastade på.":
     "21:36 someone else threw water.",
@@ -1658,4 +1654,9 @@ export const STORY: Record<string, string> = {
   "Här stod jag och eldade.": "This is where I was, feeding the fire.",
   "21:40 pratade Agda med mig utanför dörren.":
     "21:40 Agda talked to me outside the door.",
+  "Vilken plats visar att det inte stämmer?":
+    "Which place shows that this isn’t true?",
+  "Nu har alla sagt var de var.": "Now everyone has said where they were.",
+  "Jag var ensam i omklädningsrummet.": "I was alone in the changing room.",
+  "{NAME}!": "{NAME}!",
 }

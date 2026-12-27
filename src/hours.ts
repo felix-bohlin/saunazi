@@ -21,13 +21,14 @@ const EYES = {
 /** The director's version, and the place that says something else. */
 const accident = async ({ story }: Ctx) => {
   for (;;) {
-    const at = await story.where(
-      "Vilken plats stämmer inte med det direktören säger?",
-      {
-        answer: "ladder",
-        hint: "Hur många gick till stegen, och hur många kom tillbaka?",
+    const at = await story.where("Vilken plats visar att det inte stämmer?", {
+      said: {
+        text: "Han var ensam där ute. Ingen såg eller hörde något.",
+        who: "kallfors",
       },
-    )
+      answer: "ladder",
+      hint: "Hur många gick till stegen, och hur många kom tillbaka?",
+    })
     if (at === "ladder") break
     if (at === "sauna")
       await story.thought(
@@ -335,6 +336,7 @@ const hearing = async ({ story }: Ctx, places: Whereabouts) => {
     const at = await story.where(
       "Vilken plats stämmer inte med det du hörde?",
       {
+        said: { text: "Nu har alla sagt var de var." },
         answer: "sauna",
         hint: "Hur många var det som kastade på när det var mörkt?",
       },
@@ -724,7 +726,10 @@ const paper = async ({ story }: Ctx) => {
       "Var var Kullberg egentligen när det var mörkt?",
       {
         answer: "lockers",
-        points: "Det var där",
+        said: {
+          text: "Jag har aldrig öppnat någon annans skåp. Aldrig!",
+          who: "kullberg",
+        },
         hint: "Dikten låg i Vivis skåp. Och någon öppnade ett skåp när det var mörkt.",
       },
     )
