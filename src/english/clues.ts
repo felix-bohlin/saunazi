@@ -61,9 +61,9 @@ export const CLUES: Record<string, string> = {
   "Den som gick tillbaka från stegen är kvar på pontonen, för grinden var låst hela tiden.":
     "Whoever walked back from the ladder is still on the pontoon, because the gate was locked the whole time.",
   "Den andre är kvar här": "The other one is still here",
-  "Träskorna i storlek 46 är Kallfors. Bara han och Bullberg går i träskor, och Bullberg var vid skåpen. Alltså var det Kallfors som gick med Tommy till stegen.":
-    "The size 46 clogs belong to Kallfors. Only he and Bullberg wear clogs, and Bullberg was at the lockers. So it was Kallfors who walked with Tommy to the ladder.",
-  "Kallfors var vid stegen": "Kallfors was by the ladder",
+  "Träskorna i storlek 46 är Kallfors. Bara han och Bullberg går i träskor, och Bullberg var vid skåpen.":
+    "The size 46 clogs belong to Kallfors. Only he and Bullberg wear clogs, and Bullberg was at the lockers.",
+  "Kallfors äger träskorna": "The clogs belong to Kallfors",
   "Efter sina tre skopor sätter sig Tommy alltid i omklädningsrummet och blundar medan han svalkar sig.":
     "After his three ladles Tommy always sits in the changing room with his eyes closed and cools off.",
   "Svalkar sig alltid inne": "Always cools off indoors",

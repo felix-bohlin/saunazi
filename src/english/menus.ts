@@ -193,7 +193,6 @@ export const MENUS: Record<string, string> = {
   "Du valde": "You chose",
   "Här ser du hur varmt det är i bastun. Ju varmare det är, desto svårare är det att ljuga.":
     "This shows how hot it is in the sauna. The hotter it gets, the harder it is to lie.",
-  "Det stämmer inte!": "That’s not true!",
   "Pertti: {count} ord i kväll": "Pertti: {count} words tonight",
   "Gnugga bort imman": "Rub away the steam",
   "Torka av": "Wipe it off",
@@ -362,6 +361,9 @@ export const MENUS: Record<string, string> = {
   "Tryck på en plats för att se vad du hörde där.":
     "Tap a place to see what you heard there.",
   "någon till": "someone else",
+  "{name} säger sig ha varit här": "{name} claims to have been here",
+  "{name} ljuger om att ha varit här": "{name} is lying about being here",
+  "det är här": "this is the place",
   Bastun: "The sauna",
   Däcket: "The deck",
   Omklädningsrummet: "The changing room",
@@ -376,4 +378,18 @@ export const MENUS: Record<string, string> = {
     "You only get help if you ask for it, and if you guess wrong too often the others lose patience.",
   "Allt i förklädet": "Everything in the apron",
   "Var var alla när det var mörkt?": "Where was everyone while it was dark?",
+  "{name} och jag var här.": "{name} and I were here.",
+  "Jag var här.": "I was here.",
+  "{name} och {other} var här.": "{name} and {other} were here.",
+  "{name} var här.": "{name} was here.",
+  "{name} var inte här.": "{name} wasn’t here.",
+  "Någon mer var här, men jag vet inte vem.":
+    "Someone else was here, but I don’t know who.",
+  "Det här vet jag": "What I know",
+  "var där": "was there",
+  "säger det själv": "says so",
+  ljuger: "lying",
+  "Välj en plats": "Choose a place",
+  "Redan provat": "Already tried",
+  "Svara: {place}": "Answer: {place}",
 }

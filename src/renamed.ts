@@ -148,6 +148,10 @@ const REWORDED: [now: string, before: string][] = [
   // Only what is read. His id is still "kullberg", which saves have.
   ["Bullberg", "Kullberg"],
   ["Svara med vatten.", "Långt, kort, långt, långt."],
+  [
+    "Vilken plats visar att det inte stämmer?",
+    "Vilken plats stämmer inte med det direktören säger?",
+  ],
   ["När skrev han den raden?", "När skrev han det egentligen?"],
   [
     "Under övningen satt jag i omklädningsrummet, från början till slut.",
