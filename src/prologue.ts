@@ -268,8 +268,20 @@ export const prologue = (ctx: Ctx) => {
         await story.task("Se hur isen ser ut vid stegen", SPOT.ladder)
         await story.say(
           "agda",
-          "När man är åttioett år har man inte tid att vänta på våren.",
+          "God afton, badmästarn. Tror du att isen går att resonera med i kväll?",
           "sly",
+          "keeper",
+        )
+        const bathing = await story.choose([
+          "Den ger sig nog, fru Wallin.",
+          "Det är åtta minus. Då ska man väl inte bada.",
+        ])
+        await story.say(
+          "agda",
+          bathing === 0
+            ? "Så bra. När man har hunnit bli åttioett år vill man inte bråka i onödan."
+            : "Det är mycket man inte ska göra, lilla vän. Jag har gjort det ändå i åttioett år.",
+          ["warm", "sly"],
           "keeper",
         )
         await story.walk("agda", SPOT.ladder, "stand", true)
@@ -286,7 +298,7 @@ export const prologue = (ctx: Ctx) => {
         await story.wait(700)
         await story.say(
           "agda",
-          "Man tar armbågen först, det gör man alltid. Kom ihåg det.",
+          "Man tar armbågen först, det gör man alltid. Kom ihåg det om du skulle få för dig att börja.",
           ["warm", "sly"],
         )
         story.closeLine()
@@ -330,9 +342,25 @@ export const prologue = (ctx: Ctx) => {
           "stern",
         )
         await story.say(
+          "keeper",
+          "Svanen tycker inte om träskor, direktörn.",
+          "doubtful",
+        )
+        await story.say(
+          "kallfors",
+          "Då får han vänja sig. Det har alla andra fått göra.",
+          "smug",
+        )
+        await story.say(
           "kallfors",
           "Klockan halv tio i kväll är det mörkläggningsövning i hela stan. Då ska varenda lampa här på pontonen vara släckt, och ni tänder dem inte igen förrän tio i tio.",
           "stern",
+        )
+        await story.say("keeper", "Varför just tio i, direktörn?", "doubtful")
+        await story.say(
+          "kallfors",
+          "För att resten av stan kommer att slarva. Det gör inte vi.",
+          ["cold", "smug"],
         )
         await pay(scene, "kallfors")
         await story.say(
@@ -388,6 +416,28 @@ export const prologue = (ctx: Ctx) => {
         await give(scene, "tommy", "bun")
         await story.say(
           "tommy",
+          "De hade kardemummabullar också, men jag vet ju att du helst vill ha kanel.",
+          "warm",
+        )
+        await story.say(
+          "tommy",
+          "Cykeln fick stå hemma i sängkammaren i kväll. Den tål inte snö.",
+          ["happy", "thoughtful"],
+        )
+        await story.narrate(
+          "Tommy har lagt elva års sparpengar på en racercykel. Alla på pontonen vet vad den kostade, och ingen förstår varför.",
+          "tommy",
+        )
+        await story.say("tommy", "Den väger nästan ingenting.", "happy")
+        await story.say(
+          "agda",
+          "Det gör inte din plånbok heller, lilla vän.",
+          "sly",
+          "tommy",
+        )
+
+        await story.say(
+          "tommy",
           "Ska vi gå in i värmen? Jag har bara nio tår kvar, och dem vill jag behålla.",
           ["warm", "happy"],
         )
@@ -413,6 +463,10 @@ export const prologue = (ctx: Ctx) => {
           "Det kan väl få bli lite varmare här inne?",
           "happy",
         )
+        // It is used again at dawn, and nobody touches it until then.
+        await story.narrate(
+          "Du tar ner Tommys skopa från kroken. Den har han haft i elva år, och ingen annan använder den.",
+        )
         await story.choose(["”Får jag kasta på?”"])
         await story.say("tommy", "Tre skopor, inte fler.", "stern")
         let startled = false
@@ -428,7 +482,7 @@ export const prologue = (ctx: Ctx) => {
         }
         await story.say(
           "tommy",
-          "Den regeln fick jag av Agda, när jag hade svimmat två gånger den första vintern. Det är elva år sedan nu, och jag har inte svimmat en enda gång till.",
+          "Det är Agda som har lärt mig det. Första vintern svimmade jag två gånger, och då sa hon: ”Tre skopor, Tommy, inte fler, så svimmar du aldrig mer.” Och det har jag inte gjort heller, inte på elva år.",
           ["shy", "happy"],
         )
         story.gain("agdaRule", true)
@@ -469,13 +523,18 @@ export const prologue = (ctx: Ctx) => {
         story.sound("creak", 0.6)
         await sitDown("kullberg", lower(1))
         await story.narrate(
-          "Nu kommer de andra, en i taget. Först herr Bullberg, som säljer kullager och pratar oavbrutet.",
+          "Nu kommer de andra, en i taget. Herr Bullberg är först, och han pratade redan när han öppnade dörren.",
           "kullberg",
         )
         await story.say(
           "kullberg",
           "Badmästarn! Den enda i hela Stockholm som har fickor!",
           "happy",
+        )
+        await story.say(
+          "kullberg",
+          "Jag lever på att sälja kullager, men jag skulle sälja min egen mor för ett par fickor.",
+          "thoughtful",
         )
         await story.say(
           "kullberg",
@@ -502,38 +561,49 @@ export const prologue = (ctx: Ctx) => {
         story.closeLine()
         await pertti
         const vivi = sitDown("vivi", SPOT.viviSeat)
-        await story.narrate(
-          "Pertti Mäkelä är finländare och säger ungefär fyra ord om dagen. Du har börjat räkna dem.",
-          "pertti",
-        )
         await story.say(
           "pertti",
           "Halv tio. Släpp inte in någon.",
           "stern",
           "keeper",
         )
+        await story.narrate(
+          "Pertti Mäkelä brukar säga fyra ord om dagen. Så pratsam har han inte varit sedan vinterkriget.",
+          "pertti",
+        )
         await pay(scene, "pertti")
         await story.narrate(
-          "Du får ett finskt femmarksmynt. Här i Sverige går det inte att handla för, och det ser han ut att veta.",
+          "Han trycker ett finskt femmarksmynt i handen på dig. Här i Sverige går det inte att handla för, och det ser han ut att veta.",
           "pertti",
         )
         story.gain("mark")
         story.closeLine()
         await vivi
         await story.narrate(
-          "Vivi Stern sjunger på en nattklubb, och ser alltid ut att vara på väg därifrån.",
+          "Vivi Stern sjunger på en nattklubb. Hon kommer alltid sist, och ser alltid ut att vara på väg därifrån.",
           "vivi",
         )
         await story.say(
           "vivi",
-          "Nu har jag fått en dikt i skåpet igen. Hör bara: ”Din röst är bryggeriets lunchvissla. / Den säger mig att det är dags för lunch, / och för dig.”",
+          "Hör på det här. Det låg i mitt skåp nu igen: ”Din röst är bryggeriets lunchvissla. / Den säger mig att det är dags för lunch, / och för dig.”",
           ["angry", "doubtful"],
           "keeper",
         )
         await story.say(
           "vivi",
-          "Så där håller det på varje torsdag, och aldrig något namn.",
-          "tired",
+          "Så där håller det på varje torsdag, och aldrig något namn. Vem har nyckel till mitt skåp, badmästarn?",
+          ["tired", "doubtful"],
+          "keeper",
+        )
+        await story.say(
+          "keeper",
+          "Fröken själv. Och en hänger i nyckelskåpet.",
+          ["calm", "uneasy"],
+        )
+        await story.say(
+          "vivi",
+          "Och nyckelskåpet är det du som sköter. Då kan du hälsa min beundrare från mig, vem det nu är och vad han nu vill.",
+          ["doubtful", "cold"],
           "keeper",
         )
         story.gain("poemsVivi", true)
@@ -850,7 +920,7 @@ export const prologue = (ctx: Ctx) => {
         story.walk("vivi", floor(337), "stand", true)
         await story.task("Lås omklädningsrummet", SPOT.locker7)
         await story.narrate(
-          "I skåp 7 hänger Tommys kläder kvar, och under dem står de välputsade skorna. Han brukar vara först med att klä på sig.",
+          "I skåp 7 hänger Tommys kläder kvar. Där är rocken, hatten och de välputsade skorna med snörena instoppade. Han brukar vara först med att klä på sig.",
         )
         await story.task("Ta med lyktan och leta på däcket", {
           x: 262,
@@ -895,7 +965,7 @@ export const prologue = (ctx: Ctx) => {
         await story.task("Gå till stegen", SPOT.ladder, { ms: 1200 })
         scene.showGlasses(true)
         await story.narrate(
-          "På isen vid stegen ligger hans glasögon, prydligt hopfällda, som om han bara skulle tvätta ansiktet. I skenet från lyktan ser du en vit handduk med guldkant under isen.",
+          "På isen vid stegen ligger Tommys glasögon, prydligt hopfällda, som om han bara skulle tvätta ansiktet. I skenet från lyktan ser du en vit handduk med guldkant under isen.",
         )
         story.gain("glasses", true)
         const call = await story.choose(["Säg hans namn.", "Säg ingenting."])
@@ -958,8 +1028,13 @@ export const prologue = (ctx: Ctx) => {
         await story.say("pertti", "En olycka.", "uneasy")
         await story.say(
           "kallfors",
-          "Jag har ringt polisen, men bron är öppen för ett fartyg som har fastnat i isen, så de kommer inte förrän i gryningen. Ingen får lämna pontonen innan dess. Hämta mer ved, badmästarn.",
-          ["calm", "stern"],
+          "Jag ringer polisen i Liljeholmen. Men bron är öppen för ett fartyg som har fastnat i isen, så de kommer inte hit förrän i gryningen.",
+          "calm",
+        )
+        await story.say(
+          "kallfors",
+          "Innan dess får ingen röra honom, och ingen får lämna pontonen. Hämta mer ved, badmästarn.",
+          "stern",
         )
         const objection = await story.choose([
           "Ja, direktörn.",

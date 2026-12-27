@@ -373,14 +373,14 @@ test("scenes show what happened before the end card tells it", async ({
   await expect(film.locator("[data-day='now']")).toHaveText("Dagen efter")
   // A tap goes on to the next scene, and only that one.
   await film.click({ position: { x: 100, y: 100 } })
-  await expect(slug).toHaveText("Senare samma dag, hos Söderpolisen", {
+  await expect(slug).toHaveText("Senare samma dag, hos polisen i Liljeholmen", {
     timeout: 15_000,
   })
   // A reload comes back to the scene, which then plays to its end by itself.
   await page.goto("/")
   await goOn(page)
   // The whole chapter is played again first, which takes a slow machine a while.
-  await expect(slug).toHaveText("Senare samma dag, hos Söderpolisen", {
+  await expect(slug).toHaveText("Senare samma dag, hos polisen i Liljeholmen", {
     timeout: 30_000,
   })
   await expect(slug).toHaveText("Tre dagar senare, på Centralen", {
@@ -405,7 +405,7 @@ for (const [heading, flags, picks, scenes] of [
     "suspect=2",
     ["till konstapel Kling", "Säg ingenting om Agda", "Berätta om kronan"],
     [
-      "Senare samma dag, hos Söderpolisen",
+      "Senare samma dag, hos polisen i Liljeholmen",
       "Tre dagar senare, på Centralen",
       "Senare samma kväll, ute på däcket",
       "Senare samma kväll, på laven",
@@ -453,7 +453,7 @@ for (const [heading, flags, picks, scenes] of [
     ["Berätta allt", "”Nej.”"],
     [
       "Samma morgon, ute på isen",
-      "Senare samma dag, hos Söderpolisen",
+      "Senare samma dag, hos polisen i Liljeholmen",
       "Senare samma kväll, vid loggboken",
     ],
   ],
@@ -462,7 +462,7 @@ for (const [heading, flags, picks, scenes] of [
     "suspect=1,lost,doubt=2",
     ["Berätta allt", "”Nej.”"],
     [
-      "Senare samma dag, hos Söderpolisen",
+      "Senare samma dag, hos polisen i Liljeholmen",
       "Senare samma kväll, vid Agdas låda",
       "Senare samma kväll, vid loggboken",
     ],
@@ -471,7 +471,10 @@ for (const [heading, flags, picks, scenes] of [
     "Kungsfiskaren flyger",
     "exposed",
     ["”Det var en olycka.”", "”Tre skopor, inte fler.”"],
-    ["Senare samma dag, hos Söderpolisen", "Senare samma kväll, vid loggboken"],
+    [
+      "Senare samma dag, hos polisen i Liljeholmen",
+      "Senare samma kväll, vid loggboken",
+    ],
   ],
 ] as const)
   test(`"${heading}" with ${flags} shows its scenes in order`, async ({

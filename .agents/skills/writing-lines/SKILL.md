@@ -21,6 +21,15 @@ Every line has to sound **native**: something a Swede would say out loud in Swed
 6. **Run `pnpm check`.** It finds missing English, not bad English.
 7. **List every new or changed line in your reply and in the pull request**, Swedish and English side by side, so that a person can hear what you missed.
 
+## Keep the voices
+
+The owner said that the writing had got worse. It had been shortened, and the jokes went while the explanations stayed. When a scene has to be shorter:
+
+- **Cut what explains, and keep what only that person would say.** "Jag skulle sälja min egen mor för ett par fickor" tells more about Bullberg than "som pratar oavbrutet".
+- **Let people answer each other.** Two short lines that meet are better than one long line that informs.
+- **Look for a line in the history before writing a new one:** `git log -S"some words" -- src`. The first versions of the scenes are often the best.
+- **What is set up is used, and what is used was set up.** Before cutting a line, search for what later leans on it.
+
 ## Swedish that was really English
 
 All of these were in the game.

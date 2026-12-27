@@ -161,7 +161,7 @@ He was called Andreas at first, and then Attila. `src/renamed.ts` keeps nights t
 
 ### Konstapel Kling
 
-- He arrives at dawn, once the bridge closes again. He's cold and sleepy and would very much like this to be an accident.
+- He is with the police in Liljeholmen, on the other side of the bridge, so he arrives at dawn, once it closes again. He's cold and sleepy and would very much like this to be an accident.
 
 ## What really happened
 
@@ -355,7 +355,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 
 6. **Liars are loud and the truth is quiet.** Contradictions get the jarring cut-ins. The two biggest reveals, Tommy's poems and Agda on the ice, get silence.
 7. **Guard the name.** Nobody but Tommy says the keeper's name until the epilogue.
-8. **What is set up is used.** The last thing Tommy says to you is "Vi ses när det blir ljust igen". "En badmästare ser allt men säger inget" comes back when you accuse Kallfors, and at dawn you throw with Tommy's own ladle.
+8. **What is set up is used.** The last thing Tommy says to you is "Vi ses när det blir ljust igen", and you remember it when the night is over and it is still dark. Everyone who paid you is asked about it: Bullberg at 01:00, Pertti at 00:00 and Kallfors at dawn. "Det gäller sällskapet" in the dark is what Kallfors is caught with. Tommy's bicycle is a joke at 19:00, and stands in his bedroom at the end. "En badmästare ser allt men säger inget" comes back when you accuse Kallfors, and at dawn you throw with Tommy's own ladle, which you take down from its hook at 19:00 too. Tommy stays where he was found because Kallfors says that nobody may touch him.
 9. **Kallfors never learns who Eisvogel is unless you tell him.** He can sneer at Agda's ages, never at her lamp.
 10. **Thoughts are the keeper's own, in "jag".** Narration and the notebook say "du".
 11. **A line about the past is true on every path,** or it is only said on the path where it is true. End-card lines most of all.
