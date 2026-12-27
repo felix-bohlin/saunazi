@@ -281,24 +281,28 @@ body {
   text-align: center;
 }
 
+/* It lies over the roof, the wall or the snow, so it has something behind it,
+   which takes no more room than the words do. */
+.ladles-task:not(:empty) {
+  background: #1c2238;
+  border-radius: 0.35rem;
+  justify-self: center;
+  margin-block: -0.2rem;
+  padding: 0.2rem 0.8rem;
+}
+
+/* What to answer is white, and what to do is yellow. */
+.ladles-task:is([data-kind="pick"], [data-kind="question"]) {
+  color: var(--ink);
+  line-height: 1.3;
+}
+
 .ladles-task[data-kind="hint"] {
-  color: #b9c4dd;
+  color: #d3daea;
   line-height: 1.3;
   text-wrap: balance;
   font-size: 0.9rem;
   font-weight: 400;
-}
-
-/* Who it was, or who to turn to. It lies over the roof or the wall, so it has
-   something behind it, which takes no more room than the words do. */
-.ladles-task[data-kind="pick"] {
-  background: #1c2238;
-  border-radius: 0.35rem;
-  color: var(--ink);
-  justify-self: center;
-  line-height: 1.3;
-  margin-block: -0.2rem;
-  padding: 0.2rem 0.8rem;
 }
 
 /* The player is free to look around, which has a look of its own. */
@@ -317,51 +321,43 @@ body {
 }
 
 /* On a phone on its side it would lie over the faces, so it goes up beside the
-   clock. What else is there does not matter while looking around. */
+   clock. It is as high for two rows as for one, or the view would move. */
 @media (max-height: 30rem) and (orientation: landscape) {
-  .ladles-task[data-kind="explore"] {
+  .ladles-task:not(:empty, [data-kind="hint"]) {
+    align-content: unsafe center;
+    box-shadow: 0 0 0 0.4rem #1c2238;
     font-size: 0.85rem;
     height: 1.4rem;
-    justify-self: center;
-    line-height: 1.25;
-    translate: -0.5rem -2.7rem;
-    width: 16rem;
+    line-height: 1.2;
+    margin-block: 0;
+    max-width: calc(100% - 14.5rem);
+    padding: 0;
+    text-wrap: balance;
+    translate: -1.4rem -2.5rem;
   }
 
+  /* This one has three rows. */
+  .ladles-task[data-kind="explore"]:not(:empty) {
+    box-shadow:
+      0 -0.5rem 0 0.4rem #1c2238,
+      0 0.5rem 0 0.4rem #1c2238;
+    font-size: 0.8rem;
+  }
+
+  /* What else is there does not matter while looking around. */
   .is-exploring .ladles-status {
     visibility: hidden;
   }
-}
 
-/* So does the question of whom to pick. */
-@media (max-height: 30rem) and (orientation: landscape) {
-  .ladles-task[data-kind="pick"] {
-    font-size: 0.95rem;
-    translate: -0.5rem -2.5rem;
-  }
-}
-
-/* So does the name of a testimony, which would lie over whoever gives it. The
-   heat may be there too, so it keeps to the side of the clock. */
-@media (max-height: 30rem) and (orientation: landscape) {
-  .ladles-task[data-kind="question"]:not(:empty) {
-    align-content: center;
-    font-size: 0.85rem;
-    height: 1.4rem;
-    justify-self: start;
-    line-height: 1.2;
-    margin-inline-start: 8.2rem;
-    text-wrap: balance;
-    translate: 0 -2.5rem;
-    width: calc(100% - 15rem);
-  }
-
+  /* The heat may be there too, so it keeps to the side of the clock. */
   .ladles:has([data-heat]:not([hidden]))
-    .ladles-task[data-kind="question"]:not(:empty) {
+    .ladles-task:not(:empty, [data-kind="hint"]) {
     font-size: 0.72rem;
+    justify-self: start;
     margin-inline-start: 5rem;
-    translate: 0 -2.1rem;
-    width: calc(100% - 20rem);
+    max-width: calc(100% - 20rem);
+    padding: 0;
+    translate: 0 -2.3rem;
   }
 }
 
@@ -1373,11 +1369,11 @@ body {
     visibility: hidden;
   }
 
-  /* The heat is there while the water is thrown, and is needed more. So is the
-     name of a testimony. */
-  .ladles:is(
+  /* The heat is there while the water is thrown, and is needed more. So is what
+     there is to do or to answer. */
+  .ladles:not(.is-exploring):is(
       :has([data-heat]:not([hidden])),
-      :has([data-task][data-kind="question"]:not(:empty))
+      :has([data-task]:not(:empty))
     )
     .ladles-toast {
     inset-inline: calc(50% - 50dvw + 0.5rem + env(safe-area-inset-left)) auto;
