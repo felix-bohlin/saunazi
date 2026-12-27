@@ -93,10 +93,14 @@ import {
 import { Portrait } from "./portrait.ts"
 import {
   BOTTOM,
+  DISCOVERIES,
   MAP,
   PLACES,
   TOP,
+  untilRight,
+  type Discovery,
   type PlaceId,
+  type Replies,
   type Whereabouts,
 } from "./places.ts"
 import { ENTRIES, KINDS, type About, type EntryId } from "./notebook.ts"
@@ -621,6 +625,15 @@ const DEPTHS: Partial<Record<Chapter, number>> = {
   ch5: 3,
   ch6: 3,
   dawn: 3,
+}
+
+/** How a question of where someone was is asked. */
+export type Asking<At extends PlaceId> = {
+  answer: At
+  hint: string
+  /** What the button says that points a place out. */
+  points?: string
+  replies: Replies<At>
 }
 
 type Bubble = { element: HTMLElement; until: number; who: Speaker }
@@ -2340,22 +2353,27 @@ export class Story {
     return show
   }
 
+  /** Something is learnt of the whereabouts. */
+  learn(what: Discovery) {
+    if (this.whereabouts) DISCOVERIES[what].learn(this.whereabouts)
+  }
+
   /**
    * Has the player point out the place that does not add up. Whatever they
    * pick is worth asking about, and help comes by itself.
    */
-  async where(
+  where<At extends PlaceId>(prompt: string, { replies, ...how }: Asking<At>) {
+    return untilRight(
+      how.answer,
+      replies,
+      () => this.point(prompt, how),
+      (text) => this.thought(text),
+    )
+  }
+
+  private async point(
     prompt: string,
-    {
-      answer,
-      hint,
-      points,
-    }: {
-      answer: PlaceId
-      hint: string
-      /** What the button says that points a place out. */
-      points?: string
-    },
+    { answer, hint, points }: Omit<Asking<PlaceId>, "replies">,
   ): Promise<PlaceId> {
     const { whereabouts } = this
     if (!whereabouts) return answer

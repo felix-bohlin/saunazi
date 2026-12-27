@@ -107,11 +107,22 @@ export class Whereabouts {
   }
 }
 
-/** What the keeper knows as each hour begins, from the one before it. */
-const LEARNT: [Chapter, (places: Whereabouts) => void][] = [
-  [
-    "ch1",
-    (places) => {
+/** Something the keeper learns of where everyone was, and when. */
+type Learnt = {
+  chapter: Chapter
+  learn: (places: Whereabouts) => void
+  /** Whether it is only remembered for as long as the chapter goes on. */
+  passes?: true
+}
+
+/**
+ * Everything that is learnt of the whereabouts, in the order that it comes.
+ * What a chapter adds is known from then on, so it is only written here.
+ */
+export const DISCOVERIES = {
+  whatWasHeard: {
+    chapter: "prologue",
+    learn: (places) => {
       places.settle("tommy", "ladder")
       places.settle("keeper", "woodshed")
       places.note(
@@ -141,51 +152,132 @@ const LEARNT: [Chapter, (places: Whereabouts) => void][] = [
         "21:40 pratade Agda med mig utanför dörren.",
       )
     },
-  ],
-  ["ch2", (places) => (places.stranger = "ladder")],
-  [
-    "ch3",
-    (places) => {
+  },
+  someoneWithTommy: {
+    chapter: "ch1",
+    learn: (places) => (places.stranger = "ladder"),
+  },
+  perttiClaims: {
+    chapter: "ch2",
+    learn: (places) => places.claims("pertti", "sauna", "”Bastun. Ensam.”"),
+  },
+  viviClaims: {
+    chapter: "ch2",
+    learn: (places) =>
+      places.claims("vivi", "lockers", "”Jag väntade på ljuset.”"),
+  },
+  kullbergClaims: {
+    chapter: "ch2",
+    learn: (places) =>
+      places.claims("kullberg", "deck", "”Jag tittade på stjärnorna!”"),
+  },
+  agdaClaims: {
+    chapter: "ch2",
+    learn: (places) =>
+      places.claims("agda", "deck", "”Jag satt och stickade.”"),
+  },
+  kallforsClaims: {
+    chapter: "ch2",
+    learn: (places) =>
+      places.claims("kallfors", "lockers", "”Jag skrev i loggboken.”"),
+  },
+  viviHeardKallfors: {
+    chapter: "ch2",
+    learn: (places) =>
+      places.note(
+        "lockers",
+        "Vivi säger att hon hörde Kallfors. Han märkte inte henne.",
+      ),
+    // It was not true, and she says so before the hour is over.
+    passes: true,
+  },
+  agdaMissedKullberg: {
+    chapter: "ch2",
+    learn: (places) =>
+      places.note("deck", "Agda säger att hon inte såg Kullberg."),
+    passes: true,
+  },
+  perttiAndViviInTheSauna: {
+    chapter: "ch2",
+    learn: (places) => {
       places.settle("pertti", "sauna")
       places.settle("vivi", "sauna")
-      places.claims("kullberg", "deck", "”Jag tittade på stjärnorna!”")
-      places.claims("agda", "deck", "”Jag satt och stickade.”")
-      places.claims("kallfors", "lockers", "”Jag skrev i loggboken.”")
     },
-  ],
-  ["ch4", (places) => places.settle("kullberg", "lockers")],
-  [
-    "ch5",
-    (places) => {
+  },
+  kullbergAtTheLockers: {
+    chapter: "ch3",
+    learn: (places) => places.settle("kullberg", "lockers"),
+  },
+  elseMarieUnderneath: {
+    chapter: "ch4",
+    learn: (places) => {
       places.settle("elseMarie", "woodshed")
       places.note("woodshed", "Else-Marie låg under golvet.")
-      places.note("ladder", "En man sa: ”Ruhig, Herr Empsson.”")
-      places.lies("kallfors")
     },
-  ],
-  [
-    "ch6",
-    (places) => {
-      places.settle("agda", "deck")
+  },
+  whatElseMarieHeard: {
+    chapter: "ch4",
+    learn: (places) =>
+      places.note("ladder", "En man sa: ”Ruhig, Herr Empsson.”"),
+  },
+  kallforsLies: {
+    chapter: "ch4",
+    learn: (places) => places.lies("kallfors"),
+  },
+  agdaWithTheLamp: {
+    chapter: "ch5",
+    learn: (places) => places.settle("agda", "deck"),
+  },
+  whatAgdaSaw: {
+    chapter: "ch5",
+    learn: (places) =>
       places.note(
         "deck",
         "Agda såg två personer gå mot stegen. Den ena hade träskor.",
-      )
-    },
-  ],
-  [
-    "dawn",
-    (places) => {
+      ),
+  },
+  kallforsWithTommy: {
+    chapter: "ch6",
+    learn: (places) => {
       places.settle("kallfors", "ladder")
       places.stranger = null
     },
-  ],
-]
+  },
+} satisfies Record<string, Learnt>
 
+export type Discovery = keyof typeof DISCOVERIES
+
+/** What the keeper knows as a chapter begins, from those before it. */
 export const knownAt = (chapter: Chapter) => {
   const places = new Whereabouts()
   const now = CHAPTERS.indexOf(chapter)
-  for (const [since, learn] of LEARNT)
-    if (CHAPTERS.indexOf(since) <= now) learn(places)
+  const all: Learnt[] = Object.values(DISCOVERIES)
+  for (const { chapter: since, learn, passes } of all)
+    if (!passes && CHAPTERS.indexOf(since) < now) learn(places)
   return places
+}
+
+/** What comes of pointing at a wrong place: a thought, or more than that. */
+export type Reply = string | (() => Promise<unknown>)
+
+/** Every place but the answer has a reply, or they all have the same. */
+export type Replies<Answer extends PlaceId> =
+  Record<Exclude<PlaceId, Answer>, Reply> | string
+
+/** Asks until the right place is pointed out, and replies to the others. */
+export const untilRight = async <Answer extends PlaceId>(
+  answer: Answer,
+  replies: Replies<Answer>,
+  ask: () => Promise<PlaceId>,
+  think: (text: string) => Promise<unknown>,
+) => {
+  for (;;) {
+    const at = await ask()
+    if (at === answer) return
+    const reply =
+      typeof replies === "string"
+        ? replies
+        : replies[at as Exclude<PlaceId, Answer>]
+    await (typeof reply === "string" ? think(reply) : reply())
+  }
 }

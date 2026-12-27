@@ -26,7 +26,6 @@ import {
 import { aWeekLater, onRecord, type Dawn } from "./thursday.ts"
 import { accident, empty, swim, unheard } from "./unheard.ts"
 import type { Feelings } from "./feelings.ts"
-import { knownAt } from "./places.ts"
 import type { Cast } from "./scene.ts"
 import type { Remark } from "./story.ts"
 
@@ -208,7 +207,6 @@ export const dawn = async (ctx: Ctx) => {
       vivi: upper(4),
     },
   })
-  story.places(knownAt("dawn"))
   story.heat(1)
   await story.radio(
     "Det här är Radiotjänst. Klockan är sex. Liljeholmsbron är stängd. God morgon, Stockholm.",

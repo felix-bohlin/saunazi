@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { knownAt, Whereabouts, type PlaceId } from "../../src/places.ts"
+import {
+  DISCOVERIES,
+  knownAt,
+  untilRight,
+  Whereabouts,
+  type PlaceId,
+} from "../../src/places.ts"
 
 const who = (places: Whereabouts, at: PlaceId) =>
   places.at(at).map((each) => each.who)
@@ -66,5 +72,35 @@ describe("what is known at each hour", () => {
       expect(places.stranger).toBe("ladder")
       expect(who(places, "ladder")).toEqual(["tommy"])
     }
+  })
+})
+
+describe("asking until the right place is pointed out", () => {
+  it("replies to every wrong place, and stops at the right one", async () => {
+    const tries: PlaceId[] = ["deck", "sauna", "deck", "ladder", "lockers"]
+    const said: string[] = []
+    await untilRight(
+      "ladder",
+      {
+        deck: "Inte där.",
+        lockers: "Inte där heller.",
+        sauna: async () => said.push("Nej, sa Agda."),
+        woodshed: "Där var jag.",
+      },
+      async () => tries.shift()!,
+      async (text) => said.push(text),
+    )
+    expect(said).toEqual(["Inte där.", "Nej, sa Agda.", "Inte där."])
+    expect(tries).toEqual(["lockers"])
+  })
+})
+
+describe("what only passes", () => {
+  it("is in the picture for the rest of the chapter, and not the next", () => {
+    const places = knownAt("ch2")
+    DISCOVERIES.viviHeardKallfors.learn(places)
+    const notes = places.notes.get("lockers")!
+    expect(notes.at(-1)).toMatch(/^Vivi säger/)
+    expect(knownAt("ch3").notes.get("lockers")).not.toContain(notes.at(-1))
   })
 })
