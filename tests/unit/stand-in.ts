@@ -23,7 +23,7 @@ import {
 import type { PlaceId } from "../../src/places.ts"
 import type { Cast, LadlesScene, Point, Pose } from "../../src/scene.ts"
 import type { Telling } from "../../src/stage.ts"
-import type { Hit, Observation, Speaker, Statement } from "../../src/story.ts"
+import type { Answer, Observation, Speaker } from "../../src/story.ts"
 
 export type SaidLine = Point & {
   /** Whether whoever spoke looked to the left. */
@@ -48,7 +48,7 @@ export type Player = {
   looks: () => boolean
   /** What they are called. */
   name?: string
-  /** Whether they win a testimony. */
+  /** Whether they are let off for being wrong at dawn. */
   wins: () => boolean
 }
 
@@ -134,8 +134,6 @@ export class StandIn implements Telling {
   readonly lines: SaidLine[] = []
   /** How the night ended, and again after each time the player went back. */
   readonly endings: Ending[] = []
-  /** What had to be handed over, since the player had not found it. */
-  readonly reminded: EntryId[] = []
   /** Resolves when the night ends and the player does not go back. */
   readonly over: Promise<void>
 
@@ -193,13 +191,6 @@ export class StandIn implements Telling {
       this.inReach.add(look)
       if (this.player.looks()) this.gain(look.id)
     }
-  }
-
-  private remember(ids: EntryId[]) {
-    const [id] = ids
-    if (!id || ids.some((each) => this.has(each))) return
-    this.gain(id)
-    this.reminded.push(id)
   }
 
   private guess() {
@@ -270,16 +261,20 @@ export class StandIn implements Telling {
     if (caught && this.player.listens()) this.gain(caught.id)
   }
 
-  async deduce(
-    _prompt: string,
-    first: EntryId | EntryId[],
-    second: EntryId | EntryId[],
-    gives: EntryId,
-  ) {
-    this.remember([first].flat())
-    this.remember([second].flat())
+  get costly() {
+    return !this.player.wins()
+  }
+
+  async answer(prompt: string, gives: EntryId, answers: Answer[]) {
+    if (answers.filter(({ why }) => !why).length !== 1)
+      throw new Error(`${prompt} does not have one answer`)
     this.guess()
     this.gain(gives)
+  }
+
+  async refute(_prompt: string, cards: string[], right: string) {
+    if (!cards.includes(right)) throw new Error(`${right} is not an option`)
+    return this.player.errs() ? cards[this.player.choose(cards.length)]! : right
   }
 
   async who(
@@ -289,16 +284,6 @@ export class StandIn implements Telling {
     gives: EntryId,
   ) {
     if (!among.includes(answer)) throw new Error(`${answer} is not an option`)
-    this.guess()
-    this.gain(gives)
-  }
-
-  async setHands(
-    _prompt: string,
-    _answer: string,
-    _clue: EntryId,
-    gives: EntryId,
-  ) {
     this.guess()
     this.gain(gives)
   }
@@ -316,49 +301,10 @@ export class StandIn implements Telling {
     return among[this.player.choose(among.length)]!
   }
 
-  async darkness() {
-    this.guess()
-    this.happened("placedPeople")
-  }
+  async relive() {}
 
   async suspect() {
     this.flags = suspecting(this.flags, this.player.choose(SUSPECTS.length))
-  }
-
-  async testimony(
-    title: string,
-    statements: Statement[],
-    hits: Hit[],
-    options: {
-      hint: () => Promise<void>
-      lost: () => Promise<void>
-      need?: number
-    },
-  ) {
-    const lies = hits.filter((hit) => hit.final)
-    for (const { evidence } of lies) this.remember(evidence)
-    if (hits.some(({ at }) => !statements[at]))
-      throw new Error(`${title} contradicts something nobody says`)
-    for (const { more, text, who } of statements) {
-      await this.say(who, text, "", "keeper")
-      this.talk.answer()
-      for (const said of more) await this.say(said.who, said.text, "")
-    }
-    const shown = (hit: Hit) => hit.evidence.find((id) => this.has(id))
-    for (const hit of hits)
-      if (!hit.final && shown(hit) && this.player.errs())
-        await hit.run(shown(hit))
-    if (this.player.errs()) await options.hint()
-    if (!this.player.wins()) {
-      this.happened("lostTestimony")
-      await options.lost()
-      return false
-    }
-    // Any of them can be proved first, where it does not take them all.
-    const start = this.player.choose(lies.length)
-    const order = [...lies.slice(start), ...lies.slice(0, start)]
-    for (const hit of order.slice(0, options.need)) await hit.run(shown(hit))
-    return true
   }
 
   async film(shots: Shot[]) {

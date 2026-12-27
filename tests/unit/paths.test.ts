@@ -54,9 +54,9 @@ describe("paths through the night", () => {
   })
 
   it("wins back a little trust at dawn, but not all of it", () => {
-    const twice = ["lostTestimony", "lostTestimony"] as const
+    const twice = ["caughtOutside", "caughtOutside"] as const
     expect(ending(night(...twice, "wonTheDawn"))).toBe("all")
-    expect(ending(night(...twice, "lostTestimony", "wonTheDawn"))).toBe("three")
+    expect(ending(night(...twice, "caughtOutside", "wonTheDawn"))).toBe("three")
   })
 
   it("makes every third wrong guess cost some trust", () => {
@@ -73,7 +73,7 @@ describe("paths through the night", () => {
 
   it("survives a doubted keeper only with Agda", () => {
     expect(
-      ending(night("tookElseMarieIn", "lostTestimony", "lostTestimony")),
+      ending(night("tookElseMarieIn", "caughtOutside", "caughtOutside")),
     ).toBe("accident")
   })
 
@@ -112,16 +112,16 @@ describe("paths through the night", () => {
   it("adds up the doubt over the night", () => {
     const kullberg = (...what: Happening[]) => standing(night(...what)).kullberg
     expect(kullberg("caughtOutside")).toBe(true)
-    expect(kullberg("caughtOutside", "lostTestimony")).toBe(false)
+    expect(kullberg("caughtOutside", "caughtOutside")).toBe(false)
     expect(
-      kullberg("caughtOutside", "viviBelievesElseMarie", "lostTestimony"),
+      kullberg("caughtOutside", "viviBelievesElseMarie", "caughtOutside"),
     ).toBe(true)
-    expect(kullberg("viviBelievesElseMarie", "lostTestimony")).toBe(true)
-    expect(kullberg("tookElseMarieIn", "lostTestimony", "freedElseMarie")).toBe(
+    expect(kullberg("viviBelievesElseMarie", "caughtOutside")).toBe(true)
+    expect(kullberg("tookElseMarieIn", "caughtOutside", "freedElseMarie")).toBe(
       false,
     )
     expect(
-      night("lostTestimony", "lostTestimony", "lostTestimony", "lostTheDawn")
+      night("caughtOutside", "caughtOutside", "caughtOutside", "lostTheDawn")
         .doubt,
     ).toBe(3)
   })

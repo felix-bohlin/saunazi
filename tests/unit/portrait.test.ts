@@ -94,7 +94,6 @@ describe("the face beside a line", () => {
   it("keeps still for those who want it to", () => {
     const { portrait, run } = sit(true)
     portrait.show("kullberg", "scared")
-    portrait.shivers = true
     const seen = run(8, () => portrait.say("aaa"))
     expect(new Set(seen.map((each) => JSON.stringify(each))).size).toBe(1)
     expect(seen[0]).toEqual({ feeling: "scared", shape: "rest", x: 0, y: 0 })

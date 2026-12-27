@@ -32,7 +32,7 @@ The game is written in Swedish first, and then translated to English.
 - The society ledger is _loggboken_. Never "liggaren", which few players know.
 - The key board is _nyckelskåpet_.
 - Write whole sentences the way Swedes talk. Avoid clipped English-style fragments ("Badmästare. Ett ord."), and rewrite the sentence instead of swapping single words.
-- The testimony button is "Det stämmer inte!".
+- The button that points out a place that does not fit is "Det stämmer inte!".
 
 In English:
 
@@ -349,8 +349,8 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 
 1. **Make the player love Tommy first.** The evening before the murder is short, and most of it is his. He's the warm constant, and he's the only one who sees you.
 2. **Play fair.** Every clue appears before it's needed, and the player can always make the deduction a beat before the keeper says it. The game never hides anything the keeper knows.
-3. **Let the player do the deducing.** Every reveal needs the player to put two things together. The game confirms; it doesn't tell.
-4. **One thing at a time.** Each hour has one question and one answer (carried over from the plunge prototype).
+3. **Let the player do the deducing.** Every reveal is something the player answers first. The game confirms; it doesn't tell.
+4. **One thing at a time, and nothing to keep in your head.** Each hour has one question. What the player needs for it is on the screen while they answer, and everyone's place in the dark is on one picture.
 5. **A laugh before the knife.** Every gut punch comes right after a joke.
 
 - **Timed by hand.** The biggest lines have marks for a silence (‖) and for being said slowly (~), in both languages. See `src/delivery.ts`. Keep them few.
@@ -371,14 +371,13 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 - **Radiotjänst on the radio through the night.** It marks the time and brings in the world outside: the cold front, the bridge, a ship stuck in the ice.
 - **The seating chart.** Everyone comes back to the benches every hour. Who sits next to whom, and who won't, shows alliances and fear without a word.
 - **Heat is pressure:**
-  - Throwing water raises everyone's stress, and tells come out: sweat, Kallfors's word order, Pertti actually talking.
-  - Too hot, and a witness storms out and won't answer this hour, or you faint and lose time before dawn.
+  - Throwing water raises everyone's stress, and tells come out: Kallfors's word order, Pertti actually talking.
 - **Asking before you throw grows over the story:**
   - It starts as manners.
   - Around round 5 it becomes a code.
   - After that it's your tool: the answers to "Får jag kasta på?" show who is on which side.
   - At dawn it's the room's verdict.
-- **Reading bodies the way Holmes reads people.** Tap a person to observe them. Each observation becomes a memory card, and combining two makes a deduction. For example, the left cheek scar plus "a sledding accident" gives "a fencing scar: he lied".
+- **Reading bodies the way Holmes reads people.** Tap a person to observe them. Each observation goes into the notebook, and some are asked about later. For example, the left cheek scar plus "a sledding accident" gives "a fencing scar: he lied".
 - **Your pockets.** You're the only one who can carry evidence: the poems, the ledger page, the krona. Every tip you've ever taken is in there with them.
 - **The dark fifteen minutes.** The black timeline that lights up as you solve it. It's both the evidence board and a picture of everything you didn't see.
 - **Pertti's word count,** shown on screen as a running gag. The keeper explains it when he arrives, and it is only shown while he speaks.
@@ -404,10 +403,10 @@ Kallfors is the killer on every path, so the clues stay fair. What branches is w
 | 03:00, Agda       | Keep her secret           | Nothing is lost.                                                                                                                                                                                |
 |                   | Name her as Eisvogel      | Kallfors has what he came for. Agda, Pertti and Vivi stop trusting you.                                                                                                                         |
 
-- **Doubt:** a testimony allows three wrong objections. The third ends it, adds doubt, and someone else brings out what you missed, so the night always moves on. At two doubt when the police come, Kullberg stays silent.
-- **Losing at dawn:** the last testimony is the one that decides. A keeper who can't prove that Kallfors lied has given the bench nothing to stand on: nobody answers, and Kallfors walks free, whoever was willing before. Agda is gone before the police arrive.
-- **Wrong guesses:** every third wrong guess in a deduction over the whole night adds doubt. Thinking it over never does.
-- **Winning at dawn:** proving that Kallfors lied takes one doubt away. The end card lets the player go back to that testimony.
+- **Doubt:** only what the keeper chooses to do adds doubt, except at three ladles. At two doubt when the police come, Kullberg stays silent.
+- **Losing at dawn:** at three ladles, a keeper who holds up three wrong things against Kallfors has given the bench nothing to stand on: nobody answers, and he walks free, whoever was willing before. Agda is gone before the police arrive. At one and two ladles nobody can lose it by guessing.
+- **Wrong guesses:** cost nothing at one and two ladles. At three, every third wrong guess over the whole night adds doubt. Thinking it over never does.
+- **Winning at dawn:** proving that Kallfors lied takes one doubt away. The end card lets a player who lost go back and try again.
 - **Three voices:** dawn needs three people to say "kasta på", like the three ladles.
 - **Who is on the keeper's side:** the player is told all of the above. At 23:00 the keeper thinks that the police won't listen to a keeper on their own, and that three of the others must say what they say. From then on the apron begins with "Vem står på min sida?": the four faces, how many of them the keeper has, and, when it is opened, what the keeper has seen of each. It says who would speak up if the dawn is won, so Kullberg is counted until three doubt. He is "not quite sure" at one, wavers at two and is lost at three. Vivi and Pertti under a threat are counted, with a mark that says they have to.
 - **When someone changes their mind:** a notice comes up with their face and a few words, when the scene that changed it is over. It waits for a clue or a tip to be read first.
@@ -436,8 +435,7 @@ The whole night is playable on the index page.
   - `dawn.ts`: dawn and the epilogue
   - `notebook.ts`: every entry the player can learn
   - `paths.ts`: the crossroads, who stands with you, and the endings
-  - `testimony.ts`, `deduction.ts`, `lineup.ts`, `hands.ts` and `timeline.ts`: the rules of each puzzle, without the screen
-  - `heat.ts`: how hot it is in a testimony
+  - `lineup.ts` and `timeline.ts`: who can be picked out, and what is played back of the dark, without the screen
   - `places.ts`: who was where in the dark, on one picture
   - `help.ts` and `level.ts`: how much help there is, and what the ladles change
   - `thursday.ts`: what the dawn choices led to, a week later
@@ -447,21 +445,21 @@ The whole night is playable on the index page.
   - `art.ts`: the closeups
   - `unveiled.ts`: Kallfors as large as the screen, for when he turns out to be von Kaltfuß
 - **Listening in the dark.** During the drill the keeper listens by dragging through the dark. Every sound a puzzle needs comes through wherever they listen. Three times something faint sounds as well: whispers in the sauna, a sneeze under the floor or paper in a locker, oars far out or Tommy saying he is a bookkeeper. Of those that sound together, only one can be caught. They can contradict a testimony but are never needed.
-- **The notebook ("förklädet")** holds items, notes, deductions and the sounds from the dark. Entries arrive as toasts. Each has a short title, and a tap shows the rest. They are sorted under open questions such as "Vad hände vid stegen?", one open at a time. Deductions come first, and the clues that a deduction has used up are put away under "Avklarat".
-- **Planting:** every clue a later deduction or cross-examination needs is planted on the prologue's main path, not only behind optional taps. What is about the others comes in the memories after the body is found, so nothing before that may need it. In the prologue, facts from dialogue go into the notebook quietly; only things you're handed and things you choose to look at get a toast. If a clue is ever missing, the keeper remembers it ("Du minns: …") so the game can't get stuck.
+- **The apron ("förklädet")** opens on the picture of who was where, and who is on the keeper's side. Under "Allt i förklädet" is the notebook, with every item, note and sound from the dark, sorted under open questions such as "Vad hände vid stegen?". It is there for those who want it, and nothing in the night needs it.
+- **Planting:** every clue a later question needs is planted on the prologue's main path, not only behind optional taps. What is about the others comes in the memories after the body is found, so nothing before that may need it. In the prologue, facts from dialogue go into the notebook quietly; only things you're handed and things you choose to look at get a toast. If a clue is ever missing, the keeper remembers it ("Du minns: …") so the game can't get stuck.
 - **Pacing:** no more than about eight lines, or 45 seconds of reading, in a row without something to do. Chapter VI is a hub of four places in any order, then the deck.
-- **Cross-examination:** a testimony loops statement by statement. "Det stämmer inte!" opens the notebook to pick what contradicts it. A hit that breaks the testimony gets the "NU LJUGER DU!" cut-in. A miss gets a rebuff in the witness's own way of speaking (`REBUFFS` in `story.ts`) and then a hint that names more each time; the third miss ends the testimony (see The branches). A guess that makes sense is never a miss: it gets an answer of its own, or the keeper says that it fits something else better. A lie told in several statements can be caught at any of them.
-- **Deductions:** most ask for two entries that belong together, and a matching pair gives a new deduction. The rest are asked in the way that fits the question: point out a person, set the hands of a clock or place people in the dark.
+- **Who was where:** the picture is the one puzzle that runs through the whole night. It shows the pontoon, who says they were where (dashed), who the keeper knows was there (whole), who was lying (crossed out) and what was heard at each place. Each hour asks for one place on it, and the answer changes the picture: at 23:00 that someone stood at the ladder with Tommy, at midnight that two were in the sauna, at 01:00 where Kullberg really was, at 02:00 that Kallfors was not where he says, at 03:00 where Agda stood, and at 05:00 where the keeper was. `LEARNT` in `places.ts` has what is known as each hour begins. A wrong place is worth asking about and gets an answer of its own.
+- **Small questions:** between them the keeper asks themselves something with two or three answers in plain words, or picks out a person. What the answer rests on has just been said and is still on the screen. A wrong answer says why it is wrong, and is gone after that.
 - **Motives:** everyone but Agda has a reason to want Tommy gone, planted in the memories before chapter I: he counted Pertti's throws, asked Kullberg about 500 kronor and frightened Vivi. Agda has left prints at the ladder. At 23:00 the keeper says whom they suspect.
-- **Help:** "Tänk efter" is there in every cross-examination and deduction. The first press gives a hint, the second points out the false statement and leaves a handful of entries to pick from, and the third picks the right ones. It never counts as a miss and never adds doubt. It lights up after two misses.
+- **Help:** first a hint, then the place itself. "Tänk efter" gives the next one at once, and never adds doubt.
+- **Dawn:** Kallfors lies five times, and the keeper has five things from the night, one for each lie. The player picks what speaks against him. A hit gets the "NU LJUGER DU!" cut-in; what has nothing to do with it is laughed off.
 - **Difficulty:** one, two or three ladles, chosen on the title screen or in the menu, also in the middle of a night. The story, the clues and the endings are the same.
-  - **One:** only a handful of entries to pick from, with the hint shown. Once everyone has been heard, the liar sweats. Wrong guesses cost nothing.
-  - **Two**, unless the player says otherwise: the whole notebook. Each wrong guess gives more help and what was right stays picked, but three misses still end a testimony.
-  - **Three:** the whole notebook, and help only for those who ask.
-- **Who was where:** at midnight everyone says where they were, and it all shows on one picture of the pontoon with what the keeper heard at each place. The player taps the place that does not fit. A wrong place is worth asking about and costs nothing, a hint comes after one try and the place itself after two. This is on trial in chapter II only.
-- **Heat:** in some testimonies the keeper can throw a little water or a lot. At three they sweat when they lie; at four they all go out to cool off, which counts as a wrong objection. It cools each time the statements start over. In chapter II, heat is what makes Pertti talk and drives Kallfors out; at dawn it cracks him.
-- **Back in the dark:** three times the keeper goes through the sounds from the drill and places people: once Kullberg has told what he knows, on the ice with Agda, and before dawn. The last to be placed is the keeper, and then the whole of it is played back.
-- **Music:** quiet at night, and tighter in a testimony the closer it is to being lost. The poem, the ice and what comes after have themes of their own. It can be turned off in the menu. Under it, and with the sound, the stove crackles and the wind blows.
+  - **One:** the hint is there from the start, and the place itself after one wrong try. Wrong guesses cost nothing.
+  - **Two**, unless the player says otherwise: a hint after one wrong try and the place itself after two. Wrong guesses cost nothing.
+  - **Three:** help only for those who ask, and wrong guesses cost something.
+- **Heat:** in chapter II, heat is what makes Pertti talk and drives Kallfors out. At dawn it cracks him.
+- **Back in the dark:** before dawn, once the keeper knows where everyone was, the fifteen minutes are played back with all of them in it.
+- **Music:** quiet at night, and tighter for each lie at dawn. The poem, the ice and what comes after have themes of their own. It can be turned off in the menu. Under it, and with the sound, the stove crackles and the wind blows.
   - **After the murder:** from the moment the city's lights come back at 21:45 the music is uneasy. The strings hold notes that do not go together, a double bass beats like a heart, and Tommy's tune has one note wrong and stops before its end. It goes on while Tommy is looked for and found, and the night's own music comes back with chapter I.
   - **The band:** the music is played from recordings of instruments, one note at a time (`src/audio/band`, made by `scripts/band.ts`). Tommy's tune is an upright piano. Each of the six has an instrument of their own: a glockenspiel for Agda, a fiddle for Else-Marie, a trombone for Kallfors, a bassoon for Kullberg, a psaltery for Pertti (the nearest there is to a kantele) and a muted trumpet for Vivi. Until the recordings have arrived, and where a browser cannot read them, a synth makes every note.
   - **The hall:** the band plays in a hall of its own, larger than anywhere in the story. Each of them has a seat, a little to one side and so far back: the piano and the bass in front, the strings and what is bowed furthest away. The strings hold whole chords, and each of the three moves as little as it can from one bar to the next. Tunes are played a hair after the beat and never twice as loud, they let go in the last of their four bars, and that bar slows a little towards its end. A pulse is kept all but on the beat.

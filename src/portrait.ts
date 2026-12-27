@@ -42,7 +42,6 @@ const ENTRANCES: Partial<Record<Feeling, readonly [number, number][]>> = {
 }
 /** Seconds that each step of it lasts, and each half of a shiver. */
 const STEP = 0.08
-const SHIVER = 0.25
 
 const PLACE = [0, 0] as const
 
@@ -51,8 +50,6 @@ const PLACE = [0, 0] as const
  * blinks while it waits for an answer.
  */
 export class Portrait {
-  /** Whether they shake for as long as the line is up. */
-  shivers = false
   private at: readonly [number, number] = PLACE
   private feeling: Feeling = "calm"
   /** Seconds since they came to feel like this. */
@@ -143,7 +140,7 @@ export class Portrait {
   private place(): readonly [number, number] {
     const step = ENTRANCES[this.feeling]?.[Math.floor(this.felt / STEP)]
     if (step) return step
-    return this.shivers && this.felt % (2 * SHIVER) < SHIVER ? [-1, 0] : PLACE
+    return PLACE
   }
 
   private take(shape: Shape) {

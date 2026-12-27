@@ -2,11 +2,63 @@ import { introduced } from "./namesake.ts"
 import { clogs, deckWindow, ledger, scarf } from "./art.ts"
 import { BENCH, elseMarieLocked, enough, forced, onMySide } from "./paths.ts"
 import { give, HATCH_X, overIce, throughHatch, throwCode } from "./moments.ts"
+import { knownAt } from "./places.ts"
 import { SPOT } from "./scenery.ts"
 import { floor, lower, openChapter, stage, upper, type Ctx } from "./stage.ts"
 
+/** Else-Marie says that she heard no voices, right under where they were. */
+const underneath = async ({ story }: Ctx) => {
+  for (;;) {
+    const at = await story.where(
+      "Var pratade någon, så nära att hon måste ha hört det?",
+      {
+        answer: "ladder",
+        points: "Det var där",
+        hint: "Hon låg precis under stegen. Vem var det som ropade på dig därifrån?",
+      },
+    )
+    if (at === "ladder") break
+    if (at === "deck") {
+      await story.say(
+        "elseMarie",
+        "Träskor. Tunga. Lugna. Skal jeg si det en gang till?",
+        "stern",
+      )
+      continue
+    }
+    await story.thought(
+      {
+        lockers:
+          "Där var Kullberg, och han smög. Det är inte honom jag vill veta något om.",
+        sauna: "Dit är det för långt. Och där inne pratade de med vatten.",
+        woodshed: "Där stod jag, och jag pratar inte med mig själv.",
+      }[at],
+    )
+  }
+}
+
+/** Kullberg was alone in the changing room, so someone else was not there. */
+const empty = async ({ story }: Ctx) => {
+  for (;;) {
+    const at = await story.where("Vilken plats stämmer inte längre?", {
+      answer: "lockers",
+      hint: "Kullberg var ensam i omklädningsrummet. Vem mer säger att han satt där?",
+    })
+    if (at === "lockers") break
+    await story.thought(
+      {
+        deck: "Agda säger att hon satt där, och det är det ingen som har sagt emot.",
+        ladder: "Vem som stod där med Tommy vet jag fortfarande inte.",
+        sauna: "Där satt Pertti och Vivi. Det har de erkänt båda två.",
+        woodshed: "Där stod jag, och under golvet låg Else-Marie.",
+      }[at],
+    )
+  }
+}
+
 export const ch4 = async (ctx: Ctx) => {
   const { scene, story } = ctx
+  const places = knownAt("ch4")
   await openChapter(ctx, "ch4", {
     people: {
       agda: { ...upper(0), hold: "knitting" },
@@ -15,6 +67,7 @@ export const ch4 = async (ctx: Ctx) => {
       vivi: upper(4),
     },
   })
+  story.places(places)
   await story.radio(
     "Det här är Radiotjänst. Vid Skeppsholmen är det arton minusgrader, och alla som kan uppmanas att stanna inne.",
   )
@@ -102,247 +155,47 @@ export const ch4 = async (ctx: Ctx) => {
   await story.thought(
     "Utrymmet där nere ligger precis under stegen. Om någon har hört vad som hände så är det hon.",
   )
-  await story.testimony(
-    "Under däcket",
-    [
-      {
-        again: "Ingenting. Jeg såg ingenting. Det har jeg sagt.",
-        feeling: "stern",
-        more: [
-          {
-            feeling: ["tired", "doubtful"],
-            text: "Det er mørkt under et däck, badmästarn. Også uten övning.",
-            who: "elseMarie",
-          },
-        ],
-        text: "Jeg låg under däcket hele kvällen. Jeg såg ingenting.",
-        who: "elseMarie",
-      },
-      {
-        again: "Träskor. Tunga. Lugna. Skal jeg si det en gang till?",
-        feeling: "stern",
-        more: [
-          {
-            feeling: "thoughtful",
-            text: "Som en mann som har bestemt seg.",
-            who: "elseMarie",
-          },
-        ],
-        text: "Jeg hørte träskor på däcket. Tunga. Lugna.",
-        who: "elseMarie",
-      },
-      {
-        again: "Svanen er sint. Den er alltid sint.",
-        feeling: "tired",
-        more: [
-          {
-            feeling: "tired",
-            text: "Hver gang jeg skal sove väser den.",
-            who: "elseMarie",
-          },
-          {
-            feeling: "angry",
-            text: "Den har bitit mig i handduken!",
-            who: "kullberg",
-          },
-        ],
-        text: "Svanen väste. Den väser mot alle.",
-        who: "elseMarie",
-      },
-      {
-        again: "Bare isen. Spør om noe annet.",
-        feeling: "calm",
-        more: [
-          {
-            feeling: ["stern", "uneasy"],
-            text: "Isen knäpper. Den sier ikke ord.",
-            who: "elseMarie",
-          },
-        ],
-        text: "Jeg hørte ingen röster. Bare isen.",
-        who: "elseMarie",
-      },
-    ],
-    [
-      {
-        at: 0,
-        evidence: ["d2138"],
-        run: async () => {
-          await story.say(
-            "keeper",
-            "Du låg med fjärden framför dig. Jag såg ett blått ljus där ute. Det gjorde väl du också?",
-            ["thoughtful", "thoughtful", "doubtful"],
-          )
-          await story.say(
-            "elseMarie",
-            "Jeg såg et ljus. Det var ikke mitt ljus. Spør ikke mer om ljuset.",
-            ["uneasy", "uneasy", "stern"],
-          )
-        },
-      },
-      {
-        at: 0,
-        evidence: ["faintSneeze"],
-        run: async () => {
-          await story.say(
-            "keeper",
-            "Någon nös under golvet i vedboden. Det måste ha varit du. Och kunde jag höra dig, så kunde du höra oss.",
-            ["thoughtful", "thoughtful", "stern"],
-          )
-          await story.say(
-            "elseMarie",
-            "Det er kaldt der nede. Greit. Da får du høre hva jeg hørte.",
-            ["surprised", "tired", "stern"],
-          )
-        },
-      },
-      {
-        at: 0,
-        evidence: ["sawFolding"],
-        run: async () => {
-          await story.say(
-            "keeper",
-            "Jag såg någon stå vid stegen. Du låg ju precis under.",
-            ["thoughtful", "doubtful"],
-          )
-          await story.say(
-            "elseMarie",
-            "Jeg låg med et helt däck over ansiktet. Jeg såg plankor, badmästarn.",
-            ["tired", "stern"],
-          )
-        },
-      },
-      {
-        at: 2,
-        evidence: ["gundeClogs"],
-        run: async () => {
-          await story.say(
-            "keeper",
-            "Gunde avskyr alla, men allra mest avskyr han träskor.",
-            "thoughtful",
-          )
-          await story.say(
-            "elseMarie",
-            "Da väste den mot träskorna. Ja. Det stemmer.",
-            ["surprised", "thoughtful", "stern"],
-          )
-        },
-      },
-      {
-        at: 3,
-        evidence: ["faintOars"],
-        run: async () => {
-          await story.say(
-            "keeper",
-            "Jag hörde mer än isen. Det var någon som rodde.",
-            ["thoughtful", "doubtful"],
-          )
-          await story.say(
-            "elseMarie",
-            "Jeg hørte ingen båt. Og spør ikke mer om båten.",
-            ["uneasy", "stern"],
-          )
-        },
-      },
-      {
-        at: 3,
-        evidence: [
-          "d2137",
-          "d2133",
-          "faintBookkeeper",
-          "faintWhisper",
-          "d2140",
-          "d2141",
-        ],
-        final: true,
-        hint: "Else-Marie säger att hon inte hörde några röster. Men jag hörde ju själv något borta vid stegen.",
-        run: async (shown) => {
-          await story.say(
-            "keeper",
-            shown === "d2137" || shown === "faintBookkeeper"
-              ? "Jag hörde att några pratade vid stegen. Du låg ju mycket närmare än jag."
-              : "Jag hörde röster här ute när det var mörkt, ända bort till vedboden. Då måste du också ha hört dem.",
-            "stern",
-          )
-          await story.wait(700)
-          await story.say("elseMarie", "…Ja.", "sad")
-          await story.say(
-            "elseMarie",
-            "En mann. Han pratade lågt og snällt, som til et barn. Han sa: ”Ruhig, Herr Empsson.‖ Ganz ruhig.”",
-            ["sad", "scared"],
-          )
-          await story.say("elseMarie", "~Og så‖ isen.", ["scared", "sad"])
-          story.gain("elseMarieRuhig")
-        },
-      },
-    ],
-    {
-      over: [
-        { feeling: "tired", text: "En gang till, da.", who: "elseMarie" },
-        {
-          feeling: "doubtful",
-          text: "Du hører dårlig, badmästarn.",
-          who: "elseMarie",
-        },
-        {
-          feeling: "stern",
-          text: "Det blir ikke annerledes.",
-          who: "elseMarie",
-        },
-      ],
-      hint: () =>
-        story.thought(
-          "Vad hörde jag själv vid stegen när det var mörkt? Det finns i förklädet.",
-        ),
-      lost: async () => {
-        await story.say(
-          "elseMarie",
-          "Du spør om allt, utom det du er rädd for. Greit. Jeg hørte en mann.",
-          ["doubtful", "tired", "uneasy"],
-        )
-        await story.say(
-          "elseMarie",
-          "Han pratade lågt og snällt, som til et barn. ”Ruhig, Herr Empsson. Ganz ruhig.” Og så isen.",
-          ["sad", "scared", "scared", "sad"],
-        )
-        story.gain("elseMarieRuhig")
-      },
-    },
+  places.settle("elseMarie", "woodshed")
+  places.note("woodshed", "Else-Marie låg under golvet.")
+  await story.say(
+    "elseMarie",
+    "Jeg låg under däcket hele kvällen. Jeg såg ingenting.",
+    "stern",
   )
-  await story.deduce(
-    "Vad vet jag säkert om mannen vid stegen? Välj två ledtrådar.",
-    "elseMarieRuhig",
-    [
-      "printsClogs",
-      "bareTommy",
-      "printsTwo",
-      "cameBack",
-      "sawFolding",
-      "glasses",
-      "viviHeard",
-      "d2133",
-      "d2134",
-      "d2137",
-      "d2142",
-      "faintBookkeeper",
-    ],
-    "germanKiller",
-    "En ledtråd ska säga vad som sades vid stegen. Den andra ska säga att Tommy inte var ensam där.",
-    {
-      d2135:
-        "Gunde väser åt träskor, så det säger något om vem som gick förbi. Men en svan är inget vittne. Finns det något som säger det rakt ut?",
-      gundeClogs:
-        "Gunde väser åt träskor, så det säger något om vem som gick förbi. Men en svan är inget vittne. Finns det något som säger det rakt ut?",
-      heardDoor:
-        "Då var Kallfors ute på däcket. Men det bevisar inte att det var han som stod vid stegen. Vad vet jag säkert om den som var där med Tommy?",
-      kallforsAsks:
-        "”Att ni alltid samma sak svarar.” Så lägger man orden på tyska. Men det bevisar inte vem som stod vid stegen. Vad vet jag säkert om den som var där med Tommy?",
-      kullbergTowel:
-        "En handduk från Berlin räcker inte för att man ska tala tyska. Vad vet jag säkert om den som var där med Tommy?",
-      kallforsWords:
-        "”Varmt det är i kväll.” Så säger man på tyska. Men det bevisar inte vem som stod vid stegen. Vad vet jag säkert om den som var där med Tommy?",
-    },
+  await story.say(
+    "elseMarie",
+    "Jeg hørte träskor på däcket. Tunga. Lugna.",
+    "stern",
   )
+  await story.say("elseMarie", "Svanen väste. Den väser mot alle.", "tired")
+  await story.say("elseMarie", "Jeg hørte ingen röster. Bare isen.", "calm")
+  await underneath(ctx)
+  await story.say(
+    "keeper",
+    "Jag hörde att några pratade vid stegen. Du låg ju mycket närmare än jag.",
+    "stern",
+  )
+  await story.wait(700)
+  await story.say("elseMarie", "…Ja.", "sad")
+  await story.say(
+    "elseMarie",
+    "En mann. Han pratade lågt og snällt, som til et barn. Han sa: ”Ruhig, Herr Empsson.‖ Ganz ruhig.”",
+    ["sad", "scared"],
+  )
+  await story.say("elseMarie", "~Og så‖ isen.", ["scared", "sad"])
+  story.gain("elseMarieRuhig")
+  places.note("ladder", "En man sa: ”Ruhig, Herr Empsson.”")
+  await story.answer("Vad vet du om mannen vid stegen?", "germanKiller", [
+    {
+      text: "Han är norrman",
+      why: "Så säger man inte på norska. Det borde Else-Marie veta.",
+    },
+    { text: "Han talar tyska" },
+    {
+      text: "Han är snäll",
+      why: "Han lät snäll. Sedan sprack isen.",
+    },
+  ])
   await story.say(
     "kullberg",
     "Tyska. Herregud. Då är… då är det ju mitt fel.",
@@ -406,10 +259,12 @@ export const ch4 = async (ctx: Ctx) => {
   await story.thought(
     "Nu börjar jag förstå vad det var jag hörde. Pertti och Vivi satt i bastun. Kullberg stod vid skåpen.",
   )
-  await story.darkness(1)
+  await empty(ctx)
+  places.lies("kallfors")
   story.gain("notInRoom", true)
-  await story.thought(
-    "Kallfors säger att han satt i omklädningsrummet. Men där var bara Kullberg kvar. Kallfors ljuger.",
+  await story.wherever(
+    "Kallfors satt inte där han säger att han satt.",
+    "lockers",
   )
   story.sound("click", 0.4)
   await story.narrate(
@@ -574,8 +429,31 @@ export const ch4 = async (ctx: Ctx) => {
   scene.focus(null)
 }
 
+/** Agda has never said what she did where she sat. */
+const blueLight = async ({ story }: Ctx) => {
+  for (;;) {
+    const at = await story.where("Var stod Agda med sin blå lampa?", {
+      answer: "deck",
+      points: "Det var där",
+      hint: "Klockan 21:38 lyste det blått någonstans.",
+    })
+    if (at === "deck") break
+    await story.thought(
+      {
+        ladder:
+          "Där stod mannen i träskor, och honom gick hon inte i närheten av.",
+        lockers: "Där var Kullberg, och han såg aldrig något ljus.",
+        sauna: "Där satt Pertti och Vivi, i kolmörkret.",
+        woodshed:
+          "Klockan 21:40 stod hon utanför min dörr. Men var stod hon innan dess?",
+      }[at],
+    )
+  }
+}
+
 export const ch5 = async (ctx: Ctx) => {
   const { scene, story } = ctx
+  const places = knownAt("ch5")
   await openChapter(ctx, "ch5", {
     people: {
       agda: { ...upper(0), hold: "knitting" },
@@ -585,6 +463,7 @@ export const ch5 = async (ctx: Ctx) => {
       vivi: upper(4),
     },
   })
+  story.places(places)
   story.observe = {
     agda: [
       {
@@ -604,12 +483,20 @@ export const ch5 = async (ctx: Ctx) => {
   await story.thought(
     "Mannen vid stegen letade efter Eisvogel, en stammis som svarar något om tre skopor. Och det var Tommy han tog.",
   )
-  await story.deduce(
-    "Varför trodde mannen att Tommy var Eisvogel? Välj två ledtrådar.",
-    "kullbergTip",
-    ["kallforsAsks", "agdaRule"],
+  await story.answer(
+    "Varför trodde mannen att Tommy var Eisvogel?",
     "countersign",
-    "Vem frågar ”Får jag kasta på?” varje torsdag, och vad brukar Tommy svara?",
+    [
+      {
+        text: "För att han hade glasögon",
+        why: "Då hade halva Stockholm legat i vaken.",
+      },
+      {
+        text: "För att han skrev dikter",
+        why: "Det visste bara Vivi. Och Kullberg, men han fattade inte vad det var.",
+      },
+      { text: "För att han alltid svarade ”tre skopor, inte fler”" },
+    ],
   )
   await story.thought(
     "Tommy har fått kodfrågan hundra gånger och svarat rätt varje gång, utan att veta om det. Men någon måste ha hittat på koden.",
@@ -691,13 +578,18 @@ export const ch5 = async (ctx: Ctx) => {
     "Agda tar upp stickningen igen, som om ingenting hade hänt. En rät, fyra aviga.",
   )
   scene.hold("agda", "knitting")
-  await story.deduce(
-    "Vad är det Agda stickar? Välj två ledtrådar.",
-    "agdaScarf",
-    ["perttiVivi", "perttiCounts"],
-    "scarfSigns",
-    "Mönstret består av två sorters maskor. Vem mer här håller reda på två sorter?",
-  )
+  story.gain("agdaScarf", true)
+  await story.answer("Vad är det Agda stickar?", "scarfSigns", [
+    {
+      text: "Bara en halsduk",
+      why: "Varför räknar hon maskorna så noga, då? En rät, fyra aviga, om och om igen.",
+    },
+    { text: "Ett meddelande" },
+    {
+      text: "Något varmt till Gunde",
+      why: "Han har fjädrar. Och han skulle bara bita sönder den.",
+    },
+  ])
   await story.closeup(
     scarf(0),
     "De räta maskorna är korta och de aviga är långa.",
@@ -762,23 +654,17 @@ export const ch5 = async (ctx: Ctx) => {
     "Nå, lilla vän. Säg vad du tror om mig. Har du rätt ska jag inte neka.",
     ["sly", "calm"],
   )
-  await story.deduce(
-    "Vem är Eisvogel? Välj två ledtrådar.",
-    "countersign",
-    ["agdaCode", "scarfMorse"],
-    "eisvogel",
-    "Mannen vid stegen letade efter den som brukar få frågan och ge svaret. Vems fråga och svar var det från början?",
+  await story.answer("Vad tror du om Agda?", "eisvogel", [
     {
-      agdaAge:
-        "Hon har en ny ålder åt var och en som frågar. Det är konstigt, men det säger inte vem mannen letade efter.",
-      agdaIce:
-        "Hon håller ögonen på isen. Det visar att hon väntar på någon, men inte vem mannen letade efter.",
-      agdaPrints:
-        "Hon var vid stegen före åtta. Det visar att hon har ärenden där, men inte vem mannen letade efter.",
-      agdaRope:
-        "Hon har dragit en båt i natt. Det visar vad hon gör, men inte vem mannen letade efter.",
+      text: "Det var hon som dödade Tommy",
+      why: "Den som gick med Tommy hade stora träskor. Agdas fotspår är mindre än min hand.",
     },
-  )
+    {
+      text: "Hon är åttioett år",
+      why: "Det säger hon till mig. Till Kullberg säger hon sextioåtta.",
+    },
+    { text: "Hon är Eisvogel" },
+  ])
   await story.say(
     "keeper",
     "Det var dig han letade efter vid stegen. Det är du som är Eisvogel.",
@@ -823,7 +709,8 @@ export const ch5 = async (ctx: Ctx) => {
     "Men du hörde mer i mörkret än du har sagt till någon. Var var jag då?",
     ["thoughtful", "uneasy"],
   )
-  await story.darkness(2)
+  await blueLight(ctx)
+  places.settle("agda", "deck")
   await story.say(
     "keeper",
     "Det lyste blått här ute vid hörnet. Det var din lampa.",
@@ -835,6 +722,10 @@ export const ch5 = async (ctx: Ctx) => {
     ["thoughtful", "uneasy", "sad"],
   )
   story.gain("agdaSaw")
+  places.note(
+    "deck",
+    "Agda såg två personer gå mot stegen. Den ena hade träskor.",
+  )
   await story.say(
     "keeper",
     "Det är bara någon som tar sig ett dopp, lilla vän. Det var du som sa det.",
@@ -947,8 +838,33 @@ export const ch5 = async (ctx: Ctx) => {
   scene.remove("kallfors")
 }
 
+/** The last one without a face. Everyone else has a place already. */
+const stranger = async ({ story }: Ctx) => {
+  const left: ("agda" | "kallfors" | "kullberg" | "pertti" | "vivi")[] = [
+    "agda",
+    "kallfors",
+    "kullberg",
+    "pertti",
+    "vivi",
+  ]
+  for (;;) {
+    const who = await story.pick("Vem stod vid stegen med Tommy?", left)
+    if (who === "kallfors") return
+    left.splice(left.indexOf(who), 1)
+    await story.thought(
+      {
+        agda: "Agda stod på däcket med sin blå lampa.",
+        kullberg: "Kullberg var i omklädningsrummet och vågade inte andas.",
+        pertti: "Pertti satt i bastun och kastade på.",
+        vivi: "Vivi satt i bastun och svarade Pertti.",
+      }[who],
+    )
+  }
+}
+
 export const ch6 = async (ctx: Ctx) => {
   const { scene, story } = ctx
+  const places = knownAt("ch6")
   const { exposed } = story.flags
   /** As far from the keeper as it goes, with Vivi, if they have heard. */
   const pertti = exposed ? { ...upper(2), x: upper(2).x + 9 } : upper(2)
@@ -964,6 +880,7 @@ export const ch6 = async (ctx: Ctx) => {
       vivi: { ...upper(4), pose: forced(story.flags) ? "sit" : "doze" },
     },
   })
+  story.places(places)
   await story.radio(
     "Klockan är fem. Om en timme stängs Liljeholmsbron. Polisen är underrättad.",
     true,
@@ -1040,13 +957,18 @@ export const ch6 = async (ctx: Ctx) => {
         "”21:45. Övning genomförd. Allt i ordning.” Raden är alldeles rak, utan en enda bläckplump.",
       )
       await story.thought("Klockan 21:45. Jag minns vad jag såg klockan 21:45.")
-      await story.setHands(
-        "När skrev han den raden?",
-        "21:28",
-        "ledgerTime",
-        "ledgerEarly",
-        "Jag såg honom slå igen boken innan det blev mörkt. Det står i förklädet, under ”Vad gjorde de andra under övningen?”",
-      )
+      story.gain("ledgerTime", true)
+      await story.answer("När skrev han den raden?", "ledgerEarly", [
+        {
+          text: "Klockan 21:45",
+          why: "Då var det kolmörkt. Så rakt skriver ingen i mörkret.",
+        },
+        { text: "Innan det blev mörkt" },
+        {
+          text: "Nu i natt",
+          why: "Jag såg honom slå igen boken före övningen, och sedan dess har ingen öppnat den.",
+        },
+      ])
     }
     if (place === PLACES[2]) {
       await story.task("Titta på Kallfors", floor(lower(4).x), {
@@ -1058,13 +980,18 @@ export const ch6 = async (ctx: Ctx) => {
       await story.thought(
         "Han sa att det var en kälkolycka, innan någon ens hade frågat.",
       )
-      await story.deduce(
-        "Hur fick han ärret? Välj två ledtrådar.",
-        "kallforsScar",
-        "legationScar",
-        "fencingScar",
-        "Vilka har sådana ärr, enligt Kullberg?",
-      )
+      story.gain("kallforsScar", true)
+      await story.answer("Hur fick han ärret?", "fencingScar", [
+        {
+          text: "I en kälkolycka",
+          why: "Det är det han säger. Men en gran ritar inga raka streck.",
+        },
+        {
+          text: "När han rakade sig",
+          why: "Då måste han ha rakat sig med svärd.",
+        },
+        { text: "När han fäktades i Tyskland" },
+      ])
     }
     if (place === PLACES[3]) {
       await story.task("Sätt dig hos Kullberg", floor(lower(0).x), {
@@ -1076,10 +1003,10 @@ export const ch6 = async (ctx: Ctx) => {
         "Jag kan inte sova, badmästarn. Så fort jag blundar hör jag honom räkna pengarna. Han räknade dem två gånger, som om han inte litade på siffrorna.",
         ["tired", "scared", "uneasy"],
       )
-      await story.deduce(
-        "Vem köpte tipset av Kullberg? Välj två ledtrådar.",
-        ["kallforsCounts", "kallforsWords", "perfectEisvogel", "fencingScar"],
-        "countedGerman",
+      await story.who(
+        "Vem köpte tipset av Kullberg?",
+        ["agda", "kallfors", "pertti", "vivi"],
+        "kallfors",
         "buyer",
         "Hur räknade köparen pengarna? Har du hört någon här räkna?",
       )
@@ -1166,17 +1093,24 @@ export const ch6 = async (ctx: Ctx) => {
   await story.thought(
     "Om en timme ska jag säga det inför alla. Då får jag säga det till Gunde först: vem som var var i mörkret, från början till slut.",
   )
-  await story.darkness(3)
+  await stranger(ctx)
+  places.settle("kallfors", "ladder")
+  places.stranger = null
+  await story.wherever("Nu vet jag var alla var.", "ladder")
+  await story.relive()
   await story.narrate(
     "Gunde väser inte. Det är första gången i natt som någon har hört på dig utan att avbryta.",
   )
-  await story.deduce(
-    "Och du själv? Välj två ledtrådar.",
-    "krona",
-    "d2140",
-    "yourPart",
-    "Vad fick du betalt för? Och vad hörde du klockan 21:40?",
-    {},
+  while (
+    (await story.where("Och du själv? Var var du?", {
+      answer: "woodshed",
+      points: "Där var jag",
+      hint: "Tommy ropade på dig klockan 21:40. Var stod du då?",
+    })) !== "woodshed"
+  )
+    await story.thought("Nej. Där var jag inte, hur gärna jag än vill.")
+  story.gain("yourPart", true)
+  await story.thought(
     "Jag höll pontonen mörk för en krona,‖ och när Tommy ropade på mig‖ kom jag inte.",
   )
   await story.wait(1200)

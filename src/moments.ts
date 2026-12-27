@@ -496,14 +496,6 @@ export const caught = async (scene: LadlesScene, id: Cast) => {
   scene.unsettle(id, 5)
 }
 
-/** It stung, but it was not enough: just the habit that gives them away. */
-export const stung = (scene: LadlesScene, id: Cast) => {
-  const seated = scene.isSeated(id)
-  if (!seated && id !== "kallfors") return
-  scene.setPose(id, seated ? "caught" : "braced")
-  scene.unsettle(id, 2.4)
-}
-
 /** People look one way, or back again, but not all at the same moment. */
 export const lookAway = (
   scene: LadlesScene,

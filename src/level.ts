@@ -1,7 +1,7 @@
 /**
- * How hard the night is, in ladles. One shows the clues that matter and
- * forgives every guess, two helps those who guess wrong, and three leaves the
- * keeper alone with the whole apron.
+ * How hard the night is, in ladles. One gives a hint before anyone has
+ * guessed, two helps those who guess wrong, and three only helps those who ask
+ * and counts how often they are wrong.
  */
 export const LEVELS = [1, 2, 3] as const
 
@@ -14,7 +14,7 @@ export const OLD_LEVEL: Level = 3
 export const helps = (level: Level) => level < 3
 
 /** Whether a wrong guess costs anything. */
-export const counts = (level: Level) => level > 1
+export const counts = (level: Level) => level > 2
 
 const LEVEL = "ladles-level"
 const USUAL: Level = 2
