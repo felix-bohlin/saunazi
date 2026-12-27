@@ -867,6 +867,13 @@ test("a toast stays long enough to read, not counting time away", async ({
   await page.goto("/?from=ch1")
   await tapOn(page, "[data-done]")
   const toast = page.locator("[data-toast]")
+  await page.evaluate(() =>
+    (
+      window as unknown as {
+        ladles: { story: { toast(label: string, text: string): void } }
+      }
+    ).ladles.story.toast("Anteckning", "Grinden är låst"),
+  )
   await expect(toast).toContainText("Grinden är låst")
 
   const setHidden = (hidden: boolean) =>
@@ -2343,8 +2350,8 @@ test("looking around is taught once, when the night has begun", async ({
   await expect(dialog).toBeHidden()
   await expect(task).toContainText("När ingen pratar")
   await expect(task.locator(".icon-look")).toBeVisible()
-  await expect(toast).toHaveText(/Nytt i förklädet/, { useInnerText: true })
-  await expect(toast.locator("span")).toBeHidden()
+  // Nothing else asks for attention while it is taught.
+  await expect(toast).toBeHidden()
   await expect.poll(async () => (await sights(page)).length).toBe(1)
   const [who = ""] = await sights(page)
 
@@ -2464,16 +2471,9 @@ test("the view stays on those who talk while something is told in between", asyn
 test("the light on the deck is in the middle of those who talk", async ({
   page,
 }) => {
-  await page.goto("/?from=ch5&auto&speed=12")
-  const dark = page.locator("[data-dark]")
-  await expect(dark).toHaveAttribute("data-dark", "lamp", { timeout: 40_000 })
-  // They stay where they are, so that there is time to look.
-  await page.evaluate(() => {
-    const { story } = (
-      window as unknown as { ladles: { story: { auto: boolean } } }
-    ).ladles
-    story.auto = false
-  })
+  await page.goto("/?from=ch5")
+  await skipTo(page, '[data-text]:has-text("Säg vad du tror om mig")')
+  await expect(page.locator("[data-dark]")).toHaveAttribute("data-dark", "lamp")
   const light = () =>
     page.evaluate(() => {
       const { scene } = (
