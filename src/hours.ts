@@ -533,7 +533,10 @@ export const ch2 = async (ctx: Ctx) => {
       await story.say("kallfors", "Två skopor, inte fler.", "stern")
     } else if (way === 1 && !rude) {
       rude = true
-      await story.say("kallfors", "Man FRÅGAR först, badmästarn!", "angry")
+      // He has gone out by then if it is hot already.
+      if (heat < 3)
+        await story.say("kallfors", "Man FRÅGAR först, badmästarn!", "angry")
+      else await story.say("agda", "Man frågar först, lilla vän.", "stern")
     }
     const before = heat
     heat += await story.throwWater("steam", true)
@@ -866,7 +869,8 @@ export const ch3 = async (ctx: Ctx) => {
   )
   scene.dress("kullberg", "bare")
   scene.showTowel(lower(1))
-  void story.walk("kullberg", floor(330))
+  // The prints that are found at two go on from there.
+  void story.walk("kullberg", SPOT.ladder)
   await story.narrate(
     "Bullberg bleknar. Han reser sig och går rakt ut i kylan utan handduk.",
     "everyone",
