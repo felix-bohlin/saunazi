@@ -2757,6 +2757,11 @@ span.book-icon {
   padding: 17.6px;
 }
 
+.log-card label {
+  font-family: var(--serif);
+  line-height: 1.4;
+}
+
 .ladles-report .name-card p {
   font-size: 16px;
 }
@@ -2771,23 +2776,26 @@ span.book-icon {
 }
 
 /* Text can be selected here too, so that it can be copied by hand. */
-.log-text {
+.ladles-report .log-text {
   background: rgb(255 255 255 / 0.45);
+  border: 0;
   border-radius: 4.8px;
+  box-sizing: border-box;
+  color: inherit;
   font-family: monospace;
-  font-size: 12.8px;
+  /* An iPhone zooms in on a field with smaller text than this. */
+  font-size: 16px;
   height: min(384px, 50vh);
   height: min(384px, 50dvh);
   line-height: 1.4;
-  margin: 0;
   overflow: auto;
   overflow-wrap: anywhere;
   padding: 8px;
+  resize: none;
   touch-action: pan-y pinch-zoom;
   -webkit-touch-callout: default;
   -webkit-user-select: text;
   user-select: text;
-  white-space: pre-wrap;
 }
 
 .report-foot {
