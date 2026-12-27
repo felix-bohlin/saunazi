@@ -1957,34 +1957,14 @@ button.menu-row:disabled {
 
 /* A line as it looks in the night, which is why this is in rem. */
 .menu-sample {
-  align-items: center;
-  display: flex;
-  gap: 0.6rem;
-  min-height: 64px;
-  padding: 0 12.8px 8px;
-}
-
-.menu-sample img {
-  background: color-mix(in srgb, #c8a040 35%, #fff);
-  border: 2px solid #c8a040;
-  border-radius: 0.3rem;
-  box-sizing: border-box;
-  height: 3rem;
-  image-rendering: pixelated;
-  width: 3rem;
-}
-
-.menu-sample b {
-  font-size: 0.85rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.menu-sample p {
   font-family: var(--serif);
   font-size: 1.02rem;
   line-height: 1.32;
   margin: 0;
+  /* As tall for a small line as for a large one, so that the menu stays put. */
+  align-content: center;
+  min-height: 44px;
+  padding: 0 12.8px 8px;
 }
 
 /* The first settings are for those who may not see well, so all of it is large
@@ -2192,11 +2172,6 @@ button.menu-row:disabled {
   .menu-volume .ui-field-container {
     grid-row: 2;
     grid-column: 1 / -1;
-  }
-
-  /* The line would wrap beside a face, but only when it is large. */
-  .menu-sample img {
-    display: none;
   }
 
   .menu-either {

@@ -530,8 +530,8 @@ const menuEither = (label: string, choices: string[]) =>
 const isMine = (who: Speaker | null, kind: LineKind) =>
   who === "keeper" || kind === "thought" || kind === "choice"
 
-/** How large the text is in the night, with a line of it to go by. */
-const textSizeRow = (face: string) => {
+/** How large the text is in the night, with a sample to go by. */
+const textSizeRow = () => {
   const names = {
     large: t("Stor"),
     largest: t("Störst"),
@@ -543,7 +543,7 @@ const textSizeRow = (face: string) => {
   )
   return `<div>
     ${menuEither(t("Text i spelet"), choices)}
-    <div class="menu-sample" aria-hidden="true"><img alt="" src="${face}"><div><b>${t(PEOPLE.tommy.name)}</b><p>${t("Tre skopor, inte fler.")}</p></div></div>
+    <p class="menu-sample" aria-hidden="true">${t("Så här ser texten ut.")}</p>
   </div>`
 }
 
@@ -626,7 +626,7 @@ const toggled = (
 
 /** Writes the sample out again, as fast as a line in the night. */
 const sampler = (box: HTMLElement) => {
-  const sample = $(box, ".menu-sample p")
+  const sample = $(box, ".menu-sample")
   const text = sample.textContent ?? ""
   let typing = 0
   return () => {
@@ -1877,7 +1877,7 @@ export class Story {
         )}
         ${menuGroup(
           t("Text och språk"),
-          textSizeRow(this.face("tommy")) +
+          textSizeRow() +
             textSpeedRow() +
             menuSwitch(
               "turns",
@@ -4041,8 +4041,8 @@ export class Story {
   private async setUp(screen: HTMLElement) {
     const sheet = this.open(
       "Innan vi börjar",
-      `<p>${t("Ställ in spelet som du vill ha det, eller fortsätt direkt. Du kan ändra allt i menyn sedan.")}</p>
-      <div class="menu-card">${textSizeRow(this.face("tommy"))}${textSpeedRow()}${motionRow()}</div>`,
+      `<p>${t("Ställ in spelet som du vill ha det, eller fortsätt direkt. Du kan ändra dig i menyn om det behövs.")}</p>
+      <div class="menu-card">${textSizeRow()}${textSpeedRow()}${motionRow()}</div>`,
     )
     if (!sheet) return
     this.journal.add("> sets up the game")

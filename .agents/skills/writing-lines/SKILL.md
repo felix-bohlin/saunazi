@@ -25,16 +25,17 @@ Every line has to sound **native**: something a Swede would say out loud in Swed
 
 All of these were in the game.
 
-| Was                                         | Is                                    | Why                                                    |
-| ------------------------------------------- | ------------------------------------- | ------------------------------------------------------ |
-| Kullberg ställde sig aldrig upp för dig.    | Kullberg ställde aldrig upp för dig.  | "Stood up for". With _sig_ he gets to his feet.        |
-| Jag hade rätt om alltihop.                  | Jag hade rätt i alltihop.             | "Right about". You have _rätt i_ something.            |
-| Du hade rätt om Kallfors.                   | Du genomskådade Kallfors.             | _Rätt i_ does not work with a person, so use the verb. |
-| Det är vad jag heter också.                 | Det heter jag också.                  | "That's what I'm called".                              |
-| Det är bara jag som svarar på det. (a name) | Det är bara jag som lystrar till det. | "Answers to". You _svarar på_ a question.              |
-| Om du måste. Det brukar du ju göra.         | Ja, om du nu måste. Det brukar du ju. | "If you must. You usually do."                         |
-| mer i natt än han gjorde på hela förra året | mer i natt än på hela förra året      | "Than he did". Swedish leaves the verb out.            |
-| Ta med Else-Marie in som vittne.            | Ta in Else-Marie som vittne.          | "Bring her in". The particle goes with the verb.       |
+| Was                                         | Is                                      | Why                                                    |
+| ------------------------------------------- | --------------------------------------- | ------------------------------------------------------ |
+| Kullberg ställde sig aldrig upp för dig.    | Kullberg ställde aldrig upp för dig.    | "Stood up for". With _sig_ he gets to his feet.        |
+| Jag hade rätt om alltihop.                  | Jag hade rätt i alltihop.               | "Right about". You have _rätt i_ something.            |
+| Du hade rätt om Kallfors.                   | Du genomskådade Kallfors.               | _Rätt i_ does not work with a person, so use the verb. |
+| Det är vad jag heter också.                 | Det heter jag också.                    | "That's what I'm called".                              |
+| Det är bara jag som svarar på det. (a name) | Det är bara jag som lystrar till det.   | "Answers to". You _svarar på_ a question.              |
+| Om du måste. Det brukar du ju göra.         | Ja, om du nu måste. Det brukar du ju.   | "If you must. You usually do."                         |
+| mer i natt än han gjorde på hela förra året | mer i natt än på hela förra året        | "Than he did". Swedish leaves the verb out.            |
+| Du kan ändra allt i menyn sedan.            | Du kan ändra dig i menyn om det behövs. | "You can change it all later".                         |
+| Ta med Else-Marie in som vittne.            | Ta in Else-Marie som vittne.            | "Bring her in". The particle goes with the verb.       |
 
 ## English that was really Swedish
 

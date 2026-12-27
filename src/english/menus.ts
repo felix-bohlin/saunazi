@@ -346,8 +346,9 @@ export const MENUS: Record<string, string> = {
   "Nästa replik kommer när du har hunnit läsa":
     "The next line comes once you have had time to read",
   "Innan vi börjar": "Before we begin",
-  "Ställ in spelet som du vill ha det, eller fortsätt direkt. Du kan ändra allt i menyn sedan.":
-    "Set the game up the way you like it, or go straight on. You can change it all later in the menu.",
+  "Ställ in spelet som du vill ha det, eller fortsätt direkt. Du kan ändra dig i menyn om det behövs.":
+    "Set the game up the way you like it, or go straight on. You can change your mind in the menu if you need to.",
+  "Så här ser texten ut.": "The text looks like this.",
   "Mindre rörelse": "Less motion",
   "Inget blinkar eller skakar": "Nothing flashes or shakes",
   "Spola fram": "Skip ahead",
