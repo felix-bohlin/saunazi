@@ -7,6 +7,7 @@ import {
   type View,
   type Visitor,
 } from "../../src/ambient.ts"
+import { drownedAt } from "../../src/drowned.ts"
 import { shine, stars } from "../../src/stars.ts"
 
 const frames = new Set(propFrames().map(({ name }) => name))
@@ -22,6 +23,10 @@ const VIEWS: Record<string, View> = {
   sauna: { left: 41, right: 191 },
   wide: { left: 0, right: 384 },
 }
+/** The same, with Tommy in reach and then under the ice. */
+const WITH_TOMMY: View[] = ["22:10", "02:00"].flatMap((hour) =>
+  Object.values(VIEWS).map((view) => ({ ...view, tommy: drownedAt(hour) })),
+)
 const everyone = Object.keys(VISITORS) as Visitor[]
 
 describe("ambient", () => {
@@ -30,7 +35,7 @@ describe("ambient", () => {
     const seen = new Set<string>()
     let lost = 0
     let came = 0
-    for (const view of Object.values(VIEWS))
+    for (const view of [...Object.values(VIEWS), ...WITH_TOMMY])
       for (let seed = 1; seed < 12; seed++) {
         const visit = VISITORS[who](view, numbers(seed))
         if (!visit) continue
@@ -50,8 +55,8 @@ describe("ambient", () => {
   })
 
   it("never jumps, but moves a little at a time", () => {
-    for (const who of ["cat", "duck", "fish", "fox"] as const)
-      for (const view of Object.values(VIEWS))
+    for (const who of ["cat", "duck", "fish", "fox", "hawk"] as const)
+      for (const view of [...Object.values(VIEWS), ...WITH_TOMMY])
         for (let seed = 1; seed < 12; seed++) {
           const visit = VISITORS[who](view, numbers(seed))
           if (!visit) continue
@@ -63,6 +68,29 @@ describe("ambient", () => {
             before = now
           }
         }
+  })
+
+  it("pulls at Tommy, and always lets go of him", () => {
+    const view = { ...VIEWS["deck"]!, tommy: drownedAt("22:10") }
+    for (const who of ["fox", "hawk"] as const)
+      for (let seed = 1; seed < 12; seed++) {
+        const { s, tug } = VISITORS[who](view, numbers(seed))!
+        const pulled = Array.from({ length: 200 }, (_, step) => {
+          const { x, y } = tug!((step / 200) * s)
+          return Math.hypot(x, y)
+        })
+        expect(Math.max(...pulled)).toBeGreaterThan(2)
+        expect(Math.max(...pulled)).toBeLessThan(8)
+        expect(pulled[0]).toBe(0)
+        expect(Math.hypot(tug!(s).x, tug!(s).y)).toBe(0)
+      }
+  })
+
+  it("has nothing for the hawk when Tommy is not in reach", () => {
+    const view = VIEWS["deck"]!
+    expect(VISITORS.hawk(view, numbers(1))).toBeNull()
+    const under = { ...view, tommy: drownedAt("02:00") }
+    expect(VISITORS.hawk(under, numbers(1))).toBeNull()
   })
 
   it("lands the duck on the roof, and has it leave the view", () => {

@@ -1,4 +1,5 @@
 import type { Cue } from "./acting.ts"
+import type { Visitor } from "./ambient.ts"
 import { FLOOR_Y, WIDTH } from "./layout.ts"
 import type { Cast, LadlesScene, Pose } from "./scene.ts"
 import { FIRE, SEAT_Y, SPOT, STONES } from "./scenery.ts"
@@ -587,6 +588,20 @@ export const lookDown = async ({ scene, story }: Ctx, opens = false) => {
   await story.wait(opens ? 2000 : 2800)
   scene.focus(null)
   await story.wait(900)
+}
+
+/** Someone hungry comes for Tommy, and there is time to see how it goes. */
+export const comeFor = async (
+  { scene, story }: Ctx,
+  who: Extract<Visitor, "fox" | "hawk">,
+) => {
+  story.closeLine()
+  scene.focus({ x: SPOT.ladder.x + 14, y: 154 })
+  await story.wait(1100)
+  const seconds = scene.visit(who)
+  // The story goes on as they leave.
+  if (seconds) await story.wait((seconds - 1) * 1000)
+  scene.focus(null)
 }
 
 /** Down from the deck, and away over the ice until nobody can see them. */
