@@ -71,7 +71,7 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
     },
     {
       id: "kullbergSun",
-      text: "Herr Kullberg är solbränd, trots att det är november och han bor i Stockholm.",
+      text: "Herr Bullberg är solbränd, trots att det är november och han bor i Stockholm.",
     },
   ],
   pertti: [
@@ -469,7 +469,7 @@ export const prologue = (ctx: Ctx) => {
         story.sound("creak", 0.6)
         await sitDown("kullberg", lower(1))
         await story.narrate(
-          "Nu kommer de andra, en i taget. Först herr Kullberg, som säljer kullager och pratar oavbrutet.",
+          "Nu kommer de andra, en i taget. Först herr Bullberg, som säljer kullager och pratar oavbrutet.",
           "kullberg",
         )
         await story.say(
@@ -485,7 +485,7 @@ export const prologue = (ctx: Ctx) => {
         const pertti = sitDown("pertti", SPOT.perttiSeat)
         const take = await story.choose([
           "Ta emot pengarna.",
-          "Nyckelskåpet ska vara låst, herr Kullberg.",
+          "Nyckelskåpet ska vara låst, herr Bullberg.",
         ])
         if (take === 1) {
           await story.say(

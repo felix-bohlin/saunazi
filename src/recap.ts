@@ -24,16 +24,16 @@ export const recap = (chapter: Chapter, flags: Flags): string[] =>
       flags.hold
         ? "Du har hotat att berätta vad de sa om de inte vittnar."
         : "Du har sagt till Vivi att du inte minns vad de sa.",
-      "Det prasslar i Kullbergs handduk när han rör sig.",
+      "Det prasslar i Bullbergs handduk när han rör sig.",
     ],
     ch4: [
       "Tommy var ingen spion. Han skrev dikter till Vivi varje torsdag.",
-      "Kullberg tog en av dikterna när han letade igenom skåpen i mörkret.",
+      "Bullberg tog en av dikterna när han letade igenom skåpen i mörkret.",
       "När han förstod att det bara var en dikt gick han rakt ut i kylan.",
     ],
     ch5: [
       "Else-Marie låg gömd under däcket och hörde en man säga: ”Ruhig, Herr Empsson.”",
-      "Kullberg har sålt ett tips om att någon som kallas Eisvogel svarar något om tre skopor.",
+      "Bullberg har sålt ett tips om att någon som kallas Eisvogel svarar något om tre skopor.",
       flags.elseMarieIn
         ? "Du tog in Else-Marie som vittne, och nu sitter hon inlåst i omklädningsrummet."
         : "Du gömde Else-Marie, så de andra vet inte att hon är här.",

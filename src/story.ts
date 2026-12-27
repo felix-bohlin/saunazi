@@ -207,7 +207,7 @@ const PERTTIS_DAY = 4
 const RECALL = {
   agda: "Klockan elva misstänkte du Agda. Hon hade annat för sig.",
   kallfors: "Redan klockan elva misstänkte du Kallfors.",
-  kullberg: "Klockan elva misstänkte du Kullberg. Han stal bara en dikt.",
+  kullberg: "Klockan elva misstänkte du Bullberg. Han stal bara en dikt.",
   pertti: "Klockan elva misstänkte du Pertti. Han räknade bara kast.",
   vivi: "Klockan elva misstänkte du Vivi. Hon trodde att en dikt var ett hot.",
 }
@@ -267,7 +267,7 @@ const PEOPLE: Record<Speaker, Person> = {
   kullberg: {
     color: "#d9a43c",
     frame: "kullberg_stand",
-    name: "Herr Kullberg",
+    name: "Herr Bullberg",
   },
   kling: { color: "#2b3d66", frame: "kling_stand", name: "Konstapel Kling" },
   pertti: { color: "#3466b8", frame: "pertti_stand", name: "Pertti" },
@@ -753,10 +753,11 @@ export class Story {
         if (kind === "look") void this.study(value as Speaker)
         else if (kind === "level") this.level = levelOf(value) ?? this.level
         else if (kind === "hear") this.catchSound(value as EntryId)
-        else scene.panTo(Number(value))
+        else scene.view.panTo(Number(value))
       },
     })
     $(root, "[data-menu]").addEventListener("click", () => this.menu())
+    scene.view.mayStay = () => this.looksAround
     const touch = $(root, "[data-touch]")
     touch.addEventListener("pointerdown", (event) => {
       this.drag = { panning: false, x: event.clientX }
@@ -776,14 +777,14 @@ export class Story {
       if (!drag.panning) touch.setPointerCapture(event.pointerId)
       drag.panning = true
       drag.x = event.clientX
-      this.scene.look(-dx / (touch.getBoundingClientRect().width || 1))
+      this.scene.view.look(-dx / (touch.getBoundingClientRect().width || 1))
     })
     touch.addEventListener("pointerup", (event) => {
       const panned = this.drag?.panning
       this.drag = null
       if (!panned) this.touch(event)
-      else if (this.scene.pan !== null && this.moves.atLeisure)
-        this.moves.did("pan", `${Math.round(this.scene.pan)}`)
+      else if (scene.view.pan !== null && this.moves.atLeisure)
+        this.moves.did("pan", `${Math.round(scene.view.pan)}`)
     })
     touch.addEventListener("pointercancel", () => {
       this.drag = null
@@ -1402,7 +1403,6 @@ export class Story {
   private frameUpdate() {
     const time = this.now
     const scene = this.scene
-    if (!this.looksAround) scene.letGo()
     this.bubbles = this.bubbles.filter((bubble) => {
       const anchor = scene.anchor(bubble.who)
       if (time > bubble.until || !anchor) {

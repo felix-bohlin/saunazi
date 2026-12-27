@@ -59,11 +59,11 @@ const accuse = async ({ story }: Ctx) => {
   const { voice } = story.flags
   const lies: Lie[] = [
     {
-      card: "Kullberg vid skåpen",
+      card: "Bullberg vid skåpen",
       caught: async () => {
         await story.say(
           "keeper",
-          "Ni satt inte där, direktörn. Herr Kullberg letade igenom skåpen, och när Tommy hade hämtats var han ensam.",
+          "Ni satt inte där, direktörn. Herr Bullberg letade igenom skåpen, och när Tommy hade hämtats var han ensam.",
           "stern",
         )
         await story.say("kullberg", "Det är sant! Tyvärr!", ["scared", "shy"])
@@ -184,7 +184,7 @@ const accuse = async ({ story }: Ctx) => {
           ["tired", "smug"],
         )
         await story.narrate(
-          "Kullberg tittar i golvet. Han vill gärna tro på dig, men ännu hellre vill han komma hem.",
+          "Bullberg tittar i golvet. Han vill gärna tro på dig, men ännu hellre vill han komma hem.",
           "kullberg",
         )
         return false
@@ -352,7 +352,7 @@ export const dawn = async (ctx: Ctx) => {
     )
   else
     await story.narrate(
-      "Kullberg säger ingenting. Han drar handduken tätare om sig.",
+      "Bullberg säger ingenting. Han drar handduken tätare om sig.",
       "kullberg",
     )
   if (voices(story.flags) < VOICES) {
@@ -729,7 +729,7 @@ export const epilogue = async (ctx: Ctx) => {
             line: "Det går inga båtar längre. Agda stickar fortfarande, men halsduken blir aldrig klar.",
           },
     !standing(story.flags).kullberg && {
-      line: "Kullberg ställde aldrig upp för dig. När det gällde ville han hellre komma hem.",
+      line: "Bullberg ställde aldrig upp för dig. När det gällde ville han hellre komma hem.",
       shot: "silentKullberg",
     },
     onRecord(self === 0),

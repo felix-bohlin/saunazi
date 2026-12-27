@@ -13,8 +13,8 @@ export const CLUES: Record<string, string> = {
   Slutsatser: "Conclusions",
   "I förklädet": "In your apron",
   "Det du vet": "What you know",
-  "Agda har sagt till dig att hon är åttioett år. Kullberg tror att hon är sextioåtta.":
-    "Agda told you that she is eighty-one. Kullberg thinks she is sixty-eight.",
+  "Agda har sagt till dig att hon är åttioett år. Bullberg tror att hon är sextioåtta.":
+    "Agda told you that she is eighty-one. Bullberg thinks she is sixty-eight.",
   "Agdas ålder": "Agda’s age",
   "Du frågade Agda ”Får jag kasta på?” och hon svarade ”Tre skopor, inte fler”, precis som Tommy brukade.":
     "You asked Agda “May I throw water?” and she answered “Three ladles, no more”, just as Tommy used to.",
@@ -55,14 +55,14 @@ export const CLUES: Record<string, string> = {
   "En kanelbulle från bageriet. Tommy har skrivit ditt namn på papperet med sin fina handstil.":
     "A cinnamon bun from the bakery. Tommy has written your name on the paper in his fine handwriting.",
   Kanelbullen: "The cinnamon bun",
-  "Det var Kallfors som köpte tipset av Kullberg. Mannen i den mörka bastun räknade högt, och på tyska.":
-    "It was Kallfors who bought the tip from Kullberg. The man in the dark sauna counted out loud, and in German.",
+  "Det var Kallfors som köpte tipset av Bullberg. Mannen i den mörka bastun räknade högt, och på tyska.":
+    "It was Kallfors who bought the tip from Bullberg. The man in the dark sauna counted out loud, and in German.",
   "Kallfors köpte tipset": "Kallfors bought the tip",
   "Den som gick tillbaka från stegen är kvar på pontonen, för grinden var låst hela tiden.":
     "Whoever walked back from the ladder is still on the pontoon, because the gate was locked the whole time.",
   "Den andre är kvar här": "The other one is still here",
-  "Träskorna i storlek 46 är Kallfors. Bara han och Kullberg går i träskor, och Kullberg var vid skåpen.":
-    "The size 46 clogs belong to Kallfors. Only he and Kullberg wear clogs, and Kullberg was at the lockers.",
+  "Träskorna i storlek 46 är Kallfors. Bara han och Bullberg går i träskor, och Bullberg var vid skåpen.":
+    "The size 46 clogs belong to Kallfors. Only he and Bullberg wear clogs, and Bullberg was at the lockers.",
   "Kallfors äger träskorna": "The clogs belong to Kallfors",
   "Efter sina tre skopor sätter sig Tommy alltid i omklädningsrummet och blundar medan han svalkar sig.":
     "After his three ladles Tommy always sits in the changing room with his eyes closed and cools off.",
@@ -174,23 +174,23 @@ export const CLUES: Record<string, string> = {
   "En krona från direktör Kallfors. Du fick den för att hålla pontonen mörk till 21:50. Nu ligger den på botten av vaken.":
     "One krona from Director Kallfors. He gave it to you to keep the pontoon dark until 21:50. Now it lies at the bottom of the hole in the ice.",
   "En krona från Kallfors": "One krona from Kallfors",
-  "Två kronor från herr Kullberg. Du fick dem för att inte låsa nyckelskåpet under övningen.":
-    "Two kronor from Mr Kullberg. He gave them to you to leave the key cabinet unlocked during the drill.",
-  "Två kronor från Kullberg": "Two kronor from Kullberg",
-  "Kullberg hade dikten i handduken. Han letade igenom skåpen under övningen.":
-    "Kullberg had the poem in his towel. He searched the lockers during the drill.",
-  "Kullberg hade dikten": "Kullberg had the poem",
-  "Det prasslar i Kullbergs handduk när han rör sig, som om det låg ett papper i den.":
-    "Kullberg’s towel rustles when he moves, as if there were a piece of paper in it.",
+  "Två kronor från herr Bullberg. Du fick dem för att inte låsa nyckelskåpet under övningen.":
+    "Two kronor from Mr Bullberg. He gave them to you to leave the key cabinet unlocked during the drill.",
+  "Två kronor från Bullberg": "Two kronor from Bullberg",
+  "Bullberg hade dikten i handduken. Han letade igenom skåpen under övningen.":
+    "Bullberg had the poem in his towel. He searched the lockers during the drill.",
+  "Bullberg hade dikten": "Bullberg had the poem",
+  "Det prasslar i Bullbergs handduk när han rör sig, som om det låg ett papper i den.":
+    "Bullberg’s towel rustles when he moves, as if there were a piece of paper in it.",
   "Prassel i handduken": "A rustle in the towel",
-  "Kullberg är solbränd, trots att det är november.":
-    "Kullberg is sunburnt, even though it is November.",
+  "Bullberg är solbränd, trots att det är november.":
+    "Bullberg is sunburnt, even though it is November.",
   "Solbränd i november": "Sunburnt in November",
-  "Kullberg sålde ett tips för 500 kronor: att Eisvogel går hit på torsdagarna och svarar något om tre skopor.":
-    "Kullberg sold a tip for 500 kronor: that Eisvogel comes here on Thursdays and answers with something about three ladles.",
-  "Kullberg sålde ett tips": "Kullberg sold a tip",
-  "På Kullbergs handduk finns en guldbjörn med en nyckel och texten HOTEL LINDEN · BERLIN.":
-    "Kullberg’s towel has a golden bear with a key and the words HOTEL LINDEN · BERLIN.",
+  "Bullberg sålde ett tips för 500 kronor: att Eisvogel går hit på torsdagarna och svarar något om tre skopor.":
+    "Bullberg sold a tip for 500 kronor: that Eisvogel comes here on Thursdays and answers with something about three ladles.",
+  "Bullberg sålde ett tips": "Bullberg sold a tip",
+  "På Bullbergs handduk finns en guldbjörn med en nyckel och texten HOTEL LINDEN · BERLIN.":
+    "Bullberg’s towel has a golden bear with a key and the words HOTEL LINDEN · BERLIN.",
   "Handduk från Berlin": "A towel from Berlin",
   "Ingen kan skriva så prydligt när det är kolmörkt. Kallfors skrev ”allt i ordning” redan klockan 21:28.":
     "Nobody can write that neatly in pitch darkness. Kallfors had written “all in order” by 21:28.",
@@ -198,8 +198,8 @@ export const CLUES: Record<string, string> = {
   "Kallfors skrev en rad i loggboken och slog igen den klockan 21:28. ”Allt är i sin ordning”, sa han.":
     "Kallfors wrote a line in the logbook and shut it at 21:28. “All is in order,” he said.",
   "Loggboken klockan 21:28": "The logbook at 21:28",
-  "Kullberg säger att herrarna på tyska legationen har likadana ärr. De fick dem när de fäktades på universitetet.":
-    "Kullberg says the gentlemen at the German legation have the same kind of scars. They got them fencing at university.",
+  "Bullberg säger att herrarna på tyska legationen har likadana ärr. De fick dem när de fäktades på universitetet.":
+    "Bullberg says the gentlemen at the German legation have the same kind of scars. They got them fencing at university.",
   "Likadana ärr på legationen": "The same scars at the legation",
   "Ett finskt femmarksmynt från Pertti. Du fick det för att ingen skulle gå in i bastun efter halv tio.":
     "A Finnish five-mark coin from Pertti. He gave it to you to keep everyone out of the sauna after half past nine.",
@@ -243,9 +243,9 @@ export const CLUES: Record<string, string> = {
   "Två personer gick till stegen efter klockan nio, när du hade skrapat däcket. Bara en kom tillbaka.":
     "Two people walked to the ladder after nine o’clock, when you had scraped the deck. Only one came back.",
   "Två dit, en tillbaka": "Two there, one back",
-  "Kullberg letade igenom skåpen under övningen. Någon kom och hämtade Tommy, och efter det var det ingen annan i omklädningsrummet.":
-    "Kullberg went through the lockers during the drill. Someone came and fetched Tommy, and after that there was nobody else in the changing room.",
-  "Kullberg var ensam där": "Kullberg was alone there",
+  "Bullberg letade igenom skåpen under övningen. Någon kom och hämtade Tommy, och efter det var det ingen annan i omklädningsrummet.":
+    "Bullberg went through the lockers during the drill. Someone came and fetched Tommy, and after that there was nobody else in the changing room.",
+  "Bullberg var ensam där": "Bullberg was alone there",
   "21:41 · Någon står vid stegen och fäller lugnt ihop ett par glasögon.":
     "21:41 · Someone is standing by the ladder, calmly folding a pair of glasses.",
   "21:41 Någon fäller ihop glasögon": "21:41 Someone folds the glasses",
@@ -260,8 +260,8 @@ export const CLUES: Record<string, string> = {
   "Stickat i korta och långa": "Knitted in shorts and longs",
   "”Sluta förfölja mig”": "“Stop following me”",
   "Tommys racercykel": "Tommy’s racing bicycle",
-  "Kullbergs handduk låg på däcket vid stegen. Därifrån gick färska spår av bara fötter mot vedboden.":
-    "Kullberg’s towel was lying on the deck by the ladder. From there, fresh prints of bare feet led towards the woodshed.",
+  "Bullbergs handduk låg på däcket vid stegen. Därifrån gick färska spår av bara fötter mot vedboden.":
+    "Bullberg’s towel was lying on the deck by the ladder. From there, fresh prints of bare feet led towards the woodshed.",
   "Handduken vid stegen": "The towel by the ladder",
   "Vivi är röd om ögonen. Hon säger att det är ångan.":
     "Vivi’s eyes are red. She says it is the steam.",
@@ -276,12 +276,12 @@ export const CLUES: Record<string, string> = {
     "You kept the pontoon dark for a krona, and when Tommy called for you, you did not come.",
   "Din egen del": "Your own part",
   "Tommy räknade Perttis kast": "Tommy counted Pertti’s throws",
-  "Tommy skötte Kullbergs böcker och hade frågat om femhundra kronor som Kullberg inte kunde förklara.":
-    "Tommy kept Kullberg’s books, and had asked about five hundred kronor that Kullberg could not explain.",
+  "Tommy skötte Bullbergs böcker och hade frågat om femhundra kronor som Bullberg inte kunde förklara.":
+    "Tommy kept Bullberg’s books, and had asked about five hundred kronor that Bullberg could not explain.",
   "Femhundra kronor för mycket": "Five hundred kronor too many",
   "Lånade träskor": "Borrowed clogs",
-  "Kullberg lånar ett par träskor varje torsdag, men de är alldeles för stora för honom.":
-    "Kullberg borrows a pair of clogs every Thursday, but they are far too big for him.",
+  "Bullberg lånar ett par träskor varje torsdag, men de är alldeles för stora för honom.":
+    "Bullberg borrows a pair of clogs every Thursday, but they are far too big for him.",
   "Vivi sa åt Tommy att sluta förfölja henne. Han satt här varje torsdag och stod utanför klubben varje lördag.":
     "Vivi told Tommy to stop following her. He was here every Thursday and outside the club every Saturday.",
   "Tommy räknade hur Pertti kastade på, och då blev Pertti vit i ansiktet.":

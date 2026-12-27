@@ -164,7 +164,7 @@ describe("paths through the night", () => {
                 }
     })
 
-    it("has Kullberg waver one step before he is lost", () => {
+    it("has Bullberg waver one step before he is lost", () => {
       expect([0, 1, 2, 3].map(kullbergAt)).toEqual([
         "with",
         "with",

@@ -200,7 +200,7 @@ export const DISCOVERIES = {
   agdaMissedKullberg: {
     chapter: "ch2",
     learn: (places) =>
-      places.note("deck", "Agda säger att hon inte såg Kullberg."),
+      places.note("deck", "Agda säger att hon inte såg Bullberg."),
     passes: true,
   },
   perttiAndViviInTheSauna: {

@@ -12,6 +12,7 @@ describe("namesake", () => {
     expect(namesake("Tommy")).toBe("tommy")
     expect(namesake(" TOMMY ")).toBe("tommy")
     expect(namesake("Tommy Berg")).toBe("tommy")
+    expect(namesake("Bullberg")).toBe("kullberg")
     expect(namesake("Mäkelä")).toBe("pertti")
     expect(namesake("Else-Marie")).toBe("elseMarie")
     expect(namesake("else marie")).toBe("elseMarie")
