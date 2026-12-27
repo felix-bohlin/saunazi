@@ -17,7 +17,7 @@ import { asset } from "./asset.ts"
 import { Ambient, type Layer, type Visitor } from "./ambient.ts"
 import { Breath } from "./breath.ts"
 import type { BridgeState } from "./bridge.ts"
-import { drownedAt } from "./drowned.ts"
+import { drownedAt, nibblesAt, nibbling, type Nibble } from "./drowned.ts"
 import { iceStrips, type IceState } from "./ice.ts"
 import { FLOOR_Y, HEIGHT, WIDTH } from "./layout.ts"
 import { headAt } from "./people.ts"
@@ -1299,10 +1299,17 @@ export class LadlesScene extends Phaser.Scene {
    */
   showDrowned(show: boolean, rise = false) {
     this.risen = show ? (rise && !lessMotion() ? 0 : 1) : null
+    this.ambient.letGo()
+  }
+
+  /** Where Tommy is and how he looks, if he is there. */
+  private get tommyLies() {
+    return this.risen === null ? null : drownedAt(this.hour)
   }
 
   private renderDrowned() {
-    const lies = this.risen === null ? null : drownedAt(this.hour)
+    const lies = this.tommyLies
+    const { tug } = this.ambient
     this.drowned.setVisible(!!lies)
     if (!lies || this.risen === null) return
     const { look, x, y } = lies
@@ -1316,7 +1323,7 @@ export class LadlesScene extends Phaser.Scene {
       .setFlipX(true)
       // The pictures are of different sizes.
       .setOrigin(0.5)
-      .setPosition(x + sway, Math.round(y + left) + bob)
+      .setPosition(x + sway + tug.x, Math.round(y + left) + bob + tug.y)
   }
 
   showGlasses(show: boolean) {
@@ -1870,8 +1877,8 @@ export class LadlesScene extends Phaser.Scene {
     this.renderBlinks()
     this.renderMouth()
     this.renderClogs()
-    this.renderFish()
     this.renderDrowned()
+    this.renderFish()
     this.renderIce()
     this.renderSmoke()
     this.renderRide()
@@ -1957,8 +1964,19 @@ export class LadlesScene extends Phaser.Scene {
 
   /** Has someone come by at once, to look at how they do. */
   invite(who: Visitor) {
+    return this.ambient.invite(who, this.around)
+  }
+
+  /** Has someone come by, and says how many seconds it takes, or 0 if not. */
+  visit(who: Visitor) {
+    if (!this.lively || !this.peaceful || !this.invite(who)) return 0
+    return this.ambient.stay
+  }
+
+  /** What there is for those who come by to see. */
+  private get around() {
     const { left, right } = this.cameras.main.worldView
-    return this.ambient.invite(who, { left, right })
+    return { left, right, tommy: this.tommyLies }
   }
 
   private renderAmbient(dt: number) {
@@ -1968,8 +1986,7 @@ export class LadlesScene extends Phaser.Scene {
     if (!this.lively || !this.peaceful) ambient.clear()
     // Nobody comes while people do things, but those who are here may stay.
     else if (ambient.busy || !busy) {
-      const { left, right } = this.cameras.main.worldView
-      for (const puff of ambient.step(dt, { left, right }))
+      for (const puff of ambient.step(dt, this.around))
         this.spray.burst({
           at: puff,
           colors: puff.kind === "snow" ? FROST : WATER,
@@ -2434,7 +2451,16 @@ export class LadlesScene extends Phaser.Scene {
   /** Those who live under the ice swim to and fro, each at their own pace. */
   private renderFish() {
     const time = lessMotion() ? 0 : this.time0
+    const lies = this.tommyLies
+    const meals = lies ? nibblesAt(lies) : []
     for (const [index, image] of this.fish.entries()) {
+      const meal = meals[index]
+      // In front of what they eat, or behind the ice.
+      image.setDepth(meal ? DEPTH.water - 0.065 : DEPTH.deep + 0.01)
+      if (meal) {
+        this.renderNibble(image, meal, index)
+        continue
+      }
       const { frame, from, roam, speed, y } = SHOAL[index]!
       const turn = ((time * speed) / roam + from) % 2
       const back = turn > 1
@@ -2447,6 +2473,28 @@ export class LadlesScene extends Phaser.Scene {
           Math.round(y + Math.sin(time * 0.6 + index) * 1.5),
         )
     }
+  }
+
+  /** A fish takes a bite of Tommy, turns away and comes back for more. */
+  private renderNibble(
+    image: Phaser.GameObjects.Image,
+    { dx, dy, way }: Nibble,
+    index: number,
+  ) {
+    const still = lessMotion()
+    const { away, eats, turned } = nibbling(
+      still ? 1 : this.time0 + index * 1.3,
+    )
+    const chew = eats && !still && Math.floor(this.time0 * 7 + index) % 2
+    const beat = still ? 0 : Math.floor(this.time0 * (eats ? 7 : 4)) % 2
+    const { x, y } = this.drowned
+    image
+      .setFrame(`perch_${beat}`)
+      .setFlipX(way > 0 === turned)
+      .setPosition(
+        Math.round(x + dx - way * (4 + away + (chew ? 1 : 0))),
+        Math.round(y + dy + away * 0.25),
+      )
   }
 
   private renderIce() {

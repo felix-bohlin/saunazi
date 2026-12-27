@@ -5,6 +5,7 @@ import { FROM } from "./ear.ts"
 import {
   breakIce,
   climbOut,
+  comeFor,
   give,
   pay,
   plunge,
@@ -1058,6 +1059,7 @@ export const prologue = (ctx: Ctx) => {
           "Han har aldrig tagit mer än tre skopor på elva år, och han har aldrig doppat sig en enda gång.",
         )
         await story.thought("Någon gick med honom till stegen.")
+        await comeFor(ctx, "fox")
       },
     },
   ]
