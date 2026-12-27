@@ -13,6 +13,7 @@ import {
   sides,
   suspected,
   suspecting,
+  type Suspect,
   SUSPECTS,
   type Crossroad,
   type Ending,
@@ -174,15 +175,6 @@ export type Remark = { feeling: Feelings; text: string; who: Faced }
 /** Something to say to a question, and why it is wrong if it is. */
 export type Answer = { text: string; why?: string }
 
-/** What shows who it was, and why it was none of the others. */
-export type Trace = {
-  /** What stays up while the player chooses. */
-  kept: string
-  not: Partial<Record<Speaker, string>>
-  picture: string
-  text: string
-}
-
 const HELP = "Tänk efter"
 
 /** What the button that helps does next, once there has been a hint. */
@@ -235,6 +227,8 @@ type Choosing = {
   faces?: Speaker[]
   /** Offers help, lit up or not. */
   lit?: boolean
+  /** A few words under each option. */
+  notes?: string[]
   /** How much help there has been, which says what the button does next. */
   step?: Step | undefined
 }
@@ -352,7 +346,7 @@ export const MARKUP = `
       <span class="ladles-pertti" data-pertti hidden></span>
       <span class="ladles-heat" data-heat role="img" hidden><small>${t("Värme")}</small><i></i><i></i><i></i><i></i><i></i></span>
     </div>
-    <button class="ui-button ui-tonal ladles-apron" type="button" data-apron aria-label="${t("Förklädet, {count} saker", { count: 0 })}" title="${t("Förklädet")}">${ICONS.journal}<span data-apron-count>0</span></button>
+    <button class="ui-button ui-tonal ladles-apron" type="button" data-apron aria-label="${t("Förklädet")}" title="${t("Förklädet")}">${ICONS.journal}</button>
     <button class="ui-button ui-text ladles-menu" type="button" data-menu aria-label="${t("Meny")}" title="${t("Meny")}">${ICONS.menu}</button>
   </header>
   <p class="ladles-task" data-task></p>
@@ -1018,7 +1012,7 @@ export class Story {
     this.weigh()
     // Whoever has changed their mind already says the same, with a face.
     if (this.swayed.length === 0) this.toast("Att hålla reda på", SIDES)
-    this.updateCount(true)
+    this.bump()
   }
 
   /** Shows whoever has changed their mind about the keeper since last time. */
@@ -1348,7 +1342,6 @@ export class Story {
     // Only a saved night has moves. A crossroads or a test has none.
     this.resumed = saved.moves !== undefined
     this.moves.restore(saved)
-    this.updateCount()
     $(this.root, "[data-pertti]").hidden = true
   }
 
@@ -1552,7 +1545,7 @@ export class Story {
    * is uneasy from when the light has been out until the first chapter.
    */
   music(mood: Mood, stakes = 0) {
-    const fresh = this.chapter === "prologue" && this.has("d2143")
+    const fresh = this.chapter === "prologue" && this.has("d2142")
     this.mood = mood === "night" && fresh ? "uneasy" : mood
     playMusic(this.mood, stakes)
   }
@@ -1597,13 +1590,15 @@ export class Story {
     if (this.has(id)) return false
     this.book.push(id)
     this.journal.add(`+ ${id}`)
-    this.updateCount(true)
-    if (quiet || this.whereabouts) return true
+    this.bump()
     const spec = ENTRIES[id]
+    // What the keeper is given is worth a notice. The rest is only kept there,
+    // since a pile of clues would look like something to keep in mind.
+    if (quiet || this.whereabouts || spec.kind !== "item") return true
     // Its title is enough. All of it would hide the faces, and is in the apron.
     this.toast(KINDS[spec.kind], spec.title)
-    sfx(spec.kind === "deduction" ? "star" : "sparkle", 0.5)
-    this.buzz(spec.kind === "deduction" ? [20, 60, 30] : 20)
+    sfx("sparkle", 0.5)
+    this.buzz(20)
     return true
   }
 
@@ -1611,22 +1606,15 @@ export class Story {
   places(whereabouts: Whereabouts | null) {
     this.whereabouts = whereabouts
     this.wondered = ""
-    this.root.classList.toggle("has-places", !!whereabouts)
-    this.updateCount()
+    $(this.root, "[data-apron]").setAttribute(
+      "aria-label",
+      t(whereabouts ? WHERE : "Förklädet"),
+    )
   }
 
-  private updateCount(bump = false) {
+  /** Something went into the apron. How much is in there is never counted. */
+  private bump() {
     const button = $(this.root, "[data-apron]")
-    const count = this.book.length
-    $(button, "[data-apron-count]").textContent = `${count}`
-    button.setAttribute(
-      "aria-label",
-      t(count === 1 ? "Förklädet, 1 sak" : "Förklädet, {count} saker", {
-        count,
-      }),
-    )
-    if (this.whereabouts) button.setAttribute("aria-label", t(WHERE))
-    if (!bump) return
     button.classList.remove("is-bump")
     void button.offsetWidth
     button.classList.add("is-bump")
@@ -1866,7 +1854,7 @@ export class Story {
     if (!sheet) return
     this.showBook(sheet)
     if (this.takesSides) $(sheet, "[data-book]").prepend(this.sidesSection())
-    if (this.has("d2143")) {
+    if (this.has("d2142")) {
       const back = html(
         `<button class="ui-button ui-tonal" type="button" data-dark-again>${t("Tillbaka till mörkret")}</button>`,
       )
@@ -2187,12 +2175,12 @@ export class Story {
   }
 
   /** A wrong guess. The others notice when there are too many. */
-  private async guessed(text: string, values?: Values, picture?: string) {
+  private async guessed(text: string, values?: Values) {
     this.stats.missed()
     sfx("womp", 0.5)
     this.wince()
     if (counts(this.level)) this.happened("guessed")
-    await (picture ? this.closeup(picture, text) : this.thought(text, values))
+    await this.thought(text, values)
     if (!counts(this.level)) return
     const { guesses = 0 } = this.flags
     if (guesses === 1)
@@ -2221,15 +2209,9 @@ export class Story {
     answer: Speaker,
     gives: EntryId,
     hint: string,
-    trace?: Trace,
   ) {
     const lineup = new Lineup(among, answer)
     if (this.level === 1 && lineup.think()) await this.thought(hint)
-    const keep = () => {
-      if (trace) this.showLine(null, this.fill(trace.kept), "narration")
-    }
-    if (trace) await this.closeup(trace.picture, trace.text)
-    keep()
     for (;;) {
       this.wonder(prompt)
       const { lit, people } = lineup
@@ -2249,12 +2231,8 @@ export class Story {
       }
       const who = typeof pick === "number" ? people[pick] : undefined
       if (lineup.point(who)) break
-      const why = who && trace?.not[who]
-      await (why
-        ? this.guessed(why, undefined, trace.picture)
-        : this.guessed("Nej, det går inte ihop med det jag vet."))
+      await this.guessed("Nej, det går inte ihop med det jag vet.")
       if (lineup.forgive(this.level)) await this.thought(hint)
-      else keep()
     }
     await this.concluded(gives)
   }
@@ -2473,12 +2451,17 @@ export class Story {
   }
 
   /** Whom the keeper believes it was, when nobody can know yet. */
-  async suspect(prompt: string) {
+  async suspect(prompt: string, against: Record<Suspect, string>) {
+    // There has to be room for them all, and what was seen of each.
+    this.closeLine()
     this.setTask(prompt, "hint")
     this.about = prompt
     const pick = await this.choose(
       SUSPECTS.map((id) => PEOPLE[id].name),
-      { faces: [...SUSPECTS] },
+      {
+        faces: [...SUSPECTS],
+        notes: SUSPECTS.map((id) => against[id]),
+      },
     )
     this.about = ""
     this.setTask("")
@@ -2925,7 +2908,7 @@ export class Story {
   ): Promise<number | "help" | "skip">
   async choose(
     options: string[],
-    { auto = 0, faces, lit, step }: Choosing = {},
+    { auto = 0, faces, lit, notes, step }: Choosing = {},
   ) {
     this.unknow()
     this.talk.answer()
@@ -2942,6 +2925,17 @@ export class Story {
       .join("")
     for (const [index, id] of (faces ?? []).entries())
       $(box, `[data-choice="${index}"]`).prepend(this.icon(id as Who))
+    for (const [index, note] of (notes ?? []).entries()) {
+      const button = $(box, `[data-choice="${index}"]`)
+      const words = html(`<span class="choice-words"></span>`)
+      words.append(
+        button.lastChild!,
+        Object.assign(document.createElement("small"), {
+          textContent: this.fill(note),
+        }),
+      )
+      button.append(words)
+    }
     // Once it has given the answer away, there is nothing more it can do.
     if (lit !== undefined && step !== "answer")
       box.insertAdjacentHTML(
@@ -2950,6 +2944,7 @@ export class Story {
       )
     box.dataset.count = `${options.length}`
     box.dataset.kind = faces ? "people" : ""
+    box.classList.toggle("has-notes", !!notes)
     this.settle(box, fresh)
     sfx("pop", 0.25)
     this.tell(options.map((option) => this.fill(option)).join(" / "), t("Välj"))
@@ -3356,7 +3351,7 @@ export class Story {
       return
     }
     this.setTask(
-      "Dra genom mörkret för att höra bättre. Med hörlurar hör du var det kommer ifrån.",
+      "Dra genom mörkret för att höra bättre. Du behöver inte lägga något på minnet.",
       "hint",
     )
     this.ear = new Ear(

@@ -36,10 +36,10 @@ describe("sections", () => {
   })
 
   it("keeps the sounds from the dark in order", () => {
-    expect(under(["d2143", "d2131", "d2138"], "dark")).toEqual([
+    expect(under(["d2142", "d2131", "d2138"], "dark")).toEqual([
       "d2131",
       "d2138",
-      "d2143",
+      "d2142",
     ])
   })
 

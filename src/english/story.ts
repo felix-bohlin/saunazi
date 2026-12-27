@@ -11,8 +11,8 @@ export const STORY: Record<string, string> = {
     "And Vivi Stern keeps glancing at the door, as if she were already leaving.",
   "Ljusen tänds i stan igen, i Liljeholmen, på bron och i fönstren uppe i backen. På pontonen ska det vara mörkt i fem minuter till. Det är ju det du har fått betalt för.":
     "The lights come on in the city again, in Liljeholmen, on the bridge and in the windows up the hill. The pontoon has to stay dark for another five minutes. That’s what you were paid for, after all.",
-  "Jag har sett dem allihop i kväll. Vad var det egentligen jag såg?":
-    "I’ve seen every one of them tonight. What was it I actually saw?",
+  "Nu är det bara vi sex kvar här. Vad har jag egentligen sett de andra göra i dag?":
+    "Now it’s just the six of us left here. What have I actually seen the others do today?",
   "God afton, badmästarn. Träskor på däcket, och man frågar innan man kastar på.":
     "Good evening, keeper. Clogs on the deck, and one asks before one throws water.",
   "Han räknar myntet högt, fast det bara är ett. Han räknar allt.":
@@ -31,30 +31,24 @@ export const STORY: Record<string, string> = {
   "[krasch]": "[crash]",
   "Agda har brännsår efter ett rep i båda handflatorna, och de är alldeles färska. ”Det är stickningen”, säger hon när hon ser att du tittar. Men så ser ingen ut av att sticka.":
     "Agda has rope burns on both palms, and they are quite fresh. “It’s the knitting,” she says when she sees you looking. But nobody gets hands like that from knitting.",
-  "Du känner inte igen mönstret i halsduken. Först en rät och fyra aviga, sedan en rät och fyra aviga till. Efter det blir det något helt annat.":
-    "You don’t recognise the pattern in the scarf. First one knit and four purl, then one knit and four purl again. After that it turns into something else entirely.",
+  "Du känner inte igen mönstret i halsduken. Agda räknar maskorna så noga att hon rör på läpparna.":
+    "You don’t recognise the pattern in the scarf. Agda is counting the stitches so carefully that her lips move.",
   "Hon tittar inte på stickningen utan på isen, bortom stegen, mot Långholmen.":
     "She isn’t looking at her knitting but at the ice, beyond the ladder, towards Långholmen.",
   "Han har bara fyra tår på vänsterfoten. Den femte blev han av med i en skridskoolycka 1909, och han berättar gärna om det för den som frågar.":
     "He has only four toes on his left foot. He lost the fifth in a skating accident in 1909, and he is happy to tell anyone who asks.",
-  "Hans runda glasögon immar igen hela tiden. Var fjärde minut torkar han av dem på handduken, punktligt som ett urverk.":
-    "His round glasses keep steaming up. Every four minutes he wipes them on his towel, regular as clockwork.",
   "Gunde är svanen som bor under pontonen. Han avskyr alla människor, men allra mest avskyr han träskor.":
     "Gunde is the swan who lives under the pontoon. He hates everyone, but most of all he hates clogs.",
   "”Jag fryser om fötterna”, säger han och slår ihop träskorna. ”Kalla fötter har jag haft i hela mitt liv. Det är därför jag går i de här.” Det låter som om han läser ur ett läkarintyg.":
     "“My feet are cold,” he says, and clacks his clogs together. “I have had cold feet all my life. That is why I wear these.” It sounds as if he is reading from a doctor’s note.",
   "Han har ett långt, snett ärr på vänster kind. ”Kälkolycka”, säger han innan du hinner fråga. Det gör han alltid.":
     "He has a long, slanting scar on his left cheek. “Sledging accident,” he says before you can ask. He always does.",
-  "Ingen har större träskor än Kallfors. Det står 46 under sulan.":
-    "Nobody has bigger clogs than Kallfors. It says 46 on the soles.",
-  "Han räknar allt han ser: steg, mynt och medlemmar. Han mumlar, men det hörs.":
-    "He counts everything he sees: steps, coins and members. He mutters, but you can hear it.",
   "På handduken finns ett broderat märke, en guldbjörn som håller i en nyckel. Under den står det HOTEL LINDEN · BERLIN.":
     "There is a crest embroidered on the towel, a golden bear holding a key. Below it are the words HOTEL LINDEN · BERLIN.",
   "Herr Kullberg är solbränd, trots att det är november och han bor i Stockholm.":
     "Mr Kullberg is sunburnt, even though it is November and he lives in Stockholm.",
-  "Pertti räknar tyst för sig själv när han kastar på. Men han räknar inte ett, två, tre, utan något med långa och korta.":
-    "Pertti counts under his breath when he throws water. But he doesn’t count one, two, three. It is something made up of longs and shorts.",
+  "Pertti räknar tyst för sig själv när han kastar på, men det är inte skoporna han räknar.":
+    "Pertti counts under his breath when he throws water, but it isn’t the ladles he is counting.",
   "Vivi ser hastigt på var och en i rummet, ungefär som man kollar var nödutgångarna finns.":
     "Vivi glances at each person in the room, much as you would check where the emergency exits are.",
   "Ett mord på Hornstulls Bad & Bastu": "A murder at Hornstull Baths & Sauna",
@@ -82,9 +76,8 @@ export const STORY: Record<string, string> = {
     "There are a great many things one shouldn’t do, dear. I’ve been doing them for eighty-one years.",
   "Man tar armbågen först, det gör man alltid. Kom ihåg det.":
     "Elbow first, always. Remember that.",
-  "Blöta fotspår fryser fast i däcket och blir vita av frost. Agdas är mindre än din hand. Du skrapar däcket en gång i timmen, så hittar du spår efter det vet du att de är nya.":
-    "Wet footprints freeze to the deck and turn white with frost. Agda’s are smaller than your hand. You scrape the deck once an hour, so any prints you find after that must be new.",
-  "Skrapa däcket": "Scrape the deck",
+  "Agdas blöta fotspår fryser fast i däcket, och de är mindre än din hand.":
+    "Agda’s wet footprints freeze to the deck, and they are smaller than your hand.",
   "En badmästare ser allt men säger inget.":
     "A keeper sees everything and says nothing.",
   "När ingen pratar kan du se dig omkring. Tryck på någon, eller dra med fingret.":
@@ -103,8 +96,6 @@ export const STORY: Record<string, string> = {
     "Nobody else here calls you by your name. Tommy Empsson has done it every Thursday for six years.",
   "En kanelbulle från bageriet. Tommy har skrivit ditt namn på papperet. Han har den finaste handstilen på hela Söder.":
     "A cinnamon bun from the bakery. Tommy has written your name on the paper. He has the finest handwriting on all of Söder.",
-  "Cykeln fick stå hemma i sängkammaren i kväll. Den tål inte snö.":
-    "The bicycle had to stay at home in the bedroom tonight. It can’t take the snow.",
   "Tommy har lagt elva års sparpengar på en racercykel. Alla på pontonen vet vad den kostade, och ingen förstår varför.":
     "Tommy has spent eleven years’ savings on a racing bicycle. Everyone on the pontoon knows what it cost, and nobody understands why.",
   "Den väger nästan ingenting.": "It weighs almost nothing.",
@@ -122,10 +113,10 @@ export const STORY: Record<string, string> = {
     "Agda gave me that rule, after I had fainted twice my first winter. That’s eleven years ago now, and I haven’t fainted once since.",
   "Badmästarn! Den enda i hela Stockholm som har fickor!":
     "Keeper! The only person in all of Stockholm with pockets!",
-  "Är det Empsson som sitter där inne, han med racercykeln? Jag lever på att sälja kullager, men så mycket har jag aldrig sett någon betala för något som rullar.":
-    "Is that Empsson sitting in there, the one with the racing bicycle? I sell ball bearings for a living, and I’ve never seen anyone pay that much for something that rolls.",
-  "Jag skulle vilja be om en liten tjänst. Kan du låta bli att låsa nyckelskåpet under övningen? Jag tappar alltid bort min nyckel, och när det dessutom är mörkt… ja, du förstår. Du får två kronor.":
-    "I’d like to ask a small favour. Could you leave the key cabinet unlocked during the drill? I’m always losing my key, and in the dark too… well, you understand. There’s two kronor in it for you.",
+  "Är det Empsson som sitter där inne? Han sköter mina böcker om kvällarna, och nu frågar han om femhundra kronor som jag inte kan förklara.":
+    "Is that Empsson sitting in there? He keeps my books in the evenings, and now he’s asking about five hundred kronor that I can’t explain.",
+  "Kan du låta bli att låsa nyckelskåpet under övningen? Jag tappar alltid bort min nyckel, och när det dessutom är mörkt… ja, du förstår. Du får två kronor.":
+    "Could you leave the key cabinet unlocked during the drill? I’m always losing my key, and in the dark too… well, you understand. There’s two kronor in it for you.",
   "Ta emot pengarna.": "Take the money.",
   "Nyckelskåpet ska vara låst, herr Kullberg.":
     "The key cabinet stays locked, Mr Kullberg.",
@@ -147,23 +138,18 @@ export const STORY: Record<string, string> = {
   "Så mycket har Pertti inte sagt sedan vinterkriget.":
     "Pertti hasn’t said that much since the Winter War.",
   "Fyll hinken vid stegen": "Fill the bucket by the ladder",
-  "Klockan är åtta. Efter sina tre skopor sitter Tommy alltid i omklädningsrummet och svalkar sig, och då blundar han.":
-    "It is eight o’clock. After his three ladles Tommy always cools off in the changing room, with his eyes closed.",
+  "Efter sina tre skopor sitter Tommy alltid i omklädningsrummet och svalkar sig, och då blundar han.":
+    "After his three ladles Tommy always cools off in the changing room, with his eyes closed.",
   "Vivi Stern sjunger på en nattklubb. Hon kommer alltid sist, och ser alltid ut att vara på väg därifrån.":
     "Vivi Stern sings at a nightclub. She is always the last to arrive, and always looks as if she is about to leave.",
   "Hör på det här. Det låg i mitt skåp nu igen.":
     "Listen to this. It was in my locker again.",
   "”Din röst är bryggeriets lunchvissla. / Den säger mig att det är dags för lunch, / och för dig.”":
     "“Your voice is the brewery’s lunch whistle. / It tells me that it is time for lunch, / and for you.”",
-  "Så där håller det på varje torsdag, och aldrig något namn. Vem har nyckel till mitt skåp, badmästarn?":
-    "It’s like this every Thursday, and never a name. Who has a key to my locker, keeper?",
-  "Fröken själv. Och en hänger i nyckelskåpet.":
-    "You do, Miss Stern. And there’s one in the key cabinet.",
-  "Den enda hänger i nyckelskåpet.": "The only one is in the key cabinet.",
-  "Och nyckelskåpet är det du som sköter. Då kan du hälsa min beundrare från mig, vem det nu är och vad han nu vill.":
-    "And you’re the one who looks after the key cabinet. Then you can give my admirer my regards, whoever he is and whatever he wants.",
-  "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er racercykel utanför klubben där jag sjunger.":
-    "Are you everywhere? Every Thursday you’re on the same bench with the same towel, and every Saturday your racing bicycle is parked outside the club where I sing.",
+  "Så där håller det på varje torsdag, och aldrig något namn.":
+    "It’s like this every Thursday, and never a name.",
+  "Och så ni! Varje torsdag sitter ni på den där bänken, och varje lördag står er racercykel utanför klubben där jag sjunger.":
+    "And then there’s you! Every Thursday you’re on that bench, and every Saturday your racing bicycle is parked outside the club where I sing.",
   "Va… ja? Fröken Stern, jag skulle bara…": "Wh… yes? Miss Stern, I was only…",
   "Brukar jag förfölja folk, {name}?": "Do I follow people, {name}?",
   "Ni brukar följa reglerna, herr Empsson.":
@@ -237,8 +223,6 @@ export const STORY: Record<string, string> = {
     "You hadn’t said anything, but she answered all the same.",
   "[någon i träskor går lugnt därifrån]":
     "[someone in clogs calmly walks away]",
-  "[någon kastar på i bastun en sista gång]":
-    "[someone throws water in the sauna one last time]",
   "[faran över]": "[all clear]",
   "Slå på strömmen igen": "Turn the power back on",
   "Ring i klockan, det är dags att stänga": "Ring the bell, it is closing time",
@@ -291,8 +275,8 @@ export const STORY: Record<string, string> = {
     "Kullberg presses his towel to his stomach. It rustles when he moves, as if there were a piece of paper in it.",
   "På handduken finns guldbjörnen med nyckeln och texten HOTEL LINDEN · BERLIN.":
     "On the towel are the golden bear with the key and the words HOTEL LINDEN · BERLIN.",
-  "Pertti stirrar på stenarna och rör på läpparna. Han räknar långa och korta.":
-    "Pertti stares at the stones and moves his lips. He is counting longs and shorts.",
+  "Pertti stirrar på stenarna och rör på läpparna, som om han räknade något.":
+    "Pertti stares at the stones and moves his lips, as if he were counting something.",
   "Vivi är röd om ögonen. ”Det är ångan”, säger hon när hon ser att du tittar.":
     "Vivi’s eyes are red. “It’s the steam,” she says when she sees you looking.",
   "Det här är Radiotjänst. En kallfront drar in över Mälardalen. Liljeholmsbron är öppen hela natten för ångaren Birgitta, som har frusit fast vid Långholmen. Trafiken väntas komma i gång igen i gryningen.":
@@ -1266,8 +1250,7 @@ export const STORY: Record<string, string> = {
     "You keep an eye on Pertti. He looks back until you are the one who looks away.",
   "Du håller ett öga på Vivi Stern. Hon är van vid att folk tittar, men inte på det här sättet.":
     "You keep an eye on Vivi Stern. She is used to being looked at, but not like this.",
-  "Pertti blev rädd när Tommy räknade hans kast. Kullberg har femhundra kronor som han inte kan förklara. Vivi hotade honom. Agda var ute vid stegen. Och direktören ville ha det mörkt.":
-    "Pertti was frightened when Tommy counted his throws. Kullberg has five hundred kronor he can’t explain. Vivi threatened him. Agda was out by the ladder. And the Director wanted it dark.",
+  "Det kan vara vem som helst av dem.": "It could be any of them.",
   "Vem tror du själv att det var?": "Who do you think it was?",
   "I sex år har du sagt herr och fru till dem. I natt säger du du, till alla utom direktören.":
     "For six years you have called them Mr and Mrs. Tonight you drop the titles, for everyone but the Director.",
@@ -1308,30 +1291,11 @@ export const STORY: Record<string, string> = {
   "Oj! Den kändes!": "Oh! I felt that one!",
   "Han har lånat ett par av badets träskor. De är för stora och slår i däcket när han går. Bara direktörens egna är större, och det är fyrtiosexor.":
     "He has borrowed a pair of the baths’ clogs. They are too big, and they bang on the deck when he walks. Only the Director’s own are bigger, and those are size 46.",
-  "Och så sköter han mina böcker om kvällarna. Nu frågar han om femhundra kronor som jag inte kan förklara.":
-    "And he keeps my books in the evenings. Now he’s asking about five hundred kronor that I can’t explain.",
   "Har herr Mäkelä tänkt på att han alltid kastar på i samma takt? Jag brukar räkna kasten.":
     "Has Mr Mäkelä noticed that he always throws water in the same rhythm? I usually count the throws.",
   "Pertti håller i skopan så hårt att knogarna vitnar.":
     "Pertti grips the ladle so hard that his knuckles turn white.",
   "Räkna inte.": "Don’t count.",
-  "Däcket är nyskrapat, men här går färska spår av bara fötter till stegen och tillbaka. Alla fem tårna syns, och hela foten är mindre än din hand.":
-    "The deck has just been scraped, but here are fresh prints of bare feet, to the ladder and back. All five toes can be seen, and the whole foot is smaller than your hand.",
-  "Vem har varit ute vid stegen?": "Who has been out by the ladder?",
-  "Två av dem går i träskor och en saknar en tå. Vem av de andra lämnade små spår här i eftermiddags?":
-    "Two of them wear clogs, and one is missing a toe. Which of the others left small prints here this afternoon?",
-  "Små spår av bara fötter, med alla fem tårna.":
-    "Small, bare footprints with all five toes.",
-  "Kallfors går alltid i träskor på däcket. Det här är spår av bara fötter.":
-    "Kallfors always wears clogs on the deck. These prints are from bare feet.",
-  "Kullberg går i träskor som är för stora för honom. Det här är spår av bara fötter.":
-    "Kullberg’s clogs are too big for him, but he’s wearing them. These prints are from bare feet.",
-  "Pertti går barfota, men han har stora fötter. De här spåren är mindre än din hand.":
-    "Pertti goes barefoot, but he has big feet. These prints are smaller than your hand.",
-  "Tommy har bara nio tår. Här syns alla tio.":
-    "Tommy only has nine toes. All ten are here.",
-  "Jag tittade bara till isen, lilla vän. Den sjunger så fint i kväll.":
-    "I was only checking on the ice, dear. It sings so beautifully tonight.",
   "Sluta förfölja mig. Annars ser jag till att ni slutar, och det vill ni inte vara med om.":
     "Stop following me. Or I’ll see to it that you stop, and you won’t enjoy that.",
   "Senare samma kväll, på laven": "Later that evening, on the bench",
@@ -1648,4 +1612,11 @@ export const STORY: Record<string, string> = {
   "Här stod jag och eldade.": "This is where I was, feeding the fire.",
   "21:40 pratade Agda med mig utanför dörren.":
     "21:40 Agda talked to me outside the door.",
+  "Hon slänger in dikten i skåpet igen och får syn på Tommy.":
+    "She tosses the poem back into her locker and catches sight of Tommy.",
+  "Bröt upp isen vid stegen": "Broke the ice at the ladder",
+  "Ville ha det mörkt": "Wanted it dark",
+  "Kan inte förklara 500 kronor": "Can’t explain 500 kronor",
+  "Blev rädd när Tommy räknade": "Got scared when Tommy counted",
+  "Hotade Tommy": "Threatened Tommy",
 }

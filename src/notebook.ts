@@ -79,14 +79,6 @@ export const ENTRIES = {
     thread: "others",
     title: "Agda tittar mot isen",
   },
-  agdaPrints: {
-    about: "agda",
-    chapter: "prologue",
-    kind: "note",
-    text: "Före klockan åtta gick Agda barfota till stegen och tillbaka. Hon säger att hon bara tittade till isen.",
-    thread: "others",
-    title: "Agda var vid stegen",
-  },
   agdaRope: {
     about: "agda",
     chapter: "prologue",
@@ -357,14 +349,6 @@ export const ENTRIES = {
     text: "21:41 · Någon i träskor går lugnt därifrån.",
     thread: "dark",
     title: "21:41 Träskor går därifrån",
-  },
-  d2143: {
-    about: "dark",
-    chapter: "prologue",
-    kind: "dark",
-    text: "21:43 · Någon kastar på i bastun en sista gång.",
-    thread: "dark",
-    title: "21:43 De sista kasten",
   },
   eisvogel: {
     about: "agda",
@@ -664,9 +648,9 @@ export const ENTRIES = {
     about: "pertti",
     chapter: "prologue",
     kind: "note",
-    text: "Pertti räknar tyst när han kastar på. Han räknar långa och korta, inte ett, två, tre.",
+    text: "Pertti räknar tyst när han kastar på, men det är inte skoporna han räknar.",
     thread: "others",
-    title: "Räknar långa och korta",
+    title: "Räknar när han kastar på",
   },
   perttiVivi: {
     about: "pertti",

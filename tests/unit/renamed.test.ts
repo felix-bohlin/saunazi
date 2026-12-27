@@ -49,6 +49,11 @@ describe("a night saved before people were renamed", () => {
     for (const id of now.book) expect(ENTRIES).toHaveProperty(id)
   })
 
+  it("leaves out clues that are no longer in the story", () => {
+    const book = ["bun", "agdaPrints", "d2143"] as unknown as Run["book"]
+    expect(updated({ ...old, book }).book).toEqual(["bun"])
+  })
+
   it("keeps what happened, and who was looked at", () => {
     expect(now.flags).toEqual({ elseMarieFree: 1, voice: 1 })
     expect(now.looked).toEqual({ tommy: 2, gunde: 1, vivi: 3 })

@@ -6,6 +6,15 @@ import { knownAt, type Whereabouts } from "./places.ts"
 import { DOOR, SPOT } from "./scenery.ts"
 import { floor, lower, openChapter, upper, type Ctx } from "./stage.ts"
 
+/** What the keeper saw of each during the evening, so nobody has to recall it. */
+const AGAINST = {
+  agda: "Bröt upp isen vid stegen",
+  kallfors: "Ville ha det mörkt",
+  kullberg: "Kan inte förklara 500 kronor",
+  pertti: "Blev rädd när Tommy räknade",
+  vivi: "Hotade Tommy",
+}
+
 /** What the one the keeper suspects does about being watched. */
 const EYES = {
   agda: "Du håller ett öga på Agda. Hon märker det, och flyttar stickningen så att du ska se bättre.",
@@ -126,7 +135,7 @@ export const ch1 = async (ctx: Ctx) => {
     pertti: [
       {
         id: "perttiCounts",
-        text: "Pertti stirrar på stenarna och rör på läpparna. Han räknar långa och korta.",
+        text: "Pertti stirrar på stenarna och rör på läpparna, som om han räknade något.",
       },
     ],
     vivi: [
@@ -287,10 +296,8 @@ export const ch1 = async (ctx: Ctx) => {
     "Det där är en allvarlig anklagelse, badmästarn. Glöm inte vem som betalar er lön. Vi ses här igen klockan tolv, och ingen får lämna pontonen.",
     ["angry", "cold", "stern"],
   )
-  await story.thought(
-    "Pertti blev rädd när Tommy räknade hans kast. Kullberg har femhundra kronor som han inte kan förklara. Vivi hotade honom. Agda var ute vid stegen. Och direktören ville ha det mörkt.",
-  )
-  await story.suspect("Vem tror du själv att det var?")
+  await story.thought("Det kan vara vem som helst av dem.")
+  await story.suspect("Vem tror du själv att det var?", AGAINST)
   void story.walk("kallfors", floor(300))
   await story.wait(1600)
   scene.hiss()

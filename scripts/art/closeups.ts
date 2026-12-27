@@ -1,7 +1,7 @@
 import { typed } from "../../src/type.ts"
 import { Canvas } from "./canvas.ts"
 import { map } from "./map.ts"
-import { mix, P, SKIES, SKIN } from "./palette.ts"
+import { mix, P, SKIES } from "./palette.ts"
 
 /**
  * What the keeper sees up close: the picture on a card, without what is
@@ -218,16 +218,11 @@ const FOOT = [
 const LOST = "3"
 
 /** A bare foot, with its top left at a point. A right one is turned over. */
-const bareFoot = (
-  left: number,
-  top: number,
-  foot: "left" | "right",
-  lost: string | null = LOST,
-): Mask => ({
+const bareFoot = (left: number, top: number, foot: "left" | "right"): Mask => ({
   has: (x, y) => {
     const row = foot === "left" ? y - top : FOOT.length - 1 - (y - top)
     const dot = FOOT[row]?.[x - left] ?? "."
-    return dot !== "." && !(foot === "left" && dot === lost)
+    return dot !== "." && !(foot === "left" && dot === LOST)
   },
 })
 
@@ -359,104 +354,6 @@ const prints = picture(176, 124, (c) => {
     [47, 31],
   ] as const)
     sparkle(c, x, y, x % 2 ? 2 : 3)
-})
-
-/** Each finger of the keeper's left hand: from where to where, and how thick. */
-const FINGERS = [
-  [[116, 50], [70, 43], 5],
-  [[116, 58], [62, 55], 5.5],
-  [[116, 67], [65, 68], 5.5],
-  [[116, 76], [74, 80], 4.5],
-  [[134, 48], [98, 25], 6],
-] as const
-
-/** Small bare prints with every toe, and the keeper's hand held next to them. */
-const smallPrints = picture(176, 124, (c) => {
-  boards(c, DECK, 20, 31)
-  const random = rng(12)
-  for (let i = 0; i < 420; i++) {
-    const row = Math.floor(random() * 6) * 20
-    const y = random() > 0.45 ? row + 1 + random() * 2 : random() * 124
-    c.hline(
-      Math.floor(random() * 176),
-      Math.floor(y),
-      1 + Math.floor(random() * 3),
-      "#cfe2ee66",
-    )
-  }
-  tint(c, "#ffb45a", (x, y) => 0.34 - Math.hypot(x - 84, y - 56) / 260)
-  frozen(c, bareFoot(18, 14, "right", null), random)
-  frozen(c, bareFoot(66, 99, "left", null), random)
-  frozen(c, bareFoot(14, 58, "left", null), random)
-  const [skin, dim] = SKIN.medium
-  const finger = (index: number): Mask => {
-    const [[ax, ay], [bx, by], thick] = FINGERS[index]!
-    return {
-      has: (x, y) => {
-        const along =
-          ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) /
-          ((bx - ax) ** 2 + (by - ay) ** 2)
-        const at = Math.min(1, Math.max(0, along))
-        return (
-          Math.hypot(x - ax - at * (bx - ax), y - ay - at * (by - ay)) <= thick
-        )
-      },
-    }
-  }
-  const fingers = FINGERS.map((_, index) => finger(index))
-  const palm: Mask = {
-    has: (x, y) =>
-      inEllipse(x, y, 124, 63, 21, 20) ||
-      (x >= 124 && x < 156 && y >= 50 && y < 76),
-  }
-  const hand: Mask = {
-    has: (x, y) => palm.has(x, y) || fingers.some((each) => each.has(x, y)),
-  }
-  const sleeve: Mask = {
-    has: (x, y) =>
-      x >= 150 && y >= 44 - (x - 150) * 0.2 && y < 82 + (x - 150) * 0.2,
-  }
-  shadow(c, hand, 2, 4)
-  shadow(c, sleeve, 0, 4)
-  const line = mix(dim, "#2a1210", 0.55)
-  fill(c, hand, (x, y) => {
-    if (!hand.has(x, y + 1) || !hand.has(x - 1, y)) return line
-    // Where two fingers meet, and on the shaded side of each.
-    if (
-      x < 112 &&
-      fingers.some((each) => each.has(x, y) && !each.has(x, y + 1))
-    )
-      return line
-    if (!hand.has(x, y - 1)) return mix(skin, "#ffffff", 0.3)
-    return !hand.has(x, y + 3) || y > 74 ? dim : skin
-  })
-  // Nails and knuckles.
-  for (const [[ax, ay], [bx, by]] of FINGERS) {
-    const long = Math.hypot(bx - ax, by - ay)
-    const x = Math.round(bx + ((ax - bx) / long) * 1)
-    const y = Math.round(by + ((ay - by) / long) * 1)
-    c.rect(x - 2, y - 2, 5, 4, mix(skin, "#ffffff", 0.45))
-    c.vline(x + 3, y - 2, 4, dim)
-    const middle = Math.round((ax + bx) / 2)
-    c.vline(middle, Math.round((ay + by) / 2) - 2, 4, dim)
-  }
-  fill(c, sleeve, (x, y) => {
-    if (!sleeve.has(x, y - 1)) return "#8b93a6"
-    if (!sleeve.has(x, y + 1) || x === 150) return "#2b3040"
-    return x < 156 ? "#6b7388" : grain(x, y) > 0.8 ? "#4a5164" : "#555d72"
-  })
-  tint(
-    c,
-    "#080c1e",
-    (x, y) => Math.hypot(x - 84, (y - 58) * 1.2) / 150 - 0.42,
-    8,
-  )
-  for (const [x, y] of [
-    [26, 16],
-    [46, 62],
-    [94, 103],
-  ] as const)
-    sparkle(c, x, y, 3)
 })
 
 const KRAFT = {
@@ -1567,5 +1464,4 @@ export const closeups = {
   poem,
   prints,
   scarf,
-  smallPrints,
 }

@@ -120,9 +120,6 @@ export const CLUES: Record<string, string> = {
   "21:41 · Någon i träskor går lugnt därifrån.":
     "21:41 · Someone in clogs calmly walks away.",
   "21:41 Träskor går därifrån": "21:41 Clogs walk away",
-  "21:43 · Någon kastar på i bastun en sista gång.":
-    "21:43 · Someone throws water in the sauna one last time.",
-  "21:43 De sista kasten": "21:43 The last throws",
   "Kallfors fick ärret när han fäktades på ett tyskt universitet, inte i en kälkolycka.":
     "Kallfors got the scar from fencing at a German university, not in a sledging accident.",
   "Ärret är från fäktning": "The scar is from fencing",
@@ -225,9 +222,9 @@ export const CLUES: Record<string, string> = {
   "Kallfors sa ”Eisvogel” med perfekt tyskt uttal, som om han hade sagt det många gånger förut.":
     "Kallfors said “Eisvogel” with a perfect German accent, as if he had said it many times before.",
   "Perfekt tyskt uttal": "A perfect German accent",
-  "Pertti räknar tyst när han kastar på. Han räknar långa och korta, inte ett, två, tre.":
-    "Pertti counts quietly when he throws water. He counts longs and shorts, not one, two, three.",
-  "Räknar långa och korta": "Counts longs and shorts",
+  "Pertti räknar tyst när han kastar på, men det är inte skoporna han räknar.":
+    "Pertti counts under his breath when he throws water, but it isn’t the ladles he is counting.",
+  "Räknar när han kastar på": "Counts as he throws water",
   "Pertti och Vivi satt i bastun under övningen och skickade morse genom att kasta på. Pertti frågade och Vivi svarade. Det gällde Finland och Moskva.":
     "Pertti and Vivi sat in the sauna during the drill and sent Morse code by throwing water. Pertti asked and Vivi answered. It was about Finland and Moscow.",
   "Pertti och Vivi morsade": "Pertti and Vivi’s Morse code",
@@ -283,9 +280,6 @@ export const CLUES: Record<string, string> = {
   "Du höll pontonen mörk för en krona, och när Tommy ropade på dig kom du inte.":
     "You kept the pontoon dark for a krona, and when Tommy called for you, you did not come.",
   "Din egen del": "Your own part",
-  "Före klockan åtta gick Agda barfota till stegen och tillbaka. Hon säger att hon bara tittade till isen.":
-    "Before eight, Agda walked barefoot to the ladder and back. She says she was only checking on the ice.",
-  "Agda var vid stegen": "Agda was at the ladder",
   "Tommy hade märkt att Pertti alltid kastar på i samma takt. ”Räkna inte”, sa Pertti.":
     "Tommy had noticed that Pertti always throws water in the same rhythm. “Don’t count,” said Pertti.",
   "Tommy räknade Perttis kast": "Tommy counted Pertti’s throws",

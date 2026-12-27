@@ -576,9 +576,8 @@ test("a saved hour can be continued from the start menu", async ({
   await page.reload()
   await goOn(page, /Fortsätt: Kapitel III/)
   await expect(page.locator(".title-card")).toContainText("Dikter")
-  await expect(page.locator("[data-apron-count]")).toHaveText("2")
   await expect(
-    page.getByRole("button", { name: "Förklädet, 2 saker" }),
+    page.getByRole("button", { name: "Var var alla" }),
   ).toBeAttached()
 })
 
@@ -1176,7 +1175,7 @@ test("a long line turns pages, and leaves room for the answers", async ({
   await tapOn(page, '[data-choice="1"]', 60_000)
   const text = page.locator("[data-text]")
   const number = page.locator("[data-page]")
-  await expect(number).toHaveText("5/5")
+  await expect(number).toHaveText("4/4")
   await expect(text).toHaveText("Du får två kronor.")
   const panel = (await page.locator("[data-panel]").boundingBox())!
   for (const answer of await page.locator("[data-choice]").all()) {
@@ -1186,12 +1185,12 @@ test("a long line turns pages, and leaves room for the answers", async ({
   }
 
   await text.click()
-  await expect(number).toHaveText("1/5")
-  await expect(text).toContainText("Jag skulle vilja be om en liten tjänst.")
+  await expect(number).toHaveText("1/4")
+  await expect(text).toContainText("Kan du låta bli att låsa")
   await page.setViewportSize({ height: 810, width: 1080 })
   await expect(number).toHaveText("1/2")
   await page.setViewportSize({ height: 560, width: 320 })
-  await expect(number).toHaveText("1/5")
+  await expect(number).toHaveText("1/4")
   await page.getByRole("button", { name: "Ta emot pengarna." }).click()
   await expect(page.locator("[data-choice]")).toHaveCount(0)
 })
@@ -1316,6 +1315,29 @@ test("nobody has to remember who was where at midnight", async ({ page }) => {
   await expect(page.locator(".place-told")).toContainText("stjärnorna")
   await page.locator("[data-sheet] [data-close]").click()
   await playAgain(page, [await saved(page)])
+})
+
+test("nobody has to remember the evening to say whom they suspect", async ({
+  page,
+}) => {
+  await page.goto("/?from=ch1")
+  await skipTo(page, ".choices.has-notes")
+  for (const [name, seen] of [
+    ["Direktör Kallfors", "Ville ha det mörkt"],
+    ["Herr Kullberg", "Kan inte förklara 500 kronor"],
+    ["Pertti", "Blev rädd när Tommy räknade"],
+    ["Vivi Stern", "Hotade Tommy"],
+    ["Agda", "Bröt upp isen vid stegen"],
+  ] as const) {
+    const button = page.locator("[data-choice]", { hasText: name })
+    await expect(button).toContainText(seen)
+    await expect(button).toBeInViewport({ ratio: 1 })
+    // All of it is inside the button.
+    const spills = await button.evaluate(
+      ({ clientHeight, scrollHeight }) => scrollHeight > clientHeight,
+    )
+    expect(spills, name).toBe(false)
+  }
 })
 
 test("Kallfors is caught out with what the keeper knows by dawn", async ({

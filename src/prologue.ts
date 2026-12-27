@@ -1,5 +1,5 @@
 import { FLOOR_Y } from "./layout.ts"
-import { bun, glasses, prints, smallPrints } from "./art.ts"
+import { bun, glasses, prints } from "./art.ts"
 import { GAME_TITLE, THURSDAY } from "./chapters.ts"
 import { FROM } from "./ear.ts"
 import {
@@ -29,12 +29,8 @@ type Beat = { at: string; run: () => Promise<void> }
 const LOOKS: Partial<Record<Speaker, Observation[]>> = {
   agda: [
     {
-      id: "agdaRope",
-      text: "Agda har brännsår efter ett rep i båda handflatorna, och de är alldeles färska. ”Det är stickningen”, säger hon när hon ser att du tittar. Men så ser ingen ut av att sticka.",
-    },
-    {
       id: "agdaScarf",
-      text: "Du känner inte igen mönstret i halsduken. Först en rät och fyra aviga, sedan en rät och fyra aviga till. Efter det blir det något helt annat.",
+      text: "Du känner inte igen mönstret i halsduken. Agda räknar maskorna så noga att hon rör på läpparna.",
     },
     {
       id: "agdaIce",
@@ -45,11 +41,6 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
     {
       id: "tommyToes",
       text: "Han har bara fyra tår på vänsterfoten. Den femte blev han av med i en skridskoolycka 1909, och han berättar gärna om det för den som frågar.",
-    },
-    {
-      id: "tommyGlasses",
-      steamy: glasses,
-      text: "Hans runda glasögon immar igen hela tiden. Var fjärde minut torkar han av dem på handduken, punktligt som ett urverk.",
     },
   ],
   gunde: [
@@ -67,14 +58,6 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
       id: "kallforsScar",
       text: "Han har ett långt, snett ärr på vänster kind. ”Kälkolycka”, säger han innan du hinner fråga. Det gör han alltid.",
     },
-    {
-      id: "kallfors46",
-      text: "Ingen har större träskor än Kallfors. Det står 46 under sulan.",
-    },
-    {
-      id: "kallforsCounts",
-      text: "Han räknar allt han ser: steg, mynt och medlemmar. Han mumlar, men det hörs.",
-    },
   ],
   kullberg: [
     {
@@ -89,7 +72,7 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
   pertti: [
     {
       id: "perttiCounts",
-      text: "Pertti räknar tyst för sig själv när han kastar på. Men han räknar inte ett, två, tre, utan något med långa och korta.",
+      text: "Pertti räknar tyst för sig själv när han kastar på, men det är inte skoporna han räknar.",
     },
   ],
   vivi: [
@@ -702,15 +685,7 @@ export const prologue = (ctx: Ctx) => {
         )
         story.gain("d2142", true)
         clearInterval(back)
-        story.clock("21:43")
-        void water("..")
-        await story.caption(
-          "[någon kastar på i bastun en sista gång]",
-          { x: 110, y: 110 },
-          1800,
-        )
-        story.gain("d2143", true)
-        await story.ticking("21:43", "21:45", 400)
+        await story.ticking("21:41", "21:45", 300)
         story.siren(4, true)
         await story.caption("[faran över]", { x: 214, y: 90 }, 1800)
       },
@@ -894,12 +869,13 @@ export const prologue = (ctx: Ctx) => {
         )
         await story.thought("Någon gick med honom till stegen.")
         await story.thought(
-          "Jag har sett dem allihop i kväll. Vad var det egentligen jag såg?",
+          "Nu är det bara vi sex kvar här. Vad har jag egentligen sett de andra göra i dag?",
         )
       },
     },
     // What the keeper saw of the others tonight comes back only now, when it
-    // means something. It is told as it was, and gives what chapter I needs.
+    // means something. There is one memory of each, with the one thing that
+    // speaks against them. Chapter I shows it again when the player needs it.
     {
       at: "memories",
       run: async () => {
@@ -961,19 +937,13 @@ export const prologue = (ctx: Ctx) => {
         await story.walk("agda", SPOT.agdaCrate, "sit", true)
         scene.hold("agda", "knitting")
         await story.narrate(
-          "Blöta fotspår fryser fast i däcket och blir vita av frost. Agdas är mindre än din hand. Du skrapar däcket en gång i timmen, så hittar du spår efter det vet du att de är nya.",
+          "Agdas blöta fotspår fryser fast i däcket, och de är mindre än din hand.",
         )
-        await story.task(
-          "Skrapa däcket",
-          { x: 246, y: FLOOR_Y },
-          { act: "scrape" },
-        )
-        scene.clearPrints()
-        await story.narrate("En badmästare ser allt men säger inget.")
         await story.narrate(
           "Agda har brännsår efter ett rep i båda handflatorna, och de är alldeles färska. ”Det är stickningen”, säger hon när hon ser att du tittar. Men så ser ingen ut av att sticka.",
         )
         story.gain("agdaRope")
+        await story.narrate("En badmästare ser allt men säger inget.")
       },
     },
     {
@@ -1005,19 +975,14 @@ export const prologue = (ctx: Ctx) => {
         story.gain("kallfors46", true)
         await story.say(
           "kullberg",
-          "Är det Empsson som sitter där inne, han med racercykeln? Jag lever på att sälja kullager, men så mycket har jag aldrig sett någon betala för något som rullar.",
-          ["doubtful", "surprised"],
-        )
-        await story.say(
-          "kullberg",
-          "Och så sköter han mina böcker om kvällarna. Nu frågar han om femhundra kronor som jag inte kan förklara.",
+          "Är det Empsson som sitter där inne? Han sköter mina böcker om kvällarna, och nu frågar han om femhundra kronor som jag inte kan förklara.",
           ["thoughtful", "uneasy"],
         )
         story.gain("kullbergBooks", true)
         await story.say(
           "kullberg",
-          "Jag skulle vilja be om en liten tjänst. Kan du låta bli att låsa nyckelskåpet under övningen? Jag tappar alltid bort min nyckel, och när det dessutom är mörkt… ja, du förstår. Du får två kronor.",
-          ["shy", "uneasy", "shy", "shy", "sly"],
+          "Kan du låta bli att låsa nyckelskåpet under övningen? Jag tappar alltid bort min nyckel, och när det dessutom är mörkt… ja, du förstår. Du får två kronor.",
+          ["shy", "uneasy", "shy", "sly"],
         )
         const take = await story.choose([
           "Ta emot pengarna.",
@@ -1098,43 +1063,13 @@ export const prologue = (ctx: Ctx) => {
         )
         await story.say("pertti", "Räkna inte.", "cold")
         story.gain("tommyCounts", true)
-        story.closeLine()
-        scene.addPrints(262, 236)
-        scene.addPrints(236, 262)
-        await story.who(
-          "Vem har varit ute vid stegen?",
-          ["agda", "tommy", "kallfors", "kullberg", "pertti"],
-          "agda",
-          "agdaPrints",
-          "Två av dem går i träskor och en saknar en tå. Vem av de andra lämnade små spår här i eftermiddags?",
-          {
-            kept: "Små spår av bara fötter, med alla fem tårna.",
-            not: {
-              kallfors:
-                "Kallfors går alltid i träskor på däcket. Det här är spår av bara fötter.",
-              kullberg:
-                "Kullberg går i träskor som är för stora för honom. Det här är spår av bara fötter.",
-              pertti:
-                "Pertti går barfota, men han har stora fötter. De här spåren är mindre än din hand.",
-              tommy: "Tommy har bara nio tår. Här syns alla tio.",
-            },
-            picture: smallPrints,
-            text: "Däcket är nyskrapat, men här går färska spår av bara fötter till stegen och tillbaka. Alla fem tårna syns, och hela foten är mindre än din hand.",
-          },
-        )
-        await story.say(
-          "agda",
-          "Jag tittade bara till isen, lilla vän. Den sjunger så fint i kväll.",
-          ["surprised", "warm"],
-          "keeper",
-        )
       },
     },
     {
-      at: "20:00",
+      at: "20:30",
       run: async () => {
         arrange(ctx, {
-          clock: "20:00",
+          clock: "20:30",
           past: true,
           ice: "hole",
           keeper: { ...floor(337), flip: true },
@@ -1148,9 +1083,9 @@ export const prologue = (ctx: Ctx) => {
             vivi: { ...SPOT.locker7, flip: true },
           },
         })
-        story.sound("chime")
         await story.narrate(
-          "Klockan är åtta. Efter sina tre skopor sitter Tommy alltid i omklädningsrummet och svalkar sig, och då blundar han.",
+          "Efter sina tre skopor sitter Tommy alltid i omklädningsrummet och svalkar sig, och då blundar han.",
+          "tommy",
         )
         story.gain("coolsInside", true)
         story.sound("creak")
@@ -1175,43 +1110,20 @@ export const prologue = (ctx: Ctx) => {
         )
         await story.say(
           "vivi",
-          "Så där håller det på varje torsdag, och aldrig något namn. Vem har nyckel till mitt skåp, badmästarn?",
-          ["tired", "stern"],
+          "Så där håller det på varje torsdag, och aldrig något namn.",
+          "tired",
         )
         story.gain("poemsVivi", true)
-        await story.choose([
-          "Fröken själv. Och en hänger i nyckelskåpet.",
-          "Den enda hänger i nyckelskåpet.",
-        ])
-        await story.say(
+        scene.hold("vivi", null)
+        story.sound("creak")
+        await story.narrate(
+          "Hon slänger in dikten i skåpet igen och får syn på Tommy.",
           "vivi",
-          "Och nyckelskåpet är det du som sköter. Då kan du hälsa min beundrare från mig, vem det nu är och vad han nu vill.",
-          ["doubtful", "cold"],
         )
-      },
-    },
-    {
-      at: "20:30",
-      run: async () => {
-        arrange(ctx, {
-          clock: "20:30",
-          past: true,
-          ice: "hole",
-          keeper: { ...floor(337), flip: true },
-          onward: true,
-          people: {
-            agda,
-            tommy: SPOT.hutBench,
-            kallfors,
-            kullberg: SPOT.lowerSeat,
-            pertti: SPOT.perttiSeat,
-            vivi: SPOT.locker7,
-          },
-        })
         void story.walk("tommy", floor(SPOT.hutBench.x), "stand", true)
         await story.say(
           "vivi",
-          "Är ni överallt? Varje torsdag sitter ni på samma bänk med samma handduk, och varje lördag står er racercykel utanför klubben där jag sjunger.",
+          "Och så ni! Varje torsdag sitter ni på den där bänken, och varje lördag står er racercykel utanför klubben där jag sjunger.",
           "angry",
           "tommy",
         )
@@ -1239,11 +1151,6 @@ export const prologue = (ctx: Ctx) => {
             ? "Ha! Ja, det gör jag verkligen. Tre skopor."
             : "Ha! Ja, till tredje brädan från kaminen, varenda gång.",
           ["happy", "warm"],
-        )
-        await story.say(
-          "tommy",
-          "Cykeln fick stå hemma i sängkammaren i kväll. Den tål inte snö.",
-          "thoughtful",
         )
         await story.narrate(
           "Tommy har lagt elva års sparpengar på en racercykel. Alla på pontonen vet vad den kostade, och ingen förstår varför.",

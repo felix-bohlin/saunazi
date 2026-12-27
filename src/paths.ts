@@ -103,6 +103,8 @@ const EVENTS = {
   wonTheDawn: (flags) => ({ doubt: Math.max(0, doubt(flags) - 1), proved: 1 }),
 } satisfies Record<string, (flags: Flags) => Flags>
 
+export type Suspect = (typeof SUSPECTS)[number]
+
 /** Something that happened that the rest of the night depends on. */
 export type Happening = keyof typeof EVENTS
 
