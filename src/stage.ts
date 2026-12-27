@@ -8,6 +8,7 @@ import type { Dark, Story } from "./story.ts"
 /** What the night is told with: the page, or a stand-in where there is none. */
 export type Telling = Pick<
   Story,
+  | "answer"
   | "askName"
   | "bubble"
   | "caption"
@@ -16,11 +17,10 @@ export type Telling = Pick<
   | "clock"
   | "closeLine"
   | "closeup"
+  | "costly"
   | "cutIn"
   | "dark"
-  | "darkness"
   | "date"
-  | "deduce"
   | "end"
   | "film"
   | "flags"
@@ -33,24 +33,25 @@ export type Telling = Pick<
   | "listen"
   | "mark"
   | "mode"
-  | "morse"
   | "music"
   | "name"
   | "narrate"
   | "observe"
   | "outburst"
+  | "places"
+  | "pick"
   | "past"
   | "radio"
+  | "refute"
+  | "relive"
   | "save"
   | "say"
-  | "setHands"
   | "siren"
   | "sound"
   | "stillness"
   | "suspect"
   | "takeSides"
   | "task"
-  | "testimony"
   | "thought"
   | "throwWater"
   | "ticking"
@@ -60,6 +61,8 @@ export type Telling = Pick<
   | "wait"
   | "walk"
   | "weigh"
+  | "where"
+  | "wherever"
   | "who"
 >
 
@@ -231,6 +234,7 @@ export const openChapter = async (
   await story.chapterCard(name, title, time)
   stage(ctx, { inside: true, ...setting })
   story.observe = {}
+  story.places(null)
 }
 
 /** The sauna on any other Thursday, to rest the eyes on at the start. */

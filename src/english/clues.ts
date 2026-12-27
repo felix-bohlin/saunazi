@@ -73,9 +73,9 @@ export const CLUES: Record<string, string> = {
   "”Får jag kasta på?” och ”Tre skopor, inte fler” är en kod. Den som hörde Tommy svara trodde att han var Eisvogel.":
     "“May I throw water?” and “Three ladles, no more” are a code. Whoever heard Tommy answer thought that he was Eisvogel.",
   "Frågan och svaret är en kod": "The question and answer are a code",
-  "21:31 · Någon kastar på i bastun: kort, kort, långt.":
-    "21:31 · Someone throws water in the sauna: short, short, long.",
-  "21:31 Kort, kort, långt": "21:31 Short, short, long",
+  "21:31 · Någon kastar på i bastun.":
+    "21:31 · Someone throws water in the sauna.",
+  "21:31 Någon kastar på": "21:31 Someone throws water",
   "21:32 · En skåpdörr öppnas långsamt.": "21:32 · A locker door opens slowly.",
   "21:32 En skåpdörr": "21:32 A locker door",
   "21:33 · Någon säger lågt: ”…det gäller sällskapet… kan ni följa med ut ett tag…”":
@@ -95,9 +95,9 @@ export const CLUES: Record<string, string> = {
   "21:35 · Någon bläddrar bland papper i ett av skåpen.":
     "21:35 · Someone leafs through papers in one of the lockers.",
   "21:35 Prassel i ett skåp": "21:35 Rustling in a locker",
-  "21:36 · Någon kastar på i bastun: långt, kort, långt, långt.":
-    "21:36 · Someone throws water in the sauna: long, short, long, long.",
-  "21:36 Långt, kort, långt, långt": "21:36 Long, short, long, long",
+  "21:36 · Nu är det någon annan som kastar på i bastun.":
+    "21:36 · Now someone else is throwing water in the sauna.",
+  "21:36 Någon annan kastar på": "21:36 Someone else throws water",
   "21:37 · Några pratar vid stegen, men det går inte att höra vad de säger.":
     "21:37 · People talk by the ladder, but it is impossible to hear what they say.",
   "21:37 Röster vid stegen": "21:37 Voices by the ladder",
@@ -120,9 +120,9 @@ export const CLUES: Record<string, string> = {
   "21:41 · Någon i träskor går lugnt därifrån.":
     "21:41 · Someone in clogs calmly walks away.",
   "21:41 Träskor går därifrån": "21:41 Clogs walk away",
-  "21:43 · Någon kastar på i bastun: kort, kort.":
-    "21:43 · Someone throws water in the sauna: short, short.",
-  "21:43 Kort, kort": "21:43 Short, short",
+  "21:43 · Någon kastar på i bastun en sista gång.":
+    "21:43 · Someone throws water in the sauna one last time.",
+  "21:43 De sista kasten": "21:43 The last throws",
   "Kallfors fick ärret när han fäktades på ett tyskt universitet, inte i en kälkolycka.":
     "Kallfors got the scar from fencing at a German university, not in a sledging accident.",
   "Ärret är från fäktning": "The scar is from fencing",
@@ -228,8 +228,8 @@ export const CLUES: Record<string, string> = {
   "Pertti räknar tyst när han kastar på. Han räknar långa och korta, inte ett, två, tre.":
     "Pertti counts quietly when he throws water. He counts longs and shorts, not one, two, three.",
   "Räknar långa och korta": "Counts longs and shorts",
-  "Pertti och Vivi satt i bastun under övningen och skickade morse genom att kasta på. Det gällde Finland och Moskva.":
-    "Pertti and Vivi sat in the sauna during the drill and sent Morse code by throwing water. It was about Finland and Moscow.",
+  "Pertti och Vivi satt i bastun under övningen och skickade morse genom att kasta på. Pertti frågade och Vivi svarade. Det gällde Finland och Moskva.":
+    "Pertti and Vivi sat in the sauna during the drill and sent Morse code by throwing water. Pertti asked and Vivi answered. It was about Finland and Moscow.",
   "Pertti och Vivi morsade": "Pertti and Vivi’s Morse code",
   "En dikt till ”fröken S.” med prydlig handstil, om hundrafyrtiotre torsdagar.":
     "A poem to “Miss S.” in neat handwriting, about a hundred and forty-three Thursdays.",
@@ -286,8 +286,8 @@ export const CLUES: Record<string, string> = {
   "Före klockan åtta gick Agda barfota till stegen och tillbaka. Hon säger att hon bara tittade till isen.":
     "Before eight, Agda walked barefoot to the ladder and back. She says she was only checking on the ice.",
   "Agda var vid stegen": "Agda was at the ladder",
-  "Tommy hade märkt att Pertti kastar på i takt: kort, kort, långt. ”Räkna inte”, sa Pertti.":
-    "Tommy had noticed that Pertti throws water in a rhythm: short, short, long. “Don’t count,” said Pertti.",
+  "Tommy hade märkt att Pertti alltid kastar på i samma takt. ”Räkna inte”, sa Pertti.":
+    "Tommy had noticed that Pertti always throws water in the same rhythm. “Don’t count,” said Pertti.",
   "Tommy räknade Perttis kast": "Tommy counted Pertti’s throws",
   "Tommy skötte Kullbergs böcker och hade frågat om femhundra kronor som Kullberg inte kunde förklara.":
     "Tommy kept Kullberg’s books, and had asked about five hundred kronor that Kullberg could not explain.",

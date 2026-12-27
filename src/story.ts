@@ -30,17 +30,15 @@ import {
   type Chapter,
 } from "./chapters.ts"
 import { Aloud } from "./aloud.ts"
-import { Apron, hold, sectionOf, type Section } from "./apron.ts"
+import { Apron } from "./apron.ts"
 import { Clock } from "./clock.ts"
 import { daysLine, type Day } from "./days.ts"
-import { Deduction } from "./deduction.ts"
 import { bridgeAt } from "./bridge.ts"
 import { Ear, type Faint, type Place } from "./ear.ts"
 import { escape } from "./escape.ts"
 import type { Reel, Shot } from "./film.ts"
 import { buzz } from "./haptics.ts"
-import { Hands, timeOf } from "./hands.ts"
-import { handful, type Asking, type Step } from "./help.ts"
+import type { Step } from "./help.ts"
 import { ICONS } from "./icons.ts"
 import {
   chooseLevel,
@@ -67,16 +65,9 @@ import {
   type Values,
   language,
 } from "./language.ts"
+import { mapAddress } from "./art.ts"
 import { Ladle } from "./ladle.ts"
-import {
-  caught,
-  chore,
-  ontoStones,
-  stung,
-  throwLadle,
-  type Chore,
-} from "./moments.ts"
-import { Morse } from "./morse.ts"
+import { caught, chore, throwLadle, type Chore } from "./moments.ts"
 import { lessMotion, setLessMotion } from "./motion.ts"
 import { Moves } from "./moves.ts"
 import { mistakable } from "./namesake.ts"
@@ -102,6 +93,14 @@ import {
   type TextSpeed,
 } from "./pace.ts"
 import { Portrait, SILENCE } from "./portrait.ts"
+import {
+  BOTTOM,
+  MAP,
+  PLACES,
+  TOP,
+  type PlaceId,
+  type Whereabouts,
+} from "./places.ts"
 import { ENTRIES, KINDS, type About, type EntryId } from "./notebook.ts"
 import {
   ATLAS,
@@ -152,21 +151,7 @@ import {
   VEILING,
   type Unveiled,
 } from "./unveiled.ts"
-import {
-  PATIENCE,
-  Testimony,
-  type Aftermath,
-  type Contradiction,
-  type Heard,
-} from "./testimony.ts"
-import {
-  LAST,
-  moments,
-  Timeline,
-  type Moment,
-  type Part,
-  type Who,
-} from "./timeline.ts"
+import { LAST, moments, type Moment, type Part, type Who } from "./timeline.ts"
 
 /** What the swan has to say about being poked, in turn. */
 const SQUAWKS = ["KVACK!", "KVACK! KVACK!", "HSSSS!"]
@@ -186,26 +171,8 @@ export type Observation = {
 /** Something said in passing. */
 export type Remark = { feeling: Feelings; text: string; who: Faced }
 
-/** Something muttered, in a bubble by whoever it is. */
-export type Aside = Omit<Remark, "feeling">
-
-/** Nobody's face may tell who lies, or there would be nothing to work out. */
-export type Composed = Exclude<
-  Feeling,
-  "doubtful" | "sad" | "scared" | "shy" | "sly" | "uneasy"
->
-
-export type Statement = {
-  /** How they put it once they have already said it. It means the same. */
-  again: string
-  feeling: Composed
-  /** What comes out when they are asked for more. */
-  more: Remark[]
-  /** What someone else mutters meanwhile. */
-  mutters?: Aside
-  text: string
-  who: Faced
-}
+/** Something to say to a question, and why it is wrong if it is. */
+export type Answer = { text: string; why?: string }
 
 /** What shows who it was, and why it was none of the others. */
 export type Trace = {
@@ -216,11 +183,6 @@ export type Trace = {
   text: string
 }
 
-export type Hit = Contradiction & {
-  /** `shown` is what the keeper picked, unless they were just told. */
-  run: (shown?: EntryId) => Promise<void>
-} & ({ final: true; hint: string } | { final?: never; hint?: never })
-
 const HELP = "Tänk efter"
 
 /** What the button that helps does next, once there has been a hint. */
@@ -230,43 +192,7 @@ const HELPS: Record<Step, string> = {
   hint: "Visa färre",
 }
 
-/** So long after some help, a tap is for the button that was there before. */
-const HELPED_MS = 600
-
-const MORE = "Berätta mer"
 const LIAR = "NU LJUGER DU!"
-const WRONG = "Det här stämmer inte: ”{lie}”"
-const LISTENS = ["Nästa", "Det stämmer inte!"]
-const DISPROVE = "Vad motbevisar det här: ”{lie}”"
-
-/** How to hear a testimony, for each level. */
-const TAUGHT: Record<Level, string> = {
-  1: "Lyssna på alla först. Sedan börjar den som ljuger svettas. Tryck då på ”Det stämmer inte!” och välj det som motbevisar lögnen.",
-  2: "Lyssna noga. Tryck på ”Det stämmer inte!” när någon säger något som inte går ihop med det du vet. Kör du fast trycker du på ”Tänk efter”. Det kostar ingenting.",
-  3: "Lyssna noga. Tryck på ”Det stämmer inte!” när någon säger något som inte går ihop med det du vet.",
-}
-
-/** What to think of two things that give nothing together. */
-const UNFIT = {
-  half: "Den ena har med saken att göra, men inte den andra.",
-  same: "Båda har med saken att göra, men något fattas.",
-  wrong: "Nej, de där två hör inte ihop.",
-}
-
-/** What to think of something that is true, but proves nothing here. */
-const NEARLY = {
-  elsewhere: "Det är sant, men det biter bättre på något annat som sägs här.",
-  near: "Det säger något om {who}, men det motbevisar inte det här.",
-  said: "Det har jag redan sagt, och det räckte inte.",
-}
-
-/** What to think of a statement after a miss, for those who are helped. */
-const MISSES: Record<Heard, string> = {
-  lie: "Det är något konstigt med det här, men det var inte det jag visade som avslöjar det.",
-  nothing:
-    "Det där stämmer nog. Jag får leta efter lögnen i något annat som sägs.",
-  weak: "Det här går kanske att ifrågasätta, men det avgör ingenting. Den stora lögnen är något annat som sägs.",
-}
 
 const COUNTED =
   "Vad du väljer och var du kör fast skickas till den som gör spelet, liksom fel och det du skriver under ”Något är fel här”. Inget namn skickas, och allt raderas efter 90 dagar."
@@ -276,25 +202,13 @@ const DECLINED =
 
 /** What the player answers when they want help rather than to pick. */
 const ASKS = "?"
-/** And when they would rather be told, or throw some water first. */
+/** And when they would rather be told. */
 const SKIPS = "!"
-const HEATS = "~"
-/** Or hear more about what was just said. */
-const PRESSES = "+"
 /** What they answer to a scene, to go past all of them. */
 const LEAVES = "!"
 
 /** About how many words Pertti says in a day, as the keeper has noticed. */
 const PERTTIS_DAY = 4
-
-/** How it shows on those who lie when it is hot. */
-const SLIPS: Partial<Record<Speaker, string>> = {
-  agda: "Oj, oj.",
-  kallfors: "Varmt det är!",
-  kullberg: "Puh!",
-  pertti: "Hm.",
-  vivi: "Huh!",
-}
 
 /** Whom the keeper suspected at eleven, as the end card tells it. */
 const RECALL = {
@@ -305,18 +219,7 @@ const RECALL = {
   vivi: "Klockan elva misstänkte du Vivi. Hon trodde att en dikt var ett hot.",
 }
 
-const EVERYONE: Who[] = [
-  "agda",
-  "tommy",
-  "kallfors",
-  "elseMarie",
-  "kullberg",
-  "pertti",
-  "vivi",
-  "keeper",
-]
-
-const WHOSE = "Vem var det du hörde i mörkret?"
+const WHERE = "Var var alla när det var mörkt?"
 /** What the rows of the dark say when a title would say too much. */
 const ROWS: Partial<Record<EntryId, string>> = {
   d2141: "21:40 ”Bara ett dopp, lilla vän”",
@@ -330,16 +233,10 @@ type Choosing = {
   auto?: number
   /** Whose faces to show beside the options. */
   faces?: Speaker[]
-  /** Whether the line it is about is still being discussed. */
-  keepLine?: boolean
   /** Offers help, lit up or not. */
   lit?: boolean
-  /** Offers to ask for more, unless that has been done. */
-  more?: "asked" | "open"
   /** How much help there has been, which says what the button does next. */
   step?: Step | undefined
-  /** Offers to throw water. */
-  warm?: boolean
 }
 
 export type Dark = "black" | "blackout" | "city" | "dusk" | "lamp" | "none"
@@ -369,50 +266,6 @@ const PEOPLE: Record<Speaker, Person> = {
   vivi: { color: "#9a4a7a", frame: "vivi_stand", name: "Vivi Stern" },
 }
 
-/**
- * What each of them answers to something that proves nothing, in their own
- * way of speaking. Which one it is goes by how many times it has happened.
- */
-const REBUFFS = {
-  agda: [
-    "Och vad skulle det visa, lilla vän?",
-    "Nu tror jag att du är trött, lilla vän.",
-    "Det där bevisar ingenting, och det vet du nog själv.",
-    "Nej, inte det heller.",
-  ],
-  elseMarie: [
-    "Hva har det med saken att göra?",
-    "Nei. Det stämmer ikke.",
-    "Det bevisar ingenting.",
-    "Jeg har sagt det jeg hörde.",
-  ],
-  kallfors: [
-    "Och vad har det med saken att göra?",
-    "Ni är trött, badmästarn. Det förstår vi ju.",
-    "Det där bevisar ingenting.",
-    "Jaså, och?",
-  ],
-  kullberg: [
-    "Vad har det med saken att göra, badmästarn?",
-    "Nej, nej, nej, badmästarn! Det där hör inte hit!",
-    "Det bevisar ingenting! Absolut ingenting!",
-    "Jaha, och? Mer säger jag inte.",
-  ],
-  pertti: ["Och?", "Nej.", "Fel.", "Nej. Fel."],
-  vivi: [
-    "Och vad skulle det bevisa?",
-    "Du gissar. Det hörs.",
-    "Det där bevisar ingenting, och det vet du.",
-    "Är du klar snart?",
-  ],
-} satisfies Partial<Record<Faced, string[]>>
-
-/** Whoever has none of their own answers as Kallfors would. */
-const rebuff = (who: Faced, misses: number) => {
-  const said = (REBUFFS as Partial<Record<Faced, string[]>>)[who]
-  return (said ?? REBUFFS.kallfors)[misses % 4] ?? ""
-}
-
 const $ = <T extends Element = HTMLElement>(
   root: ParentNode,
   selector: string,
@@ -424,9 +277,17 @@ const html = (markup: string) => {
   return template.content.firstElementChild as HTMLElement
 }
 
-/** Morse as it is shown to the player. */
-const signs = (code: string) =>
-  [...code].map((sign) => (sign === "-" ? "▬" : "•")).join(" ")
+/** A row of the places that someone can have been at. */
+const placesRow = (ids: PlaceId[]) =>
+  `<div class="places-row">${ids.map((id) => `<button class="place" type="button" data-place="${id}" aria-pressed="false"><b>${t(PLACES[id].name)}</b><span></span></button>`).join("")}</div>`
+
+/** Minutes after midnight as they are shown on a clock. */
+const timeOf = (minute: number) =>
+  [Math.floor(minute / 60) % 24, minute % 60]
+    .map((part) => `${part}`.padStart(2, "0"))
+    .join(":")
+
+const portion = (at: number, of: number) => `${(100 * at) / of}%`
 
 /** How long it is dark between two scenes, in ms, as in `.film-frame`. */
 const FILM_CUT = 420
@@ -707,17 +568,17 @@ const LADLES: Record<Level, { ladles: string; name: string; text: string }> = {
   1: {
     ladles: "En skopa",
     name: "Lätt",
-    text: "Du väljer bara bland de viktigaste ledtrådarna. Den som ljuger börjar svettas, och du får gissa hur mycket du vill.",
+    text: "Du får en ledtråd direkt, och du får gissa hur mycket du vill.",
   },
   2: {
     ladles: "Två skopor",
     name: "Lagom",
-    text: "Du har hela förklädet att leta i. Gissar du fel får du hjälp, men gissar du fel för ofta tröttnar de andra.",
+    text: "Du får gissa hur mycket du vill, och gissar du fel får du hjälp.",
   },
   3: {
     ladles: "Tre skopor",
     name: "Svårt",
-    text: "Du har hela förklädet att leta i, och du får bara hjälp om du ber om den.",
+    text: "Du får bara hjälp om du ber om den, och gissar du fel för ofta tröttnar de andra.",
   },
 }
 
@@ -809,6 +670,9 @@ type Caption = { at: Point | null; element: HTMLElement }
 export class Story {
   auto = false
   book: EntryId[] = []
+  private whereabouts: Whereabouts | null = null
+  /** What was last asked of the places, which can take more than one try. */
+  private wondered = ""
   chapter: Chapter = "prologue"
   flags: Flags = {}
   readonly journal = new Journal()
@@ -832,8 +696,6 @@ export class Story {
   private readonly apron = new Apron()
   private readonly aloud: Aloud
   private readonly reach: Reach
-  /** Where in the apron the open question sends the player to look. */
-  private sought: EntryId | Section["id"] | undefined
   private readonly portrait: Portrait
   private textures: Phaser.Textures.TextureManager | null = null
   private bubbles: Bubble[] = []
@@ -1411,11 +1273,9 @@ export class Story {
     const prompt = (kind === "choice" && this.about) || asked
     if (value === ASKS) this.stats.answered("help", prompt, "")
     else if (kind === "evidence") {
-      const shown = value
-        .split("+")
-        .map((id) => ENTRIES[id as EntryId]?.title ?? id)
-      this.stats.answered(kind, prompt, shown.join(" + "))
-    } else if (asked !== LISTENS.join(" | ")) {
+      const at = PLACES[value as PlaceId]
+      this.stats.answered(kind, prompt, at?.name ?? value)
+    } else {
       const options = asked.split(" | ")
       // With only one thing to say, nothing was chosen.
       if (options.length > 1)
@@ -1738,13 +1598,21 @@ export class Story {
     this.book.push(id)
     this.journal.add(`+ ${id}`)
     this.updateCount(true)
-    if (quiet) return true
+    if (quiet || this.whereabouts) return true
     const spec = ENTRIES[id]
     // Its title is enough. All of it would hide the faces, and is in the apron.
     this.toast(KINDS[spec.kind], spec.title)
     sfx(spec.kind === "deduction" ? "star" : "sparkle", 0.5)
     this.buzz(spec.kind === "deduction" ? [20, 60, 30] : 20)
     return true
+  }
+
+  /** Has the picture of who was where take the place of the clues. */
+  places(whereabouts: Whereabouts | null) {
+    this.whereabouts = whereabouts
+    this.wondered = ""
+    this.root.classList.toggle("has-places", !!whereabouts)
+    this.updateCount()
   }
 
   private updateCount(bump = false) {
@@ -1757,6 +1625,7 @@ export class Story {
         count,
       }),
     )
+    if (this.whereabouts) button.setAttribute("aria-label", t(WHERE))
     if (!bump) return
     button.classList.remove("is-bump")
     void button.offsetWidth
@@ -1882,15 +1751,9 @@ export class Story {
     return image
   }
 
-  private showBook(
-    card: HTMLElement,
-    sought: EntryId | Section["id"] | undefined,
-    picked?: EntryId[],
-    few?: EntryId[],
-  ) {
+  private showBook(card: HTMLElement) {
     const list = $(card, "[data-book]")
     this.apron.render(list, this.book, {
-      few,
       // A krona that has been sunk is no longer in the apron.
       fill: (text) =>
         text === ENTRIES.krona.text && this.flags.krona
@@ -1900,13 +1763,7 @@ export class Story {
           : this.fill(text),
       icon: (about) => this.icon(about),
       opened: () => sfx("click", 0.3),
-      picked,
-      sought,
     })
-    if (picked) this.apron.mark(list, picked)
-    list
-      .querySelector('[aria-expanded="true"]')
-      ?.scrollIntoView({ block: "center" })
   }
 
   /** Opens a sheet to read, unless one is open. Gives the sheet if it did. */
@@ -1980,9 +1837,34 @@ export class Story {
   }
 
   private sheet() {
+    if (this.whereabouts) {
+      const sheet = this.open(
+        WHERE,
+        "<div data-places></div><div data-with></div>",
+      )
+      if (!sheet) return
+      $(sheet, ".sheet-card").classList.add("is-dark", "is-where")
+      this.drawPlaces($(sheet, "[data-places]"), this.whereabouts)
+      if (this.takesSides) $(sheet, "[data-with]").append(this.sidesSection())
+      const all = html(
+        `<button class="ui-button ui-tonal" type="button" data-all>${t("Allt i förklädet")}</button>`,
+      )
+      all.addEventListener("click", () => {
+        sheet.hidden = true
+        this.openBook()
+      })
+      $(sheet, ".sheet-foot").prepend(all)
+      this.journal.add("> looks at who was where")
+      return
+    }
+    this.openBook()
+  }
+
+  /** Everything the keeper has found and heard, for those who want it. */
+  private openBook() {
     const sheet = this.open("Förklädet", "<div data-book></div>")
     if (!sheet) return
-    this.showBook(sheet, this.sought)
+    this.showBook(sheet)
     if (this.takesSides) $(sheet, "[data-book]").prepend(this.sidesSection())
     if (this.has("d2143")) {
       const back = html(
@@ -2174,124 +2056,6 @@ export class Story {
           : ""
   }
 
-  /** Has the player pick from the apron, or ask for help with it. */
-  private async present(
-    prompt: string,
-    count: 1 | 2,
-    { expected, kept, lit, ruledOut, step }: Asking,
-    note?: string,
-    shownPrompt = this.fill(prompt),
-  ): Promise<EntryId[] | "help" | "skip"> {
-    const sheet = $(this.root, "[data-sheet]")
-    sheet.dataset.picking = "true"
-    this.journal.add(`evidence (${count}): ${prompt}`)
-    sheet.innerHTML = `
-      <div class="sheet-card is-picking">
-        <header class="sheet-head">
-          <small class="sheet-step">${t(count === 1 ? "Visa en ledtråd" : "Lägg ihop två ledtrådar")}</small>
-          <h2 data-prompt></h2>
-          <div class="sheet-held" data-held-row></div>
-        </header>
-        <div class="sheet-body">
-          <p class="sheet-hint" data-hint hidden></p>
-          <div data-book></div>
-        </div>
-        <footer class="sheet-foot sheet-actions">
-          <button class="ui-button ui-filled ui-primary" type="button" data-show disabled></button>
-          <button class="ui-button ui-tonal" type="button" data-cancel>${t("Inte än")}</button>
-          <button class="ui-button ui-tonal ui-small think" type="button" data-think>${ICONS.help}<span>${t(step ? HELPS[step] : HELP)}</span></button>
-        </footer>
-      </div>`
-    $(sheet, "[data-prompt]").textContent = shownPrompt
-    const show = $<HTMLButtonElement>(sheet, "[data-show]")
-    const answer = expected.slice(0, count)
-    const picked = step === "answer" ? [...answer] : kept ? [kept] : []
-    const held = $(sheet, "[data-held-row]")
-    const ready = () => {
-      show.disabled = picked.length !== count
-      show.textContent = t(count === 1 ? "Visa" : "Lägg ihop")
-      hold(held, picked, count, {
-        fill: (text) => this.fill(text),
-        icon: (about) => this.icon(about),
-      })
-    }
-    ready()
-    if (step && note) {
-      const hint = $(sheet, "[data-hint]")
-      hint.textContent = this.fill(note)
-      hint.hidden = false
-    }
-    const think = $(sheet, "[data-think]")
-    think.classList.toggle("is-lit", lit)
-    think.hidden = step === "answer"
-    const opened = performance.now()
-    think.addEventListener("click", () => {
-      if (step && performance.now() - opened < HELPED_MS) return
-      this.moves.answer("evidence", ASKS)
-    })
-    const few = step === "few" || step === "answer"
-    const missing = answer.find((id) => !picked.includes(id))
-    this.showBook(
-      sheet,
-      // A hint opens the right section, but does not say which clue it is.
-      step === "hint" && missing ? sectionOf(this.book, missing) : undefined,
-      picked,
-      few
-        ? handful(this.book, answer, prompt).filter((id) => !ruledOut?.has(id))
-        : undefined,
-    )
-    sheet.hidden = false
-    const book = $(sheet, "[data-book]")
-    book
-      .querySelector('[aria-pressed="true"]')
-      ?.scrollIntoView({ block: "center" })
-    const toggle = (id: EntryId) => {
-      const at = picked.indexOf(id)
-      if (at >= 0) picked.splice(at, 1)
-      // Once every place is taken, the last one is given to the new clue.
-      else picked.splice(Math.min(picked.length, count - 1), 1, id)
-      this.apron.mark(book, picked)
-      ready()
-      // What it says is unfolded, and may end up below the edge.
-      if (at < 0)
-        $(book, `[data-entry="${id}"]`).scrollIntoView({ block: "nearest" })
-      sfx("click", 0.4)
-    }
-    sheet.querySelector(".sheet-card")!.addEventListener("click", (event) => {
-      const chosen =
-        (event.target as HTMLElement).closest<HTMLElement>(
-          "[data-entry], [data-held]",
-        )?.dataset ?? {}
-      const id = chosen.entry ?? chosen.held
-      if (id) toggle(id as EntryId)
-    })
-    this.autoplay(() => {
-      picked.splice(0, picked.length, ...answer)
-      ready()
-      show.click()
-    }, 120)
-    show.addEventListener("click", () =>
-      this.moves.answer("evidence", picked.join("+")),
-    )
-    $(sheet, "[data-cancel]").addEventListener("click", () =>
-      this.moves.answer("evidence"),
-    )
-    const shown = await this.moves.ask("evidence", prompt)
-    sheet.hidden = true
-    delete sheet.dataset.picking
-    if (shown === ASKS) {
-      this.journal.add("> thinks it over")
-      return "help"
-    }
-    if (shown === SKIPS) {
-      this.journal.add("> skips it")
-      return "skip"
-    }
-    const result = shown.split("+").filter(Boolean) as EntryId[]
-    this.journal.add(`> shows ${result.join(" + ") || "nothing"}`)
-    return result
-  }
-
   /** Big letters over everything, and the face of whoever it is about. */
   async cutIn(
     text = LIAR,
@@ -2327,6 +2091,7 @@ export class Story {
     // It is timed to the face, so it is not hurried even for who skips ahead.
     await this.clockwork.wait(ms / this.speed)
     cut.hidden = true
+    if (who && who !== "gunde" && !acts) await caught(this.scene, who)
   }
 
   /**
@@ -2399,274 +2164,13 @@ export class Story {
     return () => clearInterval(running)
   }
 
-  async testimony(
-    title: string,
-    statements: Statement[],
-    hits: Hit[],
-    options: {
-      hint: () => Promise<void>
-      lost: () => Promise<void>
-      need?: number
-      /** What is said each time they start over. The last one is kept to. */
-      over: Remark[]
-      /** Whether water can be thrown while they talk. */
-      warm?: boolean
-    },
-  ) {
-    for (const hit of hits.filter((item) => item.final))
-      await this.remember(hit.evidence)
-    this.rush(false)
-    const testimony = new Testimony(statements.length, hits, options.need)
-    const warm = !!options.warm
-    const textOf = (at: number) => statements[at]?.text ?? ""
-    /** How many times they have been through it, and what has been asked of. */
-    let rounds = 0
-    const pressed = new Set<number>()
-    const follow = async (aftermath: Aftermath) => {
-      for (const next of aftermath) {
-        if (next.kind === "again") {
-          if (warm) this.heat(next.heat)
-          const { over } = options
-          const said = over[Math.min(rounds++, over.length - 1)]
-          if (said) await this.say(said.who, said.text, said.feeling)
-        } else if (next.kind === "hint") await options.hint()
-        else {
-          const known = next.evidence.find((id) => this.has(id))
-          const lie = textOf(next.at)
-          await (known
-            ? this.thought(
-                "Det här stämmer inte: ”{lie}” Tänk på det här: {clue}",
-                { clue: ENTRIES[known].text, lie },
-              )
-            : this.thought(WRONG, { lie }))
-        }
-      }
-    }
-    const think = async () => {
-      const help = testimony.think()
-      if (!help) return
-      const { hit, step } = help
-      await (step === "hint"
-        ? this.thought(hit.hint ?? "")
-        : this.thought(WRONG, { lie: textOf(hit.at) }))
-    }
-    const finish = (won: boolean) => {
-      this.about = ""
-      this.setTask("")
-      this.sweat(false)
-      this.music("night")
-      if (warm) this.heat(1)
-      return won
-    }
-    const lose = async () => {
-      this.stats.missed("lost")
-      this.happened("lostTestimony")
-      this.setTask("")
-      await this.thought("Nu har de slutat lyssna på mig.")
-      await options.lost()
-      return finish(false)
-    }
-    /** For those who would rather be told. */
-    const skip = async () => {
-      this.about = ""
-      for (const hit of testimony.standing) await hit.run()
-      return finish(true)
-    }
-    const warn = async () => {
-      if (this.flags.warned) return
-      this.happened("warnedOfMisses")
-      await this.thought(
-        "De börjar tröttna på mig. Har jag fel tre gånger slutar de lyssna.",
-      )
-    }
-    if (warm) this.heat(1)
-    this.setTask("Vittnesmål: {title}", "testimony", { title })
-    if (!this.flags.taught) {
-      this.happened("taughtTestimony")
-      await this.narrate(TAUGHT[this.level])
-    }
-    while (!testimony.won) {
-      const turn = testimony.turn(this.level)
-      const { at, lie } = turn
-      this.music("trial", turn.tension)
-      const statement = statements[at]
-      if (!statement) break
-      const { text, who } = statement
-      const disprove = place(DISPROVE, { lie: text })
-      this.about = disprove
-      const left = "●".repeat(PATIENCE - turn.misses) + "○".repeat(turn.misses)
-      this.setTask(
-        turn.spent
-          ? "Vittnesmål: {title} · {count} · redan bemött"
-          : "Vittnesmål: {title} · {count}",
-        "testimony",
-        {
-          count: `${at + 1}/${statements.length}${turn.counts ? ` ${left}` : ""}`,
-          title,
-        },
-      )
-      this.journal.add(
-        `testimony ${at + 1}/${statements.length} ${who}: ${text}`,
-      )
-      // Nobody's face tells who lies, so whoever speaks for long is as cross
-      // about what is true.
-      this.showLine(
-        who,
-        this.fill(rounds > 0 ? statement.again : text),
-        "testimony",
-        turn.sweats
-          ? "uneasy"
-          : who === "kallfors" && rounds > 0
-            ? "angry"
-            : statement.feeling,
-      )
-      this.sweat(turn.sweats)
-      if (turn.sweats) this.bubble(who, SLIPS[who] ?? "Puh!")
-      const { mutters } = statement
-      if (mutters && !turn.picking && !pressed.has(at)) {
-        this.faceWhom(mutters.who, mutters.text, who)
-        this.bubble(mutters.who, mutters.text)
-      }
-      this.faceWhom(who, text, "keeper")
-      leadMusic(who)
-      this.scene.speaker = who
-      this.lookCloser(who)
-      if (warm && !this.flags.usedHeat) {
-        this.happened("couldUseTheHeat")
-        this.tip(
-          "Tryck på ”Kasta på” för att höja värmen. Vid tre streck börjar den som ljuger svettas, men vid fyra går alla ut.",
-        )
-      }
-      if (!turn.picking) {
-        const pick = await this.choose(LISTENS, {
-          auto: lie ? 1 : 0,
-          keepLine: true,
-          lit: turn.lit,
-          more: pressed.has(at) ? "asked" : "open",
-          warm,
-        })
-        if (pick === "more") {
-          pressed.add(at)
-          this.about = ""
-          for (const said of statement.more)
-            await this.say(said.who, said.text, said.feeling)
-          continue
-        }
-        if (pick === 0) {
-          await follow(testimony.next())
-          continue
-        }
-        if (pick === "help") {
-          await think()
-          continue
-        }
-        if (pick === "skip") return skip()
-        if (pick === "heat") {
-          const { heat, kind } = testimony.water(
-            await this.throwWater("steam", true),
-          )
-          if (kind === "warm" || kind === "tells") {
-            this.heat(heat)
-            if (kind === "tells")
-              await this.thought(
-                "Nu är det lagom varmt. Den som ljuger börjar svettas på ett annat sätt.",
-              )
-            continue
-          }
-          this.stats.add("wrong", disprove, "too hot")
-          await this.tooHot(who)
-          if (kind === "lost") return lose()
-          if (turn.counts) await warn()
-          continue
-        }
-      }
-      const asking = testimony.ask(this.level, this.book)
-      if (!asking) {
-        await this.thought(
-          "Det där kan jag inte motbevisa. Jag får lyssna vidare.",
-        )
-        continue
-      }
-      const shown = await this.present(
-        disprove,
-        1,
-        asking,
-        lie?.hint,
-        this.fill(DISPROVE, { lie: text }),
-      )
-      if (shown === "help") {
-        await think()
-        continue
-      }
-      if (shown === "skip") return skip()
-      const [id] = shown
-      if (!id) continue
-      const outcome = testimony.show(id, this.level, ENTRIES[id].about === who)
-      this.about = ""
-      if (outcome.kind === "proof") {
-        await this.cutIn(LIAR, "objection", who)
-        await caught(this.scene, who)
-        await outcome.hit.run(id)
-      } else if (outcome.kind === "dent") {
-        sfx("tell", 0.6)
-        stung(this.scene, who)
-        await outcome.hit.run(id)
-        if (!this.flags.dented) {
-          this.happened("dented")
-          await this.thought(
-            "Det räckte inte. Jag behöver något som de inte kan bortförklara. Vi hör på resten.",
-          )
-        }
-      } else if (outcome.kind === "beside") {
-        this.stats.missed("near")
-        await outcome.hit.run(id)
-      } else if (outcome.kind === "miss" || outcome.kind === "lost") {
-        this.stats.missed()
-        sfx("womp", 0.5)
-        this.wince()
-        await this.say(
-          who,
-          rebuff(who, outcome.misses),
-          outcome.misses > 1 ? "angry" : "doubtful",
-        )
-        if (outcome.kind === "lost") return lose()
-        if (outcome.heard) await this.thought(MISSES[outcome.heard])
-        if (turn.counts) await warn()
-      } else {
-        this.stats.missed("near")
-        await this.thought(NEARLY[outcome.kind], { who: PEOPLE[who].name })
-      }
-      await follow(outcome.after)
-    }
-    return finish(true)
-  }
-
-  /** Too much water: they all have to go out and cool off. */
-  private async tooHot(who: Speaker) {
-    this.heat(5)
-    this.sound("megaSteam")
-    const cast = who === "gunde" ? null : who
-    const seat = cast && this.scene.position(cast)
-    if (cast && seat) void this.walk(cast, SPOT.saunaDoor)
-    await this.narrate(
-      "Det blev för varmt. Alla reser sig och går ut på däcket för att svalka sig.",
-      "everyone",
-    )
-    this.heat(1)
-    if (cast && seat) await this.walk(cast, seat, "sit")
-    await this.narrate(
-      "När de har satt sig igen är de tysta och trötta på dig.",
-      "everyone",
-    )
-  }
-
   /** A question for the player to work out, and how many guesses are left. */
   private wonder(prompt: string) {
     // What is said of a guess is there to be read.
     this.rush(false)
     const used = (this.flags.guesses ?? 0) % GUESSES
     this.about = prompt
-    this.setTask(prompt, "testimony")
+    this.setTask(prompt, "question")
     if (!counts(this.level)) return
     $(this.root, "[data-task]").append(
       ` ${"●".repeat(GUESSES - used)}${"○".repeat(used)}`,
@@ -2720,6 +2224,7 @@ export class Story {
     trace?: Trace,
   ) {
     const lineup = new Lineup(among, answer)
+    if (this.level === 1 && lineup.think()) await this.thought(hint)
     const keep = () => {
       if (trace) this.showLine(null, this.fill(trace.kept), "narration")
     }
@@ -2754,6 +2259,219 @@ export class Story {
     await this.concluded(gives)
   }
 
+  /** Has the player pick someone. Nobody is a wrong guess. */
+  async pick<Id extends Speaker>(prompt: string, among: Id[]) {
+    this.setTask(prompt, "hint")
+    this.about = prompt
+    const pick = await this.choose(
+      among.map((id) => PEOPLE[id].name),
+      { faces: [...among] },
+    )
+    this.about = ""
+    this.setTask("")
+    return among[typeof pick === "number" ? pick : 0]!
+  }
+
+  /** Whether a wrong answer brings the keeper closer to being given up on. */
+  get costly() {
+    return counts(this.level)
+  }
+
+  /**
+   * Has the player answer in words. A wrong answer is told why, and is gone
+   * from then on, so whoever only wants the story gets there too.
+   */
+  async answer(prompt: string, gives: EntryId, answers: Answer[]) {
+    const left = [...answers]
+    for (;;) {
+      this.wonder(prompt)
+      const pick = await this.choose(
+        left.map(({ text }) => text),
+        { auto: left.findIndex(({ why }) => !why) },
+      )
+      const picked = typeof pick === "number" ? left[pick] : undefined
+      if (!picked?.why) break
+      left.splice(left.indexOf(picked), 1)
+      await this.guessed(picked.why)
+    }
+    await this.concluded(gives)
+  }
+
+  /** Has the player hold something up against what was just said. */
+  async refute(prompt: string, cards: string[], right: string) {
+    this.wonder(prompt)
+    const pick = await this.choose(cards, { auto: cards.indexOf(right) })
+    this.about = ""
+    this.setTask("")
+    const shown = (typeof pick === "number" && cards[pick]) || right
+    if (shown !== right) {
+      this.stats.missed()
+      sfx("womp", 0.5)
+      this.wince()
+    }
+    return shown
+  }
+
+  /** The places on the map, with whoever is there. A tap opens one. */
+  private drawPlaces(
+    box: HTMLElement,
+    whereabouts: Whereabouts,
+    picked?: { lit?: PlaceId | undefined; tapped: (place: PlaceId) => void },
+  ) {
+    box.className = "places"
+    box.innerHTML = `
+      ${placesRow(TOP)}
+      <div class="places-map"><img alt="" src="${mapAddress()}"><img alt="" src="${mapAddress()}" data-light hidden></div>
+      ${placesRow(BOTTOM)}
+      <div class="place-told" aria-live="polite"><p>${t("Tryck på en plats för att se vad du hörde där.")}</p></div>`
+    const light = $<HTMLElement>(box, "[data-light]")
+    const show = (id: PlaceId) => {
+      for (const each of box.querySelectorAll<HTMLElement>("[data-place]"))
+        each.setAttribute("aria-pressed", `${each.dataset.place === id}`)
+      const { h, w, x, y } = PLACES[id].at
+      light.style.clipPath = `inset(${portion(y, MAP.height)} ${portion(MAP.width - x - w, MAP.width)} ${portion(MAP.height - y - h, MAP.height)} ${portion(x, MAP.width)})`
+      light.hidden = false
+      const told = $(box, ".place-told")
+      told.replaceChildren(
+        ...whereabouts.at(id).flatMap(({ says, who }) => {
+          if (!says) return []
+          const line = html(`<p class="place-says"><b></b> <span></span></p>`)
+          $(line, "b").textContent = `${this.calls(who)}:`
+          $(line, "span").textContent = this.fill(says)
+          return [line]
+        }),
+        ...(whereabouts.notes.get(id) ?? []).map((note) => {
+          const line = document.createElement("p")
+          line.textContent = this.fill(note)
+          return line
+        }),
+      )
+      told.scrollIntoView({ block: "nearest" })
+    }
+    for (const button of box.querySelectorAll<HTMLElement>("[data-place]")) {
+      const id = button.dataset.place as PlaceId
+      const people = whereabouts.at(id)
+      button.classList.toggle("is-lit", picked?.lit === id)
+      $(button, "span").append(
+        ...people.map(({ lies, sure, who }) => {
+          const face = html(`<i data-sure="${sure}"></i>`)
+          face.classList.toggle("is-lying", !!lies)
+          face.append(this.icon(who))
+          face.title = this.calls(who)
+          return face
+        }),
+        ...(id === whereabouts.stranger
+          ? [html(`<i class="place-nobody">?</i>`)]
+          : []),
+      )
+      button.setAttribute(
+        "aria-label",
+        [
+          t(PLACES[id].name),
+          ...people.map(({ who }) => this.calls(who)),
+          ...(id === whereabouts.stranger ? [t("någon till")] : []),
+        ].join(", "),
+      )
+      button.addEventListener("click", () => {
+        sfx("click", 0.4)
+        show(id)
+        picked?.tapped(id)
+      })
+    }
+    return show
+  }
+
+  /**
+   * Has the player point out the place that does not add up. Whatever they
+   * pick is worth asking about, and help comes by itself.
+   */
+  async where(
+    prompt: string,
+    {
+      answer,
+      hint,
+      points,
+    }: {
+      answer: PlaceId
+      hint: string
+      /** What the button says that points a place out. */
+      points?: string
+    },
+  ): Promise<PlaceId> {
+    const { whereabouts } = this
+    if (!whereabouts) return answer
+    this.rush(false)
+    this.closeLine()
+    this.about = prompt
+    const sheet = $(this.root, "[data-sheet]")
+    let pointed: PlaceId | undefined
+    if (this.wondered !== prompt) whereabouts.begin()
+    this.wondered = prompt
+    while (!pointed) {
+      const help = whereabouts.help(this.level)
+      sheet.dataset.picking = "true"
+      sheet.innerHTML = `
+        <div class="sheet-card is-picking is-dark is-where">
+          <header class="sheet-head"><h2>${t(prompt)}</h2>${help ? `<p>${t(hint)}</p>` : ""}</header>
+          <div class="sheet-body"><div data-places></div></div>
+          <footer class="sheet-foot"><div class="moment-actions">
+            <button class="ui-button ui-filled ui-primary" type="button" data-show disabled>${points ? t(points) : t("Det stämmer inte!")}</button>
+            ${help === "place" ? "" : this.aside(false, help && "few")}
+          </div></footer>
+        </div>`
+      const said = $<HTMLButtonElement>(sheet, "[data-show]")
+      let at: PlaceId | undefined
+      this.drawPlaces($(sheet, "[data-places]"), whereabouts, {
+        lit: help === "place" ? answer : undefined,
+        tapped: (id) => {
+          at = id
+          said.disabled = whereabouts.asked.has(id)
+        },
+      })
+      said.addEventListener("click", () => this.moves.answer("evidence", at))
+      sheet
+        .querySelector("[data-aside]")
+        ?.addEventListener("click", () => this.moves.answer("evidence", ASKS))
+      sheet.hidden = false
+      this.autoplay(() => this.moves.answer("evidence", answer), 150)
+      const picked = await this.moves.ask("evidence", prompt)
+      this.journal.add(`> points at ${picked}`)
+      if (picked === ASKS) whereabouts.think()
+      else pointed = picked === SKIPS ? answer : (picked as PlaceId)
+    }
+    sheet.hidden = true
+    delete sheet.dataset.picking
+    this.about = ""
+    whereabouts.ask(pointed)
+    return pointed
+  }
+
+  /** Shows the picture as it is now, once something in it has changed. */
+  async wherever(text: string, at: PlaceId) {
+    const { whereabouts } = this
+    if (!whereabouts) return
+    this.closeLine()
+    const sheet = $(this.root, "[data-sheet]")
+    sheet.dataset.picking = "true"
+    sheet.innerHTML = `
+      <div class="sheet-card is-picking is-dark is-where">
+        <header class="sheet-head"><h2>${t(text)}</h2></header>
+        <div class="sheet-body"><div data-places></div></div>
+        <footer class="sheet-foot"><button class="ui-button ui-filled ui-primary" type="button" data-show>${t("Gå vidare")}</button></footer>
+      </div>`
+    this.drawPlaces($(sheet, "[data-places]"), whereabouts)(at)
+    $(sheet, "[data-show]").addEventListener("click", () =>
+      this.moves.answer("evidence"),
+    )
+    sheet.hidden = false
+    sfx("star", 0.5)
+    this.tell(t(text))
+    this.autoplay(() => this.moves.answer("evidence"), 150)
+    await this.moves.ask("evidence", text)
+    sheet.hidden = true
+    delete sheet.dataset.picking
+  }
+
   /** Whom the keeper believes it was, when nobody can know yet. */
   async suspect(prompt: string) {
     this.setTask(prompt, "hint")
@@ -2767,159 +2485,9 @@ export class Story {
     if (typeof pick === "number") this.flags = suspecting(this.flags, pick)
   }
 
-  /** Has the player set the clock to when something happened. */
-  async setHands(
-    prompt: string,
-    answer: string,
-    /** Where it says what the time was. */
-    clue: EntryId,
-    gives: EntryId,
-    hint: string,
-  ) {
-    this.closeLine()
-    const box = $(this.root, "[data-choices]")
-    const hands = new Hands(answer)
-    this.sought = sectionOf(this.book, clue)
-    let helped: Step | undefined
-    for (;;) {
-      this.wonder(prompt)
-      this.journal.add(`clock: ${prompt}`)
-      box.dataset.count = ""
-      box.dataset.kind = "hands"
-      box.innerHTML = `
-        <div class="hands">
-          ${[-5, -1].map((by) => `<button class="ui-button ui-tonal" type="button" data-turn="${by}" aria-label="${t("{count} min tidigare", { count: -by })}">−${-by}</button>`).join("")}
-          <output data-hands></output>
-          ${[1, 5].map((by) => `<button class="ui-button ui-tonal" type="button" data-turn="${by}" aria-label="${t("{count} min senare", { count: by })}">+${by}</button>`).join("")}
-        </div>
-        <button class="ui-button ui-filled ui-primary" type="button" data-set>${t("Det var då")}</button>
-        ${helped === "answer" ? "" : this.aside(false)}`
-      const show = () => ($(box, "[data-hands]").textContent = hands.time)
-      show()
-      for (const button of box.querySelectorAll<HTMLElement>("[data-turn]"))
-        button.addEventListener("click", () => {
-          hands.turn(Number(button.dataset.turn))
-          sfx("click", 0.5)
-          show()
-        })
-      $(box, "[data-set]").addEventListener("click", () =>
-        this.moves.answer("evidence", hands.time),
-      )
-      const aside = box.querySelector<HTMLElement>("[data-aside]")
-      aside?.addEventListener("click", () =>
-        this.moves.answer("evidence", aside.dataset.aside),
-      )
-      this.autoplay(() => this.moves.answer("evidence", answer), 120)
-      const set = await this.moves.ask("evidence", prompt)
-      this.journal.add(`> sets ${set}`)
-      box.innerHTML = ""
-      if (set === SKIPS) break
-      const tell = async (step?: Step) => {
-        this.sought = clue
-        if (step === "hint") await this.thought(hint)
-        if (step === "few") await this.thought(ENTRIES[clue].text)
-      }
-      if (set === ASKS) {
-        helped = hands.think()
-        await tell(helped)
-      } else {
-        const result = hands.set(set)
-        if (result === "right") break
-        await this.guessed(
-          result === "dark"
-            ? "Nej, då var det redan mörkt. Han måste ha skrivit det tidigare."
-            : "Nej, det stämmer inte med det jag såg.",
-        )
-        const step = hands.forgive(this.level)
-        if (step) await tell(step)
-      }
-      this.closeLine()
-    }
-    this.sought = undefined
-    await this.concluded(gives)
-  }
-
   /** The button that helps. */
   private aside(lit: boolean, step?: Step) {
     return `<button class="ui-button ui-tonal think${lit ? " is-lit" : ""}" type="button" data-aside="${ASKS}">${ICONS.help}<span>${t(step ? HELPS[step] : HELP)}</span></button>`
-  }
-
-  /** Has the player throw water in morse: a little for short, a lot for long. */
-  async morse(code: string, hint: string, wrong: () => Promise<void>) {
-    this.rush(false)
-    this.closeLine()
-    const box = $(this.root, "[data-choices]")
-    const view = $(this.root, "[data-view]")
-    const morse = new Morse(code, this.level)
-    for (;;) {
-      const { step } = morse
-      let ladle: Ladle | null = null
-      let over = false
-      const show = () => {
-        this.setTask("Kort svep är kort, långt svep är långt", "hint")
-        $(box, "[data-made]").textContent = signs(morse.made) || "…"
-        for (const button of box.querySelectorAll<HTMLElement>("[data-throw]"))
-          button.classList.toggle("is-lit", button.dataset.throw === morse.next)
-      }
-      const lift = () => {
-        if (over || ladle) return
-        ladle = new Ladle(view, this.picture("ladle"), (force) =>
-          add(force > 1 ? "-" : "."),
-        )
-      }
-      const add = (sign: string) => {
-        if (morse.full) return
-        morse.add(sign)
-        this.sound("schhh", sign === "-" ? 1 : 0.4)
-        ontoStones(this.scene, sign === "-" ? 1 : 0.5)
-        this.scene.puff(sign === "-" ? 2 : 1)
-        ladle?.close()
-        ladle = null
-        show()
-        const { full, made } = morse
-        setTimeout(() => {
-          if (full) this.moves.answer("evidence", made)
-          else lift()
-        }, 420)
-      }
-      this.journal.add(`morse: ${code}`)
-      box.dataset.count = ""
-      box.dataset.kind = "morse"
-      box.innerHTML = `
-        <p class="morse">${step ? `<small data-hint></small>` : ""}<b data-made></b></p>
-        <button class="ui-button ui-tonal" type="button" data-throw=".">${t("Kort")}</button>
-        <button class="ui-button ui-tonal" type="button" data-throw="-">${t("Långt")}</button>
-        ${step === "answer" ? "" : this.aside(morse.lit)}`
-      if (step)
-        $(box, "[data-hint]").textContent =
-          step === "hint" ? t(hint) : signs(code)
-      show()
-      for (const button of box.querySelectorAll<HTMLElement>("[data-throw]"))
-        button.addEventListener("click", () => add(button.dataset.throw ?? "."))
-      const aside = box.querySelector<HTMLElement>("[data-aside]")
-      aside?.addEventListener("click", () =>
-        this.moves.answer("evidence", aside.dataset.aside),
-      )
-      lift()
-      this.autoplay(() => this.moves.answer("evidence", code), 200)
-      const thrown = await this.moves.ask("evidence", `morse ${code}`)
-      over = true
-      // Set again by `add`, which the type checker cannot see. It is only
-      // thrown when there is water in it, and not when the keeper thinks.
-      ;(ladle as Ladle | null)?.putDown()
-      this.journal.add(`> throws ${thrown}`)
-      box.innerHTML = ""
-      this.setTask("")
-      if (thrown === SKIPS) return
-      if (thrown === ASKS) {
-        morse.think()
-        continue
-      }
-      if (morse.heard(thrown, this.level)) return
-      this.stats.missed()
-      await wrong()
-      this.closeLine()
-    }
   }
 
   /** Plays what was heard at a moment in the dark once more. */
@@ -2957,17 +2525,17 @@ export class Story {
   private darkRows(
     list: HTMLElement,
     all: Moment[],
-    who: (moment: Moment) => { id?: Who | undefined; open: boolean },
+    who: (moment: Moment) => Who | undefined,
   ) {
     list.replaceChildren(
       ...all.map((moment) => {
-        const { id, open } = who(moment)
+        const id = who(moment)
         const row = html(
-          `<div class="moment"><button class="moment-heard" type="button"></button><button class="moment-who" type="button"></button></div>`,
+          `<div class="moment"><button class="moment-heard" type="button"></button><span class="moment-who"></span></div>`,
         )
         const text = ROWS[moment.id] ?? ENTRIES[moment.id].title
         row.dataset.moment = moment.id
-        row.classList.toggle("is-placed", !open && !!id)
+        row.classList.toggle("is-placed", !!id)
         const [, at, heard] =
           /^(?:(\d\d:\d\d) )?(.*)$/.exec(this.fill(text)) ?? []
         $(row, ".moment-heard").append(
@@ -2978,8 +2546,7 @@ export class Story {
           "click",
           () => void this.echo(moment),
         )
-        const slot = $<HTMLButtonElement>(row, ".moment-who")
-        slot.disabled = !open
+        const slot = $(row, ".moment-who")
         slot.textContent = id ? this.calls(id) : t("Vem?")
         if (id) slot.prepend(this.icon(id))
         return row
@@ -2993,138 +2560,24 @@ export class Story {
     if (!sheet) return
     this.journal.add("> returns to the dark")
     $(sheet, ".sheet-card").classList.add("is-dark")
-    // Nights from before Agda had a sitting of her own were through at two.
-    const known = this.has("yourPart")
+    const known: 0 | Part = this.has("yourPart")
       ? LAST
-      : (Math.min(LAST, this.flags.placed ?? 0) as 0 | Part)
-    this.darkRows(
-      $(sheet, ".moments"),
-      moments(this.book, known),
-      (moment) => ({
-        id: moment.part <= known ? moment.who : undefined,
-        open: false,
-      }),
+      : this.has("agdaSaw")
+        ? 2
+        : this.has("notInRoom")
+          ? 1
+          : 0
+    this.darkRows($(sheet, ".moments"), moments(this.book, known), (moment) =>
+      moment.part <= known ? moment.who : undefined,
     )
-  }
-
-  /** Has the player put someone behind every sound they can account for. */
-  async darkness(part: Part) {
-    const prompt = WHOSE
-    const timeline = new Timeline(moments(this.book, part), part)
-    const sheet = $(this.root, "[data-sheet]")
-    this.sought = part === 1 ? "alibi" : part === 2 ? "dark" : "known"
-    this.closeLine()
-    let skipped = false
-    while (timeline.open.length > 0) {
-      this.wonder(prompt)
-      this.journal.add(`dark ${part}: ${timeline.open.map(({ id }) => id)}`)
-      const { open } = timeline
-      const picked: (Who | undefined)[] = open.map(() => undefined)
-      let at = 0
-      sheet.dataset.picking = "true"
-      sheet.innerHTML = `
-        <div class="sheet-card is-picking is-dark">
-          <header class="sheet-head"><h2>${t(prompt)}</h2></header>
-          <div class="sheet-body"><div class="moments"></div></div>
-          <footer class="sheet-foot">
-            <div class="people">${EVERYONE.map((id) => `<button type="button" data-person="${id}"><span></span></button>`).join("")}</div>
-            <div class="moment-actions">
-              <button class="ui-button ui-filled ui-primary" type="button" data-show>${t("Så var det")}</button>
-              <button class="ui-button ui-tonal" type="button" data-cancel>${t("Inte än")}</button>
-              ${this.aside(false)}
-            </div>
-          </footer>
-        </div>`
-      const list = $(sheet, ".moments")
-      const show = $<HTMLButtonElement>(sheet, "[data-show]")
-      const draw = () => {
-        this.darkRows(list, timeline.moments, (moment) => {
-          const index = open.indexOf(moment)
-          return index < 0
-            ? { id: timeline.placed.get(moment.id), open: false }
-            : { id: picked[index], open: true }
-        })
-        for (const [index, { id }] of open.entries()) {
-          const row = $(list, `[data-moment="${id}"]`)
-          row.classList.toggle("is-next", index === at)
-          $(row, ".moment-who").addEventListener("click", () => {
-            at = index
-            draw()
-          })
-        }
-        show.disabled = picked.includes(undefined)
-        list.querySelector(".is-next")?.scrollIntoView({ block: "nearest" })
-      }
-      for (const button of sheet.querySelectorAll<HTMLElement>(
-        "[data-person]",
-      )) {
-        const id = button.dataset.person as Who
-        button.prepend(this.icon(id))
-        $(button, "span").textContent = this.calls(id)
-        button.addEventListener("click", () => {
-          picked[at] = id
-          sfx("click", 0.4)
-          const next = picked.indexOf(undefined)
-          if (next >= 0) at = next
-          draw()
-        })
-      }
-      show.addEventListener("click", () =>
-        this.moves.answer("evidence", picked.join("+")),
-      )
-      $(sheet, "[data-cancel]").addEventListener("click", () =>
-        this.moves.answer("evidence"),
-      )
-      const aside = $(sheet, "[data-aside]")
-      aside.addEventListener("click", () =>
-        this.moves.answer("evidence", aside.dataset.aside),
-      )
-      sheet.hidden = false
-      draw()
-      this.autoplay(
-        () =>
-          this.moves.answer("evidence", open.map(({ who }) => who).join("+")),
-        150,
-      )
-      const answer = await this.moves.ask("evidence", `dark ${part}`)
-      this.journal.add(`> places ${answer || "nobody"}`)
-      sheet.hidden = true
-      delete sheet.dataset.picking
-      if (answer === SKIPS) {
-        skipped = true
-        break
-      }
-      if (answer === ASKS) timeline.think()
-      else if (!answer) {
-        await this.freeLook({
-          button: "Tillbaka till mörkret",
-          label: "Titta i förklädet, och gå tillbaka när du vet.",
-        })
-      } else {
-        const wrong = timeline.place(answer.split("+") as Who[])
-        if (wrong > 0) {
-          await this.guessed(
-            wrong === 1
-              ? "Det är nästan rätt. Men en av dem kan inte ha varit där."
-              : "Nej. Flera av dem kan inte ha varit där.",
-          )
-          this.closeLine()
-          timeline.forgive(this.level)
-        }
-      }
-    }
-    this.sought = undefined
-    this.about = ""
-    this.happened("placedPeople")
-    this.setTask("")
-    if (part === LAST && !skipped) await this.relive(timeline.moments)
   }
 
   /**
    * The dark once more, from first to last, now that there is someone behind
    * every sound in it. Each is heard from where it came.
    */
-  private async relive(all: Moment[]) {
+  async relive() {
+    const all = moments(this.book, LAST)
     const dark = $(this.root, "[data-dark]").dataset.dark as Dark | undefined
     // Only what the clock and the date say goes back, not the night itself.
     const clock = $(this.root, "[data-clock]")
@@ -3168,61 +2621,6 @@ export class Story {
     )
   }
 
-  async deduce(
-    prompt: string,
-    first: EntryId | EntryId[],
-    second: EntryId | EntryId[],
-    gives: EntryId,
-    hint: string,
-    /** Good ideas that prove nothing yet, and what to say of them. */
-    hunches: Partial<Record<EntryId, string>> = {},
-    /** How the keeper says it to themselves, when not as the apron does. */
-    told?: string,
-  ) {
-    const deduction = new Deduction(
-      first,
-      second,
-      Object.keys(hunches) as EntryId[],
-    )
-    for (const half of deduction.halves) await this.remember(half)
-    for (;;) {
-      this.wonder(prompt)
-      const asking = deduction.ask(this.level, this.book)
-      const picked = await this.present(prompt, 2, asking, hint)
-      if (picked === "help") {
-        deduction.think()
-        continue
-      }
-      if (picked === "skip") break
-      const result = deduction.join(picked)
-      if (result.kind === "right") break
-      if (result.kind === "none") {
-        await this.thought("Jag ska välja två saker som hör ihop.")
-        continue
-      }
-      if (result.kind === "hunch") {
-        this.stats.missed("near")
-        await this.thought(hunches[result.id] ?? "")
-        continue
-      }
-      await (result.right
-        ? this.guessed(
-            "”{clue}” har med saken att göra, men den andra har inte det.",
-            { clue: ENTRIES[result.right].title },
-          )
-        : this.guessed(UNFIT[result.kind]))
-      if (result.hint) await this.thought(hint)
-    }
-    await this.concluded(gives, told)
-  }
-
-  private async remember(ids: EntryId[]) {
-    const [id] = ids
-    if (!id || ids.some((each) => this.has(each))) return
-    this.gain(id, true)
-    await this.thought("Du minns: {clue}", { clue: ENTRIES[id].text })
-  }
-
   private showLine(
     who: Faced | null,
     text: string,
@@ -3243,11 +2641,8 @@ export class Story {
     face.hidden = !who
     if (who) face.style.setProperty("--who", PEOPLE[who].color)
     this.portrait.show(who, this.moods(0))
-    this.voice =
-      who && (kind === "line" || kind === "testimony") ? VOICES[who] : 0
-    // Whoever sweated is done talking. Their light box would hide a narration.
+    this.voice = who && kind === "line" ? VOICES[who] : 0
     dialog.classList.remove("is-asking")
-    this.sweat(false)
     this.split()
     this.reached = 0
     this.turnTo(0)
@@ -3269,11 +2664,6 @@ export class Story {
     this.pages = room ? paginate(text, fits) : [text]
     this.beats = beatsOf(this.spoken, this.pages)
     this.starts = startsOf(text, this.pages)
-  }
-
-  private sweat(on: boolean) {
-    $(this.root, "[data-dialog]").classList.toggle("is-sweating", on)
-    this.portrait.shivers = on
   }
 
   /** What someone feels once they have come to a letter of a page. */
@@ -3532,45 +2922,26 @@ export class Story {
   async choose(
     options: string[],
     how: Choosing,
-  ): Promise<number | "heat" | "help" | "more" | "skip">
+  ): Promise<number | "help" | "skip">
   async choose(
     options: string[],
-    {
-      auto = 0,
-      faces,
-      keepLine = false,
-      lit,
-      more,
-      step,
-      warm = false,
-    }: Choosing = {},
+    { auto = 0, faces, lit, step }: Choosing = {},
   ) {
     this.unknow()
     this.talk.answer()
-    if (!keepLine) this.journal.add(`choice: ${options.join(" | ")}`)
-    if (keepLine) this.stopTyping()
-    else this.showPage(this.pages.length - 1)
+    this.journal.add(`choice: ${options.join(" | ")}`)
+    this.showPage(this.pages.length - 1)
     $(this.root, "[data-dialog]").classList.add("is-asking")
     const box = $(this.root, "[data-choices]")
     const fresh = !box.hasChildNodes()
     box.innerHTML = options
       .map(
         (option, index) =>
-          `<button class="ui-button ${index === 0 && (keepLine || options.length === 1) ? "ui-filled ui-primary" : "ui-tonal"}" type="button" data-choice="${index}">${escape(this.fill(option))}</button>`,
+          `<button class="ui-button ${options.length === 1 ? "ui-filled ui-primary" : "ui-tonal"}" type="button" data-choice="${index}">${escape(this.fill(option))}</button>`,
       )
       .join("")
     for (const [index, id] of (faces ?? []).entries())
       $(box, `[data-choice="${index}"]`).prepend(this.icon(id as Who))
-    if (more)
-      box.insertAdjacentHTML(
-        "beforeend",
-        `<button class="ui-button ui-tonal more" type="button" data-choice="${PRESSES}"${more === "asked" ? " disabled" : ""}>${t(MORE)}</button>`,
-      )
-    if (warm)
-      box.insertAdjacentHTML(
-        "beforeend",
-        `<button class="ui-button ui-tonal warm" type="button" data-choice="${HEATS}">${t("Kasta på")}</button>`,
-      )
     // Once it has given the answer away, there is nothing more it can do.
     if (lit !== undefined && step !== "answer")
       box.insertAdjacentHTML(
@@ -3578,36 +2949,20 @@ export class Story {
         this.aside(lit, step).replace("data-aside", "data-choice"),
       )
     box.dataset.count = `${options.length}`
-    box.dataset.kind = keepLine ? "testimony" : faces ? "people" : ""
+    box.dataset.kind = faces ? "people" : ""
     this.settle(box, fresh)
-    // Answers that are new are heard. A testimony's are always the same.
-    if (!keepLine) {
-      sfx("pop", 0.25)
-      this.tell(
-        options.map((option) => this.fill(option)).join(" / "),
-        t("Välj"),
-      )
-    }
+    sfx("pop", 0.25)
+    this.tell(options.map((option) => this.fill(option)).join(" / "), t("Välj"))
     this.autoplay(() => {
       this.showPage(this.pages.length - 1)
       $(box, `[data-choice="${auto}"]`).click()
     }, 120)
     for (const button of box.querySelectorAll<HTMLElement>("[data-choice]"))
-      button.addEventListener("click", () => {
-        const { choice } = button.dataset
-        // "Next" shows the rest of a statement before it goes on.
-        if (
-          keepLine &&
-          choice === "0" &&
-          this.reached < this.pages.length - 1
-        ) {
-          this.showPage(this.reached + 1)
-          this.tellPage()
-        } else this.moves.answer("choice", choice)
-      })
+      button.addEventListener("click", () =>
+        this.moves.answer("choice", button.dataset.choice),
+      )
     const answer = await this.moves.ask("choice", options.join(" | "))
-    if (answer === HEATS) this.dropTip()
-    else this.passTip()
+    this.passTip()
     sfx("click")
     this.buzz(8)
     box.innerHTML = ""
@@ -3615,24 +2970,18 @@ export class Story {
       this.journal.add("> thinks it over")
       return "help"
     }
-    if (answer === PRESSES) {
-      this.journal.add("> asks for more")
-      return "more"
-    }
-    if (answer === SKIPS || answer === HEATS) {
-      this.journal.add(answer === HEATS ? "> throws water" : "> skips it")
-      return answer === HEATS ? "heat" : "skip"
+    if (answer === SKIPS) {
+      this.journal.add("> skips it")
+      return "skip"
     }
     const picked = Number(answer)
     this.journal.add(`> picks ${options[picked]}`)
-    if (!keepLine) {
-      this.said.add({
-        kind: "choice",
-        text: this.fill(options[picked] ?? ""),
-        who: null,
-      })
-      this.closeLine()
-    }
+    this.said.add({
+      kind: "choice",
+      text: this.fill(options[picked] ?? ""),
+      who: null,
+    })
+    this.closeLine()
     return picked
   }
 
@@ -4485,7 +3834,7 @@ export class Story {
     })
     $(screen, "[data-more]").hidden =
       seen.length === Object.keys(ENDINGS).length
-    this.showBook(screen, undefined)
+    this.showBook(screen)
     $(screen, "[data-again]").addEventListener("click", () => this.startOver())
     return new Promise<Crossroad>((resolve) => {
       for (const at of CROSSROADS) {

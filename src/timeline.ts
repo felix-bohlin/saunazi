@@ -1,6 +1,5 @@
 import type { Place } from "./ear.ts"
 import { FROM } from "./ear.ts"
-import { helps, type Level } from "./level.ts"
 import type { EntryId } from "./notebook.ts"
 import type { Cast } from "./scene.ts"
 
@@ -56,46 +55,3 @@ export const moments = (book: readonly EntryId[], part: 0 | Part) => [
   ...MOMENTS.filter(({ id }) => book.includes(id)),
   ...(part === LAST ? [KEEPER] : []),
 ]
-
-/** Puts people in the dark. A wrong one has to be placed again. */
-export class Timeline {
-  readonly moments: Moment[]
-  readonly placed = new Map<EntryId, Who>()
-  private misses = 0
-
-  /** What belongs to parts before this one has been placed already. */
-  constructor(all: Moment[], part: Part) {
-    this.moments = all.filter((moment) => moment.part <= part)
-    for (const { id, part: known, who } of this.moments)
-      if (known < part) this.placed.set(id, who)
-  }
-
-  /** Those that nobody has been placed at. */
-  get open() {
-    return this.moments.filter(({ id }) => !this.placed.has(id))
-  }
-
-  /** Tries people at the open places, in order. Gives how many were wrong. */
-  place(people: (Who | undefined)[]) {
-    let wrong = 0
-    for (const [index, moment] of this.open.entries()) {
-      const picked = people[index]
-      if (picked && (picked === moment.who || picked === moment.with))
-        this.placed.set(moment.id, picked)
-      else wrong++
-    }
-    return wrong
-  }
-
-  /** Gives one away to those who are helped, sooner the easier it is. */
-  forgive(level: Level) {
-    this.misses++
-    if (helps(level) && this.misses >= level) this.think()
-  }
-
-  /** Thinks it over: gives away the first open place. */
-  think() {
-    const [first] = this.open
-    if (first) this.placed.set(first.id, first.who)
-  }
-}

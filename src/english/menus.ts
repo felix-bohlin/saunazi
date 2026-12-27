@@ -100,12 +100,9 @@ export const MENUS: Record<string, string> = {
 
   // story.ts
   "NU LJUGER DU!": "THAT’S A LIE!",
-  "Berätta mer": "Tell me more",
   "Tänk efter": "Think it over",
   "Visa färre": "Show fewer",
   "Visa svaret": "Show the answer",
-  "Det här stämmer inte: ”{lie}”": "This isn’t true: “{lie}”",
-  "Vad motbevisar det här: ”{lie}”": "What disproves this: “{lie}”",
   Tommy: "Tommy",
   Gunde: "Gunde",
   "KVACK!": "QUACK!",
@@ -118,34 +115,6 @@ export const MENUS: Record<string, string> = {
   "Vivi Stern": "Vivi Stern",
   "Och vad har det med saken att göra?":
     "And what does that have to do with anything?",
-  "Ni är trött, badmästarn. Det förstår vi ju.":
-    "You are tired, keeper. We quite understand.",
-  "Det där bevisar ingenting.": "That proves nothing.",
-  "Jaså, och?": "I see. And?",
-  "Och vad skulle det visa, lilla vän?": "And what would that show, dear?",
-  "Nu tror jag att du är trött, lilla vän.": "Now I think you are tired, dear.",
-  "Det där bevisar ingenting, och det vet du nog själv.":
-    "That proves nothing, and I expect you know it yourself.",
-  "Nej, inte det heller.": "No, not that either.",
-  "Hva har det med saken att göra?": "Hva does that have to do with it?",
-  "Nei. Det stämmer ikke.": "Nei. That is ikke right.",
-  "Det bevisar ingenting.": "It proves nothing.",
-  "Jeg har sagt det jeg hörde.": "Jeg have said what I heard.",
-  "Vad har det med saken att göra, badmästarn?":
-    "What does that have to do with anything, keeper?",
-  "Nej, nej, nej, badmästarn! Det där hör inte hit!":
-    "No, no, no, keeper! That has nothing to do with this!",
-  "Det bevisar ingenting! Absolut ingenting!":
-    "It proves nothing! Nothing whatsoever!",
-  "Jaha, och? Mer säger jag inte.": "Well, and? That is all I will say.",
-  "Och?": "And?",
-  "Fel.": "Wrong.",
-  "Nej. Fel.": "No. Wrong.",
-  "Och vad skulle det bevisa?": "And what is that supposed to prove?",
-  "Du gissar. Det hörs.": "You are guessing. I can hear it.",
-  "Det där bevisar ingenting, och det vet du.":
-    "That proves nothing, and you know it.",
-  "Är du klar snart?": "Are you nearly done?",
   Värme: "Heat",
   "Förklädet, {count} saker": "The apron, {count} items",
   Förklädet: "The apron",
@@ -222,35 +191,9 @@ export const MENUS: Record<string, string> = {
   "{name} (du)": "{name} (you)",
   "Du tänker": "You think",
   "Du valde": "You chose",
-  "Inte än": "Not yet",
-  Visa: "Show",
-  "Lägg ihop": "Combine",
-  "Visa en ledtråd": "Show a clue",
-  "Lägg ihop två ledtrådar": "Combine two clues",
   "Här ser du hur varmt det är i bastun. Ju varmare det är, desto svårare är det att ljuga.":
     "This shows how hot it is in the sauna. The hotter it gets, the harder it is to lie.",
-  "Tryck på ”Kasta på” för att höja värmen. Vid tre streck börjar den som ljuger svettas, men vid fyra går alla ut.":
-    "Tap “Throw water” to raise the heat. At three bars whoever is lying starts to sweat, but at four everyone walks out.",
-  "Det här stämmer inte: ”{lie}” Tänk på det här: {clue}":
-    "This isn’t true: “{lie}” Think of this: {clue}",
-  "Vittnesmål: {title}": "Testimony: {title}",
-  "Lyssna noga. Tryck på ”Det stämmer inte!” när någon säger något som inte går ihop med det du vet.":
-    "Listen carefully. Tap “That’s not true!” when someone says something that doesn’t fit with what you know.",
-  "Vittnesmål: {title} · {count} · redan bemött":
-    "Testimony: {title} · {count} · already answered",
-  "Vittnesmål: {title} · {count}": "Testimony: {title} · {count}",
-  Nästa: "Next",
   "Det stämmer inte!": "That’s not true!",
-  "Det räckte inte. Jag behöver något som de inte kan bortförklara. Vi hör på resten.":
-    "That wasn’t enough. I need something they can’t explain away. Let’s hear the rest.",
-  "Det har jag redan sagt, och det räckte inte.":
-    "I’ve already said that, and it wasn’t enough.",
-  "De börjar tröttna på mig. Har jag fel tre gånger slutar de lyssna.":
-    "They’re getting tired of me. If I’m wrong three times, they’ll stop listening.",
-  "Jag ska välja två saker som hör ihop.":
-    "I need to choose two things that belong together.",
-  "Nej, de där två hör inte ihop.": "No, those two don’t belong together.",
-  "Du minns: {clue}": "You remember: {clue}",
   "Pertti: {count} ord i kväll": "Pertti: {count} words tonight",
   "Gnugga bort imman": "Rub away the steam",
   "Torka av": "Wipe it off",
@@ -288,28 +231,6 @@ export const MENUS: Record<string, string> = {
   Lätt: "Easy",
   Lagom: "Medium",
   Svårt: "Hard",
-  "Du väljer bara bland de viktigaste ledtrådarna. Den som ljuger börjar svettas, och du får gissa hur mycket du vill.":
-    "You only choose among the clues that matter most. Whoever is lying starts to sweat, and you can guess as often as you like.",
-  "Du har hela förklädet att leta i. Gissar du fel får du hjälp, men gissar du fel för ofta tröttnar de andra.":
-    "You have the whole apron to search. If you guess wrong you get help, but guess wrong too often and the others lose patience.",
-  "Du har hela förklädet att leta i, och du får bara hjälp om du ber om den.":
-    "You have the whole apron to search, and you only get help if you ask for it.",
-  "Lyssna på alla först. Sedan börjar den som ljuger svettas. Tryck då på ”Det stämmer inte!” och välj det som motbevisar lögnen.":
-    "Listen to everyone first. After that, whoever is lying starts to sweat. Then tap “That’s not true!” and choose what disproves the lie.",
-  "Lyssna noga. Tryck på ”Det stämmer inte!” när någon säger något som inte går ihop med det du vet. Kör du fast trycker du på ”Tänk efter”. Det kostar ingenting.":
-    "Listen carefully. Tap “That’s not true!” when someone says something that doesn’t fit with what you know. If you get stuck, tap “Think it over”. It costs nothing.",
-  "Det där kan jag inte motbevisa. Jag får lyssna vidare.":
-    "I can’t disprove that. I’ll have to keep listening.",
-  "Det säger något om {who}, men det motbevisar inte det här.":
-    "It says something about {who}, but it doesn’t disprove this.",
-  "Det är något konstigt med det här, men det var inte det jag visade som avslöjar det.":
-    "There is something odd about this, but what I showed isn’t what gives it away.",
-  "Det här går kanske att ifrågasätta, men det avgör ingenting. Den stora lögnen är något annat som sägs.":
-    "I might question this, but it settles nothing. The big lie is something else they say.",
-  "Det där stämmer nog. Jag får leta efter lögnen i något annat som sägs.":
-    "That is probably true. I’ll have to look for the lie in something else they say.",
-  "”{clue}” har med saken att göra, men den andra har inte det.":
-    "“{clue}” has to do with it, but the other one doesn’t.",
   "Börja om från början": "Start again from the beginning",
   "Du har sett {seen} av {all} slut.": "You have seen {seen} of {all} endings.",
   "{count} av {all}": "{count} of {all}",
@@ -320,13 +241,6 @@ export const MENUS: Record<string, string> = {
   Avklarat: "Dealt with",
   "Här är det tomt än så länge. Tryck på någon för att titta närmare på dem.":
     "It’s empty here so far. Tap someone to take a closer look at them.",
-  "Här samlas allt du vet. Du får välja bland ledtrådarna när någon ljuger, och lägga ihop två när du ska lista ut något.":
-    "Everything you know is kept here. You will choose from these clues when someone lies, and combine two of them when there is something to work out.",
-  "Välj en ledtråd i listan": "Choose a clue from the list",
-  "Välj en till": "Choose one more",
-  "Lägg tillbaka: {clue}": "Put back: {clue}",
-  "1 vald": "1 picked",
-  "{count} valda": "{count} picked",
   "De här ledtrådarna har redan lett fram till något annat du vet.":
     "These clues have already led to something else you know.",
 
@@ -406,48 +320,22 @@ export const MENUS: Record<string, string> = {
   "Tillbaka till mörkret": "Back to the dark",
   Musik: "Music",
   "Hoppa över": "Skip",
-  "Nu har de slutat lyssna på mig.": "Now they have stopped listening to me.",
-  "Nu är det lagom varmt. Den som ljuger börjar svettas på ett annat sätt.":
-    "Now it is just hot enough. Whoever is lying starts to sweat in a different way.",
-  "Det blev för varmt. Alla reser sig och går ut på däcket för att svalka sig.":
-    "It got too hot. Everyone gets up and goes out on the deck to cool off.",
-  "När de har satt sig igen är de tysta och trötta på dig.":
-    "When they have sat down again they are quiet, and tired of you.",
   "Nej, det går inte ihop med det jag vet.":
     "No, that doesn’t fit with what I know.",
-  "Nej, då var det redan mörkt. Han måste ha skrivit det tidigare.":
-    "No, it was already dark by then. He must have written it earlier.",
-  "Nej, det stämmer inte med det jag såg.":
-    "No, that doesn’t match what I saw.",
-  "Det är nästan rätt. Men en av dem kan inte ha varit där.":
-    "That’s almost right. But one of them can’t have been there.",
-  "Nej. Flera av dem kan inte ha varit där.":
-    "No. Several of them can’t have been there.",
   "Jag borde inte gissa. Var tredje gång jag gissar fel tappar någon tron på mig.":
     "I shouldn’t guess. Every third time I guess wrong, someone loses a little faith in me.",
   "Nu har jag gissat fel tre gånger, och det har märkts.":
     "That’s three wrong guesses now, and it has been noticed.",
-  "{count} min tidigare": "{count} min earlier",
-  "{count} min senare": "{count} min later",
-  "Det var då": "That was when",
-  "Kort svep är kort, långt svep är långt":
-    "A short swipe is short, a long swipe is long",
-  Kort: "Short",
-  Långt: "Long",
   "Vem?": "Who?",
   "I mörkret": "In the dark",
-  "Så var det": "That’s how it was",
   Jag: "Me",
   "Svep kort för lite vatten, långt för mycket":
     "Swipe a little for a little water, far for a lot",
   "Lite vatten": "A little water",
   "Mycket vatten": "A lot of water",
-  "Vem var det du hörde i mörkret?": "Who was it you heard in the dark?",
   "21:40 ”Bara ett dopp, lilla vän”": "21:40 “Just a dip, dear”",
   "Och vem hörde ropet, men kom inte?":
     "And who heard the shout, but did not come?",
-  "Titta i förklädet, och gå tillbaka när du vet.":
-    "Look in the apron, and go back when you know.",
   Statistik: "Statistics",
   "Det du skriver skickas till den som gör spelet.":
     "What you write is sent to the maker of the game.",
@@ -456,10 +344,7 @@ export const MENUS: Record<string, string> = {
     "What you choose and where you get stuck is sent to the maker of the game, and so are errors and what you write under “Something is wrong here”. No name is sent, and it is all deleted after 90 days.",
   "Din webbläsare ber om att inte bli räknad, så ingenting skickas härifrån.":
     "Your browser asks not to be counted, so nothing is sent from here.",
-  "Oj, oj.": "Dear, dear.",
-  "Varmt det är!": "Warm it is!",
   "Hm.": "Hm.",
-  "Huh!": "Phew!",
   "Klockan elva misstänkte du Agda. Hon hade annat för sig.":
     "At eleven you suspected Agda. She was busy with something else.",
   "Redan klockan elva misstänkte du Kallfors.":
@@ -474,4 +359,21 @@ export const MENUS: Record<string, string> = {
     "06:00 · You proved that Kallfors lied.",
   "06:00 · Du kunde inte bevisa att Kallfors ljög.":
     "06:00 · You could not prove that Kallfors lied.",
+  "Tryck på en plats för att se vad du hörde där.":
+    "Tap a place to see what you heard there.",
+  "någon till": "someone else",
+  Bastun: "The sauna",
+  Däcket: "The deck",
+  Omklädningsrummet: "The changing room",
+  Stegen: "The ladder",
+  Vedboden: "The woodshed",
+  "Här samlas allt du vet.": "Everything you know is collected here.",
+  "Du får en ledtråd direkt, och du får gissa hur mycket du vill.":
+    "You get a hint straight away, and you can guess as much as you like.",
+  "Du får gissa hur mycket du vill, och gissar du fel får du hjälp.":
+    "You can guess as much as you like, and you get help when you guess wrong.",
+  "Du får bara hjälp om du ber om den, och gissar du fel för ofta tröttnar de andra.":
+    "You only get help if you ask for it, and if you guess wrong too often the others lose patience.",
+  "Allt i förklädet": "Everything in the apron",
+  "Var var alla när det var mörkt?": "Where was everyone while it was dark?",
 }

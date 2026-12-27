@@ -74,13 +74,8 @@ export const GUESSES = 3
 const EVENTS = {
   /** Kallfors tells everyone that the keeper was out during the drill. */
   caughtOutside: (flags) => ({ doubt: doubt(flags) + 1 }),
-  /** The first testimony where water can be thrown. */
-  couldUseTheHeat: () => ({ usedHeat: 1 }),
-  /** Only told apart from a proof the first time. */
-  dented: () => ({ dented: 1 }),
   exposedAgda: () => ({ exposed: 1 }),
   freedElseMarie: (flags) => ({ doubt: doubt(flags) + 1, elseMarieFree: 1 }),
-  lostTestimony: (flags) => ({ doubt: doubt(flags) + 1 }),
   /** The last testimony. With nothing proved, nobody has anything to stand on. */
   lostTheDawn: (flags) => ({
     doubt: Math.max(DOUBTED, doubt(flags)),
@@ -91,7 +86,6 @@ const EVENTS = {
   /** The meter that shows how hot it is has come up. */
   sawTheHeat: () => ({ sawHeat: 1 }),
   sankTheKrona: () => ({ krona: 1 }),
-  taughtTestimony: () => ({ taught: 1 }),
   threatenedViviAndPertti: () => ({ hold: 1 }),
   tookElseMarieIn: () => ({ elseMarieIn: 1 }),
   /** A wrong guess at something. Every third adds to the doubt. */
@@ -102,11 +96,8 @@ const EVENTS = {
       ...(guesses % GUESSES === 0 && { doubt: doubt(flags) + 1 }),
     }
   },
-  /** Another part of the dark has someone in every place. */
-  placedPeople: (flags) => ({ placed: (flags.placed ?? 0) + 1 }),
   /** Else-Marie's story makes Vivi believe the keeper. */
   viviBelievesElseMarie: (flags) => ({ doubt: Math.max(0, doubt(flags) - 1) }),
-  warnedOfMisses: () => ({ warned: 1 }),
   wentToTheVoice: () => ({ voice: 1 }),
   /** Every lie Kallfors told at dawn is proved, which wins some trust back. */
   wonTheDawn: (flags) => ({ doubt: Math.max(0, doubt(flags) - 1), proved: 1 }),

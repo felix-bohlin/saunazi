@@ -197,3 +197,46 @@ describe("a question that has been reworded", () => {
     )
   })
 })
+
+const asked = (kind: Move["kind"], prompt: string, value = "") =>
+  encode({ after: 5, kind, mark: fingerprint(prompt), value })
+const read = (chapter: Run["chapter"], ...made: string[]) =>
+  decode(updated(night([], { chapter, moves: made.join(" ") })).moves!).map(
+    ({ kind, mark, value }) => [kind, mark, value],
+  )
+
+describe("a night saved while code was thrown by hand", () => {
+  const tap = asked("tap", "x")
+  const question = ["choice", fingerprint("Ställ samma fråga med vatten."), "0"]
+
+  it("asks with one press, without the throws that went wrong", () => {
+    expect(
+      read(
+        "ch2",
+        tap,
+        asked("evidence", "morse ..-", "---"),
+        tap,
+        asked("evidence", "morse ..-", "?"),
+        asked("evidence", "morse ..-", "..-"),
+        tap,
+      ),
+    ).toEqual([
+      ["tap", fingerprint("x"), ""],
+      question,
+      ["tap", fingerprint("x"), ""],
+    ])
+  })
+
+  it("waits for the press if it was never thrown right", () => {
+    expect(read("ch2", asked("evidence", "morse ..-", "---"), tap)).toEqual([])
+  })
+
+  it("goes on past the answer that is now thrown at once", () => {
+    expect(read("epilogue", asked("evidence", "morse -.--", "-.--"))).toEqual(
+      [],
+    )
+    expect(askedBefore("Svara med vatten. | Häng tillbaka skopan.")).toContain(
+      "Långt, kort, långt, långt. | Häng tillbaka skopan.",
+    )
+  })
+})

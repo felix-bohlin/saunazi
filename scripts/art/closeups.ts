@@ -1,5 +1,6 @@
 import { typed } from "../../src/type.ts"
 import { Canvas } from "./canvas.ts"
+import { map } from "./map.ts"
 import { mix, P, SKIES, SKIN } from "./palette.ts"
 
 /**
@@ -1562,6 +1563,7 @@ export const closeups = {
   glasses,
   hands,
   ledger,
+  map,
   poem,
   prints,
   scarf,

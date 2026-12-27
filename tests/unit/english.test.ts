@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs"
+import { PLACES } from "../../src/places.ts"
 import ts from "typescript"
 import { describe, expect, it } from "vitest"
 import { ENGLISH } from "../../src/english/index.ts"
@@ -13,6 +14,7 @@ const STORY = new Set([
   "late",
   "notebook",
   "paths",
+  "places",
   "prologue",
   "recap",
   "shots",
@@ -41,32 +43,22 @@ const TEXTS = new Set([
   "COUNTED",
   "DAYS",
   "DECLINED",
-  "DISPROVE",
   "EYES",
   "HELP",
   "HELPS",
   "LADLES",
   "LEANS",
   "LIAR",
-  "LISTENS",
   "MINE_TOO",
-  "MORE",
   "MISSED",
-  "MISSES",
-  "NEARLY",
   "PEOPLE",
-  "REBUFFS",
   "RECALL",
   "REGULARS",
   "REMARKS",
   "ROWS",
   "SIDES",
-  "SLIPS",
   "SQUAWKS",
-  "TAUGHT",
-  "UNFIT",
-  "WHOSE",
-  "WRONG",
+  "WHERE",
   "YOURS",
 ])
 
@@ -76,6 +68,7 @@ const MADE = [
   ...["Agda", "Kallfors", "Kullberg", "Pertti", "Vivi"].map(
     (name) => `Fråga ${name}`,
   ),
+  ...Object.values(PLACES).map(({ name }) => name),
 ]
 
 const isProse = (text: string) =>

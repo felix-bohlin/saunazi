@@ -61,7 +61,9 @@ test("the apron takes the focus while it is open", async ({ page }, info) => {
   await expect(page.locator("[data-dialog]")).toBeVisible()
   await page.locator("[data-apron]").focus()
   await page.keyboard.press("Enter")
-  const apron = page.getByRole("dialog", { name: "Förklädet" })
+  const apron = page.getByRole("dialog", {
+    name: "Var var alla när det var mörkt?",
+  })
   await expect(apron).toBeFocused()
   await page.keyboard.press("Escape")
   await expect(apron).toBeHidden()

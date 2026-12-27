@@ -96,17 +96,56 @@ const opening = (run: Run, made: string) => {
   }
 }
 
+/** What is pressed now where water used to be thrown in code by hand. */
+const CODES: [code: string, instead?: string][] = [
+  ["..-", "Ställ samma fråga med vatten."],
+  [".----", "Kasta på efter mönstret i halsduken."],
+  // The keeper answers without being asked twice.
+  ["-.--"],
+]
+
+/** How a night that was skipped past the code was saved. */
+const SKIPPED = "!"
+
+/** A throw that went wrong was talked about, which took a tap. */
+const unthrown = (made: Move[]) => {
+  const kept: Move[] = []
+  let missed = false
+  for (const move of made) {
+    const code =
+      move.kind === "evidence"
+        ? CODES.find(([each]) => fingerprint(`morse ${each}`) === move.mark)
+        : undefined
+    if (code) {
+      const [right, instead] = code
+      missed = move.value !== right && move.value !== SKIPPED
+      if (!missed && instead)
+        kept.push({ ...step("choice", instead, "0"), after: move.after })
+    } else if (!missed || move.kind !== "tap") kept.push(move)
+  }
+  return kept
+}
+
+const uncoded = (made: string) => {
+  try {
+    return unthrown(decode(made)).map(encode).join(" ")
+  } catch {
+    return made
+  }
+}
+
 /** A run as it would have been saved now. */
 export const updated = (run: Run): Run => ({
   ...run,
   book: run.book.map((id) => renamed(id) as EntryId),
   flags: keys(run.flags),
   ...(run.looked && { looked: keys(run.looked) }),
-  ...(run.moves && { moves: opening(run, moves(run.moves)) }),
+  ...(run.moves && { moves: uncoded(opening(run, moves(run.moves))) }),
 })
 
 /** What has been reworded where the answer matters, with the latest first. */
 const REWORDED: [now: string, before: string][] = [
+  ["Svara med vatten.", "Långt, kort, långt, långt."],
   ["När skrev han den raden?", "När skrev han det egentligen?"],
   [
     "Under övningen satt jag i omklädningsrummet, från början till slut.",

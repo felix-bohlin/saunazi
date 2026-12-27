@@ -324,7 +324,7 @@ body {
 /* So does the name of a testimony, which would lie over whoever gives it. The
    heat may be there too, so it keeps to the side of the clock. */
 @media (max-height: 30rem) and (orientation: landscape) {
-  .ladles-task[data-kind="testimony"]:not(:empty) {
+  .ladles-task[data-kind="question"]:not(:empty) {
     align-content: center;
     font-size: 0.85rem;
     height: 1.4rem;
@@ -337,7 +337,7 @@ body {
   }
 
   .ladles:has([data-heat]:not([hidden]))
-    .ladles-task[data-kind="testimony"]:not(:empty) {
+    .ladles-task[data-kind="question"]:not(:empty) {
     font-size: 0.72rem;
     margin-inline-start: 5rem;
     translate: 0 -2.1rem;
@@ -1357,7 +1357,7 @@ body {
      name of a testimony. */
   .ladles:is(
       :has([data-heat]:not([hidden])),
-      :has([data-task][data-kind="testimony"]:not(:empty))
+      :has([data-task][data-kind="question"]:not(:empty))
     )
     .ladles-toast {
     inset-inline: calc(50% - 50dvw + 0.5rem + env(safe-area-inset-left)) auto;
@@ -1369,18 +1369,18 @@ body {
 /* A small phone upright has no row to spare above whoever speaks up close, so
    it lies over the name of the testimony for as long as it is there. */
 @media (max-height: 40rem) and (orientation: portrait) {
-  .ladles:has([data-task][data-kind="testimony"]:not(:empty)) .ladles-toast {
+  .ladles:has([data-task][data-kind="question"]:not(:empty)) .ladles-toast {
     line-height: 1.2;
     padding-block: 0.25rem;
     top: calc(var(--safe-top, 0px) - 1.7rem);
   }
 
-  .ladles:has([data-task][data-kind="testimony"]:not(:empty))
+  .ladles:has([data-task][data-kind="question"]:not(:empty))
     .ladles-toast:not([data-leaning]) {
     display: block;
   }
 
-  .ladles:has([data-task][data-kind="testimony"]:not(:empty))
+  .ladles:has([data-task][data-kind="question"]:not(:empty))
     .ladles-toast
     span {
     font-size: 0.82rem;
@@ -2442,11 +2442,6 @@ button.menu-row:disabled {
   padding: 0.15rem 0.45rem;
 }
 
-.book-count.is-picked {
-  background: #b3261e;
-  color: #fff;
-}
-
 .book-why {
   font-family: var(--serif);
   font-size: 0.85rem;
@@ -2486,38 +2481,6 @@ button.menu-row:disabled {
   border-color: #b3261e;
 }
 
-/* A box to tick says that a clue can be picked. */
-.book-entry:has(.book-tick) {
-  grid-template-columns: auto 1fr auto;
-}
-
-.book-tick {
-  background: #fffaf0;
-  border: 2px solid rgb(42 33 24 / 0.55);
-  border-radius: 0.15rem;
-  box-sizing: border-box;
-  display: grid;
-  height: 1.5rem;
-  place-items: center;
-  width: 1.5rem;
-}
-
-.book-tick svg {
-  height: 1.1rem;
-  visibility: hidden;
-  width: 1.1rem;
-}
-
-[aria-pressed="true"] > .book-tick {
-  background: #b3261e;
-  border-color: #b3261e;
-  color: #fff;
-}
-
-[aria-pressed="true"] > .book-tick svg {
-  visibility: visible;
-}
-
 .book-use {
   border-inline-start: 3px solid #c8a040;
   font-family: var(--serif);
@@ -2525,73 +2488,6 @@ button.menu-row:disabled {
   line-height: 1.35;
   margin: 0 0 0.2rem;
   padding-inline-start: 0.6rem;
-}
-
-/* What is picked, which stays in view while the list scrolls. */
-.sheet-step {
-  color: #8f1d17;
-  font-size: 0.85rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.sheet-held {
-  align-items: stretch;
-  display: flex;
-  gap: 0.4rem;
-}
-
-.held {
-  align-items: center;
-  background: #fff3c4;
-  border: 2px solid #b3261e;
-  border-radius: 0.3rem;
-  box-sizing: border-box;
-  color: var(--paper-ink);
-  cursor: pointer;
-  display: grid;
-  flex: 1 1 0;
-  font-family: var(--serif);
-  font-size: 0.85rem;
-  gap: 0.4rem;
-  grid-template-columns: auto 1fr auto;
-  min-height: 3rem;
-  line-height: 1.15;
-  min-width: 0;
-  padding: 0.2rem 0.4rem;
-  text-align: start;
-}
-
-.held b {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-
-.held i {
-  font-family: var(--ui-font-family-body);
-  font-size: 1.3rem;
-  font-style: normal;
-  opacity: 0.7;
-}
-
-span.held {
-  background: rgb(42 33 24 / 0.05);
-  border: 2px dashed rgb(42 33 24 / 0.45);
-  cursor: auto;
-  grid-template-columns: 1fr;
-  text-align: center;
-}
-
-/* The next place to fill. */
-span.held:not(span.held ~ span.held) {
-  border-color: #b3261e;
-}
-
-.held-plus {
-  align-self: center;
-  font-size: 1.3rem;
 }
 
 .book-words b {
@@ -2648,24 +2544,6 @@ span.book-icon {
   text-transform: none;
 }
 
-.sheet-actions {
-  grid-template-columns: 1fr auto;
-}
-
-.sheet-actions .think {
-  grid-column: 1 / -1;
-}
-
-.sheet-hint {
-  border-inline-start: 3px solid #7a9cd0;
-  font-family: var(--serif);
-  font-size: 0.95rem;
-  font-style: italic;
-  line-height: 1.35;
-  margin: 0;
-  padding-inline-start: 0.6rem;
-}
-
 /* Two pixels to each of its own, so that they all come out as large. */
 .think svg {
   color: var(--amber);
@@ -2715,15 +2593,6 @@ span.book-icon {
   }
 }
 
-.dialog[data-kind="testimony"] {
-  background: #f7efd9;
-  border: 2px solid #b3261e;
-}
-
-.dialog[data-kind="testimony"] .dialog-text {
-  font-weight: 700;
-}
-
 .dialog[data-kind="thought"] {
   background: #13213a;
   border: 1px dashed #7a9cd0;
@@ -2757,44 +2626,6 @@ span.book-icon {
 .choices[data-count="5"] .ui-button,
 .choices[data-count="6"] .ui-button {
   font-size: 0.92rem;
-}
-
-/* What takes the story on is in the first row, and what helps in the next. */
-.ladles .choices[data-kind="testimony"] {
-  grid-template-columns: repeat(6, 1fr);
-}
-
-.choices[data-kind="testimony"] .ui-button {
-  grid-column: span 3;
-}
-
-.choices[data-kind="testimony"] .ui-button:nth-child(1),
-.choices[data-kind="testimony"]:has(.warm) .ui-button:nth-child(n + 3) {
-  grid-column: span 2;
-}
-
-.choices[data-kind="testimony"] .ui-button:nth-child(2) {
-  grid-column: span 4;
-}
-
-.choices[data-kind="testimony"] .ui-button:disabled {
-  background: #1c2030;
-  color: rgb(244 241 232 / 0.4);
-  opacity: 1;
-}
-
-/* They share their rows on a phone, without breaking into lines. */
-.choices[data-kind="testimony"] .ui-button {
-  font-size: min(0.98rem, 4.1vw);
-  justify-content: center;
-  padding-inline: 0.35rem;
-  white-space: nowrap;
-}
-
-.choices[data-kind="testimony"] .ui-button:nth-child(2) {
-  background: #b3261e;
-  color: #fff;
-  font-weight: 700;
 }
 
 .title-card[data-kind="chapter"] p:first-child {
@@ -2854,15 +2685,6 @@ span.book-icon {
     padding-block: 0.35rem;
   }
 
-  .sheet-foot.sheet-actions {
-    grid-template-columns: 1fr auto auto;
-    padding-block: 0.4rem;
-  }
-
-  .sheet-actions .think {
-    grid-column: auto;
-  }
-
   .sheet-card.is-picking {
     max-width: 100%;
   }
@@ -2873,27 +2695,6 @@ span.book-icon {
 
   .is-picking .sheet-head {
     padding-block: 0.4rem;
-  }
-
-  .is-picking .sheet-head:has(.sheet-held) {
-    align-items: center;
-    grid-template-columns: 2fr 3fr;
-  }
-
-  .sheet-step {
-    display: none;
-  }
-
-  .held {
-    min-height: 2.75rem;
-  }
-
-  .held .book-icon {
-    display: none;
-  }
-
-  button.held {
-    grid-template-columns: 1fr auto;
   }
 
   .closeup-card {
@@ -2996,7 +2797,7 @@ span.book-icon {
   margin-top: 12.8px;
 }
 
-/* Something to work out: faces to choose from, a clock and morse. */
+/* Something to work out: faces to choose from, and a clock. */
 .choices[data-kind="people"] {
   grid-template-columns: 1fr 1fr;
 }
@@ -3012,67 +2813,9 @@ span.book-icon {
   width: 1.8rem;
 }
 
-.choices[data-kind="hands"] {
-  grid-template-columns: 1fr auto;
-}
-
-.hands {
-  align-items: center;
-  display: grid;
-  gap: 0.4rem;
-  grid-column: 1 / -1;
-  grid-template-columns: auto auto 1fr auto auto;
-}
-
-.hands .ui-button,
-.choices[data-kind="hands"] > .ui-button,
-.choices[data-kind="morse"] > .ui-button {
-  justify-content: center;
-}
-
-.hands .ui-button {
-  /* All four fit beside the time, on a small phone with the largest text too. */
-  min-width: min(3rem, 14vw);
-  padding-inline: 0;
-}
-
-.hands output {
-  background: #14100c;
-  border-radius: 0.3rem;
-  color: var(--amber);
-  font-family: var(--typed);
-  font-size: min(1.9rem, 8vw);
-  line-height: 1.5;
-  text-align: center;
-}
-
-.choices[data-kind="morse"] {
-  grid-template-columns: 1fr 1fr auto;
-}
-
-.morse {
-  background: #14100c;
-  border-radius: 0.3rem;
-  color: var(--amber);
-  display: grid;
-  font-size: 1.3rem;
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: 0.3rem;
-  text-align: center;
-}
-
-.morse small {
-  opacity: 0.6;
-}
-
 .is-hard .ladle {
   filter: drop-shadow(2px 0 0 #ff7a4a) drop-shadow(-2px 0 0 #ff7a4a)
     drop-shadow(0 2px 0 #ff7a4a) drop-shadow(0 -2px 0 #ff7a4a);
-}
-
-.dialog.is-sweating {
-  background: #ffe1c4;
 }
 
 /* The dark, to go back to. */
@@ -3099,8 +2842,7 @@ span.book-icon {
   grid-template-columns: 1fr 8rem;
 }
 
-.moment button,
-.people button {
+.moment > * {
   background: #1a2032;
   border: 2px solid transparent;
   border-radius: 0.3rem;
@@ -3129,41 +2871,14 @@ span.book-icon {
   text-align: start;
 }
 
-.moment .moment-who:disabled {
-  border-color: transparent;
-  cursor: default;
-}
-
-.moment.is-next .moment-who {
-  border-color: var(--amber);
-  border-style: solid;
-}
-
-.moment.is-placed button {
+.moment.is-placed > * {
   background: #3a3018;
   color: #ffe2a8;
 }
 
-.moment .book-icon,
-.people .book-icon {
+.moment .book-icon {
   height: 1.7rem;
   width: 1.7rem;
-}
-
-.people {
-  display: grid;
-  gap: 0.3rem;
-  grid-template-columns: repeat(4, 1fr);
-}
-
-.people button {
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  font-size: 0.75rem;
-  gap: 0.15rem;
-  line-height: 1.1;
-  padding: 0.25rem 0.1rem;
 }
 
 .moment-actions {
@@ -3232,11 +2947,6 @@ span.book-icon {
     text-align: center;
   }
 
-  .people button {
-    font-size: min(0.75rem, 3.4vw);
-    padding-inline: 0;
-  }
-
   .moment-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -3272,80 +2982,12 @@ span.book-icon {
     overflow-y: auto;
   }
 
-  .people button {
-    font-size: 0.75rem;
-  }
-
   .choices[data-kind="people"] {
     grid-template-columns: 1fr 1fr 1fr;
   }
 }
 
-/* Beside the throws on the smallest phones it still says it on one line. */
-@media (max-width: 22rem) {
-  .choices:is([data-kind="morse"], [data-kind="hands"]) > .think {
-    font-size: 0.86rem;
-    padding-inline: 0.35rem;
-  }
-}
-
-/* English says it in more letters, and has no room there for a large icon. */
-@media (max-width: 22rem) {
-  .choices[data-kind="testimony"]:has(.warm) > .think:lang(en) svg {
-    height: 12px;
-    width: 12px;
-  }
-}
-
-/* Three that help share a row on a phone, each as wide as what it says. */
-@media (max-width: 39.99rem) and (orientation: portrait) {
-  .ladles .choices[data-kind="testimony"]:has(.warm) {
-    display: flex;
-    flex-wrap: wrap;
-  }
-
-  .ladles .choices[data-kind="testimony"]:has(.warm) .ui-button {
-    flex: 1 1 auto;
-    padding-inline: 0.25rem;
-  }
-
-  .ladles .choices[data-kind="testimony"]:has(.warm) .ui-button:nth-child(1) {
-    flex-basis: 30%;
-  }
-
-  .ladles .choices[data-kind="testimony"]:has(.warm) .ui-button:nth-child(2) {
-    flex-basis: 60%;
-  }
-
-  .ladles:lang(en) .choices[data-kind="testimony"]:has(.warm) .ui-button {
-    font-size: min(0.98rem, 3.6vw);
-  }
-}
-
-@media (min-width: 40rem), (max-height: 30rem) and (orientation: landscape) {
-  .ladles .choices[data-kind="testimony"]:not(:has(.warm)) {
-    grid-template-columns: auto 1fr;
-  }
-
-  .ladles .choices[data-kind="testimony"]:not(:has(.warm)) .ui-button {
-    grid-column: auto;
-    grid-row: 1;
-  }
-}
-
-/* With water to throw there are five, and still only room for one row. */
-@media (max-height: 30rem) and (orientation: landscape) {
-  .ladles .choices[data-kind="testimony"]:has(.warm) {
-    grid-template-columns: auto 1fr;
-  }
-
-  .ladles .choices[data-kind="testimony"]:has(.warm) .ui-button {
-    font-size: 0.74rem;
-    grid-column: auto;
-    grid-row: 1;
-    padding-inline: 0.25rem;
-  }
-}
+/* Beside the button on the smallest phones it still says it on one line. */
 
 /* Past the ends of the pontoon the night takes over. */
 @media (min-width: 77rem) {
@@ -3841,4 +3483,282 @@ span.book-icon {
   .ladles-toast.is-in {
     animation: none;
   }
+}
+
+/* Who was where, on a map of the pontoon. */
+.has-places [data-apron-count] {
+  display: none;
+}
+
+.is-where .sheet-head p {
+  color: var(--amber);
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.sheet-card.is-where h2 {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  letter-spacing: 0;
+  line-height: 1.25;
+  text-transform: none;
+}
+
+.sheet-card.is-where {
+  max-width: 28rem;
+}
+
+.places {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.places-row {
+  display: grid;
+  gap: 0.35rem;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+/* The name of the changing room is the longest. */
+.places-row:has([data-place="lockers"]) {
+  grid-auto-flow: row;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
+}
+
+.is-where .moment-actions {
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+.place {
+  align-content: start;
+  background: #1a2032;
+  border: 2px solid #2f3852;
+  border-radius: 0.3rem;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  font: inherit;
+  font-size: 0.85rem;
+  gap: 0.25rem;
+  justify-items: center;
+  min-height: 4rem;
+  padding: 0.25rem 0.1rem;
+}
+
+.place > b {
+  font-size: min(1em, 3.5vw);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.place > span {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.place i {
+  border: 2px solid transparent;
+  border-radius: 0.3rem;
+  display: block;
+  height: 2.25rem;
+  width: 2.25rem;
+}
+
+.place i[data-sure="false"] {
+  border: 2px dashed #8e99b8;
+}
+
+.place i[data-sure="true"] {
+  border-color: var(--amber);
+}
+
+.place i .book-icon {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.place .place-nobody {
+  border: 2px dashed var(--amber);
+  color: var(--amber);
+  font-size: 1.3rem;
+  font-style: normal;
+  line-height: 2rem;
+}
+
+.place[aria-pressed="true"] {
+  background: #3a3018;
+  border-color: var(--amber);
+}
+
+.place.is-lit {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgb(255 200 90 / 0.35);
+}
+
+.places-map {
+  position: relative;
+}
+
+.places-map img {
+  display: block;
+  filter: brightness(0.4) saturate(0.7);
+  image-rendering: pixelated;
+  width: 100%;
+}
+
+.places-map [data-light] {
+  filter: none;
+  inset: 0;
+  position: absolute;
+}
+
+.places-map [data-light][hidden] {
+  display: none;
+}
+
+.place-told {
+  background: var(--paper);
+  border-radius: 0.3rem;
+  color: var(--paper-ink);
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  min-height: 6.4rem;
+  padding: 0.55rem 0.7rem;
+}
+
+.place-told p {
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  line-height: 1.3;
+  margin: 0;
+}
+
+/* On its side, what is told of a place is beside the map. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .ladles-sheet:has(.is-where) {
+    inset-inline: calc(50% - 50dvw);
+    padding: 0;
+  }
+
+  .sheet-card.is-dark.is-where {
+    border-radius: 0;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    height: 100%;
+    max-height: none;
+    max-width: none;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+
+  .is-dark.is-where .sheet-head {
+    padding: 0.4rem 0.75rem;
+  }
+
+  .is-dark.is-where .sheet-foot {
+    border-inline-start: 0;
+    grid-area: auto;
+    padding: 0.4rem 0.75rem calc(env(safe-area-inset-bottom) + 0.4rem);
+  }
+
+  .is-where .sheet-body {
+    padding-block: 0.4rem;
+  }
+
+  .is-where .places {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  .is-where :is(.places-row, .places-map) {
+    grid-column: 1;
+  }
+
+  .is-where .place-told {
+    grid-area: 1 / 2 / 4 / 3;
+  }
+
+  .is-where .places-map {
+    height: clamp(1.5rem, 100dvh - 16.8rem, 3.9rem);
+    justify-self: center;
+  }
+
+  .is-where .places-map img {
+    height: 100%;
+    width: auto;
+  }
+
+  .is-where .place {
+    min-height: 0;
+    padding-block: 0.1rem;
+  }
+
+  .is-where .place i {
+    height: 2rem;
+    width: 2rem;
+  }
+
+  .is-where .place .place-nobody {
+    line-height: 1.75rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  .is-where .moment-actions .ui-button {
+    font-size: 0.8rem;
+    padding-inline: 0.35rem;
+  }
+
+  .place-told p {
+    font-size: 0.9rem;
+  }
+}
+
+/* The faces and the names go before the map when there is no room for all. */
+@media (max-width: 22rem), (max-height: 21rem) and (orientation: landscape) {
+  .place > span {
+    gap: 0.1rem;
+  }
+
+  .is-where .place i {
+    height: 1.8rem;
+    width: 1.8rem;
+  }
+
+  .is-where .place .place-nobody {
+    line-height: 1.55rem;
+  }
+}
+
+@media (max-height: 21rem) and (orientation: landscape) {
+  .is-dark.is-where .sheet-head p {
+    font-size: 0.85rem;
+  }
+
+  .is-where .place > b {
+    font-size: 0.68rem;
+  }
+
+  .is-where .places-map {
+    display: none;
+  }
+}
+
+/* Said to have been there, and was not. */
+.place i.is-lying {
+  border-color: #e0584c;
+  position: relative;
+}
+
+.place i.is-lying::after {
+  background:
+    linear-gradient(45deg, #0000 45%, #e0584c 45% 55%, #0000 55%),
+    linear-gradient(-45deg, #0000 45%, #e0584c 45% 55%, #0000 55%);
+  content: "";
+  inset: 0;
+  position: absolute;
 }

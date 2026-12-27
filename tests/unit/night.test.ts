@@ -21,7 +21,6 @@ const nights = (count: number, how: Partial<Player> = {}) =>
   )
 
 const played = await nights(300)
-const thorough = await nights(100, { looks: () => true })
 
 describe("a night", () => {
   it("is told to the end, whatever the player does", () => {
@@ -49,10 +48,6 @@ describe("a night", () => {
   it("has every clue somewhere to be found", () => {
     const found = new Set<string>(played.flatMap(({ book }) => book))
     expect(Object.keys(ENTRIES).filter((id) => !found.has(id))).toEqual([])
-  })
-
-  it("never has to remind someone who looks at everything", () => {
-    expect(thorough.flatMap(({ reminded }) => reminded)).toEqual([])
   })
 
   it("tells whose clogs are the largest to someone who looks at nothing", async () => {

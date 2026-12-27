@@ -4,6 +4,7 @@ import type { Cast, LadlesScene, Pose } from "./scene.ts"
 import { FIRE, SEAT_Y, SPOT, STONES } from "./scenery.ts"
 import { sfx } from "./sound.ts"
 import { FROST, SPARKS, WATER } from "./spray.ts"
+import type { Ctx } from "./stage.ts"
 import type { Point } from "./walker.ts"
 
 /**
@@ -495,14 +496,6 @@ export const caught = async (scene: LadlesScene, id: Cast) => {
   scene.unsettle(id, 5)
 }
 
-/** It stung, but it was not enough: just the habit that gives them away. */
-export const stung = (scene: LadlesScene, id: Cast) => {
-  const seated = scene.isSeated(id)
-  if (!seated && id !== "kallfors") return
-  scene.setPose(id, seated ? "caught" : "braced")
-  scene.unsettle(id, 2.4)
-}
-
 /** People look one way, or back again, but not all at the same moment. */
 export const lookAway = (
   scene: LadlesScene,
@@ -696,6 +689,21 @@ export const throwLadle = async (scene: LadlesScene, force: number) => {
   ])
 }
 const FLIGHT = 0.3
+
+/** The keeper throws in code by themselves, so that nobody has to know it. */
+export const throwCode = async ({ scene, story }: Ctx, code: string) => {
+  // On a phone the keeper is out of view while a line is up.
+  story.closeLine()
+  for (const sign of code) {
+    const long = sign === "-"
+    await throwLadle(scene, long ? 1 : 0.5)
+    story.sound("schhh", long ? 1 : 0.4)
+    scene.puff(long ? 2 : 1)
+    await story.wait(long ? 500 : 120)
+  }
+  scene.hold("keeper", null)
+  scene.setPose("keeper", "stand")
+}
 
 /** Just the water, from the ladle to the stones. */
 export const ontoStones = (scene: LadlesScene, force: number) => {
