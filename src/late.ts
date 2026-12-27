@@ -3,7 +3,15 @@ import { clogs, deckWindow, ledger, scarf } from "./art.ts"
 import { BENCH, elseMarieLocked, enough, forced, onMySide } from "./paths.ts"
 import { give, HATCH_X, overIce, throughHatch, throwCode } from "./moments.ts"
 import { SPOT } from "./scenery.ts"
-import { floor, lower, openChapter, stage, upper, type Ctx } from "./stage.ts"
+import {
+  floor,
+  goOut,
+  lower,
+  openChapter,
+  stage,
+  upper,
+  type Ctx,
+} from "./stage.ts"
 
 /** Else-Marie says that she heard no voices, right under where they were. */
 const underneath = async ({ story }: Ctx) => {
@@ -100,6 +108,9 @@ export const ch4 = async (ctx: Ctx) => {
     )
     await story.wait(900)
   }
+  // He is off the bench before there is anyone for him to hear.
+  story.bubble("kallfors", "Bäst att jag tittar till grinden.")
+  const toTheGate = story.walk("kallfors", SPOT.gangway, "stand", false)
   await story.task("Öppna luckan i vedboden", SPOT.woodshed, { act: "look" })
   story.sound("creak")
   scene.setHatch(true)
@@ -108,6 +119,7 @@ export const ch4 = async (ctx: Ctx) => {
   await story.say("kullberg", "Gå härifrån! Det är ingen här!", "scared")
   await story.say("elseMarie", "Det er greit. Det er bare badmästarn.", "tired")
   story.closeLine()
+  await toTheGate
   scene.cast("elseMarie", { x: HATCH_X, y: SPOT.deck.y + 30 })
   await throughHatch(scene, "elseMarie", "up")
   await story.walk("elseMarie", floor(SPOT.woodshed.x - 10), "stand", false)
@@ -250,10 +262,13 @@ export const ch4 = async (ctx: Ctx) => {
     "lockers",
   )
   story.sound("click", 0.4)
+  // From the door he hears them, but the wall is in the way.
+  const back = story.walk("kallfors", SPOT.hutDoor, "stand", true)
   await story.narrate(
     "Någon i träskor kommer gående över däcket och räknar sina steg högt.",
     "everyone",
   )
+  await back
   await story.say("kallfors", "Badmästarn? Vem är det ni pratar med?", [
     "doubtful",
     "cold",
@@ -277,7 +292,6 @@ export const ch4 = async (ctx: Ctx) => {
     scene.setHatch(false)
     // The thermos is left behind, for anyone to see.
     scene.put("held_thermos", floor(SPOT.woodshed.x + 21))
-    scene.cast("kallfors", SPOT.hutDoor, "stand", true)
     void story.walk("kallfors", floor(SPOT.woodshed.x + 66), "stand", true)
     await story.say(
       "keeper",
@@ -309,6 +323,7 @@ export const ch4 = async (ctx: Ctx) => {
       "Hon låter inte arg. Hon tar med sig termosen, men filten viker hon ihop och lägger på vedtraven, som om någon annan kunde behöva den.",
     )
     scene.setHatch(false)
+    void story.walk("kallfors", lower(4), "sit", false)
   }
   await story.narrate(
     "Du tar Kullberg under armen, och ni går tillbaka in i värmen.",
@@ -529,9 +544,7 @@ export const ch5 = async (ctx: Ctx) => {
         "Ni får ursäkta mig. Det är värmen, och hjärtat.",
         ["uneasy", "tired"],
       )
-      void story.walk("kallfors", floor(300))
-      await story.wait(900)
-      scene.remove("kallfors")
+      await goOut(ctx, "kallfors")
     }
     if (pick === "Agda") {
       await story.say("agda", "Tre skopor, inte fler,‖ lilla vän.", [

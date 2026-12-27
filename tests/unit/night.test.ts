@@ -94,8 +94,6 @@ describe("a night", () => {
         .map(({ text, who }) => `${who}: ${text}`),
     )
     expect([...new Set(turned)].toSorted()).toEqual([
-      // He calls out through the door, to someone on the deck.
-      "kallfors: Badmästarn? Vem är det ni pratar med?",
       // It is said to the ice, where Tommy is.
       "keeper: Tommy?",
     ])
