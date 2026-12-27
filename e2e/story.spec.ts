@@ -923,8 +923,12 @@ test("a toast stays long enough to read, not counting time away", async ({
 /** Like `tapOn`, but also does what is asked, and takes the first answer. */
 const playOn = async (page: Page, until: string) => {
   await expect(async () => {
+    const line = page.locator("[data-text]")
+    const looked = await line.textContent()
     if (await page.locator(until).isVisible()) return
-    await page.evaluate(() => {
+    await page.evaluate((seen) => {
+      // A line that has come since then has not been looked at.
+      if (document.querySelector("[data-text]")!.textContent !== seen) return
       const { moves } = (
         window as unknown as {
           ladles: {
@@ -935,7 +939,7 @@ const playOn = async (page: Page, until: string) => {
       moves.answer("task")
       moves.answer("choice", "0")
       moves.answer("tap")
-    })
+    }, looked)
     await expect(page.locator(until)).toBeVisible({ timeout: 50 })
   }).toPass({ intervals: [50], timeout: 30_000 })
 }
