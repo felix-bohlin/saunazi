@@ -83,7 +83,7 @@ How hot the sauna is during a testimony, which the keeper decides with the ladle
 _Avoid_: Temperature, pressure
 
 **Unveiling**:
-When someone turns out to be someone else, and a picture of them fills the screen while they say so. It happens twice: to Agda on the ice, and to Kallfors at dawn.
+When someone turns out to be someone else, and a picture of them fills the screen while they say so. It happens once, to Kallfors at dawn.
 _Avoid_: Reveal screen, splash, portrait
 
 **Suspect**:

@@ -24,7 +24,7 @@ it("covers the screen from the back, and lets it be seen from the front", () => 
     }
 })
 
-it("unveils each of them once, and always goes back to the scene", () => {
+it("unveils whoever it is once, and always goes back to the scene", () => {
   const story = ["late", "dawn"]
     .map((file) => readFileSync(`src/${file}.ts`, "utf8"))
     .join("")
