@@ -6,6 +6,7 @@ import {
   ending,
   forced,
   elseMarieLocked,
+  enough,
   standing,
   VOICES,
   voices,
@@ -167,7 +168,6 @@ const accuse = async ({ story }: Ctx) => {
   // Not in the order he lies in, or there would be nothing to work out.
   const cards = [3, 0, 4, 2, 1].map((at) => lies[at]!.card)
   let wrong = 0
-  let cost = 0
   for (const [
     stakes,
     { card, caught, feeling, hint, mutters, text },
@@ -177,14 +177,14 @@ const accuse = async ({ story }: Ctx) => {
     await story.say("kallfors", text, feeling)
     const lie: Refuting = { cards: [...cards], hint, right: card }
     for (;;) {
-      const shown = await story.refute("Vad säger emot honom?", lie, cost)
+      const stood = enough(story.flags)
+      const shown = await story.refute("Vad säger emot honom?", lie)
       if (shown === card) break
       lie.cards = lie.cards.filter((each) => each !== shown)
       const [scoff, how] = SCOFFS[Math.min(wrong, SCOFFS.length - 1)]!
       wrong++
-      if (story.isCostly(lie.wrong ?? 0)) cost++
       await story.say("kallfors", scoff, how)
-      if (story.isLost(cost)) {
+      if (stood && !enough(story.flags)) {
         story.music("night")
         story.happened("lostTheDawn")
         await story.say(
@@ -339,7 +339,7 @@ export const dawn = async (ctx: Ctx) => {
   const held = forced(story.flags)
   if (speakers.pertti)
     await story.say("pertti", "Jag.", "stern", held ? "keeper" : "kallfors")
-  if (held) {
+  if (held && speakers.vivi) {
     await story.narrate(
       "Han tittar på dig när han säger det, inte på Kallfors.",
     )

@@ -24,11 +24,8 @@ const leanings = (flags: Flags) =>
     ),
   )
 
-const guesses = (count: number, patience: number) =>
-  Array.from({ length: count }).reduce<Flags>(
-    (flags) => guessing(flags, patience),
-    {},
-  )
+const guesses = (count: number) =>
+  Array.from({ length: count }).reduce<Flags>(guessing, {})
 
 const kullbergAt = (doubt: number) => leanings({ doubt }).kullberg
 
@@ -66,17 +63,31 @@ describe("paths through the night", () => {
     expect(ending(night(...twice, "caughtOutside", "wonTheDawn"))).toBe("three")
   })
 
-  it("makes one wrong guess too many cost some trust", () => {
-    expect(guesses(2, 3).doubt).toBeUndefined()
-    expect(guesses(4, 3)).toMatchObject({ doubt: 1, guesses: 4 })
-    expect(guesses(4, 2)).toMatchObject({ doubt: 2, guesses: 4 })
-  })
-
   it("lets Kallfors walk from a keeper who has only guessed", () => {
     // Bullberg goes first, and that can still be won without him.
-    expect(ending(after(guesses(6, 2), "wonTheDawn"))).toBe("three")
-    expect(ending(after(guesses(8, 2), "wonTheDawn"))).toBe("three")
-    expect(ending(after(guesses(10, 2), "wonTheDawn"))).toBe("accident")
+    expect(ending(after(guesses(2), "wonTheDawn"))).toBe("all")
+    expect(ending(after(guesses(3), "wonTheDawn"))).toBe("three")
+    expect(ending(after(guesses(4), "wonTheDawn"))).toBe("three")
+    expect(ending(after(guesses(5), "wonTheDawn"))).toBe("accident")
+  })
+
+  it("does not let a threat make up for guessing", () => {
+    const threat = night("threatenedViviAndPertti")
+    expect(ending({ ...threat, ...guesses(5) })).toBe("accident")
+    expect(ending({ ...threat, ...guesses(3) })).toBe("empty")
+  })
+
+  it("shows what each wrong guess costs, on one face at a time", () => {
+    for (const hold of [0, 1])
+      for (let count = 0; count < 6; count++) {
+        const [before, now] = [count, count + 1].map((each) =>
+          leanings({ ...guesses(each), hold }),
+        )
+        const changed = Object.keys(now!).filter(
+          (who) => now![who] !== before![who],
+        )
+        expect(changed, `guess ${count + 1}`).toHaveLength(1)
+      }
   })
 
   it("never has choices alone turn Vivi and Pertti away", () => {
@@ -183,16 +194,13 @@ describe("paths through the night", () => {
                 }
     })
 
-    it("has Bullberg waver one step before he is lost", () => {
+    it("has Bullberg waver before he is lost", () => {
       expect([0, 1, 2, 3].map(kullbergAt)).toEqual([
         "with",
-        "with",
+        "unsure",
         "unsure",
         "silent",
       ])
-      expect(sides({ doubt: 0 })[1]!.title).not.toBe(
-        sides({ doubt: 1 })[1]!.title,
-      )
     })
 
     it("tells a threat apart from trust", () => {
@@ -220,6 +228,8 @@ describe("paths through the night", () => {
         { doubt: 3 },
         { doubt: 4 },
         { doubt: 5 },
+        { doubt: 6 },
+        { doubt: 3, hold: 1 },
         { exposed: 1 },
         { elseMarieIn: 1 },
         { hold: 1 },
@@ -230,8 +240,8 @@ describe("paths through the night", () => {
           titles.add(title)
           whys.add(why)
         }
-      expect(titles.size).toBe(10)
-      expect(whys.size).toBe(14)
+      expect(titles.size).toBe(14)
+      expect(whys.size).toBe(17)
     })
   })
 })

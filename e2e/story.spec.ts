@@ -1420,12 +1420,12 @@ test("Kallfors is caught out with what the keeper knows by dawn", async ({
 
 test("a keeper who only guesses at dawn loses it", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
-  await page.goto("/?from=dawn")
-  // One wrong thing is let pass, and then the hint comes by itself.
-  for (const left of ["●●", "●●", "●○"]) {
+  await page.goto("/?from=dawn&flags=doubt=4,guesses=4")
+  // One more doubt than this, and there are no longer three to speak up.
+  for (const left of [3, 3]) {
     await skipTo(
       page,
-      `.ladles:has(.choices button) [data-task]:has-text("${left}")`,
+      `.ladles:has(.choices button) .stands[aria-label*="${left} av 4"]`,
     )
     await page
       .locator('.choices button:not([data-choice="?"])')
@@ -1441,9 +1441,12 @@ test("an old hand who holds up the wrong things loses the dawn", async ({
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.addInitScript(() => localStorage.setItem("ladles-level", "3"))
-  await page.goto("/?from=dawn")
-  for (const left of ["●●●", "●●○", "●○○"]) {
-    await skipTo(page, `[data-task]:has-text("${left}")`)
+  await page.goto("/?from=dawn&flags=doubt=2")
+  for (const left of [4, 4, 3, 3]) {
+    await skipTo(
+      page,
+      `.ladles:has(.choices button) .stands[aria-label*="${left} av 4"]`,
+    )
     await page
       .locator('.choices button:not([data-choice="?"])')
       .filter({ hasNotText: "Bullberg" })
@@ -1470,7 +1473,7 @@ test("an old hand can think it over at dawn", async ({ page }) => {
   await think.click()
   await expect(cards).toHaveText(["Bullberg vid skåpen"])
   await expect(think).toHaveCount(0)
-  await expect(page.locator("[data-task]")).toContainText("●●●")
+  await expect(page.locator(".stands")).toHaveAttribute("aria-label", /4 av 4/)
   await cards.click()
   await expect(page.locator("[data-cutin]")).toContainText("NU LJUGER DU!")
 })
@@ -1685,8 +1688,8 @@ test("the keeper is told that they need three of the others, and who they have",
   await tapOn(page, "[data-toast][data-leaning]")
   const swayed = page.locator("[data-toast][data-leaning]")
   await expect(swayed).toContainText("Vem står på min sida?")
-  await expect(swayed).toContainText("Bullberg är inte helt säker på mig")
-  await expect(swayed).toHaveAttribute("data-leaning", "with")
+  await expect(swayed).toContainText("Bullberg tvekar")
+  await expect(swayed).toHaveAttribute("data-leaning", "unsure")
   await expect(swayed.locator("img")).toHaveCount(1)
 
   await page.locator("[data-apron]").click()
@@ -2252,21 +2255,23 @@ test.describe("how hard it is", () => {
   }, info) => {
     test.skip(info.project.name !== "phone", "one device is enough")
     await wonder(page, 2)
-    const task = page.locator("[data-task]")
+    const bullberg = page.locator("[data-task] .stands i").nth(1)
     // Kallfors has something to say about that, so it was worth asking.
     await pointAt(page, "woodshed")
     await skipTo(page, ".is-where")
-    await expect(page.locator(".sheet-head h2")).toContainText("●●")
+    await expect(
+      page.locator('.sheet-head .stands i[data-leaning="with"]'),
+    ).toHaveCount(4)
     await pointAt(page, "ladder")
     const people = page.locator('.choices[data-kind="people"]')
     await skipTo(page, '.choices[data-kind="people"]')
     await people.getByRole("button", { name: "Agda" }).click()
     await skipTo(page, '[data-text]:has-text("En gång kan man ha fel.")')
     await skipTo(page, '.choices[data-kind="people"]')
-    await expect(task).toContainText("●●")
+    await expect(bullberg).toHaveAttribute("data-leaning", "with")
     await people.getByRole("button", { name: "Vivi" }).click()
     await skipTo(page, '.choices[data-kind="people"]')
-    await expect(task).toContainText("●○")
+    await expect(bullberg).toHaveAttribute("data-leaning", "unsure")
     await people.getByRole("button", { name: "Tommy" }).click()
     // Whoever thinks it over gets there without having to guess.
     const think = page.locator(".choices .think")
@@ -2281,7 +2286,8 @@ test.describe("how hard it is", () => {
     await think.click()
     await expect(options).toHaveText(["Tillbaka in till oss"])
     await expect(think).toHaveCount(0)
-    await expect(task).toContainText("●○")
+    // Being helped has not cost anything.
+    await expect(bullberg).toHaveAttribute("data-leaning", "unsure")
     await playAgain(page, [await saved(page)])
   })
 

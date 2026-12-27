@@ -59,7 +59,7 @@ export type Player = {
   looks: () => boolean
   /** What they are called. */
   name?: string
-  /** Whether they are let off for being wrong at dawn. */
+  /** Whether they are let off for being wrong. */
   wins: () => boolean
 }
 
@@ -210,7 +210,8 @@ export class StandIn implements Telling {
   }
 
   private guess() {
-    if (this.player.errs()) this.flags = guessing(this.flags, 2)
+    if (this.player.errs() && !this.player.wins())
+      this.flags = guessing(this.flags)
   }
 
   has(id: EntryId) {
@@ -278,15 +279,7 @@ export class StandIn implements Telling {
     if (caught && this.player.listens()) this.gain(caught.id)
   }
 
-  isCostly() {
-    return true
-  }
-
   async nudge() {}
-
-  isLost(cost: number) {
-    return cost > 2 && !this.player.wins()
-  }
 
   async answer(prompt: string, gives: EntryId, answers: Answer[]) {
     if (answers.filter(({ why }) => !why).length !== 1)
@@ -297,7 +290,12 @@ export class StandIn implements Telling {
 
   async refute(_prompt: string, { cards, right }: Refuting) {
     if (!cards.includes(right)) throw new Error(`${right} is not an option`)
-    return this.player.errs() ? cards[this.player.choose(cards.length)]! : right
+    const shown = this.player.errs()
+      ? cards[this.player.choose(cards.length)]!
+      : right
+    if (shown !== right && !this.player.wins())
+      this.flags = guessing(this.flags)
+    return shown
   }
 
   async who(
@@ -331,7 +329,7 @@ export class StandIn implements Telling {
       async () =>
         this.player.errs() ? all[this.player.choose(all.length)]! : answer,
       async () => {
-        this.flags = guessing(this.flags, 2)
+        this.flags = guessing(this.flags)
       },
       (text) => this.thought(text),
     )

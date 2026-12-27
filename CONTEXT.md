@@ -87,7 +87,7 @@ What the keeper gets by thinking it over, one step at a time: a hint, then somet
 _Avoid_: Clue, cheat, easy mode
 
 **Guess**:
-A wrong answer to something the keeper is to work out. The first on each question is let pass at two ladles, and those after it cost something. At three ladles they all do.
+A wrong answer to something the keeper is to work out. The first on each question is let pass, and those after it cost something. At one ladle none of them do.
 _Avoid_: Mistake, strike, life
 
 **Heat**:
@@ -111,7 +111,7 @@ How hard the night is, counted in ladles from one to three. It changes how much 
 _Avoid_: Mode, difficulty setting
 
 **Doubt**:
-How much the others have stopped believing the keeper. Some choices add to it, and so do guessing too much and failing to prove at dawn that Kallfors lied. Proving it takes some away.
+How much the others have stopped believing the keeper. Each doubt changes one of them, which is seen on their faces beside every question. Some choices add to it, and so do guessing too much and failing to prove at dawn that Kallfors lied. Proving it takes some away.
 _Avoid_: Score, health
 
 **Voice**:

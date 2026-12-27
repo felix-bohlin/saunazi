@@ -143,12 +143,9 @@ export const MENUS: Record<string, string> = {
   "Bullberg är på min sida": "Bullberg is on my side",
   "Bullberg lyssnar på mig. Han vill att någon annan ska reda ut det här.":
     "Bullberg listens to me. He wants someone else to sort this out.",
-  "Bullberg är inte helt säker på mig": "Bullberg is not quite sure of me",
   "Bullberg har börjat titta bort när jag pratar, men än lyssnar han.":
     "Bullberg has started to look away when I talk, but he is still listening.",
   "Bullberg tvekar": "Bullberg is wavering",
-  "Bullberg tvekar. Tappar jag bort mig en enda gång till tänker han tiga.":
-    "Bullberg is wavering. If I slip up once more, he means to keep quiet.",
   "Bullberg är inte på min sida": "Bullberg is not on my side",
   "Bullberg tror inte att jag vet vad jag gör. Han tänker tiga när polisen kommer.":
     "Bullberg doesn’t believe I know what I am doing. He means to keep quiet when the police come.",
@@ -171,11 +168,25 @@ export const MENUS: Record<string, string> = {
   "Jag hotade Vivi och Pertti, och sedan lämnade jag ut Agda. De säger som jag bara så länge de måste.":
     "I threatened Vivi and Pertti, and then I gave Agda up. They will only back me up for as long as they have to.",
   "Vivi och Pertti är inte på min sida": "Vivi and Pertti are not on my side",
-  "Vivi och Pertti tvekar": "Vivi and Pertti are wavering",
-  "Vivi och Pertti undrar om jag bara gissar. Fortsätter jag så här tänker de tiga.":
-    "Vivi and Pertti wonder if I’m only guessing. If I go on like this, they mean to keep quiet.",
-  "Vivi och Pertti tror att jag bara gissar. De tänker tiga när polisen kommer.":
-    "Vivi and Pertti think I’m only guessing. They mean to keep quiet when the police come.",
+  "På min sida": "On my side",
+  "Vivi tvekar": "Vivi is wavering",
+  "Vivi höjer på ögonbrynen varje gång jag säger något.":
+    "Vivi raises an eyebrow every time I say something.",
+  "Vivi är inte på min sida": "Vivi is not on my side",
+  "Vivi tror att jag bara gissar. Hon tänker tiga när polisen kommer.":
+    "Vivi thinks I’m only guessing. She means to keep quiet when the police come.",
+  "Pertti är på min sida": "Pertti is on my side",
+  "Pertti vet att jag kan tiga. Han litar på mig.":
+    "Pertti knows that I can keep quiet. He trusts me.",
+  "Pertti gör som jag säger": "Pertti does as I say",
+  "Jag hotade Pertti. Han säger som jag för att han måste, och inte för min skull.":
+    "I threatened Pertti. He backs me up because he has to, and not for my sake.",
+  "Pertti tvekar": "Pertti is wavering",
+  "Pertti har slutat svara mig. Han svarade knappt förut heller, men nu är det med flit.":
+    "Pertti has stopped answering me. He hardly did before, but now it’s on purpose.",
+  "Pertti är inte på min sida": "Pertti is not on my side",
+  "Pertti tror att jag bara gissar. Han tänker tiga när polisen kommer. Det är han bra på.":
+    "Pertti thinks I’m only guessing. He means to keep quiet when the police come. He is good at that.",
   "Jag lämnade ut Agda till direktören. Vivi och Pertti litar inte på mig efter det.":
     "I gave Agda up to the Director. Vivi and Pertti don’t trust me after that.",
   Stäng: "Close",
@@ -322,12 +333,8 @@ export const MENUS: Record<string, string> = {
   "Hoppa över": "Skip",
   "Nej, det går inte ihop med det jag vet.":
     "No, that doesn’t fit with what I know.",
-  "Jag borde inte gissa. Var tredje gång jag gissar fel tappar någon tron på mig.":
-    "I shouldn’t guess. Every third time I guess wrong, someone loses a little faith in me.",
   "En gång kan man ha fel. Men fortsätter jag gissa slutar de andra tro på mig. Då är det bättre att tänka efter.":
     "Anyone can be wrong once. But if I keep guessing, the others will stop believing me. Better to think it over.",
-  "Nu har jag gissat för mycket, och det har märkts.":
-    "I’ve been guessing too much, and it hasn’t gone unnoticed.",
   "Vem?": "Who?",
   "I mörkret": "In the dark",
   Jag: "Me",
@@ -377,8 +384,8 @@ export const MENUS: Record<string, string> = {
     "You get a hint straight away, and you can guess as much as you like.",
   "Du får ha fel en gång på varje fråga. Fortsätter du gissa slutar de andra tro på dig.":
     "You can be wrong once on each question. Keep guessing, and the others stop believing you.",
-  "Du får bara hjälp om du ber om den, och gissar du fel för ofta tröttnar de andra.":
-    "You only get help if you ask for it, and if you guess wrong too often the others lose patience.",
+  "Som två skopor, men du får bara hjälp om du ber om den.":
+    "Like two ladles, but you only get help if you ask for it.",
   "Allt i förklädet": "Everything in the apron",
   "Var var alla när det var mörkt?": "Where was everyone while it was dark?",
   "{name} och jag var här.": "{name} and I were here.",

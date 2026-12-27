@@ -65,16 +65,26 @@ export const isCrossroad = (value: string): value is Crossroad =>
 const DOUBTED = 2
 
 /**
- * So much that Vivi and Pertti do not either, and then there are too few left.
- * What the keeper chooses to do never adds up to it, only guessing does.
+ * So much that Vivi does not either, and then there are too few left. What the
+ * keeper chooses to do never adds up to it, only guessing does.
  */
 const MISTRUSTED = 4
+
+/** So much that not even Pertti does. */
+const ALONE = 5
+
+/** How long before that they waver: Bullberg from 1, Vivi from 2, Pertti from 4. */
+const WAVERING: Record<number, number> = {
+  [DOUBTED]: 2,
+  [MISTRUSTED]: 3,
+  [ALONE]: 2,
+}
 
 const doubt = (flags: Flags) => flags.doubt ?? 0
 
 export const doubted = (flags: Flags) => doubt(flags) >= DOUBTED
 
-/** Whether even Vivi and Pertti have stopped believing the keeper. */
+/** Whether so many have stopped believing the keeper that it is over. */
 export const mistrusted = (flags: Flags) => doubt(flags) >= MISTRUSTED
 
 const EVENTS = {
@@ -113,15 +123,12 @@ export const after = (flags: Flags, what: Happening): Flags => ({
   ...EVENTS[what](flags),
 })
 
-/** A wrong guess that costs. Each time it is one too many, there is more doubt. */
-export const guessing = (flags: Flags, patience: number): Flags => {
-  const guesses = (flags.guesses ?? 0) + 1
-  return {
-    ...flags,
-    guesses,
-    ...(guesses % patience === 0 && { doubt: doubt(flags) + 1 }),
-  }
-}
+/** A wrong guess that costs. Someone is a step further from the keeper. */
+export const guessing = (flags: Flags): Flags => ({
+  ...flags,
+  doubt: doubt(flags) + 1,
+  guesses: (flags.guesses ?? 0) + 1,
+})
 
 export const suspecting = (flags: Flags, index: number): Flags => ({
   ...flags,
@@ -143,13 +150,14 @@ export const forced = (flags: Flags) => !!flags.hold && !flags.released
  * for a keeper who could not prove at dawn that Kallfors lied.
  */
 export const standing = (flags: Flags) => {
-  const both =
-    !flags.lost && (forced(flags) || (!flags.exposed && !mistrusted(flags)))
+  // A threat makes up for what they think of the keeper, but not for that they
+  // do not believe a word of it.
+  const willing = !flags.lost && (forced(flags) || !flags.exposed)
   return {
     agda: !flags.lost && !flags.exposed && !elseMarieLocked(flags),
     kullberg: !flags.lost && !doubted(flags),
-    pertti: both,
-    vivi: both,
+    pertti: willing && doubt(flags) < ALONE,
+    vivi: willing && !mistrusted(flags),
   }
 }
 
@@ -181,38 +189,36 @@ export type Side = {
 export const decided = (flags: Flags) => !!flags.proved || !!flags.lost
 
 /**
- * How much more doubt someone puts up with, who has had enough at `limit`.
- * Proving at dawn that Kallfors lied takes one doubt away.
+ * Where someone stands who has had enough at `limit`. Each doubt changes
+ * one of them, so that the player can see what it cost.
  */
-const leeway = (flags: Flags, limit: number) =>
-  limit + (decided(flags) ? 0 : 1) - doubt(flags)
+const believing = (flags: Flags, limit: number) => {
+  // Proving at dawn that Kallfors lied takes one doubt away.
+  const left = limit + (decided(flags) ? 0 : 1) - doubt(flags)
+  if (left <= 0) return "silent"
+  return left <= WAVERING[limit]! && !decided(flags) ? "unsure" : "with"
+}
 
-const kullbergsSide = (flags: Flags): Omit<Side, "who"> => {
-  const left = leeway(flags, DOUBTED)
-  if (left <= 0)
-    return {
-      leaning: "silent",
-      title: "Bullberg är inte på min sida",
-      why: "Bullberg tror inte att jag vet vad jag gör. Han tänker tiga när polisen kommer.",
-    }
-  if (left === 1 && !decided(flags))
-    return {
-      leaning: "unsure",
-      title: "Bullberg tvekar",
-      why: "Bullberg tvekar. Tappar jag bort mig en enda gång till tänker han tiga.",
-    }
-  return doubt(flags) > 0
-    ? {
-        leaning: "with",
-        title: "Bullberg är inte helt säker på mig",
+const kullbergsSide = (flags: Flags): Omit<Side, "who"> =>
+  (
+    ({
+      silent: {
+        leaning: "silent",
+        title: "Bullberg är inte på min sida",
+        why: "Bullberg tror inte att jag vet vad jag gör. Han tänker tiga när polisen kommer.",
+      },
+      unsure: {
+        leaning: "unsure",
+        title: "Bullberg tvekar",
         why: "Bullberg har börjat titta bort när jag pratar, men än lyssnar han.",
-      }
-    : {
+      },
+      with: {
         leaning: "with",
         title: "Bullberg är på min sida",
         why: "Bullberg lyssnar på mig. Han vill att någon annan ska reda ut det här.",
-      }
-}
+      },
+    }) as const
+  )[believing(flags, DOUBTED)]
 
 const agdasSide = (flags: Flags): Omit<Side, "who"> =>
   flags.exposed
@@ -233,6 +239,7 @@ const agdasSide = (flags: Flags): Omit<Side, "who"> =>
           why: "Agda har suttit på översta bänken längre än jag har arbetat här. Hon litar på mig.",
         }
 
+/** Vivi and Pertti, for as long as neither of them doubts the keeper. */
 const theirSide = (flags: Flags): Omit<Side, "who"> => {
   if (forced(flags))
     return {
@@ -248,19 +255,6 @@ const theirSide = (flags: Flags): Omit<Side, "who"> => {
       title: "Vivi och Pertti är inte på min sida",
       why: "Jag lämnade ut Agda till direktören. Vivi och Pertti litar inte på mig efter det.",
     }
-  const left = leeway(flags, MISTRUSTED)
-  if (left <= 0)
-    return {
-      leaning: "silent",
-      title: "Vivi och Pertti är inte på min sida",
-      why: "Vivi och Pertti tror att jag bara gissar. De tänker tiga när polisen kommer.",
-    }
-  if (left === 1 && !decided(flags))
-    return {
-      leaning: "unsure",
-      title: "Vivi och Pertti tvekar",
-      why: "Vivi och Pertti undrar om jag bara gissar. Fortsätter jag så här tänker de tiga.",
-    }
   return {
     leaning: "with",
     title: "Vivi och Pertti är på min sida",
@@ -270,6 +264,64 @@ const theirSide = (flags: Flags): Omit<Side, "who"> => {
   }
 }
 
+const vivisDoubt = {
+  silent: {
+    leaning: "silent",
+    title: "Vivi är inte på min sida",
+    who: ["vivi"],
+    why: "Vivi tror att jag bara gissar. Hon tänker tiga när polisen kommer.",
+  },
+  unsure: {
+    leaning: "unsure",
+    title: "Vivi tvekar",
+    who: ["vivi"],
+    why: "Vivi höjer på ögonbrynen varje gång jag säger något.",
+  },
+} as const
+
+const perttisDoubt = {
+  silent: {
+    leaning: "silent",
+    title: "Pertti är inte på min sida",
+    who: ["pertti"],
+    why: "Pertti tror att jag bara gissar. Han tänker tiga när polisen kommer. Det är han bra på.",
+  },
+  unsure: {
+    leaning: "unsure",
+    title: "Pertti tvekar",
+    who: ["pertti"],
+    why: "Pertti har slutat svara mig. Han svarade knappt förut heller, men nu är det med flit.",
+  },
+} as const
+
+/** Pertti, when it is only Vivi who doubts the keeper. */
+const perttisSide = (flags: Flags): Side =>
+  forced(flags)
+    ? {
+        leaning: "held",
+        title: "Pertti gör som jag säger",
+        who: ["pertti"],
+        why: "Jag hotade Pertti. Han säger som jag för att han måste, och inte för min skull.",
+      }
+    : {
+        leaning: "with",
+        title: "Pertti är på min sida",
+        who: ["pertti"],
+        why: "Pertti vet att jag kan tiga. Han litar på mig.",
+      }
+
+/** They make up their minds together, until one of them doubts the keeper. */
+const theirSides = (flags: Flags): Side[] => {
+  const vivi = believing(flags, MISTRUSTED)
+  const pertti = believing(flags, ALONE)
+  if (vivi === "with" || (flags.exposed && !forced(flags)))
+    return [{ ...theirSide(flags), who: ["pertti", "vivi"] }]
+  return [
+    pertti === "with" ? perttisSide(flags) : perttisDoubt[pertti],
+    vivisDoubt[vivi],
+  ]
+}
+
 /**
  * Who would speak up for a keeper who proves at dawn that Kallfors lied. It
  * goes by `standing`, which is what happens when the police come.
@@ -277,7 +329,7 @@ const theirSide = (flags: Flags): Omit<Side, "who"> => {
 export const sides = (flags: Flags): Side[] => [
   { ...agdasSide(flags), who: ["agda"] },
   { ...kullbergsSide(flags), who: ["kullberg"] },
-  { ...theirSide(flags), who: ["pertti", "vivi"] },
+  ...theirSides(flags),
 ]
 
 /** How many of the four that is. */

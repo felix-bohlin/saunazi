@@ -18,6 +18,7 @@ import {
   type Crossroad,
   type Ending,
   type Flags,
+  type Guest,
   type Happening,
   type Leaning,
   type Side,
@@ -47,10 +48,10 @@ import {
   chosenLevel,
   LEVELS,
   levelOf,
+  atStake,
   costs,
   helps,
   OLD_LEVEL,
-  PATIENCE,
   type Level,
 } from "./level.ts"
 import {
@@ -320,6 +321,14 @@ const LEANS: Record<Leaning, string> = {
   with: "Ja",
 }
 
+/** Where each of them stands. */
+const leaningsOf = (flags: Flags) =>
+  Object.fromEntries(
+    sides(flags).flatMap(({ leaning, who }) =>
+      who.map((each) => [each, leaning]),
+    ),
+  ) as Record<Guest, Leaning>
+
 /** How they look at the keeper. */
 const FELT: Record<Leaning, Feeling> = {
   held: "cold",
@@ -572,10 +581,8 @@ const volumeRow = (name: string, label: string, value: number) =>
   </div>`
 
 /** What the keeper makes of guessing, the first time it matters. */
-const WARNINGS: Partial<Record<Level, string>> = {
-  2: "En gång kan man ha fel. Men fortsätter jag gissa slutar de andra tro på mig. Då är det bättre att tänka efter.",
-  3: "Jag borde inte gissa. Var tredje gång jag gissar fel tappar någon tron på mig.",
-}
+const WARNING =
+  "En gång kan man ha fel. Men fortsätter jag gissa slutar de andra tro på mig. Då är det bättre att tänka efter."
 
 /** What each level is called, and what it changes. */
 const LADLES: Record<Level, { ladles: string; name: string; text: string }> = {
@@ -592,7 +599,7 @@ const LADLES: Record<Level, { ladles: string; name: string; text: string }> = {
   3: {
     ladles: "Tre skopor",
     name: "Svårt",
-    text: "Du får bara hjälp om du ber om den, och gissar du fel för ofta tröttnar de andra.",
+    text: "Som två skopor, men du får bara hjälp om du ber om den.",
   },
 }
 
@@ -702,7 +709,7 @@ export class Story {
   private taskFocus: Point | null = null
   private toastUntil = 0
   /** What the keeper last made of where each of the others stands. */
-  private leanings = sides({}).map(({ title }) => title)
+  private leanings = leaningsOf({})
   /** Those who have changed their minds, and have yet to be shown. */
   private swayed: Side[] = []
   /** And what the apron said of them when it was last open. */
@@ -1013,11 +1020,11 @@ export class Story {
   /** Shows whoever has changed their mind about the keeper since last time. */
   weigh() {
     const before = this.leanings
-    const now = sides(this.flags)
-    this.leanings = now.map(({ title }) => title)
+    const now = leaningsOf(this.flags)
+    this.leanings = now
     if (!this.takesSides) return
-    for (const [index, side] of now.entries()) {
-      if (side.title === before[index]) continue
+    for (const side of sides(this.flags)) {
+      if (side.who.every((each) => now[each] === before[each])) continue
       this.journal.add(`side: ${side.who.join(" ")} ${side.leaning}`)
       // A night that is being caught up with shows where it ended, in the apron.
       if (!this.clockwork.virtual) this.swayed.push(side)
@@ -1318,7 +1325,7 @@ export class Story {
   restore(saved: Omit<Run, "chapter" | "words"> & { words?: number }) {
     this.book = saved.book.filter((id) => id in ENTRIES)
     this.flags = knownFlags(saved.flags)
-    this.leanings = sides(this.flags).map(({ title }) => title)
+    this.leanings = leaningsOf(this.flags)
     this.sidesRead = this.leanings
     this.swayed = []
     this.looked = new Map(
@@ -1794,7 +1801,7 @@ export class Story {
    */
   private sidesSection() {
     const count = onMySide(this.flags)
-    const titles = sides(this.flags).map(({ title }) => title)
+    const now = leaningsOf(this.flags)
     const box = html(
       `<details class="book-section sides" data-sides data-enough="${enough(this.flags)}">
         <summary><span>${t(SIDES)}</span><b class="book-count">${t("{count} av {all}", { all: BENCH.length, count })}</b><div class="sides-faces"></div></summary>
@@ -1818,10 +1825,10 @@ export class Story {
       $(box, ".sides-faces").append(...faces())
     }
     // It lies open when there are too few, and has a dot when it has changed.
-    const news = titles.some((title, index) => title !== this.sidesRead[index])
+    const news = BENCH.some((each) => now[each] !== this.sidesRead[each])
     box.open = !enough(this.flags)
     box.classList.toggle("has-new", news)
-    this.sidesRead = titles
+    this.sidesRead = now
     $(box, "summary").addEventListener("click", () => {
       sfx("click", 0.3)
       for (const each of box.parentElement?.children ?? [])
@@ -2159,20 +2166,39 @@ export class Story {
     return () => clearInterval(running)
   }
 
-  /** How many wrong guesses there are left before it is one too many. */
-  private left(used = (this.flags.guesses ?? 0) % PATIENCE[this.level]) {
-    const all = PATIENCE[this.level]
-    if (all === Infinity) return ""
-    return ` ${"●".repeat(Math.max(0, all - used))}${"○".repeat(Math.min(all, used))}`
+  /**
+   * Those who can speak up for the keeper, beside what a wrong guess at can
+   * cost one of them. Whoever it has just cost is marked, once.
+   */
+  private stands(lost?: Record<Guest, Leaning>) {
+    if (!atStake(this.level) || !this.takesSides) return ""
+    const now = leaningsOf(this.flags)
+    const count = t("{count} av {all}", {
+      all: BENCH.length,
+      count: onMySide(this.flags),
+    })
+    return `<span class="stands" role="img" aria-label="${t(SIDES)} ${count}"><small data-label="${t("På min sida")}"></small>${BENCH.map(
+      (each) =>
+        `<i data-leaning="${now[each]}"${lost && lost[each] !== now[each] ? ' class="is-lost"' : ""}><img alt="" src="${this.face(each, FELT[now[each]])}"></i>`,
+    ).join("")}</span>`
   }
 
   /** A question for the player to work out. */
-  private wonder(prompt: string, used?: number) {
+  private wonder(prompt: string) {
     // What is said of a guess is there to be read.
     this.rush(false)
     this.about = prompt
     this.setTask(prompt, "question")
-    $(this.root, "[data-task]").append(this.left(used))
+    $(this.root, "[data-task]").insertAdjacentHTML("beforeend", this.stands())
+  }
+
+  /** Someone believes the keeper a little less, and it shows at once. */
+  private doubted() {
+    const before = leaningsOf(this.flags)
+    this.flags = guessing(this.flags)
+    const row = this.root.querySelector("[data-task] .stands")
+    if (row) row.outerHTML = this.stands(before)
+    this.weigh()
   }
 
   /** Shows at a glance that something was wrong, before it is said. */
@@ -2185,26 +2211,18 @@ export class Story {
   }
 
   /**
-   * A wrong guess, and how many there have been on the same question. The
-   * others notice when it costs too often.
+   * A wrong guess, and how many there have been on the same question.
    */
   private async guessed(text: string, wrong: number) {
     this.stats.missed()
     sfx("womp", 0.5)
     this.wince()
-    const patience = PATIENCE[this.level]
-    const cost = costs(this.level, wrong)
-    if (cost) this.flags = guessing(this.flags, patience)
-    const noticed = cost && (this.flags.guesses ?? 0) % patience === 0
+    if (costs(this.level, wrong)) this.doubted()
     await this.thought(text)
-    const warning = WARNINGS[this.level]
-    if (warning && !this.flags.warned) {
+    if (atStake(this.level) && !this.flags.warned) {
       this.happened("warned")
-      await this.thought(warning)
+      await this.thought(WARNING)
     }
-    if (!noticed) return
-    await this.thought("Nu har jag gissat för mycket, och det har märkts.")
-    this.weigh()
   }
 
   /**
@@ -2289,16 +2307,6 @@ export class Story {
     await this.thought(lie.hint)
   }
 
-  /** Whether nobody listens after so many wrong ones that cost, at dawn. */
-  isLost(cost: number) {
-    return cost >= PATIENCE[this.level]
-  }
-
-  /** Whether it costs to be wrong so many times about the same thing. */
-  isCostly(wrong: number) {
-    return costs(this.level, wrong)
-  }
-
   /**
    * Has the player answer in words. A wrong answer is told why, and is gone
    * from then on, so whoever only wants the story gets there too.
@@ -2349,14 +2357,13 @@ export class Story {
   }
 
   /**
-   * Has the player hold something up against what was just said, after so
-   * many wrong ones that cost.
+   * Has the player hold something up against what was just said.
    */
-  async refute(prompt: string, lie: Refuting, used: number) {
+  async refute(prompt: string, lie: Refuting) {
     const { hint, right } = lie
     let pick: number | "help" | "skip"
     for (;;) {
-      this.wonder(prompt, used)
+      this.wonder(prompt)
       pick = await this.choose(lie.cards, {
         auto: lie.cards.indexOf(right),
         ...(lie.cards.length > 1 && {
@@ -2384,6 +2391,7 @@ export class Story {
       this.stats.missed()
       sfx("womp", 0.5)
       this.wince()
+      if (costs(this.level, lie.wrong)) this.doubted()
     }
     return shown
   }
@@ -2457,7 +2465,7 @@ export class Story {
       sheet.dataset.picking = "true"
       sheet.innerHTML = `
         <div class="sheet-card is-picking is-dark is-where">
-          <header class="sheet-head">${this.saidBefore(said)}<h2>${t(prompt)}${costly ? this.left() : ""}</h2>${help ? `<p class="where-hint">${t(hint)}</p>` : ""}</header>
+          <header class="sheet-head">${this.saidBefore(said)}<h2>${t(prompt)}</h2>${costly ? this.stands() : ""}${help ? `<p class="where-hint">${t(hint)}</p>` : ""}</header>
           <div class="sheet-body"><div data-places></div></div>
           <footer class="sheet-foot"><div class="moment-actions">
             <button class="ui-button ui-filled ui-primary" type="button" data-show disabled>${t("Välj en plats")}</button>

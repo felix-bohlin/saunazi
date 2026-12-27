@@ -1224,8 +1224,10 @@ export const STORY: Record<string, string> = {
     "What was it Bullberg said about the gentlemen at the legation and their scars?",
   "Fyra av dem vet jag var de var. Vem blir kvar?":
     "I know where four of them were. Who does that leave?",
-  "Vivi öppnar munnen men stänger den igen, och Pertti tittar ner i golvet. De har hört dig gissa hela natten. Nu vet de inte vad de ska tro.":
-    "Vivi opens her mouth but closes it again, and Pertti looks down at the floor. They have heard you guessing all night. Now they don’t know what to believe.",
+  "Vivi öppnar munnen men stänger den igen. Hon har hört dig gissa hela natten, och nu vet hon inte vad hon ska tro.":
+    "Vivi opens her mouth but closes it again. She has heard you guessing all night, and now she doesn’t know what to believe.",
+  "Vivi öppnar munnen men stänger den igen, och Pertti tittar ner i golvet. De har hört dig gissa hela natten, och nu vet de inte vad de ska tro.":
+    "Vivi opens her mouth but closes it again, and Pertti looks down at the floor. They have heard you guessing all night, and now they don’t know what to believe.",
   "Du hade rätt till slut. Men du hade gissat så mycket att ingen trodde på dig.":
     "You were right in the end. But you had guessed so much that nobody believed you.",
   "Du hade rätt i allt, men det saknades en röst.":

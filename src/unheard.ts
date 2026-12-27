@@ -4,6 +4,7 @@ import {
   elseMarieLocked,
   forced,
   mistrusted,
+  standing,
   voices,
   type Ending,
 } from "./paths.ts"
@@ -34,22 +35,25 @@ export const unheard = async ({ scene, story }: Ctx) => {
     await story.narrate(
       "Pertti ser på Vivi, och Vivi ser ner i golvet. De har hört dig säga mycket i natt, men du har inte kunnat visa någonting av det.",
     )
-  } else if (forced(story.flags))
-    await story.narrate(
-      "Vivi och Pertti gör som de har lovat, men det hörs att de inte gör det frivilligt.",
-    )
-  else if (story.flags.exposed) {
+  } else if (story.flags.exposed && !forced(story.flags)) {
     scene.turn("left", "pertti")
     await story.narrate(
       "Pertti tittar på stenarna och Vivi tittar på dörren. De har sett vad du gör med andras hemligheter.",
       "everyone",
     )
   } else if (mistrusted(story.flags)) {
-    for (const who of ["pertti", "vivi"] as const) scene.setPose(who, "down")
+    const { pertti } = standing(story.flags)
+    scene.setPose("vivi", "down")
+    if (!pertti) scene.setPose("pertti", "down")
     await story.narrate(
-      "Vivi öppnar munnen men stänger den igen, och Pertti tittar ner i golvet. De har hört dig gissa hela natten. Nu vet de inte vad de ska tro.",
+      pertti
+        ? "Vivi öppnar munnen men stänger den igen. Hon har hört dig gissa hela natten, och nu vet hon inte vad hon ska tro."
+        : "Vivi öppnar munnen men stänger den igen, och Pertti tittar ner i golvet. De har hört dig gissa hela natten, och nu vet de inte vad de ska tro.",
     )
-  }
+  } else if (forced(story.flags))
+    await story.narrate(
+      "Vivi och Pertti gör som de har lovat, men det hörs att de inte gör det frivilligt.",
+    )
   await story.choose(["”Får jag kasta på?”"])
   await story.say("keeper", "Får jag kasta på?", "stern")
   await story.narrate(HEARD[voices(story.flags)] ?? "", "everyone")

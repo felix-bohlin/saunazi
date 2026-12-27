@@ -1431,6 +1431,87 @@ body {
   }
 }
 
+/* Who a wrong guess can cost, beside what there is to work out. It hangs under
+   the question, so that nothing moves to make room for it. */
+.stands {
+  align-items: center;
+  background: #1c2238;
+  border-radius: 0.35rem;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  width: max-content;
+}
+
+.stands small {
+  color: #b9c4dd;
+  font-size: 0.78rem;
+  font-weight: 400;
+  margin-inline-end: 0.1rem;
+}
+
+/* Not a part of the question for whoever reads it out. */
+.stands small::before {
+  content: attr(data-label);
+}
+
+.ladles-task .stands {
+  left: 50%;
+  position: absolute;
+  top: 100%;
+  translate: -50%;
+}
+
+.sheet-head .stands {
+  background: none;
+  padding: 0;
+}
+
+/* The words about someone come in under their face, and not over it. */
+@media not ((max-height: 30rem) and (orientation: landscape)) {
+  .ladles:has(.ladles-task .stands) .ladles-toast {
+    top: calc(var(--safe-top, 0px) + 2.9rem);
+  }
+}
+
+@media (min-height: 40.01rem) {
+  .ladles:has(.ladles-task .stands) .ladles-tip {
+    top: calc(var(--safe-top, 0px) + 2.9rem);
+  }
+}
+
+/* A small phone has room for one of them, and the tip only comes once. */
+@media (max-height: 40rem) {
+  .ladles:has(.ladles-tip:not([hidden])) .ladles-task .stands {
+    visibility: hidden;
+  }
+}
+
+.stands .is-lost {
+  animation: stand-lost 0.9s ease-out;
+}
+
+@keyframes stand-lost {
+  0%,
+  40% {
+    outline: 3px solid var(--amber);
+    outline-offset: 2px;
+  }
+
+  15% {
+    transform: translateY(-0.3rem);
+  }
+
+  30% {
+    transform: none;
+  }
+
+  100% {
+    outline: 3px solid transparent;
+    outline-offset: 2px;
+  }
+}
+
 /* Someone has changed their mind. Their face says how, before the words do. */
 .ladles-toast[data-leaning] {
   align-items: center;
@@ -1453,12 +1534,12 @@ body {
 }
 
 /* A face of someone who may speak up for the keeper, and a mark for how. */
-:is(.ladles-toast, .sides) i[data-leaning] {
+:is(.ladles-toast, .sides, .stands) i[data-leaning] {
   display: grid;
   position: relative;
 }
 
-:is(.ladles-toast, .sides) i[data-leaning] img {
+:is(.ladles-toast, .sides, .stands) i[data-leaning] img {
   background: #c4cede;
   border-radius: 0.2rem;
   height: 1.75rem;
@@ -1466,12 +1547,12 @@ body {
   width: 1.75rem;
 }
 
-:is(.ladles-toast, .sides) i[data-leaning="silent"] img {
+:is(.ladles-toast, .sides, .stands) i[data-leaning="silent"] img {
   filter: grayscale(1);
   opacity: 0.55;
 }
 
-:is(.ladles-toast, .sides) i[data-leaning]::after {
+:is(.ladles-toast, .sides, .stands) i[data-leaning]::after {
   background: #b3261e;
   border-radius: 50%;
   bottom: -0.25rem;
@@ -1485,16 +1566,16 @@ body {
   width: 0.95rem;
 }
 
-:is(.ladles-toast, .sides) i[data-leaning="with"]::after {
+:is(.ladles-toast, .sides, .stands) i[data-leaning="with"]::after {
   display: none;
 }
 
-:is(.ladles-toast, .sides) i[data-leaning="unsure"]::after {
+:is(.ladles-toast, .sides, .stands) i[data-leaning="unsure"]::after {
   background: #c8862a;
   content: "?";
 }
 
-:is(.ladles-toast, .sides) i[data-leaning="held"]::after {
+:is(.ladles-toast, .sides, .stands) i[data-leaning="held"]::after {
   background: #4a5578;
   content: "!";
 }

@@ -14,13 +14,13 @@ export const OLD_LEVEL: Level = 3
 export const helps = (level: Level) => level < 3
 
 /** How many wrong guesses on the same question are let pass. */
-const FREE: Record<Level, number> = { 1: Infinity, 2: 1, 3: 0 }
+const FREE: Record<Level, number> = { 1: Infinity, 2: 1, 3: 1 }
 
 /** Whether a wrong guess costs anything, after so many on the same question. */
 export const costs = (level: Level, wrong: number) => wrong > FREE[level]
 
-/** So many that cost something before someone stops believing the keeper. */
-export const PATIENCE: Record<Level, number> = { 1: Infinity, 2: 2, 3: 3 }
+/** Whether anything does. */
+export const atStake = (level: Level) => FREE[level] < Infinity
 
 const LEVEL = "ladles-level"
 const USUAL: Level = 2
