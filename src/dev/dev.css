@@ -65,6 +65,26 @@ small {
   font-size: 1rem;
 }
 
+.told {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.told:empty {
+  display: none;
+}
+
+.told .log-text {
+  block-size: 40dvh;
+  box-sizing: border-box;
+  font-family: monospace;
+  font-size: 1rem;
+  inline-size: 100%;
+  padding: 0.5rem;
+  resize: none;
+}
+
 .row {
   align-items: end;
   display: flex;

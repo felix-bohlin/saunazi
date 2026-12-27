@@ -116,6 +116,7 @@ import { BEAT_MS, beatsOf, delivery, plain, startsOf } from "./delivery.ts"
 import { Reach, type Way } from "./reach.ts"
 import * as saves from "./saves.ts"
 import type { Mood } from "./audio/music.ts"
+import { fieldToCopy } from "./clipboard.ts"
 import {
   musicLevel,
   deepenMusic,
@@ -1186,10 +1187,9 @@ export class Story {
   }
 
   private async copyLog(button: HTMLElement) {
-    const text = this.logText()
-    if (!(await this.journal.copy(text, button)))
+    if (!(await this.journal.copy(this.logText(), button)))
       this.showLog(
-        text,
+        this.logText(),
         t("Det gick inte att kopiera loggen. Markera allt och välj Kopiera."),
       )
   }
@@ -1200,22 +1200,19 @@ export class Story {
     const box = $(this.root, "[data-note]")
     box.innerHTML = `
       <div class="name-card log-card">
-        <p id="log-label">${label}</p>
-        <pre class="log-text" role="region" aria-labelledby="log-label" tabindex="0"></pre>
+        <label for="log-text">${label}</label>
         <div class="report-foot">
           <button class="ui-button ui-filled ui-primary" type="button" data-select>${t("Markera allt")}</button>
           <button class="ui-button ui-tonal" type="button" data-drop>${t("Stäng")}</button>
         </div>
       </div>`
-    // Plain text and not a field, whose selection an iPhone may not show.
-    const log = $(box, ".log-text")
-    log.textContent = text
+    const { area, selectAll } = fieldToCopy(text)
+    area.id = "log-text"
+    $(box, "label").after(area)
     box.hidden = false
-    $(box, "[data-select]").addEventListener("click", () =>
-      getSelection()?.selectAllChildren(log),
-    )
+    $(box, "[data-select]").addEventListener("click", selectAll)
     $(box, "[data-drop]").addEventListener("click", () => {
-      getSelection()?.removeAllRanges()
+      area.blur()
       box.hidden = true
     })
   }
