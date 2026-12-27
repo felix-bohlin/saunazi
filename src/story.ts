@@ -2267,7 +2267,7 @@ export class Story {
 
   /** Has the player pick someone. Nobody is a wrong guess. */
   async pick<Id extends Speaker>(prompt: string, among: Id[]) {
-    this.setTask(prompt, "hint", true)
+    this.setTask(prompt, "pick", true)
     this.about = prompt
     const pick = await this.choose(
       among.map((id) => PEOPLE[id].name),
@@ -2536,7 +2536,7 @@ export class Story {
   async suspect(prompt: string, against: Record<Suspect, string>) {
     // There has to be room for them all, and what was seen of each.
     this.closeLine()
-    this.setTask(prompt, "hint", true)
+    this.setTask(prompt, "pick", true)
     this.about = prompt
     const pick = await this.choose(
       SUSPECTS.map((id) => PEOPLE[id].name),

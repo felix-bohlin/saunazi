@@ -1,9 +1,10 @@
+import type { Lies } from "./drowned.ts"
 import { FLOOR_Y, WIDTH } from "./layout.ts"
 import type { Point } from "./walker.ts"
 
 /**
  * What goes on around the sauna without anyone in the story taking notice: a
- * duck on the roof, a fox on the ice. None of it makes a sound, leaves a trace
+ * duck on the roof, a fox on the ice. Some of them would like a piece of Tommy. None of it makes a sound, leaves a trace
  * or lights anything up, so that nobody takes it for a clue.
  */
 
@@ -35,13 +36,15 @@ export type Visit = {
   s: number
   /** What Gunde looks like meanwhile, if it is about him. */
   swan?: (t: number) => string | null
+  /** How far Tommy is pulled along by whoever has hold of him. */
+  tug?: (t: number) => Point
 }
 
-/** What can be seen right now, from side to side. */
-export type View = { left: number; right: number }
+/** What can be seen right now, from side to side, and where Tommy is if he is. */
+export type View = { left: number; right: number; tommy?: Lies | null }
 
 export type Visitor =
-  "cat" | "duck" | "fish" | "fox" | "geese" | "preen" | "snow" | "star"
+  "cat" | "duck" | "fish" | "fox" | "geese" | "hawk" | "preen" | "snow" | "star"
 
 type Maker = (view: View, random: () => number) => Visit | null
 
@@ -171,8 +174,248 @@ const duck: Maker = (view, random) => {
   }
 }
 
+/** Whether he can be reached from above the ice. */
+const inReach = (tommy: Lies) =>
+  tommy.look === "afloat" || tommy.look === "awash"
+
+/** The end of him that is nearest to the edge of the ice: his feet. */
+const FEET = 19
+const STILL: Point = { x: 0, y: 0 }
+
+/** Someone who has hold of him pulls, and pulls again, and gets a little way. */
+const pull = (t: number, tugs: number, s: number, reach: number) => {
+  const at = Math.max(0, Math.min(tugs, t / s))
+  const part = at % 1
+  const jerk = part < 0.35 ? part / 0.35 : 1 - (part - 0.35) * 0.6
+  return at >= tugs ? 0 : ((Math.floor(at) + jerk) / tugs) * reach
+}
+
+/** Sets its teeth in his foot. Either it gets a bit of him, or it sits down. */
+const bite = (view: View, { x, y }: Lies, random: () => number): Visit => {
+  const spot = { x: x + FEET + 13, y: y + 5 }
+  const from = { x: view.right + 16, y: ICE_Y - 4 }
+  const wins = random() < 0.65
+  const far = Math.hypot(from.x - spot.x, from.y - spot.y)
+  // It has further to go on a wide screen, but nobody waits longer for it.
+  const comes = Math.min(far / 32, 3.2)
+  const leaves = Math.min(far / (wins ? 48 : 26), wins ? 2.4 : 3.4)
+  const LOOKS = 0.9
+  const TUGS = { count: 5, s: 0.5 }
+  const pulls = comes + LOOKS
+  const loose = pulls + TUGS.count * TUGS.s
+  const RESTS = wins ? 0.7 : 2.4
+  const goes = loose + RESTS
+  const BACK = 5
+  const tug = (t: number) =>
+    t < pulls || t >= loose ? 0 : pull(t - pulls, TUGS.count, TUGS.s, 5)
+  return {
+    draw: (t) => {
+      const base = { flip: true, layer: "ice" as const }
+      const end = { x: spot.x + BACK, y: spot.y }
+      if (t < comes) {
+        const at = t / comes
+        return [
+          {
+            ...base,
+            frame: `fox_run_${Math.floor(t * 7) % 2}`,
+            x: between(from.x, spot.x, at),
+            y: between(from.y, spot.y, at),
+          },
+        ]
+      }
+      if (t < loose) {
+        // A look around first, in case there is someone who minds.
+        const frame = t < pulls - 0.35 ? "fox_look" : "fox_sniff"
+        return [{ ...base, frame, x: spot.x + tug(t), y: spot.y }]
+      }
+      if (t < goes) {
+        const since = t - loose
+        const over = !wins && since < 1.3
+        const hop = over ? Math.sin(Math.min(1, since / 0.3) * Math.PI) * 5 : 0
+        const at = { x: end.x, y: end.y - hop }
+        return [
+          { ...base, ...at, frame: over ? "fox_over" : "fox_look" },
+          ...(wins ? [carried(at.x - 11, at.y - 7)] : []),
+        ]
+      }
+      const away = end.x + ((t - goes) / leaves) * (far + 8)
+      const run = {
+        ...base,
+        flip: false,
+        frame: `fox_run_${Math.floor(t * (wins ? 10 : 6)) % 2}`,
+        x: away,
+        y: end.y,
+      }
+      return wins ? [run, carried(away + 11, end.y - 5)] : [run]
+    },
+    puffs: [
+      splash({ x: x + FEET, y: y + 2 }, loose, 12),
+      ...(wins
+        ? []
+        : [
+            {
+              count: 8,
+              floor: spot.y,
+              kind: "snow" as const,
+              t: loose + 0.3,
+              up: 20,
+              x: spot.x + BACK,
+              y: spot.y,
+            },
+          ]),
+    ],
+    s: goes + leaves,
+    tug: (t) => ({ x: Math.round(tug(t)), y: 0 }),
+  }
+}
+
+const carried = (x: number, y: number): Sprite => ({
+  frame: "morsel",
+  layer: "ice",
+  x,
+  y,
+})
+
+const splash = ({ x, y }: Point, t: number, count: number): Puff => ({
+  count,
+  floor: y + 3,
+  kind: "water",
+  t,
+  up: 26,
+  x,
+  y,
+})
+
+/**
+ * Comes down on his back, helps itself, and then has a go at all of him. He is
+ * a grown man and it is a hawk, so it has to make do with less.
+ */
+const hawk: Maker = (view, random) => {
+  const { tommy } = view
+  if (!tommy || !inReach(tommy)) return null
+  if (tommy.x < view.left + 14 || tommy.x > view.right - 14) return null
+  const way = random() < 0.5 ? 1 : -1
+  const spot = { x: tommy.x + 2, y: tommy.y - 1 }
+  const from = { x: spot.x - way * 105, y: spot.y - 125 }
+  const LANDS = 1.7
+  const PECKS = LANDS + 0.8
+  const LIFTS = PECKS + 1.35
+  const DROPS = LIFTS + 2.4
+  const LEAVES = DROPS + 1.7
+  const heaved = (t: number) =>
+    t < LIFTS || t >= DROPS ? 0 : pull(t - LIFTS, 4, (DROPS - LIFTS) / 4, 5)
+  /** He goes under a little when it lands, and when it has to let go. */
+  const dips = (t: number) => {
+    if (t > LANDS && t < LANDS + 0.3) return 2
+    const fell = t - DROPS
+    return fell < 0 || fell > 0.45
+      ? 0
+      : between(-4, 2, Math.min(1, fell / 0.15))
+  }
+  const tug = (t: number) => Math.round(dips(t) - heaved(t))
+  return {
+    draw: (t) => {
+      const base = { flip: way < 0, layer: "ice" as const }
+      if (t < LANDS) {
+        const at = t / LANDS
+        return [
+          {
+            ...base,
+            // Wings out on the way down, and then it brakes.
+            frame: `hawk_fly_${at < 0.7 ? 1 : beat(t, 14)}`,
+            x: between(from.x, spot.x, 1 - (1 - at) ** 1.3),
+            y: between(from.y, spot.y, ease(at)),
+          },
+        ]
+      }
+      const on = { x: spot.x, y: spot.y + tug(t) }
+      if (t < LIFTS) {
+        const frame = t > PECKS && t % 0.45 < 0.27 ? "hawk_peck" : "hawk_sit"
+        return [{ ...base, ...on, frame }]
+      }
+      if (t < DROPS)
+        return [
+          { ...base, ...on, frame: `hawk_fly_${beat(t, 17)}`, y: on.y - 1 },
+        ]
+      if (t < LEAVES) {
+        const since = t - DROPS
+        // Looks both ways, to see whether anyone saw.
+        const flip = since > 0.5 && since < 1.1 ? way > 0 : way < 0
+        const frame = since > 1.4 ? "hawk_peck" : "hawk_sit"
+        return [{ ...base, ...on, flip, frame }]
+      }
+      const away = t - LEAVES
+      const x = spot.x + way * (away * 24 + away ** 2 * 20)
+      const y = spot.y - away * 26 - away ** 2 * 10
+      return [
+        { ...base, frame: `hawk_fly_${beat(away, 12)}`, x, y },
+        carried(x - way, y + 2),
+      ]
+    },
+    puffs: [
+      splash(spot, LANDS, 9),
+      splash(spot, DROPS, 18),
+      splash(spot, LEAVES, 6),
+    ],
+    s: LEAVES + 2.2,
+    tug: (t) => ({ x: 0, y: tug(t) }),
+  }
+}
+
+/** Can smell him down there, and scratches at the ice above him. */
+const dig = (view: View, { x }: Lies): Visit => {
+  const spot = x - 9
+  const from = view.left - 16
+  const SPEED = 30
+  const comes = (spot - from) / SPEED
+  const DIGS = 1.2
+  const RESTS = 6
+  const goes = comes + RESTS
+  return {
+    draw: (t) => {
+      const base = { layer: "ice" as const, y: ICE_Y }
+      const rest = t - comes
+      if (rest >= 0 && rest < RESTS) {
+        const digs = rest > DIGS && rest < 4.4
+        const looks = rest < 0.5 || rest >= 4.8
+        return [
+          {
+            ...base,
+            flip: rest > 5.3,
+            frame: looks ? "fox_look" : "fox_sniff",
+            x: spot + (digs && Math.floor(t * 9) % 2 ? 1 : 0),
+          },
+        ]
+      }
+      const way = rest < 0 ? 1 : -1
+      const trotted = rest < 0 ? t : rest - RESTS
+      return [
+        {
+          ...base,
+          flip: way < 0,
+          frame: `fox_run_${Math.floor(t * 7) % 2}`,
+          x: (rest < 0 ? from : spot) + way * trotted * SPEED,
+        },
+      ]
+    },
+    puffs: Array.from({ length: 8 }, (_, index) => ({
+      count: 3,
+      floor: ICE_Y,
+      kind: "snow",
+      t: comes + DIGS + index * 0.4,
+      up: 16,
+      x: spot + 6,
+      y: ICE_Y,
+    })),
+    s: goes + comes,
+  }
+}
+
 /** Trots by on the ice, stops to smell it and look about, and trots on. */
 const fox: Maker = (view, random) => {
+  const { tommy } = view
+  if (tommy && tommy.x > view.left + 24 && tommy.x + FEET < view.right - 24)
+    return inReach(tommy) ? bite(view, tommy, random) : dig(view, tommy)
   const middle = seen(view, 30, WIDTH - 30)
   if (!middle) return null
   const way = random() < 0.5 ? 1 : -1
@@ -376,6 +619,7 @@ export const VISITORS: Record<Visitor, Maker> = {
   fish,
   fox,
   geese,
+  hawk,
   preen,
   snow,
   star,
@@ -392,6 +636,7 @@ const TURNS: Visitor[] = [
   "cat",
   "star",
   "geese",
+  "hawk",
   "preen",
 ]
 
@@ -418,6 +663,16 @@ export class Ambient {
   /** What Gunde looks like, when it is he who is up to something. */
   get swan() {
     return this.visit?.swan?.(this.t) ?? null
+  }
+
+  /** How far Tommy has been pulled from where he lies. */
+  get tug() {
+    return this.visit?.tug?.(this.t) ?? STILL
+  }
+
+  /** How long whoever is here stays in all, in seconds. */
+  get stay() {
+    return this.visit?.s ?? 0
   }
 
   get sprites() {
@@ -459,6 +714,11 @@ export class Ambient {
   private rest() {
     this.visit = null
     this.wait = between(QUIET.from, QUIET.to, this.random())
+  }
+
+  /** Whoever has hold of Tommy is gone, as when he is moved. */
+  letGo() {
+    if (this.visit?.tug) this.rest()
   }
 
   /** Everyone is gone at once, as when it gets dark. */

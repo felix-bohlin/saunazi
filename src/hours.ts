@@ -1,6 +1,6 @@
 import { channel, hands, ledger, poem } from "./art.ts"
 import { FLOOR_Y } from "./layout.ts"
-import { hideFace, lookAway, takePaper, throwCode } from "./moments.ts"
+import { comeFor, hideFace, lookAway, takePaper, throwCode } from "./moments.ts"
 import { suspected } from "./paths.ts"
 import { DOOR, SPOT } from "./scenery.ts"
 import { floor, lower, openChapter, upper, type Ctx } from "./stage.ts"
@@ -730,6 +730,7 @@ export const ch2 = async (ctx: Ctx) => {
   story.gain("kullbergRustle")
   scene.setBase(null)
   await story.task("Skrapa däcket igen", SPOT.ladder, { act: "scrape" })
+  await comeFor(ctx, "hawk")
   scene.dress("vivi", "shawl")
   await story.walk("vivi", floor(SPOT.ladder.x - 16))
   scene.fume("vivi")
