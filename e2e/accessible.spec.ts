@@ -142,3 +142,74 @@ test("the largest text fits on every screen", async ({ page }, info) => {
     expect(out).toEqual([])
   }
 })
+
+test("a new player can set the game up before the night", async ({ page }) => {
+  await page.goto("/")
+  const begin = page.getByRole("button", { exact: true, name: "Börja" })
+  const setup = page.getByRole("dialog", { name: "Innan vi börjar" })
+  await begin.click()
+  await expect(setup).toBeVisible()
+  const on = setup.getByRole("button", { name: "Fortsätt" })
+  const root = page.locator("html")
+  await setup.getByRole("button", { name: "Störst" }).click()
+  await expect(root).toHaveClass(/is-largest/)
+  await setup.getByRole("button", { name: "Lugn" }).click()
+  await setup.getByRole("button", { name: "Mindre rörelse" }).click()
+  await expect(root).toHaveClass(/is-still/)
+  await expect(on).toBeInViewport({ ratio: 1 })
+  await on.click()
+  await expect(setup).toBeHidden()
+  await expect(page.getByLabel("Vad heter du?")).toBeVisible()
+  // It is kept, and what was picked is what the menu shows.
+  await page.goto("/?from=ch2")
+  await expect(root).toHaveClass(/is-largest/)
+  await expect(root).toHaveClass(/is-still/)
+  await page.locator(".title-card").click()
+  await page.getByRole("button", { name: "Meny" }).click()
+  for (const name of ["Störst", "Lugn", /Mindre rörelse/])
+    await expect(page.getByRole("button", { name })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    )
+})
+
+test("the first settings fit on every screen", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/")
+  await page.getByRole("button", { exact: true, name: "Börja" }).click()
+  const setup = page.locator(".is-setup")
+  for (const viewport of [
+    { height: 844, width: 390 },
+    { height: 390, width: 844 },
+    { height: 568, width: 320 },
+    { height: 320, width: 568 },
+    { height: 720, width: 1280 },
+  ])
+    for (const size of ["small", "large", "largest"]) {
+      await page.setViewportSize(viewport)
+      await setup.locator(`[data-text-size="${size}"]`).click()
+      await expect(setup.locator(".ui-primary")).toBeInViewport({ ratio: 1 })
+      const cut = await setup
+        .locator(".sheet-body, .menu-card, .menu-row, .menu-either, button")
+        .evaluateAll((boxes) =>
+          boxes
+            .filter((box) => box.scrollWidth > box.clientWidth + 1)
+            .map((box) => box.className || box.textContent),
+        )
+      expect(cut, `${size} at ${viewport.width}`).toEqual([])
+      await setup.locator("[data-still]").scrollIntoViewIfNeeded()
+      // It can be scrolled to a part of a pixel, which is not cut off.
+      await expect(setup.locator("[data-still]")).toBeInViewport({
+        ratio: 0.98,
+      })
+    }
+})
+
+test("whoever has played before goes straight on", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.addInitScript(() => localStorage.setItem("ladles-seen", "abc"))
+  await page.goto("/")
+  await page.getByRole("button", { exact: true, name: "Börja" }).click()
+  await expect(page.getByLabel("Vad heter du?")).toBeVisible()
+  await expect(page.locator(".is-setup")).toHaveCount(0)
+})
