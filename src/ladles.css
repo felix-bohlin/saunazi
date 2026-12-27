@@ -2821,6 +2821,33 @@ span.book-icon {
   width: 1.8rem;
 }
 
+/* Someone and a few words about them, on one line if there is room. */
+.choices.has-notes {
+  grid-auto-rows: max-content;
+  grid-template-columns: 1fr;
+}
+
+.choices.has-notes .ui-button {
+  height: auto;
+  padding-block: 0.3rem;
+}
+
+.choice-words {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.6rem;
+  line-height: 1.2;
+  text-align: start;
+  white-space: normal;
+}
+
+.choice-words small {
+  font-size: 0.9em;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
 .is-hard .ladle {
   filter: drop-shadow(2px 0 0 #ff7a4a) drop-shadow(-2px 0 0 #ff7a4a)
     drop-shadow(0 2px 0 #ff7a4a) drop-shadow(0 -2px 0 #ff7a4a);
@@ -2993,6 +3020,14 @@ span.book-icon {
   .choices[data-kind="people"] {
     grid-template-columns: 1fr 1fr 1fr;
   }
+
+  .choices.has-notes {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .choices.has-notes .ui-button {
+    padding-block: 0.1rem;
+  }
 }
 
 /* Beside the button on the smallest phones it still says it on one line. */
@@ -3124,11 +3159,6 @@ span.book-icon {
 
 .is-cut .film-frame::after {
   opacity: 1;
-}
-
-/* What is remembered has faded. */
-.ladles[data-past="true"] .ladles-game {
-  filter: sepia(0.6);
 }
 
 .film-slug {
@@ -3494,10 +3524,6 @@ span.book-icon {
 }
 
 /* Who was where, on a map of the pontoon. */
-.has-places [data-apron-count] {
-  display: none;
-}
-
 .sheet-card.is-where {
   max-width: 28rem;
 }

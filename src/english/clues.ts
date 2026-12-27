@@ -120,9 +120,6 @@ export const CLUES: Record<string, string> = {
   "21:41 · Någon i träskor går lugnt därifrån.":
     "21:41 · Someone in clogs calmly walks away.",
   "21:41 Träskor går därifrån": "21:41 Clogs walk away",
-  "21:43 · Någon kastar på i bastun en sista gång.":
-    "21:43 · Someone throws water in the sauna one last time.",
-  "21:43 De sista kasten": "21:43 The last throws",
   "Kallfors fick ärret när han fäktades på ett tyskt universitet, inte i en kälkolycka.":
     "Kallfors got the scar from fencing at a German university, not in a sledging accident.",
   "Ärret är från fäktning": "The scar is from fencing",
@@ -151,9 +148,6 @@ export const CLUES: Record<string, string> = {
   "Kallfors säger att han satt i omklädningsrummet och skrev i loggboken klockan 21:45: ”Övning genomförd. Allt i ordning.”":
     "Kallfors says he sat in the changing room and wrote in the logbook at 21:45: “Drill completed. All in order.”",
   "Kallfors alibi": "Kallfors’s alibi",
-  "Varje torsdag frågar Kallfors ”Får jag kasta på?” och Tommy svarar ”Tre skopor, inte fler”.":
-    "Every Thursday Kallfors asks “May I throw water?” and Tommy answers “Three ladles, no more”.",
-  "Kallfors fasta fråga": "Kallfors’s usual question",
   "Kallfors fryser alltid om fötterna. Han säger att det är därför han går i träskor.":
     "Kallfors always has cold feet. He says that is why he wears clogs.",
   "Kalla fötter": "Cold feet",
@@ -225,9 +219,9 @@ export const CLUES: Record<string, string> = {
   "Kallfors sa ”Eisvogel” med perfekt tyskt uttal, som om han hade sagt det många gånger förut.":
     "Kallfors said “Eisvogel” with a perfect German accent, as if he had said it many times before.",
   "Perfekt tyskt uttal": "A perfect German accent",
-  "Pertti räknar tyst när han kastar på. Han räknar långa och korta, inte ett, två, tre.":
-    "Pertti counts quietly when he throws water. He counts longs and shorts, not one, two, three.",
-  "Räknar långa och korta": "Counts longs and shorts",
+  "Pertti räknar tyst när han kastar på, men det är inte skoporna han räknar.":
+    "Pertti counts under his breath when he throws water, but it isn’t the ladles he is counting.",
+  "Räknar när han kastar på": "Counts as he throws water",
   "Pertti och Vivi satt i bastun under övningen och skickade morse genom att kasta på. Pertti frågade och Vivi svarade. Det gällde Finland och Moskva.":
     "Pertti and Vivi sat in the sauna during the drill and sent Morse code by throwing water. Pertti asked and Vivi answered. It was about Finland and Moscow.",
   "Pertti och Vivi morsade": "Pertti and Vivi’s Morse code",
@@ -265,8 +259,6 @@ export const CLUES: Record<string, string> = {
     "Agda knits in shorts and longs. A knit stitch is short and a purl stitch is long, just like when Pertti throws water.",
   "Stickat i korta och långa": "Knitted in shorts and longs",
   "”Sluta förfölja mig”": "“Stop following me”",
-  "Tommy har lagt elva års sparpengar på en racercykel. Han säger att den väger nästan ingenting. I kväll står den hemma i sängkammaren. Ingen förstår varför man gör en sådan sak.":
-    "Tommy has spent eleven years’ savings on a racing bicycle. He says it weighs almost nothing. Tonight it is at home in his bedroom. Nobody understands why anyone would do such a thing.",
   "Tommys racercykel": "Tommy’s racing bicycle",
   "Bullbergs handduk låg på däcket vid stegen. Därifrån gick färska spår av bara fötter mot vedboden.":
     "Bullberg’s towel was lying on the deck by the ladder. From there, fresh prints of bare feet led towards the woodshed.",
@@ -283,18 +275,17 @@ export const CLUES: Record<string, string> = {
   "Du höll pontonen mörk för en krona, och när Tommy ropade på dig kom du inte.":
     "You kept the pontoon dark for a krona, and when Tommy called for you, you did not come.",
   "Din egen del": "Your own part",
-  "Före klockan åtta gick Agda barfota till stegen och tillbaka. Hon säger att hon bara tittade till isen.":
-    "Before eight, Agda walked barefoot to the ladder and back. She says she was only checking on the ice.",
-  "Agda var vid stegen": "Agda was at the ladder",
-  "Tommy hade märkt att Pertti alltid kastar på i samma takt. ”Räkna inte”, sa Pertti.":
-    "Tommy had noticed that Pertti always throws water in the same rhythm. “Don’t count,” said Pertti.",
   "Tommy räknade Perttis kast": "Tommy counted Pertti’s throws",
   "Tommy skötte Bullbergs böcker och hade frågat om femhundra kronor som Bullberg inte kunde förklara.":
     "Tommy kept Bullberg’s books, and had asked about five hundred kronor that Bullberg could not explain.",
   "Femhundra kronor för mycket": "Five hundred kronor too many",
-  "Bullberg går i ett par lånade träskor som är alldeles för stora för honom.":
-    "Bullberg goes about in a pair of borrowed clogs that are far too big for him.",
   "Lånade träskor": "Borrowed clogs",
-  "Klockan 20:30 sa Vivi till Tommy att han skulle sluta förfölja henne, annars skulle hon se till att han slutade.":
-    "At 20:30 Vivi told Tommy to stop following her, or she would see to it that he did.",
+  "Bullberg lånar ett par träskor varje torsdag, men de är alldeles för stora för honom.":
+    "Bullberg borrows a pair of clogs every Thursday, but they are far too big for him.",
+  "Vivi sa åt Tommy att sluta förfölja henne. Han satt här varje torsdag och stod utanför klubben varje lördag.":
+    "Vivi told Tommy to stop following her. He was here every Thursday and outside the club every Saturday.",
+  "Tommy räknade hur Pertti kastade på, och då blev Pertti vit i ansiktet.":
+    "Tommy was counting how Pertti threw water, and Pertti went white in the face.",
+  "Tommy la elva års sparpengar på en racercykel. Ingen förstår varför man gör en sådan sak.":
+    "Tommy spent eleven years’ savings on a racing bicycle. Nobody understands why anyone would do such a thing.",
 }

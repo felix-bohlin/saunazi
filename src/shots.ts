@@ -70,7 +70,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
       scene.cast("kling", there(-6, FLOOR_Y - 6))
     },
     day: "after",
-    slug: "Senare samma dag, hos Söderpolisen",
+    slug: "Senare samma dag, hos polisen i Liljeholmen",
   })
   const bun = (who: "agda" | "pertti"): Shot => ({
     run: async ({ wait }) => {
@@ -265,7 +265,7 @@ export const scenesFor = (ctx: Ctx): Scenes => {
         scene.board("train", ELSEWHERE.x + 11, FLOOR_Y + 3, "kallfors")
       },
       day: "monday",
-      slug: "Tre dagar senare, på Centralen",
+      slug: "På måndagen, på Centralen",
     }),
   } satisfies Record<ShotId, () => Shot>
 }

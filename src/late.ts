@@ -242,7 +242,7 @@ export const ch4 = async (ctx: Ctx) => {
       )
       await story.say(
         "kullberg",
-        "Någon kom och hämtade Empsson, och jag vågade inte ens andas. Efter det var det ingen annan där, inte på hela övningen.",
+        "Någon kom och hämtade Empsson. Han viskade, så jag hörde inte vem det var, och själv vågade jag inte ens andas. Efter det var det ingen annan där, inte på hela övningen.",
         ["scared", "uneasy"],
       )
       story.gain("roomEmpty")
@@ -1114,7 +1114,7 @@ export const ch6 = async (ctx: Ctx) => {
     await story.narrate("Den sjunker ljudlöst, och ingen ser det.")
   }
   await story.narrate(
-    "Det är fortfarande mörkt, för det är november. Men klockan blir sex i alla fall.",
+    "”Vi ses när det blir ljust igen”, sa Tommy. Det är fortfarande mörkt, för det är november. Men klockan blir sex i alla fall.",
   )
   scene.setBase(null)
 }

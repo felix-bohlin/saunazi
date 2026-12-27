@@ -63,7 +63,7 @@ const accuse = async ({ story }: Ctx) => {
       caught: async () => {
         await story.say(
           "keeper",
-          "Ni satt inte där, direktörn. Herr Bullberg letade igenom skåpen, och när Tommy hade hämtats var han ensam.",
+          "Ni satt inte där, direktörn. Ni sa till Tommy att det gällde sällskapet och tog med honom ut. Efter det var herr Bullberg ensam vid skåpen.",
           "stern",
         )
         await story.say("kullberg", "Det är sant! Tyvärr!", ["scared", "shy"])
@@ -137,6 +137,16 @@ const accuse = async ({ story }: Ctx) => {
     {
       card: "Fäktningen",
       caught: async () => {
+        await story.say(
+          "keeper",
+          "Ni köpte ett tips av herr Bullberg, och pengarna räknade ni upp på tyska.",
+          "stern",
+        )
+        await story.say(
+          "kallfors",
+          "En affärsman räknar på det språk som affären kräver.",
+          "smug",
+        )
         await story.say(
           "keeper",
           "Ni har ett långt, snett ärr på vänster kind. Det får man inte av att åka kälke. Det får man av att fäktas på ett tyskt universitet.",
@@ -509,7 +519,7 @@ export const epilogue = async (ctx: Ctx) => {
   await story.walk("kling", floor(SPOT.ladder.x + 75), "stand", true)
   await story.say(
     "kling",
-    "Konstapel Kling från Söderpolisen. I telefon sa de att det var en olycka, och det hoppas jag verkligen. Vem är det som sitter fastfrusen där?",
+    "Konstapel Kling från polisen i Liljeholmen. I telefon sa de att det var en olycka, och det hoppas jag verkligen. Vem är det som sitter fastfrusen där?",
     ["stern", "uneasy", "surprised"],
   )
   const shared = introduced("kling", story.name)
@@ -695,7 +705,7 @@ export const epilogue = async (ctx: Ctx) => {
   const kept = agdaHere && agda === 0
   const fates: Outcome[] = [
     {
-      line: "Tre dagar senare satt Kallfors på ett tåg söderut. Men hans namn finns kvar hos polisen.",
+      line: "På måndagen satt Kallfors på ett tåg söderut. Men hans namn finns kvar hos polisen.",
       shot: "train",
     },
     {

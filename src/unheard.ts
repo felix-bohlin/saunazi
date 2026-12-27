@@ -135,7 +135,7 @@ export const empty = async (
   await wordOfKallfors(ctx, taker)
   if (confessed) {
     await story.narrate(
-      "Det har kommit ett kuvert från Söderpolisen också. I det ligger ett kvitto på en krona, utställt på dig. De har stavat namnet fel.",
+      "Det har kommit ett kuvert från polisen i Liljeholmen också. I det ligger ett kvitto på en krona, utställt på dig. De har stavat namnet fel.",
     )
   } else await secretKrona(ctx)
   await story.narrate(
@@ -226,7 +226,7 @@ export const accident = async (
   await story.walk("kling", floor(SPOT.ladder.x + 66), "stand", true)
   await story.say(
     "kling",
-    "Konstapel Kling från Söderpolisen. I telefon sa de att det var en olycka.",
+    "Konstapel Kling från polisen i Liljeholmen. I telefon sa de att det var en olycka.",
     ["stern", "doubtful"],
   )
   scene.hold("kallfors", "book")

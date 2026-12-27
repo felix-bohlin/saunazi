@@ -116,7 +116,6 @@ export const MENUS: Record<string, string> = {
   "Och vad har det med saken att göra?":
     "And what does that have to do with anything?",
   Värme: "Heat",
-  "Förklädet, {count} saker": "The apron, {count} items",
   Förklädet: "The apron",
   Meny: "Menu",
   "Läs tillbaka": "Read back",
@@ -174,7 +173,6 @@ export const MENUS: Record<string, string> = {
   "Vivi och Pertti är inte på min sida": "Vivi and Pertti are not on my side",
   "Jag lämnade ut Agda till direktören. Vivi och Pertti litar inte på mig efter det.":
     "I gave Agda up to the Director. Vivi and Pertti don’t trust me after that.",
-  "Förklädet, 1 sak": "The apron, 1 item",
   Stäng: "Close",
   Ljud: "Sound",
   Felsökning: "Troubleshooting",
@@ -197,8 +195,8 @@ export const MENUS: Record<string, string> = {
   "Gnugga bort imman": "Rub away the steam",
   "Torka av": "Wipe it off",
   "Svep uppåt för att kasta på": "Swipe up to throw water",
-  "Dra genom mörkret för att höra bättre. Med hörlurar hör du var det kommer ifrån.":
-    "Drag through the dark to hear better. With headphones you hear where it comes from.",
+  "Dra genom mörkret för att höra bättre. Du behöver inte lägga något på minnet.":
+    "Drag through the dark to hear better. There’s nothing you need to memorise.",
   "Det här har hänt": "The story so far",
   Börja: "Begin",
   "Börja om": "Start over",
@@ -247,8 +245,6 @@ export const MENUS: Record<string, string> = {
   "En kanelbulle i papper från bageriet med ditt namn på":
     "A cinnamon bun in bakery paper with your name on it",
   "HORNSTULLS BAGERI": "HORNSTULL BAKERY",
-  "Små fotspår med fem tår var, bredvid din hand som är större":
-    "Small footprints with five toes each, next to your hand, which is larger",
   "Frusna fotspår på däcket fram till stegen":
     "Frozen footprints on the deck, leading to the ladder",
   "Empsson. Tre skopor. Dyr cykel.": "Empsson. Three ladles. Costly bicycle.",

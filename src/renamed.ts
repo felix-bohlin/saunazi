@@ -1,4 +1,4 @@
-import type { EntryId } from "./notebook.ts"
+import { ENTRIES, type EntryId } from "./notebook.ts"
 import { decode, encode, fingerprint, type Move, type Run } from "./tape.ts"
 
 /** Ids from before people and things were renamed, which saves and old logs still have. */
@@ -137,7 +137,10 @@ const uncoded = (made: string) => {
 /** A run as it would have been saved now. */
 export const updated = (run: Run): Run => ({
   ...run,
-  book: run.book.map((id) => renamed(id) as EntryId),
+  // What is no longer in the story has nothing to say.
+  book: run.book
+    .map((id) => renamed(id) as EntryId)
+    .filter((id) => Object.hasOwn(ENTRIES, id)),
   flags: keys(run.flags),
   ...(run.looked && { looked: keys(run.looked) }),
   ...(run.moves && { moves: uncoded(opening(run, moves(run.moves))) }),

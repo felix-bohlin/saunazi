@@ -383,7 +383,6 @@ export class StandIn implements Telling {
   heat() {}
   listen() {}
   mode() {}
-  past() {}
   music() {}
   async narrate() {}
   async outburst() {}
