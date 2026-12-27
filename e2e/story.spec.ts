@@ -1420,7 +1420,7 @@ test("Kallfors is caught out with what the keeper knows by dawn", async ({
 
 test("a keeper who only guesses at dawn loses it", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
-  await page.goto("/?from=dawn&flags=doubt=4,guesses=4")
+  await page.goto("/?from=dawn&flags=doubt=4,guesses=4,sawHeat")
   // One more doubt than this, and there are no longer three to speak up.
   for (const left of [3, 3]) {
     await skipTo(
@@ -1432,6 +1432,7 @@ test("a keeper who only guesses at dawn loses it", async ({ page }, info) => {
       .filter({ hasNotText: "Bullberg" })
       .first()
       .click()
+    await expect(page.locator(".choices button")).toHaveCount(0)
   }
   await skipTo(page, '[data-text]:has-text("mycket prat och lite bevis")')
 })
@@ -1441,8 +1442,8 @@ test("an old hand who holds up the wrong things loses the dawn", async ({
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.addInitScript(() => localStorage.setItem("ladles-level", "3"))
-  await page.goto("/?from=dawn&flags=doubt=2")
-  for (const left of [4, 4, 3, 3]) {
+  await page.goto("/?from=dawn&flags=doubt=3,guesses=3,sawHeat")
+  for (const left of [3, 3, 3]) {
     await skipTo(
       page,
       `.ladles:has(.choices button) .stands[aria-label*="${left} av 4"]`,
@@ -1452,6 +1453,7 @@ test("an old hand who holds up the wrong things loses the dawn", async ({
       .filter({ hasNotText: "Bullberg" })
       .first()
       .click()
+    await expect(page.locator(".choices button")).toHaveCount(0)
   }
   await skipTo(page, '[data-text]:has-text("mycket prat och lite bevis")')
 })
@@ -1600,8 +1602,8 @@ test("whoever guesses wrong all night still gets through it", async ({
     { polling: 30, timeout: 220_000 },
   )
   expect(errors).toEqual([])
-  // They get to the end, but not to the truth.
-  expect((await saved(page)).flags.lost).toBe(1)
+  // They get to the end, but Kallfors walks free, and they gave Agda away.
+  await expect(page.locator(".end-card h1")).toHaveText("Kungsfiskaren flyger")
 })
 
 test("what the picture is held up against is there to read", async ({
