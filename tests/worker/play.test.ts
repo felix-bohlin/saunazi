@@ -4,6 +4,7 @@ import type { PlayBatch, PlayEvent } from "../../src/play-log.ts"
 import type { Report } from "../../src/report-format.ts"
 import worker from "../../worker/index.ts"
 import { tables } from "../../worker/play.ts"
+import { report, steps } from "../../worker/report.ts"
 
 const VISIT = "0123456789abcdef01234567"
 const QUESTION = "Vad motbevisar det här?"
@@ -103,6 +104,34 @@ it("tells which questions are hard", async () => {
   expect(choices).toEqual([
     { chapter: "ch1", prompt: "Ja | Nej", times: 1, value: "Ja" },
   ])
+})
+
+it("tells of the salesman by the name he has now", async () => {
+  const [before, now] = ["Fråga Kullberg", "Fråga Bullberg"]
+  await send({
+    events: events(
+      { prompt: before, value: before },
+      { kind: "note", value: "Kullberg?" },
+    ),
+  })
+  await send({
+    events: events({ prompt: now, value: now }),
+    visit: other("a"),
+  })
+  const { choices, notes } = await report(env.DB, {
+    days: 7,
+    device: "",
+    language: "",
+    zone: 0,
+  })
+  expect(choices).toEqual([
+    { chapter: "ch1", prompt: now, times: 2, value: now },
+  ])
+  // What a player wrote is theirs.
+  expect(notes[0]?.text).toBe("Kullberg?")
+  // Asked for directly, since the page may only be asked so often in a minute.
+  const [first] = await steps(env.DB, VISIT)
+  expect(first).toMatchObject({ prompt: now, value: now })
 })
 
 it("tells where unfinished nights stopped, once they are over", async () => {

@@ -599,7 +599,7 @@ const CHANGES: Record<string, { look: Look; poses: readonly Pose[] }> = {
     },
     poses: ["sit", "stand"],
   },
-  // Kullberg has run out without his towel.
+  // Bullberg has run out without his towel.
   "kullberg-bare": {
     look: { ...BASE.kullberg, bare: true },
     poses: ["crouch", "stand", "walk0", "walk1"],

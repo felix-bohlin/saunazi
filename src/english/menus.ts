@@ -63,18 +63,18 @@ export const MENUS: Record<string, string> = {
     "You have threatened to reveal what they said if they don’t testify.",
   "Du har sagt till Vivi att du inte minns vad de sa.":
     "You have told Vivi that you don’t remember what they said.",
-  "Det prasslar i Kullbergs handduk när han rör sig.":
-    "Kullberg’s towel rustles when he moves.",
+  "Det prasslar i Bullbergs handduk när han rör sig.":
+    "Bullberg’s towel rustles when he moves.",
   "Tommy var ingen spion. Han skrev dikter till Vivi varje torsdag.":
     "Tommy was no spy. He wrote poems to Vivi every Thursday.",
-  "Kullberg tog en av dikterna när han letade igenom skåpen i mörkret.":
-    "Kullberg took one of the poems when he searched the lockers in the dark.",
+  "Bullberg tog en av dikterna när han letade igenom skåpen i mörkret.":
+    "Bullberg took one of the poems when he searched the lockers in the dark.",
   "När han förstod att det bara var en dikt gick han rakt ut i kylan.":
     "When he realised that it was only a poem, he walked straight out into the cold.",
   "Else-Marie låg gömd under däcket och hörde en man säga: ”Ruhig, Herr Empsson.”":
     "Else-Marie was hiding under the deck and heard a man say: “Ruhig, Herr Empsson.”",
-  "Kullberg har sålt ett tips om att någon som kallas Eisvogel svarar något om tre skopor.":
-    "Kullberg sold a tip that someone called Eisvogel answers with something about three ladles.",
+  "Bullberg har sålt ett tips om att någon som kallas Eisvogel svarar något om tre skopor.":
+    "Bullberg sold a tip that someone called Eisvogel answers with something about three ladles.",
   "Du tog in Else-Marie som vittne, och nu sitter hon inlåst i omklädningsrummet.":
     "You brought Else-Marie in as a witness, and now she is locked in the changing room.",
   "Du gömde Else-Marie, så de andra vet inte att hon är här.":
@@ -110,7 +110,7 @@ export const MENUS: Record<string, string> = {
   "Direktör Kallfors": "Director Kallfors",
   "Else-Marie": "Else-Marie",
   Du: "You",
-  "Herr Kullberg": "Mr Kullberg",
+  "Herr Bullberg": "Mr Bullberg",
   "Konstapel Kling": "Constable Kling",
   "Vivi Stern": "Vivi Stern",
   "Och vad har det med saken att göra?":
@@ -141,18 +141,18 @@ export const MENUS: Record<string, string> = {
   Tvekar: "Wavering",
   Måste: "Has to",
   Nej: "No",
-  "Kullberg är på min sida": "Kullberg is on my side",
-  "Kullberg lyssnar på mig. Han vill att någon annan ska reda ut det här.":
-    "Kullberg listens to me. He wants someone else to sort this out.",
-  "Kullberg är inte helt säker på mig": "Kullberg is not quite sure of me",
-  "Kullberg har börjat titta bort när jag pratar, men än lyssnar han.":
-    "Kullberg has started to look away when I talk, but he is still listening.",
-  "Kullberg tvekar": "Kullberg is wavering",
-  "Kullberg tvekar. Tappar jag bort mig en enda gång till tänker han tiga.":
-    "Kullberg is wavering. If I slip up once more, he means to keep quiet.",
-  "Kullberg är inte på min sida": "Kullberg is not on my side",
-  "Kullberg tror inte att jag vet vad jag gör. Han tänker tiga när polisen kommer.":
-    "Kullberg doesn’t believe I know what I am doing. He means to keep quiet when the police come.",
+  "Bullberg är på min sida": "Bullberg is on my side",
+  "Bullberg lyssnar på mig. Han vill att någon annan ska reda ut det här.":
+    "Bullberg listens to me. He wants someone else to sort this out.",
+  "Bullberg är inte helt säker på mig": "Bullberg is not quite sure of me",
+  "Bullberg har börjat titta bort när jag pratar, men än lyssnar han.":
+    "Bullberg has started to look away when I talk, but he is still listening.",
+  "Bullberg tvekar": "Bullberg is wavering",
+  "Bullberg tvekar. Tappar jag bort mig en enda gång till tänker han tiga.":
+    "Bullberg is wavering. If I slip up once more, he means to keep quiet.",
+  "Bullberg är inte på min sida": "Bullberg is not on my side",
+  "Bullberg tror inte att jag vet vad jag gör. Han tänker tiga när polisen kommer.":
+    "Bullberg doesn’t believe I know what I am doing. He means to keep quiet when the police come.",
   "Agda är på min sida": "Agda is on my side",
   "Agda har suttit på översta bänken längre än jag har arbetat här. Hon litar på mig.":
     "Agda has sat on the top bench for longer than I have worked here. She trusts me.",
@@ -252,7 +252,7 @@ export const MENUS: Record<string, string> = {
   "Frusna fotspår på däcket fram till stegen":
     "Frozen footprints on the deck, leading to the ladder",
   "Empsson. Tre skopor. Dyr cykel.": "Empsson. Three ladles. Costly bicycle.",
-  "Kullberg. Två skopor. Pratar.": "Kullberg. Two ladles. Talks.",
+  "Bullberg. Två skopor. Pratar.": "Bullberg. Two ladles. Talks.",
   "Mäkelä. Fyra skopor. Tiger.": "Mäkelä. Four ladles. Silent.",
   "Stern. Inga skopor.": "Stern. No ladles.",
   "Empsson. Tre.": "Empsson. Three.",
@@ -348,8 +348,8 @@ export const MENUS: Record<string, string> = {
     "At eleven you suspected Agda. She was busy with something else.",
   "Redan klockan elva misstänkte du Kallfors.":
     "You suspected Kallfors as early as eleven.",
-  "Klockan elva misstänkte du Kullberg. Han stal bara en dikt.":
-    "At eleven you suspected Kullberg. All he stole was a poem.",
+  "Klockan elva misstänkte du Bullberg. Han stal bara en dikt.":
+    "At eleven you suspected Bullberg. All he stole was a poem.",
   "Klockan elva misstänkte du Pertti. Han räknade bara kast.":
     "At eleven you suspected Pertti. He was only counting throws.",
   "Klockan elva misstänkte du Vivi. Hon trodde att en dikt var ett hot.":

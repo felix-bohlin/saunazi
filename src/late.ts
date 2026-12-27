@@ -21,7 +21,7 @@ const underneath = async ({ story }: Ctx) => {
     hint: "Hon låg precis under stegen. Vem var det som ropade på dig därifrån?",
     replies: {
       lockers:
-        "Där var Kullberg, och han smög. Det är inte honom jag vill veta något om.",
+        "Där var Bullberg, och han smög. Det är inte honom jag vill veta något om.",
       sauna: "Dit är det för långt. Och där inne pratade de med vatten.",
       woodshed: "Där stod jag, och jag pratar inte med mig själv.",
       deck: async () => {
@@ -35,12 +35,12 @@ const underneath = async ({ story }: Ctx) => {
   })
 }
 
-/** Kullberg was alone in the changing room, so someone else was not there. */
+/** Bullberg was alone in the changing room, so someone else was not there. */
 const empty = async ({ story }: Ctx) => {
   await story.where("Vilken plats stämmer inte längre?", {
     said: { text: "Jag var ensam i omklädningsrummet.", who: "kullberg" },
     answer: "lockers",
-    hint: "Kullberg var ensam i omklädningsrummet. Vem mer säger att han satt där?",
+    hint: "Bullberg var ensam i omklädningsrummet. Vem mer säger att han satt där?",
     replies: {
       deck: "Agda säger att hon satt där, och det är det ingen som har sagt emot.",
       ladder: "Vem som stod där med Tommy vet jag fortfarande inte.",
@@ -64,9 +64,9 @@ export const ch4 = async (ctx: Ctx) => {
     "Det här är Radiotjänst. Vid Skeppsholmen är det arton minusgrader, och alla som kan uppmanas att stanna inne.",
   )
   await story.narrate(
-    "Kullberg har inte kommit tillbaka, och han gick utan handduk.",
+    "Bullberg har inte kommit tillbaka, och han gick utan handduk.",
   )
-  await story.say("kallfors", "Herr Kullberg har säkert gått hem.", "smug")
+  await story.say("kallfors", "Herr Bullberg har säkert gått hem.", "smug")
   await story.say(
     "vivi",
     "Grinden är ju låst, direktörn. Det var ni själv som låste den.",
@@ -81,7 +81,7 @@ export const ch4 = async (ctx: Ctx) => {
   scene.cast("keeper", SPOT.saunaDoor)
   scene.showTowel(floor(SPOT.ladder.x + 10))
   scene.addPrints(SPOT.ladder.x + 2, SPOT.woodshed.x + 4)
-  await story.task("Leta efter Kullberg på däcket", {
+  await story.task("Leta efter Bullberg på däcket", {
     x: SPOT.ladder.x + 10,
     y: SPOT.deck.y,
   })
@@ -129,7 +129,7 @@ export const ch4 = async (ctx: Ctx) => {
   await throughHatch(scene, "kullberg", "up")
   await story.walk("kullberg", floor(SPOT.woodshed.x + 31), "stand", true)
   await story.narrate(
-    "En ung kvinna i grön jacka klättrar upp genom luckan. Efter henne kommer Kullberg, insvept i en säck och blå om läpparna.",
+    "En ung kvinna i grön jacka klättrar upp genom luckan. Efter henne kommer Bullberg, insvept i en säck och blå om läpparna.",
   )
   await story.say(
     "elseMarie",
@@ -246,13 +246,13 @@ export const ch4 = async (ctx: Ctx) => {
         ["scared", "uneasy"],
       )
       story.gain("roomEmpty")
-      await story.say("elseMarie", "Du er en usling, Kullberg.", "angry")
+      await story.say("elseMarie", "Du er en usling, Bullberg.", "angry")
       await story.say("kullberg", "Ja, men jag lever i alla fall.", "shy")
       await story.say("elseMarie", "Än så lenge.", "cold")
     }
   }
   await story.thought(
-    "Nu börjar jag förstå vad det var jag hörde. Pertti och Vivi satt i bastun. Kullberg stod vid skåpen.",
+    "Nu börjar jag förstå vad det var jag hörde. Pertti och Vivi satt i bastun. Bullberg stod vid skåpen.",
   )
   await empty(ctx)
   story.learn("kallforsLies")
@@ -295,7 +295,7 @@ export const ch4 = async (ctx: Ctx) => {
     void story.walk("kallfors", floor(SPOT.woodshed.x + 66), "stand", true)
     await story.say(
       "keeper",
-      "Med herr Kullberg, direktörn. Han är genomfrusen.",
+      "Med herr Bullberg, direktörn. Han är genomfrusen.",
       ["uneasy", "calm"],
     )
     await story.say("kallfors", "Jag tyckte att jag hörde två röster.", "cold")
@@ -326,7 +326,7 @@ export const ch4 = async (ctx: Ctx) => {
     void story.walk("kallfors", lower(4), "sit", false)
   }
   await story.narrate(
-    "Du tar Kullberg under armen, och ni går tillbaka in i värmen.",
+    "Du tar Bullberg under armen, och ni går tillbaka in i värmen.",
     "everyone",
   )
   stage(ctx, {
@@ -381,7 +381,7 @@ export const ch4 = async (ctx: Ctx) => {
   }
   await story.say(
     "kallfors",
-    "Herr Kullberg! Så skönt att se er. Vi var oroliga.",
+    "Herr Bullberg! Så skönt att se er. Vi var oroliga.",
     ["surprised", "warm", "smug"],
   )
   const tell = await story.choose([
@@ -391,7 +391,7 @@ export const ch4 = async (ctx: Ctx) => {
   if (tell === 0) {
     await story.say(
       "keeper",
-      "Ni satt inte i omklädningsrummet under övningen, direktörn. Herr Kullberg var där, och när Tommy hade gått var han ensam.",
+      "Ni satt inte i omklädningsrummet under övningen, direktörn. Herr Bullberg var där, och när Tommy hade gått var han ensam.",
       "stern",
     )
     await story.say(
@@ -439,7 +439,7 @@ const blueLight = async ({ story }: Ctx) => {
     replies: {
       ladder:
         "Där stod mannen i träskor, och honom gick hon inte i närheten av.",
-      lockers: "Där var Kullberg, och han såg aldrig något ljus.",
+      lockers: "Där var Bullberg, och han såg aldrig något ljus.",
       sauna: "Där satt Pertti och Vivi, i kolmörkret.",
       woodshed:
         "Klockan 21:40 stod hon utanför min dörr. Men var stod hon innan dess?",
@@ -487,7 +487,7 @@ export const ch5 = async (ctx: Ctx) => {
       },
       {
         text: "För att han skrev dikter",
-        why: "Det visste bara Vivi. Och Kullberg, men han fattade inte vad det var.",
+        why: "Det visste bara Vivi. Och Bullberg, men han fattade inte vad det var.",
       },
       { text: "För att han alltid svarade ”tre skopor, inte fler”" },
     ],
@@ -499,7 +499,7 @@ export const ch5 = async (ctx: Ctx) => {
     "Jag frågar dem om jag får kasta på, så får jag höra vad de svarar.",
   )
   await story.freeLook({ button: "Börja fråga" })
-  const people = ["Pertti", "Vivi", "Kullberg", "Kallfors", "Agda"]
+  const people = ["Pertti", "Vivi", "Bullberg", "Kallfors", "Agda"]
   const left = [...people]
   /** Agda has been asked while Kallfors could hear, and has put it off. */
   let putOff = false
@@ -528,7 +528,7 @@ export const ch5 = async (ctx: Ctx) => {
         "tired",
         "doubtful",
       ])
-    if (pick === "Kullberg")
+    if (pick === "Bullberg")
       await story.say(
         "kullberg",
         "Ja, ja, kasta på! Ta mycket! Jag fryser fortfarande!",
@@ -653,7 +653,7 @@ export const ch5 = async (ctx: Ctx) => {
     },
     {
       text: "Hon är åttioett år",
-      why: "Det säger hon till mig. Till Kullberg säger hon sextioåtta.",
+      why: "Det säger hon till mig. Till Bullberg säger hon sextioåtta.",
     },
     { text: "Hon är Eisvogel" },
   ])
@@ -843,7 +843,7 @@ const stranger = async ({ story }: Ctx) => {
     await story.thought(
       {
         agda: "Agda stod på däcket med sin blå lampa.",
-        kullberg: "Kullberg var i omklädningsrummet och vågade inte andas.",
+        kullberg: "Bullberg var i omklädningsrummet och vågade inte andas.",
         pertti: "Pertti satt i bastun och kastade på.",
         vivi: "Vivi satt i bastun och svarade Pertti.",
       }[who],
@@ -896,7 +896,7 @@ export const ch6 = async (ctx: Ctx) => {
     "Träskostället",
     "Loggboken",
     "Kallfors sover",
-    "Kullberg är vaken",
+    "Bullberg är vaken",
     ...(elseMarieLocked(story.flags) ? ["Dörren till Else-Marie"] : []),
     ...(forced(story.flags) ? ["Vivi är vaken"] : []),
   ]
@@ -981,7 +981,7 @@ export const ch6 = async (ctx: Ctx) => {
       ])
     }
     if (place === PLACES[3]) {
-      await story.task("Sätt dig hos Kullberg", floor(lower(0).x), {
+      await story.task("Sätt dig hos Bullberg", floor(lower(0).x), {
         pose: "stand",
       })
       story.bubble("pertti", "z z zzz", 3600)
@@ -991,7 +991,7 @@ export const ch6 = async (ctx: Ctx) => {
         ["tired", "scared", "uneasy"],
       )
       await story.who(
-        "Vem köpte tipset av Kullberg?",
+        "Vem köpte tipset av Bullberg?",
         ["agda", "kallfors", "pertti", "vivi"],
         "kallfors",
         "buyer",

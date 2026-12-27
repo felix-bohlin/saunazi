@@ -10,7 +10,7 @@ const NAMES = {
   kallfors: ["kallfors"],
   kaltfuss: ["kaltfuss"],
   kling: ["kling"],
-  kullberg: ["kullberg"],
+  kullberg: ["bullberg"],
   pertti: ["pertti", "makela"],
   vivi: ["vivi", "stern"],
 }
@@ -72,7 +72,7 @@ const REMARKS = {
     kallfors:
       "Vet direktörn om att ni heter likadant? Säg inget, för då skriver han upp det.",
     kullberg:
-      "Vet Kullberg om att ni heter likadant? Säg inget, för då försöker han sälja något till dig.",
+      "Vet Bullberg om att ni heter likadant? Säg inget, för då försöker han sälja något till dig.",
     pertti:
       "Pertti heter ju också så. Men det har jag bara hört honom säga en gång.",
     vivi: "Det är ett så fint namn. Jag vet, det säger jag varje torsdag.",

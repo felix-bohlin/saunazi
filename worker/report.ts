@@ -19,9 +19,16 @@ const PICKED = `SELECT * FROM play_visits
   WHERE started_at >= ?1 AND started_at < ?2
     AND (?3 = '' OR device = ?3) AND (?4 = '' OR language = ?4)`
 
+/** What was asked or answered, with the name that the salesman has now. */
+const renamed = (column: string) =>
+  `REPLACE(${column}, 'Kullberg', 'Bullberg') AS ${column}`
+/** An event as it is now. What players wrote themselves is left as it was. */
+const EVENT = `visit, seq, at, seconds, chapter, level, kind, ${renamed("prompt")},
+  CASE WHEN kind = 'note' THEN value ELSE REPLACE(value, 'Kullberg', 'Bullberg') END AS value`
+
 /** Those visits as v and what happened in them as e, without the maker's own. */
 const EVENTS = `WITH v AS (${PICKED} AND id NOT IN (SELECT visit FROM play_mine)),
-  e AS (SELECT p.* FROM play_events AS p JOIN v ON v.id = p.visit)`
+  e AS (SELECT ${EVENT} FROM play_events WHERE visit IN (SELECT id FROM v))`
 
 /** Whether any of the rows is of something that was played. */
 const PLAYED = "MAX(kind NOT IN ('open', 'away', 'error'))"
@@ -62,7 +69,7 @@ const ASKED = `${EVENTS},
 const QUERIES = {
   choices: `${EVENTS} SELECT chapter, prompt, value, COUNT(*) AS times
     FROM e WHERE kind = 'choice'
-      AND prompt NOT IN (SELECT prompt FROM play_events WHERE kind IN ('wrong', 'help'))
+      AND prompt NOT IN (SELECT ${renamed("prompt")} FROM play_events WHERE kind IN ('wrong', 'help'))
     GROUP BY chapter, prompt, value
     ORDER BY INSTR('prologue ch1 ch2 ch3 ch4 ch5 ch6 dawn epilogue', chapter), prompt, times DESC
     LIMIT 400`,
@@ -213,9 +220,7 @@ export const setMine = async (db: D1Database, visit: string, mine: boolean) => {
 export const steps = async (db: D1Database, visit: string) => {
   await tables(db)
   const { results } = await db
-    .prepare(
-      "SELECT at, chapter, kind, level, prompt, seconds, value FROM play_events WHERE visit = ? ORDER BY seq",
-    )
+    .prepare(`SELECT ${EVENT} FROM play_events WHERE visit = ? ORDER BY seq`)
     .bind(visit)
     .all<Step>()
   return results
@@ -282,7 +287,7 @@ export const forModel = async (db: D1Database, asked: Asked) => {
   const visits = found.visits.filter(({ mine }) => !mine).slice(0, TOLD.visits)
   const { results } = await db
     .prepare(
-      `SELECT visit, seq, at, seconds, chapter, kind, prompt, value FROM play_events
+      `SELECT ${EVENT} FROM play_events
        WHERE visit IN (SELECT value FROM json_each(?1))
        ORDER BY visit, seq LIMIT ${TOLD.steps}`,
     )

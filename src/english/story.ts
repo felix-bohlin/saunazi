@@ -3,8 +3,8 @@ export const STORY: Record<string, string> = {
   // prologue.ts
   "Kalla fötter har han, och regler för allting. Och så klampar han. Det har svanen Gunde aldrig kunnat förlåta.":
     "He has cold feet, and rules for everything. And he stomps. Gunde the swan has never forgiven him for it.",
-  "Nu är alla på plats. I bastun pratar herr Kullberg på, fast ingen svarar honom.":
-    "Everyone is here now. In the sauna, Mr Kullberg is chatting away, though nobody is answering him.",
+  "Nu är alla på plats. I bastun pratar herr Bullberg på, fast ingen svarar honom.":
+    "Everyone is here now. In the sauna, Mr Bullberg is chatting away, though nobody is answering him.",
   "Pertti Mäkelä tiger, som han brukar.":
     "Pertti Mäkelä is saying nothing, as usual.",
   "Och Vivi Stern sneglar mot dörren, som om hon redan var på väg.":
@@ -51,8 +51,8 @@ export const STORY: Record<string, string> = {
     "He counts everything he sees: steps, coins and members. He mutters, but you can hear it.",
   "På handduken finns ett broderat märke, en guldbjörn som håller i en nyckel. Under den står det HOTEL LINDEN · BERLIN.":
     "There is a crest embroidered on the towel, a golden bear holding a key. Below it are the words HOTEL LINDEN · BERLIN.",
-  "Herr Kullberg är solbränd, trots att det är november och han bor i Stockholm.":
-    "Mr Kullberg is sunburnt, even though it is November and he lives in Stockholm.",
+  "Herr Bullberg är solbränd, trots att det är november och han bor i Stockholm.":
+    "Mr Bullberg is sunburnt, even though it is November and he lives in Stockholm.",
   "Pertti räknar tyst för sig själv när han kastar på. Men han räknar inte ett, två, tre, utan något med långa och korta.":
     "Pertti counts under his breath when he throws water. But he doesn’t count one, two, three. It is something made up of longs and shorts.",
   "Vivi ser hastigt på var och en i rummet, ungefär som man kollar var nödutgångarna finns.":
@@ -127,8 +127,8 @@ export const STORY: Record<string, string> = {
   "Jag skulle vilja be om en liten tjänst. Kan du låta bli att låsa nyckelskåpet under övningen? Jag tappar alltid bort min nyckel, och när det dessutom är mörkt… ja, du förstår. Du får två kronor.":
     "I’d like to ask a small favour. Could you leave the key cabinet unlocked during the drill? I’m always losing my key, and in the dark too… well, you understand. There’s two kronor in it for you.",
   "Ta emot pengarna.": "Take the money.",
-  "Nyckelskåpet ska vara låst, herr Kullberg.":
-    "The key cabinet stays locked, Mr Kullberg.",
+  "Nyckelskåpet ska vara låst, herr Bullberg.":
+    "The key cabinet stays locked, Mr Bullberg.",
   "Självklart, självklart! Då säger vi att pengarna är en present, och presenter kan man inte tacka nej till.":
     "Of course, of course! Then let’s call the money a present, and nobody can say no to a present.",
   "Innan du hinner säga ifrån har han stoppat ner mynten i ditt förkläde.":
@@ -287,8 +287,8 @@ export const STORY: Record<string, string> = {
     "He sits at the far end of the lower bench, nearest the door. “It is my heart,” he says, though nobody has asked. “Doctor’s orders.”",
   "Ärret på vänster kind syns tydligt i värmen. ”Kälkolycka”, säger han innan du hinner fråga.":
     "The scar on his left cheek stands out in the heat. “Sledging accident,” he says before you can ask.",
-  "Kullberg trycker handduken mot magen. Den prasslar när han rör sig, som om det låg ett papper i den.":
-    "Kullberg presses his towel to his stomach. It rustles when he moves, as if there were a piece of paper in it.",
+  "Bullberg trycker handduken mot magen. Den prasslar när han rör sig, som om det låg ett papper i den.":
+    "Bullberg presses his towel to his stomach. It rustles when he moves, as if there were a piece of paper in it.",
   "På handduken finns guldbjörnen med nyckeln och texten HOTEL LINDEN · BERLIN.":
     "On the towel are the golden bear with the key and the words HOTEL LINDEN · BERLIN.",
   "Pertti stirrar på stenarna och rör på läpparna. Han räknar långa och korta.":
@@ -372,8 +372,8 @@ export const STORY: Record<string, string> = {
     "He has put his clogs neatly by the door. “My feet are cold,” he says. “They always have been.”",
   "Han räknar hur många som är här, och du ser hur läpparna rör sig. Han kommer till fem.":
     "He is counting how many are here, and you can see his lips move. He gets to five.",
-  "Kullberg är solbränd, och svetten rinner om honom.":
-    "Kullberg is sunburnt, and the sweat is pouring off him.",
+  "Bullberg är solbränd, och svetten rinner om honom.":
+    "Bullberg is sunburnt, and the sweat is pouring off him.",
   "Pertti har satt sig bredvid Vivi. Han är väldigt noga med att inte titta på henne.":
     "Pertti has sat down next to Vivi. He is taking great care not to look at her.",
   "Vivi har satt sig bredvid Pertti, närmast dörren. Hon ser sig om efter fler vägar ut, men det finns ingen.":
@@ -383,8 +383,8 @@ export const STORY: Record<string, string> = {
   "Lägg in mer ved": "Put in more wood",
   "Att ni orkar sitta uppe så här sent, fru Wallin! Ni som är sextioåtta!":
     "Fancy you staying up this late, Mrs Wallin! At sixty-eight!",
-  "Det är stickningen som håller mig vaken, herr Kullberg.":
-    "It’s the knitting that keeps me awake, Mr Kullberg.",
+  "Det är stickningen som håller mig vaken, herr Bullberg.":
+    "It’s the knitting that keeps me awake, Mr Bullberg.",
   "Sextioåtta? Till mig sa hon att hon var åttioett. Varför ljuger man om det?":
     "Sixty-eight? She told me she was eighty-one. Why would anyone lie about that?",
   "Om du vill veta vad folk gjorde när det var mörkt får du fråga dem, lilla vän. Men lägg märke till vad de inte säger också.":
@@ -431,7 +431,7 @@ export const STORY: Record<string, string> = {
   "Pertti har sagt mer i natt än på hela förra året. Nu måste det vara allvar.":
     "Pertti has said more tonight than he did in the whole of last year. This must be serious.",
   Agda: "Agda",
-  Kullberg: "Kullberg",
+  Bullberg: "Bullberg",
   Vivi: "Vivi",
   "Ja, det var jag. Vi satt här i mörkret och kastade vatten som två idioter.":
     "Yes, it was me. We sat here in the dark throwing water like two idiots.",
@@ -450,8 +450,8 @@ export const STORY: Record<string, string> = {
     "But I saw you shut the logbook at 21:28, Director.",
   "Jag tycker om att vara ute i god tid, badmästarn. Det kallas planering.":
     "I like to be in good time, keeper. It is called planning.",
-  "Kullberg torkar sig i pannan med handduken, och då prasslar det i den. Han trycker den snabbt mot magen igen.":
-    "Kullberg wipes his forehead with his towel, and it rustles. He quickly presses it to his stomach again.",
+  "Bullberg torkar sig i pannan med handduken, och då prasslar det i den. Han trycker den snabbt mot magen igen.":
+    "Bullberg wipes his forehead with his towel, and it rustles. He quickly presses it to his stomach again.",
   "Vivi har följt efter dig ut. Hon har sjalen om axlarna och det ryker om henne i kylan.":
     "Vivi has followed you out. She has her shawl around her shoulders, and steam rises off her in the cold.",
   "Direktören vet att vi pratade med varandra, men inte vad vi sa. Om det kommer ut kan en man i Helsingfors få sätta livet till.":
@@ -479,9 +479,9 @@ export const STORY: Record<string, string> = {
     "Vivi has sat as far from the others as she can. She hasn’t bothered to touch up her make-up.",
   "Det här är Radiotjänst. Isbrytaren Atle är på väg från Norrköping. I Stockholm är det fjorton minusgrader, och det väntas bli ännu kallare.":
     "This is Radiotjänst. The icebreaker Atle is on its way from Norrköping. In Stockholm it is fourteen below zero, and it is expected to get colder still.",
-  "Kullberg har somnat på den nedre laven med öppen mun. Handduken har glidit ner, och ett hopvikt papper sticker fram.":
-    "Kullberg has fallen asleep on the lower bench with his mouth open. His towel has slipped down, and a folded piece of paper is sticking out.",
-  "Ta pappret ur Kullbergs handduk": "Take the paper from Kullberg’s towel",
+  "Bullberg har somnat på den nedre laven med öppen mun. Handduken har glidit ner, och ett hopvikt papper sticker fram.":
+    "Bullberg has fallen asleep on the lower bench with his mouth open. His towel has slipped down, and a folded piece of paper is sticking out.",
+  "Ta pappret ur Bullbergs handduk": "Take the paper from Bullberg’s towel",
   "Va? Det där är mitt! Eller… jag hittade det!":
     "What? That’s mine! I mean… I found it!",
   "Det är en dikt på ett hopvikt papper. Överst står det ”Till fröken S.”":
@@ -509,8 +509,8 @@ export const STORY: Record<string, string> = {
   "Cykel.": "Bicycle.",
   "”Stackars Tommy”, säger Agda tyst för sig själv.":
     "“Poor Tommy,” Agda says quietly to herself.",
-  "Var fick du tag på dikten, Kullberg?":
-    "Where did you get hold of the poem, Kullberg?",
+  "Var fick du tag på dikten, Bullberg?":
+    "Where did you get hold of the poem, Bullberg?",
   "Jag hittade pappret på golvet i omklädningsrummet.":
     "I found the paper on the floor of the changing room.",
   "Det var efter övningen, när ljuset hade kommit tillbaka. Det låg bara där.":
@@ -526,8 +526,8 @@ export const STORY: Record<string, string> = {
     "Yes, yes, I admit it! I searched the lockers in the dark. There was a piece of paper in the same locker every Thursday, so I thought they were secret messages!",
   "Men om dikterna bara var dikter… då var det ju…":
     "But if the poems were just poems… then it was…",
-  "Kullberg bleknar. Han reser sig och går rakt ut i kylan utan handduk.":
-    "Kullberg turns pale. He gets up and walks straight out into the cold without his towel.",
+  "Bullberg bleknar. Han reser sig och går rakt ut i kylan utan handduk.":
+    "Bullberg turns pale. He gets up and walks straight out into the cold without his towel.",
   "Vivi slänger ut handduken på däcket efter honom.":
     "Vivi flings his towel out on the deck after him.",
   "Gå efter honom.": "Go after him.",
@@ -540,14 +540,14 @@ export const STORY: Record<string, string> = {
   // late.ts
   "Det här är Radiotjänst. Vid Skeppsholmen är det arton minusgrader, och alla som kan uppmanas att stanna inne.":
     "This is Radiotjänst. It is eighteen below zero at Skeppsholmen, and everyone who can is urged to stay indoors.",
-  "Kullberg har inte kommit tillbaka, och han gick utan handduk.":
-    "Kullberg hasn’t come back, and he left without his towel.",
-  "Herr Kullberg har säkert gått hem.": "I am sure Mr Kullberg has gone home.",
+  "Bullberg har inte kommit tillbaka, och han gick utan handduk.":
+    "Bullberg hasn’t come back, and he left without his towel.",
+  "Herr Bullberg har säkert gått hem.": "I am sure Mr Bullberg has gone home.",
   "Grinden är ju låst, direktörn. Det var ni själv som låste den.":
     "But the gate is locked, Director. You locked it yourself.",
   "Ingen gör något, så du torkar av rutan och tittar ut. Det ligger något vitt på däcket borta vid stegen.":
     "Nobody does anything, so you wipe the window and look out. Something white is lying on the deck over by the ladder.",
-  "Leta efter Kullberg på däcket": "Look for Kullberg on the deck",
+  "Leta efter Bullberg på däcket": "Look for Bullberg on the deck",
   "Handduken med guldbjörnen ligger stelfrusen vid stegen. Bredvid den ser du färska spår av bara fötter. Någon har småsprungit mot vedboden.":
     "The towel with the golden bear lies frozen stiff by the ladder. Beside it you see fresh prints of bare feet. Someone has hurried towards the woodshed.",
   "Följ spåren till vedboden": "Follow the prints to the woodshed",
@@ -561,8 +561,8 @@ export const STORY: Record<string, string> = {
   "Gå härifrån! Det är ingen här!": "Go away! There’s nobody here!",
   "Det er greit. Det er bare badmästarn.":
     "Det er greit. It is only the keeper.",
-  "En ung kvinna i grön jacka klättrar upp genom luckan. Efter henne kommer Kullberg, insvept i en säck och blå om läpparna.":
-    "A young woman in a green jacket climbs up through the hatch. After her comes Kullberg, wrapped in a sack and blue around the lips.",
+  "En ung kvinna i grön jacka klättrar upp genom luckan. Efter henne kommer Bullberg, insvept i en säck och blå om läpparna.":
+    "A young woman in a green jacket climbs up through the hatch. After her comes Bullberg, wrapped in a sack and blue around the lips.",
   "Else-Marie. Jeg er ikke här. Jeg har ikke vært här sedan i tisdags. Det er viktigt.":
     "Else-Marie. I am ikke here. I have not been here since Tuesday. That is viktig. Important.",
   "Hon har legat här under hela kvällen, badmästarn! Rakt under oss, med en filt och en termos!":
@@ -603,7 +603,7 @@ export const STORY: Record<string, string> = {
     "I was in the changing room. I was going through the lockers for her messages, because I was going to sell those too.",
   "Någon kom och hämtade Empsson, och jag vågade inte ens andas. Efter det var det ingen annan där, inte på hela övningen.":
     "Someone came and fetched Empsson, and I didn’t even dare to breathe. After that there was nobody else there, not for the rest of the drill.",
-  "Du er en usling, Kullberg.": "You are en usling, Kullberg. A wretch.",
+  "Du er en usling, Bullberg.": "You are en usling, Bullberg. A wretch.",
   "Ja, men jag lever i alla fall.": "Yes, but at least I’m alive.",
   "Än så lenge.": "Foreløpig. For now.",
   "Någon i träskor kommer gående över däcket och räknar sina steg högt.":
@@ -615,8 +615,8 @@ export const STORY: Record<string, string> = {
     "She is the only one who heard the murderer. And nobody must know that she’s here.",
   "Göm Else-Marie.": "Hide Else-Marie.",
   "Ta in Else-Marie som vittne.": "Bring Else-Marie in as a witness.",
-  "Med herr Kullberg, direktörn. Han är genomfrusen.":
-    "To Mr Kullberg, Director. He’s frozen through.",
+  "Med herr Bullberg, direktörn. Han är genomfrusen.":
+    "To Mr Bullberg, Director. He’s frozen through.",
   "Jag tyckte att jag hörde två röster.": "I thought I heard two voices.",
   "Jag pratar med mig själv! På norska!":
     "I’m talking to myself! In Norwegian!",
@@ -626,8 +626,8 @@ export const STORY: Record<string, string> = {
   "Du vet ikke hva du gör.": "You do not know hva you are doing.",
   "Hon låter inte arg. Hon tar med sig termosen, men filten viker hon ihop och lägger på vedtraven, som om någon annan kunde behöva den.":
     "She doesn’t sound angry. She takes the thermos with her, but she folds the blanket and lays it on the woodpile, as if someone else might need it.",
-  "Du tar Kullberg under armen, och ni går tillbaka in i värmen.":
-    "You take Kullberg by the arm, and together you go back into the warmth.",
+  "Du tar Bullberg under armen, och ni går tillbaka in i värmen.":
+    "You take Bullberg by the arm, and together you go back into the warmth.",
   "Alla tystnar när hon kommer in. Agda slutar sticka mitt i en maska.":
     "Everyone falls silent when she comes in. Agda stops knitting in the middle of a stitch.",
   "Här är ett vittne. Berätta vad du hörde.":
@@ -640,12 +640,12 @@ export const STORY: Record<string, string> = {
   "Du hör nyckeln vridas om. Agda tittar inte mot dörren, utan på dig.":
     "You hear the key turn. Agda isn’t looking at the door, but at you.",
   "Jag tror på henne. Och på dig.": "I believe her. And you.",
-  "Herr Kullberg! Så skönt att se er. Vi var oroliga.":
-    "Mr Kullberg! What a relief to see you. We were worried.",
+  "Herr Bullberg! Så skönt att se er. Vi var oroliga.":
+    "Mr Bullberg! What a relief to see you. We were worried.",
   "Berätta vem som var i omklädningsrummet.":
     "Tell them who was in the changing room.",
-  "Ni satt inte i omklädningsrummet under övningen, direktörn. Herr Kullberg var där, och när Tommy hade gått var han ensam.":
-    "You weren’t sitting in the changing room during the drill, Director. Mr Kullberg was there, and once Tommy had left he was alone.",
+  "Ni satt inte i omklädningsrummet under övningen, direktörn. Herr Bullberg var där, och när Tommy hade gått var han ensam.":
+    "You weren’t sitting in the changing room during the drill, Director. Mr Bullberg was there, and once Tommy had left he was alone.",
   "Då satt jag väl på bänken utanför. Man ser dåligt när det är mörkt, badmästarn. Det borde ni om någon veta.":
     "Then I must have been on the bench outside. One sees poorly in the dark, keeper. You of all people should know.",
   "Jag har sålt ett tips till en tysk. Det gällde en kurir som kallas Eisvogel, en av stammisarna här, som svarar något om tre skopor.":
@@ -772,7 +772,7 @@ export const STORY: Record<string, string> = {
   Träskostället: "The clog rack",
   Loggboken: "The logbook",
   "Kallfors sover": "Kallfors is asleep",
-  "Kullberg är vaken": "Kullberg is awake",
+  "Bullberg är vaken": "Bullberg is awake",
   "Dörren till Else-Marie": "The door to Else-Marie",
   "Vivi är vaken": "Vivi is awake",
   "Titta på träskorna": "Look at the clogs",
@@ -793,7 +793,7 @@ export const STORY: Record<string, string> = {
     "He sleeps sitting up, with a straight back and his hands on his knees. The scar shines white in the light from the stove. It is so straight that it could have been drawn with a ruler.",
   "Han sa att det var en kälkolycka, innan någon ens hade frågat.":
     "He said it was a sledging accident before anyone had even asked.",
-  "Sätt dig hos Kullberg": "Sit down with Kullberg",
+  "Sätt dig hos Bullberg": "Sit down with Bullberg",
   "z z zzz": "z z zzz",
   "Jag kan inte sova, badmästarn. Så fort jag blundar hör jag honom räkna pengarna. Han räknade dem två gånger, som om han inte litade på siffrorna.":
     "I can’t sleep, keeper. The moment I close my eyes I hear him counting the money. He counted it twice, as if he didn’t trust the numbers.",
@@ -844,7 +844,7 @@ export const STORY: Record<string, string> = {
     "It is still dark, because it is November. But six o’clock comes all the same.",
   "Fråga Pertti": "Ask Pertti",
   "Fråga Vivi": "Ask Vivi",
-  "Fråga Kullberg": "Ask Kullberg",
+  "Fråga Bullberg": "Ask Bullberg",
   "Fråga Kallfors": "Ask Kallfors",
   "Fråga Agda": "Ask Agda",
 
@@ -886,8 +886,8 @@ export const STORY: Record<string, string> = {
     "Mr Empsson was a spy. Every Thursday he crept about with secret papers, and I think we all understand why.",
   "Jag är en svensk affärsman. Ärret fick jag i en kälkolycka i Falun 1911.":
     "I am a Swedish businessman. I got the scar in a sledging accident in Falun in 1911.",
-  "Ni satt inte där, direktörn. Herr Kullberg letade igenom skåpen, och när Tommy hade hämtats var han ensam.":
-    "You weren’t sitting there, Director. Mr Kullberg was going through the lockers, and once Tommy had been fetched he was alone.",
+  "Ni satt inte där, direktörn. Herr Bullberg letade igenom skåpen, och när Tommy hade hämtats var han ensam.":
+    "You weren’t sitting there, Director. Mr Bullberg was going through the lockers, and once Tommy had been fetched he was alone.",
   "Det är sant! Tyvärr!": "It’s true! Unfortunately!",
   "Ni skrev det redan klockan 21:28, jag såg er. Klockan 21:45 var det kolmörkt här. Det hade ni ju betalat mig för.":
     "You had already written it at 21:28, I saw you. At 21:45 it was pitch dark here. You had paid me to make sure of that.",
@@ -911,8 +911,8 @@ export const STORY: Record<string, string> = {
   "Det var en väldigt… brant backe.": "It was a very… steep hill.",
   "Är badmästarn färdig nu? Det var mycket prat och lite bevis.":
     "Is the keeper finished now? That was a great deal of talk and very little proof.",
-  "Kullberg tittar i golvet. Han vill gärna tro på dig, men ännu hellre vill han komma hem.":
-    "Kullberg looks at the floor. He would like to believe you, but he would like to go home even more.",
+  "Bullberg tittar i golvet. Han vill gärna tro på dig, men ännu hellre vill han komma hem.":
+    "Bullberg looks at the floor. He would like to believe you, but he would like to go home even more.",
   "Ni tog emot pengar, badmästarn, en hel krona. Vi är neutrala allihop, både ni och jag och hela Sverige. Här är det ingen som har rena händer.":
     "You took money, keeper, a whole krona. We are all neutral, you and I and the whole of Sweden. Nobody here has clean hands.",
   "”Att vara neutral är också ett val.”": "“Being neutral is a choice too.”",
@@ -939,8 +939,8 @@ export const STORY: Record<string, string> = {
   "Jag med. För Tommys skull.": "Me too. For Tommy.",
   "Jag har ändå inget kvar att sälja. Jag med.":
     "I’ve nothing left to sell anyway. Me too.",
-  "Kullberg säger ingenting. Han drar handduken tätare om sig.":
-    "Kullberg says nothing. He pulls his towel tighter.",
+  "Bullberg säger ingenting. Han drar handduken tätare om sig.":
+    "Bullberg says nothing. He pulls his towel tighter.",
   "Agda säger ingenting. Men hon flyttar sig lite, så att du kommer åt hinken.":
     "Agda says nothing. But she moves over a little, so that you can reach the bucket.",
   "Du tar ner Tommys skopa från kroken. Den har hängt orörd hela natten.":
@@ -1255,20 +1255,20 @@ export const STORY: Record<string, string> = {
     "Someone has said no to the Director. All of Söder is talking about it.",
   "Tommys regel gäller fortfarande. Direktören har aldrig klarat den tredje skopan.":
     "Tommy’s rule still stands. The Director has never managed the third ladle.",
-  "Kullberg ställde aldrig upp för dig. När det gällde ville han hellre komma hem.":
-    "Kullberg never stood up for you. When it came to it, he would rather go home.",
+  "Bullberg ställde aldrig upp för dig. När det gällde ville han hellre komma hem.":
+    "Bullberg never stood up for you. When it came to it, he would rather go home.",
   "Du håller ett öga på Agda. Hon märker det, och flyttar stickningen så att du ska se bättre.":
     "You keep an eye on Agda. She notices, and moves her knitting so that you can see better.",
   "Du håller ett öga på direktör Kallfors. Han nickar tillbaka, som om det hörde till dina uppgifter.":
     "You keep an eye on Director Kallfors. He nods back, as if it were one of your duties.",
-  "Du håller ett öga på herr Kullberg. Han skrattar åt något, fast ingen har sagt något.":
-    "You keep an eye on Mr Kullberg. He laughs at something, though nobody has said anything.",
+  "Du håller ett öga på herr Bullberg. Han skrattar åt något, fast ingen har sagt något.":
+    "You keep an eye on Mr Bullberg. He laughs at something, though nobody has said anything.",
   "Du håller ett öga på Pertti. Han tittar tillbaka tills det är du som tittar bort.":
     "You keep an eye on Pertti. He looks back until you are the one who looks away.",
   "Du håller ett öga på Vivi Stern. Hon är van vid att folk tittar, men inte på det här sättet.":
     "You keep an eye on Vivi Stern. She is used to being looked at, but not like this.",
-  "Pertti blev rädd när Tommy räknade hans kast. Kullberg har femhundra kronor som han inte kan förklara. Vivi hotade honom. Agda var ute vid stegen. Och direktören ville ha det mörkt.":
-    "Pertti was frightened when Tommy counted his throws. Kullberg has five hundred kronor he can’t explain. Vivi threatened him. Agda was out by the ladder. And the Director wanted it dark.",
+  "Pertti blev rädd när Tommy räknade hans kast. Bullberg har femhundra kronor som han inte kan förklara. Vivi hotade honom. Agda var ute vid stegen. Och direktören ville ha det mörkt.":
+    "Pertti was frightened when Tommy counted his throws. Bullberg has five hundred kronor he can’t explain. Vivi threatened him. Agda was out by the ladder. And the Director wanted it dark.",
   "Vem tror du själv att det var?": "Who do you think it was?",
   "I sex år har du sagt herr och fru till dem. I natt säger du du, till alla utom direktören.":
     "For six years you have called them Mr and Mrs. Tonight you drop the titles, for everyone but the Director.",
@@ -1276,8 +1276,8 @@ export const STORY: Record<string, string> = {
     "Someone answered him. If I ask in the same way, perhaps that person will answer again.",
   "Någon knackar på laven till svar. Vivi tittar på sin egen hand som om den tillhörde någon annan.":
     "Someone knocks on the bench in answer. Vivi looks at her own hand as if it belonged to somebody else.",
-  "Nu börjar jag förstå vad det var jag hörde. Pertti och Vivi satt i bastun. Kullberg stod vid skåpen.":
-    "I’m beginning to understand what it was I heard. Pertti and Vivi were in the sauna. Kullberg was at the lockers.",
+  "Nu börjar jag förstå vad det var jag hörde. Pertti och Vivi satt i bastun. Bullberg stod vid skåpen.":
+    "I’m beginning to understand what it was I heard. Pertti and Vivi were in the sauna. Bullberg was at the lockers.",
   "Vem hittade på koden?": "Who came up with the code?",
   "Vem lärde Tommy regeln den där första vintern? Och vem svarade precis likadant nyss?":
     "Who taught Tommy the rule that first winter? And who gave exactly the same answer just now?",
@@ -1325,8 +1325,8 @@ export const STORY: Record<string, string> = {
     "Small, bare footprints with all five toes.",
   "Kallfors går alltid i träskor på däcket. Det här är spår av bara fötter.":
     "Kallfors always wears clogs on the deck. These prints are from bare feet.",
-  "Kullberg går i träskor som är för stora för honom. Det här är spår av bara fötter.":
-    "Kullberg’s clogs are too big for him, but he’s wearing them. These prints are from bare feet.",
+  "Bullberg går i träskor som är för stora för honom. Det här är spår av bara fötter.":
+    "Bullberg’s clogs are too big for him, but he’s wearing them. These prints are from bare feet.",
   "Pertti går barfota, men han har stora fötter. De här spåren är mindre än din hand.":
     "Pertti goes barefoot, but he has big feet. These prints are smaller than your hand.",
   "Tommy har bara nio tår. Här syns alla tio.":
@@ -1380,8 +1380,8 @@ export const STORY: Record<string, string> = {
     "The other Gunde hissed at me on the gangway. You are much nicer.",
   "Vet direktörn om att ni heter likadant? Säg inget, för då skriver han upp det.":
     "Does the Director know you two share a name? Don’t tell him, or he’ll write it down.",
-  "Vet Kullberg om att ni heter likadant? Säg inget, för då försöker han sälja något till dig.":
-    "Does Kullberg know you two share a name? Don’t tell him, or he’ll try to sell you something.",
+  "Vet Bullberg om att ni heter likadant? Säg inget, för då försöker han sälja något till dig.":
+    "Does Bullberg know you two share a name? Don’t tell him, or he’ll try to sell you something.",
   "Pertti heter ju också så. Men det har jag bara hört honom säga en gång.":
     "That is Pertti’s name too, of course. But I’ve only heard him say it once.",
   "Det är ett så fint namn. Jag vet, det säger jag varje torsdag.":
@@ -1475,14 +1475,14 @@ export const STORY: Record<string, string> = {
     "She heard him breathing, and he didn’t even notice her. What a lovely time they seem to have had.",
   "Vivi säger att hon hörde Kallfors. Han märkte inte henne.":
     "Vivi says she heard Kallfors. He didn’t notice her.",
-  "Då måste du ha sett Agda, Kullberg.":
-    "Then you must have seen Agda, Kullberg.",
+  "Då måste du ha sett Agda, Bullberg.":
+    "Then you must have seen Agda, Bullberg.",
   "Javisst! Hon satt ju där… där hon brukar sitta!":
     "Of course! She was sitting where… where she always sits!",
-  "Och herr Kullberg stod så stilla att jag inte såg honom alls.":
-    "And Mr Kullberg stood so still that I didn’t see him at all.",
+  "Och herr Bullberg stod så stilla att jag inte såg honom alls.":
+    "And Mr Bullberg stood so still that I didn’t see him at all.",
   "Precis! Alldeles stilla!": "Exactly! Perfectly still!",
-  "Agda säger att hon inte såg Kullberg.": "Agda says she didn’t see Kullberg.",
+  "Agda säger att hon inte såg Bullberg.": "Agda says she didn’t see Bullberg.",
   "Klockan 21:40 var du vid vedboden, Agda. Du pratade med mig.":
     "At 21:40 you were by the woodshed, Agda. You talked to me.",
   "Ingen säger att de var vid stegen. Men någon stod där med Tommy.":
@@ -1490,11 +1490,11 @@ export const STORY: Record<string, string> = {
   "Vem tittar du på när du frågar?": "Who do you watch while you ask?",
   "Någon knackar på laven. Men det är inte Agda, för hon har händerna fulla med stickningen.":
     "Someone knocks on the bench. But it isn’t Agda, because she has her hands full of knitting.",
-  "Någon knackar på laven. Men det är inte Kullberg, för han håller i handduken med båda händerna.":
-    "Someone knocks on the bench. But it isn’t Kullberg, because he is holding on to his towel with both hands.",
+  "Någon knackar på laven. Men det är inte Bullberg, för han håller i handduken med båda händerna.":
+    "Someone knocks on the bench. But it isn’t Bullberg, because he is holding on to his towel with both hands.",
   "Badmästarn blandar ihop allting.": "The attendant is mixing everything up.",
   "Är ni klar snart?": "Are you nearly done?",
-  "Kullberg vid skåpen": "Kullberg at the lockers",
+  "Bullberg vid skåpen": "Bullberg at the lockers",
   Kolmörkret: "The pitch dark",
   Träskorna: "The clogs",
   "Tommys dikter": "Tommy’s poems",
@@ -1522,8 +1522,8 @@ export const STORY: Record<string, string> = {
   "Ner i vattnet": "Into the water",
   "Träskorna gick tillbaka från stegen. Det var bara Tommy som inte gjorde det.":
     "The clogs walked back from the ladder. Only Tommy didn’t.",
-  "Var var Kullberg egentligen när det var mörkt?":
-    "Where was Kullberg really while it was dark?",
+  "Var var Bullberg egentligen när det var mörkt?":
+    "Where was Bullberg really while it was dark?",
   "Dikten låg i Vivis skåp. Och någon öppnade ett skåp när det var mörkt.":
     "The poem was in Vivi’s locker. And someone opened a locker while it was dark.",
   "Där säger han att han var. Men Agda satt ju där, och hon såg honom inte.":
@@ -1532,23 +1532,23 @@ export const STORY: Record<string, string> = {
     "I don’t know yet who stood there. But he didn’t find the poem on the ice.",
   "Där satt Pertti och Vivi, och de ville vara i fred.":
     "That’s where Pertti and Vivi were, and they wanted to be left alone.",
-  "Där stod jag själv. Kullberg hade jag märkt.":
-    "I was there myself. I would have noticed Kullberg.",
+  "Där stod jag själv. Bullberg hade jag märkt.":
+    "I was there myself. I would have noticed Bullberg.",
   "Vem har skrivit dikten?": "Who wrote the poem?",
-  "Kullberg var i omklädningsrummet.": "Kullberg was in the changing room.",
+  "Bullberg var i omklädningsrummet.": "Bullberg was in the changing room.",
   "Var pratade någon, så nära att hon måste ha hört det?":
     "Where did someone talk, so close that she must have heard it?",
   "Hon låg precis under stegen. Vem var det som ropade på dig därifrån?":
     "She was right under the ladder. Who called for you from there?",
-  "Där var Kullberg, och han smög. Det är inte honom jag vill veta något om.":
-    "That was Kullberg, sneaking about. He isn’t the one I want to know about.",
+  "Där var Bullberg, och han smög. Det är inte honom jag vill veta något om.":
+    "That was Bullberg, sneaking about. He isn’t the one I want to know about.",
   "Dit är det för långt. Och där inne pratade de med vatten.":
     "That’s too far away. And in there they were talking with water.",
   "Där stod jag, och jag pratar inte med mig själv.":
     "That’s where I was, and I don’t talk to myself.",
   "Vilken plats stämmer inte längre?": "Which place doesn’t fit any more?",
-  "Kullberg var ensam i omklädningsrummet. Vem mer säger att han satt där?":
-    "Kullberg was alone in the changing room. Who else says he was sitting there?",
+  "Bullberg var ensam i omklädningsrummet. Vem mer säger att han satt där?":
+    "Bullberg was alone in the changing room. Who else says he was sitting there?",
   "Agda säger att hon satt där, och det är det ingen som har sagt emot.":
     "Agda says she was sitting there, and nobody has said otherwise.",
   "Vem som stod där med Tommy vet jag fortfarande inte.":
@@ -1575,8 +1575,8 @@ export const STORY: Record<string, string> = {
     "At 21:38 there was a blue light somewhere.",
   "Där stod mannen i träskor, och honom gick hon inte i närheten av.":
     "That’s where the man in clogs was, and she didn’t go anywhere near him.",
-  "Där var Kullberg, och han såg aldrig något ljus.":
-    "That’s where Kullberg was, and he never saw any light.",
+  "Där var Bullberg, och han såg aldrig något ljus.":
+    "That’s where Bullberg was, and he never saw any light.",
   "Där satt Pertti och Vivi, i kolmörkret.":
     "That’s where Pertti and Vivi were, in the pitch dark.",
   "Klockan 21:40 stod hon utanför min dörr. Men var stod hon innan dess?":
@@ -1587,8 +1587,8 @@ export const STORY: Record<string, string> = {
   "Då hade halva Stockholm legat i vaken.":
     "Then half of Stockholm would be in the hole in the ice.",
   "För att han skrev dikter": "Because he wrote poems",
-  "Det visste bara Vivi. Och Kullberg, men han fattade inte vad det var.":
-    "Only Vivi knew that. And Kullberg, but he didn’t understand what they were.",
+  "Det visste bara Vivi. Och Bullberg, men han fattade inte vad det var.":
+    "Only Vivi knew that. And Bullberg, but he didn’t understand what they were.",
   "För att han alltid svarade ”tre skopor, inte fler”":
     "Because he always answered “three ladles, no more”",
   "Vad är det Agda stickar?": "What is Agda knitting?",
@@ -1604,16 +1604,16 @@ export const STORY: Record<string, string> = {
   "Den som gick med Tommy hade stora träskor. Agdas fotspår är mindre än min hand.":
     "Whoever walked with Tommy wore large clogs. Agda’s footprints are smaller than my hand.",
   "Hon är åttioett år": "She is eighty-one",
-  "Det säger hon till mig. Till Kullberg säger hon sextioåtta.":
-    "That’s what she tells me. She tells Kullberg she is sixty-eight.",
+  "Det säger hon till mig. Till Bullberg säger hon sextioåtta.":
+    "That’s what she tells me. She tells Bullberg she is sixty-eight.",
   "Hon är Eisvogel": "She is Eisvogel",
   "Agda såg två personer gå mot stegen. Den ena hade träskor.":
     "Agda saw two people walk towards the ladder. One wore clogs.",
   "Vem stod vid stegen med Tommy?": "Who stood at the ladder with Tommy?",
   "Agda stod på däcket med sin blå lampa.":
     "Agda was on the deck with her blue lamp.",
-  "Kullberg var i omklädningsrummet och vågade inte andas.":
-    "Kullberg was in the changing room and didn’t dare to breathe.",
+  "Bullberg var i omklädningsrummet och vågade inte andas.":
+    "Bullberg was in the changing room and didn’t dare to breathe.",
   "Pertti satt i bastun och kastade på.":
     "Pertti was in the sauna, throwing water.",
   "Vivi satt i bastun och svarade Pertti.":
@@ -1633,7 +1633,7 @@ export const STORY: Record<string, string> = {
   "Då måste han ha rakat sig med svärd.":
     "Then he must have shaved with a sword.",
   "När han fäktades i Tyskland": "When he fenced in Germany",
-  "Vem köpte tipset av Kullberg?": "Who bought the tip from Kullberg?",
+  "Vem köpte tipset av Bullberg?": "Who bought the tip from Bullberg?",
   "Nu vet jag var alla var.": "Now I know where everyone was.",
   "Och du själv? Var var du?": "And you? Where were you?",
   "Tommy ropade på dig klockan 21:40. Var stod du då?":
