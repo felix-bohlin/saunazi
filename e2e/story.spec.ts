@@ -2047,12 +2047,27 @@ test.describe("how hard it is", () => {
     test.skip(info.project.name !== "phone", "one device is enough")
     await wonder(page, 1)
     await expect(page.locator(".is-where")).toContainText("Hur många gick")
-    await pointAt(page, "deck")
+    await pointAt(page, "woodshed")
     await skipTo(page, ".is-where")
     await expect(page.locator('[data-place="ladder"]')).toHaveClass(/is-lit/)
     await pointAt(page, "ladder")
     await skipTo(page, '.choices[data-kind="people"]')
     expect((await saved(page)).flags.guesses).toBeUndefined()
+  })
+
+  test("the deck proves that Tommy was not alone, like the ladder", async ({
+    page,
+  }) => {
+    await wonder(page, 2)
+    await page.locator('[data-place="deck"]').click()
+    await expect(page.locator(".place-told")).toContainText("gick två förbi")
+    await page.getByRole("button", { name: "Det stämmer inte!" }).click()
+    await expect(page.locator("[data-text]")).toContainText("i träskor gå över")
+    await skipTo(page, "[data-cutin]")
+    await expect(page.locator("[data-cutin]")).toContainText("NU LJUGER DU!")
+    await skipTo(page, ".is-where")
+    await expect(page.locator(".sheet-head")).toContainText("Någon stod vid")
+    await playAgain(page, [await saved(page)])
   })
 
   test("three ladles only help those who ask", async ({ page }, info) => {
@@ -2061,7 +2076,7 @@ test.describe("how hard it is", () => {
     const hint = page.locator(".is-where .sheet-head p")
     const lit = page.locator(".is-where .is-lit")
     await expect(hint).toHaveCount(0)
-    await pointAt(page, "deck")
+    await pointAt(page, "woodshed")
     await skipTo(page, ".is-where")
     await expect(hint).toHaveCount(0)
     await pointAt(page, "sauna")
@@ -2079,7 +2094,7 @@ test.describe("how hard it is", () => {
   }, info) => {
     test.skip(info.project.name !== "phone", "one device is enough")
     await wonder(page, 3)
-    await pointAt(page, "deck")
+    await pointAt(page, "woodshed")
     await skipTo(page, ".is-where")
     const { level, ...before } = await saved(page)
     expect(level).toBe(3)
