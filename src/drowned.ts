@@ -13,7 +13,7 @@ export const DROWNED = [
 
 export type Drowned = (typeof DROWNED)[number]
 
-type Lies = {
+export type Lies = {
   readonly look: Drowned
   /** The middle of him. */
   readonly x: number
@@ -33,6 +33,43 @@ const HOURS: readonly (readonly [time: string, Lies])[] = [
   ["05:00", { look: "skeleton", x: 247, y: 232 }],
   ["06:00", { look: "settled", x: 246, y: 254 }],
 ]
+
+/** Where a fish has its mouth when it nibbles at him, from the middle of him. */
+export type Nibble = {
+  readonly dx: number
+  readonly dy: number
+  /** Which way the fish faces. */
+  readonly way: -1 | 1
+}
+
+/** His feet, a hand, his behind and an ear. */
+const NIBBLES: readonly Nibble[] = [
+  { dx: 19, dy: -2, way: -1 },
+  { dx: -3, dy: 7, way: 1 },
+  { dx: 9, dy: 3, way: -1 },
+  { dx: -18, dy: -3, way: 1 },
+]
+/** There is not much left by dawn, but one of them has stayed. */
+const LAST: readonly Nibble[] = [{ dx: 19, dy: 1, way: -1 }]
+
+/** What the fish have found on him, once he has come down to where they are. */
+export const nibblesAt = ({ look }: Lies): readonly Nibble[] =>
+  look === "afloat" || look === "awash"
+    ? []
+    : look === "settled"
+      ? LAST
+      : NIBBLES
+
+/** How long a fish takes to come, eat, and go and think about it. */
+const BITE = 3.4
+
+/** How far off a fish is at a time, and whether it eats or has turned away. */
+export const nibbling = (t: number) => {
+  const at = (((t / BITE) % 1) + 1) % 1
+  if (at < 0.2) return { away: (1 - at / 0.2) * 15, eats: false, turned: false }
+  if (at < 0.7) return { away: 0, eats: true, turned: false }
+  return { away: ((at - 0.7) / 0.3) * 15, eats: false, turned: true }
+}
 
 /** Where he is at a certain time, or nothing if he has not been found yet. */
 export const drownedAt = (time: string): Lies | null =>

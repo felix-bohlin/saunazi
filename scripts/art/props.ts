@@ -949,6 +949,79 @@ const FOXES: Record<string, string[]> = {
   ],
 }
 
+const GOSHAWK = {
+  b: "#6e5a48",
+  d: "#46382e",
+  e: "#ffd23a",
+  k: "#15131c",
+  w: "#efe4cc",
+  s: "#a88a68",
+  y: "#e8a83c",
+}
+
+/** A hawk that faces right, with a barred breast and an eye for a bargain. */
+const HAWKS: Record<string, string[]> = {
+  fly_0: [
+    ".....dd...........",
+    ".....dbd..........",
+    "......bbd.........",
+    "......bbbd........",
+    "......dbbb..bbb...",
+    "dd....bbbbbbbbeb..",
+    "sdsbbbbbbbbbwwwyk.",
+    "ddsdbbbwswsww...k.",
+    "......wwswww......",
+    ".......y.y........",
+  ],
+  fly_1: [
+    "..................",
+    "..................",
+    "..................",
+    "............bbb...",
+    "dddbbbbbbbbbbbeb..",
+    "sdsdddbbbbbbwwwyk.",
+    "ddsdbbdddwsww...k.",
+    "......wwswww......",
+    ".......y.y........",
+    "..................",
+  ],
+  fly_2: [
+    "..................",
+    "..................",
+    "..................",
+    "............bbb...",
+    "dd....bbbbbbbbeb..",
+    "sdsbbbbbbbbbwwwyk.",
+    "ddsdbbbbbwsww...k.",
+    "......bbbdww......",
+    ".....dbbd.........",
+    ".....dd...........",
+  ],
+  peck: [
+    "..................",
+    "..................",
+    "....bbbb..........",
+    "...bbbbbbbb.......",
+    "..bbbbbbbbbbbb....",
+    ".sdbbdbwswbbbeb...",
+    "dds.dd.wwswwwwwy..",
+    "ds......y.y....k..",
+    "........y.y.......",
+  ],
+  sit: [
+    ".......bbbb.......",
+    ".......bbbeb......",
+    ".......bwwwyk.....",
+    "......bbbww.k.....",
+    ".....bbbbwsw......",
+    ".....bbbdsws......",
+    "....dbbdwsw.......",
+    "...sddbwww........",
+    "..dds...y.y.......",
+    ".dds....y.y.......",
+  ],
+}
+
 const CAT = { e: "#e8c84a", f: "#3a3f52", k: "#4c5268", w: "#d8dce6" }
 
 /** A grey cat that faces left, as it goes along the roof. */
@@ -1371,6 +1444,14 @@ export const propFrames = (): Frame[] => [
   { canvas: swanDip, name: "swan_dip" },
   ...visitors("duck", DUCK, DRAKE),
   ...visitors("fox", FOXES, FOX),
+  // The one who pulled too hard, with all four in the air.
+  { canvas: small(FOXES["look"]!.toReversed(), FOX), name: "fox_over" },
+  ...visitors("hawk", HAWKS, GOSHAWK),
+  // What there was to be had of Tommy.
+  {
+    canvas: small(["w....w", "wwwwww", "w....w"], { w: "#f2ecd8" }),
+    name: "morsel",
+  },
   ...visitors("cat", CATS, CAT),
   { canvas: goose(["a...a", ".a.a.", "..b.."]), name: "goose_0" },
   { canvas: goose([".....", "aabaa", "....."]), name: "goose_1" },

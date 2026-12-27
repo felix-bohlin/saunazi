@@ -1,6 +1,6 @@
 import { expect, it } from "vitest"
 import { drownedFrames } from "../../scripts/art/drowned.ts"
-import { DROWNED, drownedAt } from "../../src/drowned.ts"
+import { DROWNED, drownedAt, nibblesAt } from "../../src/drowned.ts"
 import { tellNight } from "../../src/night.ts"
 import { dice, StandIn } from "./stand-in.ts"
 
@@ -23,6 +23,11 @@ it("sinks further for every hour, and looks worse each time", () => {
   const depths = lies.map(({ y }) => y)
   expect(depths).toEqual(depths.toSorted((a, b) => a - b))
   expect(new Set(depths).size).toBe(depths.length)
+})
+
+it("feeds the fish once he has come down to them", () => {
+  const eating = HOURS.map((hour) => nibblesAt(drownedAt(hour)!).length)
+  expect(eating).toEqual([0, 0, 4, 4, 4, 4, 1])
 })
 
 it("has a picture of all that becomes of him", () => {
