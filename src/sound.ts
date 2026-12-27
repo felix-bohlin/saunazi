@@ -319,18 +319,22 @@ export const setSoundVolume = (to: number) => {
   claimSpeaker()
 }
 
-/** All sound on or off. It comes back as loud as it was switched off. */
-export const switchSound = (on: boolean) => {
-  if (!on && volume > 0) keep(LAST_VOLUME, volume)
-  setSoundVolume(on ? left(LAST_VOLUME, "") || 1 : 0)
-}
-
 export const setMusicVolume = (to: number) => {
   musicVolume = Math.max(0, Math.min(1, to))
   noMusic = musicVolume === 0
   keep(MUSIC_VOLUME, musicVolume)
   note(NO_MUSIC, noMusic)
   glide(band, musicVolume)
+}
+
+/**
+ * All sound on or off. It comes back as loud as it was switched off, and with
+ * the music, even if that had been turned all the way down by itself.
+ */
+export const switchSound = (on: boolean) => {
+  if (!on && volume > 0) keep(LAST_VOLUME, volume)
+  setSoundVolume(on ? left(LAST_VOLUME, "") || 1 : 0)
+  if (on && noMusic) setMusicVolume(1)
 }
 
 /** Since when a sound has been asked for while the context stood still. */

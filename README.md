@@ -107,6 +107,10 @@ The page needs the secret `DEV_KEY`, at least 16 characters. Add it as a reposit
 
 `public/preview.png` is the picture shown with a link to the game. It is the start screen without its buttons, so take it again with `pnpm share-card` when that screen changes, and raise the `v` after `preview.png` in `index.html`, since chats keep the picture they have seen.
 
+## Crawlers
+
+`public/robots.txt` asks AI crawlers to stay away and lets everyone else in, search engines and link previews included. New ones turn up now and then; [ai.robots.txt](https://github.com/ai-robots-txt/ai.robots.txt) keeps a list. It is only a request, so a crawler can ignore it.
+
 ## Offline
 
 The game can be put on the home screen (`public/app.webmanifest`). A build also writes a service worker (`scripts/offline.ts`) that keeps every file a player needs, so the game opens without a connection. It only runs in a build, so try it with `pnpm preview`.
@@ -128,6 +132,8 @@ That takes a screenshot of the moment the log was copied and of every note in th
 Run `pnpm check` before opening a pull request, since GitHub does not check it. To have it checked there anyway, run the CI workflow on its branch by hand.
 
 Every push to `main` deploys to Cloudflare once the checks pass (the last step in `.github/workflows/ci.yml`). It needs the repository secrets `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `PIN_PEPPER`, under Settings → Secrets and variables → Actions.
+
+The game is at [bastumord.com](https://bastumord.com), which is tied to the worker in the Cloudflare dashboard. Its `workers.dev` address is closed in `cloudflare.config.ts`.
 
 `DEV_KEY` is optional, and opens [/dev](#statistics-and-dev).
 
