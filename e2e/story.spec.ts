@@ -9,7 +9,7 @@ const saved = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("ladles-save")!) as Run)
 
 /** Taps through lines and titles until the story wants something else. */
-const tapOn = async (page: Page, until: string) => {
+const tapOn = async (page: Page, until: string, timeout = 30_000) => {
   const goal = page.locator(until)
   await expect(async () => {
     if (await goal.isVisible()) return
@@ -23,7 +23,7 @@ const tapOn = async (page: Page, until: string) => {
     else if (await title.isVisible()) await title.click({ timeout: 1000 })
     else await page.locator("[data-panel]").click({ timeout: 1000 })
     await expect(goal).toBeVisible({ timeout: 50 })
-  }).toPass({ intervals: [50], timeout: 30_000 })
+  }).toPass({ intervals: [50], timeout })
 }
 
 /** Goes on with a night that has begun, past what has happened so far. */
@@ -1355,9 +1355,11 @@ test("a long line turns pages, and leaves room for the answers", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
+  // On so narrow a screen the conversation up to there is a dozen pages.
+  test.setTimeout(120_000)
   await page.setViewportSize({ height: 560, width: 320 })
   await page.goto("/?from=19:20")
-  await tapOn(page, '[data-choice="1"]')
+  await tapOn(page, '[data-choice="1"]', 60_000)
   const text = page.locator("[data-text]")
   const number = page.locator("[data-page]")
   await expect(number).toHaveText("5/5")
