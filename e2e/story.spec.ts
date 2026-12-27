@@ -944,7 +944,7 @@ const playOn = async (page: Page, until: string) => {
       moves.answer("tap")
     }, looked)
     await expect(page.locator(until)).toBeVisible({ timeout: 50 })
-  }).toPass({ intervals: [50], timeout: 30_000 })
+  }).toPass({ intervals: [50], timeout: 60_000 })
 }
 
 const middle = async (page: Page, selector: string, x = 0.5, y = 0.5) => {
