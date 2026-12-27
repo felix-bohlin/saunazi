@@ -198,3 +198,20 @@ test("going on with a saved night is counted as coming back", async ({
   await putAway(page)
   await expect.poll(() => kinds(sent)[0]).toBe("resume")
 })
+
+test("what cannot be copied from the dev page is shown there", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined })
+    document.execCommand = () => false
+  })
+  await openStatistics(page)
+  await page.getByRole("button", { name: "Copy for an LLM" }).click()
+  const text = page.getByRole("textbox", { name: "Text to copy" })
+  await expect(text).toHaveValue(/\S/)
+  await page.getByRole("button", { name: "Select all" }).click()
+  expect(await page.evaluate(() => String(getSelection()))).toBe(
+    await text.inputValue(),
+  )
+})

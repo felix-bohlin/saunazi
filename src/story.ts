@@ -70,7 +70,6 @@ import { caught, chore, throwLadle, type Chore } from "./moments.ts"
 import { lessMotion, setLessMotion } from "./motion.ts"
 import { Moves } from "./moves.ts"
 import { mistakable } from "./namesake.ts"
-import { paginate } from "./pages.ts"
 import { drawPicture } from "./picture.ts"
 import {
   FACE,
@@ -78,7 +77,6 @@ import {
   faceAt,
   type Feeling,
   type Feelings,
-  moodsOf,
 } from "./feelings.ts"
 import { type Listener, Talk } from "./facing.ts"
 import { headAt } from "./people.ts"
@@ -92,8 +90,16 @@ import {
   typingAt,
   type TextSpeed,
 } from "./pace.ts"
-import { Portrait, SILENCE } from "./portrait.ts"
-import { PLACES, type PlaceId, type Whereabouts } from "./places.ts"
+import { Portrait } from "./portrait.ts"
+import {
+  DISCOVERIES,
+  PLACES,
+  untilRight,
+  type Discovery,
+  type PlaceId,
+  type Replies,
+  type Whereabouts,
+} from "./places.ts"
 import { ENTRIES, KINDS, type About, type EntryId } from "./notebook.ts"
 import {
   ATLAS,
@@ -105,10 +111,12 @@ import {
 } from "./scene.ts"
 import { SPOT } from "./scenery.ts"
 import { Said, type LineKind } from "./said.ts"
-import { BEAT_MS, beatsOf, delivery, plain, startsOf } from "./delivery.ts"
+import { plain } from "./delivery.ts"
+import { LineBox, paperIn } from "./line-box.ts"
 import { Reach, type Way } from "./reach.ts"
 import * as saves from "./saves.ts"
 import type { Mood } from "./audio/music.ts"
+import { fieldToCopy } from "./clipboard.ts"
 import {
   musicLevel,
   deepenMusic,
@@ -614,20 +622,6 @@ const startCard = (kind: "cover" | "menu", actions: string) =>
     <div class="start-dock">${actions}<div class="start-asides">${soundSwitch()}${otherLanguage()}</div></div>
   </div>`
 
-/** How high each of them speaks, where 1 is the keeper. */
-const VOICES: Record<Speaker, number> = {
-  agda: 1.18,
-  tommy: 0.92,
-  elseMarie: 1.42,
-  gunde: 0.86,
-  kallfors: 0.68,
-  keeper: 1,
-  kling: 0.8,
-  kullberg: 1.08,
-  pertti: 0.74,
-  vivi: 1.6,
-}
-
 /** How much of the music there is in each chapter, once it has begun. */
 const DEPTHS: Partial<Record<Chapter, number>> = {
   ch1: 1,
@@ -639,30 +633,13 @@ const DEPTHS: Partial<Record<Chapter, number>> = {
   dawn: 3,
 }
 
-/** How many letters a mouth looks ahead to, which is about a syllable. */
-const LETTERS = 5
-
-/** The least milliseconds a face is up before the same line changes it. */
-const LEAST_WORN = 450
-
-/** What feelings do to a voice. */
-const TREMBLE: Record<Feeling, number> = {
-  angry: 0.9,
-  calm: 1,
-  cold: 0.86,
-  doubtful: 1.02,
-  happy: 1.06,
-  sad: 0.92,
-  scared: 1.18,
-  shy: 1.05,
-  sly: 0.98,
-  smug: 0.96,
-  stern: 0.95,
-  surprised: 1.14,
-  thoughtful: 0.98,
-  tired: 0.92,
-  uneasy: 1.08,
-  warm: 1.03,
+/** How a question of where someone was is asked. */
+export type Asking<At extends PlaceId> = {
+  answer: At
+  hint: string
+  replies: Replies<At>
+  /** What the question is about, so that nobody has to remember it. */
+  said: Statement
 }
 
 type Bubble = { element: HTMLElement; until: number; who: Speaker }
@@ -698,25 +675,11 @@ export class Story {
   private readonly aloud: Aloud
   private readonly reach: Reach
   private readonly portrait: Portrait
+  private readonly lines: LineBox
   private textures: Phaser.Textures.TextureManager | null = null
   private bubbles: Bubble[] = []
   private captions: Caption[] = []
   private faces = new Map<string, string>()
-  private typing: number | null = null
-  /** How high whoever is talking speaks, if someone is. */
-  private voice = 0
-  private spoken = delivery("")
-  /** The silences of each page. */
-  private beats: Map<number, number>[] = []
-  /** What whoever speaks feels at each letter. */
-  private moods: (letter: number) => Feeling = () => "calm"
-  private pages = [""]
-  /** Where each page starts in the line. */
-  private starts = [0]
-  private page = 0
-  /** The furthest page of the line that has been shown. */
-  private reached = 0
-  private boxSize = ""
   /** Takes away the screen that is fading, if one is. */
   private fading: (() => void) | null = null
   private taskSpot: Point | null = null
@@ -769,6 +732,16 @@ export class Story {
     this.aloud = new Aloud($(root, "[data-aloud]"))
     this.reach = new Reach(root)
     this.portrait = new Portrait($<HTMLCanvasElement>(root, "[data-face]"))
+    this.lines = new LineBox(paperIn($(root, "[data-dialog]")), this.portrait, {
+      hurried: () => this.clockwork.virtual || this.rushing,
+      isRead: () => !this.moves.asks("tap"),
+      onNew: () => {
+        this.rested = 0
+      },
+      talks: (on) => {
+        scene.talking = on
+      },
+    })
     this.clockwork = new Clock((dt) => {
       this.now += dt
       return scene.advance(dt)
@@ -833,8 +806,10 @@ export class Story {
       else if (target === event.currentTarget) this.touch(event)
       else if (!target.closest("[data-choice]")) this.next()
     })
-    new ResizeObserver(() => this.refit()).observe($(root, "[data-dialog]"))
-    document.fonts.addEventListener("loadingdone", () => this.refit(true))
+    new ResizeObserver(() => this.lines.refit()).observe(
+      $(root, "[data-dialog]"),
+    )
+    document.fonts.addEventListener("loadingdone", () => this.lines.refit(true))
     const closeup = $(root, "[data-closeup]")
     let pressed = { x: 0, y: 0 }
     closeup.addEventListener("pointerdown", ({ clientX: x, clientY: y }) => {
@@ -945,16 +920,19 @@ export class Story {
     return $(this.root, "[data-frame]")
   }
 
-  /** Tells what happens to those who cannot see it. */
-  private tell(text: string, who = "") {
-    // It would be told long after, if they skip ahead of it.
-    if (!this.clockwork.virtual && !this.rushing) this.aloud.say(text, who)
+  /**
+   * Tells what happens to those who cannot see it. What they skip ahead of
+   * would be told long after, unless the story `waits` there for them.
+   */
+  private tell(text: string, who = "", waits = false) {
+    if (this.clockwork.virtual || (this.rushing && !waits)) return
+    this.aloud.say(text, who)
   }
 
   /** The page that is shown, and who it is from if it is the first. */
-  private tellPage() {
+  private tellPage(waits = false) {
     const name = $(this.root, "[data-name]").textContent
-    this.tell(this.pages[this.page] ?? "", this.page === 0 ? name : "")
+    this.tell(this.lines.page, this.lines.isFirst ? name : "", waits)
   }
 
   /** What can be done in the scene now, with a word for each. */
@@ -1168,12 +1146,12 @@ export class Story {
     }
     if (
       turnsItself() &&
-      !this.typing &&
+      !this.lines.isTyping &&
       this.moves.asks("tap") &&
       !this.showing &&
       !$(this.root, "[data-dialog]").hidden &&
       $(this.root, "[data-closeup]").hidden &&
-      this.rested >= restFor(textSpeed(), this.pages[this.page] ?? "")
+      this.rested >= restFor(textSpeed(), this.lines.page)
     )
       this.leaf()
   }
@@ -1187,10 +1165,9 @@ export class Story {
   }
 
   private async copyLog(button: HTMLElement) {
-    const text = this.logText()
-    if (!(await this.journal.copy(text, button)))
+    if (!(await this.journal.copy(this.logText(), button)))
       this.showLog(
-        text,
+        this.logText(),
         t("Det gick inte att kopiera loggen. Markera allt och välj Kopiera."),
       )
   }
@@ -1201,22 +1178,19 @@ export class Story {
     const box = $(this.root, "[data-note]")
     box.innerHTML = `
       <div class="name-card log-card">
-        <p id="log-label">${label}</p>
-        <pre class="log-text" role="region" aria-labelledby="log-label" tabindex="0"></pre>
+        <label for="log-text">${label}</label>
         <div class="report-foot">
           <button class="ui-button ui-filled ui-primary" type="button" data-select>${t("Markera allt")}</button>
           <button class="ui-button ui-tonal" type="button" data-drop>${t("Stäng")}</button>
         </div>
       </div>`
-    // Plain text and not a field, whose selection an iPhone may not show.
-    const log = $(box, ".log-text")
-    log.textContent = text
+    const { area, selectAll } = fieldToCopy(text)
+    area.id = "log-text"
+    $(box, "label").after(area)
     box.hidden = false
-    $(box, "[data-select]").addEventListener("click", () =>
-      getSelection()?.selectAllChildren(log),
-    )
+    $(box, "[data-select]").addEventListener("click", selectAll)
     $(box, "[data-drop]").addEventListener("click", () => {
-      getSelection()?.removeAllRanges()
+      area.blur()
       box.hidden = true
     })
   }
@@ -1316,7 +1290,7 @@ export class Story {
   private catchingUp(on: boolean) {
     this.rush(false)
     if (!on) {
-      this.stopTyping()
+      this.lines.stop()
       this.moves.remind()
       if (this.moves.asks("tap") || this.moves.asks("choice")) this.tellPage()
       else this.tell($(this.root, "[data-task]").textContent)
@@ -1733,12 +1707,11 @@ export class Story {
     $(this.root, "[data-heat]").classList.remove("is-pointed-at")
   }
 
-  private setTask(label: string, kind = "task", values?: Values) {
+  private setTask(label: string, kind = "task", waits = false) {
     const task = $(this.root, "[data-task]")
-    task.textContent = this.fill(label, values)
+    task.textContent = this.fill(label)
     task.dataset.kind = kind
-    // The number of each statement would come before all that is said in one.
-    if (!label.includes("{count}")) this.tell(task.textContent)
+    this.tell(task.textContent, "", waits)
     if (kind === "explore" && this.lesson)
       task.insertAdjacentHTML("afterbegin", ICONS.look)
   }
@@ -2262,7 +2235,7 @@ export class Story {
 
   /** Has the player pick someone. Nobody is a wrong guess. */
   async pick<Id extends Speaker>(prompt: string, among: Id[]) {
-    this.setTask(prompt, "hint")
+    this.setTask(prompt, "hint", true)
     this.about = prompt
     const pick = await this.choose(
       among.map((id) => PEOPLE[id].name),
@@ -2361,22 +2334,27 @@ export class Story {
     return `<blockquote class="where-said"><img alt="" src="${this.face(who)}"><div><cite>${t(PEOPLE[who].name)}</cite><p>${escape(this.fill(text))}</p></div></blockquote>`
   }
 
+  /** Something is learnt of the whereabouts. */
+  learn(what: Discovery) {
+    if (this.whereabouts) DISCOVERIES[what].learn(this.whereabouts)
+  }
+
   /**
    * Has the player point out the place that does not add up. Whatever they
    * pick is worth asking about, and help comes by itself.
    */
-  async where(
+  where<At extends PlaceId>(prompt: string, { replies, ...how }: Asking<At>) {
+    return untilRight(
+      how.answer,
+      replies,
+      () => this.point(prompt, how),
+      (text) => this.thought(text),
+    )
+  }
+
+  private async point(
     prompt: string,
-    {
-      answer,
-      hint,
-      said,
-    }: {
-      answer: PlaceId
-      hint: string
-      /** What the question is about, so that nobody has to remember it. */
-      said: Statement
-    },
+    { answer, hint, said }: Omit<Asking<PlaceId>, "replies">,
   ): Promise<PlaceId> {
     const { whereabouts } = this
     if (!whereabouts) return answer
@@ -2470,7 +2448,7 @@ export class Story {
 
   /** Whom the keeper believes it was, when nobody can know yet. */
   async suspect(prompt: string) {
-    this.setTask(prompt, "hint")
+    this.setTask(prompt, "hint", true)
     this.about = prompt
     const pick = await this.choose(
       SUSPECTS.map((id) => PEOPLE[id].name),
@@ -2628,173 +2606,15 @@ export class Story {
     dialog.hidden = false
     dialog.dataset.kind = kind
     dialog.classList.toggle("is-mine", isMine(who, kind))
-    this.spoken = delivery(text)
-    this.moods = moodsOf(text, feelings)
-    this.said.add({ kind, text: this.spoken.text, who })
+    this.said.add({ kind, text: plain(text), who })
     // The count of his words goes when someone else speaks.
     if (who !== "pertti") $(this.root, "[data-pertti]").hidden = true
     $(dialog, "[data-name]").textContent = this.nameOf(who, kind)
     face.hidden = !who
     if (who) face.style.setProperty("--who", PEOPLE[who].color)
-    this.portrait.show(who, this.moods(0))
-    this.voice = who && kind === "line" ? VOICES[who] : 0
     dialog.classList.remove("is-asking")
-    this.split()
-    this.reached = 0
-    this.turnTo(0)
+    this.lines.tell(who, text, feelings, kind === "line")
     this.tellPage()
-  }
-
-  /** Splits the line into pages that fit in the box as it is now. */
-  private split() {
-    const dialog = $(this.root, "[data-dialog]")
-    const target = $(dialog, "[data-text]")
-    const room = target.clientHeight
-    this.boxSize = `${dialog.clientWidth}x${dialog.clientHeight}`
-    // Letters may reach a little below the last line without being cut off.
-    const fits = (part: string) => {
-      target.textContent = part
-      return target.scrollHeight <= room + 4
-    }
-    const { text } = this.spoken
-    this.pages = room ? paginate(text, fits) : [text]
-    this.beats = beatsOf(this.spoken, this.pages)
-    this.starts = startsOf(text, this.pages)
-  }
-
-  /** What someone feels once they have come to a letter of a page. */
-  private moodAt(page: number, letter: number) {
-    return this.moods((this.starts[page] ?? 0) + letter)
-  }
-
-  private feel(page: number, letter: number) {
-    const feeling = this.moodAt(page, letter)
-    this.portrait.turn(feeling)
-    const { dataset } = $(this.root, "[data-dialog]")
-    if (dataset.feeling !== feeling) dataset.feeling = feeling
-    return feeling
-  }
-
-  /** Splits the line again if the box or font changed, at the same words. */
-  private refit(always = false) {
-    const dialog = $(this.root, "[data-dialog]")
-    const { clientHeight, clientWidth } = dialog
-    if (!clientHeight) return
-    if (!always && this.boxSize === `${clientWidth}x${clientHeight}`) return
-    const { page, pages, reached } = this
-    this.split()
-    if (this.pages.join("\n") === pages.join("\n")) {
-      if (!this.typing) this.stopTyping()
-      return
-    }
-    const now = (old: number) => {
-      const before = pages.slice(0, old).join(" ").length
-      let end = 0
-      const at = this.pages.findIndex((part) => {
-        end += part.length + 1
-        return end > before + 1
-      })
-      return at < 0 ? this.pages.length - 1 : at
-    }
-    const done = reached === pages.length - 1 && !this.moves.asks("tap")
-    this.reached = done ? this.pages.length - 1 : now(reached)
-    this.turnTo(page === pages.length - 1 && done ? this.reached : now(page))
-    this.stopTyping()
-  }
-
-  private turnTo(page: number) {
-    const dialog = $(this.root, "[data-dialog]")
-    const target = $(dialog, "[data-text]")
-    const count = this.pages.length
-    const text = this.pages[page] ?? ""
-    const number = $(dialog, "[data-page]")
-    this.page = page
-    this.rested = 0
-    this.reached = Math.max(this.reached, page)
-    number.hidden = count < 2
-    number.textContent = `${page + 1}/${count}`
-    target.textContent = ""
-    let index = 0
-    if (this.typing) clearInterval(this.typing)
-    dialog.classList.add("is-typing")
-    // All of it is there from the start, so that no word changes rows.
-    const shown = document.createTextNode("")
-    const rest = document.createElement("span")
-    rest.className = "is-untyped"
-    rest.textContent = text
-    target.append(shown, rest)
-    let pause = 0
-    let silent = false
-    let ticks = 0
-    const beats = [...(this.beats[page] ?? [])]
-    const { atOnce, tick, voiced } = typingAt(textSpeed(), this.spoken.slow)
-    // What comes at once has the face that it ends with from the start.
-    const first = atOnce ? (beats[0]?.[0] ?? text.length) - 1 : 0
-    let face = this.feel(page, first)
-    /** Steps since the face changed. */
-    let worn = 0
-    if (this.clockwork.virtual || this.rushing) {
-      this.stopTyping()
-      return
-    }
-    this.scene.talking = true
-    this.typing = window.setInterval(() => {
-      worn++
-      if (pause-- > 0) {
-        this.portrait.breathe(silent)
-        return
-      }
-      const from = index
-      index += atOnce ? text.length : 2
-      // A breath after a sentence, and a shorter one after a comma.
-      const stop = !atOnce && /[,.!?…](?=\s)/.exec(text.slice(from, index + 1))
-      if (stop) {
-        index = from + stop.index + 1
-        pause = stop[0] === "," ? 3 : 7
-        // A face that is gone at once is only a flicker.
-        if (this.moodAt(page, index + 1) !== face)
-          pause = Math.max(pause, Math.ceil(LEAST_WORN / tick) - worn)
-      }
-      const beat = beats.find(([at]) => at > from && at <= index)
-      if (beat) {
-        index = beat[0]
-        pause = Math.round((beat[1] * BEAT_MS) / tick)
-      }
-      silent = pause * tick >= SILENCE
-      shown.data = text.slice(0, index)
-      const feeling = this.feel(page, index - 1)
-      if (feeling !== face) {
-        face = feeling
-        worn = 0
-      }
-      this.portrait.say(text.slice(from, from + LETTERS))
-      if (
-        ticks++ % voiced === 0 &&
-        this.voice &&
-        /\p{L}/u.test(text[from] ?? "")
-      )
-        sfx("voice", this.voice * TREMBLE[feeling])
-      rest.textContent = text.slice(index)
-      if (index >= text.length) this.stopTyping()
-    }, tick)
-  }
-
-  /** Turns to a page and shows all of it at once. */
-  private showPage(page: number) {
-    this.turnTo(page)
-    this.stopTyping()
-  }
-
-  private stopTyping() {
-    if (this.typing) clearInterval(this.typing)
-    if (this.typing) this.rested = 0
-    this.typing = null
-    this.scene.talking = false
-    const text = this.pages[this.page] ?? ""
-    $(this.root, "[data-text]").textContent = text
-    $(this.root, "[data-dialog]").classList.remove("is-typing")
-    this.feel(this.page, text.length - 1)
-    this.portrait.quiet()
   }
 
   private next() {
@@ -2802,14 +2622,11 @@ export class Story {
     this.tappedAt = performance.now()
     // With the answers up, a tap leafs through the line they are about.
     if (this.moves.asks("choice")) {
-      if (this.pages.length > 1) {
-        this.showPage((this.page + 1) % this.pages.length)
-        this.tellPage()
-      }
+      if (this.lines.leaf()) this.tellPage()
       return
     }
-    if (this.typing) {
-      this.stopTyping()
+    if (this.lines.isTyping) {
+      this.lines.stop()
       return
     }
     this.leaf()
@@ -2817,12 +2634,9 @@ export class Story {
 
   /** Turns to the next page of a line, or goes on to what comes after it. */
   private leaf() {
-    const more = this.page < this.pages.length - 1
     const reading = $(this.root, "[data-closeup]").hidden
-    if (more && reading && this.moves.asks("tap")) {
-      this.turnTo(this.page + 1)
-      this.tellPage()
-    } else this.moves.answer("tap")
+    if (reading && this.moves.asks("tap") && this.lines.turn()) this.tellPage()
+    else this.moves.answer("tap")
   }
 
   private async line(
@@ -2840,16 +2654,16 @@ export class Story {
     if (who) leadMusic(who)
     this.scene.speaker = who
     this.lookCloser(about ?? who)
-    if (who === "pertti") this.countWords(this.spoken.text)
+    if (who === "pertti") this.countWords(this.lines.text)
     this.autoplay(() => {
-      this.showPage(this.pages.length - 1)
+      this.lines.finish()
       this.next()
     }, 80)
     await this.glimpsed(
       this.moves.ask("tap", `${who ?? kind}: ${said}`),
       GLIMPSE.line,
       () => {
-        this.showPage(this.pages.length - 1)
+        this.lines.finish()
         this.moves.answer("tap")
       },
     )
@@ -2926,7 +2740,7 @@ export class Story {
     this.unknow()
     this.talk.answer()
     this.journal.add(`choice: ${options.join(" | ")}`)
-    this.showPage(this.pages.length - 1)
+    this.lines.finish()
     $(this.root, "[data-dialog]").classList.add("is-asking")
     const box = $(this.root, "[data-choices]")
     const fresh = !box.hasChildNodes()
@@ -2948,9 +2762,16 @@ export class Story {
     box.dataset.kind = faces ? "people" : ""
     this.settle(box, fresh)
     sfx("pop", 0.25)
-    this.tell(options.map((option) => this.fill(option)).join(" / "), t("Välj"))
+    // Whoever skipped ahead to here has not been told what it is about.
+    if (this.rushing && !$(this.root, "[data-dialog]").hidden)
+      this.tellPage(true)
+    this.tell(
+      options.map((option) => this.fill(option)).join(" / "),
+      t("Välj"),
+      true,
+    )
     this.autoplay(() => {
-      this.showPage(this.pages.length - 1)
+      this.lines.finish()
       $(box, `[data-choice="${auto}"]`).click()
     }, 120)
     for (const button of box.querySelectorAll<HTMLElement>("[data-choice]"))
@@ -3004,17 +2825,18 @@ export class Story {
   }
 
   /**
-   * Waits for the player to do something that can only be done in one way. It
-   * is done for them if they skip ahead, but not past someone to look at.
+   * Notes that the player comes to something that can only be done in one way.
+   * It is done for them if they skip ahead, but not past someone to look at.
+   * True if it waits for them.
    */
-  private chored(label: string, act: () => void) {
-    const met = this.seen.meet(`task: ${label}`)
-    if (!met) this.rush(false)
+  private comesTo(label: string) {
+    if (!this.seen.meet(`task: ${label}`)) this.rush(false)
+    return Object.keys(this.observe).some((id) => this.isFresh(id as Speaker))
+  }
+
+  private chored(label: string, waits: boolean, act: () => void) {
     const asked = this.moves.ask("task", label)
-    const looks = Object.keys(this.observe).some((id) =>
-      this.isFresh(id as Speaker),
-    )
-    return looks ? asked : this.glimpsed(asked, GLIMPSE.task, act)
+    return waits ? asked : this.glimpsed(asked, GLIMPSE.task, act)
   }
 
   walk(who: Cast, to: Point, pose: Pose = "stand", flip?: boolean) {
@@ -3028,7 +2850,8 @@ export class Story {
   ) {
     this.closeLine()
     this.taskLabel = label
-    this.setTask(label)
+    const waits = this.comesTo(label)
+    this.setTask(label, "task", waits)
     this.journal.add(`task: ${label}`)
     this.taskSpot = at
     this.scene.setHotspot(at)
@@ -3047,7 +2870,7 @@ export class Story {
         : null
     this.scene.focus(this.taskFocus)
     this.autoplay(() => this.moves.answer("task"), 200)
-    await this.chored(label, () => this.moves.answer("task"))
+    await this.chored(label, waits, () => this.moves.answer("task"))
     this.journal.add("> does the task")
     this.taskSpot = null
     this.taskFocus = null
@@ -3082,7 +2905,7 @@ export class Story {
     this.closeLine()
     this.lesson = lesson
     this.taskLabel = label
-    this.setTask(label, "explore")
+    this.setTask(label, "explore", true)
     this.journal.add(`free look: ${label}`)
     const box = $(this.root, "[data-choices]")
     const fresh = !box.hasChildNodes()
@@ -3129,7 +2952,7 @@ export class Story {
       this.journal.add("> taps the scene, but a choice is open")
       return
     }
-    if (this.moves.asks("tap") || this.typing) {
+    if (this.moves.asks("tap") || this.lines.isTyping) {
       this.next()
       return
     }
@@ -3293,10 +3116,13 @@ export class Story {
     measured = false,
   ) {
     this.closeLine()
+    const waits = measured || this.comesTo("throw water")
     this.setTask(
       measured
         ? "Svep kort för lite vatten, långt för mycket"
         : "Svep uppåt för att kasta på",
+      "task",
+      waits,
     )
     this.journal.add("throw water")
     const box = $(this.root, "[data-choices]")
@@ -3322,9 +3148,7 @@ export class Story {
     // On the way to the bucket already, so that the throw comes at once.
     const ready = this.scene.walk("keeper", SPOT.bucket, "stand", true)
     this.byHand = measured
-    const thrown = await (measured
-      ? this.moves.ask("task", "throw water")
-      : this.chored("throw water", toss))
+    const thrown = await this.chored("throw water", waits, toss)
     const force = Number(thrown) || 1
     this.byHand = false
     this.journal.add(`> throws ${force}`)
@@ -3414,6 +3238,7 @@ export class Story {
     days: Day[] = [],
   ) {
     this.journal.add(`title: ${lines.join(" / ")}`)
+    if (kind !== "cover") this.meet(`title: ${lines.join(" / ")}`)
     const screen = this.openScreen()
     screen.innerHTML =
       kind === "cover"
@@ -3446,7 +3271,6 @@ export class Story {
     button.addEventListener("click", go)
     const rest = kind === "cover" ? this.simmer(screen) : null
     this.autoplay(() => button.click(), 150)
-    if (kind !== "cover") this.meet(`title: ${lines.join(" / ")}`)
     await this.glimpsed(
       this.moves.ask("title", lines.join(" / ")),
       GLIMPSE.title,

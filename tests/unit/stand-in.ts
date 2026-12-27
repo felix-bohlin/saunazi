@@ -20,10 +20,16 @@ import {
   type Standing,
   type Way,
 } from "../../src/facing.ts"
-import type { PlaceId } from "../../src/places.ts"
+import { untilRight, type Discovery, type PlaceId } from "../../src/places.ts"
 import type { Cast, LadlesScene, Point, Pose } from "../../src/scene.ts"
 import type { Telling } from "../../src/stage.ts"
-import type { Answer, Observation, Refuting, Speaker } from "../../src/story.ts"
+import type {
+  Answer,
+  Asking,
+  Observation,
+  Refuting,
+  Speaker,
+} from "../../src/story.ts"
 
 export type SaidLine = Point & {
   /** Whether whoever spoke looked to the left. */
@@ -132,6 +138,8 @@ export class StandIn implements Telling {
   readonly told: Chapter[] = []
   /** What everyone has said, and which way they looked when they did. */
   readonly lines: SaidLine[] = []
+  /** What was learnt of the whereabouts in each chapter that was told. */
+  readonly learnt: Discovery[][] = []
   /** How the night ended, and again after each time the player went back. */
   readonly endings: Ending[] = []
   /** Resolves when the night ends and the player does not go back. */
@@ -222,6 +230,7 @@ export class StandIn implements Telling {
 
   save(chapter: Chapter) {
     this.told.push(chapter)
+    this.learnt.push([])
     if (isCrossroad(chapter)) this.mark(chapter)
   }
 
@@ -292,9 +301,19 @@ export class StandIn implements Telling {
 
   async wherever() {}
 
-  async where(_prompt: string, { answer }: { answer: PlaceId }) {
+  learn(what: Discovery) {
+    this.learnt.at(-1)?.push(what)
+  }
+
+  where<At extends PlaceId>(_prompt: string, { answer, replies }: Asking<At>) {
     const all: PlaceId[] = ["deck", "ladder", "lockers", "sauna", "woodshed"]
-    return this.player.errs() ? all[this.player.choose(all.length)]! : answer
+    return untilRight(
+      answer,
+      replies,
+      async () =>
+        this.player.errs() ? all[this.player.choose(all.length)]! : answer,
+      (text) => this.thought(text),
+    )
   }
 
   async pick<Who>(_prompt: string, among: Who[]) {
@@ -370,7 +389,7 @@ export class StandIn implements Telling {
   siren() {}
   sound() {}
   async stillness() {}
-  async thought() {}
+  async thought(_text?: string) {}
   async ticking() {}
   async title() {}
   async unveil() {}
