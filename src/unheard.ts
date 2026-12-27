@@ -2,6 +2,7 @@ import { bun } from "./art.ts"
 import { FRIDAY } from "./chapters.ts"
 import { forced, elseMarieLocked, voices, type Ending } from "./paths.ts"
 import {
+  lookDown,
   give,
   layCoin,
   plunge,
@@ -207,6 +208,7 @@ export const accident = async (
     clock: "06:30",
     clogs: story.flags.voice ? "swan" : "rack",
     date: FRIDAY,
+    drowned: true,
     keeper: floor(SPOT.ladder.x - 40),
     people: {
       ...(exposed && { agda: floor(SPOT.ladder.x - 23) }),
@@ -220,6 +222,7 @@ export const accident = async (
   scene.setBase({ x: SPOT.ladder.x + 13, y: 122 })
   scene.cast("kling", SPOT.gangway, "stand", true)
   scene.hold("kling", "lamp")
+  await lookDown(ctx, true)
   await story.narrate(
     "En ensam polis kommer över landgången med en cykellykta i handen. Han är illröd om näsan.",
   )

@@ -964,8 +964,12 @@ export const prologue = (ctx: Ctx) => {
         story.gain("printsClogs", true)
         await story.task("Gå till stegen", SPOT.ladder, { ms: 1200 })
         scene.showGlasses(true)
+        scene.showDrowned(true, true)
+        scene.focus({ x: SPOT.ladder.x + 6, y: 160 })
+        story.sound("drip", 0.6)
+        await story.wait(2600)
         await story.narrate(
-          "På isen vid stegen ligger Tommys glasögon, prydligt hopfällda, som om han bara skulle tvätta ansiktet. I skenet från lyktan ser du en vit handduk med guldkant under isen.",
+          "På isen vid stegen ligger Tommys glasögon, prydligt hopfällda, som om han bara skulle tvätta ansiktet. Själv ligger han i vattnet, med ansiktet nedåt.",
         )
         story.gain("glasses", true)
         const call = await story.choose(["Säg hans namn.", "Säg ingenting."])
@@ -987,6 +991,7 @@ export const prologue = (ctx: Ctx) => {
       run: async () => {
         arrange(ctx, {
           clock: "22:10",
+          drowned: true,
           glasses: true,
           keeper: { ...SPOT.ladder, hold: "lantern" },
           onward: true,

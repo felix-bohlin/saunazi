@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url"
 import { pack } from "./art/canvas.ts"
 import { closeups } from "./art/closeups.ts"
 import { deepFrames } from "./art/deep.ts"
+import { drownedFrames } from "./art/drowned.ts"
 import { shoutFrames } from "./art/expressions.ts"
 import { faceSheet } from "./art/faces.ts"
 import { appIcon } from "./art/icon.ts"
@@ -25,6 +26,7 @@ mkdirSync(out, { recursive: true })
 const frames = [
   ...sceneFrames(),
   ...deepFrames(),
+  ...drownedFrames(),
   ...peopleFrames(),
   ...shoutFrames(),
   ...propFrames(),

@@ -33,7 +33,7 @@ const HOURS: readonly Hour[] = [
 ]
 
 /** Minutes since four in the afternoon, when it all begins. */
-const since = (time: string) => {
+export const since = (time: string) => {
   const [hours = 0, minutes = 0] = time.split(":").map(Number)
   return (hours * 60 + minutes - 16 * 60 + 24 * 60) % (24 * 60)
 }
