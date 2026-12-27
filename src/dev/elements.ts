@@ -1,3 +1,5 @@
+import { copyText, fieldToCopy } from "../clipboard.ts"
+
 type Child = Node | string
 
 /** Puts text in as text, since much of it comes from players. */
@@ -27,6 +29,42 @@ export const button = (
     label,
   )
   made.addEventListener("click", () => void act())
+  return made
+}
+
+/** Copies a text, or shows it in `told` to be copied by hand. */
+export const copier = (
+  told: HTMLElement,
+  label: string,
+  text: () => string,
+  done: string,
+  look?: string,
+) => {
+  const made = button(
+    label,
+    async () => {
+      const copied = text()
+      if (!copied) {
+        told.replaceChildren(quiet("There is nothing to copy."))
+        return
+      }
+      const refused = await copyText(copied, made)
+      if (!refused) {
+        told.replaceChildren(quiet(done))
+        return
+      }
+      const { area, selectAll } = fieldToCopy(copied)
+      area.setAttribute("aria-label", "Text to copy")
+      told.replaceChildren(
+        quiet(
+          `It could not be copied (${refused}). Select it here and choose Copy.`,
+        ),
+        area,
+        button("Select all", selectAll),
+      )
+    },
+    look,
+  )
   return made
 }
 

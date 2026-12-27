@@ -1,11 +1,10 @@
 import "opui-css/css/imports.css"
 import "../theme.css"
 import "./dev.css"
-import { copyText } from "../clipboard.ts"
 import { KEPT_DAYS } from "../play-log.ts"
 import type { Report } from "../report-format.ts"
 import { isCounted, leaveOutMaker } from "../stats.ts"
-import { button, choice, el, field, quiet, select } from "./elements.ts"
+import { button, copier, choice, el, field, quiet, select } from "./elements.ts"
 import { listening } from "./listen.ts"
 import { ask, forgetKey, reason, Refused, savedKey, saveKey } from "./server.ts"
 import { tools } from "./tools.ts"
@@ -114,14 +113,12 @@ const open = () => {
   }
 
   const toModel = () => {
-    const told = el("p", { class: "quiet", role: "status" })
-    const copy = button(
+    const told = el("div", { class: "told", role: "status" })
+    const copy = copier(
+      told,
       "Copy for an LLM",
-      async () => {
-        told.textContent = (await copyText(forModel, copy))
-          ? "Copied. Paste it into Claude, and add a question of your own if you like."
-          : "It could not be copied. Use Download instead."
-      },
+      () => forModel,
+      "Copied. Paste it into Claude, and add a question of your own if you like.",
       "ui-filled ui-primary",
     )
     const save = button("Download", () => {
