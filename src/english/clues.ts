@@ -40,9 +40,9 @@ export const CLUES: Record<string, string> = {
   "Agda stickar inte längre. Hon sitter med händerna i knät.":
     "Agda has stopped knitting. She sits with her hands in her lap.",
   "Agda har slutat sticka": "Agda has stopped knitting",
-  "Det var Agda som höll dig kvar i vedboden när Tommy ropade.":
-    "It was Agda who kept you in the woodshed when Tommy shouted.",
-  "Agda höll dig inne": "Agda kept you inside",
+  "Det var Agda som hindrade dig från att gå till Tommy när han ropade.":
+    "It was Agda who stopped you going to Tommy when he shouted.",
+  "Agda hindrade dig": "Agda stopped you",
   "Tommys glasögon immar igen hela tiden. Han torkar av dem var fjärde minut.":
     "Tommy’s glasses keep steaming up. He wipes them every four minutes.",
   "Immiga glasögon": "Steamed-up glasses",

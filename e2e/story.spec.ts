@@ -9,7 +9,7 @@ const saved = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("ladles-save")!) as Run)
 
 /** Taps through lines and titles until the story wants something else. */
-const tapOn = async (page: Page, until: string) => {
+const tapOn = async (page: Page, until: string, timeout = 30_000) => {
   const goal = page.locator(until)
   await expect(async () => {
     if (await goal.isVisible()) return
@@ -23,7 +23,7 @@ const tapOn = async (page: Page, until: string) => {
     else if (await title.isVisible()) await title.click({ timeout: 1000 })
     else await page.locator("[data-panel]").click({ timeout: 1000 })
     await expect(goal).toBeVisible({ timeout: 50 })
-  }).toPass({ intervals: [50], timeout: 30_000 })
+  }).toPass({ intervals: [50], timeout })
 }
 
 /** Goes on with a night that has begun, past what has happened so far. */
@@ -1245,6 +1245,18 @@ test("steam is rubbed away before the story goes on", async ({
   await tapOn(page, ".steam")
   const text = page.locator(".closeup-card p")
   await expect(text).toBeHidden()
+  const size = page.viewportSize()!
+  for (const small of [
+    { height: 320, width: 568 },
+    { height: 568, width: 320 },
+    size,
+  ]) {
+    await page.setViewportSize(small)
+    await expect(page.locator(".steam-wipe button")).toBeInViewport({
+      ratio: 1,
+    })
+    await expect(page.locator(".steam")).toBeInViewport({ ratio: 1 })
+  }
   const before = (await saved(page)).moves
   await page.mouse.move(...(await middle(page, ".steam", 0.05, 0.1)))
   await page.mouse.down()
@@ -1343,9 +1355,11 @@ test("a long line turns pages, and leaves room for the answers", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
+  // On so narrow a screen the conversation up to there is a dozen pages.
+  test.setTimeout(120_000)
   await page.setViewportSize({ height: 560, width: 320 })
   await page.goto("/?from=19:20")
-  await tapOn(page, '[data-choice="1"]')
+  await tapOn(page, '[data-choice="1"]', 60_000)
   const text = page.locator("[data-text]")
   const number = page.locator("[data-page]")
   await expect(number).toHaveText("5/5")
@@ -1871,6 +1885,27 @@ test("the clock is set to when the line was written", async ({
   await expect(hands).toHaveText("21:28")
   await page.getByRole("button", { name: "Det var då" }).click()
   await expect(page.locator("[data-text]")).toContainText("redan klockan 21:28")
+})
+
+test("the clock fits a small phone, and says when it has no more help", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.addInitScript(() =>
+    localStorage.setItem("ladles-text-size", "largest"),
+  )
+  await page.setViewportSize({ height: 568, width: 320 })
+  await page.goto("/?from=ch6")
+  await skipTo(page, ".hands")
+  for (const turn of await page.locator("[data-turn]").all())
+    await expect(turn).toBeInViewport({ ratio: 1 })
+  const think = page.getByRole("button", { name: "Tänk efter" })
+  await expect(async () => {
+    if (await think.isVisible()) await think.click({ timeout: 1000 })
+    await tapOn(page, ".hands")
+    await expect(think).toBeHidden({ timeout: 100 })
+  }).toPass({ intervals: [HELPED_MS] })
+  await expect(page.locator("[data-set]")).toBeVisible()
 })
 
 test("the swan flaps and quacks when he is poked", async ({ page }) => {

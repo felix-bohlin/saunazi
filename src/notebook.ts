@@ -131,8 +131,8 @@ export const ENTRIES = {
     about: "agda",
     chapter: "ch5",
     kind: "deduction",
-    text: "Det var Agda som höll dig kvar i vedboden när Tommy ropade.",
-    title: "Agda höll dig inne",
+    text: "Det var Agda som hindrade dig från att gå till Tommy när han ropade.",
+    title: "Agda hindrade dig",
   },
   tommyCounts: {
     about: "pertti",

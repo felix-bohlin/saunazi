@@ -495,8 +495,8 @@ export const dawn = async (ctx: Ctx) => {
   await story.say(
     "kallfors",
     story.flags.exposed
-      ? "Och ni andra då? Här har vi en finsk spion, en sångerska som har kontakt med Moskva och en man som säljer tips. Ni såg hur det gick för fru Wallin. Vem vill berätta något för badmästarn nu?"
-      : "Och ni andra då? Här har vi en finsk spion, en sångerska som har kontakt med Moskva, en man som säljer tips och en tant som har en ny ålder åt var och en som frågar. Vem av er vill prata med polisen?",
+      ? "Och ni andra då? Här har vi en finsk spion, en sångerska som hjälper honom och en man som säljer tips. Ni såg hur det gick för fru Wallin. Vem vill berätta något för badmästarn nu?"
+      : "Och ni andra då? Här har vi en finsk spion, en sångerska som hjälper honom, en man som säljer tips och en tant som har en ny ålder åt var och en som frågar. Vem av er vill prata med polisen?",
     ["scared", "angry"],
   )
   await story.wait(1000)
