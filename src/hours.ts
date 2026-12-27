@@ -271,12 +271,7 @@ export const ch1 = async (ctx: Ctx) => {
   await story.say("agda", "Det är han alltid, direktörn.", "stern", "kallfors")
   await story.say(
     "kallfors",
-    "Då gick han ut på däcket för att svalka sig.",
-    "calm",
-  )
-  await story.say(
-    "kallfors",
-    "Vid stegen halkade han och gick genom isen.",
+    "Då gick han ut på däcket för att svalka sig, och vid stegen halkade han och gick genom isen.",
     "stern",
   )
   story.bubble("vivi", "Säger ni, ja.")
@@ -320,7 +315,7 @@ export const ch1 = async (ctx: Ctx) => {
   story.learn("someoneWithTommy")
   await story.wherever("Någon stod vid stegen med Tommy.", "ladder")
   await story.thought(
-    "Det fanns två spår till stegen. Den ena gick barfota och hade fyra tår på vänsterfoten. Den andra hade stora träskor och gick både dit och tillbaka.",
+    "Det fanns två spår till stegen. Den ena gick barfota och hade fyra tår på vänsterfoten. Den andra hade stora träskor.",
   )
   await story.who(
     "Vem var det som gick barfota?",
@@ -340,17 +335,6 @@ export const ch1 = async (ctx: Ctx) => {
       why: "Träskorna gick tillbaka från stegen. Det var bara Tommy som inte gjorde det.",
     },
   ])
-  const aloud = await story.choose([
-    "Säg det så att alla hör.",
-    "Viska det till Agda.",
-  ])
-  if (aloud === 1) {
-    await story.say(
-      "agda",
-      "Säg det så att alla hör, lilla vän. Annars är det ingen idé.",
-      ["stern", "warm"],
-    )
-  }
   await story.say(
     "keeper",
     "Någon i träskor gick med honom till stegen,‖ och den personen är kvar här inne.",

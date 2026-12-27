@@ -286,7 +286,8 @@ export const dawn = async (ctx: Ctx) => {
     "Nej, direktörn.‖ Det var ni som gick med Tommy till stegen.",
     ["stern", "angry"],
   )
-  await story.narrate("Alla håller andan. Det knäpper i kaminen.", "everyone")
+  story.sound("log", 0.6)
+  await story.stillness(1400)
   await story.say(
     "kallfors",
     "Jaså. Då får vi ta det från början, och ordentligt den här gången.",

@@ -2189,13 +2189,15 @@ export class Story {
       )
   }
 
-  /** The keeper knows something new. */
-  private async concluded(gives: EntryId, told = ENTRIES[gives].text) {
+  /**
+   * The keeper knows something new. It is not told, since the player has just
+   * said it.
+   */
+  private concluded(gives: EntryId) {
     this.about = ""
     this.setTask("")
     this.gain(gives, true)
     sfx("star", 0.5)
-    await this.thought(told)
   }
 
   /** Has the player point someone out. */
@@ -2207,6 +2209,7 @@ export class Story {
     hint: string,
   ) {
     const lineup = new Lineup(among, answer)
+    let told = false
     if (this.level === 1 && lineup.think()) await this.thought(hint)
     for (;;) {
       this.wonder(prompt)
@@ -2220,7 +2223,10 @@ export class Story {
           step: lineup.step,
         },
       )
-      if (pick === "skip") break
+      if (pick === "skip") {
+        told = true
+        break
+      }
       if (pick === "help") {
         if (lineup.think()) await this.thought(hint)
         continue
@@ -2230,7 +2236,9 @@ export class Story {
       await this.guessed("Nej, det går inte ihop med det jag vet.")
       if (lineup.forgive(this.level)) await this.thought(hint)
     }
-    await this.concluded(gives)
+    this.concluded(gives)
+    // Whoever asked to be told has not said it themselves.
+    if (told) await this.thought(ENTRIES[gives].text)
   }
 
   /** Has the player pick someone. Nobody is a wrong guess. */
@@ -2268,7 +2276,7 @@ export class Story {
       left.splice(left.indexOf(picked), 1)
       await this.guessed(picked.why)
     }
-    await this.concluded(gives)
+    this.concluded(gives)
   }
 
   /**
