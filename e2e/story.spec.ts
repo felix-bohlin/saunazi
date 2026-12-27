@@ -1363,8 +1363,8 @@ test("an old hand who holds up the wrong things loses the dawn", async ({
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.addInitScript(() => localStorage.setItem("ladles-level", "3"))
   await page.goto("/?from=dawn")
-  for (let miss = 0; miss < 3; miss++) {
-    await skipTo(page, '[data-task]:has-text("Vad säger emot honom?")')
+  for (const left of ["●●●", "●●○", "●○○"]) {
+    await skipTo(page, `[data-task]:has-text("${left}")`)
     await page
       .locator(".choices button[data-choice]")
       .filter({ hasNotText: "Kullberg" })
@@ -1372,6 +1372,80 @@ test("an old hand who holds up the wrong things loses the dawn", async ({
       .click()
   }
   await skipTo(page, '[data-text]:has-text("mycket prat och lite bevis")')
+})
+
+test("an old hand can think it over at dawn", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ladles-level", "3"))
+  await page.goto("/?from=dawn")
+  const asked = '[data-task]:has-text("Vad säger emot honom?")'
+  const cards = page.locator('.choices button:not([data-choice="?"])')
+  const think = page.locator(".choices .think")
+  await skipTo(page, asked)
+  for (const each of await page.locator(".choices button").all())
+    await expect(each).toBeInViewport({ ratio: 0.99 })
+  await think.click()
+  await expect(page.locator("[data-text]")).toContainText("Vem mer var i")
+  await skipTo(page, ".choices .think")
+  await think.click()
+  await expect(cards).toHaveCount(2)
+  await think.click()
+  await expect(cards).toHaveText(["Kullberg vid skåpen"])
+  await expect(think).toHaveCount(0)
+  await expect(page.locator("[data-task]")).toContainText("●●●")
+  await cards.click()
+  await expect(page.locator("[data-cutin]")).toContainText("NU LJUGER DU!")
+})
+
+test("the picture of who was where says all it shows", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch4")
+  const told = page.locator("[data-aloud]")
+  const place = (id: string) => page.locator(`[data-place="${id}"]`)
+  await skipTo(page, ".is-where")
+  await expect(place("lockers")).toHaveAttribute(
+    "aria-label",
+    /Kallfors säger sig ha varit här, Kullberg/,
+  )
+  const think = page.locator(".is-where .think")
+  await think.focus()
+  await page.keyboard.press("Enter")
+  await expect(told).toContainText("Hon låg precis under stegen")
+  await expect(think).toBeFocused()
+  await page.keyboard.press("Enter")
+  await expect(told).toContainText("Stegen, det är här")
+  await expect(place("ladder")).toBeFocused()
+  await expect(place("ladder")).toHaveAttribute("aria-label", /det är här$/)
+})
+
+test("going back to the dark does not show who was where", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  test.setTimeout(180_000)
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "ladles-crossroads",
+      JSON.stringify({
+        dark: {
+          book: [],
+          chapter: "prologue",
+          flags: {},
+          name: "Saga",
+          words: 0,
+        },
+      }),
+    ),
+  )
+  await page.goto("/?auto&speed=12&from=dawn")
+  await page.locator('[data-back="dark"]').click({ timeout: 150_000 })
+  await expect(page.locator(".end-card")).toHaveCount(0)
+  await page.locator("[data-apron]").evaluate((each) => {
+    ;(each as HTMLElement).click()
+  })
+  await expect(page.locator("[data-sheet] .sheet-card")).toBeVisible()
+  await expect(page.locator("[data-place]")).toHaveCount(0)
 })
 
 test("whoever guesses wrong all night still gets through it", async ({

@@ -38,7 +38,7 @@ import { Ear, type Faint, type Place } from "./ear.ts"
 import { escape } from "./escape.ts"
 import type { Reel, Shot } from "./film.ts"
 import { buzz } from "./haptics.ts"
-import type { Step } from "./help.ts"
+import { nextStep, type Step } from "./help.ts"
 import { ICONS } from "./icons.ts"
 import {
   chooseLevel,
@@ -227,6 +227,16 @@ const ROWS: Partial<Record<EntryId, string>> = {
 }
 
 /** The first and last minute the hands can be set to, and where they start. */
+
+/** Something said that one of the cards proves wrong. */
+export type Refuting = {
+  /** Those that are left to hold up. */
+  cards: string[]
+  hint: string
+  right: string
+  /** How far the keeper has thought it over. */
+  step?: Step
+}
 
 type Choosing = {
   /** Which one the auto mode takes. */
@@ -1348,7 +1358,8 @@ export class Story {
     // Only a saved night has moves. A crossroads or a test has none.
     this.resumed = saved.moves !== undefined
     this.moves.restore(saved)
-    this.updateCount()
+    // What was known later in the night is not known yet.
+    this.places(null)
     $(this.root, "[data-pertti]").hidden = true
   }
 
@@ -2165,10 +2176,9 @@ export class Story {
   }
 
   /** A question for the player to work out, and how many guesses are left. */
-  private wonder(prompt: string) {
+  private wonder(prompt: string, used = (this.flags.guesses ?? 0) % GUESSES) {
     // What is said of a guess is there to be read.
     this.rush(false)
-    const used = (this.flags.guesses ?? 0) % GUESSES
     this.about = prompt
     this.setTask(prompt, "question")
     if (!counts(this.level)) return
@@ -2297,10 +2307,31 @@ export class Story {
     await this.concluded(gives)
   }
 
-  /** Has the player hold something up against what was just said. */
-  async refute(prompt: string, cards: string[], right: string) {
-    this.wonder(prompt)
-    const pick = await this.choose(cards, { auto: cards.indexOf(right) })
+  /**
+   * Has the player hold something up against what was just said. Where wrong
+   * ones cost, they see how many are left and can think it over.
+   */
+  async refute(prompt: string, lie: Refuting, used: number) {
+    const { hint, right } = lie
+    let pick: number | "help" | "skip"
+    for (;;) {
+      this.wonder(prompt, used)
+      pick = await this.choose(lie.cards, {
+        auto: lie.cards.indexOf(right),
+        ...(this.costly && { lit: used > 0 && !lie.step, step: lie.step }),
+      })
+      if (pick !== "help") break
+      lie.step = nextStep(lie.step)
+      if (lie.step === "hint") await this.thought(hint)
+      else {
+        const others = lie.cards.filter((card) => card !== right)
+        const kept = lie.step === "few" ? others.slice(0, 1) : []
+        lie.cards = lie.cards.filter(
+          (card) => card === right || kept.includes(card),
+        )
+      }
+    }
+    const { cards } = lie
     this.about = ""
     this.setTask("")
     const shown = (typeof pick === "number" && cards[pick]) || right
@@ -2368,8 +2399,13 @@ export class Story {
         "aria-label",
         [
           t(PLACES[id].name),
-          ...people.map(({ who }) => this.calls(who)),
+          ...people.map(({ lies, sure, who }) => {
+            const name = this.calls(who)
+            if (lies) return t("{name} ljuger om att ha varit här", { name })
+            return sure ? name : t("{name} säger sig ha varit här", { name })
+          }),
           ...(id === whereabouts.stranger ? [t("någon till")] : []),
+          ...(picked?.lit === id ? [t("det är här")] : []),
         ].join(", "),
       )
       button.addEventListener("click", () => {
@@ -2407,6 +2443,7 @@ export class Story {
     let pointed: PlaceId | undefined
     if (this.wondered !== prompt) whereabouts.begin()
     this.wondered = prompt
+    let thought = false
     while (!pointed) {
       const help = whereabouts.help(this.level)
       sheet.dataset.picking = "true"
@@ -2433,10 +2470,22 @@ export class Story {
         .querySelector("[data-aside]")
         ?.addEventListener("click", () => this.moves.answer("evidence", ASKS))
       sheet.hidden = false
+      if (help)
+        this.tell(
+          help === "place"
+            ? `${t(PLACES[answer].name)}, ${t("det är här")}`
+            : t(hint),
+        )
+      // The button that was pressed is gone, and the focus with it.
+      if (thought)
+        sheet
+          .querySelector<HTMLElement>("[data-aside], .is-lit[data-place]")
+          ?.focus({ preventScroll: true })
       this.autoplay(() => this.moves.answer("evidence", answer), 150)
       const picked = await this.moves.ask("evidence", prompt)
       this.journal.add(`> points at ${picked}`)
-      if (picked === ASKS) whereabouts.think()
+      thought = picked === ASKS
+      if (thought) whereabouts.think()
       else pointed = picked === SKIPS ? answer : (picked as PlaceId)
     }
     sheet.hidden = true

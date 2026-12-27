@@ -28,7 +28,7 @@ import { accident, empty, swim, unheard } from "./unheard.ts"
 import type { Feelings } from "./feelings.ts"
 import { knownAt } from "./places.ts"
 import type { Cast } from "./scene.ts"
-import type { Remark } from "./story.ts"
+import type { Refuting, Remark } from "./story.ts"
 
 type Lie = {
   /** What the keeper holds against it. */
@@ -36,6 +36,8 @@ type Lie = {
   /** How it goes once he has been caught out. */
   caught: () => Promise<void>
   feeling: Feelings
+  /** What helps the keeper see what is wrong with it. */
+  hint: string
   mutters?: { text: string; who: Cast }
   text: string
 }
@@ -68,6 +70,7 @@ const accuse = async ({ story }: Ctx) => {
         await story.say("kullberg", "Det är sant! Tyvärr!", ["scared", "shy"])
       },
       feeling: "stern",
+      hint: "Vem mer var i omklädningsrummet när det var mörkt?",
       mutters: { text: "Va?", who: "kullberg" },
       text: "Under övningen satt jag i omklädningsrummet, från början till slut.",
     },
@@ -91,6 +94,7 @@ const accuse = async ({ story }: Ctx) => {
         )
       },
       feeling: "smug",
+      hint: "Hur kunde han se vad han skrev klockan 21:45?",
       text: "Klockan 21:45 skrev jag att övningen var genomförd och att allt var i ordning.",
     },
     {
@@ -111,6 +115,7 @@ const accuse = async ({ story }: Ctx) => {
         await story.say("pertti", "Inte här.", "cold")
       },
       feeling: "stern",
+      hint: "Vad hade den som gick med Tommy på fötterna?",
       mutters: { text: "Hm.", who: "pertti" },
       text: "Jag satte inte min fot på däcket under övningen. Mina fötter tål inte kylan.",
     },
@@ -126,6 +131,7 @@ const accuse = async ({ story }: Ctx) => {
         await story.say("vivi", "Till mig.", "sad")
       },
       feeling: "cold",
+      hint: "Vad var det egentligen Tommy skrev varje torsdag?",
       mutters: { text: "Spion?", who: "vivi" },
       text: "Herr Empsson var spion. Varje torsdag smög han omkring med hemliga papper, och alla förstår väl varför.",
     },
@@ -148,6 +154,7 @@ const accuse = async ({ story }: Ctx) => {
         ])
       },
       feeling: "stern",
+      hint: "Vem får ett så rakt ärr av att åka kälke?",
       text: "Jag är en svensk affärsman. Ärret fick jag i en kälkolycka i Falun 1911.",
     },
   ]
@@ -156,17 +163,16 @@ const accuse = async ({ story }: Ctx) => {
   let misses = 0
   for (const [
     stakes,
-    { card, caught, feeling, mutters, text },
+    { card, caught, feeling, hint, mutters, text },
   ] of lies.entries()) {
     story.music("trial", Math.min(3, stakes))
     if (mutters) story.bubble(mutters.who, mutters.text)
     await story.say("kallfors", text, feeling)
-    const wrong = new Set<string>()
+    const lie: Refuting = { cards: [...cards], hint, right: card }
     for (;;) {
-      const left = cards.filter((each) => !wrong.has(each))
-      const shown = await story.refute("Vad säger emot honom?", left, card)
+      const shown = await story.refute("Vad säger emot honom?", lie, misses)
       if (shown === card) break
-      wrong.add(shown)
+      lie.cards = lie.cards.filter((each) => each !== shown)
       const [scoff, how] = SCOFFS[Math.min(misses, SCOFFS.length - 1)]!
       misses++
       await story.say("kallfors", scoff, how)
@@ -645,8 +651,8 @@ export const epilogue = async (ctx: Ctx) => {
       ["warm", "sad"],
     )
     await story.narrate(
-      "Efter den natten tänds aldrig den blå lampan igen.",
-      "everyone",
+      "Agda vänder sig mot fönstret och tittar ut över isen. Hon säger inget mer.",
+      "agda",
     )
   }
   scene.hold("kling", "pad")

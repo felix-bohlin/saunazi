@@ -1035,8 +1035,8 @@ export const STORY: Record<string, string> = {
     "Kling writes for a long time. Agda looks at you.",
   "Du gjorde nog rätt, lilla vän. Men bra blev det inte.":
     "I expect you did the right thing, dear. But no good came of it.",
-  "Efter den natten tänds aldrig den blå lampan igen.":
-    "After that night the blue lamp is never lit again.",
+  "Agda vänder sig mot fönstret och tittar ut över isen. Hon säger inget mer.":
+    "Agda turns to the window and looks out over the ice. She says nothing more.",
   "Och badmästarn själv? Var höll ni hus under övningen?":
     "And you, keeper? Where were you during the drill?",
   "Berätta om kronan": "Tell him about the krona",
@@ -1498,6 +1498,16 @@ export const STORY: Record<string, string> = {
   "Tommys dikter": "Tommy’s poems",
   Fäktningen: "The fencing",
   "Vad säger emot honom?": "What proves him wrong?",
+  "Vem mer var i omklädningsrummet när det var mörkt?":
+    "Who else was in the changing room while it was dark?",
+  "Hur kunde han se vad han skrev klockan 21:45?":
+    "How could he see what he was writing at 21:45?",
+  "Vad hade den som gick med Tommy på fötterna?":
+    "What did the person who walked with Tommy have on their feet?",
+  "Vad var det egentligen Tommy skrev varje torsdag?":
+    "What was Tommy really writing every Thursday?",
+  "Vem får ett så rakt ärr av att åka kälke?":
+    "Who gets a scar that straight from sledging?",
   "Vilken plats stämmer inte med det direktören säger?":
     "Which place doesn’t fit what the Director says?",
   "Hur många gick till stegen, och hur många kom tillbaka?":

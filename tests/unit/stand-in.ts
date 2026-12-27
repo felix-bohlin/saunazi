@@ -23,7 +23,7 @@ import {
 import type { PlaceId } from "../../src/places.ts"
 import type { Cast, LadlesScene, Point, Pose } from "../../src/scene.ts"
 import type { Telling } from "../../src/stage.ts"
-import type { Answer, Observation, Speaker } from "../../src/story.ts"
+import type { Answer, Observation, Refuting, Speaker } from "../../src/story.ts"
 
 export type SaidLine = Point & {
   /** Whether whoever spoke looked to the left. */
@@ -272,7 +272,7 @@ export class StandIn implements Telling {
     this.gain(gives)
   }
 
-  async refute(_prompt: string, cards: string[], right: string) {
+  async refute(_prompt: string, { cards, right }: Refuting) {
     if (!cards.includes(right)) throw new Error(`${right} is not an option`)
     return this.player.errs() ? cards[this.player.choose(cards.length)]! : right
   }
