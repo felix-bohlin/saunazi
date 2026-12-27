@@ -1229,18 +1229,18 @@ export const STORY: Record<string, string> = {
     "He’s the one who walked Tommy to the ladder, Constable. He has confessed in two languages.",
   "Kling sätter handbojor på Kallfors, men han sitter fortfarande fast. Det krävs en hink varmt vatten och en god stund innan han kommer loss.":
     "Kling puts handcuffs on Kallfors, but he is still stuck. It takes a bucket of hot water and quite some time to get him loose.",
-  "På måndagen hämtar legationen honom med bil, och redan samma kväll sitter han på ett tåg söderut. Men i polisens papper står hans namn, och bredvid det står det ”mord”.":
-    "On Monday the legation collects him by car, and that same evening he is on a train heading south. But his name is in the police files, and next to it is the word “murder”.",
+  "Legationen får väl hem honom på måndag. Men i mina papper står hans namn, och bredvid det skriver jag ”mord”.":
+    "I expect the legation will have him home on Monday. But his name is in my report, and next to it I’m writing “murder”.",
   "Vi har en båt som ändå ska över i kväll, konstapeln. Han kan få åka med.":
     "We have a boat going across tonight anyway, Constable. He can come along.",
   "Det där hörde jag inte. Jag har väl frusit om öronen.":
     "I didn’t hear that. My ears must be frozen.",
-  "Direktör Kallfors lämnar pontonen i en roddbåt, insvept i en filt. Vid årorna sitter en ung kvinna i grön jacka. Ingen i Stockholm ser honom igen.":
-    "Director Kallfors leaves the pontoon in a rowing boat, wrapped in a blanket. At the oars sits a young woman in a green jacket. Nobody in Stockholm sees him again.",
+  "Kallfors får en filt om axlarna så länge. Båten går inte förrän det blir mörkt, men han sitter ju ändå fast.":
+    "Kallfors gets a blanket round his shoulders in the meantime. The boat doesn’t leave until dark, but then he’s stuck there anyway.",
   "Jag känner några herrar som gärna vill prata med en tysk överste. Det kan nog ta ett tag.":
     "I know some gentlemen who would love to talk to a German colonel. It may take a while.",
-  "En svart bil väntar vid Hornstull. Direktör Kallfors får skjuts till en adress på Östermalm. Där pratar han länge, på ett språk som han inte trodde att han kunde.":
-    "A black car is waiting at Hornstull. Director Kallfors is given a lift to an address in Östermalm. There he talks for a long time, in a language he didn’t think he knew.",
+  "En svart bil väntar redan vid Hornstull. Den åker till Östermalm så fort Kallfors har tinat loss.":
+    "A black car is already waiting at Hornstull. It leaves for Östermalm as soon as Kallfors has thawed out.",
   "Och damen där borta, såg hon något?":
     "And the lady over there, did she see anything?",
   "Det ligger en stickning på laven. Var det inte en dam till här?":
@@ -1289,11 +1289,16 @@ export const STORY: Record<string, string> = {
   "De går i land utan att vända sig om. Du kan fortfarande koden utantill, men du har ingen att prata med.":
     "They go ashore without looking back. You still know the code by heart, but you have nobody to talk to.",
   "Torsdagen den 2 december 1943": "Thursday 2 December 1943",
+  "En vecka efter mordet": "A week after the murder",
+  Mordet: "The murder",
+  "Dagen efter": "The day after",
+  "Tre dagar senare": "Three days later",
+  "En vecka senare": "A week later",
   "Tryck för att fortsätta": "Tap to continue",
   "Kaminen tar sig, som den alltid gör. Allt annat är annorlunda.":
     "The fire catches, as it always does. Everything else is different.",
-  "Kallfors satt på ett tåg söderut redan på måndagskvällen. Men hans namn finns kvar hos polisen.":
-    "By Monday evening Kallfors was on a train heading south. But the police still have his name.",
+  "Tre dagar senare satt Kallfors på ett tåg söderut. Men hans namn finns kvar hos polisen.":
+    "Three days later Kallfors was on a train heading south. But the police still have his name.",
   "Kallfors lämnade pontonen i en roddbåt. Ingen i Stockholm såg honom igen.":
     "Kallfors left the pontoon in a rowing boat. Nobody in Stockholm saw him again.",
   "Kallfors pratade länge på Östermalm, på ett språk som han inte trodde att han kunde.":
@@ -1306,8 +1311,8 @@ export const STORY: Record<string, string> = {
     "Pertti puts the bun in your hand and looks at it for a long time.",
   "~{name}.": "~{name}.",
   "”Tre skopor, inte fler.”": "“Three ladles, no more.”",
-  "Vissa torsdagar tänds fortfarande Agdas blå lampa. Då tittar du åt ett annat håll.":
-    "Some Thursdays Agda’s blue lamp is still lit. Then you look the other way.",
+  "Ibland tänds Agdas blå lampa fortfarande. Då tittar du åt ett annat håll.":
+    "Agda’s blue lamp still comes on sometimes. When it does, you look the other way.",
   "Agda och Else-Marie kom över, men Agda kom aldrig tillbaka. Du lämnade ut den ena och förlorade båda.":
     "Agda and Else-Marie made it across, but Agda never came back. You gave one of them away and lost them both.",
   "Det går inga båtar längre. Agda stickar fortfarande, men halsduken blir aldrig klar.":
@@ -1418,8 +1423,7 @@ export const STORY: Record<string, string> = {
     "Agda made it across the bay, but on this side her blue lamp is never lit again.",
   "Ibland hänger Agda något på dörren, men hon stannar aldrig.":
     "Sometimes Agda hangs something on the door, but she never stays.",
-  "Agda har slutat komma på torsdagarna.":
-    "Agda has stopped coming on Thursdays.",
+  "Agda har slutat komma till bastun.": "Agda has stopped coming to the sauna.",
   "Du genomskådade Kallfors, men du gjorde precis som han.":
     "You saw through Kallfors, but you did just what he did.",
   "Konstapel Kling från Söderpolisen. I telefon sa de att det var en olycka.":
@@ -1612,38 +1616,25 @@ export const STORY: Record<string, string> = {
     "Stop following me. Or I’ll see to it that you stop, and you won’t enjoy that.",
   "Handen tvekar. Långt, kort, långt, långt.":
     "The hand hesitates. Long, short, long, long.",
-  "Torsdag igen": "Thursday again",
-  "Torsdag, tjugo i tio": "Thursday, twenty to ten",
-  "En torsdag i december": "A Thursday in December",
-  "Fredag kväll, ute på fjärden": "Friday evening, out on the bay",
-  "Torsdag kväll, och varmt i bastun":
-    "Thursday evening, and the sauna is warm",
-  "Torsdag, vid Agdas låda": "Thursday, by Agda’s crate",
+  "Senare samma kväll, på laven": "Later that evening, on the bench",
+  "Senare samma kväll, ute på däcket": "Later that evening, out on the deck",
+  "Samma kväll, ute på fjärden": "That same evening, out on the bay",
+  "Senare samma kväll, vid Agdas låda": "Later that evening, by Agda’s crate",
   "Allt är i sin ordning.": "Everything is in order.",
-  "Torsdag, vid loggboken": "Thursday, by the logbook",
-  "Fredag, hos Söderpolisen": "Friday, at the Söder Police",
+  "Senare samma kväll, vid loggboken": "Later that evening, by the logbook",
+  "Senare samma dag, hos Söderpolisen": "Later that day, at the Söder Police",
   "Olycka.": "Accident.",
   "Mord.": "Murder.",
   "Badmästare:": "Keeper:",
-  "Fredag, klockan sex": "Friday, six o’clock",
-  "Fredag morgon, ute på isen": "Friday morning, out on the ice",
-  "Torsdag kväll, vid hinken": "Thursday evening, by the bucket",
+  "Samma morgon, ute på isen": "That same morning, out on the ice",
   "Da.": "Da.",
   "Da, da.": "Da, da.",
-  "Sent på natten, Östermalm": "Late at night, Östermalm",
-  "Torsdag, vid bastudörren": "Thursday, by the sauna door",
+  "Samma kväll, på Östermalm": "That same evening, in Östermalm",
   "Intygas:": "Certified:",
-  "Fredag morgon, vid landgången": "Friday morning, by the gangway",
-  "Torsdag, klockan elva": "Thursday, eleven o’clock",
-  "Fredag morgon, ute på fjärden": "Friday morning, out on the bay",
-  "Torsdag kväll, tre skopor": "Thursday evening, three ladles",
-  "Det är hon som är Eisvogel.": "She is Eisvogel.",
-  "Klockan tre, vid stegen": "Three o’clock, by the ladder",
+  "Samma morgon, vid landgången": "That same morning, by the gangway",
   "Kallfors, Sten": "Kallfors, Sten",
   Mord: "Murder",
-  "Måndag kväll, Centralen": "Monday evening, Central Station",
-  "Lite tidigare, i mörkret": "A little earlier, in the dark",
-  "En tidigare torsdag, vid skåpen": "An earlier Thursday, by the lockers",
+  "Tre dagar senare, på Centralen": "Three days later, at Central Station",
 
   // namesake.ts
   "Det är mitt namn. Men det är någon annans också.":

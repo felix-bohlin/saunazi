@@ -1414,18 +1414,6 @@ export class LadlesScene extends Phaser.Scene {
     if (this.ride) Object.assign(this.ride, { left: dx, speed: 0, top })
   }
 
-  /** Has someone swim, or be carried, by `dx`. */
-  glide(id: Cast, dx: number, top: number) {
-    this.ride = {
-      aboard: [id],
-      images: [],
-      left: dx,
-      oar: null,
-      speed: 0,
-      top,
-    }
-  }
-
   private moveRide(dt: number) {
     const { ride } = this
     if (!ride?.left) return
@@ -1540,13 +1528,6 @@ export class LadlesScene extends Phaser.Scene {
     this.drift = lessMotion() ? null : { from, s: seconds, t: 0, to }
     this.setBase(from)
     this.snapCamera()
-  }
-
-  /** Lets someone who is only remembered fade away. */
-  vanish(id: Cast, ms = 1200) {
-    const image = this.actors.get(id)?.image
-    if (image && !this.frozen)
-      this.tweens.add({ alpha: 0, duration: ms, targets: image })
   }
 
   hiss() {
