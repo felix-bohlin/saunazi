@@ -1,6 +1,6 @@
 import { introduced, remark } from "./namesake.ts"
 import { bun } from "./art.ts"
-import { FRIDAY, NEXT_THURSDAY } from "./chapters.ts"
+import { FRIDAY } from "./chapters.ts"
 import {
   BENCH,
   ending,
@@ -12,7 +12,7 @@ import {
 } from "./paths.ts"
 import { cuff, give, menace, slip, thaw } from "./moments.ts"
 import { SPOT } from "./scenery.ts"
-import { finish, type Outcome } from "./shots.ts"
+import { aWeekPasses, finish, type Outcome } from "./shots.ts"
 import {
   comeIn,
   after,
@@ -734,8 +734,11 @@ export const epilogue = async (ctx: Ctx) => {
       "Kling sätter handbojor på Kallfors, men han sitter fortfarande fast. Det krävs en hink varmt vatten och en god stund innan han kommer loss.",
     )
     await loose
-    await story.narrate(
-      "På måndagen hämtar legationen honom med bil, och redan samma kväll sitter han på ett tåg söderut. Men i polisens papper står hans namn, och bredvid det står det ”mord”.",
+    scene.hold("kling", "pad")
+    await story.say(
+      "kling",
+      "Legationen får väl hem honom på måndag. Men i mina papper står hans namn, och bredvid det skriver jag ”mord”.",
+      ["tired", "stern"],
     )
   }
   if (fate === 1) {
@@ -749,9 +752,10 @@ export const epilogue = async (ctx: Ctx) => {
       "Det där hörde jag inte. Jag har väl frusit om öronen.",
       "sly",
     )
+    scene.dress("kallfors", "blanket")
     await story.narrate(
-      "Direktör Kallfors lämnar pontonen i en roddbåt, insvept i en filt. Vid årorna sitter en ung kvinna i grön jacka. Ingen i Stockholm ser honom igen.",
-      "everyone",
+      "Kallfors får en filt om axlarna så länge. Båten går inte förrän det blir mörkt, men han sitter ju ändå fast.",
+      "kallfors",
     )
   }
   if (fate === 2) {
@@ -761,7 +765,7 @@ export const epilogue = async (ctx: Ctx) => {
       ["sly", "cold"],
     )
     await story.narrate(
-      "En svart bil väntar vid Hornstull. Direktör Kallfors får skjuts till en adress på Östermalm. Där pratar han länge, på ett språk som han inte trodde att han kunde.",
+      "En svart bil väntar redan vid Hornstull. Den åker till Östermalm så fort Kallfors har tinat loss.",
       "everyone",
     )
   }
@@ -869,28 +873,10 @@ export const epilogue = async (ctx: Ctx) => {
       "everyone",
     )
   }
-  story.dark("black")
-  await story.title(
-    ["Torsdagen den 2 december 1943", "16:00"],
-    "Tryck för att fortsätta",
-    "chapter",
-  )
-  stage(ctx, {
-    clock: "16:00",
-    date: NEXT_THURSDAY,
-    fire: false,
-    keeper: SPOT.woodshed,
-  })
-  await story.task("Tänd kaminen", SPOT.stove, { act: "light" })
-  story.sound("ignite")
-  scene.lightFire()
-  await story.narrate(
-    "Kaminen tar sig, som den alltid gör. Allt annat är annorlunda.",
-  )
   const kept = agdaHere && agda === 0
   const fates: Outcome[] = [
     {
-      line: "Kallfors satt på ett tåg söderut redan på måndagskvällen. Men hans namn finns kvar hos polisen.",
+      line: "Tre dagar senare satt Kallfors på ett tåg söderut. Men hans namn finns kvar hos polisen.",
       shot: "train",
     },
     {
@@ -908,8 +894,48 @@ export const epilogue = async (ctx: Ctx) => {
     confessed: self === 0,
     taker: (["police", "agda", "vivi"] as const)[fate] ?? "police",
   }
+  const all: (Outcome | false)[] = [
+    taken,
+    kept
+      ? {
+          line: "Ibland tänds Agdas blå lampa fortfarande. Då tittar du åt ett annat håll.",
+          shot: "blueLamp",
+        }
+      : !agdaHere
+        ? {
+            line: "Agda och Else-Marie kom över, men Agda kom aldrig tillbaka. Du lämnade ut den ena och förlorade båda.",
+            shot: "overTheIce",
+          }
+        : {
+            line: "Det går inga båtar längre. Agda stickar fortfarande, men halsduken blir aldrig klar.",
+          },
+    !standing(story.flags).kullberg && {
+      line: "Kullberg ställde aldrig upp för dig. När det gällde ville han hellre komma hem.",
+      shot: "silentKullberg",
+    },
+    onRecord(self === 0),
+    kept
+      ? { line: "Agda kom med bullen och sa ditt namn.", shot: "bunFromAgda" }
+      : {
+          line: "Pertti kom med bullen. Han sa bara ett ord, och det var ditt namn.",
+          shot: "bunFromPertti",
+        },
+  ]
+  const outcomes = all.filter((each) => each !== false)
+  await aWeekPasses(
+    ctx,
+    // That ending has lines of its own, and shares only these scenes.
+    result === "empty" ? [taken, onRecord(self === 0)] : outcomes,
+  )
+  await story.task("Tänd kaminen", SPOT.stove, { act: "light" })
+  story.sound("ignite")
+  scene.lightFire()
+  await story.narrate(
+    "Kaminen tar sig, som den alltid gör. Allt annat är annorlunda.",
+  )
   if (result === "empty") return empty(ctx, taken, decided)
   await aWeekLater(ctx, decided)
+  story.clock("19:00")
   const who = kept ? "agda" : "pertti"
   await comeIn(ctx, who, floor(SPOT.bucket.x + 18), "bun")
   await story.closeup(
@@ -944,37 +970,5 @@ export const epilogue = async (ctx: Ctx) => {
   await story.say("keeper", "Tre skopor, inte fler.", "sad")
   await story.throwWater()
   await story.wait(1400)
-  const outcomes: (Outcome | false)[] = [
-    taken,
-    kept
-      ? {
-          line: "Vissa torsdagar tänds fortfarande Agdas blå lampa. Då tittar du åt ett annat håll.",
-          shot: "blueLamp",
-        }
-      : !agdaHere
-        ? {
-            line: "Agda och Else-Marie kom över, men Agda kom aldrig tillbaka. Du lämnade ut den ena och förlorade båda.",
-            shot: "overTheIce",
-          }
-        : {
-            line: "Det går inga båtar längre. Agda stickar fortfarande, men halsduken blir aldrig klar.",
-            shot: "knitting",
-          },
-    !standing(story.flags).kullberg && {
-      line: "Kullberg ställde aldrig upp för dig. När det gällde ville han hellre komma hem.",
-      shot: "silentKullberg",
-    },
-    onRecord(self === 0),
-    kept
-      ? { line: "Agda kom med bullen och sa ditt namn.", shot: "bunFromAgda" }
-      : {
-          line: "Pertti kom med bullen. Han sa bara ett ord, och det var ditt namn.",
-          shot: "bunFromPertti",
-        },
-  ]
-  return finish(
-    ctx,
-    result,
-    outcomes.filter((each) => each !== false),
-  )
+  return finish(ctx, result, outcomes)
 }

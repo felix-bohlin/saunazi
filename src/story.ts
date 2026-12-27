@@ -4339,10 +4339,7 @@ export class Story {
   }
 
   /** Plays one scene. True if the player wants to go past the rest. */
-  private async show(
-    { past = false, run, set, slug }: Shot,
-    film: HTMLElement,
-  ) {
+  private async show({ run, set, slug }: Shot, film: HTMLElement) {
     this.journal.add(`film: ${slug}`)
     const showing = { ended: false }
     const paper = $(film, "[data-paper]")
@@ -4355,19 +4352,7 @@ export class Story {
         })
       })
     const wait = (ms: number) => live(this.wait(ms))
-    const titled = (text: string) => {
-      $(film, "[data-slug]").textContent = this.fill(text)
-      this.tell(this.fill(text))
-    }
     const reel: Reel = {
-      cut: async (change, next) => {
-        film.classList.add("is-cut")
-        await wait(FILM_CUT)
-        this.clearBubbles()
-        change()
-        titled(next)
-        film.classList.remove("is-cut")
-      },
       paper: async (lines) => {
         paper.innerHTML = "<p></p>".repeat(lines.length)
         paper.hidden = false
@@ -4399,9 +4384,9 @@ export class Story {
     this.scene.setSnow(false)
     set()
     this.scene.snapCamera()
-    film.dataset.past = `${past}`
     paper.hidden = true
-    titled(slug)
+    $(film, "[data-slug]").textContent = this.fill(slug)
+    this.tell(this.fill(slug))
     this.showing = showing
     const tapped = this.moves.ask("tap", `film: ${slug}`)
     film.classList.remove("is-cut")

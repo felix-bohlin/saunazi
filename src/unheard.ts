@@ -1,9 +1,9 @@
 import { bun } from "./art.ts"
-import { FRIDAY, NEXT_THURSDAY } from "./chapters.ts"
+import { FRIDAY } from "./chapters.ts"
 import { forced, elseMarieLocked, voices, type Ending } from "./paths.ts"
 import { give, layCoin, plunge, sinkHat, throwLadle } from "./moments.ts"
 import { SPOT } from "./scenery.ts"
-import { finish, type Outcome } from "./shots.ts"
+import { aWeekPasses, finish, type Outcome } from "./shots.ts"
 import { after, comeIn, floor, goOut, stage, type Ctx } from "./stage.ts"
 import { onRecord, secretKrona, wordOfKallfors, type Dawn } from "./thursday.ts"
 
@@ -183,20 +183,17 @@ export const empty = async (
     fate,
     {
       line: "Vivi och Pertti vittnade som de hade lovat, men de har inte varit här sedan dess.",
-      shot: "emptyBench",
     },
     story.flags.exposed
       ? {
           line: "Agda kom över fjärden, men på den här sidan tänds hennes blå lampa aldrig mer.",
-          shot: "swam",
         }
       : kept
         ? {
             line: "Ibland hänger Agda något på dörren, men hon stannar aldrig.",
-            shot: "scarfOnDoor",
           }
         : {
-            line: "Agda har slutat komma på torsdagarna.",
+            line: "Agda har slutat komma till bastun.",
             shot: "emptyCrate",
           },
     onRecord(confessed),
@@ -282,18 +279,30 @@ export const accident = async (
     await story.say("keeper", "Det var en olycka.", "sad")
     await story.thought("Allt i sin ordning. Nu låter jag precis som han.")
   }
-  story.dark("black")
-  await story.title(
-    ["Torsdagen den 2 december 1943", "16:00"],
-    "Tryck för att fortsätta",
-    "chapter",
-  )
-  stage(ctx, {
-    clock: "16:00",
-    date: NEXT_THURSDAY,
-    fire: false,
-    keeper: SPOT.woodshed,
-  })
+  const agda: Outcome = exposed
+    ? {
+        line: "Agda kom över. På den här sidan tänds aldrig hennes blå lampa mer.",
+      }
+    : elseMarieLocked(story.flags)
+      ? {
+          line: "Agda ljög för att få ut Else-Marie, och båda två kom över.",
+          shot: "overTheIce",
+        }
+      : {
+          line: "Agda har slutat komma till bastun.",
+          shot: "emptyCrate",
+        }
+  const record: Outcome =
+    self === 0
+      ? {
+          line: "I polisens papper står ordet mord en enda gång, skrivet med bläck. Det var du som sa det.",
+          shot: "murderInInk",
+        }
+      : {
+          line: "I polisens papper står det att det var en olycka. Du har skrivit under.",
+          shot: "signed",
+        }
+  await aWeekPasses(ctx, [agda, record])
   await story.task("Tänd kaminen", SPOT.stove, { act: "light" })
   story.sound("ignite")
   scene.lightFire()
@@ -304,6 +313,7 @@ export const accident = async (
     bun(story.name),
     "Du lägger bullen i papperet från skåp 7, det med ditt namn i den där fina handstilen. Nu är det ingen annan som kallar dig vid namn.",
   )
+  story.clock("19:00")
   story.sound("click", 0.4)
   await comeIn(ctx, "kallfors", floor(SPOT.bucket.x + 22))
   if (self === 0) {
@@ -350,48 +360,23 @@ export const accident = async (
       line: "Kallfors är fortfarande ordförande i Hornstulls Badsällskap, och loggboken är i sin ordning.",
       shot: "inOrder",
     },
-    exposed
-      ? {
-          line: "Agda kom över. På den här sidan tänds aldrig hennes blå lampa mer.",
-          shot: "swam",
-        }
-      : elseMarieLocked(story.flags)
-        ? {
-            line: "Agda ljög för att få ut Else-Marie, och båda två kom över.",
-            shot: "overTheIce",
-          }
-        : {
-            line: "Agda har slutat komma på torsdagarna.",
-            shot: "emptyCrate",
-          },
+    agda,
     exposed
       ? {
           line: "Du sa sanningen till fel person. Efter det var det för få som litade på dig.",
-          shot: "told",
         }
       : {
           line: story.flags.lost
             ? "Du hade rätt i allt, men du kunde inte visa det."
             : "Du hade rätt i allt, men det saknades en röst.",
-          shot: "oneVoiceShort",
         },
-    self === 0
-      ? {
-          line: "I polisens papper står ordet mord en enda gång, skrivet med bläck. Det var du som sa det.",
-          shot: "murderInInk",
-        }
-      : {
-          line: "I polisens papper står det att det var en olycka. Du har skrivit under.",
-          shot: "signed",
-        },
+    record,
     answer === 0
       ? {
           line: "Någon har sagt nej till direktören. Hela Söder pratar om det.",
-          shot: "saidNo",
         }
       : {
           line: "Tommys regel gäller fortfarande. Direktören har aldrig klarat den tredje skopan.",
-          shot: "thirdLadle",
         },
   ])
 }

@@ -353,7 +353,6 @@ export class StandIn implements Telling {
 
   async film(shots: Shot[]) {
     const reel: Reel = {
-      cut: async (change) => change(),
       paper: async () => {},
       say: async () => {},
       wait: async () => {},
