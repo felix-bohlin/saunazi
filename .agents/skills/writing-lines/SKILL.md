@@ -27,7 +27,7 @@ All of these were in the game.
 
 | Was                                         | Is                                      | Why                                                    |
 | ------------------------------------------- | --------------------------------------- | ------------------------------------------------------ |
-| Kullberg ställde sig aldrig upp för dig.    | Kullberg ställde aldrig upp för dig.    | "Stood up for". With _sig_ he gets to his feet.        |
+| Bullberg ställde sig aldrig upp för dig.    | Bullberg ställde aldrig upp för dig.    | "Stood up for". With _sig_ he gets to his feet.        |
 | Jag hade rätt om alltihop.                  | Jag hade rätt i alltihop.               | "Right about". You have _rätt i_ something.            |
 | Du hade rätt om Kallfors.                   | Du genomskådade Kallfors.               | _Rätt i_ does not work with a person, so use the verb. |
 | Det är vad jag heter också.                 | Det heter jag också.                    | "That's what I'm called".                              |

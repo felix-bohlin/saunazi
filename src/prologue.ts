@@ -83,7 +83,7 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
     },
     {
       id: "kullbergSun",
-      text: "Herr Kullberg är solbränd, trots att det är november och han bor i Stockholm.",
+      text: "Herr Bullberg är solbränd, trots att det är november och han bor i Stockholm.",
     },
   ],
   pertti: [
@@ -441,7 +441,7 @@ export const prologue = (ctx: Ctx) => {
         )
         // The first time the player hears who they are, so each is in view.
         await story.narrate(
-          "Nu är alla på plats. I bastun pratar herr Kullberg på, fast ingen svarar honom.",
+          "Nu är alla på plats. I bastun pratar herr Bullberg på, fast ingen svarar honom.",
           "kullberg",
         )
         await story.narrate("Pertti Mäkelä tiger, som han brukar.", "pertti")
@@ -1021,7 +1021,7 @@ export const prologue = (ctx: Ctx) => {
         )
         const take = await story.choose([
           "Ta emot pengarna.",
-          "Nyckelskåpet ska vara låst, herr Kullberg.",
+          "Nyckelskåpet ska vara låst, herr Bullberg.",
         ])
         if (take === 1) {
           await story.say(
@@ -1113,7 +1113,7 @@ export const prologue = (ctx: Ctx) => {
               kallfors:
                 "Kallfors går alltid i träskor på däcket. Det här är spår av bara fötter.",
               kullberg:
-                "Kullberg går i träskor som är för stora för honom. Det här är spår av bara fötter.",
+                "Bullberg går i träskor som är för stora för honom. Det här är spår av bara fötter.",
               pertti:
                 "Pertti går barfota, men han har stora fötter. De här spåren är mindre än din hand.",
               tommy: "Tommy har bara nio tår. Här syns alla tio.",

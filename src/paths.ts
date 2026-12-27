@@ -61,7 +61,7 @@ export type Crossroad = (typeof CROSSROADS)[number]
 export const isCrossroad = (value: string): value is Crossroad =>
   CROSSROADS.includes(value as Crossroad)
 
-/** So much doubt that Kullberg no longer stands with the keeper. */
+/** So much doubt that Bullberg no longer stands with the keeper. */
 const DOUBTED = 2
 
 const doubt = (flags: Flags) => flags.doubt ?? 0
@@ -170,25 +170,25 @@ const kullbergsSide = (flags: Flags): Omit<Side, "who"> => {
   if (left <= 0)
     return {
       leaning: "silent",
-      title: "Kullberg är inte på min sida",
-      why: "Kullberg tror inte att jag vet vad jag gör. Han tänker tiga när polisen kommer.",
+      title: "Bullberg är inte på min sida",
+      why: "Bullberg tror inte att jag vet vad jag gör. Han tänker tiga när polisen kommer.",
     }
   if (left === 1 && !decided(flags))
     return {
       leaning: "unsure",
-      title: "Kullberg tvekar",
-      why: "Kullberg tvekar. Tappar jag bort mig en enda gång till tänker han tiga.",
+      title: "Bullberg tvekar",
+      why: "Bullberg tvekar. Tappar jag bort mig en enda gång till tänker han tiga.",
     }
   return doubt(flags) > 0
     ? {
         leaning: "with",
-        title: "Kullberg är inte helt säker på mig",
-        why: "Kullberg har börjat titta bort när jag pratar, men än lyssnar han.",
+        title: "Bullberg är inte helt säker på mig",
+        why: "Bullberg har börjat titta bort när jag pratar, men än lyssnar han.",
       }
     : {
         leaning: "with",
-        title: "Kullberg är på min sida",
-        why: "Kullberg lyssnar på mig. Han vill att någon annan ska reda ut det här.",
+        title: "Bullberg är på min sida",
+        why: "Bullberg lyssnar på mig. Han vill att någon annan ska reda ut det här.",
       }
 }
 

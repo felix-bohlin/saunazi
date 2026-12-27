@@ -13,7 +13,7 @@ export type Moment = {
   /** What was heard, or what the keeper did. */
   id: EntryId
   /**
-   * How much has to be known: 1 once Kullberg has told, 2 once Agda is found
+   * How much has to be known: 1 once Bullberg has told, 2 once Agda is found
    * out, and 3 before dawn.
    */
   part: Part

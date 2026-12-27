@@ -145,6 +145,8 @@ export const updated = (run: Run): Run => ({
 
 /** What has been reworded where the answer matters, with the latest first. */
 const REWORDED: [now: string, before: string][] = [
+  // Only what is read. His id is still "kullberg", which saves have.
+  ["Bullberg", "Kullberg"],
   ["Svara med vatten.", "Långt, kort, långt, långt."],
   [
     "Vilken plats visar att det inte stämmer?",

@@ -35,7 +35,7 @@ The game is written in Swedish first, and then translated to English.
 
 In English:
 
-- British spelling, plain and dry, with the same manners: "Director", "Mr Kullberg", "Mrs Wallin", "keeper".
+- British spelling, plain and dry, with the same manners: "Director", "Mr Bullberg", "Mrs Wallin", "keeper".
 - "Lilla vän" is always "dear", since it is a clue. "Får jag kasta på?" is "May I throw water?" and the answer is "Three ladles, no more."
 - Kallfors slips the same way: word order first ("Warm it is tonight"), then Germlish ("Three ladles ist keine Sauna!"). He says "one asks", never "you ask".
 - Else-Marie speaks English with some Norwegian in it. Every word that matters is also said in English.
@@ -74,7 +74,7 @@ He was called Andreas at first, and then Attila. `src/renamed.ts` keeps nights t
 - **Every Thursday he brings the keeper a cinnamon bun** wrapped in bakery paper, with your name written on it in his tidy bookkeeper's hand. He orders the next one a week ahead and writes the paper in advance: next Thursday's lies in locker 7, with your name on it already.
 - **He has nine toes**, and jokes about it: he wants to go in where it's warm, to keep the ones he has left. He never says that his feet are cold, since that is Kallfors's tell. He lost the tenth to a skate in 1909.
 - **His secret:** he's in love with Vivi Stern, the singer. Every Thursday he leaves an unsigned poem in her locker. The poems are terrible. He has never spoken to her.
-- **His bicycle:** he has spent eleven years of savings on a racing bicycle, and nobody understands why anyone would do that. Kullberg has never seen anyone pay so much for something that rolls, Vivi has seen it outside her club, Kallfors writes it in the ledger, Pertti spends one precious word on it, and the keeper thinks he could have had a car, with a roof. All he says for it is that it weighs almost nothing. It can't take the snow, so tonight it's at home in his bedroom and he came by bus. The money was his own savings, so it isn't a clue.
+- **His bicycle:** he has spent eleven years of savings on a racing bicycle, and nobody understands why anyone would do that. Bullberg has never seen anyone pay so much for something that rolls, Vivi has seen it outside her club, Kallfors writes it in the ledger, Pertti spends one precious word on it, and the keeper thinks he could have had a car, with a roof. All he says for it is that it weighs almost nothing. It can't take the snow, so tonight it's at home in his bedroom and he came by bus. The money was his own savings, so it isn't a clue.
 - **He's not a spy.** That's the twist and the tragedy. Everything secretive about him was love.
 
 ### Agda Wallin, "Eisvogel"
@@ -94,7 +94,7 @@ He was called Andreas at first, and then Attila. `src/renamed.ts` keeps nights t
   - rope burns on her palms (she rows too)
   - her scarf, knitted in knit and purl that spell Morse code
   - she watches the ice all night
-- **Her age:** she gives everyone a different one, so nobody can let slip a true detail about her. She tells you 81, Kullberg 68 and Kling 72. It looks suspicious at midnight and she explains it at 03:00, so at dawn you know she is lying to the police. Nobody, the narrator included, ever states her real age.
+- **Her age:** she gives everyone a different one, so nobody can let slip a true detail about her. She tells you 81, Bullberg 68 and Kling 72. It looks suspicious at midnight and she explains it at 03:00, so at dawn you know she is lying to the police. Nobody, the narrator included, ever states her real age.
 - **How she helps you:** her hints are always true. She just chooses which truths.
 
 ### Direktör Sten Kallfors, really Oberst von Kaltfuß
@@ -108,7 +108,7 @@ He was called Andreas at first, and then Attila. `src/renamed.ts` keeps nights t
 - **The truth:** he is Oberst von Kaltfuß of German military intelligence. He has spent eight years in Stockholm under a Swedish name that is his German one, translated and blurred (Kalt-fuß becomes Kall-fors). The ledger is his dossier. He's hunting Eisvogel.
 - **The name joke:** Kaltfuß means cold foot. In Swedish he always has "kalla fötter", which is his excuse for the clogs, and Agda calls him "kalla fötter och varma regler". In Swedish, getting cold feet also means losing your nerve, which is what happens to him at dawn. The full name, Oberst von Kaltfuß, is only said out loud at the unmasking.
 - **What he did:**
-  - He bought a tip from Kullberg: "Eisvogel is a Thursday regular who answers with three ladles."
+  - He bought a tip from Bullberg: "Eisvogel is a Thursday regular who answers with three ladles."
   - Tommy fits. In the dark of the drill, Kallfors walked him to the ladder for questioning, and Tommy kept saying he was a bookkeeper.
   - When Tommy said "I'm telling the keeper", Kallfors pushed him through the ice and held him under.
 - **His tells:**
@@ -131,7 +131,7 @@ He was called Andreas at first, and then Attila. `src/renamed.ts` keeps nights t
 - **The truth:** she works for Moscow and is the channel for Pertti's Finnish feelers.
 - **Why she looks guilty:** she read the poems as coded threats, because someone knows her locker, her schedule and her Thursdays. An hour before the drill she cornered Tommy in the changing room: "Stop following me." You overheard. She's the obvious suspect.
 
-### Torsten Kullberg, the salesman
+### Torsten Bullberg, the salesman
 
 - **Who he seems to be:** sales director at Nordkula AB, a ball-bearing maker. Loud, sweaty, generous with jokes, and he tips the keeper too much.
 - **The truth:** he sells ball bearings to Germany and information to anyone who pays. He picked up Eisvogel's countersign from a drunk courier at Vivi's club and sold Kallfors the "three ladles" tip for 500 kronor.
@@ -171,12 +171,12 @@ He was called Andreas at first, and then Attila. `src/renamed.ts` keeps nights t
 | 18:00      | The bathhouse opens.                                                                                                                                                                                                                                                                                                                     |
 | 18:30      | Kallfors gives you a krona: every lamp on the pontoon off until 21:50, strictly.                                                                                                                                                                                                                                                         |
 | 19:00      | Tommy arrives with your bun and says your name. Three ladles.                                                                                                                                                                                                                                                                            |
-| 19:20      | Kullberg tips you to leave the key board open during the drill. He wears borrowed clogs, and you know that only Kallfors' are bigger, size 46.                                                                                                                                                                                           |
+| 19:20      | Bullberg tips you to leave the key board open during the drill. He wears borrowed clogs, and you know that only Kallfors' are bigger, size 46.                                                                                                                                                                                           |
 | 19:40      | Pertti tips you to keep everyone else out of the sauna from 21:30.                                                                                                                                                                                                                                                                       |
 | 20:30      | Vivi corners Tommy in the changing room: "Stop following me."                                                                                                                                                                                                                                                                            |
-| 21:00      | You scrape the deck clean. Kullberg, Pertti and Vivi are named one at a time, each of them in view. Agda knits on the deck, watching the bay. Kallfors watches Tommy take his three ladles and makes up his mind. You wipe Tommy's glasses before the drill.                                                                             |
+| 21:00      | You scrape the deck clean. Bullberg, Pertti and Vivi are named one at a time, each of them in view. Agda knits on the deck, watching the bay. Kallfors watches Tommy take his three ladles and makes up his mind. You wipe Tommy's glasses before the drill.                                                                             |
 | 21:28      | Kallfors writes in the ledger: "21:45 Övning genomförd. Allt i ordning." (Drill complete. All in order.)                                                                                                                                                                                                                                 |
-| 21:30      | Sirens. Every light goes out. Pertti and Vivi are in the black sauna. Kullberg is at the lockers. Agda is at the far corner of the deck with her blue lamp. Else-Marie is under the deck. You are in the woodshed, stoking.                                                                                                              |
+| 21:30      | Sirens. Every light goes out. Pertti and Vivi are in the black sauna. Bullberg is at the lockers. Agda is at the far corner of the deck with her blue lamp. Else-Marie is under the deck. You are in the woodshed, stoking.                                                                                                              |
 | 21:33      | Kallfors goes to the cooling room: "Herr Empsson. Society business. A word outside." Tommy follows. He always follows the rules, but Kallfors hurries him past the clog rack, so he goes barefoot.                                                                                                                                       |
 | 21:36      | At the ladder: "Who do you report to?" "I'm a bookkeeper." Gunde hisses at the clogs.                                                                                                                                                                                                                                                    |
 | 21:40      | "I'm telling the keeper about this." Kallfors pushes him through the thin ice and holds him under. Tommy gets out one word: your name. If you open the woodshed door, there's only darkness and Agda's voice: "Just someone taking a dip, dear. Back inside before you freeze." If you stay, you hear her pass the door saying the same. |
@@ -210,16 +210,16 @@ Each time you place someone, their part of the dark lights up. The last part to 
 | Tommy never swims                                                     | Prologue joke; Agda and Vivi in round 1                                             | He didn't go to the ladder on his own. Someone took him.                                                                          |
 | Frozen footprints: two sets to the ladder, one back                   | You see them at 22:05, alone with your lamp; you work out what they mean in round 1 | The deck was scraped at 21:00, so two people went to the ladder after that, and only one came back.                               |
 | A four-toed left foot                                                 | The prints, plus "nine toes" from the prologue                                      | One set is Tommy.                                                                                                                 |
-| Clog prints, size 46                                                  | The prints and the clog rack, where sizes are painted on the soles                  | Kallfors wears 46, but Kullberg borrowed a pair that was far too big. The rack settles whose they are.                            |
+| Clog prints, size 46                                                  | The prints and the clog rack, where sizes are painted on the soles                  | Kallfors wears 46, but Bullberg borrowed a pair that was far too big. The rack settles whose they are.                            |
 | Gunde hisses only at clogs                                            | Prologue; the hiss in the dark at 21:36                                             | Someone in clogs was on the deck during the drill.                                                                                |
 | Kallfors's alibi: he wrote the ledger in the changing room at 21:45   | His statement, round 2                                                              | Until 21:50 the changing room was pitch black, because you made it so. Nobody writes a neat line in the dark. He wrote it before. |
-| Kullberg: "The changing room was empty. I'd know. I was robbing it."  | Round 4, once he's found                                                            | Kallfors wasn't where he said.                                                                                                    |
-| The "sledding" scar                                                   | Observing Kallfors; Kullberg knows legation men with the same scar                  | A German student fencing scar. He lied.                                                                                           |
+| Bullberg: "The changing room was empty. I'd know. I was robbing it."  | Round 4, once he's found                                                            | Kallfors wasn't where he said.                                                                                                    |
+| The "sledding" scar                                                   | Observing Kallfors; Bullberg knows legation men with the same scar                  | A German student fencing scar. He lied.                                                                                           |
 | Germlish under heat                                                   | Kallfors at high heat, from round 2 on                                              | He's German.                                                                                                                      |
-| Kallfors counts out loud; the buyer counted the money twice in German | Prologue habit; Kullberg's story                                                    | Kallfors bought the tip.                                                                                                          |
+| Kallfors counts out loud; the buyer counted the money twice in German | Prologue habit; Bullberg's story                                                    | Kallfors bought the tip.                                                                                                          |
 | "Ruhig, Herr Empsson"                                                 | Else-Marie, round 4                                                                 | The killer spoke German to Tommy.                                                                                                 |
-| The poems                                                             | Kullberg's towel, round 3                                                           | Tommy was in love, not passing codes. The handwriting matches the bun paper with your name.                                       |
-| The Berlin hotel towel and the sunburn                                | Observing Kullberg                                                                  | He's been to Berlin. He sells to the Germans.                                                                                     |
+| The poems                                                             | Bullberg's towel, round 3                                                           | Tommy was in love, not passing codes. The handwriting matches the bun paper with your name.                                       |
+| The Berlin hotel towel and the sunburn                                | Observing Bullberg                                                                  | He's been to Berlin. He sells to the Germans.                                                                                     |
 | Who gave Tommy his rule                                               | Prologue: Tommy tells you it's "Agda's rule"                                        | The code was built on a phrase Agda taught him. Only she could have chosen it.                                                    |
 | Agda's scarf                                                          | Read the knit and purl as Morse, round 5                                            | "11 ÖVER" (eleven across). She's moving people tonight.                                                                           |
 | The blue light                                                        | Else-Marie saw it from the crawlspace                                               | Someone on the deck was signalling during the drill.                                                                              |
@@ -233,7 +233,7 @@ Each time you place someone, their part of the dark lights up. The last part to 
 | ------------------------------------------------- | --------------------------------------- |
 | Vivi threatened Tommy an hour before              | She thought his poems were threats.     |
 | Pertti lies about being alone in the sauna        | He and Vivi were talking in code.       |
-| Kullberg vanishes in the night                    | He's hiding under the deck, terrified.  |
+| Bullberg vanishes in the night                    | He's hiding under the deck, terrified.  |
 | Water throws in a strange rhythm during the drill | Pertti and Vivi's code, not a struggle. |
 | Tommy's weekly notes in a locker                  | Love poems.                             |
 | Agda knows about the poems before you find them   | She reads everyone's lockers too.       |
@@ -262,7 +262,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
   - At 22:00 locker 7 is still full. At 22:05 you find him, alone with your lamp, and you see the prints on the deck before anyone else arrives.
   - Kallfors takes charge.
   - Title card: _Döden på översta bänken. Tidigare samma dag._
-- **The memories:** the keeper goes back over the day, in sepia. Agda breaks the ice at the ladder and has fresh rope burns, Kullberg pays for the key board, Pertti pays for the empty sauna, there are small prints at the ladder, Vivi threatens Tommy, and Kallfors asks Tommy his question. In the last one the keeper wipes Tommy's glasses, right after having seen them folded on the ice. They are told as they happened, and give everything about the others that chapter I needs. Now that someone has died, each of them is a suspect from the first word.
+- **The memories:** the keeper goes back over the day, in sepia. Agda breaks the ice at the ladder and has fresh rope burns, Bullberg pays for the key board, Pertti pays for the empty sauna, there are small prints at the ladder, Vivi threatens Tommy, and Kallfors asks Tommy his question. In the last one the keeper wipes Tommy's glasses, right after having seen them folded on the ice. They are told as they happened, and give everything about the others that chapter I needs. Now that someone has died, each of them is a suspect from the first word.
 
 ### Round 1, 23:00: En olycklig händelse (An unfortunate event)
 
@@ -283,19 +283,19 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 
 ### Round 3, 01:00: Dikter (Poems)
 
-- **The poems turn up in Kullberg's towel.**
+- **The poems turn up in Bullberg's towel.**
 - **You read one aloud in the sauna.** It's terrible, and it's lovely. Vivi, the only person who could have answered it, hears it properly for the first time.
 - **The midpoint turn:** the handwriting matches your bun paper. Tommy wasn't a spy. Then why kill him?
-- **The hook:** Kullberg goes grey and leaves the bench.
+- **The hook:** Bullberg goes grey and leaves the bench.
 
 ### Round 4, 02:00: Den försvunne (The vanished man)
 
-- **Kullberg is gone.** His towel lies on the deck.
+- **Bullberg is gone.** His towel lies on the deck.
 - **You search,** and find him in the crawlspace under the woodshed, hiding with a young Norwegian woman nobody knew was there.
 - **What they give you:**
   - Else-Marie's testimony: clogs, the hiss, "Ruhig, Herr Empsson", the ice.
-  - Kullberg confesses he sold a German the tip about "the Thursday regular who takes three ladles". He never saw the man's face, but the man counted the money twice, in German.
-  - Kullberg also admits the changing room was empty during the drill, because he was robbing it.
+  - Bullberg confesses he sold a German the tip about "the Thursday regular who takes three ladles". He never saw the man's face, but the man counted the money twice, in German.
+  - Bullberg also admits the changing room was empty during the drill, because he was robbing it.
 - **The hook:** everyone looks at the bucket and ladle.
 
 ### Round 5, 03:00: Tre skopor (Three ladles)
@@ -361,7 +361,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 10. **Thoughts are the keeper's own, in "jag".** Narration and the notebook say "du".
 11. **A line about the past is true on every path,** or it is only said on the path where it is true. End-card lines most of all.
 12. **The scarf spells what it is read as.** "11" is one knit and four purl, twice.
-13. **From midnight the keeper says "du"** and bare surnames to everyone but Kallfors, and the narration says so once. To Kallfors the others are still "herr Kullberg".
+13. **From midnight the keeper says "du"** and bare surnames to everyone but Kallfors, and the narration says so once. To Kallfors the others are still "herr Bullberg".
 14. **The thermos comes back.** If Else-Marie was hidden, Kallfors brings it up at dawn and Agda claims it.
 
 ### Devices
@@ -402,24 +402,24 @@ Kallfors is the killer on every path, so the clues stay fair. What branches is w
 | 03:00, Agda       | Keep her secret           | Nothing is lost.                                                                                                                                                                                |
 |                   | Name her as Eisvogel      | Kallfors has what he came for. Agda, Pertti and Vivi stop trusting you.                                                                                                                         |
 
-- **Doubt:** only what the keeper chooses to do adds doubt, except at three ladles. At two doubt when the police come, Kullberg stays silent.
+- **Doubt:** only what the keeper chooses to do adds doubt, except at three ladles. At two doubt when the police come, Bullberg stays silent.
 - **Losing at dawn:** at three ladles, a keeper who holds up three wrong things against Kallfors has given the bench nothing to stand on: nobody answers, and he walks free, whoever was willing before. Agda is gone before the police arrive. At three ladles they see how many are left, and can think it over. At one and two ladles nobody can lose it by guessing.
 - **Wrong guesses:** cost nothing at one and two ladles. At three, every third wrong guess at who it was or what happened adds doubt, over the whole night. Pointing out a wrong place never does. Thinking it over never does.
 - **Winning at dawn:** proving that Kallfors lied takes one doubt away. The end card lets a player who lost go back and try again.
 - **Three voices:** dawn needs three people to say "kasta på", like the three ladles.
-- **Who is on the keeper's side:** the player is told all of the above. At 23:00 the keeper thinks that the police won't listen to a keeper on their own, and that three of the others must say what they say. From then on the apron begins with "Vem står på min sida?": the four faces, how many of them the keeper has, and, when it is opened, what the keeper has seen of each. It says who would speak up if the dawn is won, so Kullberg is counted until three doubt. He is "not quite sure" at one, wavers at two and is lost at three. Vivi and Pertti under a threat are counted, with a mark that says they have to.
+- **Who is on the keeper's side:** the player is told all of the above. At 23:00 the keeper thinks that the police won't listen to a keeper on their own, and that three of the others must say what they say. From then on the apron begins with "Vem står på min sida?": the four faces, how many of them the keeper has, and, when it is opened, what the keeper has seen of each. It says who would speak up if the dawn is won, so Bullberg is counted until three doubt. He is "not quite sure" at one, wavers at two and is lost at three. Vivi and Pertti under a threat are counted, with a mark that says they have to.
 - **When someone changes their mind:** a notice comes up with their face and a few words, when the scene that changed it is over. It waits for a clue or a tip to be read first.
 - **At 05:00** the keeper counts who they have before choosing where to go, while the door and Vivi can still change it. At the door the keeper thinks through what unlocking costs before choosing.
 
 | Ending               | When                                                                                                                               |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Alla kastar på       | Three or more voices, Agda and Kullberg among them. Kullberg only stands up if the doubt is low, so the detective work decides it. |
+| Alla kastar på       | Three or more voices, Agda and Bullberg among them. Bullberg only stands up if the doubt is low, so the detective work decides it. |
 | Tom lave             | Three or more voices, with Vivi and Pertti forced. Kallfors falls, and nobody comes back.                                          |
-| Tre röster           | Three voices, but Agda has left with Else-Marie or Kullberg has stopped believing you                                              |
-| En olycka            | Agda lied for Else-Marie and Kullberg stays silent, or you couldn't prove at dawn that Kallfors lied. Kallfors walks free.         |
+| Tre röster           | Three voices, but Agda has left with Else-Marie or Bullberg has stopped believing you                                              |
+| En olycka            | Agda lied for Else-Marie and Bullberg stays silent, or you couldn't prove at dawn that Kallfors lied. Kallfors walks free.         |
 | Kungsfiskaren flyger | You named Agda, and too few stand with you or nothing was proved. Kallfors walks free, and Agda swims across the bay.              |
 
-Short scenes show what the night led to, and time only ever goes forward: the police on Friday morning, scenes from the days after, a card that says "En vecka efter mordet", the next Thursday, scenes from later that evening, and the end card. Each scene says how long after the one before it is ("Samma kväll", "Några dagar senare"), never only a weekday. A row of dots goes from "Mordet" to "En vecka senare", with the day it is now lit up, over the scenes and on the card (`src/days.ts`). What the player has already seen happen gets a line on the end card but no scene, and nobody tells of later days before the story has come to them. A tap goes on to the next scene, and "Hoppa över" goes past the rest of them.
+Short scenes show what the night led to, and time only ever goes forward: the police on Friday morning, scenes from the days after, a card that says "En vecka efter mordet", the next Thursday, scenes from later that evening, and the end card. Each scene says how long after the one before it is ("Samma kväll", "Tre dagar senare"), never only a weekday. A row of dots goes from "Mordet" to "En vecka senare", with the day it is now lit up, over the scenes and on the card (`src/days.ts`). What the player has already seen happen gets a line on the end card but no scene, and nobody tells of later days before the story has come to them. A tap goes on to the next scene, and "Hoppa över" goes past the rest of them.
 
 The end card counts the endings seen and offers a way back to each crossroads.
 
@@ -447,9 +447,9 @@ The whole night is playable on the index page.
 - **The apron ("förklädet")** opens on the picture of who was where, and who is on the keeper's side. Under "Allt i förklädet" is the notebook, with every item, note and sound from the dark, sorted under open questions such as "Vad hände vid stegen?". It is there for those who want it, and nothing in the night needs it.
 - **Planting:** every clue a later question needs is planted on the prologue's main path, not only behind optional taps. What is about the others comes in the memories after the body is found, so nothing before that may need it. In the prologue, facts from dialogue go into the notebook quietly; only things you're handed and things you choose to look at get a toast. If a clue is ever missing, the keeper remembers it ("Du minns: …") so the game can't get stuck.
 - **Pacing:** no more than about eight lines, or 45 seconds of reading, in a row without something to do. Chapter VI is a hub of four places in any order, then the deck.
-- **Who was where:** the picture is the one puzzle that runs through the whole night. It shows the pontoon, who says they were where (dashed), who the keeper knows was there (whole), who was lying (crossed out) and what was heard at each place. Each hour asks for one place on it, and the answer changes the picture: at 23:00 that someone stood at the ladder with Tommy, at midnight that two were in the sauna, at 01:00 where Kullberg really was, at 02:00 that Kallfors was not where he says, at 03:00 where Agda stood, and at 05:00 where the keeper was. `DISCOVERIES` in `places.ts` has what is known as each hour begins. At 23:00 the deck is as right as the ladder, since two people were heard walking past there. What the question is about is quoted above it (`said` in `where`), so nobody has to remember it. Each place is a piece of the pontoon with the faces of those who were there, a tap on it shows what was said and what is known, and the button names the place it answers with. `picture.ts` draws it. A wrong place is worth asking about, so it gets an answer of its own and costs nothing at any level.
+- **Who was where:** the picture is the one puzzle that runs through the whole night. It shows the pontoon, who says they were where (dashed), who the keeper knows was there (whole), who was lying (crossed out) and what was heard at each place. Each hour asks for one place on it, and the answer changes the picture: at 23:00 that someone stood at the ladder with Tommy, at midnight that two were in the sauna, at 01:00 where Bullberg really was, at 02:00 that Kallfors was not where he says, at 03:00 where Agda stood, and at 05:00 where the keeper was. `DISCOVERIES` in `places.ts` has what is known as each hour begins. At 23:00 the deck is as right as the ladder, since two people were heard walking past there. What the question is about is quoted above it (`said` in `where`), so nobody has to remember it. Each place is a piece of the pontoon with the faces of those who were there, a tap on it shows what was said and what is known, and the button names the place it answers with. `picture.ts` draws it. A wrong place is worth asking about, so it gets an answer of its own and costs nothing at any level.
 - **Small questions:** between them the keeper asks themselves something with two or three answers in plain words, or picks out a person. What the answer rests on has just been said and is still on the screen. A wrong answer says why it is wrong, and is gone after that.
-- **Motives:** everyone but Agda has a reason to want Tommy gone, planted in the memories before chapter I: he counted Pertti's throws, asked Kullberg about 500 kronor and frightened Vivi. Agda has left prints at the ladder. At 23:00 the keeper says whom they suspect.
+- **Motives:** everyone but Agda has a reason to want Tommy gone, planted in the memories before chapter I: he counted Pertti's throws, asked Bullberg about 500 kronor and frightened Vivi. Agda has left prints at the ladder. At 23:00 the keeper says whom they suspect.
 - **Help:** first a hint, then the place itself. "Tänk efter" gives the next one at once, and never adds doubt.
 - **Dawn:** Kallfors lies five times, and the keeper has five things from the night, one for each lie. The player picks what speaks against him. A hit gets the "NU LJUGER DU!" cut-in; what has nothing to do with it is laughed off.
 - **Difficulty:** one, two or three ladles, chosen on the title screen or in the menu, also in the middle of a night. The story, the clues and the endings are the same.
@@ -460,7 +460,7 @@ The whole night is playable on the index page.
 - **Back in the dark:** before dawn, once the keeper knows where everyone was, the fifteen minutes are played back with all of them in it. The last thing heard is left without a name, since the keeper is asked about it next.
 - **Music:** quiet at night, and tighter for each lie at dawn. The poem, the ice and what comes after have themes of their own. It can be turned off in the menu. Under it, and with the sound, the stove crackles and the wind blows.
   - **After the murder:** from the moment the city's lights come back at 21:45 the music is uneasy. The strings hold notes that do not go together, a double bass beats like a heart, and Tommy's tune has one note wrong and stops before its end. It goes on while Tommy is looked for and found, and the night's own music comes back with chapter I.
-  - **The band:** the music is played from recordings of instruments, one note at a time (`src/audio/band`, made by `scripts/band.ts`). Tommy's tune is an upright piano. Each of the six has an instrument of their own: a glockenspiel for Agda, a fiddle for Else-Marie, a trombone for Kallfors, a bassoon for Kullberg, a psaltery for Pertti (the nearest there is to a kantele) and a muted trumpet for Vivi. Until the recordings have arrived, and where a browser cannot read them, a synth makes every note.
+  - **The band:** the music is played from recordings of instruments, one note at a time (`src/audio/band`, made by `scripts/band.ts`). Tommy's tune is an upright piano. Each of the six has an instrument of their own: a glockenspiel for Agda, a fiddle for Else-Marie, a trombone for Kallfors, a bassoon for Bullberg, a psaltery for Pertti (the nearest there is to a kantele) and a muted trumpet for Vivi. Until the recordings have arrived, and where a browser cannot read them, a synth makes every note.
   - **The hall:** the band plays in a hall of its own, larger than anywhere in the story. Each of them has a seat, a little to one side and so far back: the piano and the bass in front, the strings and what is bowed furthest away. The strings hold whole chords, and each of the three moves as little as it can from one bar to the next. Tunes are played a hair after the beat and never twice as loud, they let go in the last of their four bars, and that bar slows a little towards its end. A pulse is kept all but on the beat.
   - **The poem:** a harp, low and slow, and after four bars a clarinet that sings Tommy's tune, which is where Vivi's voice would be if she sang it.
   - **The wireless:** each bulletin opens with the station's signal, four notes on a zither through a small speaker, and on the hour with three pips and a long one.
@@ -479,7 +479,7 @@ The whole night is playable on the index page.
 
 - **Keep:**
   - the sauna, deck and bridge art, redrawn for night and the blackout
-  - sprites reskinned as the cast (host → keeper with an apron, Birgitta → Agda, Pertti → Pertti, techbro → Kullberg, hipster → Vivi, a new sprite for Kallfors, the existing swan)
+  - sprites reskinned as the cast (host → keeper with an apron, Birgitta → Agda, Pertti → Pertti, techbro → Bullberg, hipster → Vivi, a new sprite for Kallfors, the existing swan)
   - heat, steam haze, ask before throwing, one moment at a time, choice cards, bubbles, camera holds, cut-ins
   - Germlish for the Nazis, now German-Swedish (the game is Swedish first)
 - **Drop:** tricks, dreams, the time crack, visitors, scores and the leaderboard.

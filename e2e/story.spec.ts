@@ -383,7 +383,7 @@ test("scenes show what happened before the end card tells it", async ({
   await expect(slug).toHaveText("Senare samma dag, hos Söderpolisen", {
     timeout: 30_000,
   })
-  await expect(slug).toHaveText("Några dagar senare, på Centralen", {
+  await expect(slug).toHaveText("Tre dagar senare, på Centralen", {
     timeout: 15_000,
   })
   await page.getByRole("button", { name: /Hoppa över/ }).click()
@@ -406,7 +406,7 @@ for (const [heading, flags, picks, scenes] of [
     ["till konstapel Kling", "Säg ingenting om Agda", "Berätta om kronan"],
     [
       "Senare samma dag, hos Söderpolisen",
-      "Några dagar senare, på Centralen",
+      "Tre dagar senare, på Centralen",
       "Senare samma kväll, ute på däcket",
       "Senare samma kväll, på laven",
     ],
@@ -442,7 +442,7 @@ for (const [heading, flags, picks, scenes] of [
     "hold",
     ["till konstapel Kling", "Berätta om Agda", "Säg ingenting"],
     [
-      "Några dagar senare, på Centralen",
+      "Tre dagar senare, på Centralen",
       "Senare samma kväll, vid Agdas låda",
       "Senare samma kväll, vid loggboken",
     ],
@@ -1118,7 +1118,7 @@ test("steam is rubbed away before the story goes on", async ({
     await text.click({ timeout: 500 })
     await expect(text).toBeHidden({ timeout: 100 })
   }).toPass()
-  await expect(page.locator("[data-task]")).toContainText("Leta efter Kullberg")
+  await expect(page.locator("[data-task]")).toContainText("Leta efter Bullberg")
 })
 
 test("water is thrown with a swipe, or with the button", async ({
@@ -1356,7 +1356,7 @@ test("Kallfors is caught out with what the keeper knows by dawn", async ({
   const cut = page.locator("[data-cutin]")
   const ready = page.locator('[data-task]:has-text("Vad säger emot honom?")')
   const right = [
-    "Kullberg vid skåpen",
+    "Bullberg vid skåpen",
     "Kolmörkret",
     "Träskorna",
     "Tommys dikter",
@@ -1396,7 +1396,7 @@ test("an old hand who holds up the wrong things loses the dawn", async ({
     await skipTo(page, `[data-task]:has-text("${left}")`)
     await page
       .locator(".choices button[data-choice]")
-      .filter({ hasNotText: "Kullberg" })
+      .filter({ hasNotText: "Bullberg" })
       .first()
       .click()
   }
@@ -1418,7 +1418,7 @@ test("an old hand can think it over at dawn", async ({ page }) => {
   await think.click()
   await expect(cards).toHaveCount(2)
   await think.click()
-  await expect(cards).toHaveText(["Kullberg vid skåpen"])
+  await expect(cards).toHaveText(["Bullberg vid skåpen"])
   await expect(think).toHaveCount(0)
   await expect(page.locator("[data-task]")).toContainText("●●●")
   await cards.click()
@@ -1435,7 +1435,7 @@ test("the picture of who was where says all it shows", async ({
   await skipTo(page, ".is-where")
   await expect(place("lockers")).toHaveAttribute(
     "aria-label",
-    /Kallfors säger sig ha varit här, Kullberg/,
+    /Kallfors säger sig ha varit här, Bullberg/,
   )
   const think = page.locator(".is-where .think")
   await think.focus()
@@ -1633,20 +1633,20 @@ test("the keeper is told that they need three of the others, and who they have",
   await tapOn(page, "[data-toast][data-leaning]")
   const swayed = page.locator("[data-toast][data-leaning]")
   await expect(swayed).toContainText("Vem står på min sida?")
-  await expect(swayed).toContainText("Kullberg är inte helt säker på mig")
+  await expect(swayed).toContainText("Bullberg är inte helt säker på mig")
   await expect(swayed).toHaveAttribute("data-leaning", "with")
   await expect(swayed.locator("img")).toHaveCount(1)
 
   await page.locator("[data-apron]").click()
   const sides = page.locator("[data-sides]")
   await expect(sides).toContainText("4 av 4")
-  // Closed, it is four faces. It has a dot, since Kullberg has changed.
+  // Closed, it is four faces. It has a dot, since Bullberg has changed.
   await expect(sides).not.toHaveAttribute("open")
   await expect(sides).toHaveClass(/has-new/)
   await expect(sides.locator(".sides-faces img")).toHaveCount(4)
   await sides.locator("summary").click()
   await expect(sides).toContainText("Minst tre av dem måste säga som jag")
-  await expect(sides).toContainText("Kullberg har börjat titta bort")
+  await expect(sides).toContainText("Bullberg har börjat titta bort")
   await expect(sides.locator("li")).toHaveCount(3)
   await page.getByRole("button", { name: "Stäng" }).click()
   await page.locator("[data-apron]").click()
@@ -1683,12 +1683,12 @@ test("at five the keeper counts who they have, and can still change it", async (
   )
   await page.getByRole("button", { name: "Stäng" }).click()
 
-  // Letting Else-Marie out wins Agda back, and costs what was left of Kullberg.
+  // Letting Else-Marie out wins Agda back, and costs what was left of Bullberg.
   await skipTo(page, '[data-text]:has-text("Släpper jag ut henne")')
   const swayed = page.locator("[data-toast][data-leaning]")
   await skipTo(page, '[data-toast][data-leaning]:has-text("Agda")')
   await expect(swayed).toContainText("Agda är på min sida")
-  await expect(swayed).toContainText("Kullberg är inte på min sida", {
+  await expect(swayed).toContainText("Bullberg är inte på min sida", {
     timeout: 15_000,
   })
   await expect(swayed).toHaveAttribute("data-leaning", "silent")

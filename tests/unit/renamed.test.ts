@@ -176,6 +176,12 @@ describe("a question that has been reworded", () => {
     )
   })
 
+  it("is still known by the salesman's old name", () => {
+    expect(askedBefore("Fråga Pertti | Fråga Bullberg")).toContain(
+      "Fråga Pertti | Fråga Kullberg",
+    )
+  })
+
   it("is still known when only one of its answers was reworded", () => {
     expect(
       askedBefore("Göm Else-Marie. | Ta in Else-Marie som vittne."),

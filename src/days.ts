@@ -4,7 +4,7 @@ import { t } from "./language.ts"
 const DAYS = {
   murder: "Mordet",
   after: "Dagen efter",
-  monday: "Några dagar senare",
+  monday: "Tre dagar senare",
   week: "En vecka senare",
 }
 
