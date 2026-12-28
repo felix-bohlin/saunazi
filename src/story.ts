@@ -84,8 +84,10 @@ import { type Listener, Talk } from "./facing.ts"
 import { headAt } from "./people.ts"
 import {
   restFor,
+  setSkipsAhead,
   setTextSpeed,
   setTurnsItself,
+  skipsAhead,
   TEXT_SPEEDS,
   textSpeed,
   turnsItself,
@@ -1112,10 +1114,10 @@ export class Story {
     return true
   }
 
-  /** The button to skip ahead, where there is something to skip. */
+  /** The button to skip ahead, for those who want it, where there is something to skip. */
   private showRush() {
     const button = $(this.root, "[data-rush]")
-    button.hidden = !this.rushing && !this.known
+    button.hidden = !skipsAhead() || (!this.rushing && !this.known)
     button.classList.toggle("is-on", this.rushing)
     button.textContent = this.rushing ? t("Stanna") : `${t("Spola fram")} ▶▶`
   }
@@ -1918,6 +1920,10 @@ export class Story {
               "turns",
               `${t("Bläddra av sig själv")}<small>${t("Nästa replik kommer när du har hunnit läsa")}</small>`,
             ) +
+            menuSwitch(
+              "skips",
+              `${t("Spola fram")}<small>${t("Du får en knapp som spolar förbi det du redan har sett")}</small>`,
+            ) +
             languageRow(),
         )}
         ${menuGroup(
@@ -1964,6 +1970,11 @@ export class Story {
     }
     readyComfort(drawer)
     toggled(drawer, "turns", turnsItself, setTurnsItself)
+    toggled(drawer, "skips", skipsAhead, (on) => {
+      setSkipsAhead(on)
+      // Without the button there is no way to see that it is going on.
+      this.rush(false)
+    })
     // Nothing is sent then, so the switch has nothing to turn on.
     if (asksNotTo()) $(drawer, "[data-counted]").setAttribute("disabled", "")
     toggled(

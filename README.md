@@ -69,7 +69,7 @@ Two fingers zoom in anywhere, so nothing may have `touch-action: none`. Use `pin
 
 Under "Textens fart" in the menu the player picks how fast lines are written out, and "Bläddra av sig själv" turns them once there has been time to read (`src/pace.ts`). The silences that are written into a line (`‖`) last as long at every speed.
 
-Everything that is said is remembered in the browser, also when the player starts over (`src/seen.ts`). When something comes up that they have seen, "Spola fram" skips ahead: lines go by, walks and waits are eight times as fast, and chores are done for them. It stops at a tap, at anything new, at puzzles, before listening in the dark and before the scenes at the end. It waits at choices, and at chores where there is someone new to look at. Lines go by at 180 ms each and no faster, since light and dark boxes in turn would flash.
+Everything that is said is remembered in the browser, also when the player starts over (`src/seen.ts`). The button "Spola fram" is only there for those who turn it on in the menu. When something comes up that they have seen, it skips ahead: lines go by, walks and waits are eight times as fast, and chores are done for them. It stops at a tap, at anything new, at puzzles, before listening in the dark and before the scenes at the end. It waits at choices, and at chores where there is someone new to look at. Lines go by at 180 ms each and no faster, since light and dark boxes in turn would flash.
 
 ## Saves and the log
 

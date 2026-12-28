@@ -2974,6 +2974,24 @@ test("what has been seen can be skipped, up to what is new", async ({
 
   await page.goto("/?from=ch2")
   await page.locator(".title-card").click()
+  await expect(page.locator("[data-dialog]")).toBeVisible()
+  // Only those who ask for it in the menu get the button.
+  const choose = async (state: string) => {
+    await page.getByRole("button", { name: "Meny" }).click()
+    const button = page.locator("[data-skips]")
+    await button.click()
+    await expect(button.locator("b")).toHaveText(state)
+    await page.locator("[data-drawer] [data-close]").click()
+  }
+  await expect(rush).toBeHidden()
+  await choose("på")
+  await expect(rush).toBeVisible()
+  await choose("av")
+  await expect(rush).toBeHidden()
+  await choose("på")
+  // It is remembered the next time.
+  await page.goto("/?from=ch2")
+  await page.locator(".title-card").click()
   await expect(rush).toHaveText(/Spola fram/)
   // A tap stops it, and does nothing else. Both at once, before it is through.
   const label = await page.evaluate(() => {
