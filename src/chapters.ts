@@ -20,6 +20,9 @@ export const THURSDAY = "Tors 25 nov 1943"
 export const FRIDAY = "Fre 26 nov 1943"
 export const NEXT_THURSDAY = "Tors 2 dec 1943"
 
+/** When the lamps go out, in the middle of the prologue. */
+export const DARK = "21:30"
+
 type Card = { date: string; name: string; time: string; title: string }
 
 /** The chapters that open with a card. */

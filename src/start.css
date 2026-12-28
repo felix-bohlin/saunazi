@@ -342,3 +342,87 @@
 .ladles-report:has([data-sure]) {
   align-items: center;
 }
+
+/* What else there is to do than to go on, side by side to leave room. */
+.start-others {
+  display: grid;
+  gap: 8px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+/* The chapters, to pick one to begin at. It is opened from the start screen
+   and from the end card, so it lies on top of both. */
+.ladles-sheet:has(.chapters, .is-chapter) {
+  z-index: 11;
+}
+
+.chapters {
+  display: grid;
+  margin: -4px -8px;
+}
+
+.chapters button {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgb(42 33 24 / 0.15);
+  color: inherit;
+  column-gap: 12px;
+  cursor: pointer;
+  display: grid;
+  font: inherit;
+  grid-template-columns: 1fr auto;
+  min-height: 52px;
+  padding: 6px 8px;
+  text-align: start;
+}
+
+.chapters button:last-child {
+  border: 0;
+}
+
+.chapters b {
+  font-size: 17.6px;
+  line-height: 1.2;
+}
+
+.chapters small {
+  font-size: 14.4px;
+  grid-row: 2;
+  opacity: 0.75;
+}
+
+.chapters time {
+  font-family: var(--typed);
+  font-size: 16px;
+  grid-row: 1 / span 2;
+}
+
+@media (hover: hover) {
+  .chapters button:hover {
+    background: rgb(42 33 24 / 0.08);
+  }
+}
+
+.sheet-body > .chapter-note {
+  font-size: 15.2px;
+  line-height: 1.35;
+  margin: 0;
+  opacity: 0.8;
+}
+
+.is-chapter .sheet-foot {
+  grid-template-columns: 1fr 1fr;
+}
+
+.is-chapter .sheet-foot .ui-primary {
+  order: 1;
+}
+
+/* There is little left of a low screen for what the end card has to say. */
+@media (max-height: 30rem) {
+  .end-foot:has([data-chapters]) {
+    grid-template-columns: 2fr 3fr;
+  }
+}
