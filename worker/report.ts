@@ -263,7 +263,9 @@ Quote the questions you mean.`
 const cell = (value: unknown) =>
   typeof value === "number"
     ? `${Math.round(value * 10) / 10}`
-    : `${value ?? ""}`.replace(/\s+/g, " ").replaceAll("|", "/")
+    : (typeof value === "string" ? value : JSON.stringify(value ?? ""))
+        .replace(/\s+/g, " ")
+        .replaceAll("|", "/")
 const line = (cells: string[]) => `| ${cells.join(" | ")} |`
 
 /** A table that a language model reads well and that takes little room. */

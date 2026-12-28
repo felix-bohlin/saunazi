@@ -158,7 +158,7 @@ test("continuing puts the player back at the same line", async ({
 
   await page.goto("/")
   await goOn(page, /Fortsätt: Kapitel I/)
-  await expect(page.locator("[data-text]")).toHaveText(line!)
+  await expect(page.locator("[data-text]")).toHaveText(line)
   expect(await saved(page)).toEqual(before)
   await page.locator("[data-panel]").click()
   await expect(page.locator("[data-done]")).toBeVisible()
@@ -2081,7 +2081,7 @@ const layout = (page: Page, selector: string) =>
         const { height, width, x, y } = element.getBoundingClientRect()
         const box = [x, y, width, height].map((side) => side.toFixed(1))
         const { fontSize } = getComputedStyle(element)
-        return `${element.tagName}.${element.classList} ${box} ${fontSize}`
+        return `${element.tagName}.${element.className} ${box.join(" ")} ${fontSize}`
       }),
   )
 

@@ -17,20 +17,21 @@ const FEATURES = {
   WEBGL_RENDERER: true,
 }
 
+/** Few files ask, so the rest are never handed over, which is slow. */
+const ASKS = new RegExp(`typeof (${Object.keys(FEATURES).join("|")})\\b`)
+
 const settle = {
   // Vite keeps what it has prepared for as long as the names of its plugins
   // are the same, so the name has to change when other parts are listed.
   name: `phaser-${createHash("sha256").update(readFileSync(PARTS)).digest("hex").slice(0, 8)}`,
   transform: {
-    filter: { id: /[\\/]phaser[\\/]src[\\/]/ },
-    handler: (code: string) => {
-      if (!code.includes("typeof ")) return null
-      return Object.entries(FEATURES).reduce(
+    filter: { code: ASKS, id: /[\\/]phaser[\\/]src[\\/]/ },
+    handler: (code: string) =>
+      Object.entries(FEATURES).reduce(
         (settled, [name, on]) =>
           settled.replaceAll(new RegExp(`typeof ${name}\\b`, "g"), `${on}`),
         code,
-      )
-    },
+      ),
   },
 }
 

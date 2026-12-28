@@ -11,7 +11,7 @@ const ctx = {
 }
 const fetched = async (from: string) => {
   if (from === "gone") throw new Error("gone")
-  return new TextEncoder().encode(from).buffer as ArrayBuffer
+  return new TextEncoder().encode(from).buffer
 }
 const page = (voice: Voice, midi: number, from = `${voice}-${midi}`) => ({
   from,

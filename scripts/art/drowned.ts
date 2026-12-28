@@ -13,7 +13,7 @@ const SOCKET = "#15131c"
 const TOMMY = LOOKS["tommy"]!
 const [SKIN, SHADE] = TOMMY.skin
 const GOLD = TOMMY.towelStripe!
-const [HAIR, HAIR_DARK] = TOMMY.hatColors!
+const [HAIR, HAIR_DARK] = TOMMY.hatColors
 
 /** Everything gets the colour of the water, and more of it further down. */
 const under = (c: Canvas, amount: number, color = WATER) => {
