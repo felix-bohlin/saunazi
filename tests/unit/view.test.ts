@@ -117,6 +117,33 @@ describe("drifting", () => {
     expect(view.x).toBeCloseTo(200, 0)
     expect(view.scale).toBe(ZOOM)
   })
+
+  it("pans from one face to another without moving out or back", () => {
+    seen.face = from
+    run(4)
+    seen.face = null
+    view.panOver(to, 3)
+    let last = view.x
+    for (let i = 0; i < 30; i++) {
+      run(0.1)
+      expect(view.scale).toBe(CLOSE_ZOOM)
+      expect(view.x).toBeGreaterThanOrEqual(last)
+      last = view.x
+    }
+    view.halt()
+    const { x, y } = view
+    expect(x).toBeCloseTo(210)
+    seen.face = to
+    run(1)
+    expect(view.x).toBeCloseTo(x)
+    expect(view.y).toBeCloseTo(y)
+  })
+
+  it("goes straight to another face when motion is unwelcome", () => {
+    seen.still = true
+    view.panOver(to, 3)
+    expect(view).toMatchObject({ scale: ZOOM, x: 210 })
+  })
 })
 
 describe("what is in view", () => {

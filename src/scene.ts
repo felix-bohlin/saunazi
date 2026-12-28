@@ -447,6 +447,9 @@ const above = (actor: Actor, seated: number, standing: number, lying: number) =>
         y: actor.y + sinks(actor) - (isSeated(actor) ? seated : standing),
       }
 
+/** What the view looks at when it is close to someone. */
+const faceOf = (actor: Actor) => above(actor, 10, 18, 5)
+
 /** Where the parts of a print are, from its middle and forward. */
 const TREADS = {
   bare: [
@@ -1774,6 +1777,19 @@ export class LadlesScene extends Phaser.Scene {
     this.view.sweep(from, to, seconds)
   }
 
+  /** Moves the view over to someone else, as close as when they speak. */
+  async panOver(
+    id: Cast,
+    seconds: number,
+    wait: (ms: number) => Promise<void>,
+  ) {
+    const actor = this.actors.get(id)
+    if (!actor) return
+    this.view.panOver(faceOf(actor), seconds)
+    await wait(seconds * 1000)
+    this.view.halt()
+  }
+
   /** Lets the view go back to where it rests. */
   widen() {
     this.closeUp = null
@@ -2641,7 +2657,7 @@ export class LadlesScene extends Phaser.Scene {
     if (!this.closeUp || lessMotion()) return null
     const actor = this.actors.get(this.closeUp)
     if (!actor) return null
-    const face = above(actor, 10, 18, 5)
+    const face = faceOf(actor)
     const lit = this.byLantern ? this.lanternLight : null
     // Those who share the light are seen together, with it in the middle.
     return lit && Math.abs(face.x - lit.x) < BESIDE

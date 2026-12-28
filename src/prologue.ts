@@ -634,12 +634,10 @@ export const prologue = (ctx: Ctx) => {
           onward: true,
           people: evening,
         })
-        // He has to be seen before anything is told about him. Straight there,
-        // since a glide across the whole deck only makes one look for something.
+        // He has to be seen before anything is told about him. The view goes
+        // over there along with the keeper, and neither out nor in on the way.
         story.closeLine()
-        scene.focus({ x: SPOT.ledger.x - 8, y: 122 })
-        scene.snapCamera()
-        await story.wait(1200)
+        await scene.panOver("kallfors", 3, (ms) => story.wait(ms))
         const ticking = story.ticking("21:20", "21:28", 160)
         // He goes on writing for as long as he needs, and nobody waits for it.
         void writeLog(scene)
