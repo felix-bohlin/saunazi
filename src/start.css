@@ -423,6 +423,6 @@
 /* There is little left of a low screen for what the end card has to say. */
 @media (max-height: 30rem) {
   .end-foot:has([data-chapters]) {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 2fr 3fr;
   }
 }
