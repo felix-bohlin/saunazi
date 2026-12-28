@@ -981,7 +981,7 @@ export const ch6 = async (ctx: Ctx) => {
         "Han sover sittande med rak rygg och händerna på knäna. Ärret lyser vitt i skenet från kaminen. Det är så rakt att det kunde vara draget med linjal.",
       )
       await story.thought(
-        "Han sa att det var en kälkolycka, innan någon ens hade frågat.",
+        "Han brukar säga att det var en kälkolycka, fast ingen har frågat.",
       )
       story.gain("kallforsScar", true)
       await story.answer(

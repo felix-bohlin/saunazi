@@ -430,7 +430,8 @@ export const STORY: Record<string, string> = {
   "”21:45. Övning genomförd. Allt i ordning.” Handstilen är prydlig och raden är alldeles rak.":
     "“21:45. Drill completed. All in order.” The handwriting is neat and the line is perfectly straight.",
   "Säg ingenting än.": "Say nothing yet.",
-  "Fråga om klockan 21:28.": "Ask about 21:28.",
+  "Säg att han skrev det före övningen.":
+    "Point out that he wrote it before the drill.",
   "Men jag såg er slå igen loggboken redan klockan 21:28, direktörn.":
     "But I saw you shut the logbook at 21:28, Director.",
   "Jag tycker om att vara ute i god tid, badmästarn. Det kallas planering.":
@@ -766,8 +767,8 @@ export const STORY: Record<string, string> = {
   "Titta på Kallfors": "Look at Kallfors",
   "Han sover sittande med rak rygg och händerna på knäna. Ärret lyser vitt i skenet från kaminen. Det är så rakt att det kunde vara draget med linjal.":
     "He sleeps sitting up, with a straight back and his hands on his knees. The scar shines white in the light from the stove. It is so straight that it could have been drawn with a ruler.",
-  "Han sa att det var en kälkolycka, innan någon ens hade frågat.":
-    "He said it was a sledging accident before anyone had even asked.",
+  "Han brukar säga att det var en kälkolycka, fast ingen har frågat.":
+    "He likes to say it was a sledging accident, though nobody has asked.",
   "Sätt dig hos Bullberg": "Sit down with Bullberg",
   "z z zzz": "z z zzz",
   "Jag kan inte sova, badmästarn. Så fort jag blundar hör jag honom räkna pengarna. Han räknade dem två gånger, som om han inte litade på siffrorna.":
@@ -1641,8 +1642,8 @@ export const STORY: Record<string, string> = {
     "So it was Vivi. She threatened Tommy, after all, and I heard it myself.",
   "Gunde väser. Men det gör han ju åt allting, så det behöver inte betyda något.":
     "Gunde hisses. But he hisses at everything, so it needn’t mean anything.",
-  "Och hur vet ni det, badmästarn?": "And how do you know that, keeper?",
-  "Jag… gissade.": "I… guessed.",
+  "Kan ni svära på det, badmästarn?": "Can you swear to that, keeper?",
+  "Nej. Jag… gissade.": "No. I… guessed.",
   "Har ni gissat det också?": "Did you guess that too?",
   "Då fortsätter vi.": "Then let us go on.",
   "Han kommer att ljuga hela vägen, och tre av lögnerna måste jag kunna motbevisa.":

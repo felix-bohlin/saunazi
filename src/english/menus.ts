@@ -179,9 +179,18 @@ export const MENUS: Record<string, string> = {
   "Bullberg är inte helt säker på mig": "Bullberg is not quite sure of me",
   "Bullberg tvekar. Tappar jag bort mig en enda gång till tänker han tiga.":
     "Bullberg is wavering. If I slip up once more, he means to keep quiet.",
-  "Nu gissar jag bara. Även om jag får rätt till slut kan jag inte visa hur jag vet det.":
-    "Now I’m only guessing. Even if I get it right in the end, I can’t show how I know.",
+  "Nu har jag gissat fel två gånger. Det här vågar jag inte svära på i gryningen.":
+    "That’s two wrong guesses. I wouldn’t dare swear to this at dawn.",
   "Du har en gissning kvar": "You have one guess left",
+  "Den du väljer nu pekar du ut i gryningen":
+    "Whoever you pick now, you accuse at dawn",
+  "Bevis som håller": "Proofs that hold",
+  "{count} av {all}. Du behöver minst {needed} i gryningen.":
+    "{count} of {all}. You need at least {needed} at dawn.",
+  "Om du går tillbaka räknas inte felgissningarna.":
+    "If you go back, your wrong guesses won’t count.",
+  "Det här hade du bara gissat: {cards}.":
+    "You had only guessed these: {cards}.",
   "{count} av minst {all} lögner motbevisade":
     "{count} lies disproved, of at least {all}",
   Gissat: "Guessed",
@@ -368,8 +377,8 @@ export const MENUS: Record<string, string> = {
   "Hoppa över": "Skip",
   "Nej, det går inte ihop med det jag vet.":
     "No, that doesn’t fit with what I know.",
-  "En gång kan man ha fel. Men det jag bara gissar mig till kan jag inte bevisa i gryningen. Då är det bättre att tänka efter.":
-    "Anyone can be wrong once. But I can’t prove something at dawn if all I did was guess. Better to think it over.",
+  "En gång kan man ha fel. Men gissar jag fel en gång till vågar jag inte svära på det i gryningen. Då är det bättre att tänka efter.":
+    "Anyone can be wrong once. But if I guess wrong again, I won’t dare swear to it at dawn. Better to think it over.",
   "Vem?": "Who?",
   "I mörkret": "In the dark",
   Jag: "Me",

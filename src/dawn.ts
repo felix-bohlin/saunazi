@@ -56,10 +56,10 @@ const GUESSES: [asked: Remark, admits: Remark][] = [
   [
     {
       feeling: "smug",
-      text: "Och hur vet ni det, badmästarn?",
+      text: "Kan ni svära på det, badmästarn?",
       who: "kallfors",
     },
-    { feeling: ["uneasy", "shy"], text: "Jag… gissade.", who: "keeper" },
+    { feeling: ["uneasy", "shy"], text: "Nej. Jag… gissade.", who: "keeper" },
   ],
   [
     { feeling: "smug", text: "Har ni gissat det också?", who: "kallfors" },
