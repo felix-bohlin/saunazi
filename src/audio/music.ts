@@ -48,7 +48,17 @@ const DAWN_CHORDS: Record<number, readonly number[]> = {
 }
 
 /** How loud each of the three is. The highest is the one a phone can play. */
-const HELD = [0.04, 0.038, 0.046]
+const HELD = [0.03, 0.028, 0.034]
+
+/**
+ * The bars of the sixteen where the strings are heard. They draw a breath at
+ * the end of a tune and are gone again, since a chord that never lets go is
+ * all that is heard of the music in the end.
+ */
+const BOWED: Record<"night" | "uneasy", readonly number[]> = {
+  night: [3, 6, 7, 11, 14, 15],
+  uneasy: [1, 5, 9, 12, 13],
+}
 
 /**
  * How much is given to a note of a tune, by which of its four bars it is in:
@@ -402,7 +412,8 @@ export class Music {
         voice: "bass",
         wave: "triangle",
       })
-    if (depth >= 2) this.cello(at, 0.026)
+    // Only where the strings are away, so that there is still air around it.
+    if (depth >= 2 && this.bar % 8 === 1) this.cello(at, 0.026)
     if (depth >= 3) this.glint(at, 0.016)
   }
 
@@ -492,7 +503,7 @@ export class Music {
         voice: octave ? "clarinet" : "piano",
         wave: "triangle",
       })
-    if (stakes >= 1) this.cello(at, 0.03)
+    if (stakes >= 1 && this.bar % 4 > 1) this.cello(at, 0.03)
     if (stakes >= 2) this.glint(at, 0.022)
   }
 
@@ -500,7 +511,8 @@ export class Music {
   private night(at: number, dawn = false) {
     const beat = this.step % BAR
     const chord = (dawn ? DAWN_CHORDS : CHORDS)[this.root % 12] ?? []
-    for (const [index, held] of beat === 0 ? chord.entries() : [])
+    const bowed = beat === 0 && BOWED.night.includes(this.bar)
+    for (const [index, held] of bowed ? chord.entries() : [])
       this.synth.tone({
         at,
         attack: 1.2,
@@ -526,7 +538,7 @@ export class Music {
         decay: 0.9,
         duration: 1.1,
         from: midiToHz(note),
-        gain: 0.1 * this.arc,
+        gain: 0.085 * this.arc,
         release: 0.5,
         sustain: 0.1,
         voice: "piano",
@@ -535,13 +547,14 @@ export class Music {
   }
 
   /**
-   * The hour after someone has been killed. Under the strings a heart beats,
-   * and over them something thin comes and goes.
+   * The hour after someone has been killed. A heart beats all through it, and
+   * over it the strings and something thin come and go.
    */
   private uneasy(at: number) {
     const beat = this.step % BAR
     const chord = UNEASY_CHORDS[this.bar % 4] ?? []
-    for (const [index, held] of beat === 0 ? chord.entries() : [])
+    const bowed = beat === 0 && BOWED.uneasy.includes(this.bar)
+    for (const [index, held] of bowed ? chord.entries() : [])
       this.synth.tone({
         at,
         attack: 1.4,
@@ -572,7 +585,7 @@ export class Music {
         0.006,
       )
     // A glass and its neighbour, which rub against each other.
-    if (this.bar % 2 === 1 && (beat === 0 || beat === 3))
+    if (this.bar % 8 === 7 && (beat === 0 || beat === 3))
       this.synth.tone({
         at,
         attack: 0.7,
@@ -584,8 +597,8 @@ export class Music {
         voice: "glass",
         wave: "sine",
       })
-    // A bow that shakes, once in four bars, and is gone when it is noticed.
-    if (this.bar % 4 === 2 && beat === 4)
+    // A bow that shakes, once in eight bars, and is gone when it is noticed.
+    if (this.bar % 8 === 2 && beat === 4)
       this.synth.tone({
         at,
         attack: 1.5,
@@ -608,7 +621,7 @@ export class Music {
         decay: 0.9,
         duration: 1.3,
         from: midiToHz(note),
-        gain: 0.09 * this.arc,
+        gain: 0.08 * this.arc,
         release: 0.6,
         sustain: 0.1,
         voice: "piano",
@@ -622,7 +635,7 @@ export class Music {
    * would be if she sang it.
    */
   private poem(at: number) {
-    if (this.step % BAR === 0)
+    if (this.step % BAR === 0 && this.bar % 4 > 1)
       this.synth.tone({
         at,
         attack: 0.8,
@@ -673,7 +686,8 @@ export class Music {
   /** An open fifth, a wind, and now and then a note a long way off. */
   private ice(at: number) {
     if (this.step % BAR === 0) {
-      for (const above of [24, 31])
+      // Every other bar, so that the wind is alone in between.
+      for (const above of this.bar % 2 ? [] : [24, 31])
         this.synth.tone({
           at,
           attack: 2,
@@ -756,7 +770,7 @@ export class Music {
         },
         0.006,
       )
-    if (stakes >= 3 && beat === 0)
+    if (stakes >= 3 && beat === 0 && this.bar % 2 === 1)
       this.synth.tone({
         at,
         attack: 0.4,
