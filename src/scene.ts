@@ -428,12 +428,7 @@ const sits = (actor: Actor) =>
 const BESIDE = 20
 
 /** Where someone's head is, or the air above it, for each way to rest. */
-const above = (
-  actor: Actor,
-  seated: number,
-  standing: number,
-  lying: number,
-) =>
+const above = (actor: Actor, seated: number, standing: number, lying: number) =>
   actor.pose === "sleep"
     ? { x: actor.x + (actor.flip ? -8 : 8), y: actor.y - lying }
     : {
@@ -465,7 +460,9 @@ type Print = {
 }
 
 export type Pick =
-  { kind: "actor"; id: Cast | "gunde" } | { kind: "hotspot" } | null
+  | { kind: "actor"; id: Cast | "gunde" }
+  | { kind: "hotspot" }
+  | null
 
 export class LadlesScene extends Phaser.Scene {
   ready: () => void = () => {}

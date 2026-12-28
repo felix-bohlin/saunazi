@@ -1981,7 +1981,7 @@ export class Story {
       ["sound", setSoundVolume],
       ["music", setMusicVolume],
     ] as const) {
-      const range = $(drawer, `[data-volume="${name}"]`) as HTMLInputElement
+      const range = $<HTMLInputElement>(drawer, `[data-volume="${name}"]`)
       const field = range.closest<HTMLElement>(".menu-volume")!
       const tell = () => {
         const percent = Number(range.value)
@@ -2187,7 +2187,7 @@ export class Story {
     if (this.clockwork.virtual || !context || !textures) return () => {}
     const source = textures.get(ATLAS).getSourceImage() as HTMLImageElement
     // Tall hats and bare heads fill the strip alike, from the crown down.
-    const { y } = headAt(textures.getFrame(ATLAS, shoutFrame(who, 0))!)
+    const { y } = headAt(textures.getFrame(ATLAS, shoutFrame(who, 0)))
     canvas.style.setProperty("--crown", `${y}`)
     canvas.style.setProperty("--rows", `${SHOUT_CHIN - y}`)
     const draw = (at: number) => {

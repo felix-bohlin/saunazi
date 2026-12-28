@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import type { HtmlTagDescriptor, Plugin } from "vite"
 
 /** The fonts on the start screen. */
@@ -5,6 +6,30 @@ const FONTS = [/\/jersey-20-latin-400-normal-/, /\/literata-latin-400-italic-/]
 
 /** What the scene waits for before it shows anything. */
 const PICTURES = ["sprites.png", "sprites.json", "faces.png"]
+
+/** What Vite puts in the head. */
+const STYLESHEET = /[ \t]*<link rel="stylesheet"[^>]*>\n?/g
+
+/** What is shown until the game has loaded. */
+const SPLASH = /<div id="splash"[\s\S]*?<\/div>\s*<\/div>\n/
+const ICON = "/assets/icon-192.png"
+
+/**
+ * Shows the splash as soon as the page itself is here. Its picture comes with
+ * the page, and the stylesheets come after it, since a page shows nothing until
+ * those in its head have arrived. The game still waits for them, as scripts do.
+ */
+const splashFirst = (html: string) => {
+  const styles = html.match(STYLESHEET)
+  const splash = SPLASH.exec(html)?.[0]
+  if (!styles || !splash?.includes(ICON))
+    throw new Error("There is no splash to show before the stylesheets")
+  const icon = readFileSync(`public${ICON}`, "base64")
+  const shown = splash.replace(ICON, `data:image/png;base64,${icon}`)
+  return html
+    .replace(STYLESHEET, "")
+    .replace(splash, () => shown + styles.join(""))
+}
 
 const link = (attrs: HtmlTagDescriptor["attrs"]): HtmlTagDescriptor => ({
   attrs,
@@ -21,8 +46,8 @@ export const preload = (picturesId: string): Plugin => ({
   apply: "build",
   transformIndexHtml: {
     order: "post",
-    handler(_, { bundle = {}, filename }) {
-      if (!filename.endsWith("index.html")) return []
+    handler(html, { bundle = {}, filename }) {
+      if (!filename.endsWith("index.html")) return html
       const chunks = Object.values(bundle).filter(
         ({ type }) => type === "chunk",
       )
@@ -38,7 +63,7 @@ export const preload = (picturesId: string): Plugin => ({
         if (!found) throw new Error(`There is no font like ${font} to preload`)
         return found
       })
-      return [
+      const tags = [
         ...[game.fileName, ...game.imports].map((name) =>
           link({ crossorigin: true, href: `/${name}`, rel: "modulepreload" }),
         ),
@@ -61,6 +86,7 @@ export const preload = (picturesId: string): Plugin => ({
           }),
         ),
       ]
+      return { html: splashFirst(html), tags }
     },
   },
 })

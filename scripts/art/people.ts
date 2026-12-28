@@ -642,7 +642,15 @@ type Tell = "clutch" | "collar" | "cross" | "hair" | "knees" | "throat"
 
 /** What they do with them when there is nothing to do. */
 type Habit =
-  "apron" | "blow" | "count" | "fan" | "hug" | "nose" | "pat" | "rub" | "tap"
+  | "apron"
+  | "blow"
+  | "count"
+  | "fan"
+  | "hug"
+  | "nose"
+  | "pat"
+  | "rub"
+  | "tap"
 
 type Arms =
   | Habit

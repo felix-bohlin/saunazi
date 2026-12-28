@@ -749,7 +749,13 @@ export const ontoStones = (scene: LadlesScene, force: number) => {
 }
 
 export type Chore =
-  "fill" | "light" | "look" | "pull" | "ring" | "scrape" | "stoke"
+  | "fill"
+  | "light"
+  | "look"
+  | "pull"
+  | "ring"
+  | "scrape"
+  | "stoke"
 
 /** What the keeper does once at the place of a task. */
 const CHORES: Record<Chore, (scene: LadlesScene) => Promise<void>> = {

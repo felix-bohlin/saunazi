@@ -127,6 +127,8 @@ That takes a screenshot of the moment the log was copied and of every note in th
 
 ## opui
 
+The game fetches only the parts of opui that are listed in `src/ui.css`, so a new component has to be added there.
+
 `vendor/opui-css.tgz` is packed from the branch named in `vendor/opui-css.version`. `pnpm opui:update` clones the branch again, packs it and reinstalls. Problems found in opui while building the game are listed in [docs/opui-issues.md](docs/opui-issues.md).
 
 ## Deploy

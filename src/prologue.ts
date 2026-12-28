@@ -914,9 +914,9 @@ export const prologue = (ctx: Ctx) => {
           "Mina damer och herrar, nu stänger vi. Jag räknar in alla innan jag låser upp grinden.",
           "stern",
         )
-        story.walk("agda", floor(316), "stand", true)
-        story.walk("pertti", floor(290), "stand")
-        story.walk("vivi", floor(337), "stand", true)
+        void story.walk("agda", floor(316), "stand", true)
+        void story.walk("pertti", floor(290), "stand")
+        void story.walk("vivi", floor(337), "stand", true)
         await story.task("Lås omklädningsrummet", SPOT.locker7)
         await story.narrate(
           "I skåp 7 hänger Tommys kläder kvar. Där är rocken, hatten och de välputsade skorna med snörena instoppade. Han brukar vara först med att klä på sig.",
@@ -1010,10 +1010,10 @@ export const prologue = (ctx: Ctx) => {
           "stand",
           true,
         )
-        story.walk("agda", { x: 274, y: FLOOR_Y }, "stand", true)
-        story.walk("pertti", { x: 290, y: FLOOR_Y }, "stand", true)
-        story.walk("vivi", { x: 306, y: FLOOR_Y }, "stand", true)
-        story.walk("kullberg", { x: 324, y: FLOOR_Y }, "stand", true)
+        void story.walk("agda", { x: 274, y: FLOOR_Y }, "stand", true)
+        void story.walk("pertti", { x: 290, y: FLOOR_Y }, "stand", true)
+        void story.walk("vivi", { x: 306, y: FLOOR_Y }, "stand", true)
+        void story.walk("kullberg", { x: 324, y: FLOOR_Y }, "stand", true)
         await story.wait(900)
         scene.hiss()
         story.sound("hiss")

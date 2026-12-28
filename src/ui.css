@@ -1,0 +1,17 @@
+/* The parts of opui that the game uses. All of opui would be three
+   times as much to fetch before the start screen. The order is its own. */
+@import "opui-css/css/layers.css";
+@import "opui-css/css/theme.palette.css";
+@import "opui-css/css/theme.base.css";
+@import "opui-css/css/normalize.css";
+@import "opui-css/css/components/button.css";
+@import "opui-css/css/components/card.css";
+@import "opui-css/css/components/drawer.css";
+@import "opui-css/css/components/field.css";
+@import "opui-css/css/components/range.css";
+@import "opui-css/css/components/textarea.css";
+@import "opui-css/css/compat/drawer.css";
+@import "opui-css/css/compat/field.css";
+@import "opui-css/css/utils.css";
+/* From here and not from boot.ts, or it would end up before the rest. */
+@import "./theme.css";

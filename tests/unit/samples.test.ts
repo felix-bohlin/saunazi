@@ -12,7 +12,7 @@ const ctx = {
 }
 const fetched = async (file: string) => {
   if (file === LONG.file) throw new Error("gone")
-  return new TextEncoder().encode(file).buffer as ArrayBuffer
+  return new TextEncoder().encode(file).buffer
 }
 
 describe("the recordings of a sound", () => {

@@ -62,7 +62,14 @@
         pointer-events: none;
       }
 
+      /* So that nothing moves once the stylesheets are here. */
+      #splash div {
+        display: flex;
+        gap: 8px;
+      }
+
       #splash img {
+        display: block;
         border-radius: 16px;
         height: 96px;
         image-rendering: pixelated;
@@ -73,9 +80,7 @@
         animation: splash 1.2s ease-in-out infinite;
         background: #ffcf7a;
         border-radius: 50%;
-        display: inline-block;
         height: 8px;
-        margin: 0 4px;
         opacity: 0.25;
         width: 8px;
       }
