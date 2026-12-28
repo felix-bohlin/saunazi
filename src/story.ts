@@ -2983,6 +2983,7 @@ export class Story {
     box.dataset.count = `${options.length}`
     box.dataset.kind = faces ? "people" : ""
     box.classList.toggle("has-notes", !!notes)
+    box.classList.toggle("has-proofs", !!guesses)
     this.settle(box, fresh)
     sfx("pop", 0.25)
     // Whoever skipped ahead to here has not been told what it is about.

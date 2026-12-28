@@ -2740,6 +2740,7 @@ span.book-icon {
   color: var(--amber);
 }
 
+.has-proofs:has(> .think),
 .choices[data-count="4"],
 .choices[data-count="5"],
 .choices[data-count="6"] {
