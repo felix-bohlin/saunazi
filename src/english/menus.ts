@@ -331,6 +331,7 @@ export const MENUS: Record<string, string> = {
   "samma lutning · samma öglor": "same slant · same loops",
   "Agdas halsduk, läst som morse": "Agda’s scarf, read as Morse code",
   "rät = kort · avig = lång": "knit = short · purl = long",
+  "Undersidan av en träsko, storlek 46": "The sole of a clog, size 46",
   "Ett par träskor med is i sulorna, storlek 46":
     "A pair of clogs with ice under the soles, size 46",
   "Däcket genom rutan. Något vitt ligger vid stegen":

@@ -125,7 +125,7 @@ export type Look = {
   bare?: boolean
   belly?: number
   extras: Extra[]
-  feet: "bare" | "boots" | "clogs" | "socks"
+  feet: "bare" | "boots" | "clogs" | "one clog" | "socks"
   /** What they do when they have sat still for a while, or stood up. */
   habit?: Habit
   habitUp?: Habit
@@ -584,6 +584,11 @@ const CHANGES: Record<string, { look: Look; poses: readonly Pose[] }> = {
       "work",
     ],
   },
+  // Gunde has the other one.
+  "kallfors-robbed": {
+    look: { ...BASE.kallfors, feet: "one clog" },
+    poses: ["cower", "hit", "stand", "walk0", "walk1", "work"],
+  },
   // On his way out of the story.
   "kallfors-blanket": {
     look: { ...BASE.kallfors, feet: "bare", shawl: ["#a05a4a", "#e8dcc0"] },
@@ -874,7 +879,7 @@ const dark = (color: string) => mix(color, P.outline, 0.35)
 const footColor = (look: Look) =>
   look.feet === "bare"
     ? look.skin[1]
-    : look.feet === "clogs"
+    : look.feet === "clogs" || look.feet === "one clog"
       ? "#b8803f"
       : P.black
 
@@ -1449,7 +1454,8 @@ const lowerBody = (c: Canvas, look: Look, at: Layout, legs: Legs) => {
       c.hline(x, row, 2, base)
       if (base === skin && shaded) c.set(x, row, shade)
     }
-    c.hline(x, footY, 3, footColor(look))
+    const lost = look.feet === "one clog" && !shaded
+    c.hline(x, footY, 3, lost ? shade : footColor(look))
     if (look.feet === "boots") c.set(x + 1, footY - 1, P.steelLight)
   }
   const inner = left + 1

@@ -25,11 +25,15 @@ const FLAGS = [
   "named",
   "objected",
   "placed",
+  "poem",
   "proved",
+  "refusedKullberg",
+  "refusedPertti",
   "released",
   "sawHeat",
   "suspect",
   "taught",
+  "told",
   "usedHeat",
   "voice",
   "warned",
@@ -74,10 +78,15 @@ const doubt = (flags: Flags) => flags.doubt ?? 0
 export const doubted = (flags: Flags) => doubt(flags) >= DOUBTED
 
 const EVENTS = {
+  /** What the keeper answered when Vivi asked about the poem at nine. */
+  calledItAPoem: () => ({ poem: 2 }),
+  calledItAThreat: () => ({ poem: 1 }),
   /** Kallfors tells everyone that the keeper was out during the drill. */
   caughtOutside: (flags) => ({ doubt: doubt(flags) + 1 }),
   exposedAgda: () => ({ exposed: 1 }),
   freedElseMarie: (flags) => ({ doubt: doubt(flags) + 1, elseMarieFree: 1 }),
+  /** Whether Tommy was told about the krona. He could hear it anyway. */
+  hidItFromTommy: () => ({ told: 2 }),
   /** The last testimony. With nothing proved, nobody has anything to stand on. */
   lostTheDawn: (flags) => ({
     doubt: Math.max(DOUBTED, doubt(flags)),
@@ -86,11 +95,14 @@ const EVENTS = {
   /** The keeper knows who it was. Until then he is one of the others. */
   namedKallfors: () => ({ named: 1 }),
   objected: () => ({ objected: 1 }),
+  refusedBullberg: () => ({ refusedKullberg: 1 }),
+  refusedPertti: () => ({ refusedPertti: 1 }),
   releasedViviAndPertti: () => ({ released: 1 }),
   /** The meter that shows how hot it is has come up. */
   sawTheHeat: () => ({ sawHeat: 1 }),
   sankTheKrona: () => ({ krona: 1 }),
   threatenedViviAndPertti: () => ({ hold: 1 }),
+  toldTommy: () => ({ told: 1 }),
   tookElseMarieIn: () => ({ elseMarieIn: 1 }),
   /** Else-Marie's story makes Vivi believe the keeper. */
   viviBelievesElseMarie: (flags) => ({ doubt: Math.max(0, doubt(flags) - 1) }),

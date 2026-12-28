@@ -1000,6 +1000,27 @@ const clogs = picture(176, 116, (c) => {
     sparkle(c, x, y)
 })
 
+/** The clog that Gunde took, with the sole up on the keeper's apron. */
+const sole46 = picture(132, 96, (c) => {
+  c.rect(0, 0, 132, 96, "#cfc3a4")
+  const random = rng(46)
+  for (let y = 0; y < 96; y++)
+    for (let x = y % 2; x < 132; x += 2)
+      if (random() > 0.72) c.set(x, y, random() > 0.5 ? "#dbd0b3" : "#c0b392")
+  // The folds of the linen, and the shadow under the clog.
+  for (const [x, lean] of [
+    [18, 5],
+    [104, -6],
+    [120, 3],
+  ] as const)
+    for (let y = 0; y < 96; y++)
+      c.set(Math.round(x + (y / 96) * lean), y, "#a89a78")
+  c.rect(56, 14, 30, 76, "#8f8262")
+  sole(c, 52, 7, 25, 83, "46", 1)
+  tint(c, "#ffb45a", (x, y) => 0.2 - Math.hypot(x - 40, y - 20) / 420)
+  tint(c, "#0a0a1a", (x, y) => Math.hypot(x - 64, (y - 46) * 1.2) / 200 - 0.2)
+})
+
 /** Tommy's glasses and what is behind them. */
 const glasses = picture(132, 72, (c) => {
   const [skin, shade, deep] = ["#f6d6ba", "#e6b796", "#c78f70"]
@@ -1464,4 +1485,5 @@ export const closeups = {
   poem,
   prints,
   scarf,
+  sole: sole46,
 }

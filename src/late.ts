@@ -1133,6 +1133,14 @@ export const ch6 = async (ctx: Ctx) => {
   await story.thought(
     "Jag höll pontonen mörk för en krona,‖ och när Tommy ropade på mig‖ kom jag inte.",
   )
+  if (story.flags.told === 1)
+    await story.thought(
+      "Tommy visste om kronan. Han tyckte att det kändes tryggt.",
+    )
+  if (story.flags.told === 2)
+    await story.thought(
+      "Tommy hörde att det var pengar. Han låtsades inte om det.",
+    )
   await story.wait(1200)
   await story.narrate(
     "Kronan ligger kvar i förklädet. Den är iskall, som allt annat här.",

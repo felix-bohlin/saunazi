@@ -590,7 +590,9 @@ export const ch2 = async (ctx: Ctx) => {
   await hearing(ctx)
   await story.say(
     "keeper",
-    "Du gav mig fem finska mark för att ingen skulle gå in i bastun. Är du spion, Pertti?",
+    story.flags.refusedPertti
+      ? "Du ville ge mig fem finska mark för att ingen skulle gå in i bastun. Är du spion, Pertti?"
+      : "Du gav mig fem finska mark för att ingen skulle gå in i bastun. Är du spion, Pertti?",
     "stern",
   )
   await story.wait(900)
@@ -870,6 +872,20 @@ export const ch3 = async (ctx: Ctx) => {
     ["surprised", "sad"],
   )
   await story.say("vivi", "Och jag sa åt honom att sluta förfölja mig.", "sad")
+  if (story.flags.poem === 1)
+    await story.say(
+      "vivi",
+      "Du sa att det lät som ett hot, badmästarn. Och jag trodde dig.",
+      ["sad", "cold"],
+      "keeper",
+    )
+  if (story.flags.poem === 2)
+    await story.say(
+      "vivi",
+      "Du sa ju att det var en dikt. Jag skulle ha lyssnat på dig.",
+      "sad",
+      "keeper",
+    )
   scene.hold("keeper", null)
   void lookAway(scene, "left", "pertti", "kullberg", "agda")
   await hideFace(scene, true)
@@ -931,7 +947,9 @@ export const ch3 = async (ctx: Ctx) => {
   await story.cutIn("NU LJUGER DU!", "objection", "kullberg")
   await story.say(
     "keeper",
-    "Du gav mig två kronor för att jag inte skulle låsa nyckelskåpet under övningen.",
+    story.flags.refusedKullberg
+      ? "Du ville ge mig två kronor för att jag inte skulle låsa nyckelskåpet under övningen."
+      : "Du gav mig två kronor för att jag inte skulle låsa nyckelskåpet under övningen.",
     "stern",
   )
   await story.say("kullberg", "Det… det var ju för min egen nyckel!", "uneasy")
@@ -951,6 +969,13 @@ export const ch3 = async (ctx: Ctx) => {
     "Ja, ja, jag erkänner! Jag letade igenom skåpen när det var mörkt. Det låg ett papper i samma skåp varje torsdag, så jag trodde att det var hemliga meddelanden!",
     ["scared", "uneasy", "shy"],
   )
+  if (story.flags.refusedKullberg)
+    await story.say(
+      "kullberg",
+      "Du sa ju nej, så jag tog nyckeln medan du torkade Empssons glasögon.",
+      "shy",
+      "keeper",
+    )
   story.gain("kullbergLockers")
   story.learn("kullbergAtTheLockers")
   await story.wherever("Bullberg var i omklädningsrummet.", "lockers")
