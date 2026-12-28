@@ -87,7 +87,7 @@ What the keeper gets by thinking it over, one step at a time: a hint, then somet
 _Avoid_: Clue, cheat, easy mode
 
 **Guess**:
-A wrong answer to something the keeper is to work out. The first on each question is let pass. After the second the keeper is told the answer, but it is marked "Gissat" and proves nothing at dawn. At one ladle none of them cost anything.
+A wrong answer to something the keeper is to work out. The first on each question is let pass. After the second the keeper is told the answer, but would not swear to it: it is marked "Gissat" and proves nothing at dawn. How many proofs still hold is shown at once. Where there is no proof to lose, such as what Agda is up to, a guess costs nothing and nothing warns of it. At one ladle none of them cost anything, and going back to a chapter or a crossroads forgets them, except at dawn itself.
 _Avoid_: Mistake, strike, life
 
 **Heat**:

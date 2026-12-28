@@ -60,9 +60,24 @@ export const guessing = (flags: Flags, prompt: string): Flags => {
 export const isGuess = (flags: Flags, proof: Proof) =>
   guesses(flags).some(([, each]) => each === proof)
 
-/** Whether something in the apron is only a guess. */
+/**
+ * Whether something in the apron is only a guess. What proves nothing is as good
+ * guessed as worked out.
+ */
 export const isGuessed = (flags: Flags, id: EntryId) =>
-  guesses(flags).some(([, , each]) => each === id)
+  guesses(flags).some(([, proof, each]) => proof && each === id)
+
+/** Whether guessing at a question can still cost the keeper a proof. */
+export const risksProof = (flags: Flags, prompt: string) => {
+  const proof = QUESTIONS.find(([each]) => each === prompt)?.[1]
+  return !!proof && !isGuess(flags, proof)
+}
+
+/** What the keeper would have held up at dawn, had it not been a guess. */
+export const guessedCards = (flags: Flags) =>
+  (Object.keys(CARDS) as Proof[])
+    .filter((each) => isGuess(flags, each))
+    .map((each) => CARDS[each])
 
 /** How many of the five the keeper can show. */
 export const provable = (flags: Flags) =>

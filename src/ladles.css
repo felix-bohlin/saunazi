@@ -1230,6 +1230,12 @@ body {
   grid-template-columns: 1fr auto;
 }
 
+.end-roads small {
+  display: block;
+  font-size: 0.85rem;
+  grid-column: 1 / -1;
+}
+
 .end-roads .ui-button {
   font-size: 0.85rem;
 }

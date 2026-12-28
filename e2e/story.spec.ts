@@ -541,14 +541,21 @@ test("an ending leads back to a crossroads", async ({ page }, info) => {
         ch5: {
           book: ["bun"],
           chapter: "ch5",
-          flags: {},
+          flags: { guessed: 41, hold: 1 },
           name: "Saga",
           words: 0,
         },
       }),
     ),
   )
-  await page.goto("/?auto&speed=12&from=epilogue")
+  // Bullberg by the lockers, the clogs and the poems were all guessed at.
+  await page.goto("/?auto&speed=12&from=epilogue&flags=lost=1,guessed=41")
+  const card = page.locator(".end-card")
+  await expect(card).toContainText(
+    "Det här hade du bara gissat: Träskorna, Bullberg vid skåpen, Tommys dikter.",
+    { timeout: 100_000 },
+  )
+  await expect(card).toContainText("räknas inte felgissningarna")
   await page.locator('[data-back="ch5"]').click({ timeout: 100_000 })
   await expect(page.locator("[data-clock]")).toHaveText("03:00")
   await expect(page.locator(".end-card")).toHaveCount(0)
@@ -558,6 +565,8 @@ test("an ending leads back to a crossroads", async ({ page }, info) => {
     "ch5",
   ])
   expect(runs[1]!.book).toContain("bun")
+  // Or the night would be lost already, whatever the player did about it.
+  expect(runs[1]!.flags).toMatchObject({ guessed: 0, hold: 1 })
 })
 
 /** A browser where the night has been played to its end. */
@@ -1525,7 +1534,7 @@ test("what the keeper only guessed does not hold at dawn", async ({
   for (const each of await page.locator(".choices button").all())
     await expect(each).toBeInViewport({ ratio: 0.99 })
   await cards.filter({ hasText: "Bullberg vid skåpen" }).click()
-  await skipTo(page, '[data-text]:has-text("hur vet ni det")')
+  await skipTo(page, '[data-text]:has-text("svära på det")')
   await skipTo(page, '[data-text]:has-text("Jag… gissade.")')
   await skipTo(page, `${LIES_SO_FAR}[data-went="stands"]`)
   await cards.filter({ hasText: "Kolmörkret" }).click()
@@ -1580,7 +1589,7 @@ test("whoever settles on the wrong one accuses them at dawn", async ({
   const asked = '.ladles:has(.choices[data-kind="people"] button) [data-task]'
   await skipTo(page, `${asked}:has-text("Vem stod vid stegen med Tommy?")`)
   await people.getByRole("button", { name: "Pertti" }).click()
-  await skipTo(page, `${asked}:has-text("Du har en gissning kvar")`)
+  await skipTo(page, `${asked}:has-text("Den du väljer nu pekar du ut")`)
   await people.getByRole("button", { name: "Bullberg" }).click()
   await skipTo(page, '[data-text]:has-text("Då är det Bullberg.")')
   expect((await flagsOf(page)).named).toBeUndefined()
@@ -2433,7 +2442,11 @@ test.describe("how hard it is", () => {
     await expect(stake).toHaveText("Du har en gissning kvar")
     // One more, and the keeper is told, but will have nothing to show for it.
     await people.getByRole("button", { name: "Vivi" }).click()
-    await skipTo(page, '[data-text]:has-text("Nu gissar jag bara.")')
+    await skipTo(
+      page,
+      '[data-text]:has-text("Nu har jag gissat fel två gånger.")',
+    )
+    await expect(page.locator("[data-toast]")).toContainText("4 av 5")
     expect(await flagsOf(page)).toMatchObject({ guessed: 2 })
     // Whoever thinks it over gets there without having to guess.
     const think = page.locator(".choices .think")

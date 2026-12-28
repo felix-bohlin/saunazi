@@ -24,7 +24,16 @@ import {
   type Side,
   type Spot,
 } from "./paths.ts"
-import { canWinDawn, guessing, isGuessed, LIES, NEEDED } from "./proofs.ts"
+import {
+  canWinDawn,
+  guessedCards,
+  guessing,
+  isGuessed,
+  LIES,
+  NEEDED,
+  provable,
+  risksProof,
+} from "./proofs.ts"
 import type Phaser from "phaser"
 import {
   CHAPTERS,
@@ -125,7 +134,7 @@ import { LineBox, paperIn } from "./line-box.ts"
 import { Reach, type Way } from "./reach.ts"
 import * as saves from "./saves.ts"
 import { recap } from "./recap.ts"
-import { nightAt, placeOf, SPOTS } from "./spots.ts"
+import { forgiven, nightAt, placeOf, SPOTS } from "./spots.ts"
 import type { Mood } from "./audio/music.ts"
 import { fieldToCopy } from "./clipboard.ts"
 import {
@@ -588,14 +597,17 @@ const volumeRow = (name: string, label: string, value: number) =>
 
 /** What the keeper makes of guessing, the first time it matters. */
 const WARNING =
-  "En gång kan man ha fel. Men det jag bara gissar mig till kan jag inte bevisa i gryningen. Då är det bättre att tänka efter."
+  "En gång kan man ha fel. Men gissar jag fel en gång till vågar jag inte svära på det i gryningen. Då är det bättre att tänka efter."
 
 /** And what comes of it. */
 const GUESSED =
-  "Nu gissar jag bara. Även om jag får rätt till slut kan jag inte visa hur jag vet det."
+  "Nu har jag gissat fel två gånger. Det här vågar jag inte svära på i gryningen."
 
 /** That the next wrong one on the same question is the last. */
 const LAST_GUESS = "Du har en gissning kvar"
+
+/** And that the next one to be picked is who the keeper will accuse. */
+const LAST_PICK = "Den du väljer nu pekar du ut i gryningen"
 
 /** What each level is called, and what it changes. */
 const LADLES: Record<Level, { ladles: string; name: string; text: string }> = {
@@ -1044,7 +1056,8 @@ export class Story {
     this.journal.add("takes sides")
     this.weigh()
     // Whoever has changed their mind already says the same, with a face.
-    if (this.swayed.length === 0) this.toast("Att hålla reda på", SIDES)
+    if (this.swayed.length === 0)
+      this.toast("Att hålla reda på", t(SIDES), "Nytt i förklädet")
     this.bump()
   }
 
@@ -1642,7 +1655,7 @@ export class Story {
     // since a pile of clues would look like something to keep in mind.
     if (quiet || this.whereabouts || spec.kind !== "item") return true
     // Its title is enough. All of it would hide the faces, and is in the apron.
-    this.toast(KINDS[spec.kind], spec.title)
+    this.toast(KINDS[spec.kind], this.fill(spec.title), "Nytt i förklädet")
     sfx("sparkle", 0.5)
     this.buzz(20)
     return true
@@ -1685,20 +1698,21 @@ export class Story {
     this.tell(shown, t(SIDES))
   }
 
-  private toast(label: string, text: string) {
+  private toast(label: string, shown: string, note?: string) {
     this.dropTip()
     const toast = $(this.root, "[data-toast]")
-    const shown = this.fill(text)
     delete toast.dataset.leaning
-    toast.innerHTML = `<small></small><span></span><b>${t("Nytt i förklädet")}</b>`
+    toast.innerHTML = `<small></small><span></span><b></b>`
     $(toast, "small").textContent = t(label)
     $(toast, "span").textContent = shown
+    // All there is room for while the player looks around.
+    $(toast, "b").textContent = note ? t(note) : shown
     toast.hidden = false
     toast.classList.remove("is-in", "is-out")
     void toast.offsetWidth
     toast.classList.add("is-in")
     this.toastUntil = this.now + readingTime(shown)
-    this.tell(shown, t("Nytt i förklädet"))
+    this.tell(shown, t(note ?? label))
   }
 
   heat(level: number | null) {
@@ -2209,11 +2223,18 @@ export class Story {
 
   /**
    * What there is to lose, beside a question: that the next wrong guess is the
-   * last, and at dawn how many of the lies have been proved.
+   * last, and at dawn how many of the lies have been proved. Nothing is said
+   * where nothing can be lost.
    */
-  private stake(wrong = 0, score?: boolean[]) {
+  private stake(
+    prompt: string,
+    wrong = 0,
+    { accuses, score }: { accuses?: boolean; score?: boolean[] } = {},
+  ) {
     if (!atStake(this.level)) return ""
-    const last = wrong > 0 ? `<b>${t(LAST_GUESS)}</b>` : ""
+    const risks = accuses || score || risksProof(this.flags, prompt)
+    const last =
+      wrong > 0 && risks ? `<b>${t(accuses ? LAST_PICK : LAST_GUESS)}</b>` : ""
     if (!score) return last && `<span class="stake">${last}</span>`
     const proved = score.filter(Boolean).length
     const pips = Array.from({ length: LIES }, (_, at) => {
@@ -2235,14 +2256,18 @@ export class Story {
   }
 
   /** A question for the player to work out. */
-  private wonder(prompt: string, wrong = 0, score?: boolean[]) {
+  private wonder(
+    prompt: string,
+    wrong = 0,
+    risks?: { accuses?: boolean; score?: boolean[] },
+  ) {
     // What is said of a guess is there to be read.
     this.rush(false)
     this.about = prompt
     this.setTask(prompt, "question")
     $(this.root, "[data-task]").insertAdjacentHTML(
       "beforeend",
-      this.stake(wrong, score),
+      this.stake(prompt, wrong, risks),
     )
   }
 
@@ -2259,13 +2284,17 @@ export class Story {
    * A wrong guess, and how many there have been on the same question. True if
    * that was one too many.
    */
-  private async guessed(text: string, wrong: number) {
+  private async guessed(prompt: string, text: string, wrong: number) {
     this.stats.missed()
     sfx("womp", 0.5)
     this.wince()
     await this.thought(text)
     if (costs(this.level, wrong)) return true
-    if (atStake(this.level) && !this.flags.warned) {
+    if (
+      atStake(this.level) &&
+      !this.flags.warned &&
+      risksProof(this.flags, prompt)
+    ) {
       this.happened("warned")
       await this.thought(WARNING)
     }
@@ -2273,14 +2302,25 @@ export class Story {
   }
 
   /**
-   * The keeper has guessed too many times. They are told the answer, but have
-   * nothing to show for it.
+   * The keeper has guessed too many times. They are told the answer, but would
+   * not swear to it. What that leaves them with is shown at once, since at dawn
+   * it is too late to be more careful.
    */
   private async gaveUp(prompt: string, gives?: EntryId) {
+    const loses = risksProof(this.flags, prompt)
     this.flags = guessing(this.flags, prompt)
     this.journal.add(`guessed: ${prompt}`)
-    await this.thought(GUESSED)
     if (gives) await this.thought(ENTRIES[gives].text)
+    if (!loses) return
+    this.toast(
+      "Bevis som håller",
+      t("{count} av {all}. Du behöver minst {needed} i gryningen.", {
+        all: LIES,
+        count: provable(this.flags),
+        needed: NEEDED,
+      }),
+    )
+    await this.thought(GUESSED)
   }
 
   /**
@@ -2316,7 +2356,7 @@ export class Story {
     let wrong = 0
     if (this.level === 1 && lineup.think()) await this.thought(hint)
     for (;;) {
-      this.wonder(prompt, wrong)
+      this.wonder(prompt, wrong, { accuses })
       const { lit, people } = lineup
       const pick = await this.choose(
         people.map((id) => PEOPLE[id].name),
@@ -2347,6 +2387,7 @@ export class Story {
       }
       if (
         await this.guessed(
+          prompt,
           (who && why[who]) ?? "Nej, det går inte ihop med det jag vet.",
           ++wrong,
         )
@@ -2431,7 +2472,7 @@ export class Story {
       const picked = typeof pick === "number" ? left[pick] : undefined
       if (!picked?.why) break
       left.splice(left.indexOf(picked), 1)
-      if (await this.guessed(picked.why, ++wrong)) {
+      if (await this.guessed(prompt, picked.why, ++wrong)) {
         this.concluded(gives)
         await this.gaveUp(prompt, gives)
         return
@@ -2447,7 +2488,7 @@ export class Story {
     const { hint, right } = lie
     let pick: number | "help" | "skip"
     for (;;) {
-      this.wonder(prompt, lie.wrong, lie.score)
+      this.wonder(prompt, lie.wrong, { score: lie.score })
       pick = await this.choose(lie.cards, {
         auto: lie.cards.indexOf(right),
         guesses: lie.cards.map((card) => lie.guesses.includes(card)),
@@ -2525,7 +2566,7 @@ export class Story {
       replies,
       () => this.point(prompt, how, wrong),
       async (text) => {
-        if (!(await this.guessed(text, ++wrong))) return
+        if (!(await this.guessed(prompt, text, ++wrong))) return
         await this.gaveUp(prompt)
         return "enough"
       },
@@ -2554,7 +2595,7 @@ export class Story {
       sheet.dataset.picking = "true"
       sheet.innerHTML = `
         <div class="sheet-card is-picking is-dark is-where">
-          <header class="sheet-head">${this.saidBefore(said)}<h2>${t(prompt)}</h2>${this.stake(wrong)}${help ? `<p class="where-hint">${t(hint)}</p>` : ""}</header>
+          <header class="sheet-head">${this.saidBefore(said)}<h2>${t(prompt)}</h2>${this.stake(prompt, wrong)}${help ? `<p class="where-hint">${t(hint)}</p>` : ""}</header>
           <div class="sheet-body"><div data-places></div></div>
           <footer class="sheet-foot"><div class="moment-actions">
             <button class="ui-button ui-filled ui-primary" type="button" data-show disabled>${t("Välj en plats")}</button>
@@ -3908,6 +3949,9 @@ export class Story {
     const suspect = suspected(this.flags)
     const seen = saves.see(result)
     const marks = saves.crossroads()
+    // Whoever never got to his lies has not lost anything by guessing yet.
+    const guessed =
+      this.flags.lost && !this.flags.accused ? guessedCards(this.flags) : []
     const screen = this.openScreen()
     screen.innerHTML = `
       <div class="end-card">
@@ -3920,6 +3964,7 @@ export class Story {
           <div class="end-lines" data-lines></div>
           <h2>${t("Vägskälen")}</h2>
           <p data-more>${t("Gå tillbaka till ett vägskäl och välj annorlunda, så slutar natten kanske på ett annat sätt.")}</p>
+          <p data-forgiven>${t("Om du går tillbaka räknas inte felgissningarna.")}</p>
           <div class="end-roads" data-roads></div>
           <h2>${t("Förklädet")} <small data-count></small></h2>
           <div data-book></div>
@@ -3945,6 +3990,7 @@ export class Story {
     })
     $(screen, "[data-more]").hidden =
       seen.length === Object.keys(ENDINGS).length
+    $(screen, "[data-forgiven]").hidden = guessed.length === 0
     this.showBook(screen)
     $(screen, "[data-again]").addEventListener("click", () => this.startOver())
     $(screen, "[data-chapters]").addEventListener("click", () =>
@@ -3956,6 +4002,13 @@ export class Story {
         if (at === (this.flags.accused ? "dawn" : "ch6")) continue
         const row = document.createElement("p")
         row.textContent = t(crossroadText(at, this.flags))
+        if (at === "dawn" && guessed.length > 0) {
+          const small = document.createElement("small")
+          small.textContent = t("Det här hade du bara gissat: {cards}.", {
+            cards: guessed.map((card) => t(card)).join(", "),
+          })
+          row.append(small)
+        }
         const mark = marks[at]
         // Dawn ends the same way for whoever comes to it with too little.
         if (mark && (at !== "dawn" || canWinDawn(mark.flags))) {
@@ -3967,7 +4020,10 @@ export class Story {
           button.addEventListener("click", () => {
             screen.hidden = true
             screen.innerHTML = ""
-            this.restore(mark)
+            this.restore(
+              // What was guessed is what dawn is about, so there it counts.
+              at === "dawn" ? mark : { ...mark, flags: forgiven(mark.flags) },
+            )
             resolve(at)
           })
           row.append(button)

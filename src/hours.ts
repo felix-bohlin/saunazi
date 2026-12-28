@@ -476,7 +476,11 @@ const whoAnswers = async (ctx: Ctx) => {
   const { story } = ctx
   const left: ("agda" | "kullberg" | "vivi")[] = ["agda", "kullberg", "vivi"]
   for (;;) {
-    const who = await story.pick("Vem tittar du på när du frågar?", left)
+    // With one left there is nothing to pick, so the keeper just asks again.
+    const who =
+      left.length > 1
+        ? await story.pick("Vem tittar du på när du frågar?", left)
+        : "vivi"
     await throwCode(ctx, "..-")
     await story.wait(700)
     for (const knock of "-.--") {
@@ -705,7 +709,7 @@ export const ch2 = async (ctx: Ctx) => {
   if (story.has("ledgerTime")) {
     const ask = await story.choose([
       "Säg ingenting än.",
-      "Fråga om klockan 21:28.",
+      "Säg att han skrev det före övningen.",
     ])
     if (ask === 1) {
       await story.say(
