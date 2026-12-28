@@ -1,6 +1,12 @@
 import { bun } from "./art.ts"
 import { FRIDAY } from "./chapters.ts"
-import { forced, elseMarieLocked, voices, type Ending } from "./paths.ts"
+import {
+  accused,
+  elseMarieLocked,
+  forced,
+  voices,
+  type Ending,
+} from "./paths.ts"
 import {
   lookDown,
   give,
@@ -23,10 +29,13 @@ const HEARD = [
 
 export const unheard = async ({ scene, story }: Ctx) => {
   const { lost } = story.flags
+  const wrongly = accused(story.flags)
   if (lost) {
     for (const who of ["pertti", "vivi"] as const) scene.setPose(who, "down")
     await story.narrate(
-      "Pertti ser på Vivi, och Vivi ser ner i golvet. De har hört dig säga mycket i natt, men du har inte kunnat visa någonting av det.",
+      wrongly
+        ? "Pertti ser på Vivi, och Vivi ser ner i golvet. Ingen ställer sig bakom den som pekar ut fel person."
+        : "Pertti ser på Vivi, och Vivi ser ner i golvet. De har hört dig säga mycket i natt, men du har inte kunnat bevisa tillräckligt.",
     )
   } else if (forced(story.flags))
     await story.narrate(
@@ -65,9 +74,11 @@ export const unheard = async ({ scene, story }: Ctx) => {
     )
   story.heat(null)
   await story.thought(
-    lost
-      ? "Jag hade rätt i alltihop. Men det räcker inte att ha rätt när man inte kan visa det."
-      : "Jag hade rätt i alltihop. Men det räcker inte att ha rätt när för få vill stå på min sida.",
+    wrongly
+      ? "Jag pekade ut fel person. Och den som gjorde det sitter kvar här inne."
+      : lost
+        ? "Jag visste vem det var. Men det hjälper inte när man inte kan bevisa det."
+        : "Jag hade rätt i alltihop. Men det räcker inte att ha rätt när för få vill stå på min sida.",
   )
 }
 
@@ -258,7 +269,9 @@ export const accident = async (
   if (self === 0) {
     await story.say(
       "keeper",
-      "Han gick med Tommy till stegen. Jag fick en krona för att hålla det mörkt.",
+      accused(story.flags)
+        ? "Någon gick med Tommy till stegen. Jag vet inte vem. Men jag fick en krona för att hålla det mörkt."
+        : "Han gick med Tommy till stegen. Jag fick en krona för att hålla det mörkt.",
       "sad",
     )
     await story.say(
@@ -350,21 +363,25 @@ export const accident = async (
     "Träskorna klapprar i väg över däcket. Någonstans under pontonen väser Gunde. Han har inte glömt, och det har inte du heller.",
     "everyone",
   )
+  if (accused(story.flags))
+    await story.thought("Träskor.‖ Storlek fyrtiosex.‖ Det var han hela tiden.")
   return finish(ctx, result, [
     {
       line: "Kallfors är fortfarande ordförande i Hornstulls Badsällskap, och loggboken är i sin ordning.",
       shot: "inOrder",
     },
     agda,
-    exposed
-      ? {
-          line: "Du sa sanningen till fel person. Efter det var det för få som litade på dig.",
-        }
-      : {
-          line: story.flags.lost
-            ? "Du hade rätt i allt, men du kunde inte visa det."
-            : "Du hade rätt i allt, men det saknades en röst.",
-        },
+    accused(story.flags)
+      ? { line: "Du pekade ut fel person. Den skyldige satt bredvid." }
+      : exposed
+        ? {
+            line: "Du sa sanningen till fel person. Efter det var det för få som litade på dig.",
+          }
+        : {
+            line: story.flags.lost
+              ? "Du visste vem det var, men du kunde inte bevisa det."
+              : "Du hade rätt i allt, men det saknades en röst.",
+          },
     record,
     answer === 0
       ? {

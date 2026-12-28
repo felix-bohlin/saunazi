@@ -1,18 +1,20 @@
 import {
+  accused,
+  accusing,
   after,
-  BENCH,
+  GUESTS,
   CROSSROADS,
   crossroadText,
   decided,
   ENDINGS,
   enough,
-  GUESSES,
   knownFlags,
-  onMySide,
+  seemOnMySide,
   sides,
   suspected,
   suspecting,
   type Suspect,
+  type Wronged,
   SUSPECTS,
   type Crossroad,
   type Ending,
@@ -22,6 +24,7 @@ import {
   type Side,
   type Spot,
 } from "./paths.ts"
+import { canWinDawn, guessing, isGuessed, LIES, NEEDED } from "./proofs.ts"
 import type Phaser from "phaser"
 import {
   CHAPTERS,
@@ -47,7 +50,9 @@ import {
   chosenLevel,
   LEVELS,
   levelOf,
-  counts,
+  atStake,
+  costs,
+  helps,
   OLD_LEVEL,
   type Level,
 } from "./level.ts"
@@ -237,11 +242,21 @@ export type Refuting = {
   right: string
   /** How far the keeper has thought it over. */
   step?: Step
+  /** How many wrong ones have been held up against it. */
+  wrong?: number
+  /** Those that the keeper has only guessed at. */
+  guesses: string[]
+  /** How it went with the lies before it, where that is counted. */
+  score: boolean[]
+  /** There have been too many wrong ones, so nobody questions it any more. */
+  stands?: true
 }
 
 type Choosing = {
   /** Which one the auto mode takes. */
   auto?: number
+  /** Which of them are only guesses. */
+  guesses?: boolean[]
   /** Whose faces to show beside the options. */
   faces?: Speaker[]
   /** Offers help, lit up or not. */
@@ -571,6 +586,17 @@ const volumeRow = (name: string, label: string, value: number) =>
     <output for="volume-${name}"></output>
   </div>`
 
+/** What the keeper makes of guessing, the first time it matters. */
+const WARNING =
+  "En gång kan man ha fel. Men det jag bara gissar mig till kan jag inte bevisa i gryningen. Då är det bättre att tänka efter."
+
+/** And what comes of it. */
+const GUESSED =
+  "Nu gissar jag bara. Även om jag får rätt till slut kan jag inte visa hur jag vet det."
+
+/** That the next wrong one on the same question is the last. */
+const LAST_GUESS = "Du har en gissning kvar"
+
 /** What each level is called, and what it changes. */
 const LADLES: Record<Level, { ladles: string; name: string; text: string }> = {
   1: {
@@ -581,12 +607,12 @@ const LADLES: Record<Level, { ladles: string; name: string; text: string }> = {
   2: {
     ladles: "Två skopor",
     name: "Lagom",
-    text: "Du får gissa hur mycket du vill, och gissar du fel får du hjälp.",
+    text: "Du får ha fel en gång på varje fråga. Gissar du fel igen har du ett bevis mindre i gryningen.",
   },
   3: {
     ladles: "Tre skopor",
     name: "Svårt",
-    text: "Du får bara hjälp om du ber om den, och gissar du fel för ofta tröttnar de andra.",
+    text: "Som två skopor, men du får bara hjälp om du ber om den.",
   },
 }
 
@@ -967,7 +993,7 @@ export class Story {
           sfx("click")
           this.moves.answer("task")
         },
-        label: $(this.root, "[data-task]").textContent,
+        label: this.taskText,
       })
     for (const id of Object.keys(this.observe) as Speaker[])
       if (this.observe[id]?.length)
@@ -985,7 +1011,7 @@ export class Story {
       chapter: this.chapter,
       clock: $(this.root, "[data-clock]").textContent,
       flags: this.flags,
-      task: $(this.root, "[data-task]").textContent,
+      task: this.taskText,
       waitingFor: this.moves.waitingFor,
       words: this.words,
     }
@@ -1315,7 +1341,7 @@ export class Story {
       this.lines.stop()
       this.moves.remind()
       if (this.moves.asks("tap") || this.moves.asks("choice")) this.tellPage()
-      else this.tell($(this.root, "[data-task]").textContent)
+      else this.tell(this.taskText)
       // It goes on as the player wants it now, not as it was when they left.
       if (!this.moves.onStep) this.setLevel(chosenLevel())
     }
@@ -1768,6 +1794,7 @@ export class Story {
               "En krona från direktör Kallfors. Du fick den för att hålla pontonen mörk till 21:50. Nu ligger den på botten av vaken.",
             )
           : this.fill(text),
+      guessed: (id) => isGuessed(this.flags, id),
       icon: (about) => this.icon(about),
       opened: () => sfx("click", 0.3),
     })
@@ -1805,11 +1832,11 @@ export class Story {
    * shows their faces. Open, it says what the keeper has seen of each.
    */
   private sidesSection() {
-    const count = onMySide(this.flags)
+    const count = seemOnMySide(this.flags)
     const titles = sides(this.flags).map(({ title }) => title)
     const box = html(
       `<details class="book-section sides" data-sides data-enough="${enough(this.flags)}">
-        <summary><span>${t(SIDES)}</span><b class="book-count">${t("{count} av {all}", { all: BENCH.length, count })}</b><div class="sides-faces"></div></summary>
+        <summary><span>${t(SIDES)}</span><b class="book-count">${t("{count} av {all}", { all: GUESTS.length, count })}</b><div class="sides-faces"></div></summary>
         <p class="book-why">${t("Minst tre av dem måste säga som jag när polisen kommer.")}</p>
         <ul></ul>
       </details>`,
@@ -2180,15 +2207,42 @@ export class Story {
     return () => clearInterval(running)
   }
 
-  /** A question for the player to work out, and how many guesses are left. */
-  private wonder(prompt: string, used = (this.flags.guesses ?? 0) % GUESSES) {
+  /**
+   * What there is to lose, beside a question: that the next wrong guess is the
+   * last, and at dawn how many of the lies have been proved.
+   */
+  private stake(wrong = 0, score?: boolean[]) {
+    if (!atStake(this.level)) return ""
+    const last = wrong > 0 ? `<b>${t(LAST_GUESS)}</b>` : ""
+    if (!score) return last && `<span class="stake">${last}</span>`
+    const proved = score.filter(Boolean).length
+    const pips = Array.from({ length: LIES }, (_, at) => {
+      const how = score[at]
+      return `<i data-went="${how === undefined ? "" : how ? "proved" : "stands"}"></i>`
+    }).join("")
+    const said = t("{count} av minst {all} lögner motbevisade", {
+      all: NEEDED,
+      count: proved,
+    })
+    return `<span class="stake">${last}<span class="stake-score" role="img" aria-label="${said}" title="${said}">${pips}</span></span>`
+  }
+
+  /** What there is to do, without what there is to lose. */
+  private get taskText() {
+    const task = $(this.root, "[data-task]").cloneNode(true) as HTMLElement
+    task.querySelector(".stake")?.remove()
+    return task.textContent
+  }
+
+  /** A question for the player to work out. */
+  private wonder(prompt: string, wrong = 0, score?: boolean[]) {
     // What is said of a guess is there to be read.
     this.rush(false)
     this.about = prompt
     this.setTask(prompt, "question")
-    if (!counts(this.level)) return
-    $(this.root, "[data-task]").append(
-      ` ${"●".repeat(GUESSES - used)}${"○".repeat(used)}`,
+    $(this.root, "[data-task]").insertAdjacentHTML(
+      "beforeend",
+      this.stake(wrong, score),
     )
   }
 
@@ -2201,23 +2255,32 @@ export class Story {
     this.buzz([30, 50, 30])
   }
 
-  /** A wrong guess. The others notice when there are too many. */
-  private async guessed(text: string, values?: Values) {
+  /**
+   * A wrong guess, and how many there have been on the same question. True if
+   * that was one too many.
+   */
+  private async guessed(text: string, wrong: number) {
     this.stats.missed()
     sfx("womp", 0.5)
     this.wince()
-    if (counts(this.level)) this.happened("guessed")
-    await this.thought(text, values)
-    if (!counts(this.level)) return
-    const { guesses = 0 } = this.flags
-    if (guesses === 1)
-      await this.thought(
-        "Jag borde inte gissa. Var tredje gång jag gissar fel tappar någon tron på mig.",
-      )
-    if (guesses % GUESSES === 0)
-      await this.thought(
-        "Nu har jag gissat fel tre gånger, och det har märkts.",
-      )
+    await this.thought(text)
+    if (costs(this.level, wrong)) return true
+    if (atStake(this.level) && !this.flags.warned) {
+      this.happened("warned")
+      await this.thought(WARNING)
+    }
+    return false
+  }
+
+  /**
+   * The keeper has guessed too many times. They are told the answer, but have
+   * nothing to show for it.
+   */
+  private async gaveUp(prompt: string, gives?: EntryId) {
+    this.flags = guessing(this.flags, prompt)
+    this.journal.add(`guessed: ${prompt}`)
+    await this.thought(GUESSED)
+    if (gives) await this.thought(ENTRIES[gives].text)
   }
 
   /**
@@ -2238,12 +2301,22 @@ export class Story {
     answer: Speaker,
     gives: EntryId,
     hint: string,
-  ) {
+    {
+      accuses = false,
+      why = {},
+    }: {
+      /** Whether whoever is guessed at last is who the keeper believes it was. */
+      accuses?: boolean
+      /** What speaks for each of the others. */
+      why?: Partial<Record<Speaker, string>>
+    } = {},
+  ): Promise<Speaker> {
     const lineup = new Lineup(among, answer)
     let told = false
+    let wrong = 0
     if (this.level === 1 && lineup.think()) await this.thought(hint)
     for (;;) {
-      this.wonder(prompt)
+      this.wonder(prompt, wrong)
       const { lit, people } = lineup
       const pick = await this.choose(
         people.map((id) => PEOPLE[id].name),
@@ -2264,12 +2337,30 @@ export class Story {
       }
       const who = typeof pick === "number" ? people[pick] : undefined
       if (lineup.point(who)) break
-      await this.guessed("Nej, det går inte ihop med det jag vet.")
+      if (accuses && who && costs(this.level, wrong + 1)) {
+        this.about = ""
+        this.setTask("")
+        this.stats.missed()
+        this.flags = accusing(this.flags, who as Wronged)
+        this.journal.add(`accuses ${who}`)
+        return who
+      }
+      if (
+        await this.guessed(
+          (who && why[who]) ?? "Nej, det går inte ihop med det jag vet.",
+          ++wrong,
+        )
+      ) {
+        this.concluded(gives)
+        await this.gaveUp(prompt, gives)
+        return answer
+      }
       if (lineup.forgive(this.level)) await this.thought(hint)
     }
     this.concluded(gives)
     // Whoever asked to be told has not said it themselves.
     if (told) await this.thought(ENTRIES[gives].text)
+    return answer
   }
 
   /** Has the player pick someone. Nobody is a wrong guess. */
@@ -2285,43 +2376,85 @@ export class Story {
     return among[typeof pick === "number" ? pick : 0]!
   }
 
-  /** Whether a wrong answer brings the keeper closer to being given up on. */
-  get costly() {
-    return counts(this.level)
+  /**
+   * Gives the hint to whoever has held up something wrong, unless they want it
+   * hard or have had it. It comes before the lie is told again, so that the
+   * lie is what is there to read.
+   */
+  async nudge(lie: Refuting) {
+    if (!helps(this.level) || lie.step) return
+    lie.step = "hint"
+    await this.thought(lie.hint)
   }
 
   /**
    * Has the player answer in words. A wrong answer is told why, and is gone
    * from then on, so whoever only wants the story gets there too.
    */
-  async answer(prompt: string, gives: EntryId, answers: Answer[]) {
+  async answer(
+    prompt: string,
+    gives: EntryId,
+    answers: Answer[],
+    hint: string,
+  ) {
     const left = [...answers]
+    let step: Step | undefined
+    let wrong = 0
+    const think = async () => {
+      step = nextStep(step)
+      if (step === "hint") await this.thought(hint)
+      // One of the wrong ones at a time, so that the last to go is the answer.
+      else
+        left.splice(
+          left.findIndex(({ why }) => why),
+          1,
+        )
+    }
+    if (this.level === 1) await think()
     for (;;) {
-      this.wonder(prompt)
+      this.wonder(prompt, wrong)
       const pick = await this.choose(
         left.map(({ text }) => text),
-        { auto: left.findIndex(({ why }) => !why) },
+        {
+          auto: left.findIndex(({ why }) => !why),
+          ...(left.length > 1 && {
+            lit: wrong > 0 && !step,
+            // With two left, one fewer is the answer.
+            step: step && left.length === 2 ? "few" : step,
+          }),
+        },
       )
+      if (pick === "help") {
+        await think()
+        continue
+      }
       const picked = typeof pick === "number" ? left[pick] : undefined
       if (!picked?.why) break
       left.splice(left.indexOf(picked), 1)
-      await this.guessed(picked.why)
+      if (await this.guessed(picked.why, ++wrong)) {
+        this.concluded(gives)
+        await this.gaveUp(prompt, gives)
+        return
+      }
     }
     this.concluded(gives)
   }
 
   /**
-   * Has the player hold something up against what was just said. Where wrong
-   * ones cost, they see how many are left and can think it over.
+   * Has the player hold something up against what was just said.
    */
-  async refute(prompt: string, lie: Refuting, used: number) {
+  async refute(prompt: string, lie: Refuting) {
     const { hint, right } = lie
     let pick: number | "help" | "skip"
     for (;;) {
-      this.wonder(prompt, used)
+      this.wonder(prompt, lie.wrong, lie.score)
       pick = await this.choose(lie.cards, {
         auto: lie.cards.indexOf(right),
-        ...(this.costly && { lit: used > 0 && !lie.step, step: lie.step }),
+        guesses: lie.cards.map((card) => lie.guesses.includes(card)),
+        ...(lie.cards.length > 1 && {
+          lit: !!lie.wrong && !lie.step,
+          step: lie.step,
+        }),
       })
       if (pick !== "help") break
       lie.step = nextStep(lie.step)
@@ -2339,9 +2472,11 @@ export class Story {
     this.setTask("")
     const shown = (typeof pick === "number" && cards[pick]) || right
     if (shown !== right) {
+      lie.wrong = (lie.wrong ?? 0) + 1
       this.stats.missed()
       sfx("womp", 0.5)
       this.wince()
+      if (costs(this.level, lie.wrong)) lie.stands = true
     }
     return shown
   }
@@ -2379,14 +2514,21 @@ export class Story {
   }
 
   /**
-   * Has the player point out the place that does not add up. Whatever they
-   * pick is worth asking about, and help comes by itself.
+   * Has the player point out the place that does not add up. A place that
+   * someone has something to say about is worth asking about, but the others
+   * are wrong guesses.
    */
   where<At extends PlaceId>(prompt: string, { replies, ...how }: Asking<At>) {
+    let wrong = 0
     return untilRight(
       how.answer,
       replies,
-      () => this.point(prompt, how),
+      () => this.point(prompt, how, wrong),
+      async (text) => {
+        if (!(await this.guessed(text, ++wrong))) return
+        await this.gaveUp(prompt)
+        return "enough"
+      },
       (text) => this.thought(text),
     )
   }
@@ -2394,6 +2536,8 @@ export class Story {
   private async point(
     prompt: string,
     { answer, hint, said }: Omit<Asking<PlaceId>, "replies">,
+    /** How many wrong guesses there have been. */
+    wrong: number,
   ): Promise<PlaceId> {
     const { whereabouts } = this
     if (!whereabouts) return answer
@@ -2410,7 +2554,7 @@ export class Story {
       sheet.dataset.picking = "true"
       sheet.innerHTML = `
         <div class="sheet-card is-picking is-dark is-where">
-          <header class="sheet-head">${this.saidBefore(said)}<h2>${t(prompt)}</h2>${help ? `<p class="where-hint">${t(hint)}</p>` : ""}</header>
+          <header class="sheet-head">${this.saidBefore(said)}<h2>${t(prompt)}</h2>${this.stake(wrong)}${help ? `<p class="where-hint">${t(hint)}</p>` : ""}</header>
           <div class="sheet-body"><div data-places></div></div>
           <footer class="sheet-foot"><div class="moment-actions">
             <button class="ui-button ui-filled ui-primary" type="button" data-show disabled>${t("Välj en plats")}</button>
@@ -2595,7 +2739,12 @@ export class Story {
    * every sound in it. Each is heard from where it came.
    */
   async relive() {
-    const all = moments(this.book, LAST)
+    const wrongly = accused(this.flags)
+    const all = moments(this.book, LAST).map((moment) =>
+      wrongly && moment.who === "kallfors"
+        ? { ...moment, who: wrongly }
+        : moment,
+    )
     const dark = $(this.root, "[data-dark]").dataset.dark as Dark | undefined
     // Only what the clock and the date say goes back, not the night itself.
     const clock = $(this.root, "[data-clock]")
@@ -2791,7 +2940,7 @@ export class Story {
   ): Promise<number | "help" | "skip">
   async choose(
     options: string[],
-    { auto = 0, faces, lit, notes, step }: Choosing = {},
+    { auto = 0, faces, guesses, lit, notes, step }: Choosing = {},
   ) {
     this.unknow()
     this.talk.answer()
@@ -2819,6 +2968,12 @@ export class Story {
       )
       button.append(words)
     }
+    for (const [index, guess] of (guesses ?? []).entries())
+      if (guess)
+        $(box, `[data-choice="${index}"]`).insertAdjacentHTML(
+          "beforeend",
+          `<small class="is-guess">${t("Gissat")}</small>`,
+        )
     // Once it has given the answer away, there is nothing more it can do.
     if (lit !== undefined && step !== "answer")
       box.insertAdjacentHTML(
@@ -2828,6 +2983,7 @@ export class Story {
     box.dataset.count = `${options.length}`
     box.dataset.kind = faces ? "people" : ""
     box.classList.toggle("has-notes", !!notes)
+    box.classList.toggle("has-proofs", !!guesses)
     this.settle(box, fresh)
     sfx("pop", 0.25)
     // Whoever skipped ahead to here has not been told what it is about.
@@ -3796,10 +3952,13 @@ export class Story {
     )
     return new Promise<Crossroad>((resolve) => {
       for (const at of CROSSROADS) {
+        // Whoever named the wrong one never got as far as his lies.
+        if (at === (this.flags.accused ? "dawn" : "ch6")) continue
         const row = document.createElement("p")
         row.textContent = t(crossroadText(at, this.flags))
         const mark = marks[at]
-        if (mark) {
+        // Dawn ends the same way for whoever comes to it with too little.
+        if (mark && (at !== "dawn" || canWinDawn(mark.flags))) {
           const button = document.createElement("button")
           button.className = "ui-button ui-filled ui-primary"
           button.dataset.back = at

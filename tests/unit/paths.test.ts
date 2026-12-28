@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest"
 import {
+  accused,
+  accusing,
   after,
   decided,
   ending,
+  enough,
   knownFlags,
   onMySide,
+  seemOnMySide,
   sides,
   standing,
   suspected,
@@ -59,10 +63,10 @@ describe("paths through the night", () => {
     expect(ending(night(...twice, "caughtOutside", "wonTheDawn"))).toBe("three")
   })
 
-  it("makes every third wrong guess cost some trust", () => {
-    expect(night("guessed", "guessed").doubt).toBeUndefined()
-    const flags = night("guessed", "guessed", "guessed", "guessed")
-    expect(flags).toMatchObject({ doubt: 1, guesses: 4 })
+  it("remembers who was wrongly accused, but never takes Kallfors for that", () => {
+    expect(accused({})).toBeUndefined()
+    expect(accused(accusing({}, "agda"))).toBe("agda")
+    expect(accused({ accused: 1 })).toBeUndefined()
   })
 
   it("remembers whom the keeper suspected", () => {
@@ -154,6 +158,9 @@ describe("paths through the night", () => {
                   }
                   const won = after(flags, "wonTheDawn")
                   const told = leanings(flags)
+                  // It never looks like enough when it is not.
+                  if (!enough(flags))
+                    expect(seemOnMySide(flags)).toBeLessThan(3)
                   for (const [who, stands] of Object.entries(standing(won)))
                     expect(told[who] !== "silent", JSON.stringify(flags)).toBe(
                       stands,
@@ -162,6 +169,17 @@ describe("paths through the night", () => {
                   // And once it is won, it says what happened.
                   expect(onMySide(won)).toBe(voices(won))
                 }
+    })
+
+    it("does not say who did it before the keeper knows", () => {
+      expect(leanings({}).kallfors).toBe("with")
+      expect(leanings({ doubt: 1 }).kallfors).toBe("with")
+      const named = night("namedKallfors")
+      expect(leanings(named)).toMatchObject({
+        agda: "with",
+        kallfors: "silent",
+      })
+      expect(onMySide(named)).toBe(4)
     })
 
     it("has Bullberg waver one step before he is lost", () => {
@@ -200,6 +218,8 @@ describe("paths through the night", () => {
         { doubt: 2 },
         { doubt: 3 },
         { exposed: 1 },
+        { named: 1 },
+        { doubt: 3, elseMarieIn: 1 },
         { elseMarieIn: 1 },
         { hold: 1 },
         { exposed: 1, hold: 1 },
@@ -209,8 +229,8 @@ describe("paths through the night", () => {
           titles.add(title)
           whys.add(why)
         }
-      expect(titles.size).toBe(9)
-      expect(whys.size).toBe(12)
+      expect(titles.size).toBe(12)
+      expect(whys.size).toBe(17)
     })
   })
 })

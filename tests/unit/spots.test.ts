@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { CHAPTERS, DARK } from "../../src/chapters.ts"
 import { seedBefore } from "../../src/notebook.ts"
-import { ending, voices, VOICES, type Flags } from "../../src/paths.ts"
+import { accused, ending, voices, VOICES, type Flags } from "../../src/paths.ts"
+import { canWinDawn } from "../../src/proofs.ts"
 import * as saves from "../../src/saves.ts"
 import { nightAt, SPOTS } from "../../src/spots.ts"
 
@@ -44,15 +45,27 @@ describe("a night that begins in the middle", () => {
   })
 
   it("goes by what the player chose, but forgets what they guessed wrong", () => {
-    mark("ch6", { doubt: 5, exposed: 1, guesses: 9, hold: 1 })
+    mark("ch6", { doubt: 1, exposed: 1, guessed: 41, hold: 1 })
     const { book, flags, name } = nightAt("ch6", "Badmästarn")
-    expect(flags).toEqual({ doubt: 0, exposed: 1, guesses: 0, hold: 1 })
+    expect(flags).toMatchObject({ doubt: 1, exposed: 1, guessed: 0, hold: 1 })
     expect(book).toEqual(["bun"])
     expect(name).toBe("Saga")
   })
 
+  it("begins at dawn with the right one to accuse", () => {
+    mark("dawn", { accused: 2, guessed: 41 })
+    const { flags } = nightAt("dawn", "Badmästarn")
+    expect(accused(flags)).toBeUndefined()
+    expect(canWinDawn(flags)).toBe(true)
+  })
+
+  it("takes away the doubt that guesses used to add", () => {
+    mark("ch6", { doubt: 4, guesses: 9 })
+    expect(nightAt("ch6", "Badmästarn").flags.doubt).toBe(1)
+  })
+
   it("ends as it did when it begins at the epilogue", () => {
-    const flags = { doubt: 5, guesses: 9, lost: 1 }
+    const flags = { accused: 2, guessed: 41, lost: 1 }
     mark("epilogue", flags)
     expect(ending(nightAt("epilogue", "Badmästarn").flags)).toBe(ending(flags))
   })

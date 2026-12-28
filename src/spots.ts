@@ -30,8 +30,15 @@ export const placeOf = (at: Spot): Place => {
 /**
  * Wrong guesses are forgotten, but not choices. What was guessed wrong in another night
  * would otherwise decide how this one ends, before the player has done a thing.
+ * Nights from before guesses had a cost of their own had a doubt for every third.
  */
-const forgiven = (flags: Flags): Flags => ({ ...flags, doubt: 0, guesses: 0 })
+const forgiven = (flags: Flags): Flags => ({
+  ...flags,
+  accused: 0,
+  doubt: Math.max(0, (flags.doubt ?? 0) - Math.floor((flags.guesses ?? 0) / 3)),
+  guessed: 0,
+  guesses: 0,
+})
 
 /** What the night is like at a chapter for someone who never got to choose. */
 const usual = (chapter: Chapter): Pick<Run, "book" | "flags"> => ({

@@ -1,4 +1,4 @@
-import { elseMarieLocked, type Flags, type Spot } from "./paths.ts"
+import { accused, elseMarieLocked, type Flags, type Spot } from "./paths.ts"
 
 /**
  * What to remember when coming back to a chapter: only what the player knew
@@ -50,7 +50,9 @@ export const recap = (at: Spot, flags: Flags): string[] =>
         : "Du har inte berättat för Kallfors vem hon är.",
     ],
     dawn: [
-      "Det var Kallfors som gick med Tommy till stegen, och du höll pontonen mörk åt honom för en krona.",
+      accused(flags)
+        ? "Du har bestämt dig för vem det var som gick med Tommy till stegen."
+        : "Det var Kallfors som gick med Tommy till stegen, och du höll pontonen mörk åt honom för en krona.",
       elseMarieLocked(flags)
         ? "Else-Marie sitter fortfarande inlåst i omklädningsrummet."
         : "Kallfors skrev ”allt i ordning” i loggboken innan det ens hade blivit mörkt.",

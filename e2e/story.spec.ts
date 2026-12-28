@@ -278,6 +278,7 @@ for (const [flags, heading] of [
   ["exposed,hold", "Tom lave"],
   ["elseMarieIn,doubt=3", "En olycka"],
   ["doubt=3", "Tre röster"],
+  ["accused=2", "En olycka"],
 ] as const)
   test(`dawn ends in "${heading}" with ${flags}`, async ({ page }, info) => {
     test.skip(info.project.name !== "phone", "one device is enough")
@@ -603,11 +604,8 @@ test("the chapters can be picked once the night has been played", async ({
   await sheet.getByRole("button", { name: "Börja här" }).click()
   await expect(page.locator(".title-card")).toContainText("Tre skopor")
   const { book, chapter, flags } = await saved(page)
-  expect({ book, chapter, flags }).toEqual({
-    book: ["bun", "krona"],
-    chapter: "ch5",
-    flags: { doubt: 0, elseMarieIn: 1, guesses: 0 },
-  })
+  expect({ book, chapter }).toEqual({ book: ["bun", "krona"], chapter: "ch5" })
+  expect(flags).toMatchObject({ elseMarieIn: 1, guessed: 0, guesses: 0 })
   await page.locator(".title-card").click()
   await expect(page.locator("[data-clock]")).toHaveText("03:00")
 })
@@ -1347,7 +1345,10 @@ const skipTo = async (page: Page, until: string) => {
       ).ladles.story
       for (const kind of ["title", "tap", "task", "done"]) moves.answer(kind)
       const box = document.querySelector<HTMLElement>("[data-choices]")!
-      moves.answer("choice", box.dataset.kind ? "!" : "0")
+      const asks = document.querySelector<HTMLElement>("[data-task]")!
+      // What there is a right answer to is skipped, since guessing costs.
+      const wonders = box.dataset.kind || asks.dataset.kind === "question"
+      moves.answer("choice", wonders ? "!" : "0")
       if (moves.asks("evidence")) moves.answer("evidence", "!")
     })
     await expect(page.locator(until)).toBeVisible({ timeout: 50 })
@@ -1415,16 +1416,7 @@ test("nobody has to remember who was where at midnight", async ({ page }) => {
   for (const each of await page.locator(".is-where button").all())
     await expect(each).toBeInViewport({ ratio: 0.99 })
 
-  // A wrong place is worth asking about, and costs nothing.
-  const guesses = () =>
-    page.evaluate(
-      () =>
-        (
-          window as unknown as {
-            ladles: { story: { flags: { guesses?: number } } }
-          }
-        ).ladles.story.flags.guesses ?? 0,
-    )
+  // Someone has something to say about it, so it costs nothing to ask.
   await wrong.click()
   await expect(page.locator("[data-text]")).toContainText("Då satt ni där")
   await skipTo(page, ".is-where")
@@ -1435,7 +1427,7 @@ test("nobody has to remember who was where at midnight", async ({ page }) => {
   await wrong.click()
   await skipTo(page, ".is-where")
   await expect(place("sauna")).toHaveClass(/is-lit/)
-  expect(await guesses()).toBe(0)
+  await expect(page.locator(".sheet-head .stake")).toHaveCount(0)
   await place("sauna").click()
   await wrong.click()
 
@@ -1478,7 +1470,7 @@ test("Kallfors is caught out with what the keeper knows by dawn", async ({
 }) => {
   await page.goto("/?from=dawn")
   const text = page.locator("[data-text]")
-  const cards = page.locator(".choices button[data-choice]")
+  const cards = page.locator('.choices button:not([data-choice="?"])')
   const cut = page.locator("[data-cutin]")
   const ready = page.locator('[data-task]:has-text("Vad säger emot honom?")')
   const right = [
@@ -1512,21 +1504,93 @@ test("Kallfors is caught out with what the keeper knows by dawn", async ({
   }
 })
 
+/** The row at dawn that shows how each of the lies went. */
+const LIES_SO_FAR = "[data-task] .stake-score i"
+
+test("what the keeper only guessed does not hold at dawn", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  // Bullberg by the lockers, the clogs and the poems were all guessed at.
+  await page.goto("/?from=dawn&flags=guessed=41,sawHeat")
+  const cards = page.locator('.choices button:not([data-choice="?"])')
+  const text = page.locator("[data-text]")
+  await skipTo(page, '[data-text]:has-text("Han kommer att ljuga")')
+  await expect(async () => {
+    await text.click()
+    await expect(text).toContainText(/har gissat|hjälper mig/, { timeout: 300 })
+  }).toPass({ timeout: 10_000 })
+  await skipTo(page, '.ladles:has(.choices button) [data-kind="question"]')
+  await expect(cards.locator(".is-guess")).toHaveCount(3)
+  for (const each of await page.locator(".choices button").all())
+    await expect(each).toBeInViewport({ ratio: 0.99 })
+  await cards.filter({ hasText: "Bullberg vid skåpen" }).click()
+  await skipTo(page, '[data-text]:has-text("hur vet ni det")')
+  await skipTo(page, '[data-text]:has-text("Jag… gissade.")')
+  await skipTo(page, `${LIES_SO_FAR}[data-went="stands"]`)
+  await cards.filter({ hasText: "Kolmörkret" }).click()
+  await expect(page.locator("[data-cutin]")).toContainText("NU LJUGER DU!")
+  await skipTo(page, `${LIES_SO_FAR}[data-went="proved"]`)
+  await cards.filter({ hasText: "Träskorna" }).click()
+  // Two are left, and one is proved, so three is out of reach only after this.
+  await skipTo(page, '[data-text]:has-text("Har ni gissat det också?")')
+  await skipTo(page, `${LIES_SO_FAR}:nth-child(3)[data-went="stands"]`)
+  await cards.filter({ hasText: "Tommys dikter" }).click()
+  await skipTo(page, '[data-text]:has-text("mycket prat och lite bevis")')
+  expect(await flagsOf(page)).toMatchObject({ lost: 1 })
+})
+
 test("an old hand who holds up the wrong things loses the dawn", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.addInitScript(() => localStorage.setItem("ladles-level", "3"))
-  await page.goto("/?from=dawn")
-  for (const left of ["●●●", "●●○", "●○○"]) {
-    await skipTo(page, `[data-task]:has-text("${left}")`)
-    await page
-      .locator(".choices button[data-choice]")
-      .filter({ hasNotText: "Bullberg" })
-      .first()
-      .click()
-  }
+  await page.goto("/?from=dawn&flags=sawHeat")
+  const right = ["Bullberg vid skåpen", "Kolmörkret", "Träskorna"]
+  // Two wrong things and the lie stands, and three of those are too many.
+  for (const [at, card] of right.entries())
+    for (const wrong of [0, 1]) {
+      await expect(async () => {
+        await skipTo(
+          page,
+          '.ladles:has(.choices button) [data-kind="question"]',
+        )
+        await expect(
+          page.locator(`${LIES_SO_FAR}[data-went="stands"]`),
+        ).toHaveCount(at)
+        await expect(page.locator("[data-task] .stake b")).toHaveCount(wrong)
+      }).toPass({ timeout: 15_000 })
+      await page
+        .locator('.choices button:not([data-choice="?"])')
+        .filter({ hasNotText: card })
+        .first()
+        .click()
+      await expect(page.locator(".choices button")).toHaveCount(0)
+    }
   await skipTo(page, '[data-text]:has-text("mycket prat och lite bevis")')
+})
+
+test("whoever settles on the wrong one accuses them at dawn", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  test.setTimeout(120_000)
+  await page.goto("/?from=ch6&speed=12")
+  const people = page.locator('.choices[data-kind="people"]')
+  const asked = '.ladles:has(.choices[data-kind="people"] button) [data-task]'
+  await skipTo(page, `${asked}:has-text("Vem stod vid stegen med Tommy?")`)
+  await people.getByRole("button", { name: "Pertti" }).click()
+  await skipTo(page, `${asked}:has-text("Du har en gissning kvar")`)
+  await people.getByRole("button", { name: "Bullberg" }).click()
+  await skipTo(page, '[data-text]:has-text("Då är det Bullberg.")')
+  expect((await flagsOf(page)).named).toBeUndefined()
+  await skipTo(page, '[data-text]:has-text("Det var Bullberg som gick med")')
+  await skipTo(page, '[data-text]:has-text("rotade i skåpen")')
+  await skipTo(page, ".end-card h1")
+  await expect(page.locator(".end-card h1")).toHaveText("En olycka")
+  // It went wrong at five, so that is where to go back to.
+  await expect(page.locator('[data-back="dawn"]')).toHaveCount(0)
+  await expect(page.locator('[data-back="ch6"]')).toBeVisible()
 })
 
 test("an old hand can think it over at dawn", async ({ page }) => {
@@ -1546,7 +1610,7 @@ test("an old hand can think it over at dawn", async ({ page }) => {
   await think.click()
   await expect(cards).toHaveText(["Bullberg vid skåpen"])
   await expect(think).toHaveCount(0)
-  await expect(page.locator("[data-task]")).toContainText("●●●")
+  await expect(page.locator("[data-task] .stake b")).toHaveCount(0)
   await cards.click()
   await expect(page.locator("[data-cutin]")).toContainText("NU LJUGER DU!")
 })
@@ -1662,7 +1726,7 @@ test("whoever guesses wrong all night still gets through it", async ({
       // The last answer is the wrong one more often than not.
       const last = [
         ...document.querySelectorAll<HTMLElement>(
-          ".choices button[data-choice]",
+          '.choices button:not([data-choice="?"])',
         ),
       ].at(-1)
       if (last && story.moves.asks("choice"))
@@ -1673,6 +1737,8 @@ test("whoever guesses wrong all night still gets through it", async ({
     { polling: 30, timeout: 220_000 },
   )
   expect(errors).toEqual([])
+  // They get to the end, but Kallfors walks free, and they gave Agda away.
+  await expect(page.locator(".end-card h1")).toHaveText("Kungsfiskaren flyger")
 })
 
 test("what the picture is held up against is there to read", async ({
@@ -1754,7 +1820,7 @@ test("the keeper is told that they need three of the others, and who they have",
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.goto("/?from=ch1&flags=voice")
-  await skipTo(page, '[data-text]:has-text("Säger alla som han")')
+  await skipTo(page, '[data-text]:has-text("Säger alla att det")')
   // Kallfors has just told everyone that the keeper was out in the dark.
   await tapOn(page, "[data-toast][data-leaning]")
   const swayed = page.locator("[data-toast][data-leaning]")
@@ -1765,15 +1831,15 @@ test("the keeper is told that they need three of the others, and who they have",
 
   await page.locator("[data-apron]").click()
   const sides = page.locator("[data-sides]")
-  await expect(sides).toContainText("4 av 4")
-  // Closed, it is four faces. It has a dot, since Bullberg has changed.
+  await expect(sides).toContainText("5 av 5")
+  // Closed, it is five faces, since nobody knows yet who did it. It has a dot, since Bullberg has changed.
   await expect(sides).not.toHaveAttribute("open")
   await expect(sides).toHaveClass(/has-new/)
-  await expect(sides.locator(".sides-faces img")).toHaveCount(4)
+  await expect(sides.locator(".sides-faces img")).toHaveCount(5)
   await sides.locator("summary").click()
   await expect(sides).toContainText("Minst tre av dem måste säga som jag")
   await expect(sides).toContainText("Bullberg har börjat titta bort")
-  await expect(sides.locator("li")).toHaveCount(3)
+  await expect(sides.locator("li")).toHaveCount(4)
   await page.getByRole("button", { name: "Stäng" }).click()
   await page.locator("[data-apron]").click()
   await expect(sides).not.toHaveClass(/has-new/)
@@ -1784,7 +1850,7 @@ test("a keeper who was not caught is shown where to look for who they have", asy
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.goto("/?from=ch1")
-  await skipTo(page, '[data-text]:has-text("Säger alla som han")')
+  await skipTo(page, '[data-text]:has-text("Säger alla att det")')
   await tapOn(page, '[data-toast]:has-text("Vem står på min sida?")')
   const toast = page.locator("[data-toast]")
   await expect(toast).toContainText("Vem står på min sida?")
@@ -1799,10 +1865,10 @@ test("at five the keeper counts who they have, and can still change it", async (
   await page.goto("/?from=ch6&flags=elseMarieIn,doubt=2")
   const text = page.locator("[data-text]")
   await skipTo(page, '[data-text]:has-text("tre av de andra på min sida")')
-  await expect(text).toContainText("Det har jag precis")
+  await expect(text).toContainText("nu får ingen mer ändra sig")
   await page.locator("[data-apron]").click()
   const sides = page.locator("[data-sides]")
-  await expect(sides).toContainText("3 av 4")
+  await expect(sides).toContainText("4 av 5")
   await sides.locator("summary").click()
   await expect(sides.locator('li[data-leaning="silent"]')).toContainText(
     "Så länge den är låst",
@@ -1821,6 +1887,23 @@ test("at five the keeper counts who they have, and can still change it", async (
   expect(await flagsOf(page)).toMatchObject({ doubt: 3, elseMarieFree: 1 })
 })
 
+test("Kallfors looks like anyone else until the keeper names him", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=ch6")
+  await skipTo(page, '[data-task]:has-text("Vem stod vid stegen med Tommy?")')
+  await page.locator("[data-apron]").click()
+  const sides = page.locator("[data-sides]")
+  await expect(sides).toContainText("5 av 5")
+  await expect(sides.locator(".sides-faces img")).toHaveCount(5)
+  await page.getByRole("button", { name: "Stäng" }).click()
+  await skipTo(page, '[data-toast][data-leaning="silent"]')
+  await expect(page.locator("[data-toast]")).toContainText(
+    "Direktör Kallfors är inte på min sida",
+  )
+})
+
 test("with too few on their side, the apron lies open at who they are", async ({
   page,
 }, info) => {
@@ -1832,7 +1915,7 @@ test("with too few on their side, the apron lies open at who they are", async ({
   const sides = page.locator("[data-sides]")
   await expect(sides).toHaveAttribute("open")
   await expect(sides).toHaveAttribute("data-enough", "false")
-  await expect(sides).toContainText("0 av 4")
+  await expect(sides).toContainText("1 av 5")
   await expect(sides.locator('li[data-leaning="silent"]')).toHaveCount(3)
 })
 
@@ -2327,7 +2410,48 @@ test.describe("how hard it is", () => {
     await expect(page.locator('[data-place="ladder"]')).toHaveClass(/is-lit/)
     await pointAt(page, "ladder")
     await skipTo(page, '.choices[data-kind="people"]')
-    expect((await saved(page)).flags.guesses).toBeUndefined()
+    expect((await saved(page)).flags.guessed).toBeUndefined()
+  })
+
+  test("two ladles forgive one wrong guess on each question", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "one device is enough")
+    await wonder(page, 2)
+    // Kallfors has something to say about that, so it was worth asking.
+    await pointAt(page, "woodshed")
+    await skipTo(page, ".is-where")
+    await expect(page.locator(".sheet-head .stake")).toHaveCount(0)
+    await pointAt(page, "ladder")
+    const people = page.locator('.choices[data-kind="people"]')
+    const stake = page.locator("[data-task] .stake")
+    await skipTo(page, '.choices[data-kind="people"]')
+    await expect(stake).toHaveCount(0)
+    await people.getByRole("button", { name: "Agda" }).click()
+    await skipTo(page, '[data-text]:has-text("En gång kan man ha fel.")')
+    await skipTo(page, '.choices[data-kind="people"]')
+    await expect(stake).toHaveText("Du har en gissning kvar")
+    // One more, and the keeper is told, but will have nothing to show for it.
+    await people.getByRole("button", { name: "Vivi" }).click()
+    await skipTo(page, '[data-text]:has-text("Nu gissar jag bara.")')
+    expect(await flagsOf(page)).toMatchObject({ guessed: 2 })
+    // Whoever thinks it over gets there without having to guess.
+    const think = page.locator(".choices .think")
+    const options = page.locator('.choices button:not([data-choice="?"])')
+    await skipTo(page, '.choices:has-text("Hem för att sova")')
+    await think.click()
+    await expect(page.locator("[data-text]")).toContainText("grinden var låst")
+    await skipTo(page, '.choices:has-text("Hem för att sova")')
+    await think.click()
+    await expect(options).toHaveCount(2)
+    await expect(think).toContainText("Visa svaret")
+    await think.click()
+    await expect(options).toHaveText(["Tillbaka in till oss"])
+    await expect(think).toHaveCount(0)
+    // Being helped has not cost anything.
+    expect(await flagsOf(page)).toMatchObject({ guessed: 2 })
+    expect((await flagsOf(page)).doubt ?? 0).toBe(0)
+    await playAgain(page, [await saved(page)])
   })
 
   test("the deck proves that Tommy was not alone, like the ladder", async ({

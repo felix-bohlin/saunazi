@@ -93,6 +93,7 @@ describe("asking until the right place is pointed out", () => {
       async (text) => {
         said.push(text)
       },
+      async () => {},
     )
     expect(said).toEqual(["Inte där.", "Nej, sa Agda.", "Inte där."])
     expect(tries).toEqual(["lockers"])
@@ -110,8 +111,24 @@ describe("asking until the right place is pointed out", () => {
       },
       async () => tries.shift()!,
       async () => {},
+      async () => {},
     )
     expect(tries).toEqual(["ladder"])
+  })
+
+  it("does not count as a miss where every place has the same reply", async () => {
+    const tries: PlaceId[] = ["sauna", "deck", "woodshed"]
+    const missed: string[] = []
+    const thought: string[] = []
+    await untilRight(
+      "woodshed",
+      "Nej. Där var jag inte.",
+      async () => tries.shift()!,
+      async (text) => void missed.push(text),
+      async (text) => void thought.push(text),
+    )
+    expect(missed).toEqual([])
+    expect(thought).toHaveLength(2)
   })
 })
 
