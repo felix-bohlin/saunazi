@@ -44,13 +44,14 @@ const midiOf = ({ from }: ToneOptions) =>
 const sung = (tones: ToneOptions[]) =>
   tones.filter(({ voice }) => voice === "piano").map(midiOf)
 
-/** When each bar begins, going by when the strings come in. */
-const starts = (mood: Mood) => {
-  const held = written(mood, 40).filter(
-    ({ attack = 0, voice }) => voice === "strings" && attack > 0.2,
-  )
-  return [...new Set(held.map(({ at }) => at))]
-}
+/** When the strings change chords, going by how slowly they come in. */
+const bowings = (tones: ToneOptions[]) => [
+  ...new Set(
+    tones
+      .filter(({ attack = 0, voice }) => voice === "strings" && attack > 1)
+      .map(({ at }) => at),
+  ),
+]
 
 /** What is written when every hand is as late and as soft as it gets, or not at all. */
 const hands = (most: boolean, ...how: Parameters<typeof written>) => {
@@ -149,7 +150,7 @@ describe("the music of the night", () => {
     // Somewhere in every chord are two notes a semitone or a tritone apart.
     const held = uneasy!.filter(({ voice }) => voice === "strings")
     const bars = [...new Set(held.map(({ at }) => at))]
-    expect(bars.length).toBe(16)
+    expect(bars.length).toBeGreaterThan(3)
     for (const bar of bars) {
       const chord = held.filter(({ at }) => at === bar).map(midiOf)
       const apart = chord.flatMap((low) =>
@@ -187,7 +188,7 @@ describe("the music of the night", () => {
           .filter(({ at }) => at === start)
           .map(({ from }) => Math.round(69 + 12 * Math.log2(from / 440))),
       )
-    expect(chords.length).toBe(16)
+    expect(chords.length).toBeGreaterThan(3)
     // Three different notes: a triad.
     for (const chord of chords)
       expect(new Set(chord.map((midi) => midi % 12)).size).toBe(3)
@@ -234,12 +235,53 @@ describe("the music of the night", () => {
   })
 
   test("the last bar of four draws breath, where there is no pulse to keep", () => {
-    const bars = starts("night")
+    // The bass plays on the first and the fifth beat, and here on time.
+    const bars = hands(false, "night", 40, 0, { depth: 1 })
+      .filter(({ voice }) => voice === "bass")
+      .map(({ at }) => at)
+      .filter((_, index) => index % 2 === 0)
     const long = (index: number) => (bars[index + 1] ?? 0) - (bars[index] ?? 0)
     expect(long(0)).toBeCloseTo(0.46 * 8, 3)
     expect(long(3)).toBeGreaterThan(long(0) * 1.01)
     expect(long(3)).toBeLessThan(long(0) * 1.05)
     expect(long(4)).toBeCloseTo(long(0), 3)
+  })
+
+  test.each([
+    ["night", 0],
+    ["night", 3],
+    ["uneasy", 0],
+    ["dawn", 0],
+    ["poem", 0],
+    ["ice", 0],
+    ["trial", 3],
+    ["finale", 3],
+  ] as const)("nothing is held all through %s, at %i", (mood, much) => {
+    const voices = ["strings", "bowed", "glass", "tremolo"]
+    const held = written(mood, 120, much, { depth: much }).filter(
+      ({ attack = 0, voice = "" }) => voices.includes(voice) && attack > 0.1,
+    )
+    // Seconds of the two minutes where someone holds a note, counted in tenths.
+    const tenths = Array.from({ length: 1200 }, (_, index) => index / 10)
+    const sounding = tenths.filter((now) =>
+      held.some(({ at, duration }) => now >= at && now < at + duration),
+    )
+    expect(sounding.length).toBeGreaterThan(0)
+    expect(sounding.length).toBeLessThan(tenths.length * 0.6)
+  })
+
+  test("the strings are never away for long, nor there for long", () => {
+    for (const mood of ["night", "uneasy", "dawn"] as const) {
+      const bar = 0.52 * 8
+      const at = bowings(written(mood, 120))
+      for (const [index, start] of at.entries()) {
+        const next = at[index + 1]
+        if (next !== undefined) expect(next - start).toBeLessThan(bar * 5)
+        // Never three bars in a row.
+        const third = at[index + 2]
+        if (third !== undefined) expect(third - start).toBeGreaterThan(bar * 2)
+      }
+    }
   })
 
   test("silence writes nothing", () => {
