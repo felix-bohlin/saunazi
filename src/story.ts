@@ -626,6 +626,9 @@ const startCard = (kind: "cover" | "menu", actions: string) =>
     <div class="start-dock">${actions}<div class="start-asides">${soundSwitch()}${otherLanguage()}</div></div>
   </div>`
 
+const chapterNote = (text: string) =>
+  text && `<p class="chapter-note">${text}</p>`
+
 /** What the player did in the night before that still holds at a spot. */
 const carriesOver = (at: Spot) =>
   at === "epilogue"
@@ -3536,13 +3539,12 @@ export class Story {
     const before = night
       ? recap(at, knownFlags(night.flags)).map((line) => t(line))
       : [t("Hela kvällen börjar om, och du väljer ett nytt namn om du vill.")]
-    const note = (text: string) => text && `<p class="chapter-note">${text}</p>`
     // First, or it could be out of sight on a low screen.
     const loses = saves.underWay() ? t("Natten du spelar nu försvinner.") : ""
     const holds = at in saves.crossroads() ? carriesOver(at) : ""
     const sheet = this.open(
       placeOf(at).title,
-      `${note(loses)}<div class="said">${before.map((line) => `<p>${escape(line)}</p>`).join("")}</div>${note(holds)}`,
+      `${chapterNote(loses)}<div class="said">${before.map((line) => `<p>${escape(line)}</p>`).join("")}</div>${chapterNote(holds)}`,
     )
     if (!sheet) return
     $(sheet, ".sheet-card").classList.add("is-chapter")
