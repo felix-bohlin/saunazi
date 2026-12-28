@@ -1,14 +1,18 @@
-import type { Chapter } from "./chapters.ts"
-import { elseMarieLocked, type Flags } from "./paths.ts"
+import { accused, elseMarieLocked, type Flags, type Spot } from "./paths.ts"
 
 /**
  * What to remember when coming back to a chapter: only what the player knew
  * as it began, in three lines at the most.
  */
-export const recap = (chapter: Chapter, flags: Flags): string[] =>
+export const recap = (at: Spot, flags: Flags): string[] =>
   ({
     // Nothing has happened yet that the player could have forgotten.
     prologue: [],
+    dark: [
+      "Klockan halv tio är det mörkläggningsövning i hela stan.",
+      "Direktör Kallfors har gett dig en krona för att hålla pontonen mörk till tio i tio.",
+      "Alla har kommit, och du står vid huvudströmbrytaren i vedboden.",
+    ],
     ch1: [
       "Tommy Empsson är död. Hans glasögon låg hopfällda på isen vid stegen.",
       "Direktör Kallfors säger att det var en olycka, och polisen kommer inte förrän i gryningen.",
@@ -46,11 +50,13 @@ export const recap = (chapter: Chapter, flags: Flags): string[] =>
         : "Du har inte berättat för Kallfors vem hon är.",
     ],
     dawn: [
-      "Det var Kallfors som gick med Tommy till stegen, och du höll pontonen mörk åt honom för en krona.",
+      accused(flags)
+        ? "Du har bestämt dig för vem det var som gick med Tommy till stegen."
+        : "Det var Kallfors som gick med Tommy till stegen, och du höll pontonen mörk åt honom för en krona.",
       elseMarieLocked(flags)
         ? "Else-Marie sitter fortfarande inlåst i omklädningsrummet."
         : "Kallfors skrev ”allt i ordning” i loggboken innan det ens hade blivit mörkt.",
       "Nu är klockan sex, och polisen är på väg.",
     ],
     epilogue: ["Natten är över, och polisen är här."],
-  })[chapter]
+  })[at]

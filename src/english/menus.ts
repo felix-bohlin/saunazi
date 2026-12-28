@@ -45,6 +45,12 @@ export const MENUS: Record<string, string> = {
   "21:40 · Du stannade där du var.": "21:40 · You stayed where you were.",
 
   // recap.ts
+  "Klockan halv tio är det mörkläggningsövning i hela stan.":
+    "There is a blackout drill all over town at half past nine.",
+  "Direktör Kallfors har gett dig en krona för att hålla pontonen mörk till tio i tio.":
+    "Director Kallfors has given you a krona to keep the pontoon dark until ten to ten.",
+  "Alla har kommit, och du står vid huvudströmbrytaren i vedboden.":
+    "Everyone is here, and you are standing by the main switch in the woodshed.",
   "Tommy Empsson är död. Hans glasögon låg hopfällda på isen vid stegen.":
     "Tommy Empsson is dead. His glasses were lying folded on the ice by the ladder.",
   "Direktör Kallfors säger att det var en olycka, och polisen kommer inte förrän i gryningen.":
@@ -89,6 +95,8 @@ export const MENUS: Record<string, string> = {
     "You haven’t told Kallfors who she is.",
   "Det var Kallfors som gick med Tommy till stegen, och du höll pontonen mörk åt honom för en krona.":
     "It was Kallfors who walked Tommy to the ladder, and you kept the pontoon dark for him for a krona.",
+  "Du har bestämt dig för vem det var som gick med Tommy till stegen.":
+    "You have made up your mind about who walked Tommy to the ladder.",
   "Else-Marie sitter fortfarande inlåst i omklädningsrummet.":
     "Else-Marie is still locked in the changing room.",
   "Kallfors skrev ”allt i ordning” i loggboken innan det ens hade blivit mörkt.":
@@ -206,6 +214,7 @@ export const MENUS: Record<string, string> = {
   Språk: "Language",
   Övrigt: "More",
   "Något är fel här": "Something is wrong here",
+  Tillbaka: "Back",
   "Det här har sagts": "What has been said",
   "Ingen har sagt något än.": "Nobody has said anything yet.",
   Radiotjänst: "Radiotjänst",
@@ -236,6 +245,23 @@ export const MENUS: Record<string, string> = {
   Vägskälen: "The crossroads",
   "Gå tillbaka till ett vägskäl och välj annorlunda, så slutar natten kanske på ett annat sätt.":
     "Go back to a crossroads and choose differently, and the night may end another way.",
+  "Välj kapitel": "Choose a chapter",
+  "Börja här": "Start here",
+  "Hela kvällen börjar om, och du väljer ett nytt namn om du vill.":
+    "The whole evening starts over, and you can pick a new name if you like.",
+  "Det du valde tidigare gäller fortfarande, men felgissningarna räknas inte.":
+    "Your earlier choices still stand, but your wrong guesses no longer count.",
+  "Natten slutar likadant som förra gången.":
+    "The night ends the same way as last time.",
+  "Natten du spelar nu försvinner.":
+    "You will lose the night you are playing now.",
+
+  // spots.ts
+  "Från början": "From the beginning",
+  Mörkläggningen: "The blackout",
+  "Polisen kommer": "The police arrive",
+
+  // story.ts
   "Vill du börja från början? Natten du spelar försvinner.":
     "Do you want to start over? You will lose this night.",
   "Text i spelet": "Text in the game",
@@ -323,6 +349,8 @@ export const MENUS: Record<string, string> = {
   "Mindre rörelse": "Less motion",
   "Inget blinkar eller skakar": "Nothing flashes or shakes",
   "Spola fram": "Skip ahead",
+  "Du får en knapp som spolar förbi det du redan har sett":
+    "Gives you a button to speed past what you have already seen",
   Stanna: "Stop",
   "Till startsidan": "To the start screen",
   "Natten sparas där du är": "The night is saved where you are",

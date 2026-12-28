@@ -8,7 +8,6 @@ import {
   decided,
   ENDINGS,
   enough,
-  isCrossroad,
   knownFlags,
   seemOnMySide,
   sides,
@@ -23,6 +22,7 @@ import {
   type Happening,
   type Leaning,
   type Side,
+  type Spot,
 } from "./paths.ts"
 import { canWinDawn, guessing, isGuessed, LIES, NEEDED } from "./proofs.ts"
 import type Phaser from "phaser"
@@ -89,8 +89,10 @@ import { type Listener, Talk } from "./facing.ts"
 import { headAt } from "./people.ts"
 import {
   restFor,
+  setSkipsAhead,
   setTextSpeed,
   setTurnsItself,
+  skipsAhead,
   TEXT_SPEEDS,
   textSpeed,
   turnsItself,
@@ -122,6 +124,8 @@ import { plain } from "./delivery.ts"
 import { LineBox, paperIn } from "./line-box.ts"
 import { Reach, type Way } from "./reach.ts"
 import * as saves from "./saves.ts"
+import { recap } from "./recap.ts"
+import { nightAt, placeOf, SPOTS } from "./spots.ts"
 import type { Mood } from "./audio/music.ts"
 import { fieldToCopy } from "./clipboard.ts"
 import {
@@ -633,6 +637,12 @@ const otherLanguage = () =>
 const soundSwitch = () =>
   `<button class="start-aside start-sound" type="button" data-sound-switch aria-label="${t("Ljud")}">${ICONS.soundOn}${ICONS.soundOff}<span>${t("Ljud")} <b></b></span></button>`
 
+/** The way to the chapters, for those who have played the night to its end. */
+const chaptersButton = () =>
+  saves.hasEnding()
+    ? `<button class="ui-button ui-tonal" type="button" data-chapters>${t("Välj kapitel")}</button>`
+    : ""
+
 /** The start screens: the title above the sauna, and what to do below it. */
 const startCard = (kind: "cover" | "menu", actions: string) =>
   `<div class="title-card start" data-kind="${kind}">
@@ -641,6 +651,19 @@ const startCard = (kind: "cover" | "menu", actions: string) =>
     </header>
     <div class="start-dock">${actions}<div class="start-asides">${soundSwitch()}${otherLanguage()}</div></div>
   </div>`
+
+const chapterNote = (text: string) =>
+  text && `<p class="chapter-note">${text}</p>`
+
+/** What the player did in the night before that still holds at a spot. */
+const carriesOver = (at: Spot) =>
+  at === "epilogue"
+    ? t("Natten slutar likadant som förra gången.")
+    : at === "dark"
+      ? ""
+      : t(
+          "Det du valde tidigare gäller fortfarande, men felgissningarna räknas inte.",
+        )
 
 /** How much of the music there is in each chapter, once it has begun. */
 const DEPTHS: Partial<Record<Chapter, number>> = {
@@ -1120,10 +1143,10 @@ export class Story {
     return true
   }
 
-  /** The button to skip ahead, where there is something to skip. */
+  /** The button to skip ahead, for those who want it, where there is something to skip. */
   private showRush() {
     const button = $(this.root, "[data-rush]")
-    button.hidden = !this.rushing && !this.known
+    button.hidden = !skipsAhead() || (!this.rushing && !this.known)
     button.classList.toggle("is-on", this.rushing)
     button.textContent = this.rushing ? t("Stanna") : `${t("Spola fram")} ▶▶`
   }
@@ -1295,7 +1318,7 @@ export class Story {
     }
   }
 
-  mark(at: Crossroad) {
+  mark(at: Spot) {
     saves.saveCrossroad(at, this.progress())
   }
 
@@ -1304,7 +1327,7 @@ export class Story {
     this.journal.add(`== ${chapter}`)
     this.chapter = chapter
     deepenMusic(DEPTHS[chapter] ?? 0)
-    if (isCrossroad(chapter)) this.mark(chapter)
+    if (chapter !== "prologue") this.mark(chapter)
     // Told first, since nothing is counted while old moves are played again.
     if (chapter === "prologue" && !from && !this.resumed) this.stats.add("open")
     else this.stats.chapter(this.resumed)
@@ -1927,6 +1950,10 @@ export class Story {
               "turns",
               `${t("Bläddra av sig själv")}<small>${t("Nästa replik kommer när du har hunnit läsa")}</small>`,
             ) +
+            menuSwitch(
+              "skips",
+              `${t("Spola fram")}<small>${t("Du får en knapp som spolar förbi det du redan har sett")}</small>`,
+            ) +
             languageRow(),
         )}
         ${menuGroup(
@@ -1973,6 +2000,11 @@ export class Story {
     }
     readyComfort(drawer)
     toggled(drawer, "turns", turnsItself, setTurnsItself)
+    toggled(drawer, "skips", skipsAhead, (on) => {
+      setSkipsAhead(on)
+      // Without the button there is no way to see that it is going on.
+      this.rush(false)
+    })
     // Nothing is sent then, so the switch has nothing to turn on.
     if (asksNotTo()) $(drawer, "[data-counted]").setAttribute("disabled", "")
     toggled(
@@ -3440,7 +3472,7 @@ export class Story {
       kind === "cover"
         ? startCard(
             "cover",
-            `${levelPicker()}<button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button>`,
+            `${levelPicker()}<button class="ui-button ui-filled ui-primary" type="button">${escape(t(tap))}</button>${chaptersButton()}`,
           )
         : `<div class="title-card" data-kind="${kind}">${lines
             .map((line) =>
@@ -3517,6 +3549,9 @@ export class Story {
     const title = $(screen, ".start-title")
     const dock = $(screen, ".start-dock")
     this.readySound($(screen, "[data-sound-switch]"))
+    screen
+      .querySelector("[data-chapters]")
+      ?.addEventListener("click", () => this.pickChapter())
     this.startScreen = { dock, title }
     // How tall they are depends on the language, the font and the level.
     const watch = new ResizeObserver(() => this.onStart?.())
@@ -3557,7 +3592,7 @@ export class Story {
     screen.innerHTML = startCard(
       "menu",
       `<button class="ui-button ui-filled ui-primary" type="button" data-go="continue" aria-label="${t("Fortsätt: {chapter}", { chapter: name })}"><b>${t("Fortsätt")}</b><small>${name}</small></button>
-      <button class="ui-button ui-tonal" type="button" data-go="restart">${t("Börja från början")}</button>`,
+      <div class="start-others"><button class="ui-button ui-tonal" type="button" data-go="restart">${t("Börja från början")}</button>${chaptersButton()}</div>`,
     )
     this.autoplay(() => $(screen, '[data-go="continue"]').click(), 150)
     const rest = this.simmer(screen)
@@ -3631,6 +3666,64 @@ export class Story {
     readyComfort(sheet)
     await this.putDown(screen, sheet)
     this.about = ""
+  }
+
+  /** Lets someone who has played to the end begin anywhere in the night. */
+  private pickChapter() {
+    const rows = SPOTS.map((at) => {
+      const { name, time, title } = placeOf(at)
+      return `<button type="button" data-spot="${at}"><b>${t(title)}</b><small>${t(name)}</small><time>${time}</time></button>`
+    }).join("")
+    const sheet = this.open(
+      "Välj kapitel",
+      `<div class="chapters">${rows}</div>`,
+    )
+    if (!sheet) return
+    this.journal.add("> picks a chapter")
+    for (const at of SPOTS)
+      $(sheet, `[data-spot="${at}"]`).addEventListener("click", () => {
+        sheet.hidden = true
+        this.askChapter(at)
+      })
+    $(sheet, "[data-spot]").focus({ preventScroll: true })
+  }
+
+  /** Tells what has happened by then, before the player begins there. */
+  private askChapter(at: Spot) {
+    const night = at === "prologue" ? null : nightAt(at, NOBODY)
+    const before = night
+      ? recap(at, knownFlags(night.flags)).map((line) => t(line))
+      : [t("Hela kvällen börjar om, och du väljer ett nytt namn om du vill.")]
+    // First, or it could be out of sight on a low screen.
+    const loses = saves.underWay() ? t("Natten du spelar nu försvinner.") : ""
+    const holds = at in saves.crossroads() ? carriesOver(at) : ""
+    const sheet = this.open(
+      placeOf(at).title,
+      `${chapterNote(loses)}<div class="said">${before.map((line) => `<p>${escape(line)}</p>`).join("")}</div>${chapterNote(holds)}`,
+    )
+    if (!sheet) return
+    $(sheet, ".sheet-card").classList.add("is-chapter")
+    const back = $(sheet, "[data-close]")
+    back.textContent = t("Tillbaka")
+    back.addEventListener("click", () => this.pickChapter())
+    const go = document.createElement("button")
+    go.className = "ui-button ui-filled ui-primary"
+    go.dataset.begin = at
+    go.type = "button"
+    go.textContent = t("Börja här")
+    go.addEventListener("click", () => this.beginAt(night))
+    back.before(go)
+    go.focus()
+  }
+
+  /** Opens the page again at a spot in the night, or as if there was none. */
+  private beginAt(night: Run | null) {
+    saves.forget()
+    if (night) {
+      saves.save(night)
+      saves.resumeAtOnce()
+    }
+    this.openAgain()
   }
 
   /** A night that is under way is not thrown away by a stray tap. */
@@ -3831,6 +3924,7 @@ export class Story {
           <div data-book></div>
         </div>
         <footer class="sheet-foot end-foot">
+          ${chaptersButton()}
           <button class="ui-button ui-tonal" type="button" data-again>${t("Börja om från början")}</button>
         </footer>
       </div>`
@@ -3852,6 +3946,9 @@ export class Story {
       seen.length === Object.keys(ENDINGS).length
     this.showBook(screen)
     $(screen, "[data-again]").addEventListener("click", () => this.startOver())
+    $(screen, "[data-chapters]").addEventListener("click", () =>
+      this.pickChapter(),
+    )
     return new Promise<Crossroad>((resolve) => {
       for (const at of CROSSROADS) {
         // Whoever named the wrong one never got as far as his lies.

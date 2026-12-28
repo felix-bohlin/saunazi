@@ -9,10 +9,10 @@ import {
   after,
   accusing,
   type Wronged,
-  isCrossroad,
   SUSPECTS,
   suspecting,
   type Crossroad,
+  type Spot,
   type Ending,
   type Flags,
   type Happening,
@@ -159,7 +159,7 @@ export class StandIn implements Telling {
   private readonly talk = new Talk()
   private finish = () => {}
   private pointing = false
-  private readonly marks = new Map<Crossroad, Mark>()
+  private readonly marks = new Map<Spot, Mark>()
   private readonly putUp = new Map<Observation, string>()
   private readonly inReach = new Set<Observation>()
   private looks: Partial<Record<Speaker, Observation[]>> = {}
@@ -238,7 +238,7 @@ export class StandIn implements Telling {
 
   weigh() {}
 
-  mark(at: Crossroad) {
+  mark(at: Spot) {
     const { flags, name } = this
     this.marks.set(at, { book: [...this.book], flags, name })
   }
@@ -246,7 +246,7 @@ export class StandIn implements Telling {
   save(chapter: Chapter) {
     this.told.push(chapter)
     this.learnt.push([])
-    if (isCrossroad(chapter)) this.mark(chapter)
+    if (chapter !== "prologue") this.mark(chapter)
   }
 
   async askName() {

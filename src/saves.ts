@@ -1,5 +1,5 @@
 import { CHAPTERS, type Chapter } from "./chapters.ts"
-import type { Crossroad, Ending } from "./paths.ts"
+import type { Ending, Spot } from "./paths.ts"
 import { updated } from "./renamed.ts"
 import type { Run } from "./tape.ts"
 
@@ -62,6 +62,16 @@ export const past = () => {
 }
 export const savePast = (runs: Run[]) => write(PAST, runs)
 
+/** Past the name, so there is something to come back to. */
+export const begun = ({ chapter, from, moves }: Run) =>
+  chapter !== "prologue" || !!from || /(^| )n/.test(moves ?? "")
+
+/** Whether there is a night that has not come to its end. */
+export const underWay = () => {
+  const night = saved()
+  return !!night && begun(night) && night.chapter !== "epilogue"
+}
+
 /** Forgets the night, but not the crossroads and endings that were reached. */
 export const forget = () => {
   try {
@@ -94,15 +104,27 @@ export const resumes = () => {
   }
 }
 
-/** How things stood at each crossroads, to go back to. */
+/** How things stood at each crossroads and chapter, to go back to. */
 export const crossroads = () =>
   Object.fromEntries(
     Object.entries(read<unknown>(MARKS, {}) ?? {})
       .map(([at, run]) => [at, kept(run)] as const)
       .filter(([, run]) => run !== null),
-  ) as Partial<Record<Crossroad, Run>>
-export const saveCrossroad = (at: Crossroad, run: Run) =>
+  ) as Partial<Record<Spot, Run>>
+export const saveCrossroad = (at: Spot, run: Run) =>
   write(MARKS, { ...crossroads(), [at]: run })
+
+/**
+ * Keeps how the chapters of the last night began, for nights that were played
+ * when only the crossroads were kept.
+ */
+export const keepChapters = () => {
+  const marks = crossroads()
+  const now = saved()
+  for (const { moves: _, ...run } of [...past(), ...(now ? [now] : [])])
+    if (run.chapter !== "prologue" && !marks[run.chapter])
+      saveCrossroad(run.chapter, run)
+}
 
 /** Whether the player has come to an end of the night. */
 export const hasEnding = () => {

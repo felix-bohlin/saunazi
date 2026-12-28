@@ -1,3 +1,5 @@
+import type { Chapter } from "./chapters.ts"
+
 /** Whom the keeper can suspect at eleven, in the order that saves count them. */
 export const SUSPECTS = [
   "kallfors",
@@ -31,7 +33,6 @@ const FLAGS = [
   "usedHeat",
   "voice",
   "warned",
-  "warned",
 ] as const
 
 export type Flags = Readonly<Partial<Record<(typeof FLAGS)[number], number>>>
@@ -62,8 +63,8 @@ export const CROSSROADS = ["dark", "ch2", "ch4", "ch5", "ch6", "dawn"] as const
 
 export type Crossroad = (typeof CROSSROADS)[number]
 
-export const isCrossroad = (value: string): value is Crossroad =>
-  CROSSROADS.includes(value as Crossroad)
+/** Where in the night someone can begin: a chapter, or as it gets dark. */
+export type Spot = Chapter | Crossroad
 
 /** So much doubt that Bullberg no longer stands with the keeper. */
 const DOUBTED = 2

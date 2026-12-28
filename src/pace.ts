@@ -24,6 +24,7 @@ const PACES: Record<TextSpeed, Pace> = {
 
 const SPEED = "ladles-text-speed"
 const TURNS = "ladles-turns-itself"
+const SKIPS = "ladles-skips-ahead"
 
 const read = (key: string) => {
   try {
@@ -48,6 +49,7 @@ const isSpeed = (value: unknown): value is TextSpeed =>
 const kept = read(SPEED)
 let speed: TextSpeed = isSpeed(kept) ? kept : "normal"
 let turns = read(TURNS) !== null
+let skips = read(SKIPS) !== null
 
 export const textSpeed = () => speed
 
@@ -62,6 +64,14 @@ export const turnsItself = () => turns
 export const setTurnsItself = (on: boolean) => {
   turns = on
   write(TURNS, on ? "1" : null)
+}
+
+/** Whether the player wants the button to skip ahead. */
+export const skipsAhead = () => skips
+
+export const setSkipsAhead = (on: boolean) => {
+  skips = on
+  write(SKIPS, on ? "1" : null)
 }
 
 /** Milliseconds between two letters, and the same for a line said slowly. */

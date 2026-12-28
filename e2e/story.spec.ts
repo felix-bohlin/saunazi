@@ -278,7 +278,7 @@ for (const [flags, heading] of [
   ["exposed,hold", "Tom lave"],
   ["elseMarieIn,doubt=3", "En olycka"],
   ["doubt=3", "Tre röster"],
-  ["doubt=5", "En olycka"],
+  ["accused=2", "En olycka"],
 ] as const)
   test(`dawn ends in "${heading}" with ${flags}`, async ({ page }, info) => {
     test.skip(info.project.name !== "phone", "one device is enough")
@@ -558,6 +558,101 @@ test("an ending leads back to a crossroads", async ({ page }, info) => {
     "ch5",
   ])
   expect(runs[1]!.book).toContain("bun")
+})
+
+/** A browser where the night has been played to its end. */
+const finished = (page: Page, chapter: string) =>
+  page.evaluate((at) => {
+    const run = {
+      book: ["bun", "krona"],
+      chapter: "ch5",
+      flags: { doubt: 3, elseMarieIn: 1, guesses: 9 },
+      name: "Saga",
+      words: 0,
+    }
+    localStorage.setItem("ladles-endings", '["all"]')
+    localStorage.setItem("ladles-crossroads", JSON.stringify({ ch5: run }))
+    if (at)
+      localStorage.setItem(
+        "ladles-save",
+        JSON.stringify({ ...run, chapter: at }),
+      )
+    else localStorage.removeItem("ladles-save")
+  }, chapter)
+
+test("the chapters can be picked once the night has been played", async ({
+  page,
+}) => {
+  await page.goto("/")
+  const pick = page.getByRole("button", { name: "Välj kapitel" })
+  await expect(page.locator('.start[data-kind="cover"]')).toBeVisible()
+  await expect(pick).toHaveCount(0)
+  await finished(page, "ch3")
+  await page.reload()
+  await pick.click()
+  const sheet = page.locator("[data-sheet]")
+  await expect(sheet.locator("[data-spot]")).toHaveCount(10)
+  await sheet.getByRole("button", { name: "Tre skopor" }).click()
+  await expect(sheet).toContainText("Du tog in Else-Marie som vittne")
+  await expect(sheet).toContainText("felgissningarna räknas inte")
+  await expect(sheet).toContainText("Natten du spelar nu försvinner")
+  // Nothing is lost until it is said to begin.
+  await sheet.getByRole("button", { name: "Tillbaka" }).click()
+  await expect(sheet.locator("[data-spot]")).toHaveCount(10)
+  expect((await saved(page)).chapter).toBe("ch3")
+  await sheet.getByRole("button", { name: "Tre skopor" }).click()
+  await sheet.getByRole("button", { name: "Börja här" }).click()
+  await expect(page.locator(".title-card")).toContainText("Tre skopor")
+  const { book, chapter, flags } = await saved(page)
+  expect({ book, chapter }).toEqual({ book: ["bun", "krona"], chapter: "ch5" })
+  expect(flags).toMatchObject({ elseMarieIn: 1, guessed: 0, guesses: 0 })
+  await page.locator(".title-card").click()
+  await expect(page.locator("[data-clock]")).toHaveText("03:00")
+})
+
+test("every chapter can be begun from the start of a new night", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(String(error)))
+  await page.goto("/")
+  for (const [spot, time] of [
+    ["dark", "21:30"],
+    ["ch1", "23:00"],
+    ["ch3", "01:00"],
+    ["ch6", "05:00"],
+    ["epilogue", "06:30"],
+  ] as const) {
+    await finished(page, "")
+    await page.goto("/")
+    await expect(page.locator('.start[data-kind="cover"]')).toBeVisible()
+    await page.locator("[data-chapters]").click()
+    await page.locator(`[data-spot="${spot}"]`).click()
+    await expect(page.locator("[data-sheet]")).not.toContainText("försvinner")
+    await page.locator("[data-begin]").click()
+    await expect(page.locator('.start[data-kind="cover"]')).toHaveCount(0)
+    await expect(page.locator("[data-clock]")).toHaveText(time)
+  }
+  await finished(page, "ch3")
+  await page.goto("/")
+  await page.locator("[data-chapters]").click()
+  await page.locator('[data-spot="prologue"]').click()
+  await page.locator("[data-begin]").click()
+  await expect(page.locator('.start[data-kind="cover"]')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test("the end card leads to the chapters too", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  test.setTimeout(120_000)
+  await page.goto("/?auto&speed=12&from=epilogue&flags=lost")
+  const card = page.locator(".end-card")
+  await expect(card).toBeVisible({ timeout: 100_000 })
+  await card.getByRole("button", { name: "Välj kapitel" }).click()
+  await page.locator('[data-spot="ch6"]').click()
+  await page.locator("[data-begin]").click()
+  await expect(page.locator(".title-card")).toContainText("Ordnung")
 })
 
 test("a saved hour can be continued from the start menu", async ({
@@ -1419,7 +1514,12 @@ test("what the keeper only guessed does not hold at dawn", async ({
   // Bullberg by the lockers, the clogs and the poems were all guessed at.
   await page.goto("/?from=dawn&flags=guessed=41,sawHeat")
   const cards = page.locator('.choices button:not([data-choice="?"])')
-  await skipTo(page, '[data-text]:has-text("bara har gissat")')
+  const text = page.locator("[data-text]")
+  await skipTo(page, '[data-text]:has-text("Han kommer att ljuga")')
+  await expect(async () => {
+    await text.click()
+    await expect(text).toContainText(/har gissat|hjälper mig/, { timeout: 300 })
+  }).toPass({ timeout: 10_000 })
   await skipTo(page, '.ladles:has(.choices button) [data-kind="question"]')
   await expect(cards.locator(".is-guess")).toHaveCount(3)
   for (const each of await page.locator(".choices button").all())
@@ -1434,7 +1534,7 @@ test("what the keeper only guessed does not hold at dawn", async ({
   await cards.filter({ hasText: "Träskorna" }).click()
   // Two are left, and one is proved, so three is out of reach only after this.
   await skipTo(page, '[data-text]:has-text("Har ni gissat det också?")')
-  await skipTo(page, `${LIES_SO_FAR}[data-went="stands"] + i + i`)
+  await skipTo(page, `${LIES_SO_FAR}:nth-child(3)[data-went="stands"]`)
   await cards.filter({ hasText: "Tommys dikter" }).click()
   await skipTo(page, '[data-text]:has-text("mycket prat och lite bevis")')
   expect(await flagsOf(page)).toMatchObject({ lost: 1 })
@@ -2000,6 +2100,8 @@ test("the start screens fit, and leave the sauna in view", async ({ page }) => {
       await expect(card.locator(".game-logo")).toBeInViewport({ ratio: 1 })
       for (const aside of ["[data-language]", "[data-sound-switch]"])
         await expect(card.locator(aside)).toBeInViewport({ ratio: 1 })
+      for (const chapters of await card.locator("[data-chapters]").all())
+        await expect(chapters).toBeInViewport({ ratio: 1 })
       // Everyone on the benches can be seen, clear of what lies over them.
       await expect
         .poll(() =>
@@ -2042,6 +2144,13 @@ test("the start screens fit, and leave the sauna in view", async ({ page }) => {
   await check("cover")
   await page.goto("/?from=ch3")
   await expect(page.locator(".title-card")).toBeVisible()
+  await page.goto("/")
+  await check("menu")
+  // With one more thing to do on them.
+  await finished(page, "")
+  await page.goto("/")
+  await check("cover")
+  await finished(page, "ch3")
   await page.goto("/")
   await check("menu")
 })
@@ -2987,6 +3096,24 @@ test("what has been seen can be skipped, up to what is new", async ({
   await tapOn(page, "[data-task]:not(:empty)")
   const { moves } = await saved(page)
 
+  await page.goto("/?from=ch2")
+  await page.locator(".title-card").click()
+  await expect(page.locator("[data-dialog]")).toBeVisible()
+  // Only those who ask for it in the menu get the button.
+  const choose = async (state: string) => {
+    await page.getByRole("button", { name: "Meny" }).click()
+    const button = page.locator("[data-skips]")
+    await button.click()
+    await expect(button.locator("b")).toHaveText(state)
+    await page.locator("[data-drawer] [data-close]").click()
+  }
+  await expect(rush).toBeHidden()
+  await choose("på")
+  await expect(rush).toBeVisible()
+  await choose("av")
+  await expect(rush).toBeHidden()
+  await choose("på")
+  // It is remembered the next time.
   await page.goto("/?from=ch2")
   await page.locator(".title-card").click()
   await expect(rush).toHaveText(/Spola fram/)

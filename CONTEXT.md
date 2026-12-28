@@ -5,7 +5,7 @@ A murder mystery told in one night at a floating sauna. These are the words for 
 ## The night
 
 **Chapter**:
-One part of the night, with its own title and time: the prologue, chapters I to VI, dawn and the epilogue. The player can continue from any of them.
+One part of the night, with its own title and time: the prologue, chapters I to VI, dawn and the epilogue. The player can continue from any of them, and once they have come to an ending they can begin at any of them.
 _Avoid_: Hour, act, level
 
 **Beat**:
@@ -51,7 +51,7 @@ Said of a sound in the dark that is only heard by listening right where it is. T
 _Avoid_: Hidden, secret, bonus
 
 **Skip ahead**:
-Going fast through what the player has seen before, in this night or an earlier one. "Spola fram" in the game. It stops at what is new.
+Going fast through what the player has seen before, in this night or an earlier one. "Spola fram" in the game, for those who turn it on in the menu. It stops at what is new.
 _Avoid_: Fast-forward, auto mode
 
 **Apron**:
