@@ -1,3 +1,5 @@
+import type { Chapter } from "./chapters.ts"
+
 /** Whom the keeper can suspect at eleven, in the order that saves count them. */
 export const SUSPECTS = [
   "kallfors",
@@ -57,6 +59,9 @@ export const ENDINGS: Record<Ending, string> = {
 export const CROSSROADS = ["dark", "ch2", "ch4", "ch5", "dawn"] as const
 
 export type Crossroad = (typeof CROSSROADS)[number]
+
+/** Where in the night someone can begin: a chapter, or as it gets dark. */
+export type Spot = Chapter | Crossroad
 
 export const isCrossroad = (value: string): value is Crossroad =>
   CROSSROADS.includes(value as Crossroad)

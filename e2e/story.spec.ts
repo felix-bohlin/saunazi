@@ -559,6 +559,104 @@ test("an ending leads back to a crossroads", async ({ page }, info) => {
   expect(runs[1]!.book).toContain("bun")
 })
 
+/** A browser where the night has been played to its end. */
+const finished = (page: Page, chapter: string) =>
+  page.evaluate((at) => {
+    const run = {
+      book: ["bun", "krona"],
+      chapter: "ch5",
+      flags: { doubt: 3, elseMarieIn: 1, guesses: 9 },
+      name: "Saga",
+      words: 0,
+    }
+    localStorage.setItem("ladles-endings", '["all"]')
+    localStorage.setItem("ladles-crossroads", JSON.stringify({ ch5: run }))
+    if (at)
+      localStorage.setItem(
+        "ladles-save",
+        JSON.stringify({ ...run, chapter: at }),
+      )
+    else localStorage.removeItem("ladles-save")
+  }, chapter)
+
+test("the chapters can be picked once the night has been played", async ({
+  page,
+}) => {
+  await page.goto("/")
+  const pick = page.getByRole("button", { name: "Välj kapitel" })
+  await expect(page.locator('.start[data-kind="cover"]')).toBeVisible()
+  await expect(pick).toHaveCount(0)
+  await finished(page, "ch3")
+  await page.reload()
+  await pick.click()
+  const sheet = page.locator("[data-sheet]")
+  await expect(sheet.locator("[data-spot]")).toHaveCount(10)
+  await sheet.getByRole("button", { name: "Tre skopor" }).click()
+  await expect(sheet).toContainText("Du tog in Else-Marie som vittne")
+  await expect(sheet).toContainText("felgissningarna räknas inte")
+  await expect(sheet).toContainText("Natten du spelar nu försvinner")
+  // Nothing is lost until it is said to begin.
+  await sheet.getByRole("button", { name: "Tillbaka" }).click()
+  await expect(sheet.locator("[data-spot]")).toHaveCount(10)
+  expect((await saved(page)).chapter).toBe("ch3")
+  await sheet.getByRole("button", { name: "Tre skopor" }).click()
+  await sheet.getByRole("button", { name: "Börja här" }).click()
+  await expect(page.locator(".title-card")).toContainText("Tre skopor")
+  const { book, chapter, flags } = await saved(page)
+  expect({ book, chapter, flags }).toEqual({
+    book: ["bun", "krona"],
+    chapter: "ch5",
+    flags: { doubt: 0, elseMarieIn: 1, guesses: 0 },
+  })
+  await page.locator(".title-card").click()
+  await expect(page.locator("[data-clock]")).toHaveText("03:00")
+})
+
+test("every chapter can be begun from the start of a new night", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(String(error)))
+  await page.goto("/")
+  for (const [spot, time] of [
+    ["dark", "21:30"],
+    ["ch1", "23:00"],
+    ["ch3", "01:00"],
+    ["ch6", "05:00"],
+    ["epilogue", "06:30"],
+  ] as const) {
+    await finished(page, "")
+    await page.goto("/")
+    await expect(page.locator('.start[data-kind="cover"]')).toBeVisible()
+    await page.locator("[data-chapters]").click()
+    await page.locator(`[data-spot="${spot}"]`).click()
+    await expect(page.locator("[data-sheet]")).not.toContainText("försvinner")
+    await page.locator("[data-begin]").click()
+    await expect(page.locator('.start[data-kind="cover"]')).toHaveCount(0)
+    await expect(page.locator("[data-clock]")).toHaveText(time)
+  }
+  await finished(page, "ch3")
+  await page.goto("/")
+  await page.locator("[data-chapters]").click()
+  await page.locator('[data-spot="prologue"]').click()
+  await page.locator("[data-begin]").click()
+  await expect(page.locator('.start[data-kind="cover"]')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test("the end card leads to the chapters too", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  test.setTimeout(120_000)
+  await page.goto("/?auto&speed=12&from=epilogue&flags=lost")
+  const card = page.locator(".end-card")
+  await expect(card).toBeVisible({ timeout: 100_000 })
+  await card.getByRole("button", { name: "Välj kapitel" }).click()
+  await page.locator('[data-spot="ch6"]').click()
+  await page.locator("[data-begin]").click()
+  await expect(page.locator(".title-card")).toContainText("Ordnung")
+})
+
 test("a saved hour can be continued from the start menu", async ({
   page,
 }, info) => {
@@ -1919,6 +2017,8 @@ test("the start screens fit, and leave the sauna in view", async ({ page }) => {
       await expect(card.locator(".game-logo")).toBeInViewport({ ratio: 1 })
       for (const aside of ["[data-language]", "[data-sound-switch]"])
         await expect(card.locator(aside)).toBeInViewport({ ratio: 1 })
+      for (const chapters of await card.locator("[data-chapters]").all())
+        await expect(chapters).toBeInViewport({ ratio: 1 })
       // Everyone on the benches can be seen, clear of what lies over them.
       await expect
         .poll(() =>
@@ -1961,6 +2061,13 @@ test("the start screens fit, and leave the sauna in view", async ({ page }) => {
   await check("cover")
   await page.goto("/?from=ch3")
   await expect(page.locator(".title-card")).toBeVisible()
+  await page.goto("/")
+  await check("menu")
+  // With one more thing to do on them.
+  await finished(page, "")
+  await page.goto("/")
+  await check("cover")
+  await finished(page, "ch3")
   await page.goto("/")
   await check("menu")
 })

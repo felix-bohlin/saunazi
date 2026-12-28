@@ -5,7 +5,7 @@ A murder mystery told in one night at a floating sauna. These are the words for 
 ## The night
 
 **Chapter**:
-One part of the night, with its own title and time: the prologue, chapters I to VI, dawn and the epilogue. The player can continue from any of them.
+One part of the night, with its own title and time: the prologue, chapters I to VI, dawn and the epilogue. The player can continue from any of them, and once they have come to an ending they can begin at any of them.
 _Avoid_: Hour, act, level
 
 **Beat**:
