@@ -184,8 +184,8 @@ export const STORY: Record<string, string> = {
     "You take Tommy’s ladle down from its hook. He has had it for eleven years, and nobody else uses it.",
   "”Får jag kasta på?”": "“May I throw water?”",
   "Tre skopor, inte fler.": "Three ladles, no more.",
-  "Kan du låta bli att låsa nyckelskåpet under övningen? Om jag tappar bort nyckeln i mörkret… ja, du förstår. Du får två kronor.":
-    "Could you leave the key cabinet unlocked during the drill? If I lose my key in the dark… well, you understand. There’s two kronor in it for you.",
+  "Kan du låta bli att låsa nyckelskåpet under övningen? Då slipper jag leta i mörkret. Du får två kronor.":
+    "Could you leave the key cabinet unlocked during the drill? It would save me fumbling about in the dark. There’s two kronor in it for you.",
   "Ta emot pengarna.": "Take the money.",
   "Nyckelskåpet ska vara låst, herr Bullberg.":
     "The key cabinet stays locked, Mr Bullberg.",

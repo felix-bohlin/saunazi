@@ -532,8 +532,8 @@ export const prologue = (ctx: Ctx) => {
         )
         await story.say(
           "kullberg",
-          "Kan du låta bli att låsa nyckelskåpet under övningen? Om jag tappar bort nyckeln i mörkret… ja, du förstår. Du får två kronor.",
-          ["shy", "uneasy", "shy", "sly"],
+          "Kan du låta bli att låsa nyckelskåpet under övningen? Då slipper jag leta i mörkret. Du får två kronor.",
+          ["shy", "uneasy", "sly"],
         )
         const vivi = sitDown("vivi", SPOT.viviSeat)
         const take = await story.choose([
@@ -641,13 +641,13 @@ export const prologue = (ctx: Ctx) => {
         scene.snapCamera()
         await story.wait(1200)
         const ticking = story.ticking("21:20", "21:28", 160)
-        const writing = writeLog(scene)
+        // He goes on writing for as long as he needs, and nobody waits for it.
+        void writeLog(scene)
         await story.narrate(
           "I omklädningsrummet skriver direktör Kallfors långsamt en rad i sällskapets loggbok. Sedan torkar han bläcket med läskpapper, slår igen boken och tittar på klockan.",
           "kallfors",
         )
         await ticking
-        await writing
         story.gain("ledgerTime", true)
         story.gain("coolsInside", true)
         // It is by his glasses, folded on the ice, that one sees it was no
