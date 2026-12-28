@@ -249,7 +249,7 @@ export const ch1 = async (ctx: Ctx) => {
     "calm",
   )
   await story.thought(
-    "Säger alla som han blir det en olycka. Polisen lyssnar inte på en ensam badmästare, så jag måste ha minst tre av de andra på min sida när de kommer.",
+    "Säger alla att det var en olycka så blir det en olycka. Polisen lyssnar inte på en ensam badmästare, så jag måste ha minst tre av de andra på min sida när de kommer.",
   )
   story.takeSides()
   await story.say(

@@ -1,6 +1,13 @@
 import { introduced } from "./namesake.ts"
 import { clogs, deckWindow, ledger, scarf } from "./art.ts"
-import { BENCH, elseMarieLocked, enough, forced, onMySide } from "./paths.ts"
+import {
+  accused,
+  BENCH,
+  elseMarieLocked,
+  enough,
+  forced,
+  onMySide,
+} from "./paths.ts"
 import {
   give,
   HATCH_X,
@@ -834,6 +841,15 @@ export const ch5 = async (ctx: Ctx) => {
   scene.remove("kallfors")
 }
 
+/** What the keeper makes of having settled on the wrong one. */
+const SETTLED = {
+  agda: "Då är det Agda. Vem misstänker en gammal tant som stickar? Ingen, och det är just det.",
+  kullberg:
+    "Då är det Bullberg. Han lånar träskor, han behöver pengar och han pratar för mycket.",
+  pertti: "Då är det Pertti. Den som säger så lite måste ha något att dölja.",
+  vivi: "Då är det Vivi. Hon hotade ju Tommy, och jag hörde det själv.",
+}
+
 /** The last one without a face. Everyone else has a place already. */
 const stranger = ({ story }: Ctx) =>
   story.who(
@@ -843,10 +859,13 @@ const stranger = ({ story }: Ctx) =>
     "clogs46",
     "Fyra av dem vet jag var de var. Vem blir kvar?",
     {
-      agda: "Agda stod på däcket med sin blå lampa.",
-      kullberg: "Bullberg var i omklädningsrummet och vågade inte andas.",
-      pertti: "Pertti satt i bastun och kastade på.",
-      vivi: "Vivi satt i bastun och svarade Pertti.",
+      accuses: true,
+      why: {
+        agda: "Agda stod på däcket med sin blå lampa.",
+        kullberg: "Bullberg var i omklädningsrummet och vågade inte andas.",
+        pertti: "Pertti satt i bastun och kastade på.",
+        vivi: "Vivi satt i bastun och svarade Pertti.",
+      },
     },
   )
 
@@ -888,8 +907,8 @@ export const ch6 = async (ctx: Ctx) => {
       : forced(story.flags)
         ? "Och jag måste ha tre av de andra på min sida. Det har jag, men Vivi och Pertti är det bara för att de måste."
         : onMySide(story.flags) === BENCH.length
-          ? "Och jag måste ha tre av de andra på min sida. Än så länge har jag alla fyra."
-          : "Och jag måste ha tre av de andra på min sida. Det har jag precis, så ingen av dem får ändra sig nu.",
+          ? "Och jag måste ha tre av de andra på min sida. Än så länge har jag alla."
+          : "Och jag måste ha tre av de andra på min sida. Det har jag, men nu får ingen mer ändra sig.",
   )
   const PLACES = [
     "Träskostället",
@@ -1082,16 +1101,28 @@ export const ch6 = async (ctx: Ctx) => {
     "Om en timme ska jag säga det inför alla. Då får jag säga det till Gunde först: vem som var var i mörkret, från början till slut.",
   )
   await stranger(ctx)
-  // Everything has pointed at him, and this is the only time he is named.
-  await story.thought(
-    "Han går i storlek fyrtiosex, och han räknar allting högt. Och han satt aldrig där han sa att han satt.",
-  )
-  story.gain("buyer", true)
-  story.learn("kallforsWithTommy")
-  await story.relive()
-  await story.narrate(
-    "Gunde väser inte. Det är första gången i natt som någon har hört på dig utan att avbryta.",
-  )
+  const wrongly = accused(story.flags)
+  if (wrongly) {
+    await story.thought(SETTLED[wrongly])
+    await story.relive()
+    scene.hiss()
+    story.sound("hiss")
+    await story.narrate(
+      "Gunde väser. Men det gör han ju åt allting, så det behöver inte betyda något.",
+    )
+  } else {
+    // Everything has pointed at him, and this is the only time he is named.
+    await story.thought(
+      "Han går i storlek fyrtiosex, och han räknar allting högt. Och han satt aldrig där han sa att han satt.",
+    )
+    story.gain("buyer", true)
+    story.happened("namedKallfors")
+    story.learn("kallforsWithTommy")
+    await story.relive()
+    await story.narrate(
+      "Gunde väser inte. Det är första gången i natt som någon har hört på dig utan att avbryta.",
+    )
+  }
   await story.where("Och du själv? Var var du?", {
     answer: "woodshed",
     said: { text: "{NAME}!", who: "tommy" },

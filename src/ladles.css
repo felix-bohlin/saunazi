@@ -1427,84 +1427,111 @@ body {
   }
 }
 
-/* Who a wrong guess can cost, beside what there is to work out. It hangs under
-   the question, so that nothing moves to make room for it. */
-.stands {
+/* What there is to lose, beside what there is to work out. It hangs under the
+   question, so that nothing moves to make room for it. */
+.stake {
   align-items: center;
   background: #1c2238;
   border-radius: 0.35rem;
+  color: var(--amber);
   display: flex;
-  gap: 0.5rem;
-  padding: 0.3rem 0.6rem;
+  font-size: 0.85rem;
+  gap: 0.7rem;
+  line-height: 1.3;
+  padding: 0.25rem 0.7rem;
   width: max-content;
 }
 
-.stands small {
-  color: #b9c4dd;
-  font-size: 0.78rem;
-  font-weight: 400;
-  margin-inline-end: 0.1rem;
-}
-
-/* Not a part of the question for whoever reads it out. */
-.stands small::before {
-  content: attr(data-label);
-}
-
-.ladles-task .stands {
+.ladles-task .stake {
   left: 50%;
   position: absolute;
   top: 100%;
   translate: -50%;
 }
 
-.sheet-head .stands {
+.sheet-head .stake {
   background: none;
   padding: 0;
 }
 
-/* The words about someone come in under their face, and not over it. */
+/* The lies at dawn: proved, let stand, or still to come. */
+.stake-score {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.stake-score i {
+  background: #39435f;
+  border-radius: 50%;
+  color: #fff;
+  font: normal 700 0.75rem / 1.1rem var(--ui-font-family-body);
+  height: 1.1rem;
+  text-align: center;
+  width: 1.1rem;
+}
+
+.stake-score i[data-went="proved"] {
+  background: #2f7d4f;
+}
+
+.stake-score i[data-went="proved"]::after {
+  content: "✓";
+}
+
+.stake-score i[data-went="stands"] {
+  background: #b3261e;
+}
+
+.stake-score i[data-went="stands"]::after {
+  content: "×";
+}
+
+/* The keeper has it from guessing, so it will not hold. */
+.is-guess {
+  color: var(--amber);
+  font-size: 0.8em;
+  font-weight: 700;
+}
+
+.choices .is-guess {
+  border: 1px solid currentcolor;
+  border-radius: 0.25rem;
+  color: inherit;
+  font-size: 0.75em;
+  font-weight: 400;
+  margin-inline-start: auto;
+  padding: 0.1rem 0.25rem;
+}
+
+/* There is little room for it on a phone. */
+.choices .ui-button:has(.is-guess) {
+  gap: 0.3rem;
+  line-height: 1.15;
+  padding-block: 0.2rem;
+  padding-inline: 0.7rem 0.4rem;
+}
+
+.book-words .is-guess {
+  color: #9a4a12;
+}
+
+/* What comes up on its own comes in under it, and not over it. */
 @media not ((max-height: 30rem) and (orientation: landscape)) {
-  .ladles:has(.ladles-task .stands) .ladles-toast {
-    top: calc(var(--safe-top, 0px) + 2.9rem);
+  .ladles:has(.ladles-task .stake) .ladles-toast {
+    top: calc(var(--safe-top, 0px) + 2.5rem);
   }
 }
 
 @media (min-height: 40.01rem) {
-  .ladles:has(.ladles-task .stands) .ladles-tip {
-    top: calc(var(--safe-top, 0px) + 2.9rem);
+  .ladles:has(.ladles-task .stake) .ladles-tip {
+    top: calc(var(--safe-top, 0px) + 2.5rem);
   }
 }
 
 /* A small phone has room for one of them, and the tip only comes once. */
 @media (max-height: 40rem) {
-  .ladles:has(.ladles-tip:not([hidden])) .ladles-task .stands {
+  .ladles:has(.ladles-tip:not([hidden])) .ladles-task .stake {
     visibility: hidden;
-  }
-}
-
-.stands .is-lost {
-  animation: stand-lost 0.9s ease-out;
-}
-
-@keyframes stand-lost {
-  0%,
-  40% {
-    outline: 3px solid var(--amber);
-    outline-offset: 2px;
-  }
-
-  15% {
-    transform: translateY(-0.3rem);
-  }
-
-  30% {
-    transform: none;
-  }
-
-  100% {
-    outline: 3px solid transparent;
-    outline-offset: 2px;
   }
 }
 
@@ -1530,12 +1557,12 @@ body {
 }
 
 /* A face of someone who may speak up for the keeper, and a mark for how. */
-:is(.ladles-toast, .sides, .stands) i[data-leaning] {
+:is(.ladles-toast, .sides) i[data-leaning] {
   display: grid;
   position: relative;
 }
 
-:is(.ladles-toast, .sides, .stands) i[data-leaning] img {
+:is(.ladles-toast, .sides) i[data-leaning] img {
   background: #c4cede;
   border-radius: 0.2rem;
   height: 1.75rem;
@@ -1543,12 +1570,12 @@ body {
   width: 1.75rem;
 }
 
-:is(.ladles-toast, .sides, .stands) i[data-leaning="silent"] img {
+:is(.ladles-toast, .sides) i[data-leaning="silent"] img {
   filter: grayscale(1);
   opacity: 0.55;
 }
 
-:is(.ladles-toast, .sides, .stands) i[data-leaning]::after {
+:is(.ladles-toast, .sides) i[data-leaning]::after {
   background: #b3261e;
   border-radius: 50%;
   bottom: -0.25rem;
@@ -1562,16 +1589,16 @@ body {
   width: 0.95rem;
 }
 
-:is(.ladles-toast, .sides, .stands) i[data-leaning="with"]::after {
+:is(.ladles-toast, .sides) i[data-leaning="with"]::after {
   display: none;
 }
 
-:is(.ladles-toast, .sides, .stands) i[data-leaning="unsure"]::after {
+:is(.ladles-toast, .sides) i[data-leaning="unsure"]::after {
   background: #c8862a;
   content: "?";
 }
 
-:is(.ladles-toast, .sides, .stands) i[data-leaning="held"]::after {
+:is(.ladles-toast, .sides) i[data-leaning="held"]::after {
   background: #4a5578;
   content: "!";
 }

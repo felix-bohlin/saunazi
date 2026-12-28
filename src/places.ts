@@ -253,13 +253,27 @@ export const DISCOVERIES = {
 
 export type Discovery = keyof typeof DISCOVERIES
 
+/** Someone is put at the ladder who was never there. */
+export const accuse = (places: Whereabouts, who: Who) => {
+  places.settle(who, "ladder")
+  places.stranger = null
+}
+
 /** What the keeper knows as a chapter begins, from those before it. */
-export const knownAt = (chapter: Chapter) => {
+export const knownAt = (
+  chapter: Chapter,
+  /** Whom the keeper believes it was, if that is someone else. */
+  wrongly?: Exclude<Who, "kallfors">,
+) => {
   const places = new Whereabouts()
   const now = CHAPTERS.indexOf(chapter)
   const all: Learnt[] = Object.values(DISCOVERIES)
   for (const { chapter: since, learn, passes } of all)
-    if (!passes && CHAPTERS.indexOf(since) < now) learn(places)
+    if (!passes && CHAPTERS.indexOf(since) < now) {
+      if (wrongly && learn === DISCOVERIES.kallforsWithTommy.learn) continue
+      learn(places)
+    }
+  if (wrongly) accuse(places, wrongly)
   return places
 }
 
@@ -277,12 +291,13 @@ export type Replies<Answer extends PlaceId> =
  * Asks until the right place is pointed out, and replies to the others. To
  * point at a place where there is nothing is to `miss`, but where all of them
  * have the same reply there is nothing to work out, and it is only `thought`.
+ * It can be `enough` to miss, too.
  */
 export const untilRight = async <Answer extends PlaceId>(
   answer: Answer,
   replies: Replies<Answer>,
   ask: () => Promise<PlaceId>,
-  miss: (text: string) => Promise<void>,
+  miss: (text: string) => Promise<"enough" | void>,
   thought: (text: string) => Promise<void>,
 ) => {
   for (;;) {

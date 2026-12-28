@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest"
 import {
+  accused,
+  accusing,
   after,
   decided,
   ending,
-  guessing,
+  enough,
   knownFlags,
   onMySide,
+  seemOnMySide,
   sides,
   standing,
   suspected,
@@ -23,9 +26,6 @@ const leanings = (flags: Flags) =>
       who.map((each) => [each, leaning]),
     ),
   )
-
-const guesses = (count: number) =>
-  Array.from({ length: count }).reduce<Flags>(guessing, {})
 
 const kullbergAt = (doubt: number) => leanings({ doubt }).kullberg
 
@@ -63,36 +63,10 @@ describe("paths through the night", () => {
     expect(ending(night(...twice, "caughtOutside", "wonTheDawn"))).toBe("three")
   })
 
-  it("lets Kallfors walk from a keeper who has only guessed", () => {
-    // Bullberg goes first, and that can still be won without him.
-    expect(ending(after(guesses(2), "wonTheDawn"))).toBe("all")
-    expect(ending(after(guesses(3), "wonTheDawn"))).toBe("three")
-    expect(ending(after(guesses(4), "wonTheDawn"))).toBe("three")
-    expect(ending(after(guesses(5), "wonTheDawn"))).toBe("accident")
-  })
-
-  it("does not let a threat make up for guessing", () => {
-    const threat = night("threatenedViviAndPertti")
-    expect(ending({ ...threat, ...guesses(5) })).toBe("accident")
-    expect(ending({ ...threat, ...guesses(3) })).toBe("empty")
-  })
-
-  it("shows what each wrong guess costs, on one face at a time", () => {
-    for (const hold of [0, 1])
-      for (let count = 0; count < 6; count++) {
-        const [before, now] = [count, count + 1].map((each) =>
-          leanings({ ...guesses(each), hold }),
-        )
-        const changed = Object.keys(now!).filter(
-          (who) => now![who] !== before![who],
-        )
-        expect(changed, `guess ${count + 1}`).toHaveLength(1)
-      }
-  })
-
-  it("never has choices alone turn Vivi and Pertti away", () => {
-    const doubting = ["caughtOutside", "freedElseMarie"] as const
-    expect(standing(night(...doubting)).vivi).toBe(true)
+  it("remembers who was wrongly accused, but never takes Kallfors for that", () => {
+    expect(accused({})).toBeUndefined()
+    expect(accused(accusing({}, "agda"))).toBe("agda")
+    expect(accused({ accused: 1 })).toBeUndefined()
   })
 
   it("remembers whom the keeper suspected", () => {
@@ -168,7 +142,7 @@ describe("paths through the night", () => {
 
     it("says beforehand who will speak up if the dawn is won", () => {
       const every = [0, 1]
-      for (const doubt of [0, 1, 2, 3, 4, 5, 6])
+      for (const doubt of [0, 1, 2, 3, 4])
         for (const exposed of every)
           for (const hold of every)
             for (const released of every)
@@ -184,6 +158,9 @@ describe("paths through the night", () => {
                   }
                   const won = after(flags, "wonTheDawn")
                   const told = leanings(flags)
+                  // It never looks like enough when it is not.
+                  if (!enough(flags))
+                    expect(seemOnMySide(flags)).toBeLessThan(3)
                   for (const [who, stands] of Object.entries(standing(won)))
                     expect(told[who] !== "silent", JSON.stringify(flags)).toBe(
                       stands,
@@ -194,13 +171,27 @@ describe("paths through the night", () => {
                 }
     })
 
-    it("has Bullberg waver before he is lost", () => {
+    it("does not say who did it before the keeper knows", () => {
+      expect(leanings({}).kallfors).toBe("with")
+      expect(leanings({ doubt: 1 }).kallfors).toBe("with")
+      const named = night("namedKallfors")
+      expect(leanings(named)).toMatchObject({
+        agda: "with",
+        kallfors: "silent",
+      })
+      expect(onMySide(named)).toBe(4)
+    })
+
+    it("has Bullberg waver one step before he is lost", () => {
       expect([0, 1, 2, 3].map(kullbergAt)).toEqual([
         "with",
-        "unsure",
+        "with",
         "unsure",
         "silent",
       ])
+      expect(sides({ doubt: 0 })[1]!.title).not.toBe(
+        sides({ doubt: 1 })[1]!.title,
+      )
     })
 
     it("tells a threat apart from trust", () => {
@@ -226,11 +217,9 @@ describe("paths through the night", () => {
         { doubt: 1 },
         { doubt: 2 },
         { doubt: 3 },
-        { doubt: 4 },
-        { doubt: 5 },
-        { doubt: 6 },
-        { doubt: 3, hold: 1 },
         { exposed: 1 },
+        { named: 1 },
+        { doubt: 3, elseMarieIn: 1 },
         { elseMarieIn: 1 },
         { hold: 1 },
         { exposed: 1, hold: 1 },
@@ -240,7 +229,7 @@ describe("paths through the night", () => {
           titles.add(title)
           whys.add(why)
         }
-      expect(titles.size).toBe(14)
+      expect(titles.size).toBe(12)
       expect(whys.size).toBe(17)
     })
   })

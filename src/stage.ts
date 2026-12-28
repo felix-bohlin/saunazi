@@ -1,6 +1,6 @@
 import { CARDS, NEXT_THURSDAY } from "./chapters.ts"
 import { FLOOR_Y } from "./layout.ts"
-import { ending, type Flags } from "./paths.ts"
+import { accused, ending, type Flags } from "./paths.ts"
 import { knownAt } from "./places.ts"
 import type { Cast, Clogs, Held, LadlesScene, Point, Pose } from "./scene.ts"
 import { BENCH, INSIDE, SPOT } from "./scenery.ts"
@@ -234,7 +234,7 @@ export const openChapter = async (
   await story.chapterCard(name, title, time)
   stage(ctx, { drowned: true, inside: true, ...setting })
   story.observe = {}
-  story.places(knownAt(chapter))
+  story.places(knownAt(chapter, accused(story.flags)))
 }
 
 /** The sauna on any other Thursday, to rest the eyes on at the start. */

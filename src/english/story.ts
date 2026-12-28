@@ -308,8 +308,8 @@ export const STORY: Record<string, string> = {
     "Everyone looks at you. That hasn’t happened in six years, and you don’t like it.",
   "I gryningen kommer polisen, och då är det bäst att vi alla säger samma sak. Därför tänkte jag gå igenom vad som hände.":
     "The police will be here at dawn, and it is best if we all say the same thing. So I thought I would go through what happened.",
-  "Säger alla som han blir det en olycka. Polisen lyssnar inte på en ensam badmästare, så jag måste ha minst tre av de andra på min sida när de kommer.":
-    "If everyone says what he says, it will be an accident. The police won’t listen to a keeper on their own, so I need at least three of the others on my side when they come.",
+  "Säger alla att det var en olycka så blir det en olycka. Polisen lyssnar inte på en ensam badmästare, så jag måste ha minst tre av de andra på min sida när de kommer.":
+    "If everyone says it was an accident, then it was an accident. The police won’t listen to a keeper on their own, so I need at least three of the others on my side when they come.",
   "Herr Empsson tog sina tre skopor, som han brukar.":
     "Mr Empsson took his three ladles, as he usually does.",
   "Men i kväll tålde han inte värmen, och han blev yr.":
@@ -740,10 +740,10 @@ export const STORY: Record<string, string> = {
     "And I need three of the others on my side. As things are now, I don’t have them.",
   "Och jag måste ha tre av de andra på min sida. Det har jag, men Vivi och Pertti är det bara för att de måste.":
     "And I need three of the others on my side. I have them, but Vivi and Pertti only because they have to.",
-  "Och jag måste ha tre av de andra på min sida. Än så länge har jag alla fyra.":
-    "And I need three of the others on my side. So far I have all four.",
-  "Och jag måste ha tre av de andra på min sida. Det har jag precis, så ingen av dem får ändra sig nu.":
-    "And I need three of the others on my side. I have exactly that, so none of them can change their mind now.",
+  "Och jag måste ha tre av de andra på min sida. Än så länge har jag alla.":
+    "And I need three of the others on my side. So far I have everyone.",
+  "Och jag måste ha tre av de andra på min sida. Det har jag, men nu får ingen mer ändra sig.":
+    "And I need three of the others on my side. I do, but I can’t have anyone else changing their mind.",
   Träskostället: "The clog rack",
   Loggboken: "The logbook",
   "Kallfors sover": "Kallfors is asleep",
@@ -1120,10 +1120,10 @@ export const STORY: Record<string, string> = {
     "The ladle hangs on its hook, and all is in order. That is almost the worst part.",
   "Jag hade rätt i alltihop. Men det räcker inte att ha rätt när för få vill stå på min sida.":
     "I was right about everything. But being right is not enough when too few will stand with me.",
-  "Pertti ser på Vivi, och Vivi ser ner i golvet. De har hört dig säga mycket i natt, men du har inte kunnat visa någonting av det.":
-    "Pertti looks at Vivi, and Vivi looks down at the floor. They have heard you say a great deal tonight, but you have not been able to prove any of it.",
-  "Jag hade rätt i alltihop. Men det räcker inte att ha rätt när man inte kan visa det.":
-    "I was right about all of it. But being right is not enough when you cannot prove it.",
+  "Pertti ser på Vivi, och Vivi ser ner i golvet. De har hört dig säga mycket i natt, men du har inte kunnat bevisa tillräckligt.":
+    "Pertti looks at Vivi, and Vivi looks down at the floor. They have heard you say a great deal tonight, but you haven’t been able to prove enough of it.",
+  "Jag visste vem det var. Men det hjälper inte när man inte kan bevisa det.":
+    "I knew who it was. But that’s no help when you can’t prove it.",
   "Sedan har vi en människosmugglare också. Det är fru Wallin där borta. Badmästarn kan intyga det.":
     "And then we have a people smuggler as well. That is Mrs Wallin over there. The keeper can confirm it.",
   "Jag brukar ta ett morgondopp vid den här tiden, konstapeln.":
@@ -1224,16 +1224,10 @@ export const STORY: Record<string, string> = {
     "What was it Bullberg said about the gentlemen at the legation and their scars?",
   "Fyra av dem vet jag var de var. Vem blir kvar?":
     "I know where four of them were. Who does that leave?",
-  "Vivi öppnar munnen men stänger den igen. Hon har hört dig gissa hela natten, och nu vet hon inte vad hon ska tro.":
-    "Vivi opens her mouth but closes it again. She has heard you guessing all night, and now she doesn’t know what to believe.",
-  "Vivi öppnar munnen men stänger den igen, och Pertti tittar ner i golvet. De har hört dig gissa hela natten, och nu vet de inte vad de ska tro.":
-    "Vivi opens her mouth but closes it again, and Pertti looks down at the floor. They have heard you guessing all night, and now they don’t know what to believe.",
-  "Du hade rätt till slut. Men du hade gissat så mycket att ingen trodde på dig.":
-    "You were right in the end. But you had guessed so much that nobody believed you.",
   "Du hade rätt i allt, men det saknades en röst.":
     "You were right about everything, but you were one voice short.",
-  "Du hade rätt i allt, men du kunde inte visa det.":
-    "You were right about everything, but you could not prove it.",
+  "Du visste vem det var, men du kunde inte bevisa det.":
+    "You knew who it was, but you couldn’t prove it.",
   "I polisens papper står ordet mord en enda gång, skrivet med bläck. Det var du som sa det.":
     "The word murder appears once in the police report, in ink. You were the one who said it.",
   "I polisens papper står det att det var en olycka. Du har skrivit under.":
@@ -1637,4 +1631,52 @@ export const STORY: Record<string, string> = {
   "Nu har alla sagt var de var.": "Now everyone has said where they were.",
   "Jag var ensam i omklädningsrummet.": "I was alone in the changing room.",
   "{NAME}!": "{NAME}!",
+  "Då är det Agda. Vem misstänker en gammal tant som stickar? Ingen, och det är just det.":
+    "So it was Agda. Who would suspect an old lady with her knitting? Nobody, and that’s just it.",
+  "Då är det Bullberg. Han lånar träskor, han behöver pengar och han pratar för mycket.":
+    "So it was Bullberg. He borrows clogs, he needs money and he talks too much.",
+  "Då är det Pertti. Den som säger så lite måste ha något att dölja.":
+    "So it was Pertti. Anyone who says that little must have something to hide.",
+  "Då är det Vivi. Hon hotade ju Tommy, och jag hörde det själv.":
+    "So it was Vivi. She threatened Tommy, after all, and I heard it myself.",
+  "Gunde väser. Men det gör han ju åt allting, så det behöver inte betyda något.":
+    "Gunde hisses. But he hisses at everything, so it needn’t mean anything.",
+  "Och hur vet ni det, badmästarn?": "And how do you know that, keeper?",
+  "Jag… gissade.": "I… guessed.",
+  "Har ni gissat det också?": "Did you guess that too?",
+  "Då fortsätter vi.": "Then let us go on.",
+  "Han kommer att ljuga hela vägen, och tre av lögnerna måste jag kunna motbevisa.":
+    "He is going to lie all the way through, and I have to disprove three of the lies.",
+  "Han kommer att ljuga hela vägen, och tre av lögnerna måste jag kunna motbevisa. Det jag bara har gissat hjälper mig inte.":
+    "He is going to lie all the way through, and I have to disprove three of the lies. What I only guessed won’t help me.",
+  "Jag går barfota, lilla vän. Det vet du ju.":
+    "I go barefoot, dear. You know that.",
+  "Jag? Jag stod ju och rotade i skåpen! Det har du själv kommit på!":
+    "Me? I was going through the lockers! You worked that out yourself!",
+  "Pertti? Han lämnade aldrig bastun. Det vet du mycket väl.":
+    "Pertti? He never left the sauna. You know that perfectly well.",
+  "Jag har trettiosex i skor. Vad skulle jag göra i de där båtarna?":
+    "I take a size thirty-six. What would I be doing in those barges?",
+  "Nej, direktörn.‖ Det var Agda som gick med Tommy till stegen.":
+    "No, Director.‖ It was Agda who went with Tommy to the ladder.",
+  "Nej, direktörn.‖ Det var Bullberg som gick med Tommy till stegen.":
+    "No, Director.‖ It was Bullberg who went with Tommy to the ladder.",
+  "Nej, direktörn.‖ Det var Pertti som gick med Tommy till stegen.":
+    "No, Director.‖ It was Pertti who went with Tommy to the ladder.",
+  "Nej, direktörn.‖ Det var Vivi som gick med Tommy till stegen.":
+    "No, Director.‖ It was Vivi who went with Tommy to the ladder.",
+  "Det blir tyst. Du hör själv att det inte går ihop.":
+    "It goes quiet. You can hear for yourself that it doesn’t add up.",
+  "Badmästarn har haft en lång natt och är trött. Då säger vi att det var en olycka.":
+    "The keeper has had a long night and is tired. Then we shall say it was an accident.",
+  "Pertti ser på Vivi, och Vivi ser ner i golvet. Ingen ställer sig bakom den som pekar ut fel person.":
+    "Pertti looks at Vivi, and Vivi looks down at the floor. Nobody stands behind someone who accuses the wrong person.",
+  "Jag pekade ut fel person. Och den som gjorde det sitter kvar här inne.":
+    "I accused the wrong person. And whoever did it is still sitting in here.",
+  "Någon gick med Tommy till stegen. Jag vet inte vem. Men jag fick en krona för att hålla det mörkt.":
+    "Someone went with Tommy to the ladder. I don’t know who. But I was given a krona to keep it dark.",
+  "Träskor.‖ Storlek fyrtiosex.‖ Det var han hela tiden.":
+    "Clogs.‖ Size forty-six.‖ It was him all along.",
+  "Du pekade ut fel person. Den skyldige satt bredvid.":
+    "You accused the wrong person. The one who did it was sitting right there.",
 }

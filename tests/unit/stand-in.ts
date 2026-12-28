@@ -7,7 +7,8 @@ import { FLOOR_Y } from "../../src/layout.ts"
 import type { EntryId } from "../../src/notebook.ts"
 import {
   after,
-  guessing,
+  accusing,
+  type Wronged,
   isCrossroad,
   SUSPECTS,
   suspecting,
@@ -24,6 +25,7 @@ import {
 } from "../../src/facing.ts"
 import { untilRight, type Discovery, type PlaceId } from "../../src/places.ts"
 import type { Cast, LadlesScene, Point, Pose } from "../../src/scene.ts"
+import { guessing } from "../../src/proofs.ts"
 import type { Telling } from "../../src/stage.ts"
 import type {
   Answer,
@@ -147,6 +149,8 @@ export class StandIn implements Telling {
   readonly learnt: Discovery[][] = []
   /** What was said with a nervous face while the player was pointing. */
   readonly nervous: string[] = []
+  /** What there was to work out. */
+  readonly asked = new Set<string>()
   /** How the night ended, and again after each time the player went back. */
   readonly endings: Ending[] = []
   /** Resolves when the night ends and the player does not go back. */
@@ -209,9 +213,11 @@ export class StandIn implements Telling {
     }
   }
 
-  private guess() {
+  /** Whether they guess until there is nothing left to guess. */
+  private guess(prompt: string) {
+    this.asked.add(prompt)
     if (this.player.errs() && !this.player.wins())
-      this.flags = guessing(this.flags)
+      this.flags = guessing(this.flags, prompt)
   }
 
   has(id: EntryId) {
@@ -284,29 +290,38 @@ export class StandIn implements Telling {
   async answer(prompt: string, gives: EntryId, answers: Answer[]) {
     if (answers.filter(({ why }) => !why).length !== 1)
       throw new Error(`${prompt} does not have one answer`)
-    this.guess()
+    this.guess(prompt)
     this.gain(gives)
   }
 
-  async refute(_prompt: string, { cards, right }: Refuting) {
+  async refute(_prompt: string, lie: Refuting) {
+    const { cards, right } = lie
     if (!cards.includes(right)) throw new Error(`${right} is not an option`)
     const shown = this.player.errs()
       ? cards[this.player.choose(cards.length)]!
       : right
-    if (shown !== right && !this.player.wins())
-      this.flags = guessing(this.flags)
+    if (shown !== right) lie.wrong = (lie.wrong ?? 0) + 1
+    if (shown !== right && lie.wrong! > 1) lie.stands = true
     return shown
   }
 
   async who(
-    _prompt: string,
+    prompt: string,
     among: Speaker[],
     answer: Speaker,
     gives: EntryId,
+    _hint: string,
+    { accuses }: { accuses?: boolean } = {},
   ) {
     if (!among.includes(answer)) throw new Error(`${answer} is not an option`)
-    this.guess()
+    const who = among[this.player.choose(among.length)]!
+    if (accuses && who !== answer && this.player.errs()) {
+      this.flags = accusing(this.flags, who as Wronged)
+      return who
+    }
+    if (!accuses) this.guess(prompt)
     this.gain(gives)
+    return answer
   }
 
   places() {}
@@ -318,10 +333,11 @@ export class StandIn implements Telling {
   }
 
   async where<At extends PlaceId>(
-    _prompt: string,
+    prompt: string,
     { answer, replies }: Asking<At>,
   ) {
     this.pointing = true
+    if (typeof replies !== "string") this.asked.add(prompt)
     const all: PlaceId[] = ["deck", "ladder", "lockers", "sauna", "woodshed"]
     await untilRight(
       answer,
@@ -329,7 +345,7 @@ export class StandIn implements Telling {
       async () =>
         this.player.errs() ? all[this.player.choose(all.length)]! : answer,
       async () => {
-        this.flags = guessing(this.flags)
+        this.guess(prompt)
       },
       (text) => this.thought(text),
     )

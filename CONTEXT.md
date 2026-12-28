@@ -17,7 +17,7 @@ Who is where, and the state of the ice, the lamps and the props, when a chapter 
 _Avoid_: Stage, level
 
 **Crossroads**:
-A choice that decides how the night ends, and that the player can go back to from the end card.
+A choice that decides how the night ends, and that the player can go back to from the end card. The one at 05:00 is only there for whoever settled on the wrong person.
 _Avoid_: Branch point, checkpoint
 
 **Ending**:
@@ -87,7 +87,7 @@ What the keeper gets by thinking it over, one step at a time: a hint, then somet
 _Avoid_: Clue, cheat, easy mode
 
 **Guess**:
-A wrong answer to something the keeper is to work out. The first on each question is let pass, and those after it cost something. At one ladle none of them do.
+A wrong answer to something the keeper is to work out. The first on each question is let pass. After the second the keeper is told the answer, but it is marked "Gissat" and proves nothing at dawn. At one ladle none of them cost anything.
 _Avoid_: Mistake, strike, life
 
 **Heat**:
@@ -100,18 +100,26 @@ _Avoid_: Reveal screen, splash, portrait
 
 **Suspect**:
 Whom the keeper says at 23:00 that they believe did it. It colours the night but is never a guess.
-_Avoid_: Accused, culprit
+_Avoid_: Accused (whom the keeper settles on at the end), culprit
 
 **Visit**:
 One opening of the page, from which the statistics are counted. Someone who comes back is a new visit, but changing language or going to the start screen is not.
 _Avoid_: User, session, player
+
+**Proof**:
+One of the five things that each break one of Kallfors' lies at dawn. Three are needed. A proof with a guess behind it does not hold.
+_Avoid_: Evidence card, argument
+
+**Accused**:
+Whom the keeper settles on, wrongly, as the one who stood at the ladder. They are named at dawn in place of Kallfors.
+_Avoid_: Suspect, culprit
 
 **Level**:
 How hard the night is, counted in ladles from one to three. It changes how much help the questions give and which wrong guesses cost something, never the clues.
 _Avoid_: Mode, difficulty setting
 
 **Doubt**:
-How much the others have stopped believing the keeper. Each doubt changes one of them, which is seen on their faces beside every question. Some choices add to it, and so do guessing too much and failing to prove at dawn that Kallfors lied. Proving it takes some away.
+How much the others have stopped believing the keeper. Only what the keeper chooses to do adds to it, never a guess. Proving at dawn that Kallfors lied takes some away.
 _Avoid_: Score, health
 
 **Voice**:

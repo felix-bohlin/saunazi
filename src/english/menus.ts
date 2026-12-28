@@ -168,25 +168,32 @@ export const MENUS: Record<string, string> = {
   "Jag hotade Vivi och Pertti, och sedan lämnade jag ut Agda. De säger som jag bara så länge de måste.":
     "I threatened Vivi and Pertti, and then I gave Agda up. They will only back me up for as long as they have to.",
   "Vivi och Pertti är inte på min sida": "Vivi and Pertti are not on my side",
-  "På min sida": "On my side",
-  "Vivi tvekar": "Vivi is wavering",
-  "Vivi höjer på ögonbrynen varje gång jag säger något.":
-    "Vivi raises an eyebrow every time I say something.",
-  "Vivi är inte på min sida": "Vivi is not on my side",
-  "Vivi tror att jag bara gissar. Hon tänker tiga när polisen kommer.":
-    "Vivi thinks I’m only guessing. She means to keep quiet when the police come.",
-  "Pertti är på min sida": "Pertti is on my side",
-  "Pertti vet att jag kan tiga. Han litar på mig.":
-    "Pertti knows that I can keep quiet. He trusts me.",
-  "Pertti gör som jag säger": "Pertti does as I say",
-  "Jag hotade Pertti. Han säger som jag för att han måste, och inte för min skull.":
-    "I threatened Pertti. He backs me up because he has to, and not for my sake.",
-  "Pertti tvekar": "Pertti is wavering",
-  "Pertti har slutat svara mig. Han svarade knappt förut heller, men nu är det med flit.":
-    "Pertti has stopped answering me. He hardly did before, but now it’s on purpose.",
-  "Pertti är inte på min sida": "Pertti is not on my side",
-  "Pertti tror att jag bara gissar. Han tänker tiga när polisen kommer. Det är han bra på.":
-    "Pertti thinks I’m only guessing. He means to keep quiet when the police come. He is good at that.",
+  "Bullberg är inte helt säker på mig": "Bullberg is not quite sure of me",
+  "Bullberg tvekar. Tappar jag bort mig en enda gång till tänker han tiga.":
+    "Bullberg is wavering. If I slip up once more, he means to keep quiet.",
+  "Nu gissar jag bara. Även om jag får rätt till slut kan jag inte visa hur jag vet det.":
+    "Now I’m only guessing. Even if I get it right in the end, I can’t show how I know.",
+  "Du har en gissning kvar": "You have one guess left",
+  "{count} av minst {all} lögner motbevisade":
+    "{count} lies disproved, of at least {all}",
+  Gissat: "Guessed",
+  "Men det har jag bara gissat mig till.": "But I only guessed that.",
+  "05:00 · Du misstänkte fel person.":
+    "05:00 · You suspected the wrong person.",
+  "Direktör Kallfors är på min sida": "Director Kallfors is on my side",
+  "Direktör Kallfors vill att allt ska gå rätt till. Då borde han vilja det här också.":
+    "Director Kallfors likes everything done properly. So he ought to want this too.",
+  "Jag gav direktör Kallfors det han ville ha. Så nöjd har han aldrig varit med mig.":
+    "I gave Director Kallfors what he wanted. He has never been so pleased with me.",
+  "Direktör Kallfors tvekar": "Director Kallfors is wavering",
+  "Direktör Kallfors håller med den som har flest med sig. Än så länge är det jag.":
+    "Director Kallfors sides with whoever has the most people behind them. So far that’s me.",
+  "Direktör Kallfors är inte på min sida":
+    "Director Kallfors is not on my side",
+  "Direktör Kallfors håller med den som har flest med sig, och det är inte jag.":
+    "Director Kallfors sides with whoever has the most people behind them, and that isn’t me.",
+  "Det var direktör Kallfors som stod vid stegen med Tommy. Han kommer att säga att det var en olycka.":
+    "It was Director Kallfors who stood at the ladder with Tommy. He is going to say it was an accident.",
   "Jag lämnade ut Agda till direktören. Vivi och Pertti litar inte på mig efter det.":
     "I gave Agda up to the Director. Vivi and Pertti don’t trust me after that.",
   Stäng: "Close",
@@ -333,8 +340,8 @@ export const MENUS: Record<string, string> = {
   "Hoppa över": "Skip",
   "Nej, det går inte ihop med det jag vet.":
     "No, that doesn’t fit with what I know.",
-  "En gång kan man ha fel. Men fortsätter jag gissa slutar de andra tro på mig. Då är det bättre att tänka efter.":
-    "Anyone can be wrong once. But if I keep guessing, the others will stop believing me. Better to think it over.",
+  "En gång kan man ha fel. Men det jag bara gissar mig till kan jag inte bevisa i gryningen. Då är det bättre att tänka efter.":
+    "Anyone can be wrong once. But I can’t prove something at dawn if all I did was guess. Better to think it over.",
   "Vem?": "Who?",
   "I mörkret": "In the dark",
   Jag: "Me",
@@ -382,8 +389,8 @@ export const MENUS: Record<string, string> = {
   "Här samlas allt du vet.": "Everything you know is collected here.",
   "Du får en ledtråd direkt, och du får gissa hur mycket du vill.":
     "You get a hint straight away, and you can guess as much as you like.",
-  "Du får ha fel en gång på varje fråga. Fortsätter du gissa slutar de andra tro på dig.":
-    "You can be wrong once on each question. Keep guessing, and the others stop believing you.",
+  "Du får ha fel en gång på varje fråga. Gissar du fel igen har du ett bevis mindre i gryningen.":
+    "You can be wrong once on each question. Guess wrong again, and you have one less proof at dawn.",
   "Som två skopor, men du får bara hjälp om du ber om den.":
     "Like two ladles, but you only get help if you ask for it.",
   "Allt i förklädet": "Everything in the apron",
