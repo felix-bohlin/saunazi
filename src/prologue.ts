@@ -1,6 +1,6 @@
 import { FLOOR_Y } from "./layout.ts"
 import { bun, glasses, prints } from "./art.ts"
-import { GAME_TITLE, THURSDAY } from "./chapters.ts"
+import { DARK, GAME_TITLE, THURSDAY } from "./chapters.ts"
 import { FROM } from "./ear.ts"
 import {
   breakIce,
@@ -88,8 +88,6 @@ const LOOKS: Partial<Record<Speaker, Observation[]>> = {
     },
   ],
 }
-
-export const DARK = "21:30"
 
 /** The keeper wipes Tommy's glasses. It is their last quiet moment. */
 const wipeGlasses = async ({ story }: Ctx) => {

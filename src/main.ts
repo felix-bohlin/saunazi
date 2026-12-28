@@ -16,7 +16,6 @@ import { startSound } from "./sound.ts"
 import { backdrop } from "./stage.ts"
 import { startBase } from "./start.ts"
 import { MARKUP, Story } from "./story.ts"
-import type { Run } from "./tape.ts"
 
 /**
  * The canvas for a view. It covers all of it, so it can be a little larger. The
@@ -39,10 +38,6 @@ const canvasFor = (box: DOMRect, column: number) => {
 
 const isChapter = (value: string | null): value is Chapter =>
   CHAPTERS.includes(value as Chapter)
-
-/** Past the name, so there is something to come back to. */
-const begun = ({ chapter, from, moves }: Run) =>
-  chapter !== "prologue" || !!from || /(^| )n/.test(moves ?? "")
 
 /** Fetches everything else too, so not until the start screen is up. */
 const keepForOffline = () => {
@@ -226,9 +221,10 @@ if (app) {
       await tellNight(ctx, from)
       return
     }
+    saves.keepChapters()
     const resumed = saves.resumes()
     const saved = from ? null : saves.saved()
-    if (saved && begun(saved)) {
+    if (saved && saves.begun(saved)) {
       backdrop(ctx)
       if (replay) story.moves.onStep = replay
       if (

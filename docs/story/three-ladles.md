@@ -467,7 +467,7 @@ The whole night is playable on the index page.
   - **Wood:** a knock on the bench, a clog on the floor and a thud are recordings of wood being struck (`src/audio/takes`, made by `scripts/takes.ts`). A long knock rings after it and a short one does not. Water, steam and ice are still made by the synth, until someone records them in a sauna.
   - **Places:** what happens in the night is heard as the place gives it back, close in the sauna and thin out on the ice. In the dark, what is further off is fainter and duller.
   - **Listening to it:** under Tools on `/dev` every sound and all the music can be heard one at a time, with how loud and how long each is.
-- **Saving:** the game saves at the start of every chapter. On a reload, a start menu offers to continue.
+- **Saving:** the game saves at the start of every chapter. On a reload, a start menu offers to continue. After the first ending, the player can begin at any chapter.
 - **URL parameters:**
   - `?from=ch1` … `ch6`, `dawn`, `epilogue`: jump to a chapter with the notebook seeded from earlier chapters
   - `?from=21:30`: jump to a beat of the prologue

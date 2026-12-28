@@ -1,9 +1,9 @@
-import { CHAPTERS, type Chapter } from "./chapters.ts"
+import { CHAPTERS, DARK, type Chapter } from "./chapters.ts"
 import { dawn, epilogue } from "./dawn.ts"
 import { ch1, ch2, ch3 } from "./hours.ts"
 import { ch4, ch5, ch6 } from "./late.ts"
 import type { Crossroad } from "./paths.ts"
-import { DARK, prologue } from "./prologue.ts"
+import { prologue } from "./prologue.ts"
 import { stage, type Ctx } from "./stage.ts"
 
 const TELL: Record<
