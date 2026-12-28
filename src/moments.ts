@@ -392,15 +392,21 @@ export const slip = async (scene: LadlesScene, to: Point) => {
   await Promise.all([gunde, kallfors])
 }
 
-/** Where Gunde stands with what he took, and the keeper to take it back. */
-const LOOT_X = 194
+/**
+ * Where Gunde stands with what he took, so that it is seen against the dark and
+ * not the firewood. The keeper takes it back from the other side of the ladder.
+ */
+const LOOT_X = 216
+/** Where he swims afterwards, and where Kallfors waits on one foot. */
+const POOL_X = 194
+export const ROBBED_X = 286
 export const TUG_AT = { x: LOOT_X + BEAK + 15, y: FLOOR_Y }
 
 /** Gunde has waited years for this. He takes the clog off Kallfors's foot. */
 export const stealClog = async (scene: LadlesScene) => {
   const from = scene.position("kallfors")
   if (!from) return
-  const pool = scene.anchor("gunde")?.x ?? LOOT_X
+  const pool = scene.anchor("gunde")?.x ?? POOL_X
   const bites = from.x - 3 - BEAK
   await Promise.all([
     scene.performSwan([
@@ -439,7 +445,13 @@ export const stealClog = async (scene: LadlesScene) => {
       { flip: true, pose: "stand", s: TURN + LEAP },
       { arc: 6, pose: "hit", s: YELP },
       { arc: 5, s: 0.3, to: { x: from.x + 6 } },
-      { arc: 4, pose: "cower", s: 0.3, to: { x: from.x + 10 } },
+      ...[0.3, 0.65, 1].map((part) => ({
+        arc: 5,
+        pose: "cower" as const,
+        run: () => sfx("clog", 0.6),
+        s: 0.3,
+        to: { x: Math.round(from.x + (ROBBED_X - from.x) * part) },
+      })),
       { s: 0.5 },
       // Whatever has happened, he stands up straight.
       { pose: "stand", s: 0.3 },
@@ -473,7 +485,7 @@ export const tugClog = async (scene: LadlesScene, last: boolean) => {
   scene.setClogs("keeper")
   sfx("snap")
   scene.ruffle()
-  const pool = LOOT_X
+  const pool = POOL_X
   await Promise.all([
     scene.perform("keeper", [
       { arc: 5, pose: "crouch", s: 0.35, to: { x: TUG_AT.x + 9 } },
@@ -500,7 +512,7 @@ export const returnClog = async (scene: LadlesScene) => {
   const from = scene.position("keeper")
   const to = scene.position("kallfors")
   if (from && to) {
-    await scene.perform("keeper", [{ flip: false, pose: "work", s: 0.35 }])
+    await scene.perform("keeper", [{ flip: true, pose: "work", s: 0.35 }])
     await scene.perform("keeper", [{ pose: "crouch", s: 0.25 }])
   }
   scene.setClogs("worn")

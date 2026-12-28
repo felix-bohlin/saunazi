@@ -10,6 +10,7 @@ import {
   pay,
   plunge,
   returnClog,
+  ROBBED_X,
   stealClog,
   surface,
   TUG_AT,
@@ -311,13 +312,13 @@ export const prologue = (ctx: Ctx) => {
         arrange(ctx, {
           clock: "18:00",
           ice: "hole",
-          keeper: floor(256),
+          keeper: floor(302),
           onward: true,
           people: { agda, kallfors: SPOT.gangway },
         })
         story.sound("chime")
         // Everything there is to know about him is seen before it is said.
-        const robbed = { x: 230, y: FLOOR_Y }
+        const robbed = { x: 244, y: FLOOR_Y }
         scene.focus({ x: 262, y: 124 })
         const going = story.walk("kallfors", robbed, "stand", true)
         await story.wait(1800)
@@ -325,7 +326,7 @@ export const prologue = (ctx: Ctx) => {
         story.sound("hiss")
         story.bubble("gunde", "HSSSS!")
         await going
-        scene.focus({ x: 224, y: 126 })
+        scene.focus({ x: 246, y: 126 })
         await stealClog(scene)
         await story.say(
           "kallfors",
@@ -367,13 +368,13 @@ export const prologue = (ctx: Ctx) => {
           "Dra allt vad du orkar",
         ].entries()) {
           await story.task(label, TUG_AT, { flip: true, pose: "stand" })
-          scene.focus({ x: 216, y: 128 })
+          scene.focus({ x: 238, y: 126 })
           if (index === 1) story.bubble("gunde", "HSSSS!")
           await tugClog(scene, index === 2)
         }
         await story.closeup(clogSole, "På sulan står det 46.")
         story.gain("kallfors46", true)
-        await story.walk("keeper", { x: 230, y: FLOOR_Y }, "stand", false)
+        await story.walk("keeper", floor(ROBBED_X + 15), "stand", true)
         await returnClog(scene)
         await story.say(
           "kallfors",
