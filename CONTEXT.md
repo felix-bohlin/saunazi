@@ -51,7 +51,7 @@ Said of a sound in the dark that is only heard by listening right where it is. T
 _Avoid_: Hidden, secret, bonus
 
 **Skip ahead**:
-Going fast through what the player has seen before, in this night or an earlier one. "Spola fram" in the game. It stops at what is new.
+Going fast through what the player has seen before, in this night or an earlier one. "Spola fram" in the game, for those who turn it on in the menu. It stops at what is new.
 _Avoid_: Fast-forward, auto mode
 
 **Apron**:
