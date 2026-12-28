@@ -78,8 +78,8 @@ const doubt = (flags: Flags) => flags.doubt ?? 0
 export const doubted = (flags: Flags) => doubt(flags) >= DOUBTED
 
 const EVENTS = {
-  /** What the keeper answered when Vivi asked about the poem at nine. */
-  calledItAPoem: () => ({ poem: 2 }),
+  /** What the keeper answered when Vivi asked at nine if she should be afraid. */
+  calledItAnAdmirer: () => ({ poem: 2 }),
   calledItAThreat: () => ({ poem: 1 }),
   /** Kallfors tells everyone that the keeper was out during the drill. */
   caughtOutside: (flags) => ({ doubt: doubt(flags) + 1 }),

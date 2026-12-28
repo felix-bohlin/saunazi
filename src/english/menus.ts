@@ -338,7 +338,6 @@ export const MENUS: Record<string, string> = {
     "The deck through the window. Something white is lying by the ladder",
   "Isen på fjärden, med en mörk ränna av öppet vatten":
     "The ice on the bay, with a dark channel of open water",
-  "Tommys runda glasögon, nära": "Tommy’s round glasses, up close",
   "Kallfors, illröd och skrikande i bara handduken. Hans skugga på väggen har officersmössa.":
     "Kallfors, bright red and shouting in nothing but his towel. His shadow on the wall wears an officer’s cap.",
   stegen: "the ladder",

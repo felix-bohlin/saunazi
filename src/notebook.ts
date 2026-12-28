@@ -138,9 +138,9 @@ export const ENTRIES = {
     about: "tommy",
     chapter: "prologue",
     kind: "note",
-    text: "Tommys glasögon immar igen hela tiden. Han torkar av dem var fjärde minut.",
+    text: "Tommy tar aldrig av sig glasögonen. Utan dem ser han knappt vem han pratar med.",
     thread: "tommy",
-    title: "Immiga glasögon",
+    title: "Tommys glasögon",
   },
   tommyToes: {
     about: "tommy",

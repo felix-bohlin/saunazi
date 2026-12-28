@@ -882,7 +882,7 @@ export const ch3 = async (ctx: Ctx) => {
   if (story.flags.poem === 2)
     await story.say(
       "vivi",
-      "Du sa ju att det var en dikt. Jag skulle ha lyssnat på dig.",
+      "Du sa ju att det nog bara var en beundrare. Jag skulle ha lyssnat på dig.",
       "sad",
       "keeper",
     )
@@ -972,7 +972,7 @@ export const ch3 = async (ctx: Ctx) => {
   if (story.flags.refusedKullberg)
     await story.say(
       "kullberg",
-      "Du sa ju nej, så jag tog nyckeln medan du torkade Empssons glasögon.",
+      "Du sa ju nej, så jag tog nyckeln medan du pratade med Empsson.",
       "shy",
       "keeper",
     )
