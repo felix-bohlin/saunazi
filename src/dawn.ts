@@ -2,6 +2,7 @@ import { introduced, remark } from "./namesake.ts"
 import { bun } from "./art.ts"
 import { FRIDAY } from "./chapters.ts"
 import {
+  accused,
   BENCH,
   ending,
   forced,
@@ -9,7 +10,9 @@ import {
   standing,
   VOICES,
   voices,
+  type Wronged,
 } from "./paths.ts"
+import { CARDS, isGuess, LIES, NEEDED, provable, type Proof } from "./proofs.ts"
 import { cuff, give, lookDown, menace, slip, thaw } from "./moments.ts"
 import { SPOT } from "./scenery.ts"
 import { aWeekPasses, finish, type Outcome } from "./shots.ts"
@@ -31,7 +34,7 @@ import type { Refuting, Remark } from "./story.ts"
 
 type Lie = {
   /** What the keeper holds against it. */
-  card: string
+  card: Proof
   /** How it goes once he has been caught out. */
   caught: () => Promise<void>
   feeling: Feelings
@@ -41,9 +44,6 @@ type Lie = {
   text: string
 }
 
-/** So many wrong ones that nobody listens any more, where it is hard. */
-const PATIENCE = 3
-
 /** What he says to what has nothing to do with it. The last one is kept to. */
 const SCOFFS: [text: string, feeling: Feelings][] = [
   ["Och vad har det med saken att göra?", "smug"],
@@ -51,15 +51,32 @@ const SCOFFS: [text: string, feeling: Feelings][] = [
   ["Är ni klar snart?", "angry"],
 ]
 
+/** What is said of something that the keeper has only guessed at. */
+const GUESSES: [asked: Remark, admits: Remark][] = [
+  [
+    {
+      feeling: "smug",
+      text: "Och hur vet ni det, badmästarn?",
+      who: "kallfors",
+    },
+    { feeling: ["uneasy", "shy"], text: "Jag… gissade.", who: "keeper" },
+  ],
+  [
+    { feeling: "smug", text: "Har ni gissat det också?", who: "kallfors" },
+    { feeling: "shy", text: "Ja.", who: "keeper" },
+  ],
+]
+
 /**
  * The director lies five times, and the keeper has five things from the night
- * that each break one of them. Gives whether they were all proved.
+ * that each break one of them, if they are more than guesses. Gives whether
+ * enough of them were proved.
  */
 const accuse = async ({ story }: Ctx) => {
   const { voice } = story.flags
   const lies: Lie[] = [
     {
-      card: "Bullberg vid skåpen",
+      card: "lockers",
       caught: async () => {
         await story.say(
           "keeper",
@@ -74,7 +91,7 @@ const accuse = async ({ story }: Ctx) => {
       text: "Under övningen satt jag i omklädningsrummet, från början till slut.",
     },
     {
-      card: "Kolmörkret",
+      card: "ledger",
       caught: async () => {
         await story.say(
           "keeper",
@@ -97,7 +114,7 @@ const accuse = async ({ story }: Ctx) => {
       text: "Klockan 21:45 skrev jag att övningen var genomförd och att allt var i ordning.",
     },
     {
-      card: "Träskorna",
+      card: "clogs",
       caught: async () => {
         await story.say(
           "keeper",
@@ -119,7 +136,7 @@ const accuse = async ({ story }: Ctx) => {
       text: "Jag satte inte min fot på däcket under övningen. Mina fötter tål inte kylan.",
     },
     {
-      card: "Tommys dikter",
+      card: "poems",
       caught: async () => {
         await story.say(
           "keeper",
@@ -135,7 +152,7 @@ const accuse = async ({ story }: Ctx) => {
       text: "Herr Empsson var spion. Varje torsdag smög han omkring med hemliga papper, och alla förstår väl varför.",
     },
     {
-      card: "Fäktningen",
+      card: "fencing",
       caught: async () => {
         await story.say(
           "keeper",
@@ -169,7 +186,12 @@ const accuse = async ({ story }: Ctx) => {
   ]
   // Not in the order he lies in, or there would be nothing to work out.
   const cards = [3, 0, 4, 2, 1].map((at) => lies[at]!.card)
-  let misses = 0
+  const guesses = cards
+    .filter((card) => isGuess(story.flags, card))
+    .map((card) => CARDS[card])
+  const score: boolean[] = []
+  let wrong = 0
+  let admitted = 0
   for (const [
     stakes,
     { card, caught, feeling, hint, mutters, text },
@@ -177,31 +199,39 @@ const accuse = async ({ story }: Ctx) => {
     story.music("trial", Math.min(3, stakes))
     if (mutters) story.bubble(mutters.who, mutters.text)
     await story.say("kallfors", text, feeling)
-    const lie: Refuting = { cards: [...cards], hint, right: card }
+    const right = CARDS[card]
+    const lie: Refuting = {
+      cards: cards.map((each) => CARDS[each]),
+      guesses,
+      hint,
+      right,
+      score,
+    }
     for (;;) {
-      const shown = await story.refute("Vad säger emot honom?", lie, misses)
-      if (shown === card) break
+      const shown = await story.refute("Vad säger emot honom?", lie)
+      if (shown === right) break
       lie.cards = lie.cards.filter((each) => each !== shown)
-      const [scoff, how] = SCOFFS[Math.min(misses, SCOFFS.length - 1)]!
-      misses++
+      const [scoff, how] = SCOFFS[Math.min(wrong, SCOFFS.length - 1)]!
+      wrong++
       await story.say("kallfors", scoff, how)
-      if (story.costly && misses >= PATIENCE) {
-        story.music("night")
-        story.happened("lostTheDawn")
-        await story.say(
-          "kallfors",
-          "Är badmästarn färdig nu? Det var mycket prat och lite bevis.",
-          ["tired", "smug"],
-        )
-        await story.narrate(
-          "Bullberg tittar i golvet. Han vill gärna tro på dig, men ännu hellre vill han komma hem.",
-          "kullberg",
-        )
-        return false
-      }
+      if (lie.stands) break
+      await story.nudge(lie)
       await story.say("kallfors", text, "angry")
     }
+    if (!lie.stands && guesses.includes(right)) {
+      const [asked, admits] = GUESSES[Math.min(admitted++, GUESSES.length - 1)]!
+      for (const { feeling: how, text: words, who } of [asked, admits])
+        await story.say(who, words, how)
+      lie.stands = true
+    }
     cards.splice(cards.indexOf(card), 1)
+    score.push(!lie.stands)
+    if (lie.stands) {
+      const left = lies.length - score.length
+      if (score.filter(Boolean).length + left < NEEDED) return giveUp(story)
+      await story.say("kallfors", "Då fortsätter vi.", "smug")
+      continue
+    }
     await story.cutIn("NU LJUGER DU!", "objection", "kallfors")
     await caught()
   }
@@ -209,8 +239,92 @@ const accuse = async ({ story }: Ctx) => {
   return true
 }
 
+/** Too many of the lies stand, and nobody listens any more. */
+const giveUp = async (story: Ctx["story"]) => {
+  story.music("night")
+  story.happened("lostTheDawn")
+  await story.say(
+    "kallfors",
+    "Är badmästarn färdig nu? Det var mycket prat och lite bevis.",
+    ["tired", "smug"],
+  )
+  await story.narrate(
+    "Bullberg tittar i golvet. Han vill gärna tro på dig, men ännu hellre vill han komma hem.",
+    "kullberg",
+  )
+  return false
+}
+
+/** What the wrong one says to it, or someone for them. */
+const DENIALS: Record<Wronged, Remark[]> = {
+  agda: [
+    {
+      feeling: ["surprised", "sad"],
+      text: "Jag går barfota, lilla vän. Det vet du ju.",
+      who: "agda",
+    },
+  ],
+  kullberg: [
+    {
+      feeling: ["surprised", "scared"],
+      text: "Jag? Jag stod ju och rotade i skåpen! Det har du själv kommit på!",
+      who: "kullberg",
+    },
+  ],
+  pertti: [
+    { feeling: "cold", text: "Nej.", who: "pertti" },
+    {
+      feeling: ["surprised", "cold"],
+      text: "Pertti? Han lämnade aldrig bastun. Det vet du mycket väl.",
+      who: "vivi",
+    },
+  ],
+  vivi: [
+    {
+      feeling: ["surprised", "cold"],
+      text: "Jag har trettiosex i skor. Vad skulle jag göra i de där båtarna?",
+      who: "vivi",
+    },
+  ],
+}
+
+/** The keeper has settled on someone who did not do it, and says so. */
+const accuseWrongly = async (ctx: Ctx, who: Wronged) => {
+  const { story } = ctx
+  await story.say(
+    "keeper",
+    {
+      agda: "Nej, direktörn.‖ Det var Agda som gick med Tommy till stegen.",
+      kullberg:
+        "Nej, direktörn.‖ Det var Bullberg som gick med Tommy till stegen.",
+      pertti: "Nej, direktörn.‖ Det var Pertti som gick med Tommy till stegen.",
+      vivi: "Nej, direktörn.‖ Det var Vivi som gick med Tommy till stegen.",
+    }[who],
+    ["stern", "angry"],
+  )
+  story.sound("log", 0.6)
+  await story.stillness(1400)
+  for (const { feeling, text, who: speaker } of DENIALS[who])
+    await story.say(speaker, text, feeling, "keeper")
+  await story.narrate(
+    "Det blir tyst. Du hör själv att det inte går ihop.",
+    "everyone",
+  )
+  story.music("night")
+  story.happened("lostTheDawn")
+  await story.say(
+    "kallfors",
+    "Badmästarn har haft en lång natt och är trött. Då säger vi att det var en olycka.",
+    ["warm", "smug"],
+  )
+  await unheard(ctx)
+}
+
 export const dawn = async (ctx: Ctx) => {
   const { scene, story } = ctx
+  // Nobody gets here without knowing, but an older night may not say so.
+  const wrongly = accused(story.flags)
+  if (!wrongly) story.happened("namedKallfors", false)
   const stands = standing(story.flags)
   const clogs = story.flags.voice ? "swan" : "rack"
   await openChapter(ctx, "dawn", {
@@ -281,6 +395,7 @@ export const dawn = async (ctx: Ctx) => {
     "En badmästare ser allt men säger inget. Så har det varit i sex vintrar.",
     "everyone",
   )
+  if (wrongly) return accuseWrongly(ctx, wrongly)
   await story.say(
     "keeper",
     "Nej, direktörn.‖ Det var ni som gick med Tommy till stegen.",
@@ -292,6 +407,11 @@ export const dawn = async (ctx: Ctx) => {
     "kallfors",
     "Jaså. Då får vi ta det från början, och ordentligt den här gången.",
     ["surprised", "smug"],
+  )
+  await story.thought(
+    provable(story.flags) < LIES
+      ? "Han kommer att ljuga hela vägen, och tre av lögnerna måste jag kunna motbevisa. Det jag bara har gissat hjälper mig inte."
+      : "Han kommer att ljuga hela vägen, och tre av lögnerna måste jag kunna motbevisa.",
   )
   const won = await accuse(ctx)
   if (won) story.happened("wonTheDawn")

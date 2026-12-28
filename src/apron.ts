@@ -62,6 +62,8 @@ export const sections = (book: EntryId[]): Section[] => {
 
 type Options = {
   fill: (text: string) => string
+  /** Whether the keeper has only guessed at it. */
+  guessed: (id: EntryId) => boolean
   icon: (about: About) => HTMLElement
   /** Called when the player opens a section or a clue. */
   opened: () => void
@@ -152,16 +154,24 @@ export class Apron {
     return box
   }
 
-  private clue(id: EntryId, { fill, icon, opened }: Options) {
+  private clue(id: EntryId, { fill, guessed, icon, opened }: Options) {
     const { about, kind, text, title } = entry(id)
     const button = el("button", "book-entry")
     button.type = "button"
     button.dataset.entry = id
     button.dataset.kind = kind
     const words = el("span", "book-words")
-    const detail = el("span", "book-text", fill(text))
+    const guess = guessed(id)
+    const detail = el(
+      "span",
+      "book-text",
+      guess
+        ? `${fill(text)} ${t("Men det har jag bara gissat mig till.")}`
+        : fill(text),
+    )
     detail.hidden = true
     words.append(el("b", "", fill(title)), detail)
+    if (guess) words.prepend(el("small", "is-guess", t("Gissat")))
     button.append(icon(about), words)
     button.addEventListener("click", () => {
       opened()

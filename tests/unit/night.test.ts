@@ -5,6 +5,7 @@ import { tellNight } from "../../src/night.ts"
 import { ENTRIES } from "../../src/notebook.ts"
 import { CROSSROADS, ending, ENDINGS } from "../../src/paths.ts"
 import { DISCOVERIES, type Discovery } from "../../src/places.ts"
+import { QUESTIONS } from "../../src/proofs.ts"
 import { dice, StandIn, type Player } from "./stand-in.ts"
 
 const play = async (story: StandIn) => {
@@ -49,6 +50,20 @@ describe("a night", () => {
     expect([...endings].toSorted()).toEqual(Object.keys(ENDINGS).toSorted())
   })
 
+  it("counts guesses at everything there is to work out", () => {
+    const asked = new Set(played.flatMap((story) => [...story.asked]))
+    expect([...asked].toSorted()).toEqual(
+      QUESTIONS.map(([prompt]) => prompt).toSorted(),
+    )
+  })
+
+  it("ends badly for whoever settles on the wrong one", () => {
+    const wrongly = played.filter(({ flags }) => flags.accused)
+    expect(new Set(wrongly.map(({ flags }) => flags.accused)).size).toBe(4)
+    for (const { flags } of wrongly)
+      expect(ending(flags)).toBe(flags.exposed ? "swallow" : "accident")
+  })
+
   it("has every clue somewhere to be found", () => {
     const found = new Set<string>(played.flatMap(({ book }) => book))
     expect(Object.keys(ENTRIES).filter((id) => !found.has(id))).toEqual([])
@@ -59,7 +74,8 @@ describe("a night", () => {
     const all = Object.keys(DISCOVERIES) as Discovery[]
     const inChapter = (chapter: string) =>
       all.filter((what) => DISCOVERIES[what].chapter === chapter)
-    for (const { learnt, told } of played)
+    // Someone who settles on the wrong one never learns who it was.
+    for (const { learnt, told } of played.filter(({ flags }) => !flags.accused))
       for (const [index, chapter] of told.entries()) {
         if (chapter === "prologue") continue
         const here = learnt[index] ?? []

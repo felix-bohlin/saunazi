@@ -1,6 +1,13 @@
 import { introduced } from "./namesake.ts"
 import { clogs, deckWindow, ledger, scarf } from "./art.ts"
-import { BENCH, elseMarieLocked, enough, forced, onMySide } from "./paths.ts"
+import {
+  accused,
+  BENCH,
+  elseMarieLocked,
+  enough,
+  forced,
+  onMySide,
+} from "./paths.ts"
 import {
   give,
   HATCH_X,
@@ -182,17 +189,22 @@ export const ch4 = async (ctx: Ctx) => {
   await story.say("elseMarie", "~Og så‖ isen.", ["scared", "sad"])
   story.gain("elseMarieRuhig")
   story.learn("whatElseMarieHeard")
-  await story.answer("Vad vet du om mannen vid stegen?", "germanKiller", [
-    {
-      text: "Han är norrman",
-      why: "Så säger man inte på norska. Det borde Else-Marie veta.",
-    },
-    { text: "Han talar tyska" },
-    {
-      text: "Han är snäll",
-      why: "Han lät snäll. Sedan sprack isen.",
-    },
-  ])
+  await story.answer(
+    "Vad vet du om mannen vid stegen?",
+    "germanKiller",
+    [
+      {
+        text: "Han är norrman",
+        why: "Så säger man inte på norska. Det borde Else-Marie veta.",
+      },
+      { text: "Han talar tyska" },
+      {
+        text: "Han är snäll",
+        why: "Han lät snäll. Sedan sprack isen.",
+      },
+    ],
+    "”Ganz ruhig.” Vilka pratar så?",
+  )
   await story.say(
     "kullberg",
     "Tyska. Herregud. Då är… då är det ju mitt fel.",
@@ -486,6 +498,7 @@ export const ch5 = async (ctx: Ctx) => {
       },
       { text: "För att han alltid svarade ”tre skopor, inte fler”" },
     ],
+    "Vad var det Eisvogel brukade svara, enligt Bullberg?",
   )
   await story.thought(
     "Det är alltså en kod. Tommy har fått frågan hundra gånger och svarat rätt varje gång, utan att veta om det. Men någon måste ha hittat på den.",
@@ -567,17 +580,22 @@ export const ch5 = async (ctx: Ctx) => {
   )
   scene.hold("agda", "knitting")
   story.gain("agdaScarf", true)
-  await story.answer("Vad är det Agda stickar?", "scarfSigns", [
-    {
-      text: "Bara en halsduk",
-      why: "Varför räknar hon maskorna så noga, då? En rät, fyra aviga, om och om igen.",
-    },
-    { text: "Ett meddelande" },
-    {
-      text: "Något varmt till Gunde",
-      why: "Han har fjädrar. Och han skulle bara bita sönder den.",
-    },
-  ])
+  await story.answer(
+    "Vad är det Agda stickar?",
+    "scarfSigns",
+    [
+      {
+        text: "Bara en halsduk",
+        why: "Varför räknar hon maskorna så noga, då? En rät, fyra aviga, om och om igen.",
+      },
+      { text: "Ett meddelande" },
+      {
+        text: "Något varmt till Gunde",
+        why: "Han har fjädrar. Och han skulle bara bita sönder den.",
+      },
+    ],
+    "En rät, fyra aviga. Det påminner om när Pertti kastar på.",
+  )
   await story.closeup(
     scarf(0),
     "De räta maskorna är korta och de aviga är långa.",
@@ -642,17 +660,22 @@ export const ch5 = async (ctx: Ctx) => {
     "Nå, lilla vän. Säg vad du tror om mig. Har du rätt ska jag inte neka.",
     ["sly", "calm"],
   )
-  await story.answer("Vad tror du om Agda?", "eisvogel", [
-    {
-      text: "Det var hon som dödade Tommy",
-      why: "Den som gick med Tommy hade stora träskor. Agdas fotspår är mindre än min hand.",
-    },
-    {
-      text: "Hon är åttioett år",
-      why: "Det säger hon till mig. Till Bullberg säger hon sextioåtta.",
-    },
-    { text: "Hon är Eisvogel" },
-  ])
+  await story.answer(
+    "Vad tror du om Agda?",
+    "eisvogel",
+    [
+      {
+        text: "Det var hon som dödade Tommy",
+        why: "Den som gick med Tommy hade stora träskor. Agdas fotspår är mindre än min hand.",
+      },
+      {
+        text: "Hon är åttioett år",
+        why: "Det säger hon till mig. Till Bullberg säger hon sextioåtta.",
+      },
+      { text: "Hon är Eisvogel" },
+    ],
+    "Det var hon som hittade på koden. Vad var det nu Bullberg sa att kuriren kallades?",
+  )
   await story.say(
     "keeper",
     "Det var dig han letade efter vid stegen. Det är du som är Eisvogel.",
@@ -818,29 +841,33 @@ export const ch5 = async (ctx: Ctx) => {
   scene.remove("kallfors")
 }
 
+/** What the keeper makes of having settled on the wrong one. */
+const SETTLED = {
+  agda: "Då är det Agda. Vem misstänker en gammal tant som stickar? Ingen, och det är just det.",
+  kullberg:
+    "Då är det Bullberg. Han lånar träskor, han behöver pengar och han pratar för mycket.",
+  pertti: "Då är det Pertti. Den som säger så lite måste ha något att dölja.",
+  vivi: "Då är det Vivi. Hon hotade ju Tommy, och jag hörde det själv.",
+}
+
 /** The last one without a face. Everyone else has a place already. */
-const stranger = async ({ story }: Ctx) => {
-  const left: ("agda" | "kallfors" | "kullberg" | "pertti" | "vivi")[] = [
-    "agda",
+const stranger = ({ story }: Ctx) =>
+  story.who(
+    "Vem stod vid stegen med Tommy?",
+    ["agda", "kallfors", "kullberg", "pertti", "vivi"],
     "kallfors",
-    "kullberg",
-    "pertti",
-    "vivi",
-  ]
-  for (;;) {
-    const who = await story.pick("Vem stod vid stegen med Tommy?", left)
-    if (who === "kallfors") return
-    left.splice(left.indexOf(who), 1)
-    await story.thought(
-      {
+    "clogs46",
+    "Fyra av dem vet jag var de var. Vem blir kvar?",
+    {
+      accuses: true,
+      why: {
         agda: "Agda stod på däcket med sin blå lampa.",
         kullberg: "Bullberg var i omklädningsrummet och vågade inte andas.",
         pertti: "Pertti satt i bastun och kastade på.",
         vivi: "Vivi satt i bastun och svarade Pertti.",
-      }[who],
-    )
-  }
-}
+      },
+    },
+  )
 
 export const ch6 = async (ctx: Ctx) => {
   const { scene, story } = ctx
@@ -880,8 +907,8 @@ export const ch6 = async (ctx: Ctx) => {
       : forced(story.flags)
         ? "Och jag måste ha tre av de andra på min sida. Det har jag, men Vivi och Pertti är det bara för att de måste."
         : onMySide(story.flags) === BENCH.length
-          ? "Och jag måste ha tre av de andra på min sida. Än så länge har jag alla fyra."
-          : "Och jag måste ha tre av de andra på min sida. Det har jag precis, så ingen av dem får ändra sig nu.",
+          ? "Och jag måste ha tre av de andra på min sida. Än så länge har jag alla."
+          : "Och jag måste ha tre av de andra på min sida. Det har jag, men nu får ingen mer ändra sig.",
   )
   const PLACES = [
     "Träskostället",
@@ -929,17 +956,22 @@ export const ch6 = async (ctx: Ctx) => {
       )
       await story.thought("Klockan 21:45. Jag minns vad jag såg klockan 21:45.")
       story.gain("ledgerTime", true)
-      await story.answer("När skrev han den raden?", "ledgerEarly", [
-        {
-          text: "Klockan 21:45",
-          why: "Då var det kolmörkt. Så rakt skriver ingen i mörkret.",
-        },
-        { text: "Innan det blev mörkt" },
-        {
-          text: "Nu i natt",
-          why: "Jag såg honom slå igen boken före övningen, och sedan dess har ingen öppnat den.",
-        },
-      ])
+      await story.answer(
+        "När skrev han den raden?",
+        "ledgerEarly",
+        [
+          {
+            text: "Klockan 21:45",
+            why: "Då var det kolmörkt. Så rakt skriver ingen i mörkret.",
+          },
+          { text: "Innan det blev mörkt" },
+          {
+            text: "Nu i natt",
+            why: "Jag såg honom slå igen boken före övningen, och sedan dess har ingen öppnat den.",
+          },
+        ],
+        "Raden är alldeles rak. Så skriver man bara när man ser något.",
+      )
     }
     if (place === PLACES[2]) {
       await story.task("Titta på Kallfors", floor(lower(4).x), {
@@ -952,17 +984,22 @@ export const ch6 = async (ctx: Ctx) => {
         "Han sa att det var en kälkolycka, innan någon ens hade frågat.",
       )
       story.gain("kallforsScar", true)
-      await story.answer("Hur fick han ärret?", "fencingScar", [
-        {
-          text: "I en kälkolycka",
-          why: "Det är det han säger. Men en gran ritar inga raka streck.",
-        },
-        {
-          text: "När han rakade sig",
-          why: "Då måste han ha rakat sig med svärd.",
-        },
-        { text: "När han fäktades i Tyskland" },
-      ])
+      await story.answer(
+        "Hur fick han ärret?",
+        "fencingScar",
+        [
+          {
+            text: "I en kälkolycka",
+            why: "Det är det han säger. Men en gran ritar inga raka streck.",
+          },
+          {
+            text: "När han rakade sig",
+            why: "Då måste han ha rakat sig med svärd.",
+          },
+          { text: "När han fäktades i Tyskland" },
+        ],
+        "Vad var det Bullberg sa om herrarna på legationen och deras ärr?",
+      )
       await story.narrate(
         "Han räknar i sömnen. Han har kommit till fyrahundratolv.",
         "kallfors",
@@ -1064,17 +1101,28 @@ export const ch6 = async (ctx: Ctx) => {
     "Om en timme ska jag säga det inför alla. Då får jag säga det till Gunde först: vem som var var i mörkret, från början till slut.",
   )
   await stranger(ctx)
-  // Everything has pointed at him, and this is the only time he is named.
-  await story.thought(
-    "Han går i storlek fyrtiosex, och han räknar allting högt. Och han satt aldrig där han sa att han satt.",
-  )
-  story.gain("clogs46", true)
-  story.gain("buyer", true)
-  story.learn("kallforsWithTommy")
-  await story.relive()
-  await story.narrate(
-    "Gunde väser inte. Det är första gången i natt som någon har hört på dig utan att avbryta.",
-  )
+  const wrongly = accused(story.flags)
+  if (wrongly) {
+    await story.thought(SETTLED[wrongly])
+    await story.relive()
+    scene.hiss()
+    story.sound("hiss")
+    await story.narrate(
+      "Gunde väser. Men det gör han ju åt allting, så det behöver inte betyda något.",
+    )
+  } else {
+    // Everything has pointed at him, and this is the only time he is named.
+    await story.thought(
+      "Han går i storlek fyrtiosex, och han räknar allting högt. Och han satt aldrig där han sa att han satt.",
+    )
+    story.gain("buyer", true)
+    story.happened("namedKallfors")
+    story.learn("kallforsWithTommy")
+    await story.relive()
+    await story.narrate(
+      "Gunde väser inte. Det är första gången i natt som någon har hört på dig utan att avbryta.",
+    )
+  }
   await story.where("Och du själv? Var var du?", {
     answer: "woodshed",
     said: { text: "{NAME}!", who: "tommy" },

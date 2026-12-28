@@ -249,7 +249,7 @@ export const ch1 = async (ctx: Ctx) => {
     "calm",
   )
   await story.thought(
-    "Säger alla som han blir det en olycka. Polisen lyssnar inte på en ensam badmästare, så jag måste ha minst tre av de andra på min sida när de kommer.",
+    "Säger alla att det var en olycka så blir det en olycka. Polisen lyssnar inte på en ensam badmästare, så jag måste ha minst tre av de andra på min sida när de kommer.",
   )
   story.takeSides()
   await story.say(
@@ -324,17 +324,22 @@ export const ch1 = async (ctx: Ctx) => {
     "bareTommy",
     "Den som gick barfota hade fyra tår på vänsterfoten. Vem här saknar en tå?",
   )
-  await story.answer("Vart tog den med träskorna vägen?", "cameBack", [
-    {
-      text: "Hem för att sova",
-      why: "Grinden var låst under hela övningen, så ingen har kunnat gå i land.",
-    },
-    { text: "Tillbaka in till oss" },
-    {
-      text: "Ner i vattnet",
-      why: "Träskorna gick tillbaka från stegen. Det var bara Tommy som inte gjorde det.",
-    },
-  ])
+  await story.answer(
+    "Vart tog den med träskorna vägen?",
+    "cameBack",
+    [
+      {
+        text: "Hem för att sova",
+        why: "Grinden var låst under hela övningen, så ingen har kunnat gå i land.",
+      },
+      { text: "Tillbaka in till oss" },
+      {
+        text: "Ner i vattnet",
+        why: "Träskorna gick tillbaka från stegen. Det var bara Tommy som inte gjorde det.",
+      },
+    ],
+    "Spåren efter träskorna går tillbaka från stegen. Och grinden var låst.",
+  )
   await story.say(
     "keeper",
     "Någon i träskor gick med honom till stegen,‖ och den personen är kvar här inne.",
