@@ -44,7 +44,15 @@ export type Visit = {
 export type View = { left: number; right: number; tommy?: Lies | null }
 
 export type Visitor =
-  "cat" | "duck" | "fish" | "fox" | "geese" | "hawk" | "preen" | "snow" | "star"
+  | "cat"
+  | "duck"
+  | "fish"
+  | "fox"
+  | "geese"
+  | "hawk"
+  | "preen"
+  | "snow"
+  | "star"
 
 type Maker = (view: View, random: () => number) => Visit | null
 

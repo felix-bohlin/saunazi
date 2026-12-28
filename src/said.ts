@@ -1,7 +1,12 @@
 import type { Speaker } from "./story.ts"
 
 export type LineKind =
-  "choice" | "line" | "narration" | "radio" | "sound" | "thought"
+  | "choice"
+  | "line"
+  | "narration"
+  | "radio"
+  | "sound"
+  | "thought"
 
 export type Line = { kind: LineKind; text: string; who: Speaker | null }
 

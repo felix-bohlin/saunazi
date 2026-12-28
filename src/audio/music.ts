@@ -2,7 +2,14 @@ import type { Voice } from "./band.ts"
 import { midiToHz, type Synth, type ToneOptions } from "./synth.ts"
 
 export type Mood =
-  "none" | "night" | "uneasy" | "trial" | "poem" | "ice" | "dawn" | "finale"
+  | "none"
+  | "night"
+  | "uneasy"
+  | "trial"
+  | "poem"
+  | "ice"
+  | "dawn"
+  | "finale"
 
 /** Steps in a bar, and bars before it all comes round again. */
 const BAR = 8

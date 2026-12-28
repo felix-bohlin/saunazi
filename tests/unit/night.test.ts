@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { CHAPTERS } from "../../src/chapters.ts"
 import { DOOR_X } from "../../src/layout.ts"
 import { tellNight } from "../../src/night.ts"
@@ -6,6 +6,29 @@ import { ENTRIES } from "../../src/notebook.ts"
 import { CROSSROADS, ending, ENDINGS } from "../../src/paths.ts"
 import { DISCOVERIES, type Discovery } from "../../src/places.ts"
 import { dice, StandIn, type Player } from "./stand-in.ts"
+
+/** Drawings are slow to make, and the same every night, so each is made once. */
+function once<Given extends unknown[]>(draw: (...given: Given) => string) {
+  const drawn = new Map<string, string>()
+  return (...given: Given) => {
+    const key = JSON.stringify(given)
+    const drawing = drawn.get(key) ?? draw(...given)
+    drawn.set(key, drawing)
+    return drawing
+  }
+}
+
+vi.mock(import("../../src/art.ts"), async (original) => {
+  const art = await original()
+  return {
+    ...art,
+    bun: once(art.bun),
+    hands: once(art.hands),
+    ledger: once(art.ledger),
+    poem: once(art.poem),
+    scarf: once(art.scarf),
+  }
+})
 
 const play = async (story: StandIn) => {
   const night = tellNight({ scene: story.scene, story }, "prologue")

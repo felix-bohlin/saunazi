@@ -271,7 +271,8 @@ export type Reply = string | (() => Promise<"enough" | void>)
 
 /** Every place but the answer has a reply, or they all have the same. */
 export type Replies<Answer extends PlaceId> =
-  Record<Exclude<PlaceId, Answer>, Reply> | string
+  | Record<Exclude<PlaceId, Answer>, Reply>
+  | string
 
 /** Asks until the right place is pointed out, and replies to the others. */
 export const untilRight = async <Answer extends PlaceId>(

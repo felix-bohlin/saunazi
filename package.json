@@ -10,15 +10,15 @@
     "deploy": "pnpm build && cf deploy --prebuilt",
     "dev": "pnpm build:sprites && vite dev",
     "e2e": "playwright test --trace off",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
     "lint": "oxlint --deny-warnings src worker scripts tests e2e",
     "opui:update": "scripts/update-opui.sh",
     "preview": "pnpm build && vite preview",
     "replay": "node --experimental-strip-types scripts/replay.ts",
     "share-card": "node --experimental-strip-types scripts/share-card.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p worker/tsconfig.json"
+    "typecheck": "tsrs --noEmit -p tsconfig.json && tsrs --noEmit -p worker/tsconfig.json"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -42,9 +42,10 @@
     "@types/node": "^26.6.12",
     "@types/pngjs": "^6.0.5",
     "cf": "^1.2.0",
+    "oxfmt": "^0.84.0",
     "oxlint": "^1.98.0",
     "pngjs": "^7.0.0",
-    "prettier": "^3.10.3",
+    "tsrs": "^7.1.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.5",
     "vitest": "^5.1.2",
