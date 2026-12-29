@@ -2967,9 +2967,11 @@ test("nobody is in the sauna at nine without having come in", async ({
   await page.goto("/?from=21:00&speed=4")
   await playOn(page, "[data-task]:has-text('Lägg in mer ved')")
   expect(await inside()).toEqual([])
-  await playOn(page, "[data-text]:has-text('Herr Bullberg är först')")
+  await playOn(page, "[data-text]:has-text('Just dig ville jag prata med')")
   expect(await inside()).toEqual(["kullberg"])
-  await playOn(page, "[data-text]:has-text('Hör på det här')")
+  await playOn(page, "[data-text]:has-text('På klubben där jag sjunger')")
+  expect(await inside()).toEqual(["kullberg", "vivi"])
+  await playOn(page, "[data-text]:has-text('Släpp inte in någon')")
   expect(await inside()).toEqual(["kullberg", "pertti", "vivi"])
 })
 
