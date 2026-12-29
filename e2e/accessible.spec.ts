@@ -207,6 +207,71 @@ test("the first settings fit on every screen", async ({ page }, info) => {
     }
 })
 
+test("sounds, bubbles and places follow the size of the text", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.setViewportSize({ height: 844, width: 390 })
+  await page.goto("/?from=ch2&speed=6")
+  // Until the picture with the places waits for an answer.
+  await page.waitForFunction(
+    () => {
+      if (document.querySelector(".is-where .place")) return true
+      const moves = (
+        window as unknown as {
+          ladles?: {
+            story: { moves: { answer(kind: string, value?: string): void } }
+          }
+        }
+      ).ladles?.story.moves
+      if (!moves) return false
+      for (const kind of ["title", "tap", "task", "done"]) moves.answer(kind)
+      moves.answer("choice", "!")
+      return false
+    },
+    null,
+    { polling: 50, timeout: 40_000 },
+  )
+  await expect(page.locator(".is-where .place").first()).toBeVisible()
+  const measured = await page.evaluate(() => {
+    const { story } = (
+      window as unknown as {
+        ladles: {
+          story: {
+            bubble(who: string, text: string, ms: number): void
+            caption(text: string, at: null, ms: number): Promise<void>
+          }
+        }
+      }
+    ).ladles
+    void story.caption("[krasch]", null, 60_000)
+    story.bubble("agda", "Jaha, du.", 60_000)
+    const { classList } = document.documentElement
+    const labels = [...document.querySelectorAll<HTMLElement>(".place > b")]
+    const sizes = ["is-small", "is-large", "is-largest"].map((size) => {
+      classList.remove("is-small", "is-largest")
+      classList.add(size)
+      return [".caption:not(.is-gone)", ".bubble", ".place > b"].map((each) =>
+        parseFloat(getComputedStyle(document.querySelector(each)!).fontSize),
+      )
+    })
+    const cut = labels
+      .filter((label) => label.scrollWidth > label.clientWidth)
+      .map(({ textContent }) => textContent)
+    return { cut, sizes }
+  })
+  const [small, large, largest] = measured.sizes as [
+    number[],
+    number[],
+    number[],
+  ]
+  for (const index of [0, 1, 2]) {
+    expect(large[index]).toBeGreaterThan(small[index]! * 1.1)
+    expect(largest[index]).toBeGreaterThan(large[index]! * 1.1)
+  }
+  expect(measured.cut).toEqual([])
+})
+
 test("whoever has played before goes straight on", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.addInitScript(() => localStorage.setItem("ladles-seen", "abc"))
