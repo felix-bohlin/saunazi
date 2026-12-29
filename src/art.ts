@@ -21,13 +21,13 @@ const PICTURES = [
   "channel",
   "clogs",
   "deck",
-  "glasses",
   "hands",
   "ledger",
   "map",
   "poem",
   "prints",
   "scarf",
+  "sole",
 ] as const
 
 type Picture = (typeof PICTURES)[number]
@@ -311,11 +311,11 @@ export const clogs = card(
   t("Ett par träskor med is i sulorna, storlek 46"),
 )
 
-/** What is behind the steam on Tommy's glasses. */
-export const glasses = card(
-  "glasses",
-  [132, 72],
-  t("Tommys runda glasögon, nära"),
+/** The clog that Gunde took, from below. */
+export const clogSole = card(
+  "sole",
+  [132, 96],
+  t("Undersidan av en träsko, storlek 46"),
 )
 
 /** The bay at midnight, with an open channel where someone has rowed. */

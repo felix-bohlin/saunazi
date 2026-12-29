@@ -331,13 +331,13 @@ export const MENUS: Record<string, string> = {
   "samma lutning · samma öglor": "same slant · same loops",
   "Agdas halsduk, läst som morse": "Agda’s scarf, read as Morse code",
   "rät = kort · avig = lång": "knit = short · purl = long",
+  "Undersidan av en träsko, storlek 46": "The sole of a clog, size 46",
   "Ett par träskor med is i sulorna, storlek 46":
     "A pair of clogs with ice under the soles, size 46",
   "Däcket genom rutan. Något vitt ligger vid stegen":
     "The deck through the window. Something white is lying by the ladder",
   "Isen på fjärden, med en mörk ränna av öppet vatten":
     "The ice on the bay, with a dark channel of open water",
-  "Tommys runda glasögon, nära": "Tommy’s round glasses, up close",
   "Kallfors, illröd och skrikande i bara handduken. Hans skugga på väggen har officersmössa.":
     "Kallfors, bright red and shouting in nothing but his towel. His shadow on the wall wears an officer’s cap.",
   stegen: "the ladder",

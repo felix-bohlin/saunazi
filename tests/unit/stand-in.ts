@@ -428,6 +428,10 @@ export class StandIn implements Telling {
   async stillness() {}
   async thought(_text?: string) {}
   async ticking() {}
+  async orTap(over: Promise<void>) {
+    await over
+    return false
+  }
   async title() {}
   async unveil() {}
   veil() {}

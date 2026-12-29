@@ -392,6 +392,134 @@ export const slip = async (scene: LadlesScene, to: Point) => {
   await Promise.all([gunde, kallfors])
 }
 
+/**
+ * Where Gunde stands with what he took, so that it is seen against the dark and
+ * not the firewood. The keeper takes it back from the other side of the ladder.
+ */
+const LOOT_X = 216
+/** Where he swims afterwards, and where Kallfors waits on one foot. */
+const POOL_X = 194
+export const ROBBED_X = 286
+export const TUG_AT = { x: LOOT_X + BEAK + 15, y: FLOOR_Y }
+
+/** Gunde has waited years for this. He takes the clog off Kallfors's foot. */
+export const stealClog = async (scene: LadlesScene) => {
+  const from = scene.position("kallfors")
+  if (!from) return
+  const pool = scene.anchor("gunde")?.x ?? POOL_X
+  const bites = from.x - 3 - BEAK
+  await Promise.all([
+    scene.performSwan([
+      { flip: false, pose: "coil", s: TURN },
+      {
+        arc: 13,
+        pose: "fly",
+        run: () => {
+          sfx("whoosh")
+          sfx("splash", 0.7)
+          splash(scene, { x: pool, y: SURFACE }, 0.7)
+          scene.ruffle()
+        },
+        s: LEAP,
+        to: { x: bites, y: FLOOR_Y },
+      },
+      {
+        pose: "bite",
+        run: () => {
+          sfx("snap")
+          scene.shake(0.12)
+        },
+        s: YELP,
+      },
+      {
+        run: () => {
+          scene.setClogs("beak")
+          sfx("clog")
+        },
+        s: 0.1,
+      },
+      { arc: 9, pose: "won", s: 0.45, to: { x: LOOT_X } },
+      { run: () => sfx("quack", 2), s: 0.9 },
+    ]),
+    scene.perform("kallfors", [
+      { flip: true, pose: "stand", s: TURN + LEAP },
+      { arc: 6, pose: "hit", s: YELP },
+      { arc: 5, s: 0.3, to: { x: from.x + 6 } },
+      ...[0.3, 0.65, 1].map((part) => ({
+        arc: 5,
+        pose: "cower" as const,
+        run: () => sfx("clog", 0.6),
+        s: 0.3,
+        to: { x: Math.round(from.x + (ROBBED_X - from.x) * part) },
+      })),
+      { s: 0.5 },
+      // Whatever has happened, he stands up straight.
+      { pose: "stand", s: 0.3 },
+    ]),
+  ])
+}
+
+/** One pull of it, back or forth. */
+const pull = (x: number, index: number) => ({
+  run: () => {
+    if (index % 2 === 0) sfx("whoosh", 0.3)
+  },
+  s: 0.2,
+  to: { x },
+})
+
+/** A tug at the clog. Gunde tugs back, unless it is the last one. */
+export const tugClog = async (scene: LadlesScene, last: boolean) => {
+  const pulls = last ? [2, 0, 3, 1, 5] : [3, -2, 1, -3, 0]
+  await Promise.all([
+    scene.performSwan([
+      { flip: false, pose: "bite", s: 0.1 },
+      ...pulls.map((by, index) => pull(LOOT_X + by, index)),
+    ]),
+    scene.perform("keeper", [
+      { flip: true, pose: "work", s: 0.1 },
+      ...pulls.map((by) => ({ s: 0.2, to: { x: TUG_AT.x + by } })),
+    ]),
+  ])
+  if (!last) return
+  scene.setClogs("keeper")
+  sfx("snap")
+  scene.ruffle()
+  const pool = POOL_X
+  await Promise.all([
+    scene.perform("keeper", [
+      { arc: 5, pose: "crouch", s: 0.35, to: { x: TUG_AT.x + 9 } },
+      { pose: "work", s: 0.3 },
+    ]),
+    scene.performSwan([
+      { arc: 7, pose: "won", s: 0.4, to: { x: LOOT_X - 4 } },
+      { run: () => sfx("quack", 2), s: 0.8 },
+      { arc: 9, s: 0.4, to: { x: pool, y: SURFACE + 3 } },
+      {
+        pose: "swim",
+        run: () => {
+          sfx("splash", 0.6)
+          splash(scene, { x: pool, y: SURFACE }, 0.5)
+        },
+        s: 0.1,
+      },
+    ]),
+  ])
+}
+
+/** The clog goes back to where it belongs. */
+export const returnClog = async (scene: LadlesScene) => {
+  const from = scene.position("keeper")
+  const to = scene.position("kallfors")
+  if (from && to) {
+    await scene.perform("keeper", [{ flip: true, pose: "work", s: 0.35 }])
+    await scene.perform("keeper", [{ pose: "crouch", s: 0.25 }])
+  }
+  scene.setClogs("worn")
+  sfx("clog")
+  await scene.perform("keeper", [{ pose: "stand", s: 0.15 }])
+}
+
 /** Someone tosses the keeper what they pay with, a coin at a time. */
 export const pay = async (scene: LadlesScene, from: Cast, coins = 1) => {
   const giver = scene.position(from)

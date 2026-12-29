@@ -1582,12 +1582,16 @@ export class Story {
     if (text === NEXT_THURSDAY) $(this.root, "[data-pertti]").hidden = true
   }
 
-  async ticking(from: string, to: string, ms = 1000) {
+  /** With `tappable`, a tap takes the clock straight to where it is going. */
+  async ticking(from: string, to: string, ms = 1000, tappable = false) {
+    let tapped = false
     const [h, m] = from.split(":").map(Number) as [number, number]
     const [h2, m2] = to.split(":").map(Number) as [number, number]
     for (let minute = h * 60 + m; minute <= h2 * 60 + m2; minute++) {
       this.clock(timeOf(minute))
-      if (minute < h2 * 60 + m2) await this.wait(ms)
+      if (minute >= h2 * 60 + m2 || tapped) continue
+      if (tappable) tapped = await this.orTap(this.wait(ms))
+      else await this.wait(ms)
     }
   }
 
@@ -1645,6 +1649,16 @@ export class Story {
   wait(ms: number) {
     const haste = this.clockwork.virtual ? 1 : this.scene.haste
     return this.clockwork.wait(ms / this.speed / haste)
+  }
+
+  /** Until it is over or the player taps, and says whether they did. */
+  async orTap(over: Promise<void>) {
+    const tapped = new Promise<true>((resolve) => {
+      this.onward = () => resolve(true)
+    })
+    const cut = await Promise.race([over.then(() => false), tapped])
+    this.onward = null
+    return cut
   }
 
   gain(id: EntryId, quiet = false) {
@@ -2805,8 +2819,7 @@ export class Story {
       if (!this.clockwork.virtual) void this.echo(moment)
       this.journal.add(`dark: ${moment.id} was ${moment.who}`)
       this.meet(`dark: ${moment.id}`)
-      const tapped = new Promise<void>((resolve) => (this.onward = resolve))
-      await Promise.race([
+      await this.orTap(
         this.captioned(
           // Whose part the last one was is for the player to say.
           moment.who === "keeper"
@@ -2816,10 +2829,8 @@ export class Story {
           1500,
           "sound",
         ),
-        tapped,
-      ])
+      )
     }
-    this.onward = null
     await this.wait(400)
     clock.textContent = now.clock
     date.textContent = now.date

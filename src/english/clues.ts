@@ -43,9 +43,9 @@ export const CLUES: Record<string, string> = {
   "Det var Agda som hindrade dig från att gå till Tommy när han ropade.":
     "It was Agda who stopped you going to Tommy when he shouted.",
   "Agda hindrade dig": "Agda stopped you",
-  "Tommys glasögon immar igen hela tiden. Han torkar av dem var fjärde minut.":
-    "Tommy’s glasses keep steaming up. He wipes them every four minutes.",
-  "Immiga glasögon": "Steamed-up glasses",
+  "Tommy tar aldrig av sig glasögonen. Utan dem ser han knappt vem han pratar med.":
+    "Tommy never takes his glasses off. Without them he can hardly see who he’s talking to.",
+  "Tommys glasögon": "Tommy’s glasses",
   "Tommy har fyra tår på vänsterfoten. Den femte blev han av med i en skridskoolycka 1909.":
     "Tommy has four toes on his left foot. He lost the fifth in a skating accident in 1909.",
   "Bara fyra tår": "Only four toes",

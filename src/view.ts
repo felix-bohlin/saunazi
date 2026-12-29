@@ -134,6 +134,21 @@ export class View {
     this.drift(lifted(from), lifted(to), seconds)
   }
 
+  /**
+   * Moves over to a point from where it is, as close as it is to a face all the
+   * way. It sets off and stops gently, and goes straight there where motion is
+   * unwelcome.
+   */
+  panOver(to: Point, seconds: number) {
+    if (this.sights().still) {
+      this.focus(to)
+      return this.snap()
+    }
+    this.focus(to, CLOSE_ZOOM)
+    const rise = (this.rise * this.detail) / this.inCanvas(CLOSE_ZOOM)
+    this.drift({ x: this.x, y: this.y }, { x: to.x, y: to.y + rise }, seconds)
+  }
+
   /** Stops a glide where it is. */
   halt() {
     this.drifting = null

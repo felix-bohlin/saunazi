@@ -96,6 +96,8 @@ type Top =
   | "sack"
   | "stripes"
   | "swimsuit"
+  /** A bath towel, wrapped under the arms and down over the hips. */
+  | "towel"
   | "tank"
   | "vest"
 
@@ -125,7 +127,7 @@ export type Look = {
   bare?: boolean
   belly?: number
   extras: Extra[]
-  feet: "bare" | "boots" | "clogs" | "socks"
+  feet: "bare" | "boots" | "clogs" | "one clog" | "socks"
   /** What they do when they have sat still for a while, or stood up. */
   habit?: Habit
   habitUp?: Habit
@@ -434,9 +436,10 @@ const BASE = {
     skin: SKIN.fair,
     tall: 1,
     tell: "throat",
-    top: "swimsuit",
-    topColors: ["#b04a88", "#733457"],
-    towel: ["#b04a88", "#733457"],
+    top: "towel",
+    towel: [P.white, P.whiteShade],
+    // Hers, by the colour of the turban.
+    towelStripe: "#b04a88",
     width: 5,
   },
 } satisfies Record<string, Look>
@@ -583,6 +586,11 @@ const CHANGES: Record<string, { look: Look; poses: readonly Pose[] }> = {
       "walk1",
       "work",
     ],
+  },
+  // Gunde has the other one.
+  "kallfors-robbed": {
+    look: { ...BASE.kallfors, feet: "one clog" },
+    poses: ["cower", "hit", "stand", "walk0", "walk1", "work"],
   },
   // On his way out of the story.
   "kallfors-blanket": {
@@ -874,7 +882,7 @@ const dark = (color: string) => mix(color, P.outline, 0.35)
 const footColor = (look: Look) =>
   look.feet === "bare"
     ? look.skin[1]
-    : look.feet === "clogs"
+    : look.feet === "clogs" || look.feet === "one clog"
       ? "#b8803f"
       : P.black
 
@@ -1242,6 +1250,8 @@ const topColor = (look: Look, dx: number, y: number): string | null => {
       return null
     case "stripes":
       return y % 2 === 0 ? a : b
+    case "towel":
+      return look.towel[0]
     default:
       return a
   }
@@ -1293,6 +1303,16 @@ const torso = (c: Canvas, look: Look, at: Layout) => {
       c.hline(back + 2, y, look.width - 4, skin)
       c.vline(back + 1, y, h, "#6b4a2e")
       c.vline(front, y, h, "#6b4a2e")
+      break
+    case "towel":
+      // Bare shoulders, a rolled edge, and the end of the towel down the front.
+      c.set(back, y, shade)
+      c.hline(back + 1, y, look.width - 1, skin)
+      c.hline(back, y + 1, look.width, light(look.towel[0]))
+      c.hline(back, y + 2, look.width, look.towel[1])
+      c.vline(front - 1, y + 3, h - 3, look.towel[1])
+      // The corner that is tucked in.
+      c.set(front - 1, y + 2, look.towelStripe ?? look.towel[0])
       break
     case "vest": {
       const [a, b] = look.topColors ?? look.skin
@@ -1431,7 +1451,14 @@ const lowerBody = (c: Canvas, look: Look, at: Layout, legs: Legs) => {
     c.vline(left + width - 3, y + 1, wrapH - 1, wrapShade)
   }
   if (look.towelStripe && !look.bare)
-    c.hline(left, y + 1, width, look.towelStripe)
+    c.hline(
+      left,
+      y + (look.top === "towel" ? wrapH - 2 : 1),
+      width,
+      look.towelStripe,
+    )
+  // It does not quite reach around, so it opens over the leg.
+  if (look.top === "towel") c.vline(left + width - 2, y + wrapH - 2, 2, skin)
   if (look.top === "coat") {
     const [coat, coatShade] = look.topColors ?? look.towel
     c.rect(left, y, 3, wrapH, coat)
@@ -1449,7 +1476,8 @@ const lowerBody = (c: Canvas, look: Look, at: Layout, legs: Legs) => {
       c.hline(x, row, 2, base)
       if (base === skin && shaded) c.set(x, row, shade)
     }
-    c.hline(x, footY, 3, footColor(look))
+    const lost = look.feet === "one clog" && !shaded
+    c.hline(x, footY, 3, lost ? shade : footColor(look))
     if (look.feet === "boots") c.set(x + 1, footY - 1, P.steelLight)
   }
   const inner = left + 1

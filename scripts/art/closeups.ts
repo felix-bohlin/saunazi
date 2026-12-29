@@ -1000,149 +1000,25 @@ const clogs = picture(176, 116, (c) => {
     sparkle(c, x, y)
 })
 
-/** Tommy's glasses and what is behind them. */
-const glasses = picture(132, 72, (c) => {
-  const [skin, shade, deep] = ["#f6d6ba", "#e6b796", "#c78f70"]
-  c.rect(0, 0, 132, 72, skin)
-  // His nose and cheeks are red from the heat, and one side is in shadow.
-  tint(c, shade, (x, y) => (x - 84) / 60 + Math.abs(y - 34) / 160 - 0.08)
-  tint(c, "#ee8f78", (x, y) =>
-    Math.max(
-      0.62 - Math.hypot(x - 14, (y - 66) * 1.5) / 34,
-      0.62 - Math.hypot(x - 118, (y - 66) * 1.5) / 34,
-      0.6 - Math.hypot(x - 66, (y - 64) * 0.9) / 22,
-    ),
-  )
-  // His fringe, combed to one side.
-  for (let x = 0; x < 132; x++) {
-    const low = Math.round(5 + Math.sin(x / 21 + 0.8) * 3 - (x > 40 ? 2 : 0))
-    for (let y = 0; y < low; y++)
-      c.set(
-        x,
-        y,
-        (x + y * 3) % 7 < 2
-          ? "#a3764c"
-          : (x + y * 2) % 5 < 2
-            ? "#53361f"
-            : "#7a5434",
-      )
-    c.set(x, low, deep)
-  }
-  // The bridge of the nose, lit from the left.
-  for (let y = 26; y < 72; y++) {
-    const out = Math.round((y - 26) * 0.13)
-    c.vline(72 + out, y, 1, deep)
-    c.hline(73 + out, y, 2, grain(y, 1) > 0.5 ? shade : deep)
-    if (y > 40) c.hline(63 - out, y, grain(y, 2) > 0.5 ? 3 : 2, "#ffe6cf")
-  }
-  c.ellipse(66, 71, 9, 4, "#f0a288")
-  c.hline(61, 68, 5, "#ffe2cc")
-  const eye = (cx: number) => {
-    // Brows that are up in the middle, since he worries.
-    const inwards = cx < 66 ? 1 : -1
-    for (let x = -15; x <= 15; x++) {
-      const y = Math.round(14 - x * inwards * 0.13 + (x * x) / 60)
-      const tall = Math.abs(x) > 12 ? 1 : x * inwards > 4 ? 4 : 3
-      c.vline(cx + x, y - 1, tall, x % 3 ? "#7a5434" : "#53361f")
-      if (x % 4 === 0) c.set(cx + x, y - 2, "#a3764c")
-    }
-    const inside: Mask = {
-      has: (x, y) => inEllipse(x, y, cx, 38, 20.5, 18.5),
-    }
-    fill(c, inside, (x, y) =>
-      y < 27 ? shade : grain(x, y) > 0.8 ? "#fbe2ca" : "#f9dcc2",
-    )
-    // The eye itself: lid, white, iris, light.
-    const open: Mask = {
-      has: (x, y) =>
-        Math.abs(y - 39) <=
-        7 * Math.sqrt(Math.max(0, 1 - ((x - cx) / 13) ** 2)) - 0.4,
-    }
-    fill(c, open, (_, y) => (y < 35 ? "#c9cfdc" : "#fdfaf4"))
-    fill(
-      c,
-      { has: (x, y) => open.has(x, y) && inEllipse(x, y, cx - 1, 39, 5.6, 6) },
-      (x, y) =>
-        inEllipse(x, y, cx - 1, 39, 2.5, 2.8)
-          ? "#14161c"
-          : Math.hypot(x - cx + 1, y - 39) > 4.8
-            ? "#2c4a68"
-            : y > 40
-              ? "#7fb0d0"
-              : "#4a7a9e",
-    )
-    c.rect(cx - 4, 36, 2, 2, "#ffffff")
-    c.set(cx + 1, 42, "#cfe6f4")
-    for (let x = -13; x <= 13; x++) {
-      const up = Math.round(39 - 7 * Math.sqrt(1 - (x / 13.3) ** 2))
-      c.vline(cx + x, up - 1, 2, "#3a2418")
-      if (x % 4 === 0 && Math.abs(x) > 4) c.set(cx + x, up - 2, "#53361f")
-      c.set(cx + x, up - 5, deep)
-      const low = Math.round(39 + 7 * Math.sqrt(1 - (x / 13.3) ** 2))
-      c.set(cx + x, low, "#b87a5e")
-      if (Math.abs(x) < 9) c.set(cx + x, low + 4, shade)
-    }
-    // Steam that he has not got off, and the lamp in the glass.
-    fill(c, inside, (x, y) => {
-      const edge = Math.hypot((x - cx) / 20.5, (y - 38) / 18.5)
-      const mist = edge * 1.25 - 0.62 + (y - 38) / 90
-      return mist > grain(x, y) ? "#eef4f8b0" : null
-    })
-    for (let y = 22; y < 54; y++)
-      for (const [at, w] of [
-        [38, 4],
-        [45, 1],
-      ] as const)
-        for (let dx = 0; dx < w; dx++) {
-          const x = cx - 22 + at + dx - Math.round((y - 22) * 0.62)
-          if (inside.has(x, y)) c.set(x, y, "#ffffff58")
-        }
-    // A thin steel frame.
-    for (let y = 16; y < 62; y++)
-      for (let x = cx - 24; x <= cx + 24; x++) {
-        const edge = inEllipse(x, y, cx, 38, 22.4, 20.4)
-        if (inEllipse(x, y - 2, cx, 38, 22.4, 20.4) && !edge)
-          c.set(x, y, "#8a5a4660")
-        if (!edge || inside.has(x, y)) continue
-        const lit = x - cx + (y - 38) < -14
-        c.set(x, y, lit ? "#8f8a9c" : "#2a2430")
-      }
-    for (const [x, y] of [
-      [cx + 9, 50],
-      [cx - 12, 48],
-    ] as const) {
-      c.rect(x, y, 2, 3, "#bfe0f0")
-      c.set(x, y, "#ffffff")
-      c.set(x + 1, y + 3, "#7fa9c4")
-    }
-  }
-  eye(34)
-  eye(98)
-  for (let x = 55; x <= 77; x++) {
-    const y = Math.round(34 - 3 * Math.sin(((x - 55) / 22) * Math.PI))
-    c.vline(x, y, 3, "#2a2430")
-    c.set(x, y, "#8f8a9c")
-    c.set(x, y + 3, "#b87a5e")
-  }
-  for (const [x, w] of [
-    [0, 12],
-    [120, 12],
-  ] as const) {
-    c.rect(x, 34, w, 3, "#2a2430")
-    c.hline(x, 34, w, "#8f8a9c")
-    c.hline(x, 37, w, "#b87a5e")
-  }
-  // He is sweating like everyone else.
-  for (const [x, y] of [
-    [26, 9],
-    [88, 8],
-    [124, 48],
-    [7, 46],
-  ] as const) {
-    c.rect(x, y, 2, 3, "#cfeaf8")
-    c.set(x, y, "#ffffff")
-    c.hline(x, y + 3, 2, "#d08a70")
-  }
+/** The clog that Gunde took, with the sole up on the keeper's apron. */
+const sole46 = picture(132, 96, (c) => {
+  c.rect(0, 0, 132, 96, "#cfc3a4")
+  const random = rng(46)
+  for (let y = 0; y < 96; y++)
+    for (let x = y % 2; x < 132; x += 2)
+      if (random() > 0.72) c.set(x, y, random() > 0.5 ? "#dbd0b3" : "#c0b392")
+  // The folds of the linen, and the shadow under the clog.
+  for (const [x, lean] of [
+    [18, 5],
+    [104, -6],
+    [120, 3],
+  ] as const)
+    for (let y = 0; y < 96; y++)
+      c.set(Math.round(x + (y / 96) * lean), y, "#a89a78")
+  c.rect(56, 14, 30, 76, "#8f8262")
+  sole(c, 52, 7, 25, 83, "46", 1)
+  tint(c, "#ffb45a", (x, y) => 0.2 - Math.hypot(x - 40, y - 20) / 420)
+  tint(c, "#0a0a1a", (x, y) => Math.hypot(x - 64, (y - 46) * 1.2) / 200 - 0.2)
 })
 
 /** The window of the sauna from the inside, around what is seen in it. */
@@ -1457,11 +1333,11 @@ export const closeups = {
   channel,
   clogs,
   deck: deckWindow,
-  glasses,
   hands,
   ledger,
   map,
   poem,
   prints,
   scarf,
+  sole: sole46,
 }

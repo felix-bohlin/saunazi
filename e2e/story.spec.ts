@@ -1315,8 +1315,8 @@ test("a long line turns pages, and leaves room for the answers", async ({
   await playOn(page, '[data-choice="1"]')
   const text = page.locator("[data-text]")
   const number = page.locator("[data-page]")
-  await expect(number).toHaveText("4/4")
-  await expect(text).toHaveText("Du får två kronor.")
+  await expect(number).toHaveText("2/2")
+  await expect(text).toContainText("Du får två kronor.")
   const panel = (await page.locator("[data-panel]").boundingBox())!
   for (const answer of await page.locator("[data-choice]").all()) {
     const box = (await answer.boundingBox())!
@@ -1325,12 +1325,16 @@ test("a long line turns pages, and leaves room for the answers", async ({
   }
 
   await text.click()
-  await expect(number).toHaveText("1/4")
+  await expect(number).toHaveText("1/2")
   await expect(text).toContainText("Kan du låta bli att låsa")
+  // On another screen the page is still the one with the same words.
   await page.setViewportSize({ height: 844, width: 390 })
   await expect(number).toHaveText("1/2")
+  // All on one page is the end of the line, and the end is kept.
+  await page.setViewportSize({ height: 844, width: 760 })
+  await expect(number).toBeHidden()
   await page.setViewportSize({ height: 560, width: 320 })
-  await expect(number).toHaveText("1/4")
+  await expect(number).toHaveText("2/2")
   await page.getByRole("button", { name: "Ta emot pengarna." }).click()
   await expect(page.locator("[data-choice]")).toHaveCount(0)
 })
@@ -1929,7 +1933,7 @@ test("with too few on their side, the apron lies open at who they are", async ({
 })
 
 test("the swan flaps and quacks when he is poked", async ({ page }) => {
-  await page.goto("/?from=17:50")
+  await page.goto("/?from=22:00")
   await tapOn(page, "[data-task]:not(:empty)")
   // He swims where he likes, so he is called to where the camera is.
   await expect(async () => {
@@ -2013,6 +2017,7 @@ test("Agda's dip leaves the same evening when it is played again", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
+  test.setTimeout(120_000)
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(String(error)))
   await page.goto("/?from=17:50&name=Saga")
@@ -2021,15 +2026,13 @@ test("Agda's dip leaves the same evening when it is played again", async ({
     const box = (await page.locator("[data-panel]").boundingBox())!
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
   }
-  await expect(task).toHaveText("Se hur isen ser ut vid stegen")
+  await tapOn(page, "[data-task]:not(:empty)")
+  await expect(task).toHaveText("Håll i Agdas handduk")
   await page.keyboard.press("Enter")
   const text = page.locator("[data-text]")
-  await tapOn(page, '[data-choice="0"]')
-  await page.locator('[data-choice="0"]').click()
   await expect(async () => {
-    if (!(await text.textContent())?.startsWith("Klockan är sex"))
-      await walkOn()
-    await expect(text).toContainText("Klockan är sex", { timeout: 200 })
+    if (!(await text.textContent())?.startsWith("God afton")) await walkOn()
+    await expect(text).toContainText("God afton", { timeout: 200 })
   }).toPass({ timeout: 40_000 })
   const before = await night(page)
   expect(before).toEqual({
@@ -2039,7 +2042,8 @@ test("Agda's dip leaves the same evening when it is played again", async ({
   })
   await page.goto("/")
   await page.getByRole("button", { name: "Fortsätt" }).click()
-  await expect(text).toContainText("Klockan är sex")
+  // From the last tap on: she climbs out, and Gunde takes the clog.
+  await expect(text).toContainText("God afton", { timeout: 40_000 })
   expect(await night(page)).toEqual(before)
   expect(errors).toEqual([])
 })
@@ -2686,18 +2690,11 @@ test("the view goes back to the story after a look around", async ({
     await page.mouse.move(box.x + box.width * 0.8, y, { steps: 5 })
   }
 
-  // While Kallfors walks in, before he says his first line.
-  await page.goto("/?from=18:00")
-  await expect(page.locator("[data-text]")).toContainText("Klockan är sex")
-  await asks("tap")
-  await expect(async () => {
-    await page.locator("[data-panel]").click()
-    expect(
-      await page.evaluate(() =>
-        (window as unknown as Game).ladles.story.moves.asks("tap"),
-      ),
-    ).toBe(false)
-  }).toPass({ intervals: [50] })
+  // While Tommy walks in, before he says his first line.
+  await page.goto("/?from=19:00")
+  await page.waitForFunction(
+    () => !!(window as unknown as Game).ladles?.scene.position("tommy"),
+  )
   await pull()
   expect(await pan()).not.toBeNull()
   // Still held when he speaks.
@@ -2706,7 +2703,7 @@ test("the view goes back to the story after a look around", async ({
     .poll(() =>
       page.evaluate(() => {
         const { scene } = (window as unknown as Game).ladles
-        const { x, y } = scene.position("kallfors")
+        const { x, y } = scene.position("tommy")
         return Math.abs(scene.project(x, y).x - 0.5)
       }),
     )
@@ -2715,7 +2712,7 @@ test("the view goes back to the story after a look around", async ({
   expect(await pan()).toBeNull()
 
   // While the story waits for the player, the view stays where they put it.
-  await page.goto("/?from=17:50")
+  await page.goto("/?from=22:00")
   await asks("task")
   await pull()
   await page.mouse.up()
@@ -2866,10 +2863,10 @@ test("the view stays on those who talk while something is told in between", asyn
 }, info) => {
   test.skip(info.project.name !== "phone", "one device is enough")
   await page.goto("/?from=21:00&speed=4")
-  await playOn(page, "[data-text]:has-text('Släpp inte in någon')")
-  await playOn(page, "[data-text]:has-text('ett finskt femmarksmynt')")
+  await playOn(page, "[data-text]:has-text('Bullberg tittar i taket')")
+  await playOn(page, "[data-text]:has-text('En badmästare ser allt')")
   for (let looks = 0; looks < 8; looks++) {
-    expect((await viewOf(page)).on).toBe("pertti")
+    expect((await viewOf(page)).on).toBe("kullberg")
     await page.waitForTimeout(150)
   }
 })
@@ -2970,9 +2967,11 @@ test("nobody is in the sauna at nine without having come in", async ({
   await page.goto("/?from=21:00&speed=4")
   await playOn(page, "[data-task]:has-text('Lägg in mer ved')")
   expect(await inside()).toEqual([])
-  await playOn(page, "[data-text]:has-text('Herr Bullberg är först')")
+  await playOn(page, "[data-text]:has-text('Just dig ville jag prata med')")
   expect(await inside()).toEqual(["kullberg"])
-  await playOn(page, "[data-text]:has-text('Hör på det här')")
+  await playOn(page, "[data-text]:has-text('På klubben där jag sjunger')")
+  expect(await inside()).toEqual(["kullberg", "vivi"])
+  await playOn(page, "[data-text]:has-text('Släpp inte in någon')")
   expect(await inside()).toEqual(["kullberg", "pertti", "vivi"])
 })
 
@@ -3020,14 +3019,44 @@ test("Pertti's words are explained, and only counted out when he says a lot", as
   await expect(count).toBeHidden()
 })
 
-test("the keeper wipes Tommy's glasses before it gets dark", async ({
+test("a no to the guests is a no, and they remember it", async ({ page }) => {
+  await page.goto("/?from=21:00&speed=4")
+  await playOn(page, "[data-choice]:has-text('Nyckelskåpet ska vara låst')")
+  await page.getByRole("button", { name: "Nyckelskåpet ska" }).click()
+  await playOn(page, "[data-choice]:has-text('bara en beundrare')")
+  await page.getByRole("button", { name: "bara en beundrare" }).click()
+  await playOn(page, "[data-choice]:has-text('Vad ska ni göra')")
+  await page.getByRole("button", { name: "Vad ska ni göra" }).click()
+  await playOn(page, "[data-text]:has-text('Han stoppar undan')")
+  const kept = await page.evaluate(() => {
+    const { story } = (
+      window as unknown as {
+        ladles: { story: { book: string[]; flags: Record<string, number> } }
+      }
+    ).ladles
+    return { book: story.book, flags: story.flags }
+  })
+  expect(kept.flags).toMatchObject({
+    poem: 2,
+    refusedKullberg: 1,
+    refusedPertti: 1,
+  })
+  expect(kept.book).not.toContain("kronor")
+  expect(kept.book).not.toContain("mark")
+})
+
+test("a tap takes the clock on to when the light comes back", async ({
   page,
-}) => {
-  await page.goto("/?from=21:28&speed=4")
-  await playOn(page, ".steam")
-  await page.getByRole("button", { name: "Torka av" }).click()
-  await expect(page.locator(".ladles")).toContainText("på förklädet")
-  await playOn(page, "[data-text]:has-text('någon snäll')")
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=21:45&speed=0.2")
+  await playOn(page, "[data-text]:has-text('Ljusen tänds')")
+  const clock = page.locator("[data-clock]")
+  // Left alone, it takes ten seconds at this speed.
+  await expect(async () => {
+    await page.locator("[data-touch]").click({ position: { x: 200, y: 150 } })
+    await expect(clock).toHaveText("21:50", { timeout: 300 })
+  }).toPass({ intervals: [100], timeout: 6000 })
 })
 
 test("the first chapter begins as soon as the body has been found", async ({

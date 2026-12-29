@@ -148,6 +148,8 @@ export const updated = (run: Run): Run => ({
 
 /** What has been reworded where the answer matters, with the latest first. */
 const REWORDED: [now: string, before: string][] = [
+  // Before Tommy, whose name is another one further down.
+  ["”Tommy?”", "Säg hans namn."],
   ["Säg att han skrev det före övningen.", "Fråga om klockan 21:28."],
   // Only what is read. His id is still "kullberg", which saves have.
   ["Bullberg", "Kullberg"],

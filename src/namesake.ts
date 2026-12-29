@@ -38,21 +38,13 @@ export const namesake = (name: string): Namesake | undefined => {
 }
 
 const MINE_TOO = "Det är mitt namn. Men det är någon annans också."
-const MISSED = "Ingen har sagt det namnet högt här inne på en hel vecka."
-const YOURS = "Det låter mycket bättre när det är ditt."
 
 /**
  * What is said of it, and when. Only Tommy knows the keeper's name, so the
- * others say nothing of it until the night is over. Nothing here may give
- * away what the keeper does not know yet.
+ * others say nothing of it. Nothing here may give away what the keeper does
+ * not know yet.
  */
 const REMARKS = {
-  /** The last Thursday, when Agda says it. */
-  agdaSaysIt: {
-    agda: "Hon smakar på det. Det är länge sedan hon hade någon att dela det med.",
-    tommy: MISSED,
-    kallfors: YOURS,
-  },
   /** When it is said for the first time by the one who has it too. */
   introduced: {
     eisvogel:
@@ -80,12 +72,6 @@ const REMARKS = {
   /** The keeper has called for Tommy at the ladder. */
   called: {
     tommy: "Det är mitt namn också. Nu är det bara jag som lystrar till det.",
-  },
-  /** The last Thursday, when Pertti says it. */
-  perttiSaysIt: {
-    tommy: MISSED,
-    kallfors: YOURS,
-    pertti: "Han menar dig, inte sig själv.",
   },
   /** Someone shouts it in the dark. */
   shout: {

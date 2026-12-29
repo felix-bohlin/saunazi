@@ -121,9 +121,20 @@ type Thing = "blanket" | "coin_1" | "held_bun" | "held_scarf" | "held_thermos"
 
 /**
  * Where Kallfors has his clogs: on his feet, or by the door while he is in the
- * sauna. By morning they are in the rack, or under the swan.
+ * sauna. Early in the evening Gunde takes one of them, and the keeper takes it
+ * back. By morning they are in the rack, or under the swan.
  */
-export type Clogs = "rack" | "swan" | "worn"
+export type Clogs = "beak" | "keeper" | "rack" | "swan" | "worn"
+
+/** One of them is gone, and he stands on the other. */
+const ROBBED: Clogs[] = ["beak", "keeper"]
+
+/** Where the tip of Gunde's beak is, from between his feet. */
+const BEAK_AT: Partial<Record<Swanning, Point>> = {
+  bite: { x: 20, y: 6 },
+  fly: { x: 20, y: 7 },
+  won: { x: 12, y: 19 },
+}
 
 export type { Point }
 
@@ -435,6 +446,9 @@ const above = (actor: Actor, seated: number, standing: number, lying: number) =>
         x: actor.x,
         y: actor.y + sinks(actor) - (isSeated(actor) ? seated : standing),
       }
+
+/** What the view looks at when it is close to someone. */
+const faceOf = (actor: Actor) => above(actor, 10, 18, 5)
 
 /** Where the parts of a print are, from its middle and forward. */
 const TREADS = {
@@ -1763,6 +1777,19 @@ export class LadlesScene extends Phaser.Scene {
     this.view.sweep(from, to, seconds)
   }
 
+  /** Moves the view over to someone else, as close as when they speak. */
+  async panOver(
+    id: Cast,
+    seconds: number,
+    wait: (ms: number) => Promise<void>,
+  ) {
+    const actor = this.actors.get(id)
+    if (!actor) return
+    this.view.panOver(faceOf(actor), seconds)
+    await wait(seconds * 1000)
+    this.view.halt()
+  }
+
   /** Lets the view go back to where it rests. */
   widen() {
     this.closeUp = null
@@ -2185,6 +2212,8 @@ export class LadlesScene extends Phaser.Scene {
 
   /** Clogs are for the deck. Bullberg has borrowed a pair of his own. */
   private footwear(actor: Actor) {
+    if (actor.look === "kallfors" && ROBBED.includes(this.clogs))
+      return "robbed"
     if (actor.look === "kallfors")
       return this.clogs !== "worn" || isInside(actor) ? "barefoot" : ""
     return actor.look === "kullberg" && !isInside(actor) ? "clogs" : ""
@@ -2389,8 +2418,29 @@ export class LadlesScene extends Phaser.Scene {
     }
   }
 
+  /** The clog Gunde took, in his beak or in the hand of the keeper. */
+  private renderStolenClog() {
+    const keeper = this.actors.get("keeper")
+    const beak = BEAK_AT[this.swanBody.pose] ?? { x: 9, y: 4 }
+    const at =
+      this.clogs === "keeper" && keeper
+        ? { flip: keeper.flip, x: keeper.x, y: keeper.y - 10, off: 9 }
+        : {
+            flip: this.swan.flipX,
+            off: beak.x,
+            x: this.swan.x,
+            y: this.swan.y - beak.y,
+          }
+    this.clogPair
+      .setVisible(true)
+      .setFrame("clog")
+      .setPosition(Math.round(at.x + (at.flip ? -at.off : at.off)), at.y)
+      .setDepth(DEPTH.marker - 0.2)
+  }
+
   /** Kallfors's clogs, when they are not on his feet. */
   private renderClogs() {
+    if (ROBBED.includes(this.clogs)) return this.renderStolenClog()
     const kallfors = this.actors.get("kallfors")
     const at =
       this.clogs === "rack"
@@ -2607,7 +2657,7 @@ export class LadlesScene extends Phaser.Scene {
     if (!this.closeUp || lessMotion()) return null
     const actor = this.actors.get(this.closeUp)
     if (!actor) return null
-    const face = above(actor, 10, 18, 5)
+    const face = faceOf(actor)
     const lit = this.byLantern ? this.lanternLight : null
     // Those who share the light are seen together, with it in the middle.
     return lit && Math.abs(face.x - lit.x) < BESIDE
