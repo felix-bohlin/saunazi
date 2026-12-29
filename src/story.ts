@@ -1497,7 +1497,9 @@ export class Story {
       if (!caption.at) continue
       const point = scene.project(caption.at.x, caption.at.y)
       caption.element.style.left = this.within(caption.element, point.x)
-      caption.element.style.top = `${Math.min(80, Math.max(12, point.y * 100))}%`
+      // Below what is written at the top of the screen, however large it is.
+      const half = caption.element.offsetHeight / 2
+      caption.element.style.top = `max(${Math.min(80, Math.max(12, point.y * 100))}%, var(--safe-top, 0px) + ${half}px + 0.3rem)`
     }
     const light = scene.lanternLight
     if (light) {

@@ -430,7 +430,7 @@ body {
   border-radius: 0.4rem;
   box-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
   color: #1a1410;
-  font-size: 15px;
+  font-size: 0.94rem;
   font-weight: 700;
   padding: 0.25rem 0.5rem;
   position: absolute;
@@ -442,7 +442,7 @@ body {
   animation: fade-in 0.5s ease-out;
   color: #c8d2ea;
   font-family: var(--typed);
-  font-size: 15px;
+  font-size: 0.94rem;
   font-style: italic;
   line-height: 1.25;
   max-width: 62%;
@@ -457,7 +457,7 @@ body {
 .caption[data-kind="shout"] {
   color: #fff;
   font-family: var(--serif);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-style: normal;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -3785,7 +3785,6 @@ span.book-icon {
 
 .place > b {
   background: rgb(5 6 12 / 0.78);
-  font-size: min(1em, 3.6vw);
   font-weight: 400;
   line-height: 1.1;
   padding: 0.25rem 0;

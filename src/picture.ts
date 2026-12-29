@@ -83,6 +83,9 @@ const told = (
   ]
 }
 
+/** A long word that may be divided, where it does not fit on one line. */
+const divided = (name: string) => name.replace("ningsrum", "nings\u00ADrum")
+
 const tile = (id: PlaceId) => {
   const button = element("button", "place")
   button.type = "button"
@@ -97,7 +100,7 @@ const tile = (id: PlaceId) => {
   view.style.translate = `${-x * SCALE}px ${-y * SCALE}px`
   button.append(
     view,
-    element("b", "", t(PLACES[id].name)),
+    element("b", "", divided(t(PLACES[id].name))),
     element("span", "place-people"),
   )
   return button

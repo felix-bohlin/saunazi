@@ -53,7 +53,7 @@ Five characters lose their manner of speaking once each in the night, and shout 
 
 ## The size of the text
 
-The text of the night is large unless the player picks "Liten" or "Störst" under "Text i spelet" in the menu (`src/text-size.ts`). It sets the size of the root, so what belongs to the night is measured in `rem`. The start screens, the menu and the boxes opened from them look the same whatever is picked, so they are measured in `px`.
+The text of the night is large unless the player picks "Liten" or "Störst" under "Text i spelet" in the menu (`src/text-size.ts`). It sets the size of the root, so what belongs to the night is measured in `rem`. A test holds the text to that, except for the shouts that fill the screen. The start screens, the menu and the boxes opened from them look the same whatever is picked, so they are measured in `px`.
 
 Someone who has not played in this browser before gets to pick the size, the speed and less motion after "Börja", before the night starts (`setUp` in `src/story.ts`). One tap on "Fortsätt" leaves it all as it is.
 
