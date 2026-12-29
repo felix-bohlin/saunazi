@@ -326,7 +326,7 @@ export const prologue = (ctx: Ctx) => {
         )
         await story.say(
           "kallfors",
-          "På däcket bär man träskor. Det gäller även mig. Vill ni vara så vänlig och hämta den?",
+          "På däcket bär man träskor. Det gäller även badsällskapets ordförande. Vill ni vara så vänlig och hämta den?",
           ["stern", "smug", "cold"],
           "keeper",
         )
@@ -401,6 +401,11 @@ export const prologue = (ctx: Ctx) => {
         if (shared) await story.say("tommy", shared, "warm", "keeper")
         for (const { feeling, text, who } of welcome(story.name))
           await story.say(who, text, feeling)
+        // It is by this that one knows whom he calls for at 21:40.
+        await story.narrate(
+          "Ingen annan här kallar dig vid namn. Tommy Empsson har gjort det varje torsdag i sex år.",
+          "tommy",
+        )
         await story.closeup(
           bun(story.name),
           "En kanelbulle från bageriet. Tommy har skrivit ditt namn på papperet. Han har den finaste handstilen på hela Söder.",
@@ -485,7 +490,7 @@ export const prologue = (ctx: Ctx) => {
         }
         await story.say(
           "tommy",
-          "Det är Agda som har lärt mig det. Första vintern svimmade jag två gånger, men det har jag inte gjort en enda gång sedan dess.",
+          "Det är Agda som har lärt mig att sluta vid tre. Första vintern svimmade jag två gånger, men det har jag inte gjort en enda gång sedan dess.",
           ["shy", "happy"],
         )
         story.gain("agdaRule", true)
@@ -556,7 +561,7 @@ export const prologue = (ctx: Ctx) => {
         await vivi
         await story.say(
           "vivi",
-          "Det låg en dikt i mitt skåp igen. Det gör det varje torsdag, och jag vet inte vem den är från.",
+          "På klubben där jag sjunger får jag blommor. Här ligger det en dikt i mitt skåp varje torsdag, och jag vet inte vem den är från.",
           "uneasy",
           "keeper",
         )
@@ -823,21 +828,23 @@ export const prologue = (ctx: Ctx) => {
           scene.focus(ladder)
           scene.setShade("open")
           await story.wait(1500)
+          let turned = false
           const fold = async () => {
             await story.wait(1600)
-            scene.setShade("folded")
+            if (!turned) scene.setShade("folded")
             await story.wait(2000)
           }
           const folding = fold()
           await story.narrate(
             "Vid stegen, bara tre steg bort, står någon lång och rakryggad. Du ser bara en skugga. Den håller i något litet och fäller försiktigt ihop det, som man fäller ihop ett par glasögon.",
           )
-          await folding
+          await story.orTap(folding)
+          turned = true
           story.closeLine()
           scene.focus(ladder)
           story.gain("sawFolding", true)
           scene.setShade("turned")
-          await story.wait(1100)
+          await story.orTap(story.wait(1100))
           await story.narrate(
             "Skuggan vänder på huvudet. I samma stund är det någon som tar dig i armen.",
           )
@@ -872,16 +879,20 @@ export const prologue = (ctx: Ctx) => {
         story.closeLine()
         story.clock("21:41")
         const back = setInterval(() => story.sound("click", 0.25), 520)
-        await story.caption(
-          "[någon i träskor går lugnt därifrån]",
-          { x: 280, y: 146 },
-          2600,
+        await story.orTap(
+          story.caption(
+            "[någon i träskor går lugnt därifrån]",
+            { x: 280, y: 146 },
+            2600,
+          ),
         )
         story.gain("d2142", true)
         clearInterval(back)
-        await story.ticking("21:41", "21:45", 300)
+        await story.ticking("21:41", "21:45", 300, true)
         story.siren(4, true)
-        await story.caption("[faran över]", { x: 214, y: 90 }, 1800)
+        await story.orTap(
+          story.caption("[faran över]", { x: 214, y: 90 }, 1800),
+        )
       },
     },
     {
@@ -897,7 +908,7 @@ export const prologue = (ctx: Ctx) => {
         await story.narrate(
           "Ljusen tänds i stan igen, i Liljeholmen, på bron och i fönstren uppe i backen. På pontonen ska det vara mörkt i fem minuter till. Det är ju det du har fått betalt för.",
         )
-        await story.ticking("21:45", "21:50", 400)
+        await story.ticking("21:45", "21:50", 400, true)
         await story.task("Slå på strömmen igen", SPOT.switch, {
           act: "pull",
         })

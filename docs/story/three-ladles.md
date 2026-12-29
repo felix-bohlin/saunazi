@@ -251,7 +251,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 
 ### Prologue: Torsdag (about 6–9 minutes to the body)
 
-- **An ordinary evening, but a short one.** It only goes forward in time. Agda breaks the ice at the ladder with her elbow, Kallfors pays you to keep it dark, Tommy brings your bun, says your name and takes his three ladles, and you scrape the deck at nine. The other three are introduced by what they want: Bullberg pays for an open key board, Pertti pays for an empty sauna, and Vivi has another poem in her locker. You see Kallfors shut the ledger, and wipe Tommy's glasses just before it gets dark. Players used to need 12 to 18 minutes to get to the body, and some left before it.
+- **An ordinary evening, but a short one.** It only goes forward in time. Agda breaks the ice at the ladder with her elbow, Gunde takes a clog off Kallfors, you pull it back and he pays you to keep it dark, Tommy brings your bun, says your name and takes his three ladles, and you scrape the deck at nine. The other three are introduced by what they want: Bullberg pays for an open key board, Pertti pays for an empty sauna, and Vivi asks if she should be afraid of the poems in her locker. You can say no to the money, and what you answer comes back at midnight, at one and at five. You see Kallfors shut the ledger, and Tommy says that he never takes his glasses off just before it gets dark. Players used to need 12 to 18 minutes to get to the body, and some left before it.
 - **The drill:**
   - The lights go out and the player sits through the fifteen minutes as sound, with a few lit details.
   - Your name comes out of the dark, and you choose: go and see, or stay at your post.

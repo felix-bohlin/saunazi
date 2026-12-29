@@ -39,6 +39,7 @@ export type Telling = Pick<
   | "narrate"
   | "nudge"
   | "observe"
+  | "orTap"
   | "outburst"
   | "places"
   | "pick"

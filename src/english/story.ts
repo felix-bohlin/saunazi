@@ -8,8 +8,8 @@ export const STORY: Record<string, string> = {
   "God afton, badmästarn. Svanen har tagit min träsko.":
     "Good evening, keeper. The swan has taken my clog.",
   "Den har han väntat på i flera år.": "He’s been waiting years for that one.",
-  "På däcket bär man träskor. Det gäller även mig. Vill ni vara så vänlig och hämta den?":
-    "On deck one wears clogs. That applies to me as well. Would you be so kind as to fetch it?",
+  "På däcket bär man träskor. Det gäller även badsällskapets ordförande. Vill ni vara så vänlig och hämta den?":
+    "On deck one wears clogs. That applies to the chairman of the Bathing Society as well. Would you be so kind as to fetch it?",
   "Hämta träskon.": "Fetch the clog.",
   "Låt direktören stå där en stund.": "Let the Director stand there for a bit.",
   "Tolv sekunder. Tretton. Jag räknar, badmästarn.":
@@ -35,8 +35,8 @@ export const STORY: Record<string, string> = {
     "I’m a bookkeeper. I can tell keys from money. But never mind.",
   "Vaken är öppen om du vill ha ett dopp, Tommy.":
     "The hole’s open if you fancy a dip, Tommy.",
-  "Det är Agda som har lärt mig det. Första vintern svimmade jag två gånger, men det har jag inte gjort en enda gång sedan dess.":
-    "It was Agda who taught me that. I fainted twice my first winter, but I haven’t fainted once since then.",
+  "Det är Agda som har lärt mig att sluta vid tre. Första vintern svimmade jag två gånger, men det har jag inte gjort en enda gång sedan dess.":
+    "It was Agda who taught me to stop at three. I fainted twice my first winter, but I haven’t fainted once since then.",
   "Självklart, självklart! Då säger vi att jag aldrig har frågat.":
     "Of course, of course! Then let’s say I never asked.",
   "Jag sitter här i bara handduken och undrar vem av er det är. Ska jag vara rädd, badmästarn?":
@@ -71,6 +71,8 @@ export const STORY: Record<string, string> = {
     "Tommy could hear that it was money. He pretended not to.",
   "Man tar armbågen först, det gör man alltid. Kom ihåg det om du skulle få för dig att börja.":
     "Elbow first, always. Remember that, if you ever take it into your head to start.",
+  "Ingen annan här kallar dig vid namn. Tommy Empsson har gjort det varje torsdag i sex år.":
+    "Nobody else here calls you by your name. Tommy Empsson has done it every Thursday for six years.",
   "De hade kardemummabullar också, men jag vet ju att du helst vill ha kanel.":
     "They had cardamom buns too, but I know you like cinnamon best.",
   "Badmästarn! Just dig ville jag prata med.":
@@ -80,8 +82,8 @@ export const STORY: Record<string, string> = {
   "Halv tio. Släpp inte in någon.": "Half past nine. Let nobody in.",
   "Pertti Mäkelä brukar säga fyra ord om dagen. Så här pratsam har han inte varit sedan vinterkriget.":
     "Pertti Mäkelä usually says four words a day. He hasn’t been this talkative since the Winter War.",
-  "Det låg en dikt i mitt skåp igen. Det gör det varje torsdag, och jag vet inte vem den är från.":
-    "There was a poem in my locker again. There is every Thursday, and I don’t know who it’s from.",
+  "På klubben där jag sjunger får jag blommor. Här ligger det en dikt i mitt skåp varje torsdag, och jag vet inte vem den är från.":
+    "At the club where I sing, I get flowers. Here there’s a poem in my locker every Thursday, and I don’t know who it’s from.",
   "I skåp 7 hänger Tommys kläder kvar. Där är rocken, hatten och de välputsade skorna med snörena instoppade. Han brukar vara först med att klä på sig.":
     "Tommy’s clothes are still in locker 7: his coat, his hat and his well-polished shoes with the laces tucked in. He is usually the first to get dressed.",
   "Jag ringer polisen i Liljeholmen. Men bron är öppen för ett fartyg som har fastnat i isen, så de kommer inte hit förrän i gryningen.":

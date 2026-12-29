@@ -2686,18 +2686,11 @@ test("the view goes back to the story after a look around", async ({
     await page.mouse.move(box.x + box.width * 0.8, y, { steps: 5 })
   }
 
-  // While Kallfors walks in, before he says his first line.
-  await page.goto("/?from=18:00")
-  await expect(page.locator("[data-text]")).toContainText("Klockan är sex")
-  await asks("tap")
-  await expect(async () => {
-    await page.locator("[data-panel]").click()
-    expect(
-      await page.evaluate(() =>
-        (window as unknown as Game).ladles.story.moves.asks("tap"),
-      ),
-    ).toBe(false)
-  }).toPass({ intervals: [50] })
+  // While Tommy walks in, before he says his first line.
+  await page.goto("/?from=19:00")
+  await page.waitForFunction(
+    () => !!(window as unknown as Game).ladles?.scene.position("tommy"),
+  )
   await pull()
   expect(await pan()).not.toBeNull()
   // Still held when he speaks.
@@ -2706,7 +2699,7 @@ test("the view goes back to the story after a look around", async ({
     .poll(() =>
       page.evaluate(() => {
         const { scene } = (window as unknown as Game).ladles
-        const { x, y } = scene.position("kallfors")
+        const { x, y } = scene.position("tommy")
         return Math.abs(scene.project(x, y).x - 0.5)
       }),
     )
@@ -2715,7 +2708,7 @@ test("the view goes back to the story after a look around", async ({
   expect(await pan()).toBeNull()
 
   // While the story waits for the player, the view stays where they put it.
-  await page.goto("/?from=17:50")
+  await page.goto("/?from=22:00")
   await asks("task")
   await pull()
   await page.mouse.up()
@@ -3020,14 +3013,44 @@ test("Pertti's words are explained, and only counted out when he says a lot", as
   await expect(count).toBeHidden()
 })
 
-test("the keeper wipes Tommy's glasses before it gets dark", async ({
+test("a no to the guests is a no, and they remember it", async ({ page }) => {
+  await page.goto("/?from=21:00&speed=4")
+  await playOn(page, "[data-choice]:has-text('Nyckelskåpet ska vara låst')")
+  await page.getByRole("button", { name: "Nyckelskåpet ska" }).click()
+  await playOn(page, "[data-choice]:has-text('bara en beundrare')")
+  await page.getByRole("button", { name: "bara en beundrare" }).click()
+  await playOn(page, "[data-choice]:has-text('Vad ska ni göra')")
+  await page.getByRole("button", { name: "Vad ska ni göra" }).click()
+  await playOn(page, "[data-text]:has-text('Han stoppar undan')")
+  const kept = await page.evaluate(() => {
+    const { story } = (
+      window as unknown as {
+        ladles: { story: { book: string[]; flags: Record<string, number> } }
+      }
+    ).ladles
+    return { book: story.book, flags: story.flags }
+  })
+  expect(kept.flags).toMatchObject({
+    poem: 2,
+    refusedKullberg: 1,
+    refusedPertti: 1,
+  })
+  expect(kept.book).not.toContain("kronor")
+  expect(kept.book).not.toContain("mark")
+})
+
+test("a tap takes the clock on to when the light comes back", async ({
   page,
-}) => {
-  await page.goto("/?from=21:28&speed=4")
-  await playOn(page, ".steam")
-  await page.getByRole("button", { name: "Torka av" }).click()
-  await expect(page.locator(".ladles")).toContainText("på förklädet")
-  await playOn(page, "[data-text]:has-text('någon snäll')")
+}, info) => {
+  test.skip(info.project.name !== "phone", "one device is enough")
+  await page.goto("/?from=21:45&speed=0.2")
+  await playOn(page, "[data-text]:has-text('Ljusen tänds')")
+  const clock = page.locator("[data-clock]")
+  // Left alone, it takes ten seconds at this speed.
+  await expect(async () => {
+    await page.locator("[data-touch]").click({ position: { x: 200, y: 150 } })
+    await expect(clock).toHaveText("21:50", { timeout: 300 })
+  }).toPass({ intervals: [100], timeout: 6000 })
 })
 
 test("the first chapter begins as soon as the body has been found", async ({
