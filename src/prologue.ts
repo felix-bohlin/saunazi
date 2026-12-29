@@ -401,14 +401,9 @@ export const prologue = (ctx: Ctx) => {
         if (shared) await story.say("tommy", shared, "warm", "keeper")
         for (const { feeling, text, who } of welcome(story.name))
           await story.say(who, text, feeling)
-        // It is by this that one knows whom he calls for at 21:40.
-        await story.narrate(
-          "Ingen annan här kallar dig vid namn. Tommy Empsson har gjort det varje torsdag i sex år.",
-          "tommy",
-        )
         await story.closeup(
           bun(story.name),
-          "En kanelbulle från bageriet. Tommy har skrivit ditt namn på papperet. Han har den finaste handstilen på hela Söder.",
+          "En kanelbulle från bageriet. Tommy Empsson har skrivit ditt namn på papperet. Han har den finaste handstilen på hela Söder.",
         )
         story.gain("bun")
         await give(scene, "tommy", "bun")
@@ -1000,11 +995,10 @@ export const prologue = (ctx: Ctx) => {
           "På isen vid stegen ligger Tommys glasögon, prydligt hopfällda, som om han bara skulle tvätta ansiktet. Själv ligger han i vattnet, med ansiktet nedåt.",
         )
         story.gain("glasses", true)
-        const call = await story.choose(["Säg hans namn.", "Säg ingenting."])
+        const call = await story.choose(["”Tommy?”", "Säg ingenting."])
         if (call === 0) {
           await story.say("keeper", "Tommy?", "scared", "tommy")
           await story.wait(900)
-          await story.narrate("Det var alltid han‖ som sa andras namn.")
           const mine = remark("called", story.name)
           if (mine) await story.thought(mine)
         } else await story.wait(1200)

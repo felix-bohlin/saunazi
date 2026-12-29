@@ -187,6 +187,12 @@ describe("a question that has been reworded", () => {
     )
   })
 
+  it("knows the choice at the ladder from before", () => {
+    expect(askedBefore("”Tommy?” | Säg ingenting.")).toContain(
+      "Säg hans namn. | Säg ingenting.",
+    )
+  })
+
   it("is still known when only one of its answers was reworded", () => {
     expect(
       askedBefore("Göm Else-Marie. | Ta in Else-Marie som vittne."),

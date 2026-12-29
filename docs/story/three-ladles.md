@@ -12,7 +12,7 @@ On the night of the first ice, the only bather who wasn't a spy is found dead at
 
 **Neutral is a choice too.** Sweden stays out of the war by selling to both sides and looking away. Everyone on the pontoon does their own version of that, the player included. The story asks what looking away costs, and who pays for it. Tommy pays.
 
-**The small, personal spine:** you are invisible. The bathers talk in front of you as if you were the stove. Tommy was the only one who ever said your name.
+**The small, personal spine:** you are invisible. The bathers talk in front of you as if you were the stove. Tommy was the one who brought you a bun.
 
 ## Tone
 
@@ -24,7 +24,7 @@ The murder is real, and so is the grief. The war and its victims stay offstage. 
 
 The game is written in Swedish first, and then translated to English.
 
-- The keeper is _badmästarn_. Guests say "badmästarn" or "du där", and only Tommy uses your name.
+- The keeper is _badmästarn_. Guests say "badmästarn" or "du där". Tommy says your name when he comes in, and nobody makes a point of it.
 - 1943 manners: titles in the third person ("Varför tio i, direktörn?", "Fröken själv"), and _god afton_.
 - Kallfors speaks flawless Swedish. Under heat it slips first into German word order, with the verb last ("Att ni alltid samma sak svarar"), then into German-Swedish Germlish.
 - Else-Marie mixes Norwegian and Swedish. The small words are Norwegian (_jeg_, _ikke_, _og_, _hva_, _hørte_), and every word that matters is Swedish (_träskor_, _röster_, _stegen_), so that nobody has to know Norwegian to follow her or solve anything.
@@ -58,8 +58,8 @@ In English:
 
 - You light the stove, carry water and wood, hand out ladles and towels, enforce the society's rules and lock up.
 - **You're the only clothed person on the pontoon, so you're the only one with pockets.** In a room full of naked spies, the person with pockets is the most useful person in Stockholm. People tip you for small favours and hand you things to hold, and you never ask why.
-- **The player names the keeper at the start.** Tommy is the only character who uses the name. Everyone else says "keeper", "du där" (you there) or nothing.
-- **A keeper who shares a name with someone in the story** is noticed (`src/namesake.ts`). Tommy remarks on it when he says good evening, and it comes back at the shout in the dark and on the last Thursday. The others don't know the keeper's name, so they say nothing. Where names are listed, the keeper's own then says "(du)".
+- **The player names the keeper at the start.** Tommy uses it at 19:00 and at 21:40, so that the player knows who is shouting. Everyone else says "keeper", "du där" (you there) or nothing.
+- **A keeper who shares a name with someone in the story** is noticed (`src/namesake.ts`). Tommy remarks on it when he says good evening, and it comes back at the shout in the dark. The others don't know the keeper's name, so they say nothing. Where names are listed, the keeper's own then says "(du)".
 - **Nine regulars get a greeting of their own** at 19:00 (`src/namesake.ts`), one line each from Tommy, Agda and Kallfors: Andreas is mocked for buying a Tesla, Ida is praised for her handsome husband, Julia is asked about her depressed dog, Ulf is asked not to give them any more squeaky toys, Amar is wished a happy 30th birthday, Kris is mocked for being hard to get hold of, Filip is told that someone that fit could have been a paratrooper, Jokke from the band Skuggorna leaves them star-struck, and Zvjezda or Zvjezdana is welcomed in Serbian. Only Tommy says the name.
 
 ## The cast
@@ -334,10 +334,10 @@ The whole story happens in one night. After the body is found, the pontoon is cu
      - Hand him to Vivi's.
   2. **Agda:** expose her, and the network ends, or keep her secret, and she keeps saving people while you keep looking away, for a different side this time.
   3. **Yourself:** tell Kling about the krona, or stay invisible.
-- **The next Thursday shows what you chose**, before someone brings you a bun and says your name:
+- **The next Thursday shows what you chose**, before someone brings you a bun:
   - **Kallfors:** the legation sends for his bathrobe, a postcard comes from the other side, or a man in a grey coat asks if "three ladles" is a code.
   - **Agda:** she brings the bun, or sits on her crate without calling you "lilla vän", or the crate is empty. When she doesn't come in, Pertti brings the bun.
-  - **Yourself:** Kling comes for your signature. He reads your name but doesn't say it, since the name belongs to whoever brings the bun. If you kept quiet, you still have the krona to live with.
+  - **Yourself:** Kling comes for your signature. If you kept quiet, you still have the krona to live with.
   - **If you forced Vivi and Pertti,** nobody comes, but the letters do.
   - **If Kallfors walked free,** he has read what you told the police, or he pays you another krona.
 
@@ -354,7 +354,7 @@ The whole story happens in one night. After the body is found, the pontoon is cu
 - **Timed by hand.** The biggest lines have marks for a silence (‖) and for being said slowly (~), in both languages. See `src/delivery.ts`. Keep them few.
 
 6. **Liars are loud and the truth is quiet.** Contradictions get the jarring cut-ins. The two biggest reveals, Tommy's poems and Agda on the ice, get silence.
-7. **Guard the name.** Nobody but Tommy says the keeper's name until the epilogue.
+7. **Leave the name alone.** It is there so that the player knows who shouts at 21:40, and for the handwriting on the bun paper. The owner cut everything that made it a matter of feeling, so no line or ending points out who says it.
 8. **What is set up is used.** The last thing Tommy says to you is "Vi ses när det blir ljust igen", and you remember it when the night is over and it is still dark. Everyone who paid you is asked about it: Bullberg at 01:00, Pertti at 00:00 and Kallfors at dawn. "Det gäller sällskapet" in the dark is what Kallfors is caught with. Tommy's bicycle is a joke at 19:00, and stands in his bedroom at the end. "En badmästare ser allt men säger inget" comes back when you accuse Kallfors, and at dawn you throw with Tommy's own ladle, which you take down from its hook at 19:00 too. Tommy stays in the water because Kallfors says that nobody may touch him.
 9. **Kallfors never learns who Eisvogel is unless you tell him.** He can sneer at Agda's ages, never at her lamp.
 10. **Thoughts are the keeper's own, in "jag".** Narration and the notebook say "du".

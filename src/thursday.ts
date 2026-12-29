@@ -128,7 +128,7 @@ export const aWeekLater = async (
 export const onRecord = (confessed: boolean): Outcome =>
   confessed
     ? {
-        line: "Ditt namn står i polisens papper. Det är första gången någon har skrivit upp det.",
+        line: "Du erkände att du tog emot en krona. Nu står det i polisens papper.",
         shot: "named",
       }
     : {

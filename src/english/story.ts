@@ -71,8 +71,6 @@ export const STORY: Record<string, string> = {
     "Tommy could hear that it was money. He pretended not to.",
   "Man tar armbågen först, det gör man alltid. Kom ihåg det om du skulle få för dig att börja.":
     "Elbow first, always. Remember that, if you ever take it into your head to start.",
-  "Ingen annan här kallar dig vid namn. Tommy Empsson har gjort det varje torsdag i sex år.":
-    "Nobody else here calls you by your name. Tommy Empsson has done it every Thursday for six years.",
   "De hade kardemummabullar också, men jag vet ju att du helst vill ha kanel.":
     "They had cardamom buns too, but I know you like cinnamon best.",
   "Badmästarn! Just dig ville jag prata med.":
@@ -176,9 +174,8 @@ export const STORY: Record<string, string> = {
   "HSSSS!": "HSSSS!",
   "Ja, direktörn.": "Yes, Director.",
   "God afton, {name}.": "Good evening, {name}.",
-  "God afton,‖ {name}.": "Good evening,‖ {name}.",
-  "En kanelbulle från bageriet. Tommy har skrivit ditt namn på papperet. Han har den finaste handstilen på hela Söder.":
-    "A cinnamon bun from the bakery. Tommy has written your name on the paper. He has the finest handwriting on all of Söder.",
+  "En kanelbulle från bageriet. Tommy Empsson har skrivit ditt namn på papperet. Han har den finaste handstilen på hela Söder.":
+    "A cinnamon bun from the bakery. Tommy Empsson has written your name on the paper. He has the finest handwriting on all of Söder.",
   "Ska vi gå in i värmen? Jag har bara nio tår kvar, och dem vill jag behålla.":
     "Shall we go in where it’s warm? I only have nine toes left, and I’d like to keep them.",
   "Jag badar bastu. Jag är ingen säl.": "I’m a sauna man, not a seal.",
@@ -261,11 +258,9 @@ export const STORY: Record<string, string> = {
   "Gå till stegen": "Go to the ladder",
   "På isen vid stegen ligger Tommys glasögon, prydligt hopfällda, som om han bara skulle tvätta ansiktet. Själv ligger han i vattnet, med ansiktet nedåt.":
     "On the ice by the ladder lie Tommy’s glasses, neatly folded, as if he were only going to wash his face. Tommy himself is in the water, face down.",
-  "Säg hans namn.": "Say his name.",
+  "”Tommy?”": "“Tommy?”",
   "Säg ingenting.": "Say nothing.",
   "Tommy?": "Tommy?",
-  "Det var alltid han‖ som sa andras namn.":
-    "He was always the one‖ who said other people’s names.",
   "Tommy badar ju aldrig. ”Jag är ingen säl”, brukar han säga.":
     "But Tommy never swims. “I’m a sauna man, not a seal,” he likes to say.",
   "Backa, allihop! Ni också, badmästarn. Gå bort från däcket.":
@@ -1049,7 +1044,6 @@ export const STORY: Record<string, string> = {
     "He always ordered a week in advance. The bakery didn’t know what had happened. And the bicycle is still in his bedroom. Everyone asks what it cost, but nobody wants it.",
   "Pertti lägger bullen i din hand och tittar länge på den.":
     "Pertti puts the bun in your hand and looks at it for a long time.",
-  "~{name}.": "~{name}.",
   "”Tre skopor, inte fler.”": "“Three ladles, no more.”",
   "Ibland tänds Agdas blå lampa fortfarande. Då tittar du åt ett annat håll.":
     "Agda’s blue lamp still comes on sometimes. When it does, you look the other way.",
@@ -1057,10 +1051,10 @@ export const STORY: Record<string, string> = {
     "Agda and Else-Marie made it across, but Agda never came back. You gave one of them away and lost them both.",
   "Det går inga båtar längre. Agda stickar fortfarande, men halsduken blir aldrig klar.":
     "There are no more boats. Agda still knits, but the scarf is never finished.",
-  "Agda kom med bullen och sa ditt namn.":
-    "Agda brought the bun and said your name.",
-  "Pertti kom med bullen. Han sa bara ett ord, och det var ditt namn.":
-    "Pertti brought the bun. He said only one word, and it was your name.",
+  "Agda kom med bullen och frågade om hon fick kasta på.":
+    "Agda brought the bun, and asked if she could throw water.",
+  "Pertti kom med bullen. Han sa alla dagens fyra ord på en gång.":
+    "Pertti brought the bun. He used up all four of the day’s words at once.",
 
   // thursday.ts
   "Klockan fem kommer ett bud från tyska legationen. Han ska hämta direktör Kallfors badrock.":
@@ -1102,8 +1096,8 @@ export const STORY: Record<string, string> = {
     "Agda is sitting on her crate with her knitting in her lap. She says hello, but she doesn’t say “dear”.",
   "Lådan där Agda brukade sitta är tom. Du skrapar däcket runt den ändå.":
     "The crate where Agda used to sit is empty. You scrape the deck around it all the same.",
-  "Ditt namn står i polisens papper. Det är första gången någon har skrivit upp det.":
-    "Your name is in the police files. It is the first time anyone has written it down.",
+  "Du erkände att du tog emot en krona. Nu står det i polisens papper.":
+    "You owned up to taking a krona. Now it’s in the police files.",
   "Polisen fick aldrig veta vad du gjorde under övningen.":
     "The police were never told what you did during the drill.",
 
@@ -1191,8 +1185,8 @@ export const STORY: Record<string, string> = {
     "All in order. Now I sound just like him.",
   "Kaminen tar sig. Ingen kommer med någon bulle i dag. Men bageriet har skickat den som var beställd, och du måste tömma skåp 7.":
     "The fire catches. Nobody is bringing a bun today. But the bakery has sent the one that was ordered, and you have to empty locker 7.",
-  "Du lägger bullen i papperet från skåp 7, det med ditt namn i den där fina handstilen. Nu är det ingen annan som kallar dig vid namn.":
-    "You put the bun in the paper from locker 7, the one with your name in that fine handwriting. Now there is nobody left who calls you by your name.",
+  "Du lägger bullen i papperet från skåp 7, det med ditt namn i den där fina handstilen.":
+    "You put the bun in the paper from locker 7, the one with your name in that fine handwriting.",
   "Jag har fått läsa polisens papper. Ni har gott minne, badmästarn.":
     "I have been allowed to read the police report. You have a good memory, keeper.",
   "Han säger det vänligt, och det är det värsta med det.":
@@ -1315,12 +1309,6 @@ export const STORY: Record<string, string> = {
   // namesake.ts
   "Det är mitt namn. Men det är någon annans också.":
     "That is my name. But it is someone else’s too.",
-  "Ingen har sagt det namnet högt här inne på en hel vecka.":
-    "Nobody has said that name out loud in here for a whole week.",
-  "Det låter mycket bättre när det är ditt.":
-    "It sounds much better when it is yours.",
-  "Hon smakar på det. Det är länge sedan hon hade någon att dela det med.":
-    "She tries it out. It has been a long time since she had anyone to share it with.",
   "Vi heter likadant, men det är nog inte rätt läge att säga det nu.":
     "We have the same name, but this is probably not the moment to say so.",
   "Det heter jag också. Jag tror att jag byter.":
@@ -1345,7 +1333,6 @@ export const STORY: Record<string, string> = {
     "It is such a lovely name. I know, I say so every Thursday.",
   "Det är mitt namn också. Nu är det bara jag som lystrar till det.":
     "It is my name too. Now I’m the only one who answers to it.",
-  "Han menar dig, inte sig själv.": "He means you, not himself.",
   "Det är mitt namn. Svanen heter också så, men honom är det ingen som ropar på.":
     "That is my name. It is the swan’s too, but nobody ever calls for him.",
   "Jaså, ni heter också så.": "I see, that is your name too.",

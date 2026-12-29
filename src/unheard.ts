@@ -319,7 +319,7 @@ export const accident = async (
   )
   await story.closeup(
     bun(story.name),
-    "Du lägger bullen i papperet från skåp 7, det med ditt namn i den där fina handstilen. Nu är det ingen annan som kallar dig vid namn.",
+    "Du lägger bullen i papperet från skåp 7, det med ditt namn i den där fina handstilen.",
   )
   story.clock("19:00")
   story.sound("click", 0.4)

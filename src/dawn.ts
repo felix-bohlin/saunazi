@@ -1,4 +1,4 @@
-import { introduced, remark } from "./namesake.ts"
+import { introduced } from "./namesake.ts"
 import { bun } from "./art.ts"
 import { FRIDAY } from "./chapters.ts"
 import {
@@ -872,9 +872,12 @@ export const epilogue = async (ctx: Ctx) => {
     },
     onRecord(self === 0),
     kept
-      ? { line: "Agda kom med bullen och sa ditt namn.", shot: "bunFromAgda" }
+      ? {
+          line: "Agda kom med bullen och frågade om hon fick kasta på.",
+          shot: "bunFromAgda",
+        }
       : {
-          line: "Pertti kom med bullen. Han sa bara ett ord, och det var ditt namn.",
+          line: "Pertti kom med bullen. Han sa alla dagens fyra ord på en gång.",
           shot: "bunFromPertti",
         },
   ]
@@ -906,19 +909,11 @@ export const epilogue = async (ctx: Ctx) => {
       "Han beställde alltid en vecka i förväg. Bageriet visste inte vad som hade hänt. Och cykeln står kvar i hans sängkammare. Alla frågar vad den kostade, men ingen vill ha den.",
       ["thoughtful", "sad"],
     )
-    await story.wait(900)
-    await story.say("agda", "God afton,‖ {name}.", ["warm", "happy"])
-    const noted = remark("agdaSaysIt", story.name)
-    if (noted) await story.narrate(noted)
   } else {
     await story.narrate(
       "Pertti lägger bullen i din hand och tittar länge på den.",
       "pertti",
     )
-    await story.wait(900)
-    await story.say("pertti", "~{name}.", "warm")
-    const noted = remark("perttiSaysIt", story.name)
-    if (noted) await story.narrate(noted)
   }
   await story.wait(1200)
   scene.hold("keeper", null)
